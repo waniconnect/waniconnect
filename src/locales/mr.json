@@ -1,0 +1,58 @@
+{
+  "home": {
+    "greeting": "शुभ सकाळ, {{name}} 👋",
+    "subtitle": "तुमच्या मॅचेसमधील नवीन घडामोडी",
+    "stats": {
+      "profileViewsValue": "१२७",
+      "totalMatchesValue": "२६",
+      "interestsSentValue": "८",
+      "profileScoreValue": "८५%",
+      "profileViews": "प्रोफाइल व्ह्यूज",
+      "profileViewsDelta": "+१२ या आठवड्यात",
+      "totalMatches": "एकूण मॅचेस",
+      "totalMatchesDelta": "+३ आजचे नवीन",
+      "interestsSent": "पाठवलेले इंटरेस्ट",
+      "interestsSentDelta": "२ उत्तराच्या प्रतीक्षेत",
+      "profileScore": "प्रोफाइल स्कोअर",
+      "profileScoreDelta": "उत्तम"
+    },
+    "recentMatches": "नवीन मॅचेस",
+    "viewAll": "सर्व पाहा",
+    "activities": {
+      "act1": "{{name}} यांनी तुमची प्रोफाइल पाहिली",
+      "act2": "{{name}} सोबत नवीन मॅच झाली!",
+      "act3": "{{name}} यांनी तुम्हाला इंटरेस्ट पाठवले",
+      "act4": "आज तुमची प्रोफाइल फीचर्ड झाली"
+    },
+    "time": {
+      "2minAgo": "२ मिनिटांपूर्वी",
+      "1hrAgo": "१ तासापूर्वी",
+      "3hrsAgo": "३ तासांपूर्वी",
+      "yesterday": "काल"
+    },
+    "profileStrength": "प्रोफाइल",
+    "profileScoreValue": "८५%",
+    "strong": "स्ट्रॉंग",
+    "photos": "फोटो",
+    "bio": "परिचय",
+    "preferences": "प्राधान्ये",
+    "horoscope": "कुंडली",
+    "done": "✓ झाले",
+    "add": "+ जोडा",
+    "editProfile": "प्रोफाइल एडिट करा",
+    "recentActivity": "नवीन ॲक्टिव्हिटी",
+    "freePlan": "फ्री प्लान",
+    "viewProfile": "प्रोफाइल पाहा",
+    "settings": "सेटिंग्ज",
+    "logout": {
+      "title": "Wani Connect मधून लॉगआउट करायचे?",
+      "message": "तुम्हाला लॉगिन स्क्रीनवर परत नेले जाईल. तुमचा डेटा आणि मॅचेस सुरक्षित राहतील.",
+      "stay": "थांबा",
+      "confirm": "लॉगआउट करा"
+    }
+  },
+  "lang": {
+    "toggle": "EN"
+  }
+}
+

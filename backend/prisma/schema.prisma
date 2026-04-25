@@ -1,0 +1,137 @@
+// Prisma schema aligned to Signup Step 1 only (Set Up Your Account)
+// Includes only fields present in Step 1 form:
+// - Flow selection (Self/Son/Daughter/Brother/Sister/Other)
+// - Creator details (when profileFor != Self)
+// - Candidate details
+// - Password login (for creator or self)
+// - OTP verification data
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  STAFF
+  CREATOR
+  CANDIDATE
+}
+
+enum ProfileFor {
+  SELF
+  SON
+  DAUGHTER
+  BROTHER
+  SISTER
+  OTHER
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+}
+
+enum OtpPurpose {
+  PHONE_VERIFY
+  INVITE_ACCEPT
+}
+
+model User {
+  id             String   @id @default(cuid())
+  role           Role
+
+  // Step 1 account fields (used for self signup or creator account)
+  title          String?
+  titleOther     String?
+  fullName       String?
+  gender         String?
+  dateOfBirth    DateTime?
+  email          String?  @unique
+  phone          String?  @unique
+  phoneVerified  Boolean  @default(false)
+  passwordHash   String
+
+  isActive       Boolean  @default(true)
+  isBanned       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relationships for profile creation flow
+  createdProfiles Profile[]      @relation("ProfileCreator")
+  candidateProfile Profile?      @relation("CandidateOwner")
+  sentInvites      ProfileInvite[] @relation("InviteSender")
+  otpCodes         OtpCode[]
+
+  @@map("users")
+}
+
+model Profile {
+  id                String     @id @default(cuid())
+
+  // Who is creating this profile (creator or self)
+  createdByUserId   String
+  createdByUser     User       @relation("ProfileCreator", fields: [createdByUserId], references: [id])
+
+  // Candidate user becomes available for Self flow now, or later after invite acceptance
+  candidateUserId   String?    @unique
+  candidateUser     User?      @relation("CandidateOwner", fields: [candidateUserId], references: [id])
+
+  // Step 1 flow selection
+  profileFor        ProfileFor
+  profileForOther   String?
+  creatorRelation   String?
+
+  // Candidate details from Step 1 candidate section
+  candidateTitle      String?
+  candidateTitleOther String?
+  candidateFullName   String
+  candidateEmail      String?
+  candidatePhone      String?
+  candidatePhoneVerified Boolean @default(false)
+  candidateGender     String?
+  candidateDateOfBirth DateTime?
+
+  isClaimed          Boolean    @default(false)
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  invite             ProfileInvite?
+
+  @@map("profiles")
+}
+
+model ProfileInvite {
+  id              String       @id @default(cuid())
+  senderId        String
+  sender          User         @relation("InviteSender", fields: [senderId], references: [id])
+  profileId       String       @unique
+  profile         Profile      @relation(fields: [profileId], references: [id])
+  token           String       @unique @default(cuid())
+  status          InviteStatus @default(PENDING)
+  invitePhone     String?
+  inviteEmail     String?
+  expiresAt       DateTime
+  acceptedAt      DateTime?
+  createdAt       DateTime     @default(now())
+
+  @@map("profile_invites")
+}
+
+model OtpCode {
+  id          String     @id @default(cuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id])
+  purpose     OtpPurpose
+  code        String
+  expiresAt   DateTime
+  used        Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+
+  @@map("otp_codes")
+}

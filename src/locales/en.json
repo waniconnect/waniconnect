@@ -1,0 +1,57 @@
+{
+  "home": {
+    "greeting": "Good morning, {{name}} 👋",
+    "subtitle": "Here's what's happening with your matches",
+    "stats": {
+      "profileViewsValue": "127",
+      "totalMatchesValue": "24",
+      "interestsSentValue": "8",
+      "profileScoreValue": "85%",
+      "profileViews": "Profile Views",
+      "profileViewsDelta": "+12 this week",
+      "totalMatches": "Total Matches",
+      "totalMatchesDelta": "+3 new today",
+      "interestsSent": "Interests Sent",
+      "interestsSentDelta": "2 pending reply",
+      "profileScore": "Profile Score",
+      "profileScoreDelta": "Excellent"
+    },
+    "recentMatches": "Recent Matches",
+    "viewAll": "View all",
+    "activities": {
+      "act1": "{{name}} viewed your profile",
+      "act2": "You have a new match with {{name}}",
+      "act3": "{{name}} sent you an interest",
+      "act4": "Your profile was featured today"
+    },
+    "time": {
+      "2minAgo": "2 min ago",
+      "1hrAgo": "1 hr ago",
+      "3hrsAgo": "3 hrs ago",
+      "yesterday": "Yesterday"
+    },
+    "profileStrength": "Profile Strength",
+    "profileScoreValue": "85%",
+    "strong": "Strong",
+    "photos": "Photos",
+    "bio": "Bio",
+    "preferences": "Preferences",
+    "horoscope": "Horoscope",
+    "done": "✓ Done",
+    "add": "+ Add",
+    "editProfile": "Edit Profile",
+    "recentActivity": "Recent Activity",
+    "freePlan": "Free Plan",
+    "viewProfile": "View Profile",
+    "settings": "Settings",
+    "logout": {
+      "title": "Log out of Wani Connect?",
+      "message": "You'll be returned to the login screen. Your data and matches will be saved.",
+      "stay": "Stay",
+      "confirm": "Log Out"
+    }
+  },
+  "lang": {
+    "toggle": "मराठी"
+  }
+}

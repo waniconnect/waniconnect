@@ -1,0 +1,1280 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router';
+import { motion, AnimatePresence } from 'motion/react';
+import { createPortal } from 'react-dom';
+import {
+  Heart, ChevronRight, ChevronLeft, Check,
+  Eye, EyeOff, User, Mail, Phone, Lock, Briefcase, Home, Users, Plus,
+  AlertTriangle, X,
+} from 'lucide-react';
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectWithOtherInput,
+} from '../../components/ui/select';
+import { SignupStep3 } from './PersonalDetails';
+import { SignupStep4 } from './CareerEducation';
+import { SignupStep5 } from './FamilyDetails';
+import { TITLES, inputCls, HEIGHTS, KuldeviOptions } from '../../../config/constants';
+
+const STEPS = [
+  { id: 1, label: 'Account', icon: User, desc: 'Basic account info' },
+  { id: 2, label: 'About', icon: Heart, desc: 'About yourself' },
+  { id: 3, label: 'Personal', icon: Users, desc: 'Personal details' },
+  { id: 4, label: 'Career', icon: Briefcase, desc: 'Education & career' },
+  { id: 5, label: 'Family', icon: Home, desc: 'Family background' },
+];
+
+function Label({ children }) {
+  return <label className="block text-xs font-semibold text-[#374151] mb-1.5">{children} <span className="text-[#EF4444]">*</span></label>;
+}
+
+function ButtonGroup({ options, value, onChange }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map((opt) => (
+        <button
+          key={opt}
+          type="button"
+          onClick={() => onChange(value === opt ? '' : opt)}
+          className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-all border ${
+            value === opt
+              ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white'
+              : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:border-[#6C5CE7] hover:text-[#6C5CE7]'
+          }`}
+        >
+          {opt}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function TitleSelect({ value, onChange }) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger className="w-[90px] flex-shrink-0">
+        <SelectValue placeholder="Title" />
+      </SelectTrigger>
+      <SelectContent>
+        {TITLES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+      </SelectContent>
+    </Select>
+  );
+}
+
+export function SignupScreen() {
+  const navigate = useNavigate();
+  const [step, setStep] = useState(1);
+  const [showPwd, setShowPwd] = useState(false);
+  const [showCPwd, setShowCPwd] = useState(false);
+  const [showProfileForPrompt, setShowProfileForPrompt] = useState(true);
+  const [showAccessInfo, setShowAccessInfo] = useState(false);
+  const [showAccessSummary, setShowAccessSummary] = useState(false);
+  const [showSkipModal, setShowSkipModal] = useState(false);
+  const [photos, setPhotos] = useState([]);
+  const [photoError, setPhotoError] = useState('');
+
+  const [formData, setFormData] = useState({
+    nameTitle: '', name: '', email: '', phone: '', gender: '', dob: '',
+    password: '', confirmPassword: '',
+    profileFor: '', profileForOther: '',
+    nameTitleOther: '', creatorTitle: '', creatorTitleOther: '', creatorName: '', creatorRelation: '', creatorPhone: '', creatorEmail: '', creatorGender: '',
+    maritalStatus: '', height: '', gotra: '', gotraOther: '', kuldevi: '', motherTongue: '', motherTongueOther: '',
+    expectations: [], expectationsOther: '', about: '',
+  });
+
+  const [candidatePhoneOtpSent, setCandidatePhoneOtpSent] = useState(false);
+  const [candidatePhoneOtp, setCandidatePhoneOtp] = useState('');
+  const [candidatePhoneVerified, setCandidatePhoneVerified] = useState(false);
+  const [creatorPhoneOtpSent, setCreatorPhoneOtpSent] = useState(false);
+  const [creatorPhoneOtp, setCreatorPhoneOtp] = useState('');
+  const [creatorPhoneVerified, setCreatorPhoneVerified] = useState(false);
+
+  const [hobbies, setHobbies] = useState([]);
+  const [otherHobbyInput, setOtherHobbyInput] = useState('');
+  const [showOtherHobbyInput, setShowOtherHobbyInput] = useState(false);
+
+  const [educations, setEducations] = useState([
+    { level: '', levelOther: '', degreeType: '', degreeTypeOther: '', fieldOfStudy: '', collegeName: '', universityName: '', collegeCity: '', cgpa: '' },
+  ]);
+  const [employments, setEmployments] = useState([
+    { designation: '', employerType: '', companyName: '', companyAddress: '', annualIncome: '', workCity: '', isCurrent: true },
+  ]);
+  const [businesses, setBusinesses] = useState([
+    { businessName: '', businessType: '', businessNature: '', annualTurnover: '', employeeCount: '', businessAddress: '', isCurrent: true },
+  ]);
+  const [incomeSources, setIncomeSources] = useState([]);
+  const [siblings, setSiblings] = useState([]);
+  const [kakas, setKakas] = useState([]);
+  const [mamas, setMamas] = useState([]);
+  const [fuvas, setFuvas] = useState([]);
+  const [mavsas, setMavsas] = useState([]);
+  const [customRelatives, setCustomRelatives] = useState([]);
+  const [addresses, setAddresses] = useState([{ label: '', line1: '', city: '', state: '', pincode: '' }]);
+
+  const set = (field, value) => setFormData((prev) => ({ ...prev, [field]: value }));
+  const f = formData;
+
+  const setEdu = (index, field, value) => setEducations((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
+  const addEducation = () => setEducations((prev) => [...prev, { level: '', levelOther: '', degreeType: '', degreeTypeOther: '', fieldOfStudy: '', collegeName: '', universityName: '', collegeCity: '', cgpa: '' }]);
+  const removeEducation = (index) => setEducations((prev) => prev.filter((_, i) => i !== index));
+
+  const setEmp = (index, field, value) => setEmployments((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
+  const addEmployment = () => setEmployments((prev) => [...prev, { designation: '', employerType: '', companyName: '', companyAddress: '', annualIncome: '', workCity: '', isCurrent: false }]);
+  const removeEmployment = (index) => setEmployments((prev) => prev.filter((_, i) => i !== index));
+
+  const setBiz = (index, field, value) => setBusinesses((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
+  const addBusiness = () => setBusinesses((prev) => [...prev, { businessName: '', businessType: '', businessNature: '', annualTurnover: '', employeeCount: '', businessAddress: '', isCurrent: false }]);
+  const removeBusiness = (index) => setBusinesses((prev) => prev.filter((_, i) => i !== index));
+
+  const setIncomeSrc = (index, field, value) => setIncomeSources((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
+  const addIncomeSource = () => setIncomeSources((prev) => [...prev, { source: '', amount: '' }]);
+  const removeIncomeSource = (index) => setIncomeSources((prev) => prev.filter((_, i) => i !== index));
+
+  const setSib = (index, field, value) => setSiblings((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
+  const addSibling = () => setSiblings((prev) => [...prev, { type: 'Brother', title: '', name: '', occupation: '', city: '', education: '', mobile: '', isMarried: false, spouseTitle: '', spouseName: '', spouseOccupation: '', spouseCity: '', spouseEducation: '', spouseMobile: '', filTitle: '', filName: '', filOccupation: '', filCity: '', filMobile: '' }]);
+  const removeSibling = (index) => setSiblings((prev) => prev.filter((_, i) => i !== index));
+
+  const setKaka = (index, field, value) => setKakas((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
+  const addKaka = () => setKakas((prev) => [...prev, { title: '', name: '', occupation: '', city: '', mobile: '' }]);
+  const removeKaka = (index) => setKakas((prev) => prev.filter((_, i) => i !== index));
+
+  const setMama = (index, field, value) => setMamas((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
+  const addMama = () => setMamas((prev) => [...prev, { title: '', name: '', occupation: '', city: '', mobile: '' }]);
+  const removeMama = (index) => setMamas((prev) => prev.filter((_, i) => i !== index));
+
+  const setFuva = (index, field, value) => setFuvas((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
+  const addFuva = () => setFuvas((prev) => [...prev, { title: '', name: '', occupation: '', city: '', mobile: '' }]);
+  const removeFuva = (index) => setFuvas((prev) => prev.filter((_, i) => i !== index));
+
+  const setMavsa = (index, field, value) => setMavsas((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
+  const addMavsa = () => setMavsas((prev) => [...prev, { title: '', name: '', occupation: '', city: '', mobile: '' }]);
+  const removeMavsa = (index) => setMavsas((prev) => prev.filter((_, i) => i !== index));
+
+  const setCustomRel = (index, field, value) => setCustomRelatives((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
+  const addCustomRelative = () => setCustomRelatives((prev) => [...prev, { relation: '', title: '', name: '', occupation: '', city: '', mobile: '' }]);
+  const removeCustomRelative = (index) => setCustomRelatives((prev) => prev.filter((_, i) => i !== index));
+
+  const setAddr = (index, field, value) => setAddresses((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
+  const addAddress = () => setAddresses((prev) => [...prev, { label: '', line1: '', city: '', state: '', pincode: '' }]);
+  const removeAddress = (index) => setAddresses((prev) => prev.filter((_, i) => i !== index));
+  const toggleHobby = (hobby) => setHobbies((prev) => prev.includes(hobby) ? prev.filter((item) => item !== hobby) : [...prev, hobby]);
+
+  const PHOTO_MAX = 4;
+  const PHOTO_MAX_MB = 5;
+  const PHOTO_MIN_DIM = 200;
+  const PHOTO_ACCEPTED = ['image/jpeg', 'image/jpg', 'image/png'];
+
+  const handlePhotoAdd = (files) => {
+    setPhotoError('');
+    const incoming = Array.from(files || []);
+    if (photos.length >= PHOTO_MAX) {
+      setPhotoError(`You can upload a maximum of ${PHOTO_MAX} photos.`);
+      return;
+    }
+    const slots = PHOTO_MAX - photos.length;
+    if (incoming.length > slots) {
+      setPhotoError(`Only ${slots} more photo(s) can be added. Extra files were ignored.`);
+    }
+    incoming.slice(0, slots).forEach((file) => {
+      if (!PHOTO_ACCEPTED.includes(file.type)) {
+        setPhotoError('Only JPG and PNG images are allowed.');
+        return;
+      }
+      if (file.size > PHOTO_MAX_MB * 1024 * 1024) {
+        setPhotoError(`Each photo must be under ${PHOTO_MAX_MB}MB.`);
+        return;
+      }
+      if (photos.some((photo) => photo.name === file.name && photo.size === file.size)) {
+        setPhotoError('This photo has already been added.');
+        return;
+      }
+
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        if (img.width < PHOTO_MIN_DIM || img.height < PHOTO_MIN_DIM) {
+          setPhotoError(`Photos must be at least ${PHOTO_MIN_DIM}×${PHOTO_MIN_DIM}px.`);
+          URL.revokeObjectURL(url);
+          return;
+        }
+        setPhotos((prev) => [...prev, { file, url, name: file.name, size: file.size }]);
+      };
+      img.onerror = () => {
+        setPhotoError('Could not read the image. Please try a different file.');
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    });
+  };
+
+  const removePhoto = (index) => {
+    setPhotos((prev) => {
+      if (prev[index]) {
+        URL.revokeObjectURL(prev[index].url);
+      }
+      return prev.filter((_, i) => i !== index);
+    });
+    setPhotoError('');
+  };
+
+  useEffect(() => {
+    const html = document.documentElement;
+    const hadDark = html.classList.contains('dark');
+    html.classList.remove('dark');
+    const obs = new MutationObserver(() => {
+      if (html.classList.contains('dark')) html.classList.remove('dark');
+    });
+    obs.observe(html, { attributes: true, attributeFilter: ['class'] });
+    return () => {
+      obs.disconnect();
+      if (hadDark) html.classList.add('dark');
+    };
+  }, []);
+
+  useEffect(() => {
+    if (step !== 1) {
+      setShowProfileForPrompt(false);
+    }
+  }, [step]);
+
+  const stepTitles = [
+    'Set Up Your Account',
+    'Tell Us About Yourself',
+    'Personal Details',
+    'Career & Education',
+    'Family Background',
+  ];
+
+  const stepDescs = [
+    'Create your account',
+    'Help matches understand who you are',
+    'Share your lifestyle and physical attributes',
+    'Share your professional background',
+    'Tell us about your family',
+  ];
+
+  const totalSteps = STEPS.length;
+  const completedSteps = Math.min(Math.max(step, 1), totalSteps);
+  const completedPct = Math.round((completedSteps / totalSteps) * 100);
+  const remainingSteps = totalSteps - completedSteps;
+  const remainingPct = 100 - completedPct;
+  const progressHeadline = remainingSteps === 0
+    ? 'Final step complete'
+    : `${remainingSteps} step${remainingSteps === 1 ? '' : 's'} left`;
+  const progressSubline = remainingSteps === 0
+    ? 'Profile is ready to submit'
+    : `Only ${remainingPct}% profile left`;
+
+  const selectedProfileForLabel = f.profileFor === 'Other'
+    ? (f.profileForOther || 'Other relation')
+    : f.profileFor;
+
+  const selectedCandidateTitleLabel = f.nameTitle === 'Other'
+    ? (f.nameTitleOther || 'Other')
+    : f.nameTitle;
+
+  const selectedCreatorTitleLabel = f.creatorTitle === 'Other'
+    ? (f.creatorTitleOther || 'Other')
+    : f.creatorTitle;
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const phoneDigits = (value) => (value || '').replace(/\D/g, '');
+  const isValidPhone = (value) => phoneDigits(value).length === 10;
+  const isValidEmail = (value) => emailRegex.test((value || '').trim());
+  const passwordRegex = /^(?=(?:.*[A-Za-z]){6,})(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+  const dobMaxForGender = (gender) => {
+    const minAge = gender === 'Female' ? 18 : 21;
+    const now = new Date();
+    const d = new Date(now.getFullYear() - minAge, now.getMonth(), now.getDate());
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  };
+
+  const candidateDobMax = dobMaxForGender(f.gender || 'Male');
+
+  const handleProfileForSelect = (value) => {
+    set('profileFor', value);
+    if (value !== 'Other') {
+      set('profileForOther', '');
+    }
+
+    const genderByRelation = {
+      Son: 'Male',
+      Brother: 'Male',
+      Daughter: 'Female',
+      Sister: 'Female',
+    };
+    if (genderByRelation[value]) {
+      set('gender', genderByRelation[value]);
+    }
+  };
+
+  const confirmProfileForSelection = () => {
+    if (!f.profileFor) return;
+    if (f.profileFor === 'Other' && !f.profileForOther.trim()) return;
+    setShowProfileForPrompt(false);
+  };
+
+  const renderProfileForPromptModal = () => {
+    if (typeof document === 'undefined') return null;
+
+    return createPortal(
+      <motion.div
+        initial={{ opacity: 0, y: 24, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 16, scale: 0.98 }}
+        transition={{ duration: 0.2 }}
+        className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1A2E]/45 backdrop-blur-sm px-4"
+      >
+        <div className="w-full max-w-2xl rounded-[32px] border border-[#DDD6FE] bg-[linear-gradient(145deg,#FFFFFF_0%,#F7F3FF_100%)] p-6 shadow-[0_30px_80px_rgba(45,27,105,0.24)]">
+          <div className="flex items-start gap-3">
+            <div className="flex size-11 items-center justify-center rounded-2xl bg-[#6C5CE7] text-white shadow-[0_8px_20px_rgba(108,92,231,0.25)]">
+              <User className="w-4 h-4" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8B5CF6]">Start Here</p>
+              <h3 className="text-xl font-bold text-[#1A1A1A] mt-1">Who is this profile being created for?</h3>
+              <p className="text-sm text-[#6B7280] mt-1.5 leading-relaxed">
+                Choose this first so we can personalize the signup flow before showing any account details.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5">
+            {['Self', 'Son', 'Daughter', 'Brother', 'Sister', 'Other'].map((opt) => (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => handleProfileForSelect(opt)}
+                className={`rounded-2xl border px-4 py-3 text-left transition-all ${
+                  f.profileFor === opt
+                    ? 'border-[#6C5CE7] bg-[#6C5CE7] text-white shadow-[0_10px_24px_rgba(108,92,231,0.22)]'
+                    : 'border-[#E5E7EB] bg-white text-[#374151] hover:border-[#6C5CE7] hover:bg-[#FAF7FF]'
+                }`}
+              >
+                <span className="block text-sm font-semibold">{opt}</span>
+                <span className={`mt-1 block text-[11px] ${f.profileFor === opt ? 'text-white/80' : 'text-[#9CA3AF]'}`}>
+                  {opt === 'Self' ? 'This account is for you' : `You are creating it for your ${opt.toLowerCase()}`}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {f.profileFor === 'Other' && (
+            <div className="mt-4 rounded-2xl border border-[#E9D5FF] bg-white/90 p-3.5">
+              <Label>Please specify your relation to the candidate</Label>
+              <div className="relative">
+                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
+                <input
+                  type="text"
+                  value={f.profileForOther}
+                  onChange={(e) => set('profileForOther', e.target.value)}
+                  placeholder="e.g. Cousin, Neighbour, Well-wisher"
+                  className={`${inputCls} pl-10`}
+                />
+              </div>
+            </div>
+          )}
+
+          {f.profileFor && (
+            <div className="mt-4 rounded-2xl border border-[#DDD6FE] bg-white/90 px-4 py-3">
+              <p className="text-xs font-semibold text-[#5B21B6]">
+                Selected flow: <span className="font-bold">{selectedProfileForLabel}</span>
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-[#6B7280]">
+                {f.profileFor === 'Self'
+                  ? 'We will show your personal account details next.'
+                  : 'We will first collect your creator details, then candidate details separately.'}
+              </p>
+            </div>
+          )}
+
+          <div className="mt-5 flex items-center justify-end gap-3">
+            <button
+              type="button"
+              onClick={confirmProfileForSelection}
+              disabled={!f.profileFor || (f.profileFor === 'Other' && !f.profileForOther.trim())}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#6C5CE7] px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(108,92,231,0.24)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Continue <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </motion.div>,
+      document.body,
+    );
+  };
+
+  const renderStep = () => {
+    if (step === 1) return (
+      <div className="space-y-4">
+        {!showProfileForPrompt && (
+          <>
+            <div className="rounded-[28px] border border-[#DDD6FE] bg-[linear-gradient(135deg,#FCFBFF_0%,#F5F3FF_100%)] p-5 shadow-[0_10px_30px_rgba(108,92,231,0.08)] space-y-4">
+              <div className="flex items-start gap-3">
+                <div className="flex size-10 items-center justify-center rounded-2xl bg-[#6C5CE7] text-white shadow-[0_8px_20px_rgba(108,92,231,0.25)]">
+                  <User className="w-4 h-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8B5CF6]">Signup Flow</p>
+                  <h3 className="text-lg font-bold text-[#1A1A1A] mt-1">Profile is being created for {selectedProfileForLabel}</h3>
+                  <p className="text-sm text-[#6B7280] mt-1 leading-relaxed">
+                    This selection shapes the signup path and what details we ask first.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowProfileForPrompt(true)}
+                  className="rounded-xl border border-[#D8CCFF] bg-white px-3 py-2 text-xs font-semibold text-[#6C5CE7] transition-colors hover:bg-[#F5F3FF]"
+                >
+                  Change
+                </button>
+              </div>
+
+              {f.profileFor === 'Self' ? (
+                <div className="flex items-start gap-2.5 rounded-2xl border border-[#BBF7D0] bg-[#F0FDF4] px-3.5 py-3">
+                  <span className="text-[#16A34A] text-sm mt-0.5">✓</span>
+                  <p className="text-xs text-[#15803D] leading-relaxed">
+                    This will continue as a self-signup. Your personal details below will also become your login credentials.
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-[#DDD6FE] bg-white/85 px-4 py-3">
+                  <p className="text-xs font-semibold text-[#5B21B6]">
+                    Profile selected: <span className="font-bold">{selectedProfileForLabel}</span>
+                  </p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-[#6B7280]">
+                    We will collect your creator details first, then the candidate details for profile and invite setup.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {f.profileFor !== 'Self' && (
+              <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-4 space-y-4">
+                <div className="flex items-center gap-2">
+                  <div className="flex-1 h-px bg-[#E5E7EB]" />
+                  <span className="rounded-full bg-[#EDE9FE] px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-[#5B21B6] whitespace-nowrap">Profile Creator's Details</span>
+                  <div className="flex-1 h-px bg-[#E5E7EB]" />
+                </div>
+                <p className="text-[11px] text-[#6B7280]">
+                  Since you are creating this profile for your <span className="font-semibold text-[#6C5CE7]">{selectedProfileForLabel}</span>, please provide your own details below.
+                </p>
+                <p className="text-[11px] font-semibold text-[#7C2D12] bg-[#FFF7ED] border border-[#FED7AA] rounded-lg px-3 py-2">
+                  Enter only your own (creator) information in this section. {selectedProfileForLabel ? `${selectedProfileForLabel}'s` : 'The candidate\'s'} details should be filled in the Candidate Details section below.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="sm:col-span-2">
+                    <Label>Your Full Name</Label>
+                    <div className="flex gap-2">
+                      <TitleSelect value={f.creatorTitle} onChange={(v) => set('creatorTitle', v)} />
+                      <div className="relative flex-1">
+                        <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
+                        <input type="text" value={f.creatorName} onChange={(e) => set('creatorName', e.target.value)} placeholder="Enter creator's first name and last name" className={`${inputCls} pl-10`} />
+                      </div>
+                    </div>
+                    {f.creatorTitle === 'Other' && (
+                      <div className="mt-2">
+                        <input
+                          type="text"
+                          value={f.creatorTitleOther}
+                          onChange={(e) => set('creatorTitleOther', e.target.value)}
+                          placeholder="Please specify title"
+                          className={inputCls}
+                        />
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <Label>Your Relation to Candidate</Label>
+                    <Select value={f.creatorRelation} onValueChange={(v) => set('creatorRelation', v)}>
+                      <SelectTrigger><SelectValue placeholder="Select relation of creator with candidate" /></SelectTrigger>
+                      <SelectContent>
+                        {['Father', 'Mother', 'Brother', 'Sister', 'Uncle (Kaka)', 'Uncle (Mama)', 'Aunt (Kaki)', 'Aunt (Mami)', 'Guardian', 'Friend', 'Other'].map((o) => (
+                          <SelectItem key={o} value={o}>{o}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Gender</Label>
+                    <ButtonGroup options={['Male', 'Female']} value={f.creatorGender} onChange={(v) => set('creatorGender', v)} />
+                  </div>
+                  <div>
+                    <Label>Your Phone Number</Label>
+                    <div className="relative">
+                      <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
+                      <input
+                        type="tel"
+                        value={f.creatorPhone}
+                        onChange={(e) => {
+                          set('creatorPhone', e.target.value);
+                          if (creatorPhoneVerified) {
+                            setCreatorPhoneVerified(false);
+                            setCreatorPhoneOtp('');
+                            setCreatorPhoneOtpSent(false);
+                          }
+                        }}
+                        placeholder="+91 XXXXX XXXXX"
+                        className={`${inputCls} pl-10`}
+                      />
+                    </div>
+                    {f.creatorPhone && !isValidPhone(f.creatorPhone) && (
+                      <p className="mt-1 text-xs text-[#EF4444]">Please enter a valid 10-digit phone number.</p>
+                    )}
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!isValidPhone(f.creatorPhone)) return;
+                          setCreatorPhoneOtpSent(true);
+                          setCreatorPhoneVerified(false);
+                          setCreatorPhoneOtp('');
+                        }}
+                        className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-semibold text-[#374151] hover:bg-[#F9FAFB]"
+                      >
+                        {creatorPhoneOtpSent ? 'Resend OTP' : 'Send OTP'}
+                      </button>
+                      {creatorPhoneVerified && <span className="text-xs font-semibold text-[#16A34A]">Phone verified</span>}
+                    </div>
+                    {creatorPhoneOtpSent && !creatorPhoneVerified && (
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          value={creatorPhoneOtp}
+                          onChange={(e) => setCreatorPhoneOtp(e.target.value.replace(/\D/g, ''))}
+                          placeholder="Enter 6-digit OTP"
+                          className="h-10 rounded-lg border border-[#E5E7EB] px-3 text-sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (creatorPhoneOtp.length !== 6) return;
+                            setCreatorPhoneVerified(true);
+                          }}
+                          className="rounded-lg bg-[#6C5CE7] px-3 py-2 text-xs font-semibold text-white hover:opacity-90"
+                        >
+                          Verify OTP
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <Label>Your Email ID</Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
+                      <input type="email" value={f.creatorEmail} onChange={(e) => set('creatorEmail', e.target.value)} placeholder="your@email.com" className={`${inputCls} pl-10`} />
+                    </div>
+                    {f.creatorEmail && !isValidEmail(f.creatorEmail) && (
+                      <p className="mt-1 text-xs text-[#EF4444]">Please enter a valid email address.</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <Label>Your Login Password <span className="text-[#9CA3AF] font-normal">- your account only</span></Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
+                      <input
+                        type={showPwd ? 'text' : 'password'}
+                        value={f.password}
+                        onChange={(e) => set('password', e.target.value)}
+                        placeholder="Create a strong password"
+                        className={`${inputCls} pl-10 pr-10`}
+                      />
+                      <button type="button" onClick={() => setShowPwd((prev) => !prev)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#6B7280]">
+                        {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                    <p className="mt-1 text-[11px] text-[#6B7280]">Use at least 6 letters, 1 number, and 1 special character.</p>
+                    {f.password && !passwordRegex.test(f.password) && (
+                      <p className="mt-1 text-xs text-[#EF4444]">Password must include at least 6 letters, 1 number, and 1 special character.</p>
+                    )}
+                  </div>
+                  <div>
+                    <Label>Confirm Your Password</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
+                      <input
+                        type={showCPwd ? 'text' : 'password'}
+                        value={f.confirmPassword}
+                        onChange={(e) => set('confirmPassword', e.target.value)}
+                        placeholder="Re-enter your password"
+                        className={`${inputCls} pl-10 pr-10`}
+                      />
+                      <button type="button" onClick={() => setShowCPwd((prev) => !prev)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#6B7280]">
+                        {showCPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                    {f.confirmPassword && f.password !== f.confirmPassword && (
+                      <p className="mt-1 text-xs text-[#EF4444]">Passwords do not match.</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setShowAccessInfo((prev) => !prev)}
+                    className="w-full flex items-center justify-between px-3.5 py-2.5 text-left"
+                  >
+                    <p className="text-xs font-bold text-[#1D4ED8]">How access works — two independent identities</p>
+                    <span className={`text-[#1D4ED8] text-xs font-semibold transition-transform duration-200 ${showAccessInfo ? 'rotate-180' : ''}`}>▾</span>
+                  </button>
+                  {showAccessInfo && (
+                    <div className="px-3.5 pb-3 space-y-1.5 border-t border-[#BFDBFE]">
+                      <p className="text-[11px] text-[#1E40AF] leading-relaxed pt-2.5">
+                        You and the candidate are <span className="font-semibold">separate users</span> with completely <span className="font-semibold">independent logins</span>. No credentials are ever shared.
+                      </p>
+                      <div className="space-y-1.5">
+                        <div className="flex items-start gap-2">
+                          <span className="text-[#1D4ED8] font-bold text-xs flex-shrink-0 mt-0.5">①</span>
+                          <p className="text-[11px] text-[#1E40AF]"><span className="font-semibold">You (creator)</span> register now using your own credentials. The password above is yours alone.</p>
+                        </div>
+                        <div className="flex items-start gap-2">
+                          <span className="text-[#1D4ED8] font-bold text-xs flex-shrink-0 mt-0.5">②</span>
+                          <p className="text-[11px] text-[#1E40AF]"><span className="font-semibold">The candidate</span> receives an invite to their phone/email after you submit. They verify via OTP and set up their own login independently.</p>
+                        </div>
+                        <div className="flex items-start gap-2">
+                          <span className="text-[#1D4ED8] font-bold text-xs flex-shrink-0 mt-0.5">③</span>
+                          <p className="text-[11px] text-[#1E40AF]">Chats and private communications belong <span className="font-semibold">only to the candidate</span>. You will not have access to their conversations.</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-[#DDD6FE] bg-[#F5F3FF] overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setShowAccessSummary((prev) => !prev)}
+                    className="w-full flex items-center justify-between px-4 py-3 text-left"
+                  >
+                    <div className="flex items-center gap-2">
+                      <div className="w-5 h-5 rounded-md bg-[#6C5CE7] flex items-center justify-center flex-shrink-0">
+                        <Lock className="w-3 h-3 text-white" />
+                      </div>
+                      <p className="text-xs font-bold text-[#4C1D95]">Security &amp; access summary</p>
+                    </div>
+                    <span className={`text-[#6C5CE7] text-xs font-semibold transition-transform duration-200 ${showAccessSummary ? 'rotate-180' : ''}`}>▾</span>
+                  </button>
+                  {showAccessSummary && (
+                    <div className="px-4 pb-3.5 space-y-2.5 border-t border-[#DDD6FE]">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-3">
+                        <div className="bg-white border border-[#DDD6FE] rounded-lg px-3 py-2.5 space-y-1.5">
+                          <p className="text-[10px] font-bold text-[#6C5CE7] uppercase tracking-wide mb-0.5">You — Creator (registers now)</p>
+                          <p className="text-[11px] text-[#374151]">• Own independent login</p>
+                          <p className="text-[11px] text-[#374151]">• Full profile management access</p>
+                          <p className="text-[11px] font-medium text-[#DC2626]">✗ No access to candidate's chats</p>
+                        </div>
+                        <div className="bg-white border border-[#DDD6FE] rounded-lg px-3 py-2.5 space-y-1.5">
+                          <p className="text-[10px] font-bold text-[#6C5CE7] uppercase tracking-wide mb-0.5">Candidate — {f.profileFor} (invited after)</p>
+                          <p className="text-[11px] text-[#374151]">• Receives invite via phone/email</p>
+                          <p className="text-[11px] text-[#374151]">• Sets own login via OTP verification</p>
+                          <p className="text-[11px] text-[#374151]">• Full profile management access</p>
+                          <p className="text-[11px] font-medium text-[#16A34A]">✓ Exclusive access to their chats</p>
+                        </div>
+                      </div>
+                      <p className="text-[10px] text-[#7C3AED] font-medium">✓ No shared credentials. Each person authenticates independently. Chats are user-level, not profile-level.</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className="rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] p-4 space-y-4">
+              <div>
+                <p className="inline-flex rounded-full bg-[#DBEAFE] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#1D4ED8]">{f.profileFor === 'Self' ? 'Your Details' : 'Candidate Details'}</p>
+                <p className="text-sm font-semibold text-[#1A1A1A] mt-1">
+                  {f.profileFor === 'Self' ? 'Set up your primary account information' : `Enter ${f.profileFor === 'Other' ? 'the candidate' : `your ${f.profileFor.toLowerCase()}`}'s details for profile creation and invite.`}
+                </p>
+                {f.profileFor !== 'Self' && (
+                  <>
+                    <p className="mt-1 text-[11px] text-[#6B7280]">Candidate phone/email below are for invite delivery only. OTP and password setup happen later for the candidate.</p>
+                    <p className="mt-1 text-[11px] font-semibold text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg px-3 py-2">
+                      (This is candidate details section. Do not enter profile creator details here.)
+                    </p>
+                  </>
+                )}
+              </div>
+
+              <div>
+                <Label>Full Name</Label>
+                <div className="flex gap-2">
+                  <TitleSelect value={f.nameTitle} onChange={(v) => set('nameTitle', v)} />
+                  <div className="relative flex-1">
+                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
+                    <input type="text" value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="Enter candidate's first name and last name" className={`${inputCls} pl-10`} />
+                  </div>
+                </div>
+                {f.nameTitle === 'Other' && (
+                  <div className="mt-2">
+                    <input
+                      type="text"
+                      value={f.nameTitleOther}
+                      onChange={(e) => set('nameTitleOther', e.target.value)}
+                      placeholder="Please specify title"
+                      className={inputCls}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <Label>Email Address</Label>
+                  <div className="relative">
+                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
+                    <input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} placeholder="you@example.com" className={`${inputCls} pl-10`} />
+                  </div>
+                  {f.email && !isValidEmail(f.email) && (
+                    <p className="mt-1 text-xs text-[#EF4444]">Please enter a valid email address.</p>
+                  )}
+                </div>
+                <div>
+                  <Label>Phone Number</Label>
+                  <div className="relative">
+                    <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
+                    <input
+                      type="tel"
+                      value={f.phone}
+                      onChange={(e) => {
+                        set('phone', e.target.value);
+                        if (candidatePhoneVerified) {
+                          setCandidatePhoneVerified(false);
+                          setCandidatePhoneOtp('');
+                          setCandidatePhoneOtpSent(false);
+                        }
+                      }}
+                      placeholder="+91 XXXXX XXXXX"
+                      className={`${inputCls} pl-10`}
+                    />
+                  </div>
+                  {f.phone && !isValidPhone(f.phone) && (
+                    <p className="mt-1 text-xs text-[#EF4444]">Please enter a valid 10-digit phone number.</p>
+                  )}
+                  {f.profileFor === 'Self' && (
+                    <>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!isValidPhone(f.phone)) return;
+                            setCandidatePhoneOtpSent(true);
+                            setCandidatePhoneVerified(false);
+                            setCandidatePhoneOtp('');
+                          }}
+                          className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-semibold text-[#374151] hover:bg-[#F9FAFB]"
+                        >
+                          {candidatePhoneOtpSent ? 'Resend OTP' : 'Send OTP'}
+                        </button>
+                        {candidatePhoneVerified && <span className="text-xs font-semibold text-[#16A34A]">Phone verified</span>}
+                      </div>
+                      {candidatePhoneOtpSent && !candidatePhoneVerified && (
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            value={candidatePhoneOtp}
+                            onChange={(e) => setCandidatePhoneOtp(e.target.value.replace(/\D/g, ''))}
+                            placeholder="Enter 6-digit OTP"
+                            className="h-10 rounded-lg border border-[#E5E7EB] px-3 text-sm"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (candidatePhoneOtp.length !== 6) return;
+                              setCandidatePhoneVerified(true);
+                            }}
+                            className="rounded-lg bg-[#6C5CE7] px-3 py-2 text-xs font-semibold text-white hover:opacity-90"
+                          >
+                            Verify OTP
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <Label>Date of Birth</Label>
+                  <input type="date" value={f.dob} onChange={(e) => set('dob', e.target.value)} max={candidateDobMax} className={inputCls} />
+                  <p className="mt-1 text-[11px] text-[#6B7280]">Minimum age: {f.gender === 'Female' ? '18' : '21'} years</p>
+                </div>
+                <div>
+                  <Label>Gender</Label>
+                  <ButtonGroup options={['Male', 'Female']} value={f.gender} onChange={(v) => set('gender', v)} />
+                </div>
+              </div>
+            </div>
+
+            {f.profileFor === 'Self' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <Label>Password</Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
+                    <input
+                      type={showPwd ? 'text' : 'password'}
+                      value={f.password}
+                      onChange={(e) => set('password', e.target.value)}
+                      placeholder="Create a strong password"
+                      className={`${inputCls} pl-10 pr-10`}
+                    />
+                    <button type="button" onClick={() => setShowPwd((prev) => !prev)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#6B7280]">
+                      {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  <p className="mt-1 text-[11px] text-[#6B7280]">Use at least 6 letters, 1 number, and 1 special character.</p>
+                  {f.password && !passwordRegex.test(f.password) && (
+                    <p className="mt-1 text-xs text-[#EF4444]">Password must include at least 6 letters, 1 number, and 1 special character.</p>
+                  )}
+                </div>
+                <div>
+                  <Label>Confirm Password</Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
+                    <input
+                      type={showCPwd ? 'text' : 'password'}
+                      value={f.confirmPassword}
+                      onChange={(e) => set('confirmPassword', e.target.value)}
+                      placeholder="Re-enter your password"
+                      className={`${inputCls} pl-10 pr-10`}
+                    />
+                    <button type="button" onClick={() => setShowCPwd((prev) => !prev)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#6B7280]">
+                      {showCPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {f.confirmPassword && f.password !== f.confirmPassword && (
+                    <p className="mt-1 text-xs text-[#EF4444]">Passwords do not match.</p>
+                  )}
+                </div>
+              </div>
+            )}
+
+          </>
+        )}
+      </div>
+    );
+
+    if (step === 2) return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label>Marital Status</Label>
+            <Select value={f.maritalStatus} onValueChange={(v) => set('maritalStatus', v)}>
+              <SelectTrigger><SelectValue placeholder="Select status" /></SelectTrigger>
+              <SelectContent>
+                {['Never Married', 'Divorced', 'Widowed', 'Separated', 'Nominal Divorce'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>Height</Label>
+            <Select value={f.height} onValueChange={(v) => set('height', v)}>
+              <SelectTrigger><SelectValue placeholder="Select height" /></SelectTrigger>
+              <SelectContent>
+                {HEIGHTS.map((height) => <SelectItem key={height} value={height}>{height}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>Gotra</Label>
+            <SelectWithOtherInput
+              value={f.gotra}
+              onValueChange={(v) => set('gotra', v)}
+              options={['Kashyap', 'Bharadwaj', 'Vasishtha', 'Atri', 'Gautama', 'Agastya', 'Vishwamitra', 'Garg', 'Other']}
+              selectPlaceholder="Select Gotra"
+              otherValue="Other"
+              otherInputValue={f.gotraOther}
+              onOtherInputChange={(v) => set('gotraOther', v)}
+              otherInputPlaceholder="Enter your gotra"
+              clearOtherOnChange
+            />
+          </div>
+          <div>
+            <Label>Kuldevi</Label>
+            <Select value={f.kuldevi} onValueChange={(v) => set('kuldevi', v)}>
+              <SelectTrigger><SelectValue placeholder="Select Kuldevi" /></SelectTrigger>
+              <SelectContent>
+                {KuldeviOptions.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>Mother Tongue</Label>
+            <SelectWithOtherInput
+              value={f.motherTongue}
+              onValueChange={(v) => set('motherTongue', v)}
+              options={['Marathi', 'Hindi', 'Urdu', 'English', 'Gujarati', 'Punjabi', 'Bengali', 'Telugu', 'Tamil', 'Kannada', 'Malayalam', 'Odia', 'Other']}
+              selectPlaceholder="Select mother tongue"
+              otherValue="Other"
+              otherInputValue={f.motherTongueOther || ''}
+              onOtherInputChange={(v) => set('motherTongueOther', v)}
+              otherInputPlaceholder="Enter your mother tongue"
+              clearOtherOnChange
+            />
+          </div>
+          <div>
+            <Label>Partner Preferences</Label>
+            <SelectWithOtherInput
+              value={f.expectations[0] || ''}
+              onValueChange={(v) => set('expectations', [v])}
+              options={['Educated & Career-Oriented', 'Simple & Family-Oriented', 'Ambitious & Independent', 'Homely & Traditional', 'Spiritual & Values-Driven', 'Open-Minded & Modern', 'Caring & Supportive', 'Other']}
+              selectPlaceholder="Select preference"
+              otherValue="Other"
+              otherInputValue={f.expectationsOther}
+              onOtherInputChange={(v) => set('expectationsOther', v)}
+              otherInputPlaceholder="Describe what you're looking for..."
+              clearOtherOnChange
+            />
+          </div>
+        </div>
+
+        <div>
+          <Label>About Yourself</Label>
+          <textarea
+            value={f.about}
+            onChange={(e) => set('about', e.target.value)}
+            rows={4}
+            placeholder="Tell potential matches about yourself, your interests and what you are looking for..."
+            className={`${inputCls} resize-none`}
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+            Your Photos <span className="text-[#9CA3AF] font-normal">(up to 4)</span>
+          </label>
+          <p className="text-xs text-[#6B7280] mb-3">
+            Add clear, recent photos. The first photo will be your profile picture.
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {photos.map((photo, index) => (
+              <div key={index} className="relative aspect-square rounded-xl overflow-hidden border-2 border-[#6C5CE7] group">
+                <img src={photo.url} alt={`Photo ${index + 1}`} className="w-full h-full object-cover" />
+                {index === 0 && (
+                  <span className="absolute top-1.5 left-1.5 bg-[#6C5CE7] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
+                    Main
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => removePhoto(index)}
+                  className="absolute top-1.5 right-1.5 w-6 h-6 bg-[#EF4444] text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+            {photos.length < PHOTO_MAX && (
+              <label className="aspect-square rounded-xl border-2 border-dashed border-[#D1D5DB] hover:border-[#6C5CE7] hover:bg-[#F5F3FF] transition-colors cursor-pointer flex flex-col items-center justify-center gap-1.5">
+                <input
+                  type="file"
+                  accept=".jpg,.jpeg,.png"
+                  multiple
+                  className="hidden"
+                  onChange={(e) => { handlePhotoAdd(e.target.files); e.target.value = ''; }}
+                />
+                <div className="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center">
+                  <Plus className="w-4 h-4 text-[#9CA3AF]" />
+                </div>
+                <span className="text-xs text-[#9CA3AF]">Add Photo</span>
+                <span className="text-[10px] text-[#C4C9D4]">{photos.length}/{PHOTO_MAX}</span>
+              </label>
+            )}
+          </div>
+          <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
+            <span className="text-[11px] text-[#9CA3AF]">• JPG or PNG only</span>
+            <span className="text-[11px] text-[#9CA3AF]">• Max 5MB per photo</span>
+            <span className="text-[11px] text-[#9CA3AF]">• Min 200×200px</span>
+            <span className="text-[11px] text-[#9CA3AF]">• Up to 4 photos</span>
+          </div>
+          {photoError && (
+            <p className="mt-2 text-xs text-[#EF4444] flex items-center gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" /> {photoError}
+            </p>
+          )}
+        </div>
+      </div>
+    );
+
+    if (step === 3) {
+      return (
+        <SignupStep3
+          f={f}
+          set={set}
+          hobbies={hobbies}
+          toggleHobby={toggleHobby}
+          otherHobbyInput={otherHobbyInput}
+          setOtherHobbyInput={setOtherHobbyInput}
+          showOtherHobbyInput={showOtherHobbyInput}
+          setShowOtherHobbyInput={setShowOtherHobbyInput}
+          setHobbies={setHobbies}
+        />
+      );
+    }
+
+    if (step === 4) {
+      return (
+        <SignupStep4
+          f={f}
+          set={set}
+          educations={educations}
+          setEdu={setEdu}
+          addEducation={addEducation}
+          removeEducation={removeEducation}
+          employments={employments}
+          setEmp={setEmp}
+          addEmployment={addEmployment}
+          removeEmployment={removeEmployment}
+          businesses={businesses}
+          setBiz={setBiz}
+          addBusiness={addBusiness}
+          removeBusiness={removeBusiness}
+          incomeSources={incomeSources}
+          setIncomeSrc={setIncomeSrc}
+          addIncomeSource={addIncomeSource}
+          removeIncomeSource={removeIncomeSource}
+        />
+      );
+    }
+
+    if (step === 5) {
+      return (
+        <SignupStep5
+          f={f}
+          set={set}
+          siblings={siblings}
+          setSib={setSib}
+          addSibling={addSibling}
+          removeSibling={removeSibling}
+          kakas={kakas}
+          setKaka={setKaka}
+          addKaka={addKaka}
+          removeKaka={removeKaka}
+          mamas={mamas}
+          setMama={setMama}
+          addMama={addMama}
+          removeMama={removeMama}
+          fuvas={fuvas}
+          setFuva={setFuva}
+          addFuva={addFuva}
+          removeFuva={removeFuva}
+          mavsas={mavsas}
+          setMavsa={setMavsa}
+          addMavsa={addMavsa}
+          removeMavsa={removeMavsa}
+          customRelatives={customRelatives}
+          setCustomRel={setCustomRel}
+          addCustomRelative={addCustomRelative}
+          removeCustomRelative={removeCustomRelative}
+          addresses={addresses}
+          setAddr={setAddr}
+          addAddress={addAddress}
+          removeAddress={removeAddress}
+        />
+      );
+    }
+
+    return null;
+  };
+
+  return (
+    <div className="h-screen flex overflow-hidden" style={{ colorScheme: 'light' }}>
+      {step === 1 && showProfileForPrompt && renderProfileForPromptModal()}
+
+      <div
+        className="hidden lg:flex lg:w-72 xl:w-80 flex-col justify-between p-10 relative overflow-hidden flex-shrink-0 h-screen sticky top-0"
+        style={{ background: 'linear-gradient(160deg, #1A1A2E 0%, #2D1B69 100%)' }}
+      >
+        <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full" style={{ background: 'radial-gradient(circle, rgba(108,92,231,0.3) 0%, transparent 70%)' }} />
+        <div className="flex items-center gap-3 relative z-10">
+          <div className="w-9 h-9 bg-gradient-to-br from-[#6C5CE7] to-[#A29BFE] rounded-xl flex items-center justify-center shadow">
+            <Heart className="w-4 h-4 text-white fill-white" />
+          </div>
+          <span className="font-bold text-white text-lg">Wani Connect</span>
+        </div>
+
+        <div className="relative z-10">
+          {STEPS.map((stepItem, index) => {
+            const done = step > stepItem.id;
+            const active = step === stepItem.id;
+            const Icon = stepItem.icon;
+            return (
+              <div key={stepItem.id} className="flex gap-4">
+                <div className="flex flex-col items-center">
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 ${done ? 'bg-[#22C55E]' : active ? 'bg-[#6C5CE7]' : 'bg-white/10'}`}>
+                    {done ? <Check className="w-5 h-5 text-white" /> : <Icon className={`w-4 h-4 ${active ? 'text-white' : 'text-white/35'}`} />}
+                  </div>
+                  {index < STEPS.length - 1 && <div className={`w-px h-8 my-1.5 transition-colors duration-300 ${done ? 'bg-[#22C55E]/60' : 'bg-white/12'}`} />}
+                </div>
+                <div className="pb-6">
+                  <div className={`text-sm font-semibold transition-colors ${active ? 'text-white' : done ? 'text-white/60' : 'text-white/25'}`}>{stepItem.label}</div>
+                  <div className={`text-xs mt-0.5 transition-colors ${active ? 'text-white/55' : 'text-white/18'}`}>{stepItem.desc}</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <p className="text-xs text-white/25 leading-relaxed relative z-10">
+          Your information is encrypted and never shared without your consent.
+        </p>
+      </div>
+
+      <div className="flex-1 flex flex-col bg-[#F8F9FB] overflow-y-auto">
+        <div className="lg:hidden bg-white border-b border-[#E5E7EB] px-5 py-4 flex items-center gap-4 sticky top-0 z-10">
+          <div className="w-8 h-8 bg-gradient-to-br from-[#6C5CE7] to-[#A29BFE] rounded-lg flex items-center justify-center flex-shrink-0">
+            <Heart className="w-4 h-4 text-white fill-white" />
+          </div>
+          <div className="flex-1">
+            <div className="h-1.5 bg-[#E5E7EB] rounded-full overflow-hidden">
+              <div className="h-full rounded-full transition-all duration-300" style={{ width: `${completedPct}%`, background: 'linear-gradient(90deg,#6C5CE7,#A29BFE)' }} />
+            </div>
+            <p className="text-xs text-[#6B7280] mt-1">{progressHeadline} - {progressSubline}</p>
+          </div>
+        </div>
+
+        <div className="flex-1 p-5 sm:p-8 lg:p-10">
+          <div className="w-full">
+            <motion.div key={step} initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.28 }}>
+              <div className="mb-6">
+                <div className="flex items-center justify-between gap-4 mb-0">
+                  <h2 className="text-2xl font-bold text-[#1A1A1A]">{stepTitles[step - 1]}</h2>
+                  <div className="flex-shrink-0 flex items-center gap-2.5 bg-[#F5F3FF] border border-[#EDE9FE] px-3.5 py-2 rounded-2xl shadow-sm">
+                    <div className="relative w-10 h-10">
+                      <svg viewBox="0 0 40 40" className="w-full h-full -rotate-90">
+                        <circle cx="20" cy="20" r="15" fill="none" stroke="#EDE9FE" strokeWidth="3.5" />
+                        <circle
+                          cx="20" cy="20" r="15" fill="none" stroke="url(#stepGrad)" strokeWidth="3.5" strokeLinecap="round"
+                          strokeDasharray={`${2 * Math.PI * 15}`}
+                          strokeDashoffset={`${2 * Math.PI * 15 * (1 - completedPct / 100)}`}
+                          style={{ transition: 'stroke-dashoffset 0.4s ease' }}
+                        />
+                        <defs>
+                          <linearGradient id="stepGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stopColor="#6C5CE7" />
+                            <stop offset="100%" stopColor="#A29BFE" />
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
+                        <span className="text-[11px] font-black text-[#6C5CE7]">{remainingSteps}</span>
+                        <span className="text-[8px] text-[#A29BFE] font-semibold">left</span>
+                      </div>
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-black text-[#6C5CE7] leading-tight">{remainingPct}%</span>
+                      <span className="text-[10px] text-[#A29BFE] font-medium leading-tight">left</span>
+                    </div>
+                  </div>
+                </div>
+                <p className="text-[#6B7280] text-sm">{stepDescs[step - 1]}</p>
+              </div>
+
+              <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-[0_4px_24px_rgba(0,0,0,0.06)] mb-6 w-full">
+                {renderStep()}
+              </div>
+
+              <div className="flex flex-col gap-3">
+                {(step === 1 || step === 2) && (
+                  <div className="flex items-center gap-3 p-3.5 rounded-xl border border-dashed border-[#DDD6FE] bg-[#F5F3FF]">
+                    <div className="w-8 h-8 rounded-lg bg-[#6C5CE7]/10 flex items-center justify-center flex-shrink-0">
+                      <Check className="w-4 h-4 text-[#6C5CE7]" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-semibold text-[#4C1D95]">In a hurry? Create your profile now</p>
+                      <p className="text-[11px] text-[#7C3AED]/70 leading-snug">
+                        {f.profileFor === 'Self'
+                          ? 'Minimum required: your name, phone, and password. You can fill in the remaining details from your profile page later.'
+                          : 'Minimum required: creator name, creator phone, candidate name, and candidate invite phone/email. You can fill in the remaining details later.'}
+                      </p>
+                    </div>
+                    <button onClick={() => setShowSkipModal(true)} className="flex-shrink-0 flex items-center gap-1.5 text-xs font-semibold text-white bg-[#6C5CE7] hover:opacity-90 transition-opacity px-3.5 py-2 rounded-lg whitespace-nowrap">
+                      Create Profile <Check className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between">
+                  <div>
+                    {step > 1 ? (
+                      <button onClick={() => setStep((prev) => prev - 1)} className="flex items-center gap-2 text-sm font-medium text-[#6B7280] hover:text-[#1A1A1A] border border-[#E5E7EB] bg-white hover:border-[#D1D5DB] px-4 py-3 rounded-xl transition-colors">
+                        <ChevronLeft className="w-4 h-4" /> Back
+                      </button>
+                    ) : (
+                      <button onClick={() => navigate('/login')} className="text-sm text-[#6B7280] hover:text-[#1A1A1A]">
+                        Have an account? <span className="text-[#6C5CE7] font-semibold">Sign In</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <button
+                    onClick={() => step < STEPS.length ? setStep((prev) => prev + 1) : navigate('/home')}
+                    className="flex items-center gap-2 text-sm font-semibold text-white px-6 py-3 rounded-xl hover:opacity-90 transition-opacity"
+                    style={{ background: 'linear-gradient(135deg,#6C5CE7,#A29BFE)', boxShadow: '0 4px 16px rgba(108,92,231,0.3)' }}
+                  >
+                    {step < STEPS.length ? <>Continue <ChevronRight className="w-4 h-4" /></> : <>Create Profile <Check className="w-4 h-4" /></>}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {showSkipModal && (
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm px-4 pb-4 sm:pb-0">
+            <motion.div
+              initial={{ opacity: 0, y: 40, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 40, scale: 0.97 }}
+              transition={{ duration: 0.2 }}
+              className="bg-white rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.2)] w-full max-w-md overflow-hidden"
+            >
+              <div className="relative px-6 pt-6 pb-5 border-b border-[#F3F4F6]">
+                <button onClick={() => setShowSkipModal(false)} className="absolute right-4 top-4 text-[#9CA3AF] hover:text-[#1A1A1A] transition-colors">
+                  <X className="w-5 h-5" />
+                </button>
+                <div className="flex items-start gap-3.5">
+                  <div className="w-11 h-11 rounded-xl bg-[#FEF3C7] flex items-center justify-center flex-shrink-0">
+                    <AlertTriangle className="w-5 h-5 text-[#F59E0B]" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-[#1A1A1A] leading-snug">Create profile with incomplete info?</h3>
+                    <p className="text-xs text-[#6B7280] mt-1">You can always fill in the rest from your profile settings later.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="px-6 py-5">
+                <div className="flex gap-3">
+                  <button onClick={() => setShowSkipModal(false)} className="flex-1 py-2.5 border border-[#E5E7EB] rounded-xl text-sm font-medium text-[#6B7280] hover:bg-[#F8F9FB] transition-colors">
+                    Keep Filling
+                  </button>
+                  <button
+                    onClick={() => { setShowSkipModal(false); navigate('/home'); }}
+                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white hover:opacity-90 transition-opacity"
+                    style={{ background: 'linear-gradient(135deg,#6C5CE7,#A29BFE)' }}
+                  >
+                    Yes, Create Profile
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

@@ -1,0 +1,2 @@
+# Backend CI — runs on push to main
+# Steps: install, lint, test, build
