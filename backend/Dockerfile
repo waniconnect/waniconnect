@@ -6,7 +6,7 @@
 # ---------------------------------------------------------------------------
 
 # ── Stage 1: builder ───────────────────────────────────────────────────────
-FROM node:22-alpine3.22 AS builder
+FROM cgr.dev/chainguard/node:latest-dev AS builder
 
 WORKDIR /app
 
@@ -25,7 +25,7 @@ RUN npm prune --omit=dev
 
 
 # ── Stage 2: runner ────────────────────────────────────────────────────────
-FROM node:22-alpine3.22 AS runner
+FROM cgr.dev/chainguard/node:latest-dev AS runner
 
 WORKDIR /app
 
