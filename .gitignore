@@ -6,6 +6,10 @@ backend/node_modules/
 build/
 backend/dist/
 
+# Runtime/generated data (do not commit)
+backend/backups/
+backend/storage/
+
 # Environment variables
 .env
 .env.local
