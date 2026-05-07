@@ -2,7 +2,7 @@
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '../../components/ui/select';
-import { TITLES } from '../../../config/constants';
+import { TITLES, FAMILY_TYPE_OPTIONS, SIBLING_TYPE_OPTIONS } from '../../../config/constants';
 
 const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] focus:outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10 transition-all';
 
@@ -73,7 +73,7 @@ export function SignupStep5({
         <SectionHeader icon={Users} title="Family Overview" />
         <div>
           <Label>Family Type</Label>
-          <ButtonGroup options={['Nuclear', 'Joint', 'Extended']} value={f.familyType} onChange={(v) => set('familyType', v)} />
+          <ButtonGroup options={FAMILY_TYPE_OPTIONS} value={f.familyType} onChange={(v) => set('familyType', v)} />
         </div>
       </div>
 
@@ -162,7 +162,7 @@ export function SignupStep5({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className="flex border border-[#E5E7EB] rounded-lg overflow-hidden text-xs font-semibold">
-                      {['Brother', 'Sister'].map((t) => (
+                      {SIBLING_TYPE_OPTIONS.map((t) => (
                         <button key={t} type="button" onClick={() => setSib(idx, 'type', t)}
                           className={`px-3 py-1.5 transition-colors ${sib.type === t ? 'bg-[#6C5CE7] text-white' : 'bg-white text-[#6B7280] hover:text-[#6C5CE7]'}`}>
                           {t}

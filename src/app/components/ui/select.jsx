@@ -256,6 +256,98 @@ function SelectWithOtherInput({
   );
 }
 
+function MultiSelectWithOtherInput({
+  values = [],
+  onValuesChange,
+  options = [],
+  placeholder = "Select options",
+  otherValue = "Other",
+  otherInputValue,
+  onOtherInputChange,
+  otherInputPlaceholder = "Please specify",
+  className,
+}) {
+  const [open, setOpen] = React.useState(false);
+  const ref = React.useRef(null);
+
+  React.useEffect(() => {
+    const handler = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const toggle = (opt) => {
+    if (values.includes(opt)) {
+      onValuesChange?.(values.filter((v) => v !== opt));
+      if (opt === otherValue) onOtherInputChange?.("");
+    } else {
+      onValuesChange?.([...values, opt]);
+    }
+  };
+
+  const isOtherSelected = values.includes(otherValue);
+  const displayValues = values.filter((v) => v !== otherValue);
+  if (isOtherSelected) displayValues.push(otherInputValue ? otherInputValue : "Other");
+  const displayText = displayValues.length <= 3
+    ? displayValues.join(", ")
+    : `${displayValues.length} selected`;
+
+  return (
+    <div className={cn("flex w-full items-stretch gap-2", className)} ref={ref}>
+      <div className={cn("min-w-0 relative", isOtherSelected ? "sm:min-w-[160px] sm:flex-[0_0_45%]" : "flex-1")}>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className="flex w-full items-center justify-between gap-2 rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] px-4 py-3 text-sm text-left transition-all outline-none cursor-pointer hover:border-[#6C5CE7] focus-visible:border-[#6C5CE7] focus-visible:ring-2 focus-visible:ring-[#6C5CE7]/10"
+        >
+          <span className={cn("flex-1 min-w-0 truncate", values.length === 0 && "text-[#9CA3AF]")}>
+            {values.length === 0 ? placeholder : displayText}
+          </span>
+          <ChevronDownIcon className={cn("size-4 text-[#9CA3AF] flex-shrink-0 transition-transform duration-150", open && "rotate-180")} />
+        </button>
+        {open && (
+          <div className="absolute z-50 mt-1 w-full min-w-[220px] overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
+            <div className="p-1.5 max-h-[260px] overflow-y-auto">
+              {options.map((opt) => {
+                const checked = values.includes(opt);
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => toggle(opt)}
+                    className="flex w-full items-center gap-3 rounded-xl py-2.5 px-3 text-sm font-medium text-[#1A1A1A] transition-colors hover:bg-[#F5F3FF] hover:text-[#6C5CE7] cursor-pointer text-left"
+                  >
+                    <span
+                      className={cn(
+                        "flex size-4 flex-shrink-0 items-center justify-center rounded border transition-colors",
+                        checked ? "bg-[#6C5CE7] border-[#6C5CE7]" : "border-[#D1D5DB] bg-white",
+                      )}
+                    >
+                      {checked && <CheckIcon className="size-3 text-white" />}
+                    </span>
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+      {isOtherSelected && (
+        <input
+          type="text"
+          value={otherInputValue ?? ""}
+          onChange={(e) => onOtherInputChange?.(e.target.value)}
+          placeholder={otherInputPlaceholder}
+          className="flex-1 min-w-0 rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] px-4 py-3 text-sm text-[#1A1A1A] transition-all outline-none placeholder:text-[#9CA3AF] hover:border-[#6C5CE7] focus-visible:border-[#6C5CE7] focus-visible:ring-2 focus-visible:ring-[#6C5CE7]/10"
+        />
+      )}
+    </div>
+  );
+}
+
 export {
   Select,
   SelectContent,
@@ -267,4 +359,5 @@ export {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-  SelectWithOtherInput };
+  SelectWithOtherInput,
+  MultiSelectWithOtherInput };

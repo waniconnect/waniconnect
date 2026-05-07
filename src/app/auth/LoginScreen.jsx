@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
-import { motion, AnimatePresence } from 'motion/react';
-import { Heart, Mail, Lock, Eye, EyeOff, ShieldCheck, Users, Star, Phone, KeyRound } from 'lucide-react';
+import { motion } from 'motion/react';
+import { Heart, Mail, Lock, Eye, EyeOff, ShieldCheck, Users, Star, Phone, Info } from 'lucide-react';
+import { useAuthContext } from '../../context/AuthContext';
+import { login as loginUser } from '../../services/authService';
 
 // Detects if the value looks like a phone number (digits, spaces, +, dashes)
 function isPhone(val) {
@@ -11,15 +13,15 @@ function isPhone(val) {
 
 export function LoginScreen() {
   const navigate = useNavigate();
+  const { login: authLogin } = useAuthContext();
+
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
 
-  // OTP mode state
-  const [otpMode, setOtpMode] = useState(false);
-  const [otpSent, setOtpSent] = useState(false);
-  const [otp, setOtp] = useState('');
-  const [otpTimer, setOtpTimer] = useState(0);
+  // Async / error state
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const phoneDetected = isPhone(identifier);
 
@@ -34,36 +36,27 @@ export function LoginScreen() {
     return () => { obs.disconnect(); if (hadDark) html.classList.add('dark'); };
   }, []);
 
-  useEffect(() => {
-    if (otpTimer <= 0) return;
-    const t = setTimeout(() => setOtpTimer((v) => v - 1), 1000);
-    return () => clearTimeout(t);
-  }, [otpTimer]);
-
-  // Reset OTP mode if user changes identifier to non-phone
-  useEffect(() => {
-    if (!phoneDetected && otpMode) {
-      setOtpMode(false);
-      setOtpSent(false);
-      setOtp('');
+  // ── Password login ──────────────────────────────────────────────
+  const handlePasswordLogin = async () => {
+    if (!identifier.trim() || !password) {
+      setError('Please enter your email/phone and password.');
+      return;
     }
-  }, [phoneDetected]);
-
-  const handleSendOtp = () => {
-    setOtpSent(true);
-    setOtpTimer(30);
-  };
-
-  const handleSwitchToOtp = () => {
-    setOtpMode(true);
-    setPassword('');
-    setShowPwd(false);
-  };
-
-  const handleCancelOtp = () => {
-    setOtpMode(false);
-    setOtpSent(false);
-    setOtp('');
+    setError('');
+    setLoading(true);
+    try {
+      const result = await loginUser({ identifier: identifier.trim(), password });
+      authLogin(result.accessToken, result.user, result.profileId ?? null);
+      navigate('/home');
+    } catch (err) {
+      if (!err?.response) {
+        setError('Unable to reach server. Please ensure backend is running and try again.');
+      } else {
+        setError(err?.response?.data?.message || 'Invalid credentials. Please try again.');
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const inputCls = 'w-full py-3.5 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] focus:outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10 transition-all';
@@ -380,6 +373,14 @@ export function LoginScreen() {
             <h2 className="text-3xl font-bold text-[#1A1A1A] mb-1">Welcome back</h2>
             <p className="text-[#6B7280] text-base mb-7">Sign in to continue finding your match</p>
 
+            {/* Identity info strip */}
+            <div className="flex items-start gap-2.5 rounded-xl border border-[#E9D5FF] bg-[#F5F3FF] px-4 py-3 mb-6">
+              <Info className="w-3.5 h-3.5 text-[#7C3AED] flex-shrink-0 mt-0.5" />
+              <p className="text-[11px] text-[#5B21B6] leading-relaxed">
+                <strong>Profile Creator or Candidate?</strong> Both sign in independently with their own credentials. Candidate chats are exclusively accessible to the candidate.
+              </p>
+            </div>
+
             <div className="space-y-5">
               {/* Identifier field */}
               <div>
@@ -400,108 +401,56 @@ export function LoginScreen() {
                 </div>
               </div>
 
-              {/* Password or OTP section */}
-              <AnimatePresence mode="wait">
-                {!otpMode ? (
-                  <motion.div key="pwd" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.15 }}>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="block text-xs font-semibold text-[#374151]">Password</label>
-                      <button
-                        type="button"
-                        onClick={() => navigate('/forgot-password')}
-                        className="text-xs text-[#6C5CE7] font-semibold hover:underline"
-                      >
-                        Forgot Password?
-                      </button>
-                    </div>
-                    <div className="relative">
-                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
-                      <input
-                        type={showPwd ? 'text' : 'password'}
-                        placeholder="Enter your password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className={`${inputCls} pl-10 pr-10`}
-                      />
-                      <button type="button" onClick={() => setShowPwd((v) => !v)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#6B7280]">
-                        {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                  </motion.div>
-                ) : (
-                  <motion.div key="otp" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.15 }} className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <label className="block text-xs font-semibold text-[#374151]">One-Time Password</label>
-                      <button type="button" onClick={handleCancelOtp} className="text-xs text-[#6B7280] hover:text-[#1A1A1A]">
-                        Use password instead
-                      </button>
-                    </div>
-                    {!otpSent ? (
-                      <button
-                        type="button"
-                        onClick={handleSendOtp}
-                        className="w-full py-3 rounded-xl border-2 border-dashed border-[#6C5CE7] text-sm font-semibold text-[#6C5CE7] hover:bg-[#F5F3FF] transition-colors"
-                      >
-                        Send OTP to {identifier}
-                      </button>
-                    ) : (
-                      <>
-                        <div className="relative">
-                          <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
-                          <input
-                            type="text"
-                            inputMode="numeric"
-                            maxLength={6}
-                            placeholder="Enter 6-digit OTP"
-                            value={otp}
-                            onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-                            className={`${inputCls} pl-10 tracking-widest text-center font-bold text-lg`}
-                          />
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <p className="text-[11px] text-[#6B7280]">Sent to {identifier}. Valid 10 min.</p>
-                          <button
-                            type="button"
-                            onClick={handleSendOtp}
-                            disabled={otpTimer > 0}
-                            className="text-xs text-[#6C5CE7] font-semibold hover:underline disabled:opacity-40 disabled:no-underline"
-                          >
-                            {otpTimer > 0 ? `Resend (${otpTimer}s)` : 'Resend OTP'}
-                          </button>
-                        </div>
-                      </>
-                    )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {/* Password section */}
+              <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.15 }}>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-semibold text-[#374151]">Password</label>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/forgot-password')}
+                    className="text-xs text-[#6C5CE7] font-semibold hover:underline"
+                  >
+                    Forgot Password?
+                  </button>
+                </div>
+                <div className="relative">
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
+                  <input
+                    type={showPwd ? 'text' : 'password'}
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') handlePasswordLogin(); }}
+                    className={`${inputCls} pl-10 pr-10`}
+                  />
+                  <button type="button" onClick={() => setShowPwd((v) => !v)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#6B7280]">
+                    {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </motion.div>
             </div>
+
+            {/* Error message */}
+            {error && (
+              <motion.p
+                key={error}
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="text-xs text-red-500 font-medium mt-4 text-center"
+              >
+                {error}
+              </motion.p>
+            )}
 
             {/* Sign In button */}
             <button
-              onClick={() => navigate('/home')}
-              className="w-full py-4 rounded-xl text-white font-semibold text-sm mt-7 hover:opacity-90 transition-opacity"
+              onClick={handlePasswordLogin}
+              disabled={loading}
+              className="w-full py-4 rounded-xl text-white font-semibold text-sm mt-7 hover:opacity-90 transition-opacity disabled:opacity-60"
               style={{ background: 'linear-gradient(135deg,#6C5CE7,#A29BFE)', boxShadow: '0 4px 16px rgba(108,92,231,0.3)' }}
             >
-              {otpMode && otpSent ? 'Verify & Sign In' : 'Sign In'}
+              {loading ? 'Please wait…' : 'Sign In'}
             </button>
-
-            {/* Login via OTP — shown only when phone is detected and not already in OTP mode */}
-            <AnimatePresence>
-              {phoneDetected && !otpMode && (
-                <motion.button
-                  key="otp-btn"
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.2 }}
-                  type="button"
-                  onClick={handleSwitchToOtp}
-                  className="w-full py-3 rounded-xl border border-[#6C5CE7] text-sm font-semibold text-[#6C5CE7] mt-3 hover:bg-[#F5F3FF] transition-colors"
-                >
-                  Login via OTP instead
-                </motion.button>
-              )}
-            </AnimatePresence>
 
             <p className="text-center text-sm text-[#6B7280] mt-5">
               Don&#39;t have an account?{' '}

@@ -1,0 +1,75 @@
+/**
+ * Validates required environment variables before the application boots.
+ * Any missing variable causes an immediate process exit with a clear error message.
+ * This prevents the server from starting in a silently broken / insecure state.
+ */
+
+type EnvSpec = {
+	key: string;
+	description: string;
+};
+
+const REQUIRED_ENV_VARS: EnvSpec[] = [
+	{ key: 'DATABASE_URL',           description: 'PostgreSQL connection string' },
+	{ key: 'JWT_SECRET',             description: 'Secret used to sign/verify JWTs — must be strong and unique' },
+	{ key: 'RESEND_API_KEY',         description: 'Resend API key for transactional email delivery' },
+	{ key: 'AWS_ACCESS_KEY_ID',      description: 'AWS IAM access key for S3 operations' },
+	{ key: 'AWS_SECRET_ACCESS_KEY',  description: 'AWS IAM secret key for S3 operations' },
+	{ key: 'S3_BUCKET_NAME',         description: 'S3 bucket name for media storage' },
+	{ key: 'S3_PUBLIC_BASE_URL',     description: 'Public CDN/S3 base URL for serving media (e.g. CloudFront)' },
+	{ key: 'CHAT_ENCRYPTION_SECRET', description: 'Secret used to encrypt chat messages at rest — must differ from JWT_SECRET' },
+];
+
+export function validateEnv(): void {
+	const missing: string[] = [];
+
+	for (const { key } of REQUIRED_ENV_VARS) {
+		const value = process.env[key];
+		if (!value || value.trim() === '') {
+			missing.push(key);
+		}
+	}
+
+	if (missing.length > 0) {
+		const lines = missing.map((key) => {
+			const spec = REQUIRED_ENV_VARS.find((s) => s.key === key)!;
+			return `  • ${key.padEnd(25)} — ${spec.description}`;
+		});
+
+		process.stderr.write(
+			[
+				'',
+				'============================================================',
+				'  STARTUP FAILED: Missing required environment variables',
+				'============================================================',
+				...lines,
+				'',
+				'  Set these variables in your .env file (backend/.env) or',
+				'  in the deployment environment before starting the server.',
+				'============================================================',
+				'',
+			].join('\n'),
+		);
+
+		process.exit(1);
+	}
+
+	// Guard against the placeholder value that ships in the example .env
+	const jwtSecret = process.env.JWT_SECRET!;
+	if (jwtSecret === 'change-this-to-a-strong-secret') {
+		process.stderr.write(
+			'\nSTARTUP FAILED: JWT_SECRET is still set to the default placeholder.\n' +
+			'Replace it with a securely generated random value before running the server.\n\n',
+		);
+		process.exit(1);
+	}
+
+	// Prevent accidental key reuse: CHAT_ENCRYPTION_SECRET must differ from JWT_SECRET
+	if (process.env.CHAT_ENCRYPTION_SECRET === jwtSecret) {
+		process.stderr.write(
+			'\nSTARTUP FAILED: CHAT_ENCRYPTION_SECRET must not be the same as JWT_SECRET.\n' +
+			'Use a separate randomly generated secret for chat message encryption.\n\n',
+		);
+		process.exit(1);
+	}
+}

@@ -1,3 +1,3 @@
 // generateOtp()  — 6-digit code, store in DB with expiry
-// sendOtp()      — trigger SMS (Twilio / MSG91)
+// sendOtp()      — trigger email OTP delivery (SMS is currently disabled)
 // verifyOtp()    — check code + expiry, mark used

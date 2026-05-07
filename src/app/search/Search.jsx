@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router';
+import { useState, useRef, useEffect, useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Heart, Star, MapPin, Briefcase, GraduationCap,
@@ -9,192 +9,104 @@ import {
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar, NavbarUtils } from '../common/navbar';
+import { useAuthContext } from '../../context/AuthContext';
+import { setProfileInteraction } from '../../services/interactionsService';
+import { searchProfiles } from '../../services/searchService';
+import {
+  KuldeviOptions,
+  MANGLIK_OPTIONS,
+  MARITAL_STATUS_OPTIONS,
+  GOTRA_OPTIONS,
+  MOTHER_TONGUE_OPTIONS,
+  COMPLEXION_OPTIONS,
+  BLOOD_GROUP_OPTIONS,
+  EDUCATION_LEVEL_OPTIONS,
+  EMPLOYMENT_STATUS_OPTIONS,
+  DIET_OPTIONS,
+  EXERCISE_OPTIONS,
+  SMOKING_OPTIONS,
+  DRINKING_OPTIONS,
+  PRESET_HOBBIES,
+  FAMILY_TYPE_OPTIONS,
+  SEARCH_SORT_OPTIONS,
+  SEARCH_AGE_OPTIONS,
+  SEARCH_HEIGHT_OPTIONS,
+  SEARCH_CITY_OPTIONS,
+  SEARCH_OCCUPATION_OPTIONS,
+  SEARCH_INCOME_RANGE_OPTIONS,
+} from '../../config/constants';
 
 /* ─── Sort options ───────────────────────────────────────────────────────── */
-const sortOptions = [
-  { value: 'compatibility_desc', label: 'Compatibility', sub: 'High to Low' },
-  { value: 'compatibility_asc',  label: 'Compatibility', sub: 'Low to High' },
-  { value: 'age_asc',            label: 'Age',           sub: 'Youngest First' },
-  { value: 'age_desc',           label: 'Age',           sub: 'Oldest First' },
-  { value: 'name_asc',           label: 'Name',          sub: 'A to Z' },
-  { value: 'name_desc',          label: 'Name',          sub: 'Z to A' },
-];
+const sortOptions = SEARCH_SORT_OPTIONS;
 
 /* ─── Filter options (mirrors PreferencesScreen) ────────────────────────── */
-const ageOptions          = Array.from({ length: 30 }, (_, i) => String(21 + i));
-const heightOptions       = [
-  { value: '147', label: "4'10\"" }, { value: '150', label: "4'11\"" },
-  { value: '152', label: "5'0\""  }, { value: '155', label: "5'1\""  },
-  { value: '157', label: "5'2\""  }, { value: '160', label: "5'3\""  },
-  { value: '163', label: "5'4\""  }, { value: '165', label: "5'5\""  },
-  { value: '168', label: "5'6\""  }, { value: '170', label: "5'7\""  },
-  { value: '173', label: "5'8\""  }, { value: '175', label: "5'9\""  },
-  { value: '178', label: "5'10\"" }, { value: '180', label: "5'11\"" },
-  { value: '183', label: "6'0\""  }, { value: '185', label: "6'1\""  },
-  { value: '188', label: "6'2\""  }, { value: '191', label: "6'3\""  },
-];
-const maritalOptions          = ['Never Married', 'Divorced', 'Widowed'];
-const indianCities            = ['Mumbai', 'Delhi', 'Bangalore', 'Hyderabad', 'Chennai', 'Pune', 'Kolkata', 'Ahmedabad', 'Jaipur', 'Surat', 'Nagpur', 'Nashik'];
-const gotraOptions            = ['Kashyap', 'Bharadwaj', 'Vasishtha', 'Atri', 'Gautama', 'Agastya', 'Vishwamitra', 'Garg'];
-const kuldeviOptions          = ['Tulja Bhavani', 'Renukamata', 'Amba Mata', 'Chamundeshwari', 'Mahur Bhavani', 'Saptashringi', 'Ekvira Devi'];
-const motherTongueOptions     = ['Marathi', 'Hindi', 'Urdu', 'English', 'Gujarati', 'Punjabi', 'Bengali', 'Telugu', 'Tamil', 'Kannada', 'Malayalam', 'Odia'];
-const complexionOptions       = ['Very Fair', 'Fair', 'Wheatish', 'Olive', 'Dusky', 'Dark'];
-const bloodGroupOptions       = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
-const educationLevels         = ["High School", "Diploma", "Bachelor's", "Master's", "PhD", "MBA", "B.Tech", "M.Tech", "MBBS", "CA"];
-const occupations             = ['Business', 'Government Job', 'Private Job', 'Self-Employed', 'Professional'];
-const employmentStatusOptions = ['Employed', 'Business Owner', 'Self-Employed', 'Student'];
-const incomeRanges            = ['Below ₹5L', '₹5L–₹10L', '₹10L–₹20L', '₹20L–₹50L', '₹50L+', 'No preference'];
-const dietOptions             = ['Vegetarian', 'Non-Vegetarian', 'Vegan', 'Eggetarian'];
-const exerciseOptions         = ['Daily', '3–4× / Week', 'Occasionally', 'Rarely'];
-const smokingOptions          = ['Non-Smoker', 'Occasional'];
-const drinkingOptions         = ['Non-Drinker', 'Occasional'];
-const hobbiesOptions          = ['Reading', 'Travel', 'Music', 'Sports', 'Cooking', 'Art', 'Photography', 'Dancing', 'Fitness', 'Gaming', 'Gardening', 'Yoga', 'Movies', 'Cricket', 'Trekking', 'Meditation'];
-const familyTypeOptions       = ['Joint', 'Nuclear'];
-const manglikOptions          = ['Non-Manglik', 'Manglik', 'Partial Manglik'];
+const ageOptions          = SEARCH_AGE_OPTIONS;
+const heightOptions       = SEARCH_HEIGHT_OPTIONS;
+const maritalOptions          = MARITAL_STATUS_OPTIONS;
+const indianCities            = SEARCH_CITY_OPTIONS;
+const gotraOptions            = GOTRA_OPTIONS.filter((option) => option !== 'Other');
+const kuldeviOptions          = KuldeviOptions;
+const motherTongueOptions     = MOTHER_TONGUE_OPTIONS;
+const complexionOptions       = COMPLEXION_OPTIONS;
+const bloodGroupOptions       = BLOOD_GROUP_OPTIONS;
+const educationLevels         = EDUCATION_LEVEL_OPTIONS;
+const occupations             = SEARCH_OCCUPATION_OPTIONS;
+const employmentStatusOptions = EMPLOYMENT_STATUS_OPTIONS;
+const incomeRanges            = SEARCH_INCOME_RANGE_OPTIONS;
+const dietOptions             = DIET_OPTIONS;
+const exerciseOptions         = EXERCISE_OPTIONS;
+const smokingOptions          = SMOKING_OPTIONS;
+const drinkingOptions         = DRINKING_OPTIONS;
+const hobbiesOptions          = PRESET_HOBBIES;
+const familyTypeOptions       = FAMILY_TYPE_OPTIONS;
+const manglikOptions          = MANGLIK_OPTIONS;
 
-/* ─── Profile data ───────────────────────────────────────────────────────── */
-const allMatches = [
-  {
-    id: '1',
-    name: 'Priya Sharma',
-    age: 26,
-    location: 'Mumbai, Maharashtra',
-    education: 'MBA',
-    collegeName: 'IIM Bangalore',
-    occupation: 'Product Manager',
-    photo: 'https://images.unsplash.com/photo-1645856048695-8ca6260c1f10?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxpbmRpYW4lMjBicmlkZSUyMHBvcnRyYWl0JTIwcHJvZmVzc2lvbmFsfGVufDF8fHx8MTc3NjQyMzg3NHww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
-    compatibility: 95,
-    height: "5'6\"",
-    gotra: 'Kashyap',
-    kuldevi: 'Tulja Bhavani',
-    motherTongue: 'Marathi',
-    complexion: 'Fair',
-    bloodGroup: 'B+',
-    maritalStatus: 'Never Married',
-    diet: 'Vegetarian',
-    manglik: 'Non-Manglik',
-    familyType: 'Joint',
-    income: '₹18 LPA',
-    employmentStatus: 'Employed',
-  },
-  {
-    id: '2',
-    name: 'Rahul Patel',
-    age: 28,
-    location: 'Pune, Maharashtra',
-    education: 'B.Tech',
-    collegeName: 'IIT Delhi',
-    occupation: 'Software Engineer',
-    photo: 'https://images.unsplash.com/photo-1766763845727-6970fb9b5295?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxpbmRpYW4lMjBncm9vbSUyMHByb2Zlc3Npb25hbCUyMHBvcnRyYWl0fGVufDF8fHx8MTc3NjQyMzg3NHww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
-    compatibility: 92,
-    height: "5'11\"",
-    gotra: 'Bharadwaj',
-    kuldevi: 'Renukamata',
-    motherTongue: 'Marathi',
-    complexion: 'Wheatish',
-    bloodGroup: 'O+',
-    maritalStatus: 'Never Married',
-    diet: 'Non-Vegetarian',
-    manglik: 'Non-Manglik',
-    familyType: 'Nuclear',
-    income: '₹32 LPA',
-    employmentStatus: 'Employed',
-  },
-  {
-    id: '3',
-    name: 'Ananya Desai',
-    age: 25,
-    location: 'Bangalore, Karnataka',
-    education: 'M.Tech',
-    collegeName: 'Delhi University',
-    occupation: 'Data Scientist',
-    photo: 'https://images.unsplash.com/photo-1577878317861-2a54eb46ed42?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxpbmRpYW4lMjB3b21hbiUyMHByb2Zlc3Npb25hbCUyMGhlYWRzaG90fGVufDF8fHx8MTc3NjMyOTQ3N3ww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
-    compatibility: 88,
-    height: "5'5\"",
-    gotra: 'Vasishtha',
-    kuldevi: 'Amba Mata',
-    motherTongue: 'Marathi',
-    complexion: 'Fair',
-    bloodGroup: 'A+',
-    maritalStatus: 'Never Married',
-    diet: 'Vegetarian',
-    manglik: 'Partial Manglik',
-    familyType: 'Joint',
-    income: '₹14 LPA',
-    employmentStatus: 'Employed',
-  },
-  {
-    id: '4',
-    name: 'Arjun Singh',
-    age: 29,
-    location: 'Delhi NCR',
-    education: 'CA',
-    collegeName: 'ICAI',
-    occupation: 'Chartered Accountant',
-    photo: 'https://images.unsplash.com/photo-1649433658557-54cf58577c68?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxpbmRpYW4lMjBtYW4lMjBwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdHxlbnwxfHx8fDE3NzYzNjkzOTF8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
-    compatibility: 90,
-    height: "6'0\"",
-    gotra: 'Garg',
-    kuldevi: 'Chamundeshwari',
-    motherTongue: 'Hindi',
-    complexion: 'Wheatish',
-    bloodGroup: 'B+',
-    maritalStatus: 'Never Married',
-    diet: 'Non-Vegetarian',
-    manglik: 'Non-Manglik',
-    familyType: 'Joint',
-    income: '₹38 LPA',
-    employmentStatus: 'Business Owner',
-  },
-  {
-    id: '5',
-    name: 'Kavya Nair',
-    age: 27,
-    location: 'Chennai, Tamil Nadu',
-    education: 'MBBS',
-    collegeName: 'AIIMS Delhi',
-    occupation: 'Doctor',
-    photo: 'https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
-    compatibility: 87,
-    height: "5'4\"",
-    gotra: 'Atri',
-    kuldevi: 'Mahur Bhavani',
-    motherTongue: 'Tamil',
-    complexion: 'Dusky',
-    bloodGroup: 'O-',
-    maritalStatus: 'Never Married',
-    diet: 'Non-Vegetarian',
-    manglik: 'Manglik',
-    familyType: 'Nuclear',
-    income: '₹24 LPA',
-    employmentStatus: 'Employed',
-  },
-  {
-    id: '6',
-    name: 'Rohan Kapoor',
-    age: 30,
-    location: 'Hyderabad, Telangana',
-    education: 'MBA',
-    collegeName: 'ISB Hyderabad',
-    occupation: 'Entrepreneur',
-    photo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
-    compatibility: 84,
-    height: "6'1\"",
-    gotra: 'Gautama',
-    kuldevi: 'Saptashringi',
-    motherTongue: 'Hindi',
-    complexion: 'Fair',
-    bloodGroup: 'A-',
-    maritalStatus: 'Divorced',
-    diet: 'Vegetarian',
-    manglik: 'Non-Manglik',
-    familyType: 'Nuclear',
-    income: '₹80 LPA',
-    employmentStatus: 'Business Owner',
-  },
-];
+const FALLBACK_PHOTO = 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=1080&q=80';
 
-const tabs = ['All Matches', 'Liked', 'Shortlisted'];
+const tabs = ['All Matches', 'Liked', 'Shortlisted', 'Hidden'];
+
+function toProfileSlug(name) {
+  if (!name) return 'profile';
+  return String(name)
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-') || 'profile';
+}
+
+const EMPTY_FILTERS = {
+  ageMin: '',
+  ageMax: '',
+  heightMin: '',
+  heightMax: '',
+  locations: [],
+  marital: [],
+  gotra: [],
+  kuldevi: [],
+  motherTongue: [],
+  manglik: '',
+  complexion: [],
+  bloodGroup: [],
+  education: [],
+  occupation: [],
+  empStatus: [],
+  income: '',
+  diet: [],
+  smoking: '',
+  drinking: '',
+  exercise: '',
+  hobbies: [],
+  familyType: [],
+};
+
+const DEFAULT_FILTER_DRAFT = {
+  ...EMPTY_FILTERS,
+  ageMin: '21',
+  ageMax: '50',
+  heightMin: '147',
+  heightMax: '191',
+};
 
 /* ─── Chip button ────────────────────────────────────────────────────────── */
 function FilterChip({ label, active, onToggle }) {
@@ -232,7 +144,7 @@ function SingleSelect({ options, value, onChange }) {
   );
 }
 
-function RangeRow({ label, minVal, maxVal, options, onMin, onMax }) {
+function RangeRow({ label, minVal, maxVal, options, onMin, onMax, allowEmpty = false }) {
   return (
     <div>
       <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider mb-2">{label}</p>
@@ -242,6 +154,7 @@ function RangeRow({ label, minVal, maxVal, options, onMin, onMax }) {
           onChange={(e) => onMin(e.target.value)}
           className="flex-1 px-3 py-2 bg-[#F8F9FB] border border-[#E5E7EB] rounded-xl text-xs text-[#1A1A1A] focus:outline-none focus:border-[#6C5CE7]"
         >
+          {allowEmpty && <option value="">Any</option>}
           {options.map((o) => (
             <option key={typeof o === 'object' ? o.value : o} value={typeof o === 'object' ? o.value : o}>
               {typeof o === 'object' ? o.label : o}
@@ -254,6 +167,7 @@ function RangeRow({ label, minVal, maxVal, options, onMin, onMax }) {
           onChange={(e) => onMax(e.target.value)}
           className="flex-1 px-3 py-2 bg-[#F8F9FB] border border-[#E5E7EB] rounded-xl text-xs text-[#1A1A1A] focus:outline-none focus:border-[#6C5CE7]"
         >
+          {allowEmpty && <option value="">Any</option>}
           {options.map((o) => (
             <option key={typeof o === 'object' ? o.value : o} value={typeof o === 'object' ? o.value : o}>
               {typeof o === 'object' ? o.label : o}
@@ -266,16 +180,16 @@ function RangeRow({ label, minVal, maxVal, options, onMin, onMax }) {
 }
 
 /* ─── Filter Modal ───────────────────────────────────────────────────────── */
-function FilterModal({ filters, onToggleChip, onSingleSelect, onRangeChange, onClear, onClose, totalCount }) {
+function FilterModal({ filters, onToggleChip, onSingleSelect, onRangeChange, onClear, onClose, onApply, totalCount }) {
   const sections = [
     {
       id: 'basic', title: 'Basic',
       content: (
         <div className="space-y-4">
           <RangeRow label="Age" minVal={filters.ageMin} maxVal={filters.ageMax}
-            options={ageOptions} onMin={(v) => onRangeChange('ageMin', v)} onMax={(v) => onRangeChange('ageMax', v)} />
+            options={ageOptions} onMin={(v) => onRangeChange('ageMin', v)} onMax={(v) => onRangeChange('ageMax', v)} allowEmpty />
           <RangeRow label="Height" minVal={filters.heightMin} maxVal={filters.heightMax}
-            options={heightOptions} onMin={(v) => onRangeChange('heightMin', v)} onMax={(v) => onRangeChange('heightMax', v)} />
+            options={heightOptions} onMin={(v) => onRangeChange('heightMin', v)} onMax={(v) => onRangeChange('heightMax', v)} allowEmpty />
           <div>
             <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider mb-2">Location</p>
             <div className="flex flex-wrap gap-2">
@@ -520,7 +434,7 @@ function FilterModal({ filters, onToggleChip, onSingleSelect, onRangeChange, onC
               Cancel
             </button>
             <button
-              onClick={onClose}
+              onClick={onApply}
               className="px-5 py-2.5 bg-[#6C5CE7] text-white rounded-xl text-sm font-medium hover:bg-[#5B4CD6] transition-colors"
             >
               Apply Filters
@@ -535,50 +449,38 @@ function FilterModal({ filters, onToggleChip, onSingleSelect, onRangeChange, onC
 /* ─── Main screen ────────────────────────────────────────────────────────── */
 export function SearchScreen() {
   const navigate    = useNavigate();
+  const location = useLocation();
+  const { user, logout } = useAuthContext();
   const sortMenuRef = useRef(null);
   const profileMenuRef = useRef(null);
 
   const [activeTab,           setActiveTab]           = useState('All Matches');
-  const [likedProfiles,       setLikedProfiles]       = useState(['1', '2', '3']);
-  const [shortlistedProfiles, setShortlistedProfiles] = useState(['4', '5']);
   const [search,              setSearch]              = useState('');
   const [sortBy,              setSortBy]              = useState('compatibility_desc');
   const [showSortMenu,        setShowSortMenu]        = useState(false);
   const [showFilterPanel,     setShowFilterPanel]     = useState(false);
   const [showLogout,          setShowLogout]          = useState(false);
   const [profileMenuOpen,     setProfileMenuOpen]     = useState(false);
+  const [serverMatches,       setServerMatches]       = useState([]);
+  const [serverTotal,         setServerTotal]         = useState(0);
+  const [loading,             setLoading]             = useState(false);
+  const [loadError,           setLoadError]           = useState('');
+  const [actionError,         setActionError]         = useState('');
+  const [pendingInteractions, setPendingInteractions] = useState({});
+  const [retryTick,           setRetryTick]           = useState(0);
 
-  /* Filter state — mirrors all PreferencesScreen fields */
-  const [filters, setFilters] = useState({
-    /* basic */
-    ageMin:       '21',
-    ageMax:       '50',
-    heightMin:    '147',
-    heightMax:    '191',
-    locations:    [],
-    marital:      [],
-    /* heritage */
-    gotra:        [],
-    kuldevi:      [],
-    motherTongue: [],
-    manglik:      '',
-    /* physical */
-    complexion:   [],
-    bloodGroup:   [],
-    /* education & career */
-    education:    [],
-    occupation:   [],
-    empStatus:    [],
-    income:       '',
-    /* lifestyle */
-    diet:         [],
-    smoking:      '',
-    drinking:     '',
-    exercise:     '',
-    hobbies:      [],
-    /* family */
-    familyType:   [],
-  });
+  const openProfile = (profileId, profileName) => {
+    if (!profileId) return;
+    const profileSlug = toProfileSlug(profileName);
+    navigate(`/profile/${profileSlug}`, { state: { profileId } });
+  };
+
+  const displayName = user?.fullName || user?.name || 'User';
+  const displayEmail = user?.email || '';
+  const displayInitials = displayName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+
+  const [filterDraft, setFilterDraft] = useState(DEFAULT_FILTER_DRAFT);
+  const [appliedFilters, setAppliedFilters] = useState(EMPTY_FILTERS);
 
   /* Close sort menu when clicking outside */
   useEffect(() => {
@@ -594,18 +496,126 @@ export function SearchScreen() {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const toggleLike = (id) =>
-    setLikedProfiles((prev) =>
-      prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
-    );
+  useEffect(() => {
+    let cancelled = false;
 
-  const toggleShortlist = (id) =>
-    setShortlistedProfiles((prev) =>
-      prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
-    );
+    (async () => {
+      try {
+        setLoading(true);
+        setLoadError('');
+
+        const params = {
+          q: search.trim() || undefined,
+          sort: sortBy,
+          ageMin: appliedFilters.ageMin ? Number(appliedFilters.ageMin) : undefined,
+          ageMax: appliedFilters.ageMax ? Number(appliedFilters.ageMax) : undefined,
+          heightMin: appliedFilters.heightMin ? Number(appliedFilters.heightMin) : undefined,
+          heightMax: appliedFilters.heightMax ? Number(appliedFilters.heightMax) : undefined,
+          locations: appliedFilters.locations,
+          marital: appliedFilters.marital,
+          gotra: appliedFilters.gotra,
+          kuldevi: appliedFilters.kuldevi,
+          motherTongue: appliedFilters.motherTongue,
+          manglik: appliedFilters.manglik || undefined,
+          complexion: appliedFilters.complexion,
+          bloodGroup: appliedFilters.bloodGroup,
+          education: appliedFilters.education,
+          occupation: appliedFilters.occupation,
+          empStatus: appliedFilters.empStatus,
+          income: appliedFilters.income || undefined,
+          diet: appliedFilters.diet,
+          smoking: appliedFilters.smoking || undefined,
+          drinking: appliedFilters.drinking || undefined,
+          exercise: appliedFilters.exercise || undefined,
+          hobbies: appliedFilters.hobbies,
+          familyType: appliedFilters.familyType,
+          page: 1,
+          limit: 100,
+        };
+
+        const res = await searchProfiles(params);
+        if (cancelled) return;
+
+        const items = (res?.items || []).map((m) => ({
+          ...m,
+          photo: m.photo || FALLBACK_PHOTO,
+          location: m.location || 'Location not set',
+          name: m.name || 'Unnamed Profile',
+          liked: Boolean(m.liked),
+          shortlisted: Boolean(m.shortlisted),
+          skipped: Boolean(m.skipped),
+        }));
+
+        setServerMatches(items);
+        setServerTotal(res?.total ?? items.length);
+      } catch (err) {
+        if (cancelled) return;
+        setLoadError(err?.response?.data?.message || 'Failed to load search results.');
+        setServerMatches([]);
+        setServerTotal(0);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [search, sortBy, appliedFilters, retryTick]);
+
+  useEffect(() => {
+    const preferredFromState = location.state?.activeTab;
+    if (preferredFromState && tabs.includes(preferredFromState)) {
+      setActiveTab(preferredFromState);
+      setRetryTick((x) => x + 1);
+      return;
+    }
+
+    const preferredFromSession = sessionStorage.getItem('wani_search_tab');
+    if (preferredFromSession && tabs.includes(preferredFromSession)) {
+      setActiveTab(preferredFromSession);
+      setRetryTick((x) => x + 1);
+      sessionStorage.removeItem('wani_search_tab');
+    }
+  }, [location.state]);
+
+  const setMatchInteractionState = (profileId, patch) => {
+    setServerMatches((prev) => prev.map((match) => (
+      match.id === profileId ? { ...match, ...patch } : match
+    )));
+  };
+
+  const toggleInteraction = async (profileId, type, active) => {
+    const pendingKey = `${profileId}:${type}`;
+    setActionError('');
+    setPendingInteractions((prev) => ({ ...prev, [pendingKey]: true }));
+
+    try {
+      const result = await setProfileInteraction(profileId, type, active);
+      setMatchInteractionState(profileId, {
+        liked: Boolean(result?.liked),
+        shortlisted: Boolean(result?.shortlisted),
+        skipped: Boolean(result?.skipped),
+      });
+    } catch (err) {
+      setActionError(err?.response?.data?.message || 'Failed to update profile interaction.');
+    } finally {
+      setPendingInteractions((prev) => {
+        const next = { ...prev };
+        delete next[pendingKey];
+        return next;
+      });
+    }
+  };
+
+  const toggleLike = (match) => toggleInteraction(match.id, 'LIKE', !match.liked);
+
+  const toggleShortlist = (match) => toggleInteraction(match.id, 'SHORTLIST', !match.shortlisted);
+
+  const toggleSkip = (match) => toggleInteraction(match.id, 'SKIP', !match.skipped);
 
   const toggleFilterChip = (key, value) =>
-    setFilters((prev) => ({
+    setFilterDraft((prev) => ({
       ...prev,
       [key]: prev[key].includes(value)
         ? prev[key].filter((v) => v !== value)
@@ -613,76 +623,57 @@ export function SearchScreen() {
     }));
 
   const setSingleFilter = (key, value) =>
-    setFilters((prev) => ({ ...prev, [key]: value }));
+    setFilterDraft((prev) => ({ ...prev, [key]: value }));
 
   const setRangeFilter = (key, value) =>
-    setFilters((prev) => ({ ...prev, [key]: value }));
+    setFilterDraft((prev) => ({ ...prev, [key]: value }));
 
-  const clearFilters = () =>
-    setFilters({
-      ageMin: '21', ageMax: '50', heightMin: '147', heightMax: '191',
-      locations: [], marital: [], gotra: [], kuldevi: [], motherTongue: [],
-      manglik: '', complexion: [], bloodGroup: [], education: [], occupation: [],
-      empStatus: [], income: '', diet: [], smoking: '', drinking: '', exercise: '',
-      hobbies: [], familyType: [],
-    });
+  const clearFilters = () => setFilterDraft({ ...EMPTY_FILTERS });
+
+  const openFilters = () => {
+    setFilterDraft({ ...DEFAULT_FILTER_DRAFT, ...appliedFilters });
+    setShowFilterPanel(true);
+  };
+
+  const applyFilters = () => {
+    setAppliedFilters({ ...filterDraft });
+    setShowFilterPanel(false);
+  };
 
   const activeFilterCount = [
-    filters.locations.length, filters.marital.length, filters.gotra.length,
-    filters.kuldevi.length, filters.motherTongue.length, filters.manglik ? 1 : 0,
-    filters.complexion.length, filters.bloodGroup.length, filters.education.length,
-    filters.occupation.length, filters.empStatus.length, filters.income ? 1 : 0,
-    filters.diet.length, filters.smoking ? 1 : 0, filters.drinking ? 1 : 0,
-    filters.exercise ? 1 : 0, filters.hobbies.length, filters.familyType.length,
+    appliedFilters.locations.length, appliedFilters.marital.length, appliedFilters.gotra.length,
+    appliedFilters.kuldevi.length, appliedFilters.motherTongue.length, appliedFilters.manglik ? 1 : 0,
+    appliedFilters.complexion.length, appliedFilters.bloodGroup.length, appliedFilters.education.length,
+    appliedFilters.occupation.length, appliedFilters.empStatus.length, appliedFilters.income ? 1 : 0,
+    appliedFilters.diet.length, appliedFilters.smoking ? 1 : 0, appliedFilters.drinking ? 1 : 0,
+    appliedFilters.exercise ? 1 : 0, appliedFilters.hobbies.length, appliedFilters.familyType.length,
   ].reduce((a, b) => a + b, 0);
 
-  /* ── filter ── */
-  const filtered = allMatches.filter((m) => {
-    const matchesTab =
-      activeTab === 'All Matches' ||
-      (activeTab === 'Liked'       && likedProfiles.includes(m.id)) ||
-      (activeTab === 'Shortlisted' && shortlistedProfiles.includes(m.id));
+  const likedCount = useMemo(
+    () => serverMatches.filter((match) => match.liked).length,
+    [serverMatches],
+  );
+  const shortlistedCount = useMemo(
+    () => serverMatches.filter((match) => match.shortlisted).length,
+    [serverMatches],
+  );
+  const hiddenCount = useMemo(
+    () => serverMatches.filter((match) => match.skipped).length,
+    [serverMatches],
+  );
 
-    const q = search.toLowerCase();
-    const matchesSearch =
-      !search ||
-      m.name.toLowerCase().includes(q) ||
-      m.location.toLowerCase().includes(q) ||
-      m.occupation.toLowerCase().includes(q) ||
-      m.motherTongue.toLowerCase().includes(q) ||
-      m.gotra.toLowerCase().includes(q) ||
-      m.maritalStatus.toLowerCase().includes(q);
-
-    if (!matchesTab || !matchesSearch) return false;
-
-    if (filters.locations.length     && !filters.locations.some((loc) => m.location.includes(loc))) return false;
-    if (filters.marital.length      && !filters.marital.includes(m.maritalStatus))     return false;
-    if (filters.gotra.length         && !filters.gotra.includes(m.gotra))               return false;
-    if (filters.kuldevi.length       && !filters.kuldevi.includes(m.kuldevi))           return false;
-    if (filters.motherTongue.length  && !filters.motherTongue.includes(m.motherTongue)) return false;
-    if (filters.manglik              && !m.manglik.includes(filters.manglik))            return false;
-    if (filters.complexion.length    && !filters.complexion.includes(m.complexion))     return false;
-    if (filters.bloodGroup.length    && !filters.bloodGroup.includes(m.bloodGroup))     return false;
-    if (filters.education.length     && !filters.education.includes(m.education))       return false;
-    if (filters.empStatus.length     && !filters.empStatus.includes(m.employmentStatus)) return false;
-    if (filters.familyType.length    && !filters.familyType.includes(m.familyType))     return false;
-    if (filters.diet.length          && !filters.diet.includes(m.diet))                 return false;
-
-    return true;
-  });
-
-  /* ── sort ── */
-  const sortedMatches = [...filtered].sort((a, b) => {
-    switch (sortBy) {
-      case 'compatibility_desc': return b.compatibility - a.compatibility;
-      case 'compatibility_asc':  return a.compatibility - b.compatibility;
-      case 'age_asc':            return a.age - b.age;
-      case 'age_desc':           return b.age - a.age;
-      case 'name_asc':           return a.name.localeCompare(b.name);
-      case 'name_desc':          return b.name.localeCompare(a.name);
-      default:                   return 0;
+  const displayedMatches = useMemo(() => {
+    if (activeTab === 'Liked') {
+      return serverMatches.filter((m) => m.liked);
     }
-  });
+    if (activeTab === 'Shortlisted') {
+      return serverMatches.filter((m) => m.shortlisted);
+    }
+    if (activeTab === 'Hidden') {
+      return serverMatches.filter((m) => m.skipped);
+    }
+    return serverMatches.filter((m) => !m.skipped);
+  }, [activeTab, serverMatches]);
 
   const currentSort = sortOptions.find((o) => o.value === sortBy);
 
@@ -710,7 +701,7 @@ export function SearchScreen() {
             <div>
               <h1 className="text-[#1A1A1A] font-semibold text-base sm:text-xl leading-tight">Search</h1>
               <p className="text-[#6B7280] text-xs sm:text-sm">
-                {sortedMatches.length} of {allMatches.length} profiles shown
+                {displayedMatches.length} of {serverTotal} profiles shown
               </p>
             </div>
           </div>
@@ -722,11 +713,11 @@ export function SearchScreen() {
                 className="flex items-center gap-2.5 hover:opacity-80 transition-opacity"
               >
                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#6C5CE7] to-[#A29BFE] flex items-center justify-center text-white text-sm font-semibold flex-shrink-0">
-                  A
+                  {displayInitials}
                 </div>
                 <div className="text-left leading-tight">
-                  <p className="text-sm font-semibold text-[#1A1A1A]">Atharva Wani</p>
-                  <p className="text-xs text-[#6B7280]">Free Plan</p>
+                  <p className="text-sm font-semibold text-[#1A1A1A]">{displayName}</p>
+                  <p className="text-xs text-[#6B7280]">{user?.role || 'User'}</p>
                 </div>
               </button>
               <AnimatePresence>
@@ -739,8 +730,8 @@ export function SearchScreen() {
                     className="absolute right-0 top-full mt-2 w-52 bg-white border border-[#E5E7EB] rounded-2xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] overflow-hidden z-40"
                   >
                     <div className="px-4 py-3 border-b border-[#E5E7EB]">
-                      <p className="text-sm font-semibold text-[#1A1A1A]">Atharva Wani</p>
-                      <p className="text-xs text-[#6B7280]">atharva@example.com</p>
+                      <p className="text-sm font-semibold text-[#1A1A1A]">{displayName}</p>
+                      <p className="text-xs text-[#6B7280]">{displayEmail}</p>
                     </div>
                     <div className="py-1">
                       <button
@@ -793,14 +784,19 @@ export function SearchScreen() {
                 }`}
               >
                 {tab}
-                {tab === 'Liked' && likedProfiles.length > 0 && (
+                {tab === 'Liked' && likedCount > 0 && (
                   <span className="bg-[#6C5CE7] text-white text-xs rounded-full px-1.5 py-0.5 leading-none">
-                    {likedProfiles.length}
+                    {likedCount}
                   </span>
                 )}
-                {tab === 'Shortlisted' && shortlistedProfiles.length > 0 && (
+                {tab === 'Shortlisted' && shortlistedCount > 0 && (
                   <span className="bg-[#6C5CE7] text-white text-xs rounded-full px-1.5 py-0.5 leading-none">
-                    {shortlistedProfiles.length}
+                    {shortlistedCount}
+                  </span>
+                )}
+                {tab === 'Hidden' && hiddenCount > 0 && (
+                  <span className="bg-[#6B7280] text-white text-xs rounded-full px-1.5 py-0.5 leading-none">
+                    {hiddenCount}
                   </span>
                 )}
               </button>
@@ -832,7 +828,7 @@ export function SearchScreen() {
 
             {/* Filters button */}
             <button
-              onClick={() => setShowFilterPanel((v) => !v)}
+              onClick={openFilters}
               className={`relative flex items-center gap-1.5 px-3 sm:px-4 py-2 border rounded-xl text-xs sm:text-sm font-medium transition-colors flex-shrink-0 ${
                 showFilterPanel || activeFilterCount > 0
                   ? 'border-[#6C5CE7] text-[#6C5CE7] bg-[#6C5CE715]'
@@ -900,7 +896,17 @@ export function SearchScreen() {
 
         {/* Matches grid */}
         <main className="flex-1 overflow-y-auto px-3 pt-3 sm:px-6 sm:pt-6 pb-20 lg:pb-6">
-          {sortedMatches.length === 0 ? (
+          {loading ? (
+            <div className="flex flex-col items-center justify-center h-64 text-center">
+              <div className="w-10 h-10 border-4 border-[#6C5CE7] border-t-transparent rounded-full animate-spin mb-4" />
+              <p className="text-[#6B7280] text-sm">Loading profiles...</p>
+            </div>
+          ) : loadError ? (
+            <div className="flex flex-col items-center justify-center h-64 text-center">
+              <p className="text-[#EF4444] font-medium mb-2">{loadError}</p>
+              <button onClick={() => setRetryTick((x) => x + 1)} className="text-[#6C5CE7] text-sm underline">Retry</button>
+            </div>
+          ) : displayedMatches.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-64 text-center">
               <div className="w-16 h-16 bg-[#6C5CE715] rounded-full flex items-center justify-center mb-4">
                 <Heart className="w-8 h-8 text-[#6C5CE7]" />
@@ -909,113 +915,133 @@ export function SearchScreen() {
               <p className="text-[#6B7280] text-sm">Try adjusting your filters or search terms</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
-              {sortedMatches.map((match, index) => (
-                <motion.div
-                  key={match.id}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                  whileHover={{ y: -4 }}
-                  className="bg-white rounded-2xl shadow-[0px_2px_12px_rgba(0,0,0,0.06)] overflow-hidden hover:shadow-[0px_8px_24px_rgba(0,0,0,0.1)] transition-all group"
-                >
-                  {/* Photo */}
-                  <div
-                    className="relative overflow-hidden"
-                    style={{ aspectRatio: '3/4' }}
-                  >
-                    <ImageWithFallback
-                      src={match.photo}
-                      alt={match.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 cursor-pointer"
-                      onClick={() => navigate(`/profile/${match.id}`)}
-                    />
+            <>
+              {actionError && (
+                <div className="mb-4 rounded-2xl border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">
+                  {actionError}
+                </div>
+              )}
+              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
+                {displayedMatches.map((match, index) => {
+                  const likePending = Boolean(pendingInteractions[`${match.id}:LIKE`]);
+                  const shortlistPending = Boolean(pendingInteractions[`${match.id}:SHORTLIST`]);
+                  const skipPending = Boolean(pendingInteractions[`${match.id}:SKIP`]);
 
-                    {/* Compatibility badge */}
-                    <div className="absolute top-2.5 left-2.5 bg-gradient-to-r from-[#6C5CE7] to-[#A29BFE] text-white px-2 sm:px-2.5 py-1 rounded-full flex items-center gap-1">
-                      <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-white" />
-                      <span className="text-xs font-medium">{match.compatibility}%</span>
-                    </div>
-
-                    {/* Shortlist star */}
-                    <button
-                      onClick={() => toggleShortlist(match.id)}
-                      className={`absolute top-2.5 right-2.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all ${
-                        shortlistedProfiles.includes(match.id)
-                          ? 'bg-[#F59E0B] text-white shadow-md'
-                          : 'bg-white/80 text-[#6B7280] hover:bg-white'
-                      }`}
+                  return (
+                    <motion.div
+                      key={match.id}
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.05 }}
+                      whileHover={{ y: -4 }}
+                      className="bg-white rounded-2xl shadow-[0px_2px_12px_rgba(0,0,0,0.06)] overflow-hidden hover:shadow-[0px_8px_24px_rgba(0,0,0,0.1)] transition-all group"
                     >
-                      <Star
-                        className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${shortlistedProfiles.includes(match.id) ? 'fill-white' : ''}`}
-                      />
-                    </button>
-
-                    {/* Gradient + name overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
-                    <div
-                      className="absolute bottom-0 left-0 right-0 p-2.5 sm:p-3 text-white cursor-pointer"
-                      onClick={() => navigate(`/profile/${match.id}`)}
-                    >
-                      <p className="font-semibold text-sm leading-tight">{match.name}, {match.age}</p>
-                      <div className="flex items-center gap-1 mt-0.5">
-                        <MapPin className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white/80 flex-shrink-0" />
-                        <span className="text-xs text-white/80 truncate">{match.location}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Details */}
-                  <div className="p-2.5 sm:p-3.5">
-                    <div className="space-y-2 mb-2.5">
-
-                      <div className="flex items-center gap-1.5">
-                        <GraduationCap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#6B7280] flex-shrink-0" />
-                        <span className="text-xs font-semibold text-[#1A1A1A]">{match.education}</span>
-                        <span className="text-[#D1D5DB] text-xs">·</span>
-                        <span className="text-xs font-semibold text-[#1A1A1A] truncate">{match.collegeName}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <Briefcase className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#6B7280] flex-shrink-0" />
-                        <span className="text-xs font-semibold text-[#1A1A1A] truncate">{match.occupation}</span>
-                        <span className="text-[#D1D5DB] text-xs">·</span>
-                        <span className="text-xs font-semibold text-[#1A1A1A] flex-shrink-0">{match.income}</span>
-                      </div>
-
-                      {/* Height + Blood Group */}
-                      <div className="flex items-center gap-1 text-xs">
-                        <span className="font-semibold text-[#1A1A1A]">{match.height}</span>
-                        <span className="text-[#D1D5DB]">·</span>
-                        <span className="font-semibold text-[#1A1A1A]">{match.bloodGroup}</span>
-                      </div>
-                    </div>
-
-                    {/* Action buttons */}
-                    <div className="flex gap-1.5 sm:gap-2">
-                      <button
-                        onClick={() => toggleLike(match.id)}
-                        className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1 sm:gap-1.5 text-xs font-medium transition-all ${
-                          likedProfiles.includes(match.id)
-                            ? 'bg-[#E84393] text-white'
-                            : 'bg-[#F8F9FB] text-[#6B7280] hover:bg-[#E84393]/10 hover:text-[#E84393]'
-                        }`}
+                      <div
+                        className="relative overflow-hidden"
+                        style={{ aspectRatio: '3/4' }}
                       >
-                        <Heart
-                          className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${likedProfiles.includes(match.id) ? 'fill-white' : ''}`}
+                        <ImageWithFallback
+                          src={match.photo}
+                          alt={match.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 cursor-pointer"
+                          onClick={() => openProfile(match.id, match.name)}
                         />
-                        {likedProfiles.includes(match.id) ? 'Liked' : 'Like'}
-                      </button>
-                      <button
-                        onClick={() => navigate(`/profile/${match.id}`)}
-                        className="flex-1 py-2 rounded-xl bg-[#6C5CE7] text-white text-xs font-medium hover:bg-[#5B4CD6] transition-colors"
-                      >
-                        View
-                      </button>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+
+                        <div className="absolute top-2.5 left-2.5 bg-gradient-to-r from-[#6C5CE7] to-[#A29BFE] text-white px-2 sm:px-2.5 py-1 rounded-full flex items-center gap-1">
+                          <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-white" />
+                          <span className="text-xs font-medium">{match.compatibility}%</span>
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={shortlistPending}
+                          onClick={() => toggleShortlist(match)}
+                          className={`absolute top-2.5 right-2.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all ${
+                            match.shortlisted
+                              ? 'bg-[#F59E0B] text-white shadow-md'
+                              : 'bg-white/80 text-[#6B7280] hover:bg-white'
+                          } ${shortlistPending ? 'opacity-60 cursor-not-allowed' : ''}`}
+                        >
+                          <Star
+                            className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${match.shortlisted ? 'fill-white' : ''}`}
+                          />
+                        </button>
+
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
+                        <div
+                          className="absolute bottom-0 left-0 right-0 p-2.5 sm:p-3 text-white cursor-pointer"
+                          onClick={() => openProfile(match.id, match.name)}
+                        >
+                          <p className="font-semibold text-sm leading-tight">{match.name}, {match.age}</p>
+                          <div className="flex items-center gap-1 mt-0.5">
+                            <MapPin className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white/80 flex-shrink-0" />
+                            <span className="text-xs text-white/80 truncate">{match.location}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="p-2.5 sm:p-3.5">
+                        <div className="space-y-2 mb-2.5">
+                          <div className="flex items-center gap-1.5">
+                            <GraduationCap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#6B7280] flex-shrink-0" />
+                            <span className="text-xs font-semibold text-[#1A1A1A]">{match.education}</span>
+                            <span className="text-[#D1D5DB] text-xs">·</span>
+                            <span className="text-xs font-semibold text-[#1A1A1A] truncate">{match.collegeName}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <Briefcase className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#6B7280] flex-shrink-0" />
+                            <span className="text-xs font-semibold text-[#1A1A1A] truncate">{match.occupation}</span>
+                            <span className="text-[#D1D5DB] text-xs">·</span>
+                            <span className="text-xs font-semibold text-[#1A1A1A] flex-shrink-0">{match.income}</span>
+                          </div>
+                          <div className="flex items-center gap-1 text-xs">
+                            <span className="font-semibold text-[#1A1A1A]">{match.height}</span>
+                            <span className="text-[#D1D5DB]">·</span>
+                            <span className="font-semibold text-[#1A1A1A]">{match.bloodGroup}</span>
+                          </div>
+                        </div>
+
+                        <div className="flex gap-1.5 sm:gap-2">
+                          <button
+                            type="button"
+                            disabled={likePending}
+                            onClick={() => toggleLike(match)}
+                            className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1 sm:gap-1.5 text-xs font-medium transition-all ${
+                              match.liked
+                                ? 'bg-[#E84393] text-white'
+                                : 'bg-[#F8F9FB] text-[#6B7280] hover:bg-[#E84393]/10 hover:text-[#E84393]'
+                            } ${likePending ? 'opacity-60 cursor-not-allowed' : ''}`}
+                          >
+                            <Heart
+                              className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${match.liked ? 'fill-white' : ''}`}
+                            />
+                            {match.liked ? 'Liked' : 'Like'}
+                          </button>
+                          <button
+                            onClick={() => openProfile(match.id, match.name)}
+                            className="flex-1 py-2 rounded-xl bg-[#6C5CE7] text-white text-xs font-medium hover:bg-[#5B4CD6] transition-colors"
+                          >
+                            View
+                          </button>
+                          <button
+                            type="button"
+                            disabled={skipPending}
+                            onClick={() => toggleSkip(match)}
+                            className={`flex-1 py-2 rounded-xl text-xs font-medium transition-colors ${
+                              match.skipped
+                                ? 'bg-[#E5E7EB] text-[#374151] hover:bg-[#D1D5DB]'
+                                : 'bg-[#F8F9FB] text-[#6B7280] hover:bg-[#E5E7EB]'
+                            } ${skipPending ? 'opacity-60 cursor-not-allowed' : ''}`}
+                          >
+                            {match.skipped ? 'Unhide' : 'Hide'}
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </>
           )}
         </main>
       </div>
@@ -1026,13 +1052,14 @@ export function SearchScreen() {
       <AnimatePresence>
         {showFilterPanel && (
           <FilterModal
-            filters={filters}
+            filters={filterDraft}
             onToggleChip={toggleFilterChip}
             onSingleSelect={setSingleFilter}
             onRangeChange={setRangeFilter}
             onClear={clearFilters}
             onClose={() => setShowFilterPanel(false)}
-            totalCount={sortedMatches.length}
+            onApply={applyFilters}
+            totalCount={displayedMatches.length}
           />
         )}
       </AnimatePresence>
@@ -1064,7 +1091,7 @@ export function SearchScreen() {
                 <button onClick={() => setShowLogout(false)} className="flex-1 py-2.5 border border-[#E5E7EB] rounded-xl text-sm font-medium text-[#6B7280] hover:bg-[#F8F9FB] transition-colors">
                   Stay
                 </button>
-                <button onClick={() => navigate('/')} className="flex-1 py-2.5 bg-[#EF4444] text-white rounded-xl text-sm font-medium hover:bg-[#DC2626] transition-colors">
+                <button onClick={() => { logout(); navigate('/login'); }} className="flex-1 py-2.5 bg-[#EF4444] text-white rounded-xl text-sm font-medium hover:bg-[#DC2626] transition-colors">
                   Log Out
                 </button>
               </div>

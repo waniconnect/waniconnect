@@ -9,52 +9,39 @@ import { ChatScreen } from './chat/communication';
 import { NotificationsScreen } from './notifications/Notifications';
 import { SettingsScreen } from './settings/Settings';
 import { ForgotPasswordScreen } from './auth/ForgotPasswordScreen';
+import { InviteAcceptScreen } from './auth/InviteAcceptScreen';
 import { TermsScreen } from './settings/TermsScreen';
 import { PrivacyPolicyScreen } from './settings/PrivacyPolicyScreen';
 import { EditProfileScreen } from './editProfile/EditProfile';
 import { ViewProfileScreen } from './editProfile/PreviewProfile';
+import { PrivateRoute } from './auth/PrivateRoute';
+import { ShareProfile } from './profile/ShareProfile';
 
 export const router = createBrowserRouter([
+  // ── Public routes ────────────────────────────────────────────────
+  { path: '/',               Component: SplashScreen },
+  { path: '/login',          Component: LoginScreen },
+  { path: '/signup',         Component: SignupScreen },
+  { path: '/forgot-password',Component: ForgotPasswordScreen },
+  { path: '/invite/:token',  Component: InviteAcceptScreen },
+  { path: '/terms',          Component: TermsScreen },
+  { path: '/privacy',        Component: PrivacyPolicyScreen },
+  { path: '/share/profile/:slug/:code', Component: ShareProfile },
+
+  // ── Protected routes (JWT required) ─────────────────────────────
   {
-    path: '/',
-    Component: SplashScreen },
-  {
-    path: '/login',
-    Component: LoginScreen },
-  {
-    path: '/signup',
-    Component: SignupScreen },
-  {
-    path: '/home',
-    Component: HomeScreen },
-  {
-    path: '/search',
-    Component: SearchScreen },
-  {
-    path: '/profile/:id',
-    Component: ProfileViewScreen },
-  {
-    path: '/chat/:id',
-    Component: ChatScreen },
-  {
-    path: '/notifications',
-    Component: NotificationsScreen },
-  {
-    path: '/settings',
-    Component: SettingsScreen },
-  {
-    path: '/forgot-password',
-    Component: ForgotPasswordScreen },
-  {
-    path: '/terms',
-    Component: TermsScreen },
-  {
-    path: '/privacy',
-    Component: PrivacyPolicyScreen },
-  {
-    path: '/profile/me/view',
-    Component: ViewProfileScreen },
-  {
-    path: '/profile/me/edit',
-    Component: EditProfileScreen },
+    Component: PrivateRoute,
+    children: [
+      { path: '/home',            Component: HomeScreen },
+      { path: '/search',          Component: SearchScreen },
+      { path: '/profile/view',    Component: ProfileViewScreen },
+      { path: '/profile/:slug',   Component: ProfileViewScreen },
+      { path: '/chat',            Component: ChatScreen },
+      { path: '/chat/:id',        Component: ChatScreen },
+      { path: '/notifications',   Component: NotificationsScreen },
+      { path: '/settings',        Component: SettingsScreen },
+      { path: '/profile/me/view', Component: ViewProfileScreen },
+      { path: '/profile/me/edit', Component: EditProfileScreen },
+    ],
+  },
 ]);

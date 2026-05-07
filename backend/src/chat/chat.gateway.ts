@@ -15,12 +15,11 @@ import { ChatService } from './chat.service';
 /**
  * Chat is restricted to CANDIDATE role only.
  * CREATOR and STAFF have no access to the chat section.
- * ADMIN can access for moderation (role check allows ADMIN through).
  */
 @WebSocketGateway({ cors: { origin: process.env.CLIENT_URL } })
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
-  server: Server;
+  server!: Server;
 
   constructor(
     private readonly jwtService: JwtService,
@@ -32,28 +31,31 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       const token = client.handshake.auth?.token;
       const payload = this.jwtService.verify(token, { secret: process.env.JWT_SECRET });
 
-      // Only CANDIDATE (and ADMIN for moderation) may use chat
-      if (payload.role !== Role.CANDIDATE && payload.role !== Role.ADMIN) {
+      // Only CANDIDATE may use chat
+      if (payload.role !== Role.CANDIDATE) {
         client.disconnect();
         return;
       }
 
       client.data.userId = payload.sub;
       client.data.role = payload.role;
+      this.chatService.registerSocket(payload.sub, client.id);
+      client.join(`user:${payload.sub}`);
     } catch {
       client.disconnect();
     }
   }
 
   handleDisconnect(client: Socket) {
-    this.chatService.handleDisconnect(client.data.userId);
+    this.chatService.handleDisconnect(client.data.userId, client.id);
   }
 
-  @SubscribeMessage('message')
-  async handleMessage(
+  @SubscribeMessage('chat:activate')
+  async handleActivateConversation(
     @ConnectedSocket() client: Socket,
-    @MessageBody() data: { toUserId: string; content: string },
+    @MessageBody() data: { conversationId?: string | null },
   ) {
-    return this.chatService.saveAndEmit(this.server, client.data.userId, data);
+    this.chatService.setActiveConversation(client.data.userId, data?.conversationId || null);
+    return { ok: true };
   }
 }

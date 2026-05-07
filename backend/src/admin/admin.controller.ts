@@ -33,6 +33,12 @@ export class AdminController {
     return this.adminService.flagUser(id);
   }
 
+  // DELETE /admin/users/:id
+  @Delete('users/:id')
+  deleteUser(@Param('id') id: string) {
+    return this.adminService.deleteUser(id);
+  }
+
   // DELETE /admin/profiles/:id
   @Delete('profiles/:id')
   deleteProfile(@Param('id') id: string) {
@@ -43,5 +49,11 @@ export class AdminController {
   @Get('audit-logs')
   getAuditLogs() {
     return this.adminService.getAuditLogs();
+  }
+
+  // GET /admin/chat/flagged-messages
+  @Get('chat/flagged-messages')
+  getFlaggedMessages() {
+    return this.adminService.getFlaggedChatMessages();
   }
 }

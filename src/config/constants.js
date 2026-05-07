@@ -9,20 +9,229 @@ export const WEIGHTS = Array.from({ length: 24 }, (_, i) => `${35 + i * 5} kg`);
 
 
 export const KuldeviOptions = [
-  'Shri Sulai Devya Namah',
-  'Shri Annapurna Devya Namah',
-  'Shri Jogeshwari Devya Namah',
-  'Shri Ashapuri Devya Namah',
-  'Shri Manumata Devya Namah',
-  'Shri Sarja-Barja Devya Namah',
-  'Shri Dhanai Punai Devya Namah',
-  'Shri Khambika Devya Namah',
-  'Shri Bhawani Devya Namah',
-  'Shri Ekvira Devya Namah',
-  'Shri Pedkai Devya Namah',
-  'Shri Mhalsa Devya Namah',
-  'Shri Mathamba Devya Namah',
-  'Shri Laxmi Devya Namah',
-  'Shri Kanubai Devya Namah',
-  'Shri Ranubai Devya Namah',
+  'Shri Sulai',
+  'Shri Annapurna',
+  'Shri Jogeshwari',
+  'Shri Ashapuri',
+  'Shri Manumata',
+  'Shri Sarja-Barja',
+  'Shri Dhanai Punai',
+  'Shri Khambika',
+  'Shri Bhawani',
+  'Shri Ekvira',
+  'Shri Pedkai',
+  'Shri Mhalsa',
+  'Shri Mathamba',
+  'Shri Laxmi',
+  'Shri Kanubai',
+  'Shri Ranubai',
+];
+
+export const PROFILE_FOR_OPTIONS = ['Self', 'Son', 'Daughter', 'Brother', 'Sister', 'Other'];
+
+export const CREATOR_RELATION_OPTIONS = [
+  'Father', 'Mother', 'Brother', 'Sister', 'Uncle (Kaka)', 'Uncle (Mama)',
+  'Aunt (Kaki)', 'Aunt (Mami)', 'Guardian', 'Friend', 'Other',
+];
+
+export const GENDER_OPTIONS = ['Male', 'Female'];
+
+export const COMMUNITY_OPTIONS = [
+  'Ladshakhiya Wani',
+  'Lingayat Wani',
+  'Kathar Wani',
+  'Kanthahar Wani',
+  'Vaishya Wani',
+  'Mitkari Wani',
+  'Chitode Wani',
+];
+
+export const MARITAL_STATUS_OPTIONS = [
+  'Never Married',
+  'Divorced',
+  'Widowed',
+  'Separated',
+  'Nominal Divorce',
+];
+
+export const GOTRA_OPTIONS = ['Khaalap', 'Kaashyap', 'Gahilam', 'Gautam', 'Mandav', 'Lokaksha', 'Other'];
+
+export const MOTHER_TONGUE_OPTIONS = [
+  'Marathi', 'Hindi', 'Urdu', 'English', 'Gujarati', 'Punjabi', 'Bengali',
+  'Telugu', 'Tamil', 'Kannada', 'Malayalam', 'Odia', 'Other',
+];
+
+export const RELIGIOUS_PRACTICE_OPTIONS = [
+  'Very Religious',
+  'Moderately Religious',
+  'Not Religious',
+  'Spiritual but not Religious',
+];
+
+export const MANGLIK_OPTIONS = ['Yes', 'No', 'Partial', 'Do not know'];
+
+export const KUNDALI_AVAILABLE_OPTIONS = ['Yes', 'No', 'Can arrange'];
+
+export const RASHI_OPTIONS = [
+  'Mesh (Aries)', 'Vrishabh (Taurus)', 'Mithun (Gemini)', 'Kark (Cancer)',
+  'Simha (Leo)', 'Kanya (Virgo)', 'Tula (Libra)', 'Vrishchik (Scorpio)',
+  'Dhanu (Sagittarius)', 'Makar (Capricorn)', 'Kumbh (Aquarius)', 'Meen (Pisces)',
+];
+
+export const NAKSHATRA_OPTIONS = [
+  'Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra', 'Punarvasu',
+  'Pushya', 'Ashlesha', 'Magha', 'Purva Phalguni', 'Uttara Phalguni', 'Hasta',
+  'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha', 'Mula', 'Purva Ashadha',
+  'Uttara Ashadha', 'Shravana', 'Dhanishtha', 'Shatabhisha', 'Purva Bhadrapada',
+  'Uttara Bhadrapada', 'Revati',
+];
+
+export const COMPLEXION_OPTIONS = ['Very Fair', 'Fair', 'Wheatish', 'Olive', 'Dusky', 'Dark'];
+
+export const BLOOD_GROUP_OPTIONS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+export const DISABILITY_OPTIONS = ['None', 'Hearing', 'Vision', 'Physical', 'Other'];
+
+export const DIET_OPTIONS = ['Vegetarian', 'Non-Veg', 'Eggetarian'];
+
+export const EXERCISE_OPTIONS = ['Never', 'Sometimes', 'Regularly'];
+
+export const SMOKING_OPTIONS = ['Non-Smoker', 'Occasionally', 'Regular Smoker'];
+
+export const DRINKING_OPTIONS = ['Non-Drinker', 'Occasionally', 'Regular Drinker'];
+
+export const PRESET_HOBBIES = [
+  'Reading', 'Cooking', 'Travelling', 'Music', 'Sports', 'Gardening',
+  'Fitness / Gym', 'Photography', 'Painting / Art', 'Movies', 'Gaming',
+  'Social Work', 'Writing', 'Dancing', 'Yoga / Meditation', 'Hiking / Trekking',
+  'Cycling', 'Swimming', 'Baking', 'DIY / Crafts', 'Bird Watching', 'Astronomy',
+  'Camping', 'Theatre / Drama', 'Pottery', 'Podcasts / Audiobooks', 'Chess',
+  'Calligraphy', 'Volunteering', 'Fashion / Shopping', 'Watching Documentaries',
+  'Singing', 'Playing Instruments', 'Blogging', 'Tech / Gadgets', 'Car / Bike Riding',
+  'Poetry', 'Board Games', 'Animation / Design', 'Vlogging', 'Cooking Experiments',
+  'Interior Decor', 'Community Events', 'Pet Care', 'Collecting', 'Meditation Retreats',
+];
+
+export const FAVOURITE_CUISINE_OPTIONS = [
+  'Maharashtrian', 'North Indian', 'South Indian', 'Kashmiri', 'Punjabi',
+  'Gujarati', 'Rajasthani', 'Mughlai', 'Chinese', 'Italian', 'Mexican',
+  'Continental', 'Japanese', 'Thai', 'Street Food', 'Seafood', 'Vegan',
+  'Desserts', 'Other',
+];
+
+export const FAVOURITE_MUSIC_OPTIONS = [
+  'Classical', 'Sufi', 'Bollywood', 'Ghazal', 'Qawwali', 'Pop', 'Rock',
+  'Jazz', 'Hip-Hop', 'EDM', 'Indie', 'Folk', 'Bhajans / Devotional',
+  'Instrumental', 'Lo-fi', 'Retro', 'Other',
+];
+
+export const FAVOURITE_SPORTS_OPTIONS = [
+  'Cricket', 'Football', 'Badminton', 'Tennis', 'Table Tennis', 'Kabaddi',
+  'Volleyball', 'Basketball', 'Running', 'Gym / Fitness', 'Yoga', 'Trekking',
+  'Cycling', 'Swimming', 'Martial Arts', 'Chess', 'Other',
+];
+
+export const LANGUAGES_KNOWN_OPTIONS = [
+  'Marathi', 'Hindi', 'English', 'Urdu', 'Kashmiri', 'Gujarati', 'Punjabi',
+  'Bengali', 'Kannada', 'Tamil', 'Telugu', 'Malayalam', 'Odia', 'Sanskrit',
+  'Arabic', 'German', 'French', 'Spanish', 'Other',
+];
+
+export const FAVOURITE_MOVIES_OPTIONS = [
+  'Drama', 'Romance', 'Comedy', 'Action', 'Thriller', 'Sci-Fi', 'Mystery',
+  'Biography', 'Historical', 'Documentary', 'Anime', 'Regional Cinema',
+  'Bollywood', 'Hollywood', 'Web Series', 'Other',
+];
+
+export const FAVOURITE_TRAVEL_OPTIONS = [
+  'Mountains', 'Beaches', 'Pilgrimage Sites', 'Nature / Wildlife',
+  'Adventure Destinations', 'Heritage Places', 'International Travel',
+  'Road Trips', 'Staycations', 'Hill Stations', 'Cultural Festivals', 'Other',
+];
+
+export const PARTNER_PREFERENCE_OPTIONS = [
+  'Suitable', 'Compatible', 'Graduate', 'Post Graduate',
+  'Highly Educated', 'Cultured', 'Educated', 'Job Oriented',
+  'Friendly', 'Sociable', 'Amiable', 'Conformist',
+  'Homely', 'Traditional', 'Modern', 'Independent',
+  'Family-Oriented', 'Career-Oriented', 'Caring & Supportive',
+  'Spiritual', 'Open-Minded', 'Other',
+];
+
+export const EDUCATION_LEVEL_OPTIONS = [
+  '10th (SSC)', '12th (HSC)', 'Diploma',
+  "Bachelor's (Pursuing)", "Bachelor's (Completed)",
+  "Master's (Pursuing)", "Master's (Completed)",
+  'PhD (Pursuing)', 'PhD (Completed)',
+  'Professional (CA / CS / MBBS / LLB / B.Ed)', 'Other',
+];
+
+export const BASIC_EDUCATION_LEVEL_OPTIONS = ['10th (SSC)', '12th (HSC)', 'Diploma'];
+
+export const DEGREE_TYPE_OPTIONS = [
+  'B.E.', 'B.Tech', 'B.Sc', 'B.Com', 'B.A.', 'BBA', 'BCA',
+  'M.E.', 'M.Tech', 'M.Sc', 'M.Com', 'M.A.', 'MBA', 'MCA',
+  'MBBS', 'BDS', 'MD', 'MS (Medical)', 'LLB', 'LLM',
+  'CA', 'CS', 'CMA', 'B.Ed', 'M.Ed', 'PhD', 'Other',
+];
+
+export const EMPLOYMENT_STATUS_OPTIONS = ['Employed', 'Business Owner', 'Self-Employed', 'Student', 'Not Working'];
+
+export const WORK_TYPE_OPTIONS = ['Work from Office', 'Hybrid', 'Work from Home / Remote'];
+
+export const WEEKLY_OFF_OPTIONS = ['Rotating / Variable', 'No Fixed Off'];
+
+export const WEEKDAY_OPTIONS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+export const EMPLOYER_TYPE_OPTIONS = ['Private Sector', 'Government / PSU', 'MNC', 'Defence / Paramilitary', 'NGO / Non-Profit'];
+
+export const BUSINESS_TYPE_OPTIONS = [
+  'Trading / Retail', 'Manufacturing', 'Services', 'Technology / IT', 'Food & Restaurant',
+  'Real Estate', 'Healthcare', 'Education', 'Transport / Logistics', 'Other',
+];
+
+export const EMPLOYEE_COUNT_OPTIONS = ['Just Me', '2 – 5', '6 – 20', '21 – 50', '51 – 200', '200+'];
+
+export const EXPECTED_COMPLETION_YEAR_OPTIONS = ['2025', '2026', '2027', '2028', '2029', '2030', '2031', '2032'];
+
+export const NOT_WORKING_REASON_OPTIONS = ['Homemaker', 'Looking for Work', 'Taking a Break', 'Health Reasons', 'Prefer Not to Say'];
+
+export const FAMILY_TYPE_OPTIONS = ['Nuclear', 'Joint', 'Extended'];
+
+export const SIBLING_TYPE_OPTIONS = ['Brother', 'Sister'];
+
+export const SEARCH_SORT_OPTIONS = [
+  { value: 'compatibility_desc', label: 'Compatibility', sub: 'High to Low' },
+  { value: 'compatibility_asc', label: 'Compatibility', sub: 'Low to High' },
+  { value: 'age_asc', label: 'Age', sub: 'Youngest First' },
+  { value: 'age_desc', label: 'Age', sub: 'Oldest First' },
+  { value: 'name_asc', label: 'Name', sub: 'A to Z' },
+  { value: 'name_desc', label: 'Name', sub: 'Z to A' },
+];
+
+export const SEARCH_AGE_OPTIONS = Array.from({ length: 30 }, (_, i) => String(21 + i));
+
+export const SEARCH_HEIGHT_OPTIONS = [
+  { value: '147', label: "4'10\"" }, { value: '150', label: "4'11\"" },
+  { value: '152', label: "5'0\"" }, { value: '155', label: "5'1\"" },
+  { value: '157', label: "5'2\"" }, { value: '160', label: "5'3\"" },
+  { value: '163', label: "5'4\"" }, { value: '165', label: "5'5\"" },
+  { value: '168', label: "5'6\"" }, { value: '170', label: "5'7\"" },
+  { value: '173', label: "5'8\"" }, { value: '175', label: "5'9\"" },
+  { value: '178', label: "5'10\"" }, { value: '180', label: "5'11\"" },
+  { value: '183', label: "6'0\"" }, { value: '185', label: "6'1\"" },
+  { value: '188', label: "6'2\"" }, { value: '191', label: "6'3\"" },
+];
+
+export const SEARCH_CITY_OPTIONS = [
+  'Mumbai', 'Delhi', 'Bangalore', 'Hyderabad', 'Chennai', 'Pune',
+  'Kolkata', 'Ahmedabad', 'Jaipur', 'Surat', 'Nagpur', 'Nashik',
+];
+
+export const SEARCH_OCCUPATION_OPTIONS = [
+  'Business', 'Government Job', 'Private Job', 'Self-Employed', 'Professional',
+];
+
+export const SEARCH_INCOME_RANGE_OPTIONS = [
+  'Below Rs5L', 'Rs5L-Rs10L', 'Rs10L-Rs20L', 'Rs20L-Rs50L', 'Rs50L+', 'No preference',
 ];

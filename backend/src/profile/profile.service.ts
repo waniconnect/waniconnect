@@ -1,3 +1,549 @@
-// updateStep2(), updateStep3(), updateStep4(), updateStep5()
-// getProfileById()
-// Each step upserts only its own fields on the profiles table
+import {
+	BadRequestException,
+	ForbiddenException,
+	Injectable,
+	NotFoundException,
+} from '@nestjs/common';
+import { ProfileFor, RelativeCategory, Role, SiblingType } from '@prisma/client';
+import { AuthenticatedUser } from '../auth/jwt.strategy';
+import { PrismaService } from '../prisma/prisma.service';
+import { Step1Dto } from './dto/step1.dto';
+import { Step2Dto } from './dto/step2.dto';
+import { Step3Dto } from './dto/step3.dto';
+import { Step4Dto } from './dto/step4.dto';
+import { Step5Dto } from './dto/step5.dto';
+
+const PROFILE_FOR_MAP: Record<string, ProfileFor> = {
+	Self: ProfileFor.SELF,
+	Son: ProfileFor.SON,
+	Daughter: ProfileFor.DAUGHTER,
+	Brother: ProfileFor.BROTHER,
+	Sister: ProfileFor.SISTER,
+	Other: ProfileFor.OTHER,
+};
+
+@Injectable()
+export class ProfileService {
+	constructor(private readonly prisma: PrismaService) {}
+
+	/** Full include used by every GET-profile query */
+	private get profileInclude() {
+		return {
+			photos:        { orderBy: { sortOrder: 'asc' as const } },
+			educations:    { orderBy: { sortOrder: 'asc' as const } },
+			employments:   { orderBy: { sortOrder: 'asc' as const } },
+			businesses:    { orderBy: { sortOrder: 'asc' as const } },
+			incomeSources: { orderBy: { sortOrder: 'asc' as const } },
+			siblings:      { orderBy: { sortOrder: 'asc' as const } },
+			relatives:     { orderBy: { sortOrder: 'asc' as const } },
+			addresses:     { orderBy: { sortOrder: 'asc' as const } },
+			invite:        true,
+		};
+	}
+
+	async findById(id: string) {
+		const profile = await this.prisma.profile.findUnique({
+			where: { id },
+			include: this.profileInclude,
+		});
+
+		if (!profile) {
+			throw new NotFoundException('Profile not found');
+		}
+
+		return profile;
+	}
+
+	/**
+	 * Return the profile that belongs to the calling user.
+	 * - CANDIDATE → profile where candidateUserId = userId
+	 * - CREATOR   → most recently created profile where createdByUserId = userId
+	 * - ADMIN/STAFF → 400 (they have no personal profile)
+	 */
+	async findMyProfile(userId: string, role: Role) {
+		if (role === Role.ADMIN || role === Role.STAFF) {
+			throw new BadRequestException('Admin and Staff accounts do not have a personal profile');
+		}
+
+		let profile;
+
+		if (role === Role.CANDIDATE) {
+			profile = await this.prisma.profile.findUnique({
+				where: { candidateUserId: userId },
+				include: this.profileInclude,
+			});
+		} else {
+			// CREATOR — find the most recent profile they created
+			profile = await this.prisma.profile.findFirst({
+				where: { createdByUserId: userId },
+				orderBy: { createdAt: 'desc' },
+				include: this.profileInclude,
+			});
+		}
+
+		if (!profile) {
+			throw new NotFoundException('Profile not found');
+		}
+
+		return profile;
+	}
+
+	async updateStep1(id: string, actor: AuthenticatedUser, dto: Step1Dto) {
+		const profile = await this.prisma.profile.findUnique({ where: { id } });
+		if (!profile) {
+			throw new NotFoundException('Profile not found');
+		}
+
+		this.assertCanEditStep1(profile, actor);
+
+		const profileData: {
+			profileFor?: ProfileFor;
+			profileForOther?: string | null;
+			creatorRelation?: string | null;
+			candidateTitle?: string | null;
+			candidateTitleOther?: string | null;
+			candidateFullName?: string;
+			candidateEmail?: string | null;
+			candidatePhone?: string | null;
+			candidateGender?: string | null;
+			candidateDateOfBirth?: Date | null;
+		} = {};
+
+		if (dto.profileFor) {
+			profileData.profileFor = PROFILE_FOR_MAP[dto.profileFor];
+			if (!profileData.profileFor) {
+				throw new BadRequestException('Invalid profileFor value');
+			}
+		}
+
+		if (dto.profileForOther !== undefined) {
+			profileData.profileForOther = dto.profileForOther || null;
+		}
+		if (dto.creatorRelation !== undefined) {
+			profileData.creatorRelation = dto.creatorRelation || null;
+		}
+		if (dto.candidateTitle !== undefined) {
+			profileData.candidateTitle = dto.candidateTitle || null;
+		}
+		if (dto.candidateTitleOther !== undefined) {
+			profileData.candidateTitleOther = dto.candidateTitleOther || null;
+		}
+		if (dto.candidateFullName !== undefined) {
+			profileData.candidateFullName = dto.candidateFullName;
+		}
+		if (dto.candidateEmail !== undefined) {
+			profileData.candidateEmail = dto.candidateEmail
+				? dto.candidateEmail.trim().toLowerCase()
+				: null;
+		}
+		if (dto.candidatePhone !== undefined) {
+			profileData.candidatePhone = dto.candidatePhone
+				? dto.candidatePhone.replace(/\D/g, '')
+				: null;
+		}
+		if (dto.candidateGender !== undefined) {
+			profileData.candidateGender = dto.candidateGender || null;
+		}
+		if (dto.candidateDateOfBirth !== undefined) {
+			profileData.candidateDateOfBirth = dto.candidateDateOfBirth
+				? this.parseOptionalDate(dto.candidateDateOfBirth)
+				: null;
+		}
+
+		const updated = await this.prisma.$transaction(async (tx) => {
+			const p = await tx.profile.update({
+				where: { id },
+				data: profileData,
+			});
+
+			if (p.candidateUserId) {
+				const userData: { email?: string | null; phone?: string | null } = {};
+				if (profileData.candidateEmail !== undefined) {
+					userData.email = profileData.candidateEmail;
+				}
+				if (profileData.candidatePhone !== undefined) {
+					userData.phone = profileData.candidatePhone;
+				}
+
+				if (Object.keys(userData).length > 0) {
+					await tx.user.update({
+						where: { id: p.candidateUserId },
+						data: userData,
+					});
+				}
+			}
+
+			return p;
+		});
+
+		return updated;
+	}
+
+	private assertCanEditStep1(
+		profile: { createdByUserId: string; candidateUserId: string | null },
+		actor: AuthenticatedUser,
+	): void {
+		if (actor.role === Role.ADMIN || actor.role === Role.STAFF) {
+			return;
+		}
+
+		if (actor.role === Role.CREATOR && profile.createdByUserId === actor.userId) {
+			return;
+		}
+
+		if (
+			actor.role === Role.CANDIDATE &&
+			profile.candidateUserId &&
+			profile.candidateUserId === actor.userId
+		) {
+			return;
+		}
+
+		throw new ForbiddenException('You are not allowed to edit this profile');
+	}
+
+	private parseOptionalDate(value: string): Date {
+		const parsed = new Date(value);
+		if (Number.isNaN(parsed.getTime())) {
+			throw new BadRequestException('Invalid date format');
+		}
+		return parsed;
+	}
+
+	// ────────────────────────────── Step 2 ──────────────────────────────
+
+	async updateStep2(id: string, actor: AuthenticatedUser, dto: Step2Dto) {
+		const profile = await this.prisma.profile.findUnique({ where: { id } });
+		if (!profile) throw new NotFoundException('Profile not found');
+		this.assertCanEdit(profile, actor);
+
+		return this.prisma.profile.update({
+			where: { id },
+			data: {
+				community:          dto.community          ?? undefined,
+				maritalStatus:      dto.maritalStatus      ?? undefined,
+				gotra:              dto.gotra              ?? undefined,
+				gotraOther:         dto.gotraOther         ?? undefined,
+				kuldevi:            dto.kuldevi            ?? undefined,
+				motherTongue:       dto.motherTongue       ?? undefined,
+				motherTongueOther:  dto.motherTongueOther  ?? undefined,
+				religiousPractice:  dto.religiousPractice  ?? undefined,
+				nativePlace:        dto.nativePlace        ?? undefined,
+				currentCity:        dto.currentCity        ?? undefined,
+				about:              dto.about              ?? undefined,
+				expectations:       dto.expectations       ?? undefined,
+				expectationsOther:  dto.expectationsOther  ?? undefined,
+				birthName:          dto.birthName          ?? undefined,
+				birthPlace:         dto.birthPlace         ?? undefined,
+				birthTime:          dto.birthTime          ?? undefined,
+				manglik:            dto.manglik            ?? undefined,
+				kundaliAvailable:   dto.kundaliAvailable   ?? undefined,
+				rashi:              dto.rashi              ?? undefined,
+				nakshatra:          dto.nakshatra          ?? undefined,
+			},
+		});
+	}
+
+	// ────────────────────────────── Step 3 ──────────────────────────────
+
+	async updateStep3(id: string, actor: AuthenticatedUser, dto: Step3Dto) {
+		const profile = await this.prisma.profile.findUnique({ where: { id } });
+		if (!profile) throw new NotFoundException('Profile not found');
+		this.assertCanEdit(profile, actor);
+
+		return this.prisma.$transaction(async (tx) => {
+			await tx.profile.update({
+				where: { id },
+				data: {
+					complexion:          dto.complexion          ?? undefined,
+					height:              dto.height              ?? undefined,
+					bloodGroup:          dto.bloodGroup          ?? undefined,
+					disability:          dto.disability          ?? undefined,
+					disabilityOther:     dto.disabilityOther     ?? undefined,
+					diet:                dto.diet                ?? undefined,
+					exercise:            dto.exercise            ?? undefined,
+					smoking:             dto.smoking             ?? undefined,
+					drinking:            dto.drinking            ?? undefined,
+					hobbies:             dto.hobbies             ?? undefined,
+					favCuisine:          dto.favCuisine          ?? undefined,
+					favCuisineOther:     dto.favCuisineOther     ?? undefined,
+					favMusic:            dto.favMusic            ?? undefined,
+					favMusicOther:       dto.favMusicOther       ?? undefined,
+					favSports:           dto.favSports           ?? undefined,
+					favSportsOther:      dto.favSportsOther      ?? undefined,
+					languagesKnown:      dto.languagesKnown      ?? undefined,
+					languagesKnownOther: dto.languagesKnownOther ?? undefined,
+					favMovies:           dto.favMovies           ?? undefined,
+					favMoviesOther:      dto.favMoviesOther      ?? undefined,
+					favTravel:           dto.favTravel           ?? undefined,
+					favTravelOther:      dto.favTravelOther      ?? undefined,
+				},
+			});
+
+			if (dto.photos !== undefined) {
+				await tx.profilePhoto.deleteMany({ where: { profileId: id } });
+				if (dto.photos.length > 0) {
+					await tx.profilePhoto.createMany({
+						data: dto.photos
+							.filter((photo) => photo.url || photo.storageKey)
+							.map((photo, index) => ({
+								profileId: id,
+								storageKey: photo.storageKey,
+								url: photo.url,
+								caption: photo.caption,
+								sortOrder: photo.sortOrder ?? index,
+								isPrimary: photo.isPrimary ?? index === 0,
+							})),
+					});
+				}
+			}
+
+			return tx.profile.findUnique({
+				where: { id },
+				include: this.profileInclude,
+			});
+		});
+	}
+
+	// ────────────────────────────── Step 4 ──────────────────────────────
+
+	async updateStep4(id: string, actor: AuthenticatedUser, dto: Step4Dto) {
+		const profile = await this.prisma.profile.findUnique({ where: { id } });
+		if (!profile) throw new NotFoundException('Profile not found');
+		this.assertCanEdit(profile, actor);
+
+		return this.prisma.$transaction(async (tx) => {
+			// Scalar employment meta fields
+			await tx.profile.update({
+				where: { id },
+				data: {
+					employmentStatus: dto.employmentStatus ?? undefined,
+					workType:         dto.workType         ?? undefined,
+					leaveDays:        dto.leaveDays        ?? undefined,
+					leaveDaysCustom:  dto.leaveDaysCustom  ?? undefined,
+					occupation:       dto.occupation       ?? undefined,
+					annualIncome:     dto.annualIncome     ?? undefined,
+					workCity:         dto.workCity         ?? undefined,
+					studentCourse:    dto.studentCourse    ?? undefined,
+					expectedYear:     dto.expectedYear     ?? undefined,
+					notWorkingReason: dto.notWorkingReason ?? undefined,
+				},
+			});
+
+			// Replace nested arrays only when provided
+			if (dto.educations !== undefined) {
+				await tx.profileEducation.deleteMany({ where: { profileId: id } });
+				if (dto.educations.length > 0) {
+					await tx.profileEducation.createMany({
+						data: dto.educations.map((e, i) => ({
+							profileId:      id,
+							level:          e.level,
+							levelOther:     e.levelOther,
+							degreeType:     e.degreeType,
+							degreeTypeOther:e.degreeTypeOther,
+							fieldOfStudy:   e.fieldOfStudy,
+							collegeName:    e.collegeName,
+							universityName: e.universityName,
+							collegeCity:    e.collegeCity,
+							cgpa:           e.cgpa,
+							sortOrder:      e.sortOrder ?? i,
+						})),
+					});
+				}
+			}
+
+			if (dto.employments !== undefined) {
+				await tx.profileEmployment.deleteMany({ where: { profileId: id } });
+				if (dto.employments.length > 0) {
+					await tx.profileEmployment.createMany({
+						data: dto.employments.map((e, i) => ({
+							profileId:      id,
+							designation:    e.designation,
+							employerType:   e.employerType,
+							companyName:    e.companyName,
+							companyAddress: e.companyAddress,
+							annualIncome:   e.annualIncome,
+							workCity:       e.workCity,
+							isCurrent:      e.isCurrent ?? false,
+							sortOrder:      e.sortOrder ?? i,
+						})),
+					});
+				}
+			}
+
+			if (dto.businesses !== undefined) {
+				await tx.profileBusiness.deleteMany({ where: { profileId: id } });
+				if (dto.businesses.length > 0) {
+					await tx.profileBusiness.createMany({
+						data: dto.businesses.map((b, i) => ({
+							profileId:      id,
+							businessName:   b.businessName,
+							businessAddress:b.businessAddress,
+							businessType:   b.businessType,
+							businessNature: b.businessNature,
+							annualTurnover: b.annualTurnover,
+							employeeCount:  b.employeeCount,
+							isCurrent:      b.isCurrent ?? false,
+							sortOrder:      b.sortOrder ?? i,
+						})),
+					});
+				}
+			}
+
+			if (dto.incomeSources !== undefined) {
+				await tx.profileIncomeSource.deleteMany({ where: { profileId: id } });
+				if (dto.incomeSources.length > 0) {
+					await tx.profileIncomeSource.createMany({
+						data: dto.incomeSources.map((s, i) => ({
+							profileId:   id,
+							source:      s.source,
+							sourceOther: s.sourceOther,
+							amount:      s.amount,
+							sortOrder:   s.sortOrder ?? i,
+						})),
+					});
+				}
+			}
+
+			return tx.profile.findUnique({
+				where: { id },
+				include: {
+					educations:   true,
+					employments:  true,
+					businesses:   true,
+					incomeSources:true,
+				},
+			});
+		});
+	}
+
+	// ────────────────────────────── Step 5 ──────────────────────────────
+
+	async updateStep5(id: string, actor: AuthenticatedUser, dto: Step5Dto) {
+		const profile = await this.prisma.profile.findUnique({ where: { id } });
+		if (!profile) throw new NotFoundException('Profile not found');
+		this.assertCanEdit(profile, actor);
+
+		return this.prisma.$transaction(async (tx) => {
+			// Family scalar fields
+			await tx.profile.update({
+				where: { id },
+				data: {
+					familyType:              dto.familyType              ?? undefined,
+					fatherTitle:             dto.fatherTitle             ?? undefined,
+					fatherName:              dto.fatherName              ?? undefined,
+					fatherOccupation:        dto.fatherOccupation        ?? undefined,
+					fatherMobile:            dto.fatherMobile            ?? undefined,
+					fatherCity:              dto.fatherCity              ?? undefined,
+					motherTitle:             dto.motherTitle             ?? undefined,
+					motherName:              dto.motherName              ?? undefined,
+					motherOccupation:        dto.motherOccupation        ?? undefined,
+					motherMobile:            dto.motherMobile            ?? undefined,
+					motherCity:              dto.motherCity              ?? undefined,
+					paternalGrandTitle:      dto.paternalGrandTitle      ?? undefined,
+					paternalGrandName:       dto.paternalGrandName       ?? undefined,
+					paternalGrandOccupation: dto.paternalGrandOccupation ?? undefined,
+					paternalGrandMobile:     dto.paternalGrandMobile     ?? undefined,
+					paternalGrandCity:       dto.paternalGrandCity       ?? undefined,
+					maternalGrandTitle:      dto.maternalGrandTitle      ?? undefined,
+					maternalGrandName:       dto.maternalGrandName       ?? undefined,
+					maternalGrandOccupation: dto.maternalGrandOccupation ?? undefined,
+					maternalGrandMobile:     dto.maternalGrandMobile     ?? undefined,
+					maternalGrandCity:       dto.maternalGrandCity       ?? undefined,
+				},
+			});
+
+			if (dto.siblings !== undefined) {
+				await tx.profileSibling.deleteMany({ where: { profileId: id } });
+				if (dto.siblings.length > 0) {
+					await tx.profileSibling.createMany({
+						data: dto.siblings.map((s, i) => ({
+							profileId:       id,
+							type:            (s.type as SiblingType) ?? SiblingType.BROTHER,
+							title:           s.title,
+							name:            s.name,
+							occupation:      s.occupation,
+							city:            s.city,
+							education:       s.education,
+							mobile:          s.mobile,
+							isMarried:       s.isMarried ?? false,
+							spouseTitle:     s.spouseTitle,
+							spouseName:      s.spouseName,
+							spouseOccupation:s.spouseOccupation,
+							spouseCity:      s.spouseCity,
+							spouseEducation: s.spouseEducation,
+							spouseMobile:    s.spouseMobile,
+							filTitle:        s.filTitle,
+							filName:         s.filName,
+							filOccupation:   s.filOccupation,
+							filCity:         s.filCity,
+							filMobile:       s.filMobile,
+							sortOrder:       s.sortOrder ?? i,
+						})),
+					});
+				}
+			}
+
+			if (dto.relatives !== undefined) {
+				await tx.profileRelative.deleteMany({ where: { profileId: id } });
+				if (dto.relatives.length > 0) {
+					await tx.profileRelative.createMany({
+						data: dto.relatives.map((r, i) => ({
+							profileId:      id,
+							category:       (r.category as RelativeCategory) ?? RelativeCategory.CUSTOM,
+							customRelation: r.customRelation,
+							title:          r.title,
+							name:           r.name,
+							occupation:     r.occupation,
+							city:           r.city,
+							mobile:         r.mobile,
+							sortOrder:      r.sortOrder ?? i,
+						})),
+					});
+				}
+			}
+
+			if (dto.addresses !== undefined) {
+				await tx.profileAddress.deleteMany({ where: { profileId: id } });
+				if (dto.addresses.length > 0) {
+					await tx.profileAddress.createMany({
+						data: dto.addresses.map((a, i) => ({
+							profileId: id,
+							label:     a.label,
+							line1:     a.line1,
+							city:      a.city,
+							state:     a.state,
+							pincode:   a.pincode,
+							sortOrder: a.sortOrder ?? i,
+						})),
+					});
+				}
+			}
+
+			return tx.profile.findUnique({
+				where: { id },
+				include: {
+					siblings:  true,
+					relatives: true,
+					addresses: true,
+				},
+			});
+		});
+	}
+
+	// ────────────────────────── Shared helpers ───────────────────────────
+
+	private assertCanEdit(
+		profile: { createdByUserId: string; candidateUserId: string | null },
+		actor: AuthenticatedUser,
+	): void {
+		if (actor.role === Role.ADMIN || actor.role === Role.STAFF) return;
+		if (actor.role === Role.CREATOR && profile.createdByUserId === actor.userId) return;
+		if (
+			actor.role === Role.CANDIDATE &&
+			profile.candidateUserId &&
+			profile.candidateUserId === actor.userId
+		) return;
+		throw new ForbiddenException('You are not allowed to edit this profile');
+	}
+}

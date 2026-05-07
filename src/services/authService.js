@@ -1,6 +1,43 @@
-// Auth API calls
-// signupSelf(data)    → POST /auth/signup/self
-// signupCreator(data) → POST /auth/signup/creator
-// login(data)         → POST /auth/login
-// sendOtp(phone)      → POST /auth/otp/send
-// verifyOtp(phone, otp) → POST /auth/otp/verify
+import api from './api';
+
+export async function signupSelf(data) {
+  const res = await api.post('/auth/signup/self', data);
+  return res.data; // { accessToken, user }
+}
+
+export async function signupCreator(data) {
+  const res = await api.post('/auth/signup/creator', data);
+  return res.data; // { accessToken, user }
+}
+
+export async function login(data) {
+  const res = await api.post('/auth/login', data);
+  return res.data;
+}
+
+/**
+ * Step 1 of forgot-password: sends a PASSWORD_RESET OTP to the given email or phone.
+ * Always returns { success: true } to avoid user enumeration.
+ */
+export async function forgotPassword(identifier) {
+  const res = await api.post('/auth/forgot-password', { identifier });
+  return res.data;
+}
+
+/**
+ * Step 2 of forgot-password: verifies the OTP and sets the new password atomically.
+ */
+export async function resetPassword(identifier, code, newPassword) {
+  const res = await api.post('/auth/reset-password', { identifier, code, newPassword });
+  return res.data;
+}
+
+export async function sendEmailOtp(email) {
+  const res = await api.post('/auth/otp/send', { email });
+  return res.data;
+}
+
+export async function verifyEmailOtp(email, code) {
+  const res = await api.post('/auth/otp/verify', { email, code });
+  return res.data;
+}

@@ -1,6 +1,9 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Request } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { SearchService } from './search.service';
+import { SearchQueryDto } from './dto/search-query.dto';
+import { AuthenticatedUser } from '../auth/jwt.strategy';
 
 // Search is available to all authenticated roles
 @UseGuards(JwtAuthGuard)
@@ -10,13 +13,13 @@ export class SearchController {
 
   // GET /search — filtered profile search (age, height, gotra, location, etc.)
   @Get()
-  search(@Query() query) {
-    return this.searchService.search(query);
+  search(@Request() req: { user: AuthenticatedUser }, @Query() query: SearchQueryDto) {
+    return this.searchService.search(req.user, query);
   }
 
   // GET /search/matches — auto-matched profiles based on candidate preferences
   @Get('matches')
-  getMatches(@Query() query) {
-    return this.searchService.getMatches(query);
+  getMatches(@Request() req: { user: AuthenticatedUser }, @Query() query: SearchQueryDto) {
+    return this.searchService.getMatches(req.user, query);
   }
 }

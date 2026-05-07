@@ -1,11 +1,19 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
+import {
+  signupSelf,
+  signupCreator,
+  sendEmailOtp,
+  verifyEmailOtp,
+} from '../../../services/authService';
+import { updateStep2, updateStep3, updateStep4, updateStep5, presignProfilePhoto } from '../../../services/profileService';
+import { useAuthContext } from '../../../context/AuthContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { createPortal } from 'react-dom';
 import {
   Heart, ChevronRight, ChevronLeft, Check,
   Eye, EyeOff, User, Mail, Phone, Lock, Briefcase, Home, Users, Plus,
-  AlertTriangle, X,
+  AlertTriangle, X, MapPin, BookOpen,
 } from 'lucide-react';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectWithOtherInput,
@@ -13,7 +21,23 @@ import {
 import { SignupStep3 } from './PersonalDetails';
 import { SignupStep4 } from './CareerEducation';
 import { SignupStep5 } from './FamilyDetails';
-import { TITLES, inputCls, HEIGHTS, KuldeviOptions } from '../../../config/constants';
+import {
+  TITLES,
+  inputCls,
+  KuldeviOptions,
+  PROFILE_FOR_OPTIONS,
+  CREATOR_RELATION_OPTIONS,
+  GENDER_OPTIONS,
+  COMMUNITY_OPTIONS,
+  MARITAL_STATUS_OPTIONS,
+  GOTRA_OPTIONS,
+  MOTHER_TONGUE_OPTIONS,
+  RELIGIOUS_PRACTICE_OPTIONS,
+  MANGLIK_OPTIONS,
+  KUNDALI_AVAILABLE_OPTIONS,
+  RASHI_OPTIONS,
+  NAKSHATRA_OPTIONS,
+} from '../../../config/constants';
 
 const STEPS = [
   { id: 1, label: 'Account', icon: User, desc: 'Basic account info' },
@@ -63,7 +87,10 @@ function TitleSelect({ value, onChange }) {
 
 export function SignupScreen() {
   const navigate = useNavigate();
+  const { login: authLogin } = useAuthContext();
   const [step, setStep] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [showPwd, setShowPwd] = useState(false);
   const [showCPwd, setShowCPwd] = useState(false);
   const [showProfileForPrompt, setShowProfileForPrompt] = useState(true);
@@ -78,16 +105,34 @@ export function SignupScreen() {
     password: '', confirmPassword: '',
     profileFor: '', profileForOther: '',
     nameTitleOther: '', creatorTitle: '', creatorTitleOther: '', creatorName: '', creatorRelation: '', creatorPhone: '', creatorEmail: '', creatorGender: '',
-    maritalStatus: '', height: '', gotra: '', gotraOther: '', kuldevi: '', motherTongue: '', motherTongueOther: '',
+    maritalStatus: '', height: '', community: '', gotra: '', gotraOther: '', kuldevi: '', motherTongue: '', motherTongueOther: '',
+    complexion: '', bloodGroup: '', disability: '', disabilityOther: '',
+    diet: '', exercise: '', smoking: '', drinking: '',
+    religiousPractice: '', nativePlace: '', currentCity: '',
+    birthName: '', birthPlace: '', birthTime: '', manglik: '', kundaliAvailable: '', rashi: '', nakshatra: '',
+    employmentStatus: '', workType: '', occupation: '', annualIncome: '', workCity: '',
+    studentCourse: '', expectedYear: '', notWorkingReason: '',
+    leaveDays: '', leaveDaysCustom: [],
+    favCuisine: [], favCuisineOther: '',
+    favMusic: [], favMusicOther: '',
+    favSports: [], favSportsOther: '',
+    languagesKnown: [], languagesKnownOther: '',
+    favMovies: [], favMoviesOther: '',
+    favTravel: [], favTravelOther: '',
     expectations: [], expectationsOther: '', about: '',
+    familyType: '',
+    fatherTitle: '', fatherName: '', fatherOccupation: '', fatherMobile: '', fatherCity: '',
+    motherTitle: '', motherName: '', motherOccupation: '', motherMobile: '', motherCity: '',
+    paternalGrandTitle: '', paternalGrandName: '', paternalGrandOccupation: '', paternalGrandMobile: '', paternalGrandCity: '',
+    maternalGrandTitle: '', maternalGrandName: '', maternalGrandOccupation: '', maternalGrandMobile: '', maternalGrandCity: '',
   });
 
-  const [candidatePhoneOtpSent, setCandidatePhoneOtpSent] = useState(false);
-  const [candidatePhoneOtp, setCandidatePhoneOtp] = useState('');
-  const [candidatePhoneVerified, setCandidatePhoneVerified] = useState(false);
-  const [creatorPhoneOtpSent, setCreatorPhoneOtpSent] = useState(false);
-  const [creatorPhoneOtp, setCreatorPhoneOtp] = useState('');
-  const [creatorPhoneVerified, setCreatorPhoneVerified] = useState(false);
+  const [candidateEmailOtpSent, setCandidateEmailOtpSent] = useState(false);
+  const [candidateEmailOtp, setCandidateEmailOtp] = useState('');
+  const [candidateEmailVerified, setCandidateEmailVerified] = useState(false);
+  const [creatorEmailOtpSent, setCreatorEmailOtpSent] = useState(false);
+  const [creatorEmailOtp, setCreatorEmailOtp] = useState('');
+  const [creatorEmailVerified, setCreatorEmailVerified] = useState(false);
 
   const [hobbies, setHobbies] = useState([]);
   const [otherHobbyInput, setOtherHobbyInput] = useState('');
@@ -112,9 +157,309 @@ export function SignupScreen() {
   const [addresses, setAddresses] = useState([{ label: '', line1: '', city: '', state: '', pincode: '' }]);
 
   const set = (field, value) => setFormData((prev) => ({ ...prev, [field]: value }));
+
+  const handleCandidateOtpSend = async () => {
+    if (!isValidEmail(f.email)) return;
+    try {
+      await sendEmailOtp(f.email);
+      setCandidateEmailOtpSent(true);
+      setCandidateEmailVerified(false);
+      setCandidateEmailOtp('');
+    } catch (err) {
+      setSubmitError(err?.response?.data?.message || 'Failed to send OTP.');
+    }
+  };
+
+  const handleCandidateOtpVerify = async () => {
+    if (candidateEmailOtp.length !== 6) return;
+    try {
+      await verifyEmailOtp(f.email, candidateEmailOtp);
+      setCandidateEmailVerified(true);
+    } catch (err) {
+      setSubmitError(err?.response?.data?.message || 'OTP verification failed.');
+    }
+  };
+
+  const handleCreatorOtpSend = async () => {
+    if (!isValidEmail(f.creatorEmail)) return;
+    try {
+      await sendEmailOtp(f.creatorEmail);
+      setCreatorEmailOtpSent(true);
+      setCreatorEmailVerified(false);
+      setCreatorEmailOtp('');
+    } catch (err) {
+      setSubmitError(err?.response?.data?.message || 'Failed to send OTP.');
+    }
+  };
+
+  const handleCreatorOtpVerify = async () => {
+    if (creatorEmailOtp.length !== 6) return;
+    try {
+      await verifyEmailOtp(f.creatorEmail, creatorEmailOtp);
+      setCreatorEmailVerified(true);
+    } catch (err) {
+      setSubmitError(err?.response?.data?.message || 'OTP verification failed.');
+    }
+  };
+
+  const handleSignup = async () => {
+    setSubmitError('');
+    setLoading(true);
+    try {
+      // ── Step 1: Create the account ──────────────────────────────────────────
+      let result;
+      if (f.profileFor === 'Self') {
+        result = await signupSelf({
+          nameTitle: f.nameTitle,
+          nameTitleOther: f.nameTitleOther,
+          name: f.name,
+          email: f.email,
+          phone: f.phone,
+          gender: f.gender,
+          dob: f.dob,
+          password: f.password,
+        });
+      } else {
+        result = await signupCreator({
+          creatorTitle: f.creatorTitle,
+          creatorTitleOther: f.creatorTitleOther,
+          creatorName: f.creatorName,
+          creatorPhone: f.creatorPhone,
+          creatorEmail: f.creatorEmail,
+          creatorGender: f.creatorGender,
+          creatorRelation: f.creatorRelation,
+          password: f.password,
+          profileFor: f.profileFor,
+          profileForOther: f.profileForOther,
+          nameTitle: f.nameTitle,
+          nameTitleOther: f.nameTitleOther,
+          name: f.name,
+          phone: f.phone,
+          email: f.email,
+          gender: f.gender,
+          dob: f.dob,
+        });
+      }
+
+      // Store credentials early so the subsequent PATCH calls include the Bearer token
+      authLogin(result.accessToken, result.user, result.profileId);
+
+      // ── Step 2: Save "About Yourself" data ──────────────────────────────────
+      const step2Payload = {};
+      if (f.community)          step2Payload.community          = f.community;
+      if (f.maritalStatus)      step2Payload.maritalStatus      = f.maritalStatus;
+      if (f.gotra)              step2Payload.gotra              = f.gotra;
+      if (f.gotraOther)         step2Payload.gotraOther         = f.gotraOther;
+      if (f.kuldevi)            step2Payload.kuldevi            = f.kuldevi;
+      if (f.motherTongue)       step2Payload.motherTongue       = f.motherTongue;
+      if (f.motherTongueOther)  step2Payload.motherTongueOther  = f.motherTongueOther;
+      if (f.religiousPractice)  step2Payload.religiousPractice  = f.religiousPractice;
+      if (f.nativePlace)        step2Payload.nativePlace        = f.nativePlace;
+      if (f.currentCity)        step2Payload.currentCity        = f.currentCity;
+      if (f.about)              step2Payload.about              = f.about;
+      if (f.expectations?.length > 0) step2Payload.expectations = f.expectations;
+      if (f.expectationsOther)  step2Payload.expectationsOther  = f.expectationsOther;
+      // Kundali fields
+      if (f.birthName)          step2Payload.birthName          = f.birthName;
+      if (f.birthPlace)         step2Payload.birthPlace         = f.birthPlace;
+      if (f.birthTime)          step2Payload.birthTime          = f.birthTime;
+      if (f.manglik)            step2Payload.manglik            = f.manglik;
+      if (f.kundaliAvailable)   step2Payload.kundaliAvailable   = f.kundaliAvailable;
+      if (f.rashi)              step2Payload.rashi              = f.rashi;
+      if (f.nakshatra)          step2Payload.nakshatra          = f.nakshatra;
+
+      if (Object.keys(step2Payload).length > 0) {
+        await updateStep2(result.profileId, step2Payload);
+      }
+
+      // ── Step 3: Save "Personal Details" ────────────────────────────────────────
+      const step3Payload = {};
+      if (f.complexion)             step3Payload.complexion            = f.complexion;
+      if (f.height)                 step3Payload.height                = f.height;
+      if (f.bloodGroup)             step3Payload.bloodGroup            = f.bloodGroup;
+      if (f.disability)             step3Payload.disability            = f.disability;
+      if (f.disabilityOther)        step3Payload.disabilityOther       = f.disabilityOther;
+      if (f.diet)                   step3Payload.diet                  = f.diet;
+      if (f.exercise)               step3Payload.exercise              = f.exercise;
+      if (f.smoking)                step3Payload.smoking               = f.smoking;
+      if (f.drinking)               step3Payload.drinking              = f.drinking;
+      if (hobbies.length > 0)       step3Payload.hobbies               = hobbies;
+      if (f.favCuisine?.length > 0) step3Payload.favCuisine            = f.favCuisine;
+      if (f.favCuisineOther)        step3Payload.favCuisineOther       = f.favCuisineOther;
+      if (f.favMusic?.length > 0)   step3Payload.favMusic              = f.favMusic;
+      if (f.favMusicOther)          step3Payload.favMusicOther         = f.favMusicOther;
+      if (f.favSports?.length > 0)  step3Payload.favSports             = f.favSports;
+      if (f.favSportsOther)         step3Payload.favSportsOther        = f.favSportsOther;
+      if (f.languagesKnown?.length > 0) step3Payload.languagesKnown    = f.languagesKnown;
+      if (f.languagesKnownOther)    step3Payload.languagesKnownOther   = f.languagesKnownOther;
+      if (f.favMovies?.length > 0)  step3Payload.favMovies             = f.favMovies;
+      if (f.favMoviesOther)         step3Payload.favMoviesOther        = f.favMoviesOther;
+      if (f.favTravel?.length > 0)  step3Payload.favTravel             = f.favTravel;
+      if (f.favTravelOther)         step3Payload.favTravelOther        = f.favTravelOther;
+
+      // ── Upload photos to S3 and include in step3 payload ─────────────────────
+      if (photos.length > 0) {
+        const uploadedPhotos = [];
+        for (const photo of photos) {
+          const { uploadUrl, storageKey, publicUrl } = await presignProfilePhoto(
+            photo.file.type,
+            photo.file.size,
+          );
+          await fetch(uploadUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': photo.file.type },
+            body: photo.file,
+          });
+          uploadedPhotos.push({ url: publicUrl, storageKey, caption: photo.name });
+        }
+        step3Payload.photos = uploadedPhotos.map((p, i) => ({
+          ...p, sortOrder: i, isPrimary: i === 0,
+        }));
+      }
+
+      if (Object.keys(step3Payload).length > 0) {
+        await updateStep3(result.profileId, step3Payload);
+      }
+
+      // ── Step 4: Save "Career & Education" ──────────────────────────────────────
+      const step4Payload = {};
+
+      // Scalar employment meta
+      if (f.employmentStatus)             step4Payload.employmentStatus   = f.employmentStatus;
+      if (f.workType)                     step4Payload.workType           = f.workType;
+      if (f.leaveDays)                    step4Payload.leaveDays          = f.leaveDays;
+      if (f.leaveDaysCustom?.length > 0)  step4Payload.leaveDaysCustom   = f.leaveDaysCustom;
+      if (f.occupation)                   step4Payload.occupation         = f.occupation;
+      if (f.annualIncome)                 step4Payload.annualIncome       = f.annualIncome;
+      if (f.workCity)                     step4Payload.workCity           = f.workCity;
+      if (f.studentCourse)                step4Payload.studentCourse      = f.studentCourse;
+      if (f.expectedYear)                 step4Payload.expectedYear       = f.expectedYear;
+      if (f.notWorkingReason)             step4Payload.notWorkingReason   = f.notWorkingReason;
+
+      // Educations — filter out blank skeleton rows (no level selected)
+      const filledEducations = educations.filter((e) => e.level);
+      if (filledEducations.length > 0) {
+        step4Payload.educations = filledEducations.map((e, i) => ({ ...e, sortOrder: i }));
+      }
+
+      // Employments — only relevant when status is Employed
+      if (f.employmentStatus === 'Employed') {
+        const filledEmployments = employments.filter((e) => e.designation || e.companyName);
+        if (filledEmployments.length > 0) {
+          step4Payload.employments = filledEmployments.map((e, i) => ({ ...e, sortOrder: i }));
+        }
+      }
+
+      // Businesses — only relevant when status is Business Owner
+      if (f.employmentStatus === 'Business Owner') {
+        const filledBusinesses = businesses.filter((b) => b.businessName);
+        if (filledBusinesses.length > 0) {
+          step4Payload.businesses = filledBusinesses.map((b, i) => ({ ...b, sortOrder: i }));
+        }
+      }
+
+      // Income sources — include all that have a source type selected
+      const filledIncomeSources = incomeSources.filter((s) => s.source);
+      if (filledIncomeSources.length > 0) {
+        step4Payload.incomeSources = filledIncomeSources.map((s, i) => ({ ...s, sortOrder: i }));
+      }
+
+      if (Object.keys(step4Payload).length > 0) {
+        await updateStep4(result.profileId, step4Payload);
+      }
+
+      // ── Step 5: Save "Family Background" ────────────────────────────────────────
+      const step5Payload = {};
+
+      // Family scalars
+      if (f.familyType)                   step5Payload.familyType               = f.familyType;
+      if (f.fatherTitle)                  step5Payload.fatherTitle              = f.fatherTitle;
+      if (f.fatherName)                   step5Payload.fatherName               = f.fatherName;
+      if (f.fatherOccupation)             step5Payload.fatherOccupation         = f.fatherOccupation;
+      if (f.fatherMobile)                 step5Payload.fatherMobile             = f.fatherMobile;
+      if (f.fatherCity)                   step5Payload.fatherCity               = f.fatherCity;
+      if (f.motherTitle)                  step5Payload.motherTitle              = f.motherTitle;
+      if (f.motherName)                   step5Payload.motherName               = f.motherName;
+      if (f.motherOccupation)             step5Payload.motherOccupation         = f.motherOccupation;
+      if (f.motherMobile)                 step5Payload.motherMobile             = f.motherMobile;
+      if (f.motherCity)                   step5Payload.motherCity               = f.motherCity;
+      if (f.paternalGrandTitle)           step5Payload.paternalGrandTitle       = f.paternalGrandTitle;
+      if (f.paternalGrandName)            step5Payload.paternalGrandName        = f.paternalGrandName;
+      if (f.paternalGrandOccupation)      step5Payload.paternalGrandOccupation  = f.paternalGrandOccupation;
+      if (f.paternalGrandMobile)          step5Payload.paternalGrandMobile      = f.paternalGrandMobile;
+      if (f.paternalGrandCity)            step5Payload.paternalGrandCity        = f.paternalGrandCity;
+      if (f.maternalGrandTitle)           step5Payload.maternalGrandTitle       = f.maternalGrandTitle;
+      if (f.maternalGrandName)            step5Payload.maternalGrandName        = f.maternalGrandName;
+      if (f.maternalGrandOccupation)      step5Payload.maternalGrandOccupation  = f.maternalGrandOccupation;
+      if (f.maternalGrandMobile)          step5Payload.maternalGrandMobile      = f.maternalGrandMobile;
+      if (f.maternalGrandCity)            step5Payload.maternalGrandCity        = f.maternalGrandCity;
+
+      // Siblings — filter blanks, convert type to SCREAMING_SNAKE as the DTO expects
+      const filledSiblings = siblings
+        .filter((s) => s.name)
+        .map((s, i) => ({
+          ...s,
+          type: s.type === 'Brother' ? 'BROTHER' : 'SISTER',
+          sortOrder: i,
+        }));
+      if (filledSiblings.length > 0) step5Payload.siblings = filledSiblings;
+
+      // Relatives — merge the 5 separate UI arrays into one with category tags
+      const allRelatives = [
+        ...kakas.filter((k) => k.name).map((k, i) => ({ category: 'KAKA', ...k, sortOrder: i })),
+        ...mamas.filter((m) => m.name).map((m, i) => ({ category: 'MAMA', ...m, sortOrder: i })),
+        ...fuvas.filter((fv) => fv.name).map((fv, i) => ({ category: 'FUVA', ...fv, sortOrder: i })),
+        ...mavsas.filter((mv) => mv.name).map((mv, i) => ({ category: 'MAVSA', ...mv, sortOrder: i })),
+        ...customRelatives.filter((r) => r.name).map((r, i) => ({
+          category: 'CUSTOM',
+          customRelation: r.relation,
+          title: r.title,
+          name: r.name,
+          occupation: r.occupation,
+          city: r.city,
+          mobile: r.mobile,
+          sortOrder: i,
+        })),
+      ];
+      if (allRelatives.length > 0) step5Payload.relatives = allRelatives;
+
+      // Addresses — filter out the blank skeleton row
+      const filledAddresses = addresses
+        .filter((a) => a.label || a.line1 || a.city)
+        .map((a, i) => ({ ...a, sortOrder: i }));
+      if (filledAddresses.length > 0) step5Payload.addresses = filledAddresses;
+
+      if (Object.keys(step5Payload).length > 0) {
+        await updateStep5(result.profileId, step5Payload);
+      }
+
+      navigate('/home');
+    } catch (err) {
+      setSubmitError(err?.response?.data?.message || 'Signup failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
   const f = formData;
 
-  const setEdu = (index, field, value) => setEducations((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
+  const EDUCATION_LEVEL_ORDER = [
+    '10th (SSC)', '12th (HSC)', 'Diploma',
+    "Bachelor's (Pursuing)", "Bachelor's (Completed)",
+    "Master's (Pursuing)", "Master's (Completed)",
+    'PhD (Pursuing)', 'PhD (Completed)',
+    'Professional (CA / CS / MBBS / LLB / B.Ed)', 'Other',
+  ];
+  const setEdu = (index, field, value) => setEducations((prev) => {
+    const updated = prev.map((item, i) => (i === index ? { ...item, [field]: value } : item));
+    if (field === 'level') {
+      return [...updated].sort((a, b) => {
+        const ai = EDUCATION_LEVEL_ORDER.indexOf(a.level);
+        const bi = EDUCATION_LEVEL_ORDER.indexOf(b.level);
+        return (ai === -1 ? EDUCATION_LEVEL_ORDER.length : ai) - (bi === -1 ? EDUCATION_LEVEL_ORDER.length : bi);
+      });
+    }
+    return updated;
+  });
   const addEducation = () => setEducations((prev) => [...prev, { level: '', levelOther: '', degreeType: '', degreeTypeOther: '', fieldOfStudy: '', collegeName: '', universityName: '', collegeCity: '', cgpa: '' }]);
   const removeEducation = (index) => setEducations((prev) => prev.filter((_, i) => i !== index));
 
@@ -343,7 +688,7 @@ export function SignupScreen() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5">
-            {['Self', 'Son', 'Daughter', 'Brother', 'Sister', 'Other'].map((opt) => (
+            {PROFILE_FOR_OPTIONS.map((opt) => (
               <button
                 key={opt}
                 type="button"
@@ -492,7 +837,7 @@ export function SignupScreen() {
                     <Select value={f.creatorRelation} onValueChange={(v) => set('creatorRelation', v)}>
                       <SelectTrigger><SelectValue placeholder="Select relation of creator with candidate" /></SelectTrigger>
                       <SelectContent>
-                        {['Father', 'Mother', 'Brother', 'Sister', 'Uncle (Kaka)', 'Uncle (Mama)', 'Aunt (Kaki)', 'Aunt (Mami)', 'Guardian', 'Friend', 'Other'].map((o) => (
+                        {CREATOR_RELATION_OPTIONS.map((o) => (
                           <SelectItem key={o} value={o}>{o}</SelectItem>
                         ))}
                       </SelectContent>
@@ -500,7 +845,7 @@ export function SignupScreen() {
                   </div>
                   <div>
                     <Label>Gender</Label>
-                    <ButtonGroup options={['Male', 'Female']} value={f.creatorGender} onChange={(v) => set('creatorGender', v)} />
+                    <ButtonGroup options={GENDER_OPTIONS} value={f.creatorGender} onChange={(v) => set('creatorGender', v)} />
                   </div>
                   <div>
                     <Label>Your Phone Number</Label>
@@ -511,11 +856,6 @@ export function SignupScreen() {
                         value={f.creatorPhone}
                         onChange={(e) => {
                           set('creatorPhone', e.target.value);
-                          if (creatorPhoneVerified) {
-                            setCreatorPhoneVerified(false);
-                            setCreatorPhoneOtp('');
-                            setCreatorPhoneOtpSent(false);
-                          }
                         }}
                         placeholder="+91 XXXXX XXXXX"
                         className={`${inputCls} pl-10`}
@@ -524,53 +864,59 @@ export function SignupScreen() {
                     {f.creatorPhone && !isValidPhone(f.creatorPhone) && (
                       <p className="mt-1 text-xs text-[#EF4444]">Please enter a valid 10-digit phone number.</p>
                     )}
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (!isValidPhone(f.creatorPhone)) return;
-                          setCreatorPhoneOtpSent(true);
-                          setCreatorPhoneVerified(false);
-                          setCreatorPhoneOtp('');
-                        }}
-                        className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-semibold text-[#374151] hover:bg-[#F9FAFB]"
-                      >
-                        {creatorPhoneOtpSent ? 'Resend OTP' : 'Send OTP'}
-                      </button>
-                      {creatorPhoneVerified && <span className="text-xs font-semibold text-[#16A34A]">Phone verified</span>}
-                    </div>
-                    {creatorPhoneOtpSent && !creatorPhoneVerified && (
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          maxLength={6}
-                          value={creatorPhoneOtp}
-                          onChange={(e) => setCreatorPhoneOtp(e.target.value.replace(/\D/g, ''))}
-                          placeholder="Enter 6-digit OTP"
-                          className="h-10 rounded-lg border border-[#E5E7EB] px-3 text-sm"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (creatorPhoneOtp.length !== 6) return;
-                            setCreatorPhoneVerified(true);
-                          }}
-                          className="rounded-lg bg-[#6C5CE7] px-3 py-2 text-xs font-semibold text-white hover:opacity-90"
-                        >
-                          Verify OTP
-                        </button>
-                      </div>
-                    )}
                   </div>
                   <div>
                     <Label>Your Email ID</Label>
                     <div className="relative">
                       <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
-                      <input type="email" value={f.creatorEmail} onChange={(e) => set('creatorEmail', e.target.value)} placeholder="your@email.com" className={`${inputCls} pl-10`} />
+                      <input
+                        type="email"
+                        value={f.creatorEmail}
+                        onChange={(e) => {
+                          set('creatorEmail', e.target.value);
+                          if (creatorEmailVerified) {
+                            setCreatorEmailVerified(false);
+                            setCreatorEmailOtp('');
+                            setCreatorEmailOtpSent(false);
+                          }
+                        }}
+                        placeholder="your@email.com"
+                        className={`${inputCls} pl-10`}
+                      />
                     </div>
                     {f.creatorEmail && !isValidEmail(f.creatorEmail) && (
                       <p className="mt-1 text-xs text-[#EF4444]">Please enter a valid email address.</p>
+                    )}
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleCreatorOtpSend}
+                        disabled={!isValidEmail(f.creatorEmail)}
+                        className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-semibold text-[#374151] hover:bg-[#F9FAFB] disabled:opacity-40 disabled:cursor-not-allowed"
+                      >
+                        {creatorEmailOtpSent ? 'Resend OTP' : 'Send OTP'}
+                      </button>
+                      {creatorEmailVerified && <span className="text-xs font-semibold text-[#16A34A]">✓ Email verified</span>}
+                    </div>
+                    {creatorEmailOtpSent && !creatorEmailVerified && (
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          value={creatorEmailOtp}
+                          onChange={(e) => setCreatorEmailOtp(e.target.value.replace(/\D/g, ''))}
+                          placeholder="Enter 6-digit OTP"
+                          className="h-10 rounded-lg border border-[#E5E7EB] px-3 text-sm w-40"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleCreatorOtpVerify}
+                          className="rounded-lg bg-[#6C5CE7] px-3 py-2 text-xs font-semibold text-white hover:opacity-90"
+                        >
+                          Verify OTP
+                        </button>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -638,7 +984,7 @@ export function SignupScreen() {
                         </div>
                         <div className="flex items-start gap-2">
                           <span className="text-[#1D4ED8] font-bold text-xs flex-shrink-0 mt-0.5">②</span>
-                          <p className="text-[11px] text-[#1E40AF]"><span className="font-semibold">The candidate</span> receives an invite to their phone/email after you submit. They verify via OTP and set up their own login independently.</p>
+                          <p className="text-[11px] text-[#1E40AF]"><span className="font-semibold">The candidate</span> receives an invite on email after you submit. They verify via email OTP and set up their own login independently.</p>
                         </div>
                         <div className="flex items-start gap-2">
                           <span className="text-[#1D4ED8] font-bold text-xs flex-shrink-0 mt-0.5">③</span>
@@ -674,8 +1020,8 @@ export function SignupScreen() {
                         </div>
                         <div className="bg-white border border-[#DDD6FE] rounded-lg px-3 py-2.5 space-y-1.5">
                           <p className="text-[10px] font-bold text-[#6C5CE7] uppercase tracking-wide mb-0.5">Candidate — {f.profileFor} (invited after)</p>
-                          <p className="text-[11px] text-[#374151]">• Receives invite via phone/email</p>
-                          <p className="text-[11px] text-[#374151]">• Sets own login via OTP verification</p>
+                          <p className="text-[11px] text-[#374151]">• Receives invite via email</p>
+                          <p className="text-[11px] text-[#374151]">• Sets own login via email OTP verification</p>
                           <p className="text-[11px] text-[#374151]">• Full profile management access</p>
                           <p className="text-[11px] font-medium text-[#16A34A]">✓ Exclusive access to their chats</p>
                         </div>
@@ -695,7 +1041,7 @@ export function SignupScreen() {
                 </p>
                 {f.profileFor !== 'Self' && (
                   <>
-                    <p className="mt-1 text-[11px] text-[#6B7280]">Candidate phone/email below are for invite delivery only. OTP and password setup happen later for the candidate.</p>
+                    <p className="mt-1 text-[11px] text-[#6B7280]">Candidate email below is used for invite delivery and OTP verification. Phone is captured for profile/contact details only.</p>
                     <p className="mt-1 text-[11px] font-semibold text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg px-3 py-2">
                       (This is candidate details section. Do not enter profile creator details here.)
                     </p>
@@ -730,10 +1076,58 @@ export function SignupScreen() {
                   <Label>Email Address</Label>
                   <div className="relative">
                     <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
-                    <input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} placeholder="you@example.com" className={`${inputCls} pl-10`} />
+                    <input
+                      type="email"
+                      value={f.email}
+                      onChange={(e) => {
+                        set('email', e.target.value);
+                        if (candidateEmailVerified) {
+                          setCandidateEmailVerified(false);
+                          setCandidateEmailOtp('');
+                          setCandidateEmailOtpSent(false);
+                        }
+                      }}
+                      placeholder="you@example.com"
+                      className={`${inputCls} pl-10`}
+                    />
                   </div>
                   {f.email && !isValidEmail(f.email) && (
                     <p className="mt-1 text-xs text-[#EF4444]">Please enter a valid email address.</p>
+                  )}
+                  {f.profileFor === 'Self' && (
+                    <>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleCandidateOtpSend}
+                          disabled={!isValidEmail(f.email)}
+                          className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-semibold text-[#374151] hover:bg-[#F9FAFB] disabled:opacity-40 disabled:cursor-not-allowed"
+                        >
+                          {candidateEmailOtpSent ? 'Resend OTP' : 'Send OTP'}
+                        </button>
+                        {candidateEmailVerified && <span className="text-xs font-semibold text-[#16A34A]">✓ Email verified</span>}
+                      </div>
+                      {candidateEmailOtpSent && !candidateEmailVerified && (
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            value={candidateEmailOtp}
+                            onChange={(e) => setCandidateEmailOtp(e.target.value.replace(/\D/g, ''))}
+                            placeholder="Enter 6-digit OTP"
+                            className="h-10 rounded-lg border border-[#E5E7EB] px-3 text-sm w-40"
+                          />
+                          <button
+                            type="button"
+                            onClick={handleCandidateOtpVerify}
+                            className="rounded-lg bg-[#6C5CE7] px-3 py-2 text-xs font-semibold text-white hover:opacity-90"
+                          >
+                            Verify OTP
+                          </button>
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
                 <div>
@@ -745,11 +1139,6 @@ export function SignupScreen() {
                       value={f.phone}
                       onChange={(e) => {
                         set('phone', e.target.value);
-                        if (candidatePhoneVerified) {
-                          setCandidatePhoneVerified(false);
-                          setCandidatePhoneOtp('');
-                          setCandidatePhoneOtpSent(false);
-                        }
                       }}
                       placeholder="+91 XXXXX XXXXX"
                       className={`${inputCls} pl-10`}
@@ -757,48 +1146,6 @@ export function SignupScreen() {
                   </div>
                   {f.phone && !isValidPhone(f.phone) && (
                     <p className="mt-1 text-xs text-[#EF4444]">Please enter a valid 10-digit phone number.</p>
-                  )}
-                  {f.profileFor === 'Self' && (
-                    <>
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (!isValidPhone(f.phone)) return;
-                            setCandidatePhoneOtpSent(true);
-                            setCandidatePhoneVerified(false);
-                            setCandidatePhoneOtp('');
-                          }}
-                          className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-semibold text-[#374151] hover:bg-[#F9FAFB]"
-                        >
-                          {candidatePhoneOtpSent ? 'Resend OTP' : 'Send OTP'}
-                        </button>
-                        {candidatePhoneVerified && <span className="text-xs font-semibold text-[#16A34A]">Phone verified</span>}
-                      </div>
-                      {candidatePhoneOtpSent && !candidatePhoneVerified && (
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
-                          <input
-                            type="text"
-                            inputMode="numeric"
-                            maxLength={6}
-                            value={candidatePhoneOtp}
-                            onChange={(e) => setCandidatePhoneOtp(e.target.value.replace(/\D/g, ''))}
-                            placeholder="Enter 6-digit OTP"
-                            className="h-10 rounded-lg border border-[#E5E7EB] px-3 text-sm"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (candidatePhoneOtp.length !== 6) return;
-                              setCandidatePhoneVerified(true);
-                            }}
-                            className="rounded-lg bg-[#6C5CE7] px-3 py-2 text-xs font-semibold text-white hover:opacity-90"
-                          >
-                            Verify OTP
-                          </button>
-                        </div>
-                      )}
-                    </>
                   )}
                 </div>
               </div>
@@ -811,7 +1158,7 @@ export function SignupScreen() {
                 </div>
                 <div>
                   <Label>Gender</Label>
-                  <ButtonGroup options={['Male', 'Female']} value={f.gender} onChange={(v) => set('gender', v)} />
+                  <ButtonGroup options={GENDER_OPTIONS} value={f.gender} onChange={(v) => set('gender', v)} />
                 </div>
               </div>
             </div>
@@ -867,143 +1214,222 @@ export function SignupScreen() {
 
     if (step === 2) return (
       <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <Label>Marital Status</Label>
-            <Select value={f.maritalStatus} onValueChange={(v) => set('maritalStatus', v)}>
-              <SelectTrigger><SelectValue placeholder="Select status" /></SelectTrigger>
-              <SelectContent>
-                {['Never Married', 'Divorced', 'Widowed', 'Separated', 'Nominal Divorce'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label>Height</Label>
-            <Select value={f.height} onValueChange={(v) => set('height', v)}>
-              <SelectTrigger><SelectValue placeholder="Select height" /></SelectTrigger>
-              <SelectContent>
-                {HEIGHTS.map((height) => <SelectItem key={height} value={height}>{height}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label>Gotra</Label>
-            <SelectWithOtherInput
-              value={f.gotra}
-              onValueChange={(v) => set('gotra', v)}
-              options={['Kashyap', 'Bharadwaj', 'Vasishtha', 'Atri', 'Gautama', 'Agastya', 'Vishwamitra', 'Garg', 'Other']}
-              selectPlaceholder="Select Gotra"
-              otherValue="Other"
-              otherInputValue={f.gotraOther}
-              onOtherInputChange={(v) => set('gotraOther', v)}
-              otherInputPlaceholder="Enter your gotra"
-              clearOtherOnChange
-            />
-          </div>
-          <div>
-            <Label>Kuldevi</Label>
-            <Select value={f.kuldevi} onValueChange={(v) => set('kuldevi', v)}>
-              <SelectTrigger><SelectValue placeholder="Select Kuldevi" /></SelectTrigger>
-              <SelectContent>
-                {KuldeviOptions.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label>Mother Tongue</Label>
-            <SelectWithOtherInput
-              value={f.motherTongue}
-              onValueChange={(v) => set('motherTongue', v)}
-              options={['Marathi', 'Hindi', 'Urdu', 'English', 'Gujarati', 'Punjabi', 'Bengali', 'Telugu', 'Tamil', 'Kannada', 'Malayalam', 'Odia', 'Other']}
-              selectPlaceholder="Select mother tongue"
-              otherValue="Other"
-              otherInputValue={f.motherTongueOther || ''}
-              onOtherInputChange={(v) => set('motherTongueOther', v)}
-              otherInputPlaceholder="Enter your mother tongue"
-              clearOtherOnChange
-            />
-          </div>
-          <div>
-            <Label>Partner Preferences</Label>
-            <SelectWithOtherInput
-              value={f.expectations[0] || ''}
-              onValueChange={(v) => set('expectations', [v])}
-              options={['Educated & Career-Oriented', 'Simple & Family-Oriented', 'Ambitious & Independent', 'Homely & Traditional', 'Spiritual & Values-Driven', 'Open-Minded & Modern', 'Caring & Supportive', 'Other']}
-              selectPlaceholder="Select preference"
-              otherValue="Other"
-              otherInputValue={f.expectationsOther}
-              onOtherInputChange={(v) => set('expectationsOther', v)}
-              otherInputPlaceholder="Describe what you're looking for..."
-              clearOtherOnChange
-            />
-          </div>
-        </div>
-
         <div>
-          <Label>About Yourself</Label>
-          <textarea
-            value={f.about}
-            onChange={(e) => set('about', e.target.value)}
-            rows={4}
-            placeholder="Tell potential matches about yourself, your interests and what you are looking for..."
-            className={`${inputCls} resize-none`}
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-[#374151] mb-1.5">
-            Your Photos <span className="text-[#9CA3AF] font-normal">(up to 4)</span>
-          </label>
-          <p className="text-xs text-[#6B7280] mb-3">
-            Add clear, recent photos. The first photo will be your profile picture.
-          </p>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {photos.map((photo, index) => (
-              <div key={index} className="relative aspect-square rounded-xl overflow-hidden border-2 border-[#6C5CE7] group">
-                <img src={photo.url} alt={`Photo ${index + 1}`} className="w-full h-full object-cover" />
-                {index === 0 && (
-                  <span className="absolute top-1.5 left-1.5 bg-[#6C5CE7] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
-                    Main
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => removePhoto(index)}
-                  className="absolute top-1.5 right-1.5 w-6 h-6 bg-[#EF4444] text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
+          <div className="flex items-center gap-2.5 mb-4">
+            <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] flex items-center justify-center flex-shrink-0">
+              <Heart className="w-3.5 h-3.5 text-[#6C5CE7]" />
+            </div>
+            <span className="text-sm font-bold text-[#1A1A1A]">Personal &amp; Cultural Details</span>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label>Community</Label>
+              <Select value={f.community} onValueChange={(v) => set('community', v)}>
+                <SelectTrigger><SelectValue placeholder="Select community" /></SelectTrigger>
+                <SelectContent>
+                  {COMMUNITY_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Marital Status</Label>
+              <Select value={f.maritalStatus} onValueChange={(v) => set('maritalStatus', v)}>
+                <SelectTrigger><SelectValue placeholder="Select status" /></SelectTrigger>
+                <SelectContent>
+                  {MARITAL_STATUS_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Gotra</Label>
+              <SelectWithOtherInput
+                value={f.gotra}
+                onValueChange={(v) => set('gotra', v)}
+                options={GOTRA_OPTIONS}
+                selectPlaceholder="Select Gotra"
+                otherValue="Other"
+                otherInputValue={f.gotraOther}
+                onOtherInputChange={(v) => set('gotraOther', v)}
+                otherInputPlaceholder="Enter your gotra"
+                clearOtherOnChange
+              />
+            </div>
+            <div>
+              <Label>Kuldevi</Label>
+              <Select value={f.kuldevi} onValueChange={(v) => set('kuldevi', v)}>
+                <SelectTrigger><SelectValue placeholder="Select Kuldevi" /></SelectTrigger>
+                <SelectContent>
+                  {KuldeviOptions.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Mother Tongue</Label>
+              <SelectWithOtherInput
+                value={f.motherTongue}
+                onValueChange={(v) => set('motherTongue', v)}
+                options={MOTHER_TONGUE_OPTIONS}
+                selectPlaceholder="Select mother tongue"
+                otherValue="Other"
+                otherInputValue={f.motherTongueOther || ''}
+                onOtherInputChange={(v) => set('motherTongueOther', v)}
+                otherInputPlaceholder="Enter your mother tongue"
+                clearOtherOnChange
+              />
+            </div>
+            <div>
+              <Label>Religious Practice</Label>
+              <Select value={f.religiousPractice} onValueChange={(v) => set('religiousPractice', v)}>
+                <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                <SelectContent>
+                  {RELIGIOUS_PRACTICE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Native Village / Place</Label>
+              <div className="relative">
+                <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
+                <input type="text" value={f.nativePlace} onChange={(e) => set('nativePlace', e.target.value)} placeholder="e.g. Akola, Amravati" className={`${inputCls} pl-10`} />
               </div>
-            ))}
-            {photos.length < PHOTO_MAX && (
-              <label className="aspect-square rounded-xl border-2 border-dashed border-[#D1D5DB] hover:border-[#6C5CE7] hover:bg-[#F5F3FF] transition-colors cursor-pointer flex flex-col items-center justify-center gap-1.5">
-                <input
-                  type="file"
-                  accept=".jpg,.jpeg,.png"
-                  multiple
-                  className="hidden"
-                  onChange={(e) => { handlePhotoAdd(e.target.files); e.target.value = ''; }}
-                />
-                <div className="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center">
-                  <Plus className="w-4 h-4 text-[#9CA3AF]" />
+            </div>
+            <div>
+              <Label>Current City</Label>
+              <div className="relative">
+                <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
+                <input type="text" value={f.currentCity} onChange={(e) => set('currentCity', e.target.value)} placeholder="e.g. Pune, Mumbai" className={`${inputCls} pl-10`} />
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6">
+            <Label>About Yourself</Label>
+            <textarea
+              value={f.about}
+              onChange={(e) => set('about', e.target.value)}
+              rows={4}
+              placeholder="Tell potential matches about yourself, your interests and what you are looking for..."
+              className={`${inputCls} resize-none`}
+            />
+          </div>
+
+          <div className="mt-6">
+            <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+              Your Photos <span className="text-[#9CA3AF] font-normal">(up to 4)</span>
+            </label>
+            <p className="text-xs text-[#6B7280] mb-3">
+              Add clear, recent photos. The first photo will be your profile picture.
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {photos.map((photo, index) => (
+                <div key={index} className="relative aspect-square rounded-xl overflow-hidden border-2 border-[#6C5CE7] group">
+                  <img src={photo.url} alt={`Photo ${index + 1}`} className="w-full h-full object-cover" />
+                  {index === 0 && (
+                    <span className="absolute top-1.5 left-1.5 bg-[#6C5CE7] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
+                      Main
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => removePhoto(index)}
+                    className="absolute top-1.5 right-1.5 w-6 h-6 bg-[#EF4444] text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-                <span className="text-xs text-[#9CA3AF]">Add Photo</span>
-                <span className="text-[10px] text-[#C4C9D4]">{photos.length}/{PHOTO_MAX}</span>
-              </label>
+              ))}
+              {photos.length < PHOTO_MAX && (
+                <label className="aspect-square rounded-xl border-2 border-dashed border-[#D1D5DB] hover:border-[#6C5CE7] hover:bg-[#F5F3FF] transition-colors cursor-pointer flex flex-col items-center justify-center gap-1.5">
+                  <input
+                    type="file"
+                    accept=".jpg,.jpeg,.png"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => { handlePhotoAdd(e.target.files); e.target.value = ''; }}
+                  />
+                  <div className="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center">
+                    <Plus className="w-4 h-4 text-[#9CA3AF]" />
+                  </div>
+                  <span className="text-xs text-[#9CA3AF]">Add Photo</span>
+                  <span className="text-[10px] text-[#C4C9D4]">{photos.length}/{PHOTO_MAX}</span>
+                </label>
+              )}
+            </div>
+            <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
+              <span className="text-[11px] text-[#9CA3AF]">• JPG or PNG only</span>
+              <span className="text-[11px] text-[#9CA3AF]">• Max 5MB per photo</span>
+              <span className="text-[11px] text-[#9CA3AF]">• Min 200×200px</span>
+              <span className="text-[11px] text-[#9CA3AF]">• Up to 4 photos</span>
+            </div>
+            {photoError && (
+              <p className="mt-2 text-xs text-[#EF4444] flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" /> {photoError}
+              </p>
             )}
           </div>
-          <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
-            <span className="text-[11px] text-[#9CA3AF]">• JPG or PNG only</span>
-            <span className="text-[11px] text-[#9CA3AF]">• Max 5MB per photo</span>
-            <span className="text-[11px] text-[#9CA3AF]">• Min 200×200px</span>
-            <span className="text-[11px] text-[#9CA3AF]">• Up to 4 photos</span>
-          </div>
-          {photoError && (
-            <p className="mt-2 text-xs text-[#EF4444] flex items-center gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" /> {photoError}
-            </p>
-          )}
         </div>
+
+        <div className="h-px bg-[#F3F4F6]" />
+
+        <div>
+          <div className="flex items-center gap-2.5 mb-4">
+            <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] flex items-center justify-center flex-shrink-0">
+              <BookOpen className="w-3.5 h-3.5 text-[#6C5CE7]" />
+            </div>
+            <span className="text-sm font-bold text-[#1A1A1A]">Kundali / Astrological Details</span>
+          </div>
+          <div className="space-y-4">
+            <div>
+              <Label>Birth Name <span className="text-[#9CA3AF] font-normal">(as per records / kundali)</span></Label>
+              <input type="text" value={f.birthName || ''} onChange={(e) => set('birthName', e.target.value)} placeholder="Full birth name or birth name initial" className={inputCls} />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <Label>Birth Place</Label>
+                <div className="relative">
+                  <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
+                  <input type="text" value={f.birthPlace || ''} onChange={(e) => set('birthPlace', e.target.value)} placeholder="e.g. Nashik" className={`${inputCls} pl-10`} />
+                </div>
+              </div>
+              <div>
+                <Label>Birth Time</Label>
+                <input
+                  type="time"
+                  value={f.birthTime || ''}
+                  onChange={(e) => set('birthTime', e.target.value)}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <Label>Manglik</Label>
+                <ButtonGroup options={MANGLIK_OPTIONS} value={f.manglik || ''} onChange={(v) => set('manglik', v)} />
+              </div>
+              <div>
+                <Label>Kundali Available</Label>
+                <ButtonGroup options={KUNDALI_AVAILABLE_OPTIONS} value={f.kundaliAvailable || ''} onChange={(v) => set('kundaliAvailable', v)} />
+              </div>
+              <div>
+                <Label>Rashi (Moon Sign)</Label>
+                <Select value={f.rashi || ''} onValueChange={(v) => set('rashi', v)}>
+                  <SelectTrigger><SelectValue placeholder="Select Rashi" /></SelectTrigger>
+                  <SelectContent>
+                    {RASHI_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>Nakshatra (Birth Star)</Label>
+                <Select value={f.nakshatra || ''} onValueChange={(v) => set('nakshatra', v)}>
+                  <SelectTrigger><SelectValue placeholder="Select Nakshatra" /></SelectTrigger>
+                  <SelectContent>
+                    {NAKSHATRA_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
     );
 
@@ -1186,7 +1612,7 @@ export function SignupScreen() {
               </div>
 
               <div className="flex flex-col gap-3">
-                {(step === 1 || step === 2) && (
+                {step >= 1 && step <= 4 && (
                   <div className="flex items-center gap-3 p-3.5 rounded-xl border border-dashed border-[#DDD6FE] bg-[#F5F3FF]">
                     <div className="w-8 h-8 rounded-lg bg-[#6C5CE7]/10 flex items-center justify-center flex-shrink-0">
                       <Check className="w-4 h-4 text-[#6C5CE7]" />
@@ -1196,7 +1622,7 @@ export function SignupScreen() {
                       <p className="text-[11px] text-[#7C3AED]/70 leading-snug">
                         {f.profileFor === 'Self'
                           ? 'Minimum required: your name, phone, and password. You can fill in the remaining details from your profile page later.'
-                          : 'Minimum required: creator name, creator phone, candidate name, and candidate invite phone/email. You can fill in the remaining details later.'}
+                          : 'Minimum required: creator name, creator phone, candidate name, and candidate invite email. You can fill in the remaining details later.'}
                       </p>
                     </div>
                     <button onClick={() => setShowSkipModal(true)} className="flex-shrink-0 flex items-center gap-1.5 text-xs font-semibold text-white bg-[#6C5CE7] hover:opacity-90 transition-opacity px-3.5 py-2 rounded-lg whitespace-nowrap">
@@ -1218,12 +1644,16 @@ export function SignupScreen() {
                     )}
                   </div>
 
+                  {submitError && (
+                    <p className="text-xs text-[#EF4444] font-medium">{submitError}</p>
+                  )}
                   <button
-                    onClick={() => step < STEPS.length ? setStep((prev) => prev + 1) : navigate('/home')}
-                    className="flex items-center gap-2 text-sm font-semibold text-white px-6 py-3 rounded-xl hover:opacity-90 transition-opacity"
+                    onClick={() => step < STEPS.length ? setStep((prev) => prev + 1) : handleSignup()}
+                    disabled={loading}
+                    className="flex items-center gap-2 text-sm font-semibold text-white px-6 py-3 rounded-xl hover:opacity-90 transition-opacity disabled:opacity-60"
                     style={{ background: 'linear-gradient(135deg,#6C5CE7,#A29BFE)', boxShadow: '0 4px 16px rgba(108,92,231,0.3)' }}
                   >
-                    {step < STEPS.length ? <>Continue <ChevronRight className="w-4 h-4" /></> : <>Create Profile <Check className="w-4 h-4" /></>}
+                    {step < STEPS.length ? <>Continue <ChevronRight className="w-4 h-4" /></> : loading ? 'Creating…' : <>Create Profile <Check className="w-4 h-4" /></>}
                   </button>
                 </div>
               </div>
@@ -1263,11 +1693,12 @@ export function SignupScreen() {
                     Keep Filling
                   </button>
                   <button
-                    onClick={() => { setShowSkipModal(false); navigate('/home'); }}
-                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white hover:opacity-90 transition-opacity"
+                    onClick={() => { setShowSkipModal(false); handleSignup(); }}
+                    disabled={loading}
+                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white hover:opacity-90 transition-opacity disabled:opacity-60"
                     style={{ background: 'linear-gradient(135deg,#6C5CE7,#A29BFE)' }}
                   >
-                    Yes, Create Profile
+                    {loading ? 'Creating…' : 'Yes, Create Profile'}
                   </button>
                 </div>
               </div>

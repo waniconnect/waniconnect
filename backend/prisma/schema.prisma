@@ -1,10 +1,6 @@
-// Prisma schema aligned to Signup Step 1 only (Set Up Your Account)
-// Includes only fields present in Step 1 form:
-// - Flow selection (Self/Son/Daughter/Brother/Sister/Other)
-// - Creator details (when profileFor != Self)
-// - Candidate details
-// - Password login (for creator or self)
-// - OTP verification data
+// Prisma schema aligned to Signup Steps 1 to 5.
+// Step 1: account, creator/candidate bootstrap, OTP/invite.
+// Step 2 to 5: cultural, personal, career, family, and repeatable profile sections.
 
 generator client {
   provider = "prisma-client-js"
@@ -40,98 +36,801 @@ enum InviteStatus {
 enum OtpPurpose {
   PHONE_VERIFY
   INVITE_ACCEPT
+  PASSWORD_RESET
+}
+
+enum PhotoVisibility {
+  ALL
+  MATCHES
+  NONE
+}
+
+enum SiblingType {
+  BROTHER
+  SISTER
+}
+
+enum RelativeCategory {
+  KAKA
+  MAMA
+  FUVA
+  MAVSA
+  CUSTOM
+}
+
+enum InteractionType {
+  INTEREST
+  LIKE
+  SHORTLIST
+  SKIP
+}
+
+enum NotificationType {
+  INTEREST_RECEIVED
+  PROFILE_SHORTLISTED
+  CHAT_MESSAGE
+  CHAT_MESSAGE_FLAGGED
+}
+
+enum ChatConversationStatus {
+  ACTIVE
+  FROZEN
+  CLOSED
+}
+
+enum ChatMessageType {
+  TEXT
+  IMAGE
+  DOCUMENT
+}
+
+enum ChatModerationState {
+  CLEAN
+  FLAGGED
+  HIDDEN
+  REVIEW_REQUIRED
+}
+
+enum ChatModerationEventType {
+  USER_FLAGGED
+  AUTO_FLAGGED
+  ADMIN_REVIEWED
+  ADMIN_HIDDEN
+}
+
+enum AdminAuditEntityType {
+  CHAT_MESSAGE
+  CHAT_CONVERSATION
+  USER
+  PROFILE_REPORT
 }
 
 model User {
-  id             String   @id @default(cuid())
-  role           Role
+  id            String   @id @default(cuid())
+  role          Role
 
   // Step 1 account fields (used for self signup or creator account)
-  title          String?
-  titleOther     String?
-  fullName       String?
-  gender         String?
-  dateOfBirth    DateTime?
-  email          String?  @unique
-  phone          String?  @unique
-  phoneVerified  Boolean  @default(false)
-  passwordHash   String
+  title         String?
+  titleOther    String?
+  fullName      String?
+  gender        String?
+  dateOfBirth   DateTime?
+  email         String?  @unique
+  phone         String?  @unique
+  phoneVerified Boolean  @default(false)
+  passwordHash  String
 
-  isActive       Boolean  @default(true)
-  isBanned       Boolean  @default(false)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  isActive      Boolean  @default(true)
+  isBanned      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   // Relationships for profile creation flow
-  createdProfiles Profile[]      @relation("ProfileCreator")
-  candidateProfile Profile?      @relation("CandidateOwner")
+  createdProfiles  Profile[]       @relation("ProfileCreator")
+  candidateProfile Profile?        @relation("CandidateOwner")
   sentInvites      ProfileInvite[] @relation("InviteSender")
   otpCodes         OtpCode[]
+  settings         UserSettings?
+  profileInteractions ProfileInteraction[]
+  notifications    Notification[]  @relation("UserNotifications")
+  profileReports   ProfileReport[] @relation("ProfileReports")
+  profileBlocks    ProfileBlock[]  @relation("ProfileBlocks")
+  pushSubscriptions PushSubscription[]
+  chatConversationsA ChatConversation[] @relation("ChatParticipantA")
+  chatConversationsB ChatConversation[] @relation("ChatParticipantB")
+  chatParticipantStates ChatParticipantState[]
+  sentChatMessages ChatMessage[] @relation("ChatMessageSender")
+  chatAbuseSignals ChatAbuseSignal[]
+  adminAuditLogs   AdminAuditLog[] @relation("AdminAuditActor")
 
   @@map("users")
 }
 
+model UserSettings {
+  id                     String          @id @default(cuid())
+  userId                 String          @unique
+  user                   User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  twoFactorEnabled       Boolean         @default(false)
+  loginAlertsEnabled     Boolean         @default(true)
+
+  profileVisible         Boolean         @default(true)
+  showOnlineStatus       Boolean         @default(true)
+  showLastSeen           Boolean         @default(false)
+  photoVisibility        PhotoVisibility @default(MATCHES)
+  readReceipts           Boolean         @default(true)
+  showDistance           Boolean         @default(true)
+
+  notifMatches           Boolean         @default(true)
+  notifMessages          Boolean         @default(true)
+  notifProfileViews      Boolean         @default(false)
+  notifInterests         Boolean         @default(true)
+  notifEmailDigest       Boolean         @default(true)
+  notifSounds            Boolean         @default(true)
+
+  accountPaused          Boolean         @default(false)
+
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+
+  @@map("user_settings")
+}
+
 model Profile {
-  id                String     @id @default(cuid())
+  id                   String   @id @default(cuid())
 
   // Who is creating this profile (creator or self)
-  createdByUserId   String
-  createdByUser     User       @relation("ProfileCreator", fields: [createdByUserId], references: [id])
+  createdByUserId      String
+  createdByUser        User     @relation("ProfileCreator", fields: [createdByUserId], references: [id])
 
   // Candidate user becomes available for Self flow now, or later after invite acceptance
-  candidateUserId   String?    @unique
-  candidateUser     User?      @relation("CandidateOwner", fields: [candidateUserId], references: [id])
+  candidateUserId      String?  @unique
+  candidateUser        User?    @relation("CandidateOwner", fields: [candidateUserId], references: [id])
 
   // Step 1 flow selection
-  profileFor        ProfileFor
-  profileForOther   String?
-  creatorRelation   String?
+  profileFor           ProfileFor
+  profileForOther      String?
+  creatorRelation      String?
 
   // Candidate details from Step 1 candidate section
-  candidateTitle      String?
-  candidateTitleOther String?
-  candidateFullName   String
-  candidateEmail      String?
-  candidatePhone      String?
-  candidatePhoneVerified Boolean @default(false)
-  candidateGender     String?
-  candidateDateOfBirth DateTime?
+  candidateTitle         String?
+  candidateTitleOther    String?
+  candidateFullName      String
+  candidateEmail         String?
+  candidatePhone         String?
+  candidatePhoneVerified Boolean  @default(false)
+  candidateGender        String?
+  candidateDateOfBirth   DateTime?
 
-  isClaimed          Boolean    @default(false)
-  createdAt          DateTime   @default(now())
-  updatedAt          DateTime   @updatedAt
+  // Step 2: Personal and cultural details
+  community            String?
+  maritalStatus        String?
+  gotra                String?
+  gotraOther           String?
+  kuldevi              String?
+  motherTongue         String?
+  motherTongueOther    String?
+  religiousPractice    String?
+  nativePlace          String?
+  currentCity          String?
+  about                String?
 
-  invite             ProfileInvite?
+  // Step 2: Kundali/astrology details
+  birthName            String?
+  birthPlace           String?
+  birthTime            String?
+  birthLatitude        Decimal? @db.Decimal(9, 6)
+  birthLongitude       Decimal? @db.Decimal(9, 6)
+  birthTimezone        String?
+  manglik              String?
+  kundaliAvailable     String?
+  rashi                String?
+  nakshatra            String?
 
+  // Step 3: Physical and lifestyle details
+  complexion           String?
+  height               String?
+  bloodGroup           String?
+  disability           String?
+  disabilityOther      String?
+  diet                 String?
+  exercise             String?
+  smoking              String?
+  drinking             String?
+
+  // Step 3: Interests and preferences
+  hobbies              String[] @default([])
+  favCuisine           String[] @default([])
+  favCuisineOther      String?
+  favMusic             String[] @default([])
+  favMusicOther        String?
+  favSports            String[] @default([])
+  favSportsOther       String?
+  languagesKnown       String[] @default([])
+  languagesKnownOther  String?
+  favMovies            String[] @default([])
+  favMoviesOther       String?
+  favTravel            String[] @default([])
+  favTravelOther       String?
+  expectations         String[] @default([])
+  expectationsOther    String?
+
+  // Step 4: Employment meta fields
+  employmentStatus     String?
+  workType             String?
+  leaveDays            String?
+  leaveDaysCustom      String[] @default([])
+  occupation           String?
+  annualIncome         String?
+  workCity             String?
+  studentCourse        String?
+  expectedYear         String?
+  notWorkingReason     String?
+
+  // Step 5: Family summary and direct members
+  familyType           String?
+
+  fatherTitle          String?
+  fatherName           String?
+  fatherOccupation     String?
+  fatherMobile         String?
+  fatherCity           String?
+
+  motherTitle          String?
+  motherName           String?
+  motherOccupation     String?
+  motherMobile         String?
+  motherCity           String?
+
+  paternalGrandTitle       String?
+  paternalGrandName        String?
+  paternalGrandOccupation  String?
+  paternalGrandMobile      String?
+  paternalGrandCity        String?
+
+  maternalGrandTitle       String?
+  maternalGrandName        String?
+  maternalGrandOccupation  String?
+  maternalGrandMobile      String?
+  maternalGrandCity        String?
+
+  isClaimed             Boolean  @default(false)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  // Child relations (repeatable sections)
+  photos                ProfilePhoto[]
+  educations            ProfileEducation[]
+  employments           ProfileEmployment[]
+  businesses            ProfileBusiness[]
+  incomeSources         ProfileIncomeSource[]
+  siblings              ProfileSibling[]
+  relatives             ProfileRelative[]
+  addresses             ProfileAddress[]
+  interactions          ProfileInteraction[]
+  actorNotifications    Notification[]       @relation("ActorProfileNotifications")
+  targetNotifications   Notification[]       @relation("TargetProfileNotifications")
+  reportedBy            ProfileReport[]      @relation("ProfileReportsTarget")
+  blockedBy             ProfileBlock[]       @relation("ProfileBlocksTarget")
+  kundaliProfileData    KundaliProfileData?
+  kundaliBoyMatches     KundaliMatch[]       @relation("KundaliBoyProfile")
+  kundaliGirlMatches    KundaliMatch[]       @relation("KundaliGirlProfile")
+
+  invite                ProfileInvite?
+
+  @@index([createdByUserId])
+  @@index([candidateDateOfBirth])
+  @@index([currentCity])
+  @@index([nativePlace])
+  @@index([maritalStatus])
+  @@index([gotra])
+  @@index([motherTongue])
+  @@index([employmentStatus])
+  @@index([familyType])
   @@map("profiles")
 }
 
+model ProfilePhoto {
+  id         String   @id @default(cuid())
+  profileId  String
+  profile    Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  storageKey String?
+  url        String?
+  caption    String?
+  sortOrder  Int      @default(0)
+  isPrimary  Boolean  @default(false)
+  watermarkRequired Boolean @default(true)
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([profileId, sortOrder])
+  @@map("profile_photos")
+}
+
+model ProfileEducation {
+  id              String   @id @default(cuid())
+  profileId       String
+  profile         Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  level           String?
+  levelOther      String?
+  degreeType      String?
+  degreeTypeOther String?
+  fieldOfStudy    String?
+  collegeName     String?
+  universityName  String?
+  collegeCity     String?
+  cgpa            String?
+  sortOrder       Int      @default(0)
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([profileId, sortOrder])
+  @@map("profile_educations")
+}
+
+model ProfileEmployment {
+  id            String   @id @default(cuid())
+  profileId     String
+  profile       Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  designation   String?
+  employerType  String?
+  companyName   String?
+  companyAddress String?
+  annualIncome  String?
+  workCity      String?
+  isCurrent     Boolean  @default(false)
+  sortOrder     Int      @default(0)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([profileId, sortOrder])
+  @@map("profile_employments")
+}
+
+model ProfileBusiness {
+  id              String   @id @default(cuid())
+  profileId       String
+  profile         Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  businessName    String?
+  businessAddress String?
+  businessType    String?
+  businessNature  String?
+  annualTurnover  String?
+  employeeCount   String?
+  isCurrent       Boolean  @default(false)
+  sortOrder       Int      @default(0)
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([profileId, sortOrder])
+  @@map("profile_businesses")
+}
+
+model ProfileIncomeSource {
+  id          String   @id @default(cuid())
+  profileId   String
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  source      String?
+  sourceOther String?
+  amount      String?
+  sortOrder   Int      @default(0)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([profileId, sortOrder])
+  @@map("profile_income_sources")
+}
+
+model ProfileSibling {
+  id               String      @id @default(cuid())
+  profileId        String
+  profile          Profile     @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  type             SiblingType @default(BROTHER)
+  title            String?
+  name             String?
+  occupation       String?
+  city             String?
+  education        String?
+  mobile           String?
+
+  isMarried        Boolean     @default(false)
+
+  spouseTitle      String?
+  spouseName       String?
+  spouseOccupation String?
+  spouseCity       String?
+  spouseEducation  String?
+  spouseMobile     String?
+
+  filTitle         String?
+  filName          String?
+  filOccupation    String?
+  filCity          String?
+  filMobile        String?
+
+  sortOrder        Int         @default(0)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([profileId, sortOrder])
+  @@map("profile_siblings")
+}
+
+model ProfileRelative {
+  id              String           @id @default(cuid())
+  profileId       String
+  profile         Profile          @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  category        RelativeCategory
+  customRelation  String?
+
+  title           String?
+  name            String?
+  occupation      String?
+  city            String?
+  mobile          String?
+
+  sortOrder       Int              @default(0)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([profileId, category, sortOrder])
+  @@map("profile_relatives")
+}
+
+model ProfileAddress {
+  id         String   @id @default(cuid())
+  profileId  String
+  profile    Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  label      String?
+  line1      String?
+  city       String?
+  state      String?
+  pincode    String?
+  sortOrder  Int      @default(0)
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([profileId, sortOrder])
+  @@map("profile_addresses")
+}
+
 model ProfileInvite {
-  id              String       @id @default(cuid())
-  senderId        String
-  sender          User         @relation("InviteSender", fields: [senderId], references: [id])
-  profileId       String       @unique
-  profile         Profile      @relation(fields: [profileId], references: [id])
-  token           String       @unique @default(cuid())
-  status          InviteStatus @default(PENDING)
-  invitePhone     String?
-  inviteEmail     String?
-  expiresAt       DateTime
-  acceptedAt      DateTime?
-  createdAt       DateTime     @default(now())
+  id            String       @id @default(cuid())
+  senderId      String
+  sender        User         @relation("InviteSender", fields: [senderId], references: [id])
+  profileId     String       @unique
+  profile       Profile      @relation(fields: [profileId], references: [id])
+  token         String       @unique @default(cuid())
+  status        InviteStatus @default(PENDING)
+  invitePhone   String?
+  inviteEmail   String?
+  otpVerifiedAt DateTime?
+  expiresAt     DateTime
+  acceptedAt    DateTime?
+  createdAt     DateTime     @default(now())
+
+  inviteOtps    InviteOtp[]
 
   @@map("profile_invites")
 }
 
+model ProfileInteraction {
+  id              String          @id @default(cuid())
+  actorUserId     String
+  actorUser       User            @relation(fields: [actorUserId], references: [id], onDelete: Cascade)
+  targetProfileId String
+  targetProfile   Profile         @relation(fields: [targetProfileId], references: [id], onDelete: Cascade)
+  type            InteractionType
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@unique([actorUserId, targetProfileId, type])
+  @@index([actorUserId, type, updatedAt])
+  @@index([targetProfileId, type])
+  @@map("profile_interactions")
+}
+
+model Notification {
+  id              String           @id @default(cuid())
+  userId          String
+  user            User             @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+  type            NotificationType
+  actorProfileId  String?
+  actorProfile    Profile?         @relation("ActorProfileNotifications", fields: [actorProfileId], references: [id], onDelete: SetNull)
+  targetProfileId String?
+  targetProfile   Profile?         @relation("TargetProfileNotifications", fields: [targetProfileId], references: [id], onDelete: SetNull)
+  conversationId  String?
+  conversation    ChatConversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  chatMessageId   String?
+  chatMessage     ChatMessage?      @relation(fields: [chatMessageId], references: [id], onDelete: SetNull)
+  title           String
+  message         String
+  readAt          DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@unique([userId, actorProfileId, targetProfileId, type])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+model PushSubscription {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint   String   @unique
+  p256dh     String
+  auth       String
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}
+
+model ChatConversation {
+  id                 String                 @id @default(cuid())
+  participantAUserId String
+  participantAUser   User                   @relation("ChatParticipantA", fields: [participantAUserId], references: [id], onDelete: Cascade)
+  participantBUserId String
+  participantBUser   User                   @relation("ChatParticipantB", fields: [participantBUserId], references: [id], onDelete: Cascade)
+  status             ChatConversationStatus @default(ACTIVE)
+  lastMessageAt      DateTime?
+  lastMessageId      String?
+  lastMessage        ChatMessage?           @relation("ChatConversationLastMessage", fields: [lastMessageId], references: [id], onDelete: SetNull)
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+
+  messages           ChatMessage[]          @relation("ChatConversationMessages")
+  participantStates  ChatParticipantState[]
+  moderationEvents   ChatModerationEvent[]
+  abuseSignals       ChatAbuseSignal[]
+  notifications      Notification[]
+
+  @@unique([participantAUserId, participantBUserId])
+  @@index([participantAUserId])
+  @@index([participantBUserId])
+  @@index([lastMessageAt])
+  @@map("chat_conversations")
+}
+
+model ChatParticipantState {
+  id                String            @id @default(cuid())
+  conversationId    String
+  conversation      ChatConversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadMessageId String?
+  lastReadMessage   ChatMessage?      @relation("ChatLastReadMessage", fields: [lastReadMessageId], references: [id], onDelete: SetNull)
+  unreadCount       Int               @default(0)
+  mutedUntil        DateTime?
+  archivedAt        DateTime?
+  hiddenAt          DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@unique([conversationId, userId])
+  @@index([userId, unreadCount])
+  @@map("chat_participant_states")
+}
+
+model ChatMessage {
+  id                String               @id @default(cuid())
+  conversationId    String
+  conversation      ChatConversation     @relation("ChatConversationMessages", fields: [conversationId], references: [id], onDelete: Cascade)
+  senderUserId      String
+  senderUser        User                 @relation("ChatMessageSender", fields: [senderUserId], references: [id], onDelete: Cascade)
+  messageType       ChatMessageType      @default(TEXT)
+  ciphertext        String
+  iv                String
+  authTag           String
+  keyVersion        String
+  previewText       String?
+  sentAt            DateTime             @default(now())
+  deliveredAt       DateTime?
+  readAt            DateTime?
+  editedAt          DateTime?
+  deletedAt         DateTime?
+  moderationState   ChatModerationState  @default(CLEAN)
+  flaggedReason     String?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  lastForConversation ChatConversation[] @relation("ChatConversationLastMessage")
+  readByStates      ChatParticipantState[] @relation("ChatLastReadMessage")
+  attachments       ChatMessageAttachment[]
+  moderationEvents  ChatModerationEvent[]
+  notifications     Notification[]
+
+  @@index([conversationId, sentAt])
+  @@index([senderUserId, sentAt])
+  @@index([moderationState, sentAt])
+  @@map("chat_messages")
+}
+
+model ChatMessageAttachment {
+  id                 String      @id @default(cuid())
+  messageId          String
+  message            ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  storageKey         String
+  originalFileName   String
+  mimeType           String
+  byteSize           Int
+  width              Int?
+  height             Int?
+  checksum           String?
+  watermarkRequired  Boolean     @default(true)
+  createdAt          DateTime    @default(now())
+
+  @@index([messageId])
+  @@map("chat_message_attachments")
+}
+
+model ChatModerationEvent {
+  id              String                  @id @default(cuid())
+  conversationId  String
+  conversation    ChatConversation        @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  messageId       String?
+  message         ChatMessage?            @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  actorUserId     String?
+  eventType       ChatModerationEventType
+  reasonCode      String?
+  metadataJson    Json?
+  createdAt       DateTime                @default(now())
+
+  @@index([conversationId, createdAt])
+  @@index([messageId])
+  @@map("chat_moderation_events")
+}
+
+model ChatAbuseSignal {
+  id              String           @id @default(cuid())
+  userId          String
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversationId  String?
+  conversation    ChatConversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  signalType      String
+  score           Int
+  windowStart     DateTime
+  windowEnd       DateTime
+  metadataJson    Json?
+  createdAt       DateTime         @default(now())
+
+  @@index([userId, signalType, windowEnd])
+  @@index([conversationId])
+  @@map("chat_abuse_signals")
+}
+
+model AdminAuditLog {
+  id            String               @id @default(cuid())
+  actorUserId   String?
+  actorUser     User?                @relation("AdminAuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  entityType    AdminAuditEntityType
+  entityId      String
+  action        String
+  beforeJson    Json?
+  afterJson     Json?
+  metadataJson  Json?
+  ipAddress     String?
+  userAgent     String?
+  createdAt     DateTime             @default(now())
+
+  @@index([entityType, entityId, createdAt])
+  @@index([createdAt])
+  @@map("admin_audit_logs")
+}
+
+model ProfileReport {
+  id              String   @id @default(cuid())
+  reporterUserId  String
+  reporterUser    User     @relation("ProfileReports", fields: [reporterUserId], references: [id], onDelete: Cascade)
+  targetProfileId String
+  targetProfile   Profile  @relation("ProfileReportsTarget", fields: [targetProfileId], references: [id], onDelete: Cascade)
+  reason          String
+  createdAt       DateTime @default(now())
+
+  @@unique([reporterUserId, targetProfileId])
+  @@index([targetProfileId])
+  @@map("profile_reports")
+}
+
+model ProfileBlock {
+  id               String   @id @default(cuid())
+  blockerUserId    String
+  blockerUser      User     @relation("ProfileBlocks", fields: [blockerUserId], references: [id], onDelete: Cascade)
+  blockedProfileId String
+  blockedProfile   Profile  @relation("ProfileBlocksTarget", fields: [blockedProfileId], references: [id], onDelete: Cascade)
+  createdAt        DateTime @default(now())
+
+  @@unique([blockerUserId, blockedProfileId])
+  @@index([blockerUserId])
+  @@map("profile_blocks")
+}
+
+model KundaliProfileData {
+  id               String   @id @default(cuid())
+  profileId        String   @unique
+  profile          Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  firstName        String?
+  dateOfBirth      DateTime?
+  timeOfBirth      String?
+  birthPlace       String?
+  birthLatitude    Decimal? @db.Decimal(9, 6)
+  birthLongitude   Decimal? @db.Decimal(9, 6)
+  birthTimezone    String?
+  astroDataJson    Json?
+  dataHash         String?
+  ruleVersion      String?
+  computedAt       DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([dataHash])
+  @@map("kundali_profile_data")
+}
+
+model KundaliMatch {
+  id                   String   @id @default(cuid())
+  boyProfileId         String
+  boyProfile           Profile  @relation("KundaliBoyProfile", fields: [boyProfileId], references: [id], onDelete: Cascade)
+  girlProfileId        String
+  girlProfile          Profile  @relation("KundaliGirlProfile", fields: [girlProfileId], references: [id], onDelete: Cascade)
+  inputHash            String
+  ruleVersion          String
+  totalScore           Decimal  @db.Decimal(5, 2)
+  maxScore             Decimal  @db.Decimal(5, 2) @default(36)
+  gunaRowsJson         Json
+  boyMangalDoshaJson   Json?
+  girlMangalDoshaJson  Json?
+  metadataJson         Json?
+  computedAt           DateTime @default(now())
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@unique([boyProfileId, girlProfileId, inputHash, ruleVersion])
+  @@index([boyProfileId, girlProfileId, computedAt])
+  @@index([inputHash])
+  @@map("kundali_matches")
+}
+
+model InviteOtp {
+  id        String        @id @default(cuid())
+  inviteId  String
+  invite    ProfileInvite @relation(fields: [inviteId], references: [id])
+  code      String
+  expiresAt DateTime
+  used      Boolean       @default(false)
+  createdAt DateTime      @default(now())
+
+  @@map("invite_otps")
+}
+
 model OtpCode {
-  id          String     @id @default(cuid())
-  userId      String
-  user        User       @relation(fields: [userId], references: [id])
-  purpose     OtpPurpose
-  code        String
-  expiresAt   DateTime
-  used        Boolean    @default(false)
-  createdAt   DateTime   @default(now())
+  id        String     @id @default(cuid())
+  userId    String?
+  user      User?      @relation(fields: [userId], references: [id])
+  phone     String?    // for pre-signup phone verification (no userId yet)
+  email     String?    // for pre-signup email verification
+  purpose   OtpPurpose
+  code      String
+  expiresAt DateTime
+  used      Boolean    @default(false)
+  createdAt DateTime   @default(now())
 
   @@map("otp_codes")
 }

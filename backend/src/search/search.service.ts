@@ -1,2 +1,473 @@
-// searchProfiles()  — Prisma query with dynamic filters
-// getMatches()      — preference-based matching logic
+import { Injectable } from '@nestjs/common';
+import { InteractionType, Prisma } from '@prisma/client';
+import { PrismaService } from '../prisma/prisma.service';
+import { Role } from '../auth/roles.enum';
+import { AuthenticatedUser } from '../auth/jwt.strategy';
+import { SearchQueryDto } from './dto/search-query.dto';
+import {
+	BLOOD_GROUP_VALUES,
+	COMPLEXION_VALUES,
+	DIET_VALUES,
+	DRINKING_VALUES,
+	EDUCATION_LEVEL_VALUES,
+	EMPLOYMENT_STATUS_VALUES,
+	EXERCISE_VALUES,
+	FAMILY_TYPE_VALUES,
+	GOTRA_VALUES,
+	KULDEVI_VALUES,
+	MARITAL_STATUS_VALUES,
+	MANGLIK_VALUES,
+	MOTHER_TONGUE_VALUES,
+	PRESET_HOBBY_VALUES,
+	SEARCH_CITY_VALUES,
+	SEARCH_INCOME_RANGE_VALUES,
+	SMOKING_VALUES,
+	parseCsvAllowed,
+	normalizeAllowedValue,
+} from './search.constants';
+
+function getOppositeGender(gender?: string | null): string | null {
+	if (!gender) {
+		return null;
+	}
+
+	const normalized = gender.trim().toLowerCase();
+	if (normalized === 'male') {
+		return 'Female';
+	}
+	if (normalized === 'female') {
+		return 'Male';
+	}
+
+	return null;
+}
+
+@Injectable()
+export class SearchService {
+	constructor(private readonly prisma: PrismaService) {}
+
+	async search(actor: AuthenticatedUser, query: SearchQueryDto) {
+		const page = query.page ?? 1;
+		const limit = query.limit ?? 50;
+		const skip = (page - 1) * limit;
+
+		const viewerProfile = await this.findViewerProfile(actor);
+		const viewerProfileId = viewerProfile?.id ?? null;
+
+		const where = this.buildWhere(query, viewerProfileId, viewerProfile?.candidateGender);
+
+		const rows = await this.prisma.profile.findMany({
+			where,
+			include: {
+				photos: { orderBy: { sortOrder: 'asc' } },
+				educations: { orderBy: { sortOrder: 'asc' } },
+			},
+		});
+
+		const postFiltered = rows.filter((p) => this.passPostFilters(p, query));
+		const interactionState = await this.getInteractionState(
+			actor.userId,
+			postFiltered.map((profile) => profile.id),
+		);
+
+		// Return both visible and hidden profiles; frontend tabs decide which set to display.
+		const mapped = postFiltered.map((p) => {
+			const state = interactionState.get(p.id) || { liked: false, shortlisted: false, skipped: false };
+			const compatibility = this.computeCompatibilityScore(viewerProfile, p);
+			return {
+				id: p.id,
+				name: p.candidateFullName,
+				age: this.calcAge(p.candidateDateOfBirth),
+				location: p.currentCity || p.nativePlace || '',
+				education: p.educations[0]?.degreeType || p.educations[0]?.level || '',
+				collegeName: p.educations[0]?.collegeName || p.educations[0]?.universityName || '',
+				occupation: p.occupation || p.employmentStatus || '',
+				photo: p.photos.find((x) => x.isPrimary)?.url || p.photos[0]?.url || '',
+				compatibility,
+				height: p.height || '',
+				gotra: p.gotra || '',
+				kuldevi: p.kuldevi || '',
+				motherTongue: p.motherTongueOther || p.motherTongue || '',
+				complexion: p.complexion || '',
+				bloodGroup: p.bloodGroup || '',
+				maritalStatus: p.maritalStatus || '',
+				diet: p.diet || '',
+				manglik: p.manglik || '',
+				familyType: p.familyType || '',
+				income: p.annualIncome || '',
+				employmentStatus: p.employmentStatus || '',
+				liked: state.liked,
+				shortlisted: state.shortlisted,
+				skipped: state.skipped,
+			};
+		});
+
+		mapped.sort((a, b) => this.sortRows(a, b, query.sort || 'compatibility_desc'));
+
+		const total = mapped.length;
+		const paged = mapped.slice(skip, skip + limit);
+
+		return {
+			items: paged,
+			total,
+			page,
+			limit,
+		};
+	}
+
+	private async getInteractionState(actorUserId: string, profileIds: string[]) {
+		const state = new Map<string, { liked: boolean; shortlisted: boolean; skipped: boolean }>();
+
+		if (profileIds.length === 0) {
+			return state;
+		}
+
+		const interactions = await this.prisma.profileInteraction.findMany({
+			where: {
+				actorUserId,
+				targetProfileId: { in: profileIds } ,
+				type: { in: [InteractionType.LIKE, InteractionType.SHORTLIST, InteractionType.SKIP] },
+			},
+			select: {
+				targetProfileId: true,
+				type: true,
+			},
+		});
+
+		for (const interaction of interactions) {
+			const current = state.get(interaction.targetProfileId) || {
+				liked: false,
+				shortlisted: false,
+				skipped: false,
+			};
+
+			if (interaction.type === InteractionType.LIKE) {
+				current.liked = true;
+			}
+			if (interaction.type === InteractionType.SHORTLIST) {
+				current.shortlisted = true;
+			}
+			if (interaction.type === InteractionType.SKIP) {
+				current.skipped = true;
+			}
+
+			state.set(interaction.targetProfileId, current);
+		}
+
+		return state;
+	}
+
+	async getMatches(actor: AuthenticatedUser, query: SearchQueryDto) {
+		return this.search(actor, {
+			...query,
+			sort: query.sort ?? 'compatibility_desc',
+			limit: query.limit ?? 20,
+		});
+	}
+
+	private async findViewerProfile(actor: AuthenticatedUser) {
+		if (actor.role === Role.CANDIDATE) {
+			return this.prisma.profile.findUnique({ where: { candidateUserId: actor.userId } });
+		}
+		if (actor.role === Role.CREATOR) {
+			return this.prisma.profile.findFirst({
+				where: { createdByUserId: actor.userId },
+				orderBy: { createdAt: 'desc' },
+			});
+		}
+		return null;
+	}
+
+	private buildWhere(
+		query: SearchQueryDto,
+		viewerProfileId: string | null,
+		viewerGender: string | null | undefined,
+	): Prisma.ProfileWhereInput {
+		const where: Prisma.ProfileWhereInput = {};
+		const andFilters: Prisma.ProfileWhereInput[] = [];
+
+		const oppositeGender = getOppositeGender(viewerGender);
+		if (oppositeGender) {
+			where.candidateGender = {
+				equals: oppositeGender,
+				mode: 'insensitive',
+			};
+		}
+
+		if (viewerProfileId) {
+			where.id = { not: viewerProfileId };
+		}
+
+		const q = query.q?.trim();
+		if (q) {
+			where.OR = [
+				{ candidateFullName: { contains: q, mode: 'insensitive' } },
+				{ currentCity: { contains: q, mode: 'insensitive' } },
+				{ nativePlace: { contains: q, mode: 'insensitive' } },
+				{ occupation: { contains: q, mode: 'insensitive' } },
+				{ motherTongue: { contains: q, mode: 'insensitive' } },
+				{ motherTongueOther: { contains: q, mode: 'insensitive' } },
+				{ gotra: { contains: q, mode: 'insensitive' } },
+				{ maritalStatus: { contains: q, mode: 'insensitive' } },
+			];
+		}
+
+		const locations = parseCsvAllowed(query.locations, SEARCH_CITY_VALUES);
+		if (locations.length > 0) {
+			andFilters.push({
+				OR: locations.flatMap((loc) => [
+					{ currentCity: { contains: loc, mode: 'insensitive' as const } },
+					{ nativePlace: { contains: loc, mode: 'insensitive' as const } },
+				]),
+			});
+		}
+
+		const marital = parseCsvAllowed(query.marital, MARITAL_STATUS_VALUES);
+		if (marital.length > 0) where.maritalStatus = { in: marital };
+
+		const gotra = parseCsvAllowed(query.gotra, GOTRA_VALUES);
+		if (gotra.length > 0) where.gotra = { in: gotra };
+
+		const kuldevi = parseCsvAllowed(query.kuldevi, KULDEVI_VALUES);
+		if (kuldevi.length > 0) where.kuldevi = { in: kuldevi };
+
+		const motherTongue = parseCsvAllowed(query.motherTongue, MOTHER_TONGUE_VALUES);
+		if (motherTongue.length > 0) {
+			andFilters.push({
+				OR: [
+					{ motherTongue: { in: motherTongue } },
+					{ motherTongueOther: { in: motherTongue } },
+				],
+			});
+		}
+
+		const manglik = normalizeAllowedValue(query.manglik, MANGLIK_VALUES);
+		if (manglik) {
+			where.manglik = { equals: manglik, mode: 'insensitive' };
+		}
+
+		const complexion = parseCsvAllowed(query.complexion, COMPLEXION_VALUES);
+		if (complexion.length > 0) where.complexion = { in: complexion };
+
+		const bloodGroup = parseCsvAllowed(query.bloodGroup, BLOOD_GROUP_VALUES);
+		if (bloodGroup.length > 0) where.bloodGroup = { in: bloodGroup };
+
+		const occupation = this.parseFreeTextCsv(query.occupation);
+		if (occupation.length > 0) {
+			andFilters.push({
+				OR: occupation.map((o) => ({ occupation: { contains: o, mode: 'insensitive' as const } })),
+			});
+		}
+
+		const empStatus = parseCsvAllowed(query.empStatus, EMPLOYMENT_STATUS_VALUES);
+		if (empStatus.length > 0) where.employmentStatus = { in: empStatus };
+
+		const diet = parseCsvAllowed(query.diet, DIET_VALUES);
+		if (diet.length > 0) where.diet = { in: diet };
+
+		const smoking = normalizeAllowedValue(query.smoking, SMOKING_VALUES);
+		if (smoking) {
+			where.smoking = { equals: smoking, mode: 'insensitive' };
+		}
+
+		const drinking = normalizeAllowedValue(query.drinking, DRINKING_VALUES);
+		if (drinking) {
+			where.drinking = { equals: drinking, mode: 'insensitive' };
+		}
+
+		const exercise = normalizeAllowedValue(query.exercise, EXERCISE_VALUES);
+		if (exercise) {
+			where.exercise = { equals: exercise, mode: 'insensitive' };
+		}
+
+		const hobbies = parseCsvAllowed(query.hobbies, PRESET_HOBBY_VALUES);
+		if (hobbies.length > 0) where.hobbies = { hasSome: hobbies };
+
+		const familyType = parseCsvAllowed(query.familyType, FAMILY_TYPE_VALUES);
+		if (familyType.length > 0) where.familyType = { in: familyType };
+
+		if (query.ageMin || query.ageMax) {
+			const now = new Date();
+			const minAge = query.ageMin ?? 18;
+			const maxAge = query.ageMax ?? 80;
+			const dobGte = new Date(now.getFullYear() - maxAge, now.getMonth(), now.getDate());
+			const dobLte = new Date(now.getFullYear() - minAge, now.getMonth(), now.getDate());
+			where.candidateDateOfBirth = { gte: dobGte, lte: dobLte };
+		}
+
+		const education = parseCsvAllowed(query.education, EDUCATION_LEVEL_VALUES);
+		if (education.length > 0) {
+			where.educations = {
+				some: {
+					OR: [
+						{ level: { in: education } },
+						{ degreeType: { in: education } },
+					],
+				},
+			};
+		}
+
+		if (andFilters.length > 0) {
+			where.AND = andFilters;
+		}
+
+		return where;
+	}
+
+	private passPostFilters(profile: {
+		height: string | null;
+		annualIncome: string | null;
+	}, query: SearchQueryDto): boolean {
+		if (query.heightMin || query.heightMax) {
+			const h = this.heightToCm(profile.height);
+			const min = query.heightMin ?? 130;
+			const max = query.heightMax ?? 220;
+			if (!h || h < min || h > max) return false;
+		}
+
+		const incomeBand = normalizeAllowedValue(query.income, SEARCH_INCOME_RANGE_VALUES);
+		if (incomeBand && incomeBand !== 'No preference') {
+			const incomeNum = this.parseIncomeValue(profile.annualIncome);
+			if (!this.incomeInRange(incomeNum, incomeBand)) return false;
+		}
+
+		return true;
+	}
+
+	private computeCompatibilityScore(
+		viewer: {
+			motherTongue: string | null;
+			gotra: string | null;
+			diet: string | null;
+			familyType: string | null;
+			maritalStatus: string | null;
+			expectations: string[];
+		} | null,
+		candidate: {
+			motherTongue: string | null;
+			gotra: string | null;
+			diet: string | null;
+			familyType: string | null;
+			maritalStatus: string | null;
+			expectations: string[];
+			hobbies: string[];
+			employmentStatus: string | null;
+			currentCity: string | null;
+			nativePlace: string | null;
+			candidateDateOfBirth: Date | null;
+		},
+	): number {
+		let score = 60;
+
+		if (viewer) {
+			const addIfMatch = (a?: string | null, b?: string | null, points = 6) => {
+				if (a && b && a.toLowerCase() === b.toLowerCase()) score += points;
+			};
+			addIfMatch(viewer.motherTongue, candidate.motherTongue, 8);
+			addIfMatch(viewer.gotra, candidate.gotra, 8);
+			addIfMatch(viewer.diet, candidate.diet, 6);
+			addIfMatch(viewer.familyType, candidate.familyType, 6);
+			addIfMatch(viewer.maritalStatus, candidate.maritalStatus, 6);
+
+			if (viewer.expectations?.length > 0 && candidate.expectations?.length > 0) {
+				const overlap = viewer.expectations.filter((e) => candidate.expectations.includes(e)).length;
+				score += Math.min(overlap * 2, 8);
+			}
+		}
+
+		if (candidate.hobbies?.length > 0) score += 2;
+		if (candidate.employmentStatus) score += 3;
+		if (candidate.currentCity || candidate.nativePlace) score += 3;
+		if (candidate.candidateDateOfBirth) score += 2;
+
+		return Math.max(55, Math.min(99, score));
+	}
+
+	private calcAge(dob: Date | null): number | null {
+		if (!dob) return null;
+		const diff = Date.now() - dob.getTime();
+		return Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25));
+	}
+
+	private sortRows(
+		a: { compatibility: number; age: number | null; name: string },
+		b: { compatibility: number; age: number | null; name: string },
+		sort: NonNullable<SearchQueryDto['sort']>,
+	): number {
+		switch (sort) {
+			case 'compatibility_desc':
+				return b.compatibility - a.compatibility;
+			case 'compatibility_asc':
+				return a.compatibility - b.compatibility;
+			case 'age_asc':
+				return (a.age ?? 999) - (b.age ?? 999);
+			case 'age_desc':
+				return (b.age ?? 0) - (a.age ?? 0);
+			case 'name_asc':
+				return a.name.localeCompare(b.name);
+			case 'name_desc':
+				return b.name.localeCompare(a.name);
+			default:
+				return 0;
+		}
+	}
+
+	private heightToCm(height: string | null): number | null {
+		if (!height) return null;
+
+		const digitOnly = height.match(/^\d{3}$/);
+		if (digitOnly) return Number(height);
+
+		const feetInch = height.match(/(\d+)\s*'?\s*(\d+)?\s*"?/);
+		if (!feetInch) return null;
+
+		const feet = Number(feetInch[1]);
+		const inches = Number(feetInch[2] || 0);
+		if (Number.isNaN(feet) || Number.isNaN(inches)) return null;
+
+		return Math.round((feet * 12 + inches) * 2.54);
+	}
+
+	private parseFreeTextCsv(value?: string): string[] {
+		if (!value) {
+			return [];
+		}
+
+		return value
+			.split(',')
+			.map((part) => part.trim())
+			.filter(Boolean);
+	}
+
+	private parseIncomeValue(value: string | null): number | null {
+		if (!value) return null;
+		const normalized = value.toUpperCase().replace(/,/g, '');
+
+		const lpa = normalized.match(/(\d+(?:\.\d+)?)\s*L/);
+		if (lpa) return Math.round(Number(lpa[1]) * 100000);
+
+		const plain = normalized.match(/(\d+(?:\.\d+)?)/);
+		if (plain) return Math.round(Number(plain[1]));
+
+		return null;
+	}
+
+	private incomeInRange(income: number | null, band: (typeof SEARCH_INCOME_RANGE_VALUES)[number]): boolean {
+		if (income == null) return false;
+
+		switch (band) {
+			case 'Below Rs5L':
+				return income < 500000;
+			case 'Rs5L-Rs10L':
+				return income >= 500000 && income <= 1000000;
+			case 'Rs10L-Rs20L':
+				return income > 1000000 && income <= 2000000;
+			case 'Rs20L-Rs50L':
+				return income > 2000000 && income <= 5000000;
+			case 'Rs50L+':
+				return income > 5000000;
+			default:
+				return true;
+		}
+	}
+}

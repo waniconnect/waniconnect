@@ -4,16 +4,25 @@ import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { Role } from '../auth/roles.enum';
 import { ProfileService } from './profile.service';
+import { Step1Dto } from './dto/step1.dto';
+import { Step2Dto } from './dto/step2.dto';
+import { Step3Dto } from './dto/step3.dto';
+import { Step4Dto } from './dto/step4.dto';
+import { Step5Dto } from './dto/step5.dto';
+import { AuthenticatedUser } from '../auth/jwt.strategy';
 
-/**
- * CREATOR and CANDIDATE can manage full profile (steps 2–5).
- * STAFF can only write step 1 (basic details) — enforced in service layer.
- * Viewing a profile is open to all authenticated users.
- */
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('profile')
 export class ProfileController {
   constructor(private readonly profileService: ProfileService) {}
+
+  // GET /profile/me — returns the profile for the currently authenticated user
+  // MUST come before GET /:id so "me" is not treated as a profile ID
+  @Get('me')
+  @Roles(Role.CREATOR, Role.CANDIDATE)
+  getMyProfile(@Request() req: { user: AuthenticatedUser }) {
+    return this.profileService.findMyProfile(req.user.userId, req.user.role);
+  }
 
   // GET /profile/:id — any authenticated user
   @Get(':id')
@@ -21,31 +30,59 @@ export class ProfileController {
     return this.profileService.findById(id);
   }
 
-  // PATCH /profile/step2 — CREATOR or CANDIDATE only
-  @Patch('step2')
-  @Roles(Role.CREATOR, Role.CANDIDATE)
-  updateStep2(@Request() req, @Body() body) {
-    return this.profileService.updateStep2(req.user.userId, body);
+  // PATCH /profile/step1/:id
+  @Patch('step1/:id')
+  @Roles(Role.ADMIN, Role.STAFF, Role.CREATOR, Role.CANDIDATE)
+  updateStep1(
+    @Param('id') id: string,
+    @Request() req: { user: AuthenticatedUser },
+    @Body() dto: Step1Dto,
+  ) {
+    return this.profileService.updateStep1(id, req.user, dto);
   }
 
-  // PATCH /profile/step3 — CREATOR or CANDIDATE only
-  @Patch('step3')
-  @Roles(Role.CREATOR, Role.CANDIDATE)
-  updateStep3(@Request() req, @Body() body) {
-    return this.profileService.updateStep3(req.user.userId, body);
+  // PATCH /profile/step2/:id
+  @Patch('step2/:id')
+  @Roles(Role.ADMIN, Role.STAFF, Role.CREATOR, Role.CANDIDATE)
+  updateStep2(
+    @Param('id') id: string,
+    @Request() req: { user: AuthenticatedUser },
+    @Body() dto: Step2Dto,
+  ) {
+    return this.profileService.updateStep2(id, req.user, dto);
   }
 
-  // PATCH /profile/step4 — CREATOR or CANDIDATE only
-  @Patch('step4')
-  @Roles(Role.CREATOR, Role.CANDIDATE)
-  updateStep4(@Request() req, @Body() body) {
-    return this.profileService.updateStep4(req.user.userId, body);
+  // PATCH /profile/step3/:id
+  @Patch('step3/:id')
+  @Roles(Role.ADMIN, Role.STAFF, Role.CREATOR, Role.CANDIDATE)
+  updateStep3(
+    @Param('id') id: string,
+    @Request() req: { user: AuthenticatedUser },
+    @Body() dto: Step3Dto,
+  ) {
+    return this.profileService.updateStep3(id, req.user, dto);
   }
 
-  // PATCH /profile/step5 — CREATOR or CANDIDATE only
-  @Patch('step5')
-  @Roles(Role.CREATOR, Role.CANDIDATE)
-  updateStep5(@Request() req, @Body() body) {
-    return this.profileService.updateStep5(req.user.userId, body);
+  // PATCH /profile/step4/:id
+  @Patch('step4/:id')
+  @Roles(Role.ADMIN, Role.STAFF, Role.CREATOR, Role.CANDIDATE)
+  updateStep4(
+    @Param('id') id: string,
+    @Request() req: { user: AuthenticatedUser },
+    @Body() dto: Step4Dto,
+  ) {
+    return this.profileService.updateStep4(id, req.user, dto);
+  }
+
+  // PATCH /profile/step5/:id
+  @Patch('step5/:id')
+  @Roles(Role.ADMIN, Role.STAFF, Role.CREATOR, Role.CANDIDATE)
+  updateStep5(
+    @Param('id') id: string,
+    @Request() req: { user: AuthenticatedUser },
+    @Body() dto: Step5Dto,
+  ) {
+    return this.profileService.updateStep5(id, req.user, dto);
   }
 }
+

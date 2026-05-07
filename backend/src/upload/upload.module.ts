@@ -1,1 +1,10 @@
-// Upload module — generates presigned URLs for Cloudflare R2 / AWS S3
+import { Module } from '@nestjs/common';
+import { UploadController } from './upload.controller';
+import { UploadService } from './upload.service';
+
+@Module({
+	controllers: [UploadController],
+	providers:   [UploadService],
+	exports:     [UploadService],
+})
+export class UploadModule {}

@@ -1,2 +1,79 @@
+import {
+  IsArray,
+  IsBoolean,
+  IsInt,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from 'class-validator';
+import { Type } from 'class-transformer';
+
+export class EducationItemDto {
+  @IsOptional() @IsString() level?: string;
+  @IsOptional() @IsString() levelOther?: string;
+  @IsOptional() @IsString() degreeType?: string;
+  @IsOptional() @IsString() degreeTypeOther?: string;
+  @IsOptional() @IsString() fieldOfStudy?: string;
+  @IsOptional() @IsString() collegeName?: string;
+  @IsOptional() @IsString() universityName?: string;
+  @IsOptional() @IsString() collegeCity?: string;
+  @IsOptional() @IsString() cgpa?: string;
+  @IsOptional() @IsInt() sortOrder?: number;
+}
+
+export class EmploymentItemDto {
+  @IsOptional() @IsString() designation?: string;
+  @IsOptional() @IsString() employerType?: string;
+  @IsOptional() @IsString() companyName?: string;
+  @IsOptional() @IsString() companyAddress?: string;
+  @IsOptional() @IsString() annualIncome?: string;
+  @IsOptional() @IsString() workCity?: string;
+  @IsOptional() @IsBoolean() isCurrent?: boolean;
+  @IsOptional() @IsInt() sortOrder?: number;
+}
+
+export class BusinessItemDto {
+  @IsOptional() @IsString() businessName?: string;
+  @IsOptional() @IsString() businessAddress?: string;
+  @IsOptional() @IsString() businessType?: string;
+  @IsOptional() @IsString() businessNature?: string;
+  @IsOptional() @IsString() annualTurnover?: string;
+  @IsOptional() @IsString() employeeCount?: string;
+  @IsOptional() @IsBoolean() isCurrent?: boolean;
+  @IsOptional() @IsInt() sortOrder?: number;
+}
+
+export class IncomeSourceItemDto {
+  @IsOptional() @IsString() source?: string;
+  @IsOptional() @IsString() sourceOther?: string;
+  @IsOptional() @IsString() amount?: string;
+  @IsOptional() @IsInt() sortOrder?: number;
+}
+
 // Step 4 — Career & Education
-// Fields: educations[], employments[], businesses[], incomeSources[]
+export class Step4Dto {
+  // Employment meta
+  @IsOptional() @IsString() employmentStatus?: string;
+  @IsOptional() @IsString() workType?: string;
+  @IsOptional() @IsString() leaveDays?: string;
+  @IsOptional() @IsArray() @IsString({ each: true }) leaveDaysCustom?: string[];
+  @IsOptional() @IsString() occupation?: string;
+  @IsOptional() @IsString() annualIncome?: string;
+  @IsOptional() @IsString() workCity?: string;
+  @IsOptional() @IsString() studentCourse?: string;
+  @IsOptional() @IsString() expectedYear?: string;
+  @IsOptional() @IsString() notWorkingReason?: string;
+
+  // Nested repeatable sections (replace-all strategy)
+  @IsOptional() @IsArray() @ValidateNested({ each: true }) @Type(() => EducationItemDto)
+  educations?: EducationItemDto[];
+
+  @IsOptional() @IsArray() @ValidateNested({ each: true }) @Type(() => EmploymentItemDto)
+  employments?: EmploymentItemDto[];
+
+  @IsOptional() @IsArray() @ValidateNested({ each: true }) @Type(() => BusinessItemDto)
+  businesses?: BusinessItemDto[];
+
+  @IsOptional() @IsArray() @ValidateNested({ each: true }) @Type(() => IncomeSourceItemDto)
+  incomeSources?: IncomeSourceItemDto[];
+}

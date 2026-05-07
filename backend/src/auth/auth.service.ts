@@ -1,4 +1,556 @@
-// signupSelf()    — hash password, create user row, create profile row
-// signupCreator() — create creator user, create candidate profile, queue invite
-// login()         — validate credentials, return JWT
-// validateUser()  — used by jwt.strategy.ts
+import {
+	BadRequestException,
+	Injectable,
+	NotFoundException,
+	UnauthorizedException,
+} from '@nestjs/common';
+import {
+	InviteStatus,
+	OtpPurpose,
+	ProfileFor,
+	Role,
+	User,
+} from '@prisma/client';
+import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcryptjs';
+import { PrismaService } from '../prisma/prisma.service';
+import { EmailService } from '../email/email.service';
+import { SignupCreatorDto } from './dto/signup-creator.dto';
+import { SignupSelfDto } from './dto/signup-self.dto';
+
+type LoginDto = {
+	identifier: string;
+	password: string;
+};
+
+type SendOtpDto = {
+	phone?: string;
+	email?: string;
+	userId?: string;
+	purpose?: OtpPurpose;
+};
+
+type VerifyOtpDto = {
+	phone?: string;
+	email?: string;
+	userId?: string;
+	code: string;
+	purpose?: OtpPurpose;
+};
+
+type CreateStaffDto = {
+	fullName: string;
+	email?: string;
+	phone?: string;
+	password: string;
+};
+
+const PROFILE_FOR_MAP: Record<string, ProfileFor> = {
+	Self: ProfileFor.SELF,
+	Son: ProfileFor.SON,
+	Daughter: ProfileFor.DAUGHTER,
+	Brother: ProfileFor.BROTHER,
+	Sister: ProfileFor.SISTER,
+	Other: ProfileFor.OTHER,
+};
+
+@Injectable()
+export class AuthService {
+	constructor(
+		private readonly prisma: PrismaService,
+		private readonly jwtService: JwtService,
+		private readonly emailService: EmailService,
+	) {}
+
+	async signupSelf(dto: SignupSelfDto) {
+		const email = this.normalizeEmail(dto.email);
+		const phone = this.normalizePhone(dto.phone);
+
+		await this.ensureUniqueUserIdentity(email, phone);
+
+		const passwordHash = await bcrypt.hash(dto.password, 10);
+		const dob = this.parseOptionalDate(dto.dob);
+
+		const result = await this.prisma.$transaction(async (tx) => {
+			const user = await tx.user.create({
+				data: {
+					role: Role.CANDIDATE,
+					title: dto.nameTitle,
+					titleOther: dto.nameTitleOther,
+					fullName: dto.name,
+					gender: dto.gender,
+					dateOfBirth: dob,
+					email,
+					phone,
+					passwordHash,
+				},
+			});
+
+			const profile = await tx.profile.create({
+				data: {
+					createdByUserId: user.id,
+					candidateUserId: user.id,
+					profileFor: ProfileFor.SELF,
+					candidateTitle: dto.nameTitle,
+					candidateTitleOther: dto.nameTitleOther,
+					candidateFullName: dto.name,
+					candidateEmail: email,
+					candidatePhone: phone,
+					candidateGender: dto.gender,
+					candidateDateOfBirth: dob,
+					isClaimed: true,
+				},
+			});
+
+			return { user, profile };
+		});
+
+		return {
+			user: this.safeUser(result.user),
+			profileId: result.profile.id,
+			accessToken: await this.signToken(result.user),
+		};
+	}
+
+	async signupCreator(dto: SignupCreatorDto) {
+		if (dto.profileFor === 'Self') {
+			throw new BadRequestException(
+				'Self profile should use /auth/signup/self endpoint',
+			);
+		}
+
+		const creatorEmail = this.normalizeEmail(dto.creatorEmail);
+		const creatorPhone = this.normalizePhone(dto.creatorPhone);
+
+		await this.ensureUniqueUserIdentity(creatorEmail, creatorPhone);
+
+		const candidateEmail = this.normalizeOptionalEmail(dto.email);
+		const candidatePhone = this.normalizeOptionalPhone(dto.phone);
+		const candidateDob = this.parseOptionalDate(dto.dob);
+
+		const passwordHash = await bcrypt.hash(dto.password, 10);
+		const profileFor = PROFILE_FOR_MAP[dto.profileFor] || ProfileFor.OTHER;
+
+		const result = await this.prisma.$transaction(async (tx) => {
+			const creator = await tx.user.create({
+				data: {
+					role: Role.CREATOR,
+					title: dto.creatorTitle,
+					titleOther: dto.creatorTitleOther,
+					fullName: dto.creatorName,
+					gender: dto.creatorGender,
+					email: creatorEmail,
+					phone: creatorPhone,
+					passwordHash,
+				},
+			});
+
+			const profile = await tx.profile.create({
+				data: {
+					createdByUserId: creator.id,
+					profileFor,
+					profileForOther: dto.profileForOther,
+					creatorRelation: dto.creatorRelation,
+					candidateTitle: dto.nameTitle,
+					candidateTitleOther: dto.nameTitleOther,
+					candidateFullName: dto.name,
+					candidateEmail,
+					candidatePhone,
+					candidateGender: dto.gender,
+					candidateDateOfBirth: candidateDob,
+					isClaimed: false,
+				},
+			});
+
+			const invite = await tx.profileInvite.create({
+				data: {
+					senderId: creator.id,
+					profileId: profile.id,
+					status: InviteStatus.PENDING,
+					invitePhone: candidatePhone,
+					inviteEmail: candidateEmail,
+					expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+				},
+			});
+
+			return { creator, profile, invite };
+		});
+
+		if (result.invite.inviteEmail) {
+			const frontendBaseUrl =
+				process.env.FRONTEND_BASE_URL ||
+				process.env.FRONTEND_URL ||
+				'http://localhost:3000';
+			const inviteUrl = `${frontendBaseUrl}/invite/${result.invite.token}`;
+
+			await this.emailService.sendCandidateInviteEmail({
+				to: result.invite.inviteEmail,
+				inviteUrl,
+				candidateName: result.profile.candidateFullName,
+				creatorName: result.creator.fullName,
+				expiresAt: result.invite.expiresAt,
+			});
+		}
+
+		return {
+			user: this.safeUser(result.creator),
+			profileId: result.profile.id,
+			inviteToken: result.invite.token,
+			accessToken: await this.signToken(result.creator),
+		};
+	}
+
+	async login(dto: LoginDto) {
+		const identifier = dto.identifier?.trim();
+		if (!identifier || !dto.password) {
+			throw new BadRequestException('Identifier and password are required');
+		}
+
+		const maybeEmail = identifier.includes('@')
+			? this.normalizeEmail(identifier)
+			: null;
+		const maybePhone = this.normalizePhone(identifier);
+
+		const user = await this.prisma.user.findFirst({
+			where: {
+				OR: [
+					...(maybeEmail ? [{ email: maybeEmail }] : []),
+					{ phone: maybePhone },
+				],
+			},
+		});
+
+		if (!user || user.isBanned || !user.isActive) {
+			throw new UnauthorizedException('Invalid credentials');
+		}
+
+		const ok = await bcrypt.compare(dto.password, user.passwordHash);
+		if (!ok) {
+			throw new UnauthorizedException('Invalid credentials');
+		}
+
+		const profileId = await this.findProfileIdForUser(user.id, user.role);
+
+		return {
+			user: this.safeUser(user),
+			profileId,
+			accessToken: await this.signToken(user),
+		};
+	}
+
+	/**
+	 * Returns the profileId most relevant to the logged-in user.
+	 * - CANDIDATE: profile where they are the candidate (candidateUserId)
+	 * - CREATOR:   most recently created profile where they are the creator (createdByUserId)
+	 * - ADMIN/STAFF: no profile, returns null
+	 */
+	private async findProfileIdForUser(
+		userId: string,
+		role: Role,
+	): Promise<string | null> {
+		if (role === Role.CANDIDATE) {
+			const profile = await this.prisma.profile.findFirst({
+				where: { candidateUserId: userId },
+				select: { id: true },
+			});
+			return profile?.id ?? null;
+		}
+
+		if (role === Role.CREATOR) {
+			const profile = await this.prisma.profile.findFirst({
+				where: { createdByUserId: userId },
+				orderBy: { createdAt: 'desc' },
+				select: { id: true },
+			});
+			return profile?.id ?? null;
+		}
+
+		return null;
+	}
+
+	async sendOtp(dto: SendOtpDto) {
+		if (!dto.userId && !dto.phone && !dto.email) {
+			throw new BadRequestException('phone, email, or userId is required');
+		}
+
+		if (dto.phone) {
+			throw new BadRequestException(
+				'Phone OTP is disabled. Please use email OTP verification.',
+			);
+		}
+
+		const purpose = dto.purpose || OtpPurpose.PHONE_VERIFY;
+		const code = this.generateOtpCode();
+		const email = dto.email ? this.normalizeEmail(dto.email) : undefined;
+
+		if (dto.userId) {
+			const user = await this.prisma.user.findUnique({ where: { id: dto.userId } });
+			if (!user) throw new NotFoundException('User not found');
+			await this.prisma.otpCode.create({
+				data: { userId: dto.userId, purpose, code, expiresAt: new Date(Date.now() + 10 * 60 * 1000) },
+			});
+		} else if (email) {
+			// Pre-signup email OTP
+			await this.prisma.otpCode.create({
+				data: { email, purpose, code, expiresAt: new Date(Date.now() + 10 * 60 * 1000) },
+			});
+			await this.emailService.sendOtpEmail(email, code);
+		} else {
+			throw new BadRequestException('Email is required for OTP verification');
+		}
+
+		return {
+			success: true,
+			message: 'OTP sent',
+		};
+	}
+
+	async verifyOtp(dto: VerifyOtpDto) {
+		if (!dto.userId && !dto.phone && !dto.email) {
+			throw new BadRequestException('phone, email, or userId is required');
+		}
+
+		if (dto.phone) {
+			throw new BadRequestException(
+				'Phone OTP verification is disabled. Please use email OTP verification.',
+			);
+		}
+
+		const purpose = dto.purpose || OtpPurpose.PHONE_VERIFY;
+		const phone = dto.phone ? this.normalizePhone(dto.phone) : undefined;
+		const email = dto.email ? this.normalizeEmail(dto.email) : undefined;
+
+		let whereClause: object;
+		if (dto.userId) {
+			whereClause = { userId: dto.userId, purpose, code: dto.code, used: false, expiresAt: { gt: new Date() } };
+		} else if (email) {
+			whereClause = { email, purpose, code: dto.code, used: false, expiresAt: { gt: new Date() } };
+		} else {
+			whereClause = { phone, purpose, code: dto.code, used: false, expiresAt: { gt: new Date() } };
+		}
+
+		const otp = await this.prisma.otpCode.findFirst({
+			where: whereClause,
+			orderBy: { createdAt: 'desc' },
+		});
+
+		if (!otp) {
+			throw new BadRequestException('Invalid or expired OTP');
+		}
+
+		await this.prisma.otpCode.update({
+			where: { id: otp.id },
+			data: { used: true },
+		});
+
+		if (purpose === OtpPurpose.PHONE_VERIFY && dto.userId) {
+			await this.prisma.user.update({
+				where: { id: dto.userId },
+				data: { phoneVerified: true },
+			});
+		}
+
+		return { success: true, message: 'OTP verified' };
+	}
+
+	/**
+	 * Step 1 of forgot-password flow.
+	 * Looks up a user by email, generates a PASSWORD_RESET OTP, and delivers it
+	 * via email only (no SMS in current environment).
+	 */
+	async sendPasswordResetOtp(dto: { identifier: string }) {
+		const identifier = dto.identifier?.trim();
+		if (!identifier) {
+			throw new BadRequestException('Email is required');
+		}
+
+		if (!identifier.includes('@')) {
+			throw new BadRequestException('Please enter a valid email address');
+		}
+
+		const email = this.normalizeEmail(identifier);
+
+		const user = await this.prisma.user.findFirst({
+			where: {
+				email,
+			},
+		});
+
+		// Always return success to prevent user enumeration attacks
+		if (!user || user.isBanned || !user.isActive) {
+			return { success: true, message: 'If that account exists, an OTP has been sent.' };
+		}
+
+		const code = this.generateOtpCode();
+		const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+		await this.prisma.otpCode.create({
+			data: {
+				userId: user.id,
+				email,
+				purpose: OtpPurpose.PASSWORD_RESET,
+				code,
+				expiresAt,
+			},
+		});
+
+		await this.emailService.sendPasswordResetEmail(email, code);
+
+		return { success: true, message: 'If that account exists, an OTP has been sent.' };
+	}
+
+	/**
+	 * Step 2 of forgot-password flow (atomic verify + reset).
+	 * Verifies the PASSWORD_RESET OTP and updates the password in one transaction.
+	 */
+	async resetPassword(dto: { identifier: string; code: string; newPassword: string }) {
+		const identifier = dto.identifier?.trim();
+		if (!identifier || !dto.code || !dto.newPassword) {
+			throw new BadRequestException('identifier, code, and newPassword are required');
+		}
+		if (!identifier.includes('@')) {
+			throw new BadRequestException('Please enter a valid email address');
+		}
+		if (dto.newPassword.length < 8) {
+			throw new BadRequestException('Password must be at least 8 characters');
+		}
+
+		const email = this.normalizeEmail(identifier);
+
+		const user = await this.prisma.user.findFirst({
+			where: {
+				email,
+			},
+		});
+
+		if (!user || user.isBanned || !user.isActive) {
+			throw new UnauthorizedException('Invalid or expired reset code');
+		}
+
+		const otpRecord = await this.prisma.otpCode.findFirst({
+			where: {
+				userId: user.id,
+				email,
+				purpose: OtpPurpose.PASSWORD_RESET,
+				code: dto.code,
+				used: false,
+				expiresAt: { gt: new Date() },
+			},
+			orderBy: { createdAt: 'desc' },
+		});
+
+		if (!otpRecord) {
+			throw new UnauthorizedException('Invalid or expired reset code');
+		}
+
+		const passwordHash = await bcrypt.hash(dto.newPassword, 10);
+
+		await this.prisma.$transaction([
+			this.prisma.otpCode.update({
+				where: { id: otpRecord.id },
+				data: { used: true },
+			}),
+			this.prisma.user.update({
+				where: { id: user.id },
+				data: { passwordHash },
+			}),
+		]);
+
+		return { success: true, message: 'Password reset successfully' };
+	}
+
+	async createStaffUser(dto: CreateStaffDto) {
+		if (!dto.email && !dto.phone) {
+			throw new BadRequestException('Either email or phone is required');
+		}
+
+		const email = this.normalizeOptionalEmail(dto.email);
+		const phone = this.normalizeOptionalPhone(dto.phone);
+
+		await this.ensureUniqueUserIdentity(email, phone);
+
+		const passwordHash = await bcrypt.hash(dto.password, 10);
+		const user = await this.prisma.user.create({
+			data: {
+				role: Role.STAFF,
+				fullName: dto.fullName,
+				email,
+				phone,
+				passwordHash,
+			},
+		});
+
+		return {
+			user: this.safeUser(user),
+			accessToken: await this.signToken(user),
+		};
+	}
+
+	private async signToken(user: User): Promise<string> {
+		return this.jwtService.signAsync({ sub: user.id, role: user.role });
+	}
+
+	private async ensureUniqueUserIdentity(
+		email?: string | null,
+		phone?: string | null,
+	): Promise<void> {
+		if (!email && !phone) {
+			throw new BadRequestException('Either email or phone is required');
+		}
+
+		const exists = await this.prisma.user.findFirst({
+			where: {
+				OR: [
+					...(email ? [{ email }] : []),
+					...(phone ? [{ phone }] : []),
+				],
+			},
+		});
+
+		if (exists) {
+			throw new BadRequestException('User with email/phone already exists');
+		}
+	}
+
+	private normalizeEmail(value: string): string {
+		return value.trim().toLowerCase();
+	}
+
+	private normalizeOptionalEmail(value?: string | null): string | null {
+		if (!value) {
+			return null;
+		}
+		return this.normalizeEmail(value);
+	}
+
+	private normalizePhone(value: string): string {
+		return value.replace(/\D/g, '');
+	}
+
+	private normalizeOptionalPhone(value?: string | null): string | null {
+		if (!value) {
+			return null;
+		}
+		return this.normalizePhone(value);
+	}
+
+	private parseOptionalDate(value?: string): Date | null {
+		if (!value) {
+			return null;
+		}
+		const parsed = new Date(value);
+		if (Number.isNaN(parsed.getTime())) {
+			throw new BadRequestException('Invalid date format');
+		}
+		return parsed;
+	}
+
+	private generateOtpCode(): string {
+		return String(Math.floor(100000 + Math.random() * 900000));
+	}
+
+	private safeUser(user: User) {
+		const { passwordHash, ...safe } = user;
+		return safe;
+	}
+}

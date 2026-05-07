@@ -3,18 +3,24 @@ import { useNavigate, useLocation } from 'react-router';
 import {
   LayoutDashboard, Search, MessageCircle, Settings, Menu,
 } from 'lucide-react';
+import { useAuthContext } from '../../context/AuthContext';
 
-export const navItems = [
-  { icon: LayoutDashboard, label: 'Dashboard', path: '/home',     badge: null },
-  { icon: Search,          label: 'Search',    path: '/search',   badge: null },
-  { icon: MessageCircle,   label: 'Messages',  path: '/chat/1',   badge: 2 },
-  { icon: Settings,        label: 'Settings',  path: '/settings', badge: null },
+export const ALL_NAV_ITEMS = [
+  { icon: LayoutDashboard, label: 'Dashboard', path: '/home',     badge: null, roles: ['ADMIN', 'STAFF', 'CREATOR', 'CANDIDATE'] },
+  { icon: Search,          label: 'Search',    path: '/search',   badge: null, roles: ['ADMIN', 'STAFF', 'CREATOR', 'CANDIDATE'] },
+  // Chat is only available to CANDIDATE — CREATOR manages the profile but doesn't chat
+  { icon: MessageCircle,   label: 'Messages',  path: '/chat',     badge: 2,    roles: ['CANDIDATE'] },
+  { icon: Settings,        label: 'Settings',  path: '/settings', badge: null, roles: ['ADMIN', 'STAFF', 'CREATOR', 'CANDIDATE'] },
 ];
 
 export function AppSidebar() {
   const navigate    = useNavigate();
   const location    = useLocation();
+  const { user }    = useAuthContext();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const role = user?.role || 'CANDIDATE';
+  const navItems = ALL_NAV_ITEMS.filter((item) => item.roles.includes(role));
 
   return (
     <aside

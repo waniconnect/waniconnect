@@ -102,7 +102,7 @@ export function TermsScreen() {
             <P>When a profile is created by a third party (parent, sibling, relative), two separate user accounts exist:</P>
             <ul className="space-y-1.5 mt-1">
               <Li><strong>Profile Creator:</strong> Manages profile content and settings. Cannot access the candidate's private chats or communications.</Li>
-              <Li><strong>Candidate:</strong> Invited via phone/email after profile creation. Sets their own login via OTP verification. Has exclusive access to personal communications.</Li>
+              <Li><strong>Candidate:</strong> Invited via email after profile creation. Sets their own login via email OTP verification. Has exclusive access to personal communications.</Li>
             </ul>
             <P>Ownership can be transferred to the candidate at any time.</P>
           </Section>

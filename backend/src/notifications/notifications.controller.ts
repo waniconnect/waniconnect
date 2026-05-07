@@ -1,0 +1,81 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Request,
+  UseGuards,
+} from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { AuthenticatedUser } from '../auth/jwt.strategy';
+import { RemovePushSubscriptionDto } from './dto/remove-push-subscription.dto';
+import { SavePushSubscriptionDto } from './dto/save-push-subscription.dto';
+import { NotificationsService } from './notifications.service';
+
+@Controller('notifications')
+export class NotificationsController {
+  constructor(private readonly notificationsService: NotificationsService) {}
+
+  @UseGuards(JwtAuthGuard)
+  @Get()
+  getMyNotifications(
+    @Request() req: { user: AuthenticatedUser },
+    @Query('limit') limit?: string,
+  ) {
+    return this.notificationsService.getNotifications(
+      req.user,
+      limit ? Number(limit) : undefined,
+    );
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch('read-all')
+  markAllRead(@Request() req: { user: AuthenticatedUser }) {
+    return this.notificationsService.markAllRead(req.user);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch(':id/read')
+  markRead(
+    @Request() req: { user: AuthenticatedUser },
+    @Param('id') id: string,
+  ) {
+    return this.notificationsService.markRead(req.user, id);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Delete(':id')
+  deleteNotification(
+    @Request() req: { user: AuthenticatedUser },
+    @Param('id') id: string,
+  ) {
+    return this.notificationsService.deleteNotification(req.user, id);
+  }
+
+  @Get('push/public-key')
+  getPushPublicKey() {
+    return this.notificationsService.getPushPublicKey();
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('push/subscribe')
+  savePushSubscription(
+    @Request() req: { user: AuthenticatedUser },
+    @Body() dto: SavePushSubscriptionDto,
+  ) {
+    return this.notificationsService.savePushSubscription(req.user, dto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Delete('push/unsubscribe')
+  removePushSubscription(
+    @Request() req: { user: AuthenticatedUser },
+    @Body() dto: RemovePushSubscriptionDto,
+  ) {
+    return this.notificationsService.removePushSubscription(req.user, dto);
+  }
+}

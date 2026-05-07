@@ -1,1 +1,41 @@
-// Root module — imports all feature modules
+import { Module } from '@nestjs/common';
+import { AuthModule } from './auth/auth.module';
+import { InviteModule } from './invite/invite.module';
+import { PrismaModule } from './prisma/prisma.module';
+import { ProfileModule } from './profile/profile.module';
+import { EmailModule } from './email/email.module';
+import { SearchModule } from './search/search.module';
+import { DashboardModule } from './dashboard/dashboard.module';
+import { InteractionsModule } from './interactions/interactions.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { SettingsModule } from './settings/settings.module';
+import { ReportsModule } from './reports/reports.module';
+import { BlocksModule } from './blocks/blocks.module';
+import { ChatModule } from './chat/chat.module';
+import { KundaliModule } from './kundali/kundali.module';
+import { AdminModule } from './admin/admin.module';
+import { ShareProfileModule } from './share-profile/ShareProfile.module';
+import { UploadModule } from './upload/upload.module';
+
+@Module({
+	imports: [
+		PrismaModule,
+		EmailModule,
+		AuthModule,
+		ProfileModule,
+		InviteModule,
+		SearchModule,
+		DashboardModule,
+		InteractionsModule,
+		NotificationsModule,
+		SettingsModule,
+		ReportsModule,
+		BlocksModule,
+		ChatModule,
+		KundaliModule,
+		AdminModule,
+		ShareProfileModule,
+		UploadModule,
+	],
+})
+export class AppModule {}

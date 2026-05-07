@@ -2,6 +2,20 @@ import { GraduationCap, Briefcase, Plus, Trash2 } from 'lucide-react';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '../../components/ui/select';
+import {
+  BASIC_EDUCATION_LEVEL_OPTIONS,
+  EDUCATION_LEVEL_OPTIONS,
+  DEGREE_TYPE_OPTIONS,
+  EMPLOYMENT_STATUS_OPTIONS,
+  WORK_TYPE_OPTIONS,
+  WEEKLY_OFF_OPTIONS,
+  WEEKDAY_OPTIONS,
+  EMPLOYER_TYPE_OPTIONS,
+  BUSINESS_TYPE_OPTIONS,
+  EMPLOYEE_COUNT_OPTIONS,
+  EXPECTED_COMPLETION_YEAR_OPTIONS,
+  NOT_WORKING_REASON_OPTIONS,
+} from '../../../config/constants';
 
 const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] focus:outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10 transition-all';
 
@@ -73,7 +87,7 @@ export function SignupStep4({
               )}
               {educations.length > 1 && (
                 <p className="text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF] mb-3">
-                  Education {idx + 1}
+                  {edu.level || `Education ${idx + 1}`}
                 </p>
               )}
               <div className="space-y-3">
@@ -83,13 +97,7 @@ export function SignupStep4({
                   <Select value={edu.level} onValueChange={(v) => setEdu(idx, 'level', v)}>
                     <SelectTrigger><SelectValue placeholder="Select level" /></SelectTrigger>
                     <SelectContent>
-                      {[
-                        '10th (SSC)', '12th (HSC)', 'Diploma',
-                        "Bachelor's (Pursuing)", "Bachelor's (Completed)",
-                        "Master's (Pursuing)", "Master's (Completed)",
-                        'PhD (Pursuing)', 'PhD (Completed)',
-                        'Professional (CA / CS / MBBS / LLB / B.Ed)', 'Other',
-                      ].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                      {EDUCATION_LEVEL_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
                     </SelectContent>
                   </Select>
                   {edu.level === 'Other' && (
@@ -104,22 +112,14 @@ export function SignupStep4({
                 </div>
 
                 {/* Row 2: Degree Type + Specialisation — only for bachelor level and above */}
-                {edu.level && !['10th (SSC)', '12th (HSC)', 'Diploma'].includes(edu.level) && (
+                {edu.level && !BASIC_EDUCATION_LEVEL_OPTIONS.includes(edu.level) && (
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <Label>Degree Name</Label>
                       <Select value={edu.degreeType} onValueChange={(v) => setEdu(idx, 'degreeType', v)}>
                         <SelectTrigger><SelectValue placeholder="e.g. B.E., B.Tech" /></SelectTrigger>
                         <SelectContent>
-                          {[
-                            'B.E.', 'B.Tech', 'B.Sc', 'B.Com', 'B.A.', 'BBA', 'BCA',
-                            'M.E.', 'M.Tech', 'M.Sc', 'M.Com', 'M.A.', 'MBA', 'MCA',
-                            'MBBS', 'BDS', 'MD', 'MS (Medical)',
-                            'LLB', 'LLM',
-                            'CA', 'CS', 'CMA',
-                            'B.Ed', 'M.Ed',
-                            'PhD', 'Other',
-                          ].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                          {DEGREE_TYPE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
                         </SelectContent>
                       </Select>
                       {edu.degreeType === 'Other' && (
@@ -212,7 +212,7 @@ export function SignupStep4({
         <div className="mb-5">
           <Label>Employment Status</Label>
           <ButtonGroup
-            options={['Employed', 'Business Owner', 'Self-Employed', 'Student', 'Not Working']}
+            options={EMPLOYMENT_STATUS_OPTIONS}
             value={f.employmentStatus}
             onChange={(v) => set('employmentStatus', v)}
           />
@@ -223,7 +223,7 @@ export function SignupStep4({
             <div>
               <Label>Work Type</Label>
               <ButtonGroup
-                options={['Work from Office', 'Hybrid', 'Work from Home / Remote']}
+                options={WORK_TYPE_OPTIONS}
                 value={f.workType}
                 onChange={(v) => set('workType', v)}
               />
@@ -231,7 +231,7 @@ export function SignupStep4({
             <div>
               <Label>Weekly Off Days</Label>
               <div className="flex flex-wrap gap-2 mt-1">
-                {['Rotating / Variable', 'No Fixed Off'].map((opt) => (
+                {WEEKLY_OFF_OPTIONS.map((opt) => (
                   <button
                     key={opt}
                     type="button"
@@ -251,12 +251,15 @@ export function SignupStep4({
               </div>
               {f.leaveDays === 'Custom' && (
                 <div className="flex flex-wrap gap-2 mt-2">
-                  {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => (
+                  {WEEKDAY_OPTIONS.map((day) => (
                     <button
                       key={day}
                       type="button"
-                      onClick={() => set('leaveDaysCustom', f.leaveDaysCustom.includes(day) ? f.leaveDaysCustom.filter((d) => d !== day) : [...f.leaveDaysCustom, day])}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${f.leaveDaysCustom.includes(day) ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white' : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:border-[#6C5CE7] hover:text-[#6C5CE7]'}`}
+                      onClick={() => {
+                        const selectedDays = Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : [];
+                        set('leaveDaysCustom', selectedDays.includes(day) ? selectedDays.filter((d) => d !== day) : [...selectedDays, day]);
+                      }}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${(Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : []).includes(day) ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white' : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:border-[#6C5CE7] hover:text-[#6C5CE7]'}`}
                     >
                       {day}
                     </button>
@@ -301,7 +304,7 @@ export function SignupStep4({
                     <Select value={emp.employerType} onValueChange={(v) => setEmp(idx, 'employerType', v)}>
                       <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
                       <SelectContent>
-                        {['Private Sector', 'Government / PSU', 'MNC', 'Defence / Paramilitary', 'NGO / Non-Profit'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                        {EMPLOYER_TYPE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
@@ -385,7 +388,7 @@ export function SignupStep4({
                     <Select value={biz.businessType} onValueChange={(v) => setBiz(idx, 'businessType', v)}>
                       <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
                       <SelectContent>
-                        {['Trading / Retail', 'Manufacturing', 'Services', 'Technology / IT', 'Food & Restaurant', 'Real Estate', 'Healthcare', 'Education', 'Transport / Logistics', 'Other'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                        {BUSINESS_TYPE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
@@ -409,7 +412,7 @@ export function SignupStep4({
                     <Select value={biz.employeeCount} onValueChange={(v) => setBiz(idx, 'employeeCount', v)}>
                       <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
                       <SelectContent>
-                        {['Just Me', '2 – 5', '6 – 20', '21 – 50', '51 – 200', '200+'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                        {EMPLOYEE_COUNT_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
@@ -469,7 +472,7 @@ export function SignupStep4({
               <Select value={f.expectedYear} onValueChange={(v) => set('expectedYear', v)}>
                 <SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger>
                 <SelectContent>
-                  {['2025', '2026', '2027', '2028', '2029', '2030', '2031', '2032'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                  {EXPECTED_COMPLETION_YEAR_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
@@ -484,7 +487,7 @@ export function SignupStep4({
               <Select value={f.notWorkingReason} onValueChange={(v) => set('notWorkingReason', v)}>
                 <SelectTrigger><SelectValue placeholder="Select reason" /></SelectTrigger>
                 <SelectContent>
-                  {['Homemaker', 'Looking for Work', 'Taking a Break', 'Health Reasons', 'Prefer Not to Say'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                  {NOT_WORKING_REASON_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>

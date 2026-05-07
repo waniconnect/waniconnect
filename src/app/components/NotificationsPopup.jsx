@@ -1,139 +1,53 @@
-import { useState, useRef, useEffect } from 'react';
+import { useMemo, useRef, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Bell, Heart, MessageCircle, Eye, Star, UserPlus,
-  CheckCheck, Trash2, ChevronRight, Settings, X, ArrowLeft,
+  Bell,
+  CheckCheck,
+  Trash2,
+  ChevronRight,
+  Settings,
+  X,
+  ArrowLeft,
 } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
-
-const initialGroups = [
-  {
-    date: 'Today',
-    items: [
-      {
-        id: '1',
-        type: 'interest',
-        icon: UserPlus,
-        title: 'New Interest Received',
-        message: 'Rahul Patel sent you an interest. Review his profile and respond.',
-        time: '2h ago',
-        unread: true,
-        color: '#6C5CE7',
-        actionLabel: 'View Profile',
-        actionPath: '/profile/2',
-        photo: 'https://images.unsplash.com/photo-1766763845727-6970fb9b5295?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=100',
-      },
-      {
-        id: '2',
-        type: 'message',
-        icon: MessageCircle,
-        title: 'New Message',
-        message: 'Priya Sharma: "Hey! I really liked your profile. Would love to connect!"',
-        time: '5h ago',
-        unread: true,
-        color: '#22C55E',
-        actionLabel: 'Reply',
-        actionPath: '/chat/1',
-        photo: 'https://images.unsplash.com/photo-1645856048695-8ca6260c1f10?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=100',
-      },
-    ],
-  },
-  {
-    date: 'Yesterday',
-    items: [
-      {
-        id: '3',
-        type: 'view',
-        icon: Eye,
-        title: 'Profile View',
-        message: 'Ananya Desai viewed your profile. She is a 88% match for you.',
-        time: '1d ago',
-        unread: false,
-        color: '#A29BFE',
-        actionLabel: 'View Profile',
-        actionPath: '/profile/3',
-        photo: 'https://images.unsplash.com/photo-1577878317861-2a54eb46ed42?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=100',
-      },
-      {
-        id: '4',
-        type: 'match',
-        icon: Heart,
-        title: 'New Match!',
-        message: 'Congratulations! You matched with Arjun Singh (90% compatibility).',
-        time: '1d ago',
-        unread: false,
-        color: '#E84393',
-        actionLabel: 'Say Hello',
-        actionPath: '/chat/1',
-        photo: 'https://images.unsplash.com/photo-1649433658557-54cf58577c68?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=100',
-      },
-    ],
-  },
-  {
-    date: 'Earlier',
-    items: [
-      {
-        id: '5',
-        type: 'request',
-        icon: Star,
-        title: 'Photo Request',
-        message: 'Neha Kumar requested access to your private photos.',
-        time: '3d ago',
-        unread: false,
-        color: '#F59E0B',
-        actionLabel: 'Manage',
-        actionPath: '/settings',
-        photo: null,
-      },
-      {
-        id: '6',
-        type: 'view',
-        icon: Eye,
-        title: 'Profile Views',
-        message: 'Kavya Nair and 4 others viewed your profile this week.',
-        time: '4d ago',
-        unread: false,
-        color: '#A29BFE',
-        actionLabel: 'See Who',
-        actionPath: '/search',
-        photo: 'https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=100',
-      },
-    ],
-  },
-];
-
-const defaultSettings = {
-  newMatches: true,
-  messages: true,
-  profileViews: false,
-  interestsReceived: true,
-  photoRequests: true,
-  emailDigest: false,
-  pushNotifications: true,
-};
+import { useAuthContext } from '../../context/AuthContext';
+import {
+  deleteNotification,
+  getMyNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from '../../services/notificationsService';
+import { getMySettings, updateSettingsPreferences } from '../../services/settingsService';
+import { useRealtimeNotifications } from '../../hooks/useRealtimeNotifications';
+import {
+  formatRelativeTime,
+  getNotificationVisual,
+  groupNotificationsByDate,
+  toProfileSlug,
+} from '../notifications/notificationUtils';
 
 const settingsList = [
-  { key: 'newMatches',        label: 'New Matches',         description: 'When someone matches with you' },
-  { key: 'messages',          label: 'Messages',            description: 'When you receive a new message' },
-  { key: 'profileViews',      label: 'Profile Views',       description: 'When someone views your profile' },
-  { key: 'interestsReceived', label: 'Interests Received',  description: 'When someone sends you an interest' },
-  { key: 'photoRequests',     label: 'Photo Requests',      description: 'When someone requests your photos' },
-  { key: 'emailDigest',       label: 'Weekly Email Digest', description: 'Summary of activity sent to your email' },
-  { key: 'pushNotifications', label: 'Push Notifications',  description: 'Browser / device push alerts' },
+  { key: 'notifMatches', label: 'New Matches', description: 'When someone matches with you' },
+  { key: 'notifMessages', label: 'Messages', description: 'When you receive a new message' },
+  { key: 'notifProfileViews', label: 'Profile Views', description: 'When someone views your profile' },
+  { key: 'notifInterests', label: 'Interests Received', description: 'When someone sends you an interest' },
+  { key: 'notifEmailDigest', label: 'Weekly Email Digest', description: 'Summary of activity sent to your email' },
+  { key: 'notifSounds', label: 'In-App Sounds', description: 'Play sound for notification alerts' },
 ];
 
 function Toggle({ enabled, onToggle }) {
   return (
     <button
+      type="button"
       onClick={onToggle}
       className={`relative w-10 h-5 rounded-full transition-colors flex-shrink-0 ${
         enabled ? 'bg-[#6C5CE7]' : 'bg-[#D1D5DB]'
       }`}
     >
       <span
-        className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${
-          enabled ? 'translate-x-5' : 'translate-x-0.5'
+        className={`absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${
+          enabled ? 'translate-x-5' : 'translate-x-0'
         }`}
       />
     </button>
@@ -142,14 +56,22 @@ function Toggle({ enabled, onToggle }) {
 
 export function NotificationsPopup() {
   const navigate = useNavigate();
+  const { token } = useAuthContext();
   const [open, setOpen] = useState(false);
-  const [view, setView] = useState('notifications'); // 'notifications' | 'settings'
-  const [groups, setGroups] = useState(initialGroups);
-  const [settings, setSettings] = useState(defaultSettings);
+  const [view, setView] = useState('notifications');
+  const [items, setItems] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [settings, setSettings] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [settingsLoading, setSettingsLoading] = useState(false);
+  const [error, setError] = useState('');
   const containerRef = useRef(null);
+  const refreshTimerRef = useRef(null);
 
-  const allItems = groups.flatMap((g) => g.items);
-  const totalUnread = allItems.filter((n) => n.unread).length;
+  const totalUnread = Number.isFinite(unreadCount)
+    ? unreadCount
+    : items.filter((notification) => notification.unread).length;
+  const groups = useMemo(() => groupNotificationsByDate(items), [items]);
 
   useEffect(() => {
     function onClickOutside(e) {
@@ -162,28 +84,125 @@ export function NotificationsPopup() {
     return () => document.removeEventListener('mousedown', onClickOutside);
   }, [open]);
 
-  const markAllRead = () =>
-    setGroups((prev) =>
-      prev.map((g) => ({ ...g, items: g.items.map((n) => ({ ...n, unread: false })) }))
-    );
+  useEffect(() => {
+    void loadNotifications();
+  }, []);
 
-  const markRead = (id) =>
-    setGroups((prev) =>
-      prev.map((g) => ({
-        ...g,
-        items: g.items.map((n) => (n.id === id ? { ...n, unread: false } : n)),
-      }))
-    );
+  useEffect(() => {
+    if (!open) return;
+    void loadNotifications();
+    if (view === 'settings') {
+      void loadSettings();
+    }
+  }, [open, view]);
 
-  const dismiss = (id) =>
-    setGroups((prev) =>
-      prev
-        .map((g) => ({ ...g, items: g.items.filter((n) => n.id !== id) }))
-        .filter((g) => g.items.length > 0)
-    );
+  useEffect(() => () => {
+    if (refreshTimerRef.current) {
+      clearTimeout(refreshTimerRef.current);
+    }
+  }, []);
 
-  const toggleSetting = (key) =>
-    setSettings((prev) => ({ ...prev, [key]: !prev[key] }));
+  const scheduleRefresh = () => {
+    if (refreshTimerRef.current) {
+      clearTimeout(refreshTimerRef.current);
+    }
+
+    refreshTimerRef.current = setTimeout(() => {
+      void loadNotifications();
+    }, 200);
+  };
+
+  useRealtimeNotifications({
+    token,
+    enabled: Boolean(token),
+    onNotification: scheduleRefresh,
+  });
+
+  const loadNotifications = async () => {
+    try {
+      setLoading(true);
+      setError('');
+      const data = await getMyNotifications(100);
+      const nextItems = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.items)
+          ? data.items
+          : [];
+
+      setItems(nextItems.filter((notification) => notification?.unread));
+      setUnreadCount(
+        Number.isFinite(data?.unreadCount)
+          ? data.unreadCount
+          : nextItems.filter((notification) => notification.unread).length,
+      );
+    } catch {
+      setError('Unable to load notifications right now.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadSettings = async () => {
+    try {
+      setSettingsLoading(true);
+      const data = await getMySettings();
+      setSettings(data.preferences || {});
+    } finally {
+      setSettingsLoading(false);
+    }
+  };
+
+  const markAllRead = async () => {
+    await markAllNotificationsRead();
+    setItems([]);
+    setUnreadCount(0);
+  };
+
+  const markRead = async (id) => {
+    await markNotificationRead(id);
+    setItems((prev) => prev.filter((item) => item.id !== id));
+    setUnreadCount((prev) => Math.max(0, prev - 1));
+  };
+
+  const dismiss = async (id) => {
+    await deleteNotification(id);
+    setItems((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const toggleSetting = async (key) => {
+    if (!settings) return;
+    const nextValue = !settings[key];
+    setSettings((prev) => ({ ...prev, [key]: nextValue }));
+
+    try {
+      await updateSettingsPreferences({ [key]: nextValue });
+    } catch {
+      setSettings((prev) => ({ ...prev, [key]: !nextValue }));
+    }
+  };
+
+  const openNotificationAction = async (notification) => {
+    if (notification.unread) {
+      await markRead(notification.id);
+    }
+
+    setOpen(false);
+
+    if (notification.action?.kind === 'conversation' && notification.action.conversationId) {
+      navigate(`/chat/${notification.action.conversationId}`);
+      return;
+    }
+
+    if (notification.action?.kind === 'profile' && notification.action.profileId) {
+      const profileSlug = toProfileSlug(notification.action.profileName);
+      navigate(`/profile/${profileSlug}`, {
+        state: { profileId: notification.action.profileId },
+      });
+      return;
+    }
+
+    navigate('/search');
+  };
 
   return (
     <div className="relative" ref={containerRef}>
@@ -274,13 +293,26 @@ export function NotificationsPopup() {
                   className="overflow-y-auto"
                   style={{ maxHeight: 440 }}
                 >
-                  {allItems.length === 0 ? (
+                  {loading ? (
+                    <div className="flex flex-col items-center justify-center py-12 text-center px-4">
+                      <p className="text-sm font-medium text-[#1A1A1A]">Loading notifications...</p>
+                    </div>
+                  ) : error ? (
+                    <div className="flex flex-col items-center justify-center py-12 text-center px-4">
+                      <p className="text-sm font-medium text-[#1A1A1A]">Unable to load notifications</p>
+                      <p className="text-xs text-[#9CA3AF] mt-1">Please try again in a moment.</p>
+                    </div>
+                  ) : items.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-12 text-center px-4">
                       <div className="w-12 h-12 bg-[#6C5CE715] rounded-full flex items-center justify-center mb-3">
                         <Bell className="w-6 h-6 text-[#6C5CE7]" />
                       </div>
                       <p className="text-sm font-medium text-[#1A1A1A]">All caught up!</p>
-                      <p className="text-xs text-[#9CA3AF] mt-1">No new notifications right now.</p>
+                      <p className="text-xs text-[#9CA3AF] mt-1">
+                        {totalUnread > 0
+                          ? 'You have unread alerts. Open Notifications page to view full history.'
+                          : 'No new notifications right now.'}
+                      </p>
                     </div>
                   ) : (
                     <div className="py-2">
@@ -298,27 +330,37 @@ export function NotificationsPopup() {
                             >
                               {/* Avatar */}
                               <div className="relative flex-shrink-0 mt-0.5">
-                                {n.photo ? (
-                                  <>
-                                    <ImageWithFallback
-                                      src={n.photo}
-                                      alt=""
-                                      className="w-10 h-10 rounded-full object-cover"
-                                    />
-                                    <div
-                                      className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center border-2 border-white"
-                                      style={{ backgroundColor: n.color }}
-                                    >
-                                      <n.icon className="w-2 h-2 text-white" />
-                                    </div>
-                                  </>
+                                {n.actor?.photo ? (
+                                  (() => {
+                                    const { icon: Icon, color } = getNotificationVisual(n.type);
+                                    return (
+                                      <>
+                                        <ImageWithFallback
+                                          src={n.actor?.photo}
+                                          alt=""
+                                          className="w-10 h-10 rounded-full object-cover"
+                                        />
+                                        <div
+                                          className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center border-2 border-white"
+                                          style={{ backgroundColor: color }}
+                                        >
+                                          <Icon className="w-2 h-2 text-white" />
+                                        </div>
+                                      </>
+                                    );
+                                  })()
                                 ) : (
-                                  <div
-                                    className="w-10 h-10 rounded-full flex items-center justify-center"
-                                    style={{ backgroundColor: `${n.color}18` }}
-                                  >
-                                    <n.icon className="w-5 h-5" style={{ color: n.color }} />
-                                  </div>
+                                  (() => {
+                                    const { icon: Icon, color } = getNotificationVisual(n.type);
+                                    return (
+                                      <div
+                                        className="w-10 h-10 rounded-full flex items-center justify-center"
+                                        style={{ backgroundColor: `${color}18` }}
+                                      >
+                                        <Icon className="w-5 h-5" style={{ color }} />
+                                      </div>
+                                    );
+                                  })()
                                 )}
                               </div>
 
@@ -327,7 +369,7 @@ export function NotificationsPopup() {
                                 <div className="flex items-start justify-between gap-1 mb-0.5">
                                   <p className="text-xs font-semibold text-[#1A1A1A] leading-snug">{n.title}</p>
                                   <div className="flex items-center gap-1.5 flex-shrink-0">
-                                    <span className="text-[10px] text-[#9CA3AF]">{n.time}</span>
+                                    <span className="text-[10px] text-[#9CA3AF]">{formatRelativeTime(n.createdAt)}</span>
                                     {n.unread && (
                                       <span className="w-1.5 h-1.5 rounded-full bg-[#6C5CE7] flex-shrink-0" />
                                     )}
@@ -336,11 +378,11 @@ export function NotificationsPopup() {
                                 <p className="text-xs text-[#6B7280] leading-relaxed mb-2">{n.message}</p>
                                 <div className="flex items-center gap-1.5">
                                   <button
-                                    onClick={() => { markRead(n.id); setOpen(false); navigate(n.actionPath); }}
+                                    onClick={() => openNotificationAction(n)}
                                     className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-semibold text-white rounded-md hover:opacity-90 transition-opacity"
-                                    style={{ backgroundColor: n.color }}
+                                    style={{ backgroundColor: getNotificationVisual(n.type).color }}
                                   >
-                                    {n.actionLabel}
+                                    {n.action?.label || 'Open'}
                                     <ChevronRight className="w-2.5 h-2.5" />
                                   </button>
                                   <button
@@ -373,6 +415,9 @@ export function NotificationsPopup() {
                     <p className="text-xs text-[#9CA3AF] mb-3 leading-relaxed">
                       Choose what you want to be notified about.
                     </p>
+                    {settingsLoading || !settings ? (
+                      <p className="text-sm text-[#6B7280] py-4">Loading preferences...</p>
+                    ) : (
                     <div className="flex flex-col gap-1">
                       {settingsList.map((s) => (
                         <div
@@ -384,12 +429,13 @@ export function NotificationsPopup() {
                             <p className="text-xs text-[#9CA3AF] mt-0.5">{s.description}</p>
                           </div>
                           <Toggle
-                            enabled={settings[s.key]}
+                            enabled={Boolean(settings[s.key])}
                             onToggle={() => toggleSetting(s.key)}
                           />
                         </div>
                       ))}
                     </div>
+                    )}
                     <button
                       onClick={() => setView('notifications')}
                       className="mt-4 w-full py-2 bg-[#6C5CE7] text-white text-sm font-medium rounded-xl hover:bg-[#5B4CD6] transition-colors"

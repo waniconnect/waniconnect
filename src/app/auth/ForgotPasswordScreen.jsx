@@ -1,27 +1,24 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
-import { Heart, Mail, Phone, KeyRound, Lock, Eye, EyeOff, ChevronLeft, CheckCircle } from 'lucide-react';
+import { Heart, Mail, KeyRound, Lock, Eye, EyeOff, ChevronLeft, CheckCircle } from 'lucide-react';
+import { forgotPassword, resetPassword as resetPasswordApi } from '../../services/authService';
 
 const STEPS = ['Identify', 'Verify OTP', 'Reset Password'];
-
-// Detects if the value looks like a phone number (digits, spaces, +, dashes)
-function isPhone(val) {
-  const stripped = val.replace(/[\s\-()]/g, '');
-  return /^[+]?[0-9]{7,15}$/.test(stripped);
-}
 
 export function ForgotPasswordScreen() {
   const navigate = useNavigate();
   const [step, setStep] = useState(0); // 0 = identify, 1 = verify OTP, 2 = reset password, 3 = success
   const [identifier, setIdentifier] = useState('');
-  const phoneDetected = isPhone(identifier);
   const [otp, setOtp] = useState('');
   const [otpTimer, setOtpTimer] = useState(0);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
   const [showCPwd, setShowCPwd] = useState(false);
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] focus:outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10 transition-all';
 
@@ -42,25 +39,69 @@ export function ForgotPasswordScreen() {
     return () => clearTimeout(t);
   }, [otpTimer]);
 
-  const handleSendOtp = () => {
+  const handleSendOtp = async () => {
     if (!identifier.trim()) return;
-    setStep(1);
-    setOtpTimer(30);
+    if (!identifier.includes('@')) {
+      setError('Please enter your registered email address.');
+      return;
+    }
+    setError('');
+    setLoading(true);
+    try {
+      await forgotPassword(identifier.trim());
+      setStep(1);
+      setOtpTimer(30);
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Failed to send OTP. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleResendOtp = () => {
-    setOtpTimer(30);
-    setOtp('');
+  const handleResendOtp = async () => {
+    if (!identifier.includes('@')) {
+      setError('Please enter your registered email address.');
+      return;
+    }
+    setError('');
+    setLoading(true);
+    try {
+      await forgotPassword(identifier.trim());
+      setOtpTimer(30);
+      setOtp('');
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Failed to resend OTP.');
+    } finally {
+      setLoading(false);
+    }
   };
 
+  // OTP is validated client-side here; verification happens atomically at reset step
   const handleVerifyOtp = () => {
-    if (otp.length < 4) return;
+    if (otp.length !== 6) {
+      setError('Please enter the full 6-digit OTP.');
+      return;
+    }
+    setError('');
     setStep(2);
   };
 
-  const handleResetPassword = () => {
+  const handleResetPassword = async () => {
     if (!newPassword || newPassword !== confirmPassword) return;
-    setStep(3);
+    if (newPassword.length < 8) {
+      setError('Password must be at least 8 characters.');
+      return;
+    }
+    setError('');
+    setLoading(true);
+    try {
+      await resetPasswordApi(identifier.trim(), otp, newPassword);
+      setStep(3);
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Invalid or expired OTP. Please start over.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const pwdChecks = [
@@ -136,17 +177,14 @@ export function ForgotPasswordScreen() {
                 {step === 0 && (
                   <motion.div key="step0" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }}>
                     <h2 className="text-xl font-bold text-[#1A1A1A] mb-1">Forgot your password?</h2>
-                    <p className="text-sm text-[#6B7280] mb-6">Enter your registered email or mobile number. We'll send you a one-time code to reset your password.</p>
+                    <p className="text-sm text-[#6B7280] mb-6">Enter your registered email. We'll send you a one-time code to reset your password.</p>
 
                     <div className="relative mb-6">
-                      {phoneDetected
-                        ? <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
-                        : <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
-                      }
+                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
                       <input
-                        type="text"
-                        inputMode={phoneDetected ? 'tel' : 'email'}
-                        placeholder="Enter your email or phone number"
+                        type="email"
+                        inputMode="email"
+                        placeholder="Enter your email address"
                         value={identifier}
                         onChange={(e) => setIdentifier(e.target.value)}
                         className={`${inputCls} pl-10`}
@@ -155,11 +193,11 @@ export function ForgotPasswordScreen() {
 
                     <button
                       onClick={handleSendOtp}
-                      disabled={!identifier.trim()}
+                      disabled={!identifier.trim() || loading}
                       className="w-full py-3.5 rounded-xl text-white font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-40"
                       style={{ background: 'linear-gradient(135deg,#6C5CE7,#A29BFE)', boxShadow: '0 4px 16px rgba(108,92,231,0.3)' }}
                     >
-                      Send OTP
+                      {loading ? 'Sending…' : 'Send OTP'}
                     </button>
                   </motion.div>
                 )}
@@ -173,7 +211,7 @@ export function ForgotPasswordScreen() {
                       <span className="font-semibold text-[#1A1A1A]">{identifier}</span>
                     </p>
                     <button type="button" onClick={() => setStep(0)} className="text-xs text-[#6C5CE7] font-semibold hover:underline mb-6 inline-block">
-                      Change {phoneDetected ? 'number' : 'email'}
+                      Change email
                     </button>
 
                     <div className="relative mb-3">
@@ -194,7 +232,7 @@ export function ForgotPasswordScreen() {
                       <button
                         type="button"
                         onClick={handleResendOtp}
-                        disabled={otpTimer > 0}
+                        disabled={otpTimer > 0 || loading}
                         className="text-xs text-[#6C5CE7] font-semibold hover:underline disabled:opacity-40 disabled:no-underline"
                       >
                         {otpTimer > 0 ? `Resend in ${otpTimer}s` : 'Resend OTP'}
@@ -203,7 +241,7 @@ export function ForgotPasswordScreen() {
 
                     <button
                       onClick={handleVerifyOtp}
-                      disabled={otp.length < 4}
+                      disabled={otp.length < 6 || loading}
                       className="w-full py-3.5 rounded-xl text-white font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-40"
                       style={{ background: 'linear-gradient(135deg,#6C5CE7,#A29BFE)', boxShadow: '0 4px 16px rgba(108,92,231,0.3)' }}
                     >
@@ -270,19 +308,30 @@ export function ForgotPasswordScreen() {
 
                     <button
                       onClick={handleResetPassword}
-                      disabled={!newPassword || newPassword !== confirmPassword}
+                      disabled={!newPassword || newPassword !== confirmPassword || loading}
                       className="w-full py-3.5 rounded-xl text-white font-semibold text-sm mt-5 hover:opacity-90 transition-opacity disabled:opacity-40"
                       style={{ background: 'linear-gradient(135deg,#6C5CE7,#A29BFE)', boxShadow: '0 4px 16px rgba(108,92,231,0.3)' }}
                     >
-                      Reset Password
+                      {loading ? 'Resetting…' : 'Reset Password'}
                     </button>
                   </motion.div>
                 )}
               </AnimatePresence>
 
+              {error && (
+                <motion.p
+                  key={error}
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="text-xs text-red-500 font-medium mt-4 text-center"
+                >
+                  {error}
+                </motion.p>
+              )}
+
               <button
                 type="button"
-                onClick={() => step > 0 ? setStep((s) => s - 1) : navigate('/login')}
+                onClick={() => { if (step > 0) { setStep((s) => s - 1); setError(''); } else navigate('/login'); }}
                 className="flex items-center gap-1.5 text-xs text-[#6B7280] hover:text-[#1A1A1A] mt-5 mx-auto"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />

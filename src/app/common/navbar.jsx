@@ -1,6 +1,7 @@
 import { useNavigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { navItems } from './sidebar';
+import { ALL_NAV_ITEMS } from './sidebar';
+import { useAuthContext } from '../../context/AuthContext';
 import { DarkModeToggle } from '../components/DarkModeToggle';
 import { NotificationsPopup } from '../components/NotificationsPopup';
 
@@ -37,6 +38,9 @@ export function NavbarUtils() {
 export function AppNavbar() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user } = useAuthContext();
+  const role = user?.role || 'CANDIDATE';
+  const navItems = ALL_NAV_ITEMS.filter((item) => item.roles.includes(role));
 
   return (
     <>

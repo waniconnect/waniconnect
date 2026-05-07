@@ -1,7 +1,25 @@
-import { Heart, Users, Star, BookOpen, MapPin } from 'lucide-react';
+import { Heart, Users, Star, BookOpen } from 'lucide-react';
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue, MultiSelectWithOtherInput,
 } from '../../components/ui/select';
+import {
+  HEIGHTS,
+  COMPLEXION_OPTIONS,
+  BLOOD_GROUP_OPTIONS,
+  DISABILITY_OPTIONS,
+  DIET_OPTIONS,
+  EXERCISE_OPTIONS,
+  SMOKING_OPTIONS,
+  DRINKING_OPTIONS,
+  PRESET_HOBBIES,
+  FAVOURITE_CUISINE_OPTIONS,
+  FAVOURITE_MUSIC_OPTIONS,
+  FAVOURITE_SPORTS_OPTIONS,
+  LANGUAGES_KNOWN_OPTIONS,
+  FAVOURITE_MOVIES_OPTIONS,
+  FAVOURITE_TRAVEL_OPTIONS,
+  PARTNER_PREFERENCE_OPTIONS,
+} from '../../../config/constants';
 
 const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] focus:outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10 transition-all';
 
@@ -37,15 +55,6 @@ export function SignupStep3({
   showOtherHobbyInput, setShowOtherHobbyInput,
   setHobbies,
 }) {
-  const PRESET_HOBBIES = [
-    'Reading', 'Cooking', 'Travelling', 'Music', 'Sports', 'Gardening',
-    'Fitness / Gym', 'Photography', 'Painting / Art', 'Movies', 'Gaming',
-    'Social Work', 'Writing', 'Dancing', 'Yoga / Meditation', 'Hiking / Trekking',
-    'Cycling', 'Swimming', 'Baking', 'DIY / Crafts', 'Bird Watching', 'Astronomy',
-    'Camping', 'Theatre / Drama', 'Pottery', 'Podcasts / Audiobooks', 'Chess',
-    'Calligraphy', 'Volunteering', 'Fashion / Shopping', 'Watching Documentaries',
-  ];
-
   return (
     <div className="space-y-6">
 
@@ -58,9 +67,39 @@ export function SignupStep3({
           <span className="text-sm font-bold text-[#1A1A1A]">Physical Attributes</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <div className="sm:col-span-2"><Label>Complexion</Label><ButtonGroup options={['Very Fair', 'Fair', 'Wheatish', 'Olive', 'Dusky', 'Dark']} value={f.complexion} onChange={(v) => set('complexion', v)} /></div>
-          <div><Label>Blood Group</Label><ButtonGroup options={['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']} value={f.bloodGroup} onChange={(v) => set('bloodGroup', v)} /></div>
-          <div><Label>Any Disability / Special Needs</Label><ButtonGroup options={['None', 'Hearing', 'Vision', 'Physical', 'Other']} value={f.disability} onChange={(v) => set('disability', v)} /></div>
+          <div><Label>Complexion</Label><ButtonGroup options={COMPLEXION_OPTIONS} value={f.complexion} onChange={(v) => set('complexion', v)} /></div>
+          <div>
+            <Label>Height</Label>
+            <Select value={f.height} onValueChange={(v) => set('height', v)}>
+              <SelectTrigger><SelectValue placeholder="Select height" /></SelectTrigger>
+              <SelectContent>
+                {HEIGHTS.map((h) => <SelectItem key={h} value={h}>{h}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div><Label>Blood Group</Label><ButtonGroup options={BLOOD_GROUP_OPTIONS} value={f.bloodGroup} onChange={(v) => set('bloodGroup', v)} /></div>
+          <div>
+            <Label>Any Disability / Special Needs</Label>
+            <ButtonGroup
+              options={DISABILITY_OPTIONS}
+              value={f.disability}
+              onChange={(v) => {
+                set('disability', v);
+                if (v !== 'Other') {
+                  set('disabilityOther', '');
+                }
+              }}
+            />
+            {f.disability === 'Other' && (
+              <input
+                type="text"
+                value={f.disabilityOther || ''}
+                onChange={(e) => set('disabilityOther', e.target.value)}
+                placeholder="Please specify special needs"
+                className={`${inputCls} mt-2`}
+              />
+            )}
+          </div>
         </div>
       </div>
 
@@ -75,8 +114,10 @@ export function SignupStep3({
           <span className="text-sm font-bold text-[#1A1A1A]">Lifestyle &amp; Habits</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <div><Label>Diet</Label><ButtonGroup options={['Vegetarian', 'Non-Veg', 'Eggetarian']} value={f.diet} onChange={(v) => set('diet', v)} /></div>
-          <div><Label>Exercise / Fitness</Label><ButtonGroup options={['Never', 'Sometimes', 'Regularly']} value={f.exercise} onChange={(v) => set('exercise', v)} /></div>
+          <div><Label>Diet</Label><ButtonGroup options={DIET_OPTIONS} value={f.diet} onChange={(v) => set('diet', v)} /></div>
+          <div><Label>Exercise / Fitness</Label><ButtonGroup options={EXERCISE_OPTIONS} value={f.exercise} onChange={(v) => set('exercise', v)} /></div>
+          <div><Label>Smoking</Label><ButtonGroup options={SMOKING_OPTIONS} value={f.smoking} onChange={(v) => set('smoking', v)} /></div>
+          <div><Label>Drinking</Label><ButtonGroup options={DRINKING_OPTIONS} value={f.drinking} onChange={(v) => set('drinking', v)} /></div>
         </div>
       </div>
 
@@ -161,22 +202,102 @@ export function SignupStep3({
               </div>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <Label>Favourite Cuisine</Label>
-              <input type="text" value={f.favCuisine} onChange={(e) => set('favCuisine', e.target.value)} placeholder="e.g. Maharashtrian, Italian" className={inputCls} />
+              <MultiSelectWithOtherInput
+                values={Array.isArray(f.favCuisine) ? f.favCuisine : []}
+                onValuesChange={(v) => {
+                  set('favCuisine', v);
+                  if (!v.includes('Other')) set('favCuisineOther', '');
+                }}
+                options={FAVOURITE_CUISINE_OPTIONS}
+                placeholder="Select cuisines"
+                otherValue="Other"
+                otherInputValue={f.favCuisineOther}
+                onOtherInputChange={(v) => set('favCuisineOther', v)}
+                otherInputPlaceholder="Add other cuisine"
+              />
             </div>
             <div>
               <Label>Favourite Music Genre</Label>
-              <input type="text" value={f.favMusic} onChange={(e) => set('favMusic', e.target.value)} placeholder="e.g. Classical, Jazz" className={inputCls} />
+              <MultiSelectWithOtherInput
+                values={Array.isArray(f.favMusic) ? f.favMusic : []}
+                onValuesChange={(v) => {
+                  set('favMusic', v);
+                  if (!v.includes('Other')) set('favMusicOther', '');
+                }}
+                options={FAVOURITE_MUSIC_OPTIONS}
+                placeholder="Select music genres"
+                otherValue="Other"
+                otherInputValue={f.favMusicOther}
+                onOtherInputChange={(v) => set('favMusicOther', v)}
+                otherInputPlaceholder="Add other music genre"
+              />
             </div>
             <div>
               <Label>Favourite Sports / Activity</Label>
-              <input type="text" value={f.favSports} onChange={(e) => set('favSports', e.target.value)} placeholder="e.g. Cricket, Badminton" className={inputCls} />
+              <MultiSelectWithOtherInput
+                values={Array.isArray(f.favSports) ? f.favSports : []}
+                onValuesChange={(v) => {
+                  set('favSports', v);
+                  if (!v.includes('Other')) set('favSportsOther', '');
+                }}
+                options={FAVOURITE_SPORTS_OPTIONS}
+                placeholder="Select sports / activities"
+                otherValue="Other"
+                otherInputValue={f.favSportsOther}
+                onOtherInputChange={(v) => set('favSportsOther', v)}
+                otherInputPlaceholder="Add other sport or activity"
+              />
             </div>
             <div>
               <Label>Languages Known</Label>
-              <input type="text" value={f.languagesKnown} onChange={(e) => set('languagesKnown', e.target.value)} placeholder="e.g. Marathi, Hindi, English, German" className={inputCls} />
+              <MultiSelectWithOtherInput
+                values={Array.isArray(f.languagesKnown) ? f.languagesKnown : []}
+                onValuesChange={(v) => {
+                  set('languagesKnown', v);
+                  if (!v.includes('Other')) set('languagesKnownOther', '');
+                }}
+                options={LANGUAGES_KNOWN_OPTIONS}
+                placeholder="Select languages"
+                otherValue="Other"
+                otherInputValue={f.languagesKnownOther}
+                onOtherInputChange={(v) => set('languagesKnownOther', v)}
+                otherInputPlaceholder="Add other language"
+              />
+            </div>
+            <div>
+              <Label>Favourite Movies / Series</Label>
+              <MultiSelectWithOtherInput
+                values={Array.isArray(f.favMovies) ? f.favMovies : []}
+                onValuesChange={(v) => {
+                  set('favMovies', v);
+                  if (!v.includes('Other')) set('favMoviesOther', '');
+                }}
+                options={FAVOURITE_MOVIES_OPTIONS}
+                placeholder="Select movie / series types"
+                otherValue="Other"
+                otherInputValue={f.favMoviesOther}
+                onOtherInputChange={(v) => set('favMoviesOther', v)}
+                otherInputPlaceholder="Add other movie/series preference"
+              />
+            </div>
+            <div>
+              <Label>Favourite Travel Destinations</Label>
+              <MultiSelectWithOtherInput
+                values={Array.isArray(f.favTravel) ? f.favTravel : []}
+                onValuesChange={(v) => {
+                  set('favTravel', v);
+                  if (!v.includes('Other')) set('favTravelOther', '');
+                }}
+                options={FAVOURITE_TRAVEL_OPTIONS}
+                placeholder="Select travel preferences"
+                otherValue="Other"
+                otherInputValue={f.favTravelOther}
+                onOtherInputChange={(v) => set('favTravelOther', v)}
+                otherInputPlaceholder="Add other travel preference"
+              />
             </div>
           </div>
         </div>
@@ -184,62 +305,30 @@ export function SignupStep3({
 
       <div className="h-px bg-[#F3F4F6]" />
 
-      {/* ── Kundali / Astrological Details ── */}
+      {/* ── Partner Preferences ── */}
       <div>
         <div className="flex items-center gap-2.5 mb-4">
           <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] flex items-center justify-center flex-shrink-0">
             <BookOpen className="w-3.5 h-3.5 text-[#6C5CE7]" />
           </div>
-          <span className="text-sm font-bold text-[#1A1A1A]">Kundali / Astrological Details</span>
+          <span className="text-sm font-bold text-[#1A1A1A]">Partner Preferences</span>
         </div>
         <div className="space-y-4">
           <div>
-            <Label>Birth Name <span className="text-[#9CA3AF] font-normal">(as per records / kundali)</span></Label>
-            <input type="text" value={f.birthName} onChange={(e) => set('birthName', e.target.value)} placeholder="Full birth name or birth name initial" className={inputCls} />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label>Birth Place</Label>
-              <div className="relative">
-                <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
-                <input type="text" value={f.birthPlace} onChange={(e) => set('birthPlace', e.target.value)} placeholder="e.g. Nashik" className={`${inputCls} pl-10`} />
-              </div>
-            </div>
-            <div>
-              <Label>Birth Time</Label>
-              <input
-                type="time"
-                value={f.birthTime}
-                onChange={(e) => set('birthTime', e.target.value)}
-                className={inputCls}
-              />
-            </div>
-            <div>
-              <Label>Manglik</Label>
-              <ButtonGroup options={['Yes', 'No', 'Partial', 'Do not know']} value={f.manglik} onChange={(v) => set('manglik', v)} />
-            </div>
-            <div>
-              <Label>Kundali Available</Label>
-              <ButtonGroup options={['Yes', 'No', 'Can arrange']} value={f.kundaliAvailable} onChange={(v) => set('kundaliAvailable', v)} />
-            </div>
-            <div>
-              <Label>Rashi (Moon Sign)</Label>
-              <Select value={f.rashi} onValueChange={(v) => set('rashi', v)}>
-                <SelectTrigger><SelectValue placeholder="Select Rashi" /></SelectTrigger>
-                <SelectContent>
-                  {['Mesh (Aries)', 'Vrishabh (Taurus)', 'Mithun (Gemini)', 'Kark (Cancer)', 'Simha (Leo)', 'Kanya (Virgo)', 'Tula (Libra)', 'Vrishchik (Scorpio)', 'Dhanu (Sagittarius)', 'Makar (Capricorn)', 'Kumbh (Aquarius)', 'Meen (Pisces)'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label>Nakshatra (Birth Star)</Label>
-              <Select value={f.nakshatra} onValueChange={(v) => set('nakshatra', v)}>
-                <SelectTrigger><SelectValue placeholder="Select Nakshatra" /></SelectTrigger>
-                <SelectContent>
-                  {['Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra', 'Punarvasu', 'Pushya', 'Ashlesha', 'Magha', 'Purva Phalguni', 'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha', 'Mula', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana', 'Dhanishtha', 'Shatabhisha', 'Purva Bhadrapada', 'Uttara Bhadrapada', 'Revati'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
+            <Label>What kind of partner are you looking for? <span className="text-[#9CA3AF] font-normal">(Select all that apply)</span></Label>
+            <MultiSelectWithOtherInput
+              values={f.expectations}
+              onValuesChange={(v) => {
+                set('expectations', v);
+                if (!v.includes('Other')) set('expectationsOther', '');
+              }}
+              options={PARTNER_PREFERENCE_OPTIONS}
+              placeholder="Select preferences"
+              otherValue="Other"
+              otherInputValue={f.expectationsOther}
+              onOtherInputChange={(v) => set('expectationsOther', v)}
+              otherInputPlaceholder="Describe what you're looking for..."
+            />
           </div>
         </div>
       </div>
