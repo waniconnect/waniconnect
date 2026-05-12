@@ -61,4 +61,38 @@ export class BlocksService {
 
     return { profileId, blocked: !!block };
   }
+
+  async getMyBlockedProfiles(actor: AuthenticatedUser) {
+    const items = await this.prisma.profileBlock.findMany({
+      where: { blockerUserId: actor.userId },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        createdAt: true,
+        blockedProfile: {
+          select: {
+            id: true,
+            candidateFullName: true,
+            currentCity: true,
+            nativePlace: true,
+            photos: {
+              orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
+              take: 1,
+              select: { url: true },
+            },
+          },
+        },
+      },
+    });
+
+    return {
+      count: items.length,
+      items: items.map((entry) => ({
+        profileId: entry.blockedProfile.id,
+        fullName: entry.blockedProfile.candidateFullName || 'Unknown User',
+        location: entry.blockedProfile.currentCity || entry.blockedProfile.nativePlace || '',
+        photoUrl: entry.blockedProfile.photos[0]?.url || null,
+        blockedAt: entry.createdAt,
+      })),
+    };
+  }
 }

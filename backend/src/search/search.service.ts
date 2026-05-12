@@ -53,14 +53,21 @@ export class SearchService {
 
 		const viewerProfile = await this.findViewerProfile(actor);
 		const viewerProfileId = viewerProfile?.id ?? null;
+		const blockedProfileIds = await this.getBlockedProfileIds(actor.userId);
 
-		const where = this.buildWhere(query, viewerProfileId, viewerProfile?.candidateGender);
+		const where = this.buildWhere(query, viewerProfileId, viewerProfile?.candidateGender, blockedProfileIds);
 
 		const rows = await this.prisma.profile.findMany({
 			where,
 			include: {
 				photos: { orderBy: { sortOrder: 'asc' } },
 				educations: { orderBy: { sortOrder: 'asc' } },
+				candidateUser: {
+					select: { lastSeenAt: true, settings: { select: { photoVisibility: true, showLastSeen: true, readReceipts: true } } },
+				},
+				createdByUser: {
+					select: { lastSeenAt: true, settings: { select: { photoVisibility: true, showLastSeen: true, readReceipts: true } } },
+				},
 			},
 		});
 
@@ -74,6 +81,11 @@ export class SearchService {
 		const mapped = postFiltered.map((p) => {
 			const state = interactionState.get(p.id) || { liked: false, shortlisted: false, skipped: false };
 			const compatibility = this.computeCompatibilityScore(viewerProfile, p);
+			const primaryPhotoUrl = p.photos.find((x) => x.isPrimary && x.url?.trim())?.url;
+			const fallbackPhotoUrl = p.photos.find((x) => x.url?.trim())?.url;
+			const photoVisibility = p.candidateUser?.settings?.photoVisibility || p.createdByUser?.settings?.photoVisibility || 'MATCHES';
+						const lastSeenAt = p.candidateUser?.lastSeenAt || p.createdByUser?.lastSeenAt || null;
+						const showLastSeen = (p.candidateUser?.settings?.showLastSeen ?? p.createdByUser?.settings?.showLastSeen) ?? false;
 			return {
 				id: p.id,
 				name: p.candidateFullName,
@@ -82,7 +94,7 @@ export class SearchService {
 				education: p.educations[0]?.degreeType || p.educations[0]?.level || '',
 				collegeName: p.educations[0]?.collegeName || p.educations[0]?.universityName || '',
 				occupation: p.occupation || p.employmentStatus || '',
-				photo: p.photos.find((x) => x.isPrimary)?.url || p.photos[0]?.url || '',
+				photo: primaryPhotoUrl || fallbackPhotoUrl || '',
 				compatibility,
 				height: p.height || '',
 				gotra: p.gotra || '',
@@ -99,6 +111,9 @@ export class SearchService {
 				liked: state.liked,
 				shortlisted: state.shortlisted,
 				skipped: state.skipped,
+				photoVisibility,
+							lastSeenAt: showLastSeen ? lastSeenAt : null,
+							showLastSeen,
 			};
 		});
 
@@ -182,6 +197,7 @@ export class SearchService {
 		query: SearchQueryDto,
 		viewerProfileId: string | null,
 		viewerGender: string | null | undefined,
+		blockedProfileIds: string[],
 	): Prisma.ProfileWhereInput {
 		const where: Prisma.ProfileWhereInput = {};
 		const andFilters: Prisma.ProfileWhereInput[] = [];
@@ -195,8 +211,29 @@ export class SearchService {
 		}
 
 		if (viewerProfileId) {
-			where.id = { not: viewerProfileId };
+			where.id = { notIn: [viewerProfileId, ...blockedProfileIds] };
+		} else if (blockedProfileIds.length > 0) {
+			where.id = { notIn: blockedProfileIds };
 		}
+
+		// Filter out profiles where user has disabled profileVisible
+		andFilters.push({
+			OR: [
+				{
+					candidateUser: {
+						isNot: { settings: { is: { profileVisible: false } } },
+					},
+				},
+				{
+					candidateUser: { is: null },
+				},
+				{
+					createdByUser: {
+						isNot: { settings: { is: { profileVisible: false } } },
+					},
+				},
+			],
+		});
 
 		const q = query.q?.trim();
 		if (q) {
@@ -312,6 +349,15 @@ export class SearchService {
 		}
 
 		return where;
+	}
+
+	private async getBlockedProfileIds(actorUserId: string): Promise<string[]> {
+		const blocks = await this.prisma.profileBlock.findMany({
+			where: { blockerUserId: actorUserId },
+			select: { blockedProfileId: true },
+		});
+
+		return blocks.map((item) => item.blockedProfileId);
 	}
 
 	private passPostFilters(profile: {

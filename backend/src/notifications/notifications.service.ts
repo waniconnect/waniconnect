@@ -14,6 +14,12 @@ type SyncInteractionNotificationInput = {
 	type: InteractionType;
 };
 
+type InterestDeniedNotificationInput = {
+	actor: AuthenticatedUser;
+	recipientUserId: string;
+	targetProfileId: string;
+};
+
 type CreateChatMessageNotificationInput = {
 	recipientUserId: string;
 	senderProfileId: string;
@@ -216,6 +222,81 @@ export class NotificationsService {
 		});
 	}
 
+	async createInterestDeniedNotification(input: InterestDeniedNotificationInput) {
+		const [recipientSettings, actorProfile] = await Promise.all([
+			this.prisma.userSettings.findUnique({
+				where: { userId: input.recipientUserId },
+				select: { notifInterests: true },
+			}),
+			this.findActorProfile(input.actor.userId),
+		]);
+
+		if (recipientSettings && !recipientSettings.notifInterests) {
+			return;
+		}
+
+		if (!actorProfile) {
+			return;
+		}
+
+		const actorName = actorProfile.candidateFullName?.trim() || 'Someone';
+		const content = this.buildInterestDeniedContent(actorName);
+
+		await this.prisma.notification.upsert({
+			where: {
+				userId_actorProfileId_targetProfileId_type: {
+					userId: input.recipientUserId,
+					actorProfileId: actorProfile.id,
+					targetProfileId: input.targetProfileId,
+					type: NotificationType.INTEREST_RECEIVED,
+				},
+			},
+			create: {
+				userId: input.recipientUserId,
+				actorProfileId: actorProfile.id,
+				targetProfileId: input.targetProfileId,
+				type: NotificationType.INTEREST_RECEIVED,
+				title: content.title,
+				message: content.message,
+			},
+			update: {
+				title: content.title,
+				message: content.message,
+				readAt: null,
+			},
+		});
+
+		await this.pushNotificationsService.sendToUser({
+			userId: input.recipientUserId,
+			title: content.title,
+			body: content.message,
+			type: NotificationType.INTEREST_RECEIVED,
+			url: '/notifications',
+			preferenceKey: 'notifInterests',
+		});
+
+		this.notificationsGateway.server
+			?.to(`user:${input.recipientUserId}`)
+			.emit('notification:new', { type: NotificationType.INTEREST_RECEIVED });
+	}
+
+	async removeInterestDeniedNotification(input: InterestDeniedNotificationInput) {
+		const actorProfile = await this.findActorProfile(input.actor.userId);
+		if (!actorProfile) {
+			return;
+		}
+
+		await this.prisma.notification.deleteMany({
+			where: {
+				userId: input.recipientUserId,
+				actorProfileId: actorProfile.id,
+				targetProfileId: input.targetProfileId,
+				type: NotificationType.INTEREST_RECEIVED,
+				title: 'Interest Denied',
+			},
+		});
+	}
+
 	async createChatMessageNotification(input: CreateChatMessageNotificationInput) {
 		const recipientSettings = await this.prisma.userSettings.findUnique({
 			where: { userId: input.recipientUserId },
@@ -295,6 +376,13 @@ export class NotificationsService {
 			default:
 				return null;
 		}
+	}
+
+	private buildInterestDeniedContent(actorName: string) {
+		return {
+			title: `Interest Denied by ${actorName}`,
+			message: `${actorName} denied your interest request.`,
+		};
 	}
 
 	private toNotificationItem(notification: {

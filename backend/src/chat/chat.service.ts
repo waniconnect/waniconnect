@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import {
@@ -41,6 +42,7 @@ export type UploadedChatFile = {
 
 @Injectable()
 export class ChatService {
+  private readonly logger = new Logger(ChatService.name);
   private readonly onlineUsers = new Map<string, Set<string>>();
   private readonly activeConversationByUser = new Map<string, string>();
   private readonly storageRoot = join(process.cwd(), 'storage', 'chat');
@@ -94,7 +96,62 @@ export class ChatService {
     this.activeConversationByUser.set(userId, conversationId);
   }
 
+  isUserOnline(userId: string) {
+    return this.onlineUsers.has(userId);
+  }
+
+  async recordDisconnectActivity(userId: string) {
+    await this.touchUserLastSeen(userId);
+  }
+
+  async broadcastPresence(server: Server, userId: string, online: boolean) {
+    const peerUserIds = await this.getPeerUserIds(userId);
+    if (peerUserIds.length === 0) {
+      return;
+    }
+
+    const settings = await this.prisma.userSettings.findUnique({
+      where: { userId },
+      select: { showOnlineStatus: true },
+    });
+
+    const visibleOnline = settings?.showOnlineStatus !== false && online;
+    const lastSeenAt = visibleOnline ? null : new Date().toISOString();
+    for (const peerUserId of peerUserIds) {
+      server.to(`user:${peerUserId}`).emit('chat:presence', {
+        userId,
+        online: visibleOnline,
+        lastSeenAt,
+      });
+    }
+  }
+
+  async getPeerPresenceSnapshot(userId: string): Promise<Array<{ userId: string; online: boolean }>> {
+    const peerUserIds = await this.getPeerUserIds(userId);
+    if (peerUserIds.length === 0) {
+      return [];
+    }
+
+    const peerSettings = await this.prisma.userSettings.findMany({
+      where: { userId: { in: peerUserIds } },
+      select: {
+        userId: true,
+        showOnlineStatus: true,
+      },
+    });
+    const settingsByUserId = new Map(
+      peerSettings.map((item) => [item.userId, item.showOnlineStatus !== false]),
+    );
+
+    return peerUserIds.map((peerUserId) => ({
+      userId: peerUserId,
+      online: (settingsByUserId.get(peerUserId) ?? true) && this.isUserOnline(peerUserId),
+    }));
+  }
+
   async listConversations(userId: string) {
+    await this.touchUserLastSeen(userId);
+
     const conversations = await this.prisma.chatConversation.findMany({
       where: {
         OR: [{ participantAUserId: userId }, { participantBUserId: userId }],
@@ -105,7 +162,8 @@ export class ChatService {
           select: {
             id: true,
             fullName: true,
-            settings: { select: { showOnlineStatus: true } },
+            lastSeenAt: true,
+            settings: { select: { showOnlineStatus: true, showLastSeen: true, readReceipts: true } },
             candidateProfile: {
               select: {
                 id: true,
@@ -123,7 +181,8 @@ export class ChatService {
           select: {
             id: true,
             fullName: true,
-            settings: { select: { showOnlineStatus: true } },
+            lastSeenAt: true,
+            settings: { select: { showOnlineStatus: true, showLastSeen: true, readReceipts: true } },
             candidateProfile: {
               select: {
                 id: true,
@@ -156,6 +215,10 @@ export class ChatService {
         ? conversation.participantBUser
         : conversation.participantAUser;
       const myState = conversation.participantStates.find((item) => item.userId === userId);
+      const otherReadReceiptsEnabled = otherUser.settings?.readReceipts !== false;
+      const visibleReadAt = conversation.lastMessage?.senderUserId === userId && !otherReadReceiptsEnabled
+        ? null
+        : conversation.lastMessage?.readAt;
 
       return {
         id: conversation.id,
@@ -169,8 +232,14 @@ export class ChatService {
             'Candidate',
           photo: otherUser.candidateProfile?.photos?.[0]?.url || null,
           online:
-            Boolean(otherUser.settings?.showOnlineStatus) &&
+            otherUser.settings?.showOnlineStatus !== false &&
             this.onlineUsers.has(otherUser.id),
+          lastSeenAt:
+            otherUser.settings?.showLastSeen !== false
+              ? otherUser.lastSeenAt
+              : null,
+          showLastSeen: otherUser.settings?.showLastSeen !== false,
+          readReceiptsEnabled: otherReadReceiptsEnabled,
         },
         unreadCount: myState?.unreadCount || 0,
         lastMessage: conversation.lastMessage
@@ -181,7 +250,7 @@ export class ChatService {
                 conversation.lastMessage.previewText ||
                 (conversation.lastMessage.attachments.length ? 'Attachment' : ''),
               sentAt: conversation.lastMessage.sentAt,
-              readAt: conversation.lastMessage.readAt,
+              readAt: visibleReadAt,
             }
           : null,
       };
@@ -189,7 +258,15 @@ export class ChatService {
   }
 
   async listMessages(userId: string, conversationId: string) {
-    await this.assertConversationMember(userId, conversationId);
+    const conversation = await this.assertConversationMember(userId, conversationId);
+    await this.touchUserLastSeen(userId);
+
+    const otherUserId = this.otherParticipantId(conversation, userId);
+    const otherSettings = await this.prisma.userSettings.findUnique({
+      where: { userId: otherUserId },
+      select: { readReceipts: true },
+    });
+    const otherReadReceiptsEnabled = otherSettings?.readReceipts !== false;
 
     const messages = await this.prisma.chatMessage.findMany({
       where: { conversationId },
@@ -207,14 +284,14 @@ export class ChatService {
         content:
           message.deletedAt || message.moderationState === ChatModerationState.HIDDEN
             ? ''
-            : this.chatCryptoService.decrypt(message),
+            : this.safeDecryptMessage(message),
         previewText: message.previewText,
         messageType: message.messageType,
         moderationState: message.moderationState,
         flaggedReason: message.flaggedReason,
         sentAt: message.sentAt,
         deliveredAt: message.deliveredAt,
-        readAt: message.readAt,
+        readAt: message.senderUserId === userId && !otherReadReceiptsEnabled ? null : message.readAt,
         attachments: message.attachments.map((attachment) => ({
           id: attachment.id,
           fileName: attachment.originalFileName,
@@ -241,6 +318,13 @@ export class ChatService {
 
   async markConversationRead(server: Server, userId: string, conversationId: string) {
     await this.assertConversationMember(userId, conversationId);
+    await this.touchUserLastSeen(userId);
+
+    const mySettings = await this.prisma.userSettings.findUnique({
+      where: { userId },
+      select: { readReceipts: true },
+    });
+    const readReceiptsEnabled = mySettings?.readReceipts !== false;
 
     const latestMessage = await this.prisma.chatMessage.findFirst({
       where: { conversationId },
@@ -248,21 +332,13 @@ export class ChatService {
       select: { id: true },
     });
 
-    await this.prisma.$transaction([
+    const ops: any[] = [
       this.prisma.chatParticipantState.updateMany({
         where: { conversationId, userId },
         data: {
           unreadCount: 0,
           lastReadMessageId: latestMessage?.id,
         },
-      }),
-      this.prisma.chatMessage.updateMany({
-        where: {
-          conversationId,
-          senderUserId: { not: userId },
-          readAt: null,
-        },
-        data: { readAt: new Date() },
       }),
       this.prisma.notification.updateMany({
         where: {
@@ -273,13 +349,31 @@ export class ChatService {
         },
         data: { readAt: new Date() },
       }),
-    ]);
+    ];
 
-    server.to(`conversation:${conversationId}`).emit('chat:read', {
-      conversationId,
-      userId,
-      readAt: new Date().toISOString(),
-    });
+    const readAtTime = new Date();
+    if (readReceiptsEnabled) {
+      ops.push(
+        this.prisma.chatMessage.updateMany({
+          where: {
+            conversationId,
+            senderUserId: { not: userId },
+            readAt: null,
+          },
+          data: { readAt: readAtTime },
+        }),
+      );
+    }
+
+    await this.prisma.$transaction(ops);
+
+    if (readReceiptsEnabled) {
+      server.to(`conversation:${conversationId}`).emit('chat:read', {
+        conversationId,
+        userId,
+        readAt: readAtTime.toISOString(),
+      });
+    }
 
     return { success: true };
   }
@@ -290,6 +384,8 @@ export class ChatService {
     dto: SendChatMessageDto,
     files: Array<UploadedChatFile> = [],
   ) {
+    await this.touchUserLastSeen(fromUserId);
+
     const content = dto.content?.trim() || '';
     if (!content && files.length === 0) {
       throw new BadRequestException('Message content or an attachment is required');
@@ -830,13 +926,21 @@ export class ChatService {
       : conversation.participantAUserId;
   }
 
+  private async touchUserLastSeen(userId: string) {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { lastSeenAt: new Date() },
+      select: { id: true },
+    });
+  }
+
   private toRealtimeMessagePayload(message: any) {
     return {
       id: message.id,
       conversationId: message.conversationId,
       senderUserId: message.senderUserId,
       messageType: message.messageType,
-      content: this.chatCryptoService.decrypt(message),
+      content: this.safeDecryptMessage(message),
       previewText: message.previewText,
       sentAt: message.sentAt,
       deliveredAt: message.deliveredAt,
@@ -853,5 +957,45 @@ export class ChatService {
         watermarkRequired: attachment.watermarkRequired,
       })),
     };
+  }
+
+  private safeDecryptMessage(message: {
+    id?: string;
+    ciphertext: string;
+    iv: string;
+    authTag: string;
+  }): string {
+    try {
+      return this.chatCryptoService.decrypt(message);
+    } catch (error) {
+      this.logger.warn(
+        `Failed to decrypt chat message ${message?.id || 'unknown'}; returning empty content`,
+      );
+      return '';
+    }
+  }
+
+  private async getPeerUserIds(userId: string): Promise<string[]> {
+    const conversations = await this.prisma.chatConversation.findMany({
+      where: {
+        OR: [{ participantAUserId: userId }, { participantBUserId: userId }],
+      },
+      select: {
+        participantAUserId: true,
+        participantBUserId: true,
+      },
+    });
+
+    const peerIds = new Set<string>();
+    for (const conversation of conversations) {
+      const peerId = conversation.participantAUserId === userId
+        ? conversation.participantBUserId
+        : conversation.participantAUserId;
+      if (peerId) {
+        peerIds.add(peerId);
+      }
+    }
+
+    return Array.from(peerIds);
   }
 }

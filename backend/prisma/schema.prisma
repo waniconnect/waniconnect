@@ -63,6 +63,7 @@ enum InteractionType {
   LIKE
   SHORTLIST
   SKIP
+  DENY
 }
 
 enum NotificationType {
@@ -122,6 +123,7 @@ model User {
 
   isActive      Boolean  @default(true)
   isBanned      Boolean  @default(false)
+  lastSeenAt    DateTime?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

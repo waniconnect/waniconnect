@@ -56,7 +56,7 @@ function Toggle({ enabled, onToggle }) {
 
 export function NotificationsPopup() {
   const navigate = useNavigate();
-  const { token } = useAuthContext();
+  const { token, user } = useAuthContext();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState('notifications');
   const [items, setItems] = useState([]);
@@ -72,6 +72,7 @@ export function NotificationsPopup() {
     ? unreadCount
     : items.filter((notification) => notification.unread).length;
   const groups = useMemo(() => groupNotificationsByDate(items), [items]);
+  const isCreator = user?.role === 'CREATOR';
 
   useEffect(() => {
     function onClickOutside(e) {
@@ -189,6 +190,9 @@ export function NotificationsPopup() {
     setOpen(false);
 
     if (notification.action?.kind === 'conversation' && notification.action.conversationId) {
+      if (isCreator) {
+        return;
+      }
       navigate(`/chat/${notification.action.conversationId}`);
       return;
     }
@@ -332,7 +336,7 @@ export function NotificationsPopup() {
                               <div className="relative flex-shrink-0 mt-0.5">
                                 {n.actor?.photo ? (
                                   (() => {
-                                    const { icon: Icon, color } = getNotificationVisual(n.type);
+                                    const { icon: Icon, color } = getNotificationVisual(n);
                                     return (
                                       <>
                                         <ImageWithFallback
@@ -351,7 +355,7 @@ export function NotificationsPopup() {
                                   })()
                                 ) : (
                                   (() => {
-                                    const { icon: Icon, color } = getNotificationVisual(n.type);
+                                    const { icon: Icon, color } = getNotificationVisual(n);
                                     return (
                                       <div
                                         className="w-10 h-10 rounded-full flex items-center justify-center"
@@ -377,14 +381,16 @@ export function NotificationsPopup() {
                                 </div>
                                 <p className="text-xs text-[#6B7280] leading-relaxed mb-2">{n.message}</p>
                                 <div className="flex items-center gap-1.5">
-                                  <button
-                                    onClick={() => openNotificationAction(n)}
-                                    className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-semibold text-white rounded-md hover:opacity-90 transition-opacity"
-                                    style={{ backgroundColor: getNotificationVisual(n.type).color }}
-                                  >
-                                    {n.action?.label || 'Open'}
-                                    <ChevronRight className="w-2.5 h-2.5" />
-                                  </button>
+                                  {!(isCreator && n.action?.kind === 'conversation' && n.action?.conversationId) && (
+                                    <button
+                                      onClick={() => openNotificationAction(n)}
+                                      className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-semibold text-white rounded-md hover:opacity-90 transition-opacity"
+                                      style={{ backgroundColor: getNotificationVisual(n).color }}
+                                    >
+                                      {n.action?.label || 'Open'}
+                                      <ChevronRight className="w-2.5 h-2.5" />
+                                    </button>
+                                  )}
                                   <button
                                     onClick={() => dismiss(n.id)}
                                     className="p-1 text-[#D1D5DB] hover:text-[#EF4444] hover:bg-[#FEF2F2] rounded-md transition-colors opacity-0 group-hover:opacity-100"

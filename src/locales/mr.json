@@ -1,8 +1,8 @@
 {
   "home": {
-    "greetingMorning": "शुभ सकाळ, {{name}} 👋",
-    "greetingAfternoon": "शुभ दुपार, {{name}} 👋",
-    "greetingEvening": "शुभ संध्याकाळ, {{name}} 👋",
+    "greetingMorning": "शुभ सकाळ, {{name}}",
+    "greetingAfternoon": "शुभ दुपार, {{name}}",
+    "greetingEvening": "शुभ संध्याकाळ, {{name}}",
     "subtitleCandidate": "तुमच्यासाठी जुळणारी नवीन प्रोफाइल्स",
     "subtitleCreator": "तुमचा क्रिएटर डॅशबोर्ड आढावा",
     "stats": {

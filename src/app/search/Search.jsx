@@ -4,9 +4,10 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   Heart, Star, MapPin, Briefcase, GraduationCap,
   Users, MessageCircle, Settings,
-  LogOut, User, Search, SlidersHorizontal, X, ChevronDown, Check,
+  LogOut, User, Search, SlidersHorizontal, X, ChevronDown, Check, Lock,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
+import { PhotoVisibilityPlaceholder } from '../components/PhotoVisibilityPlaceholder';
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar, NavbarUtils } from '../common/navbar';
 import { useAuthContext } from '../../context/AuthContext';
@@ -73,6 +74,25 @@ function toProfileSlug(name) {
     .replace(/[^a-z0-9\s-]/g, '')
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-') || 'profile';
+}
+
+function formatLastSeen(value) {
+  if (!value) return 'Last seen recently';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Last seen recently';
+
+  const diffMs = Date.now() - date.getTime();
+  const mins = Math.floor(diffMs / (1000 * 60));
+  if (mins < 1) return 'Last seen just now';
+  if (mins < 60) return `Last seen ${mins}m ago`;
+
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `Last seen ${hours}h ago`;
+
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `Last seen ${days}d ago`;
+
+  return `Last seen ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
 }
 
 const EMPTY_FILTERS = {
@@ -468,6 +488,7 @@ export function SearchScreen() {
   const [actionError,         setActionError]         = useState('');
   const [pendingInteractions, setPendingInteractions] = useState({});
   const [retryTick,           setRetryTick]           = useState(0);
+  const [hideConfirmTarget,   setHideConfirmTarget]   = useState(null);
 
   const openProfile = (profileId, profileName) => {
     if (!profileId) return;
@@ -613,6 +634,42 @@ export function SearchScreen() {
   const toggleShortlist = (match) => toggleInteraction(match.id, 'SHORTLIST', !match.shortlisted);
 
   const toggleSkip = (match) => toggleInteraction(match.id, 'SKIP', !match.skipped);
+
+  const requestHideProfile = (match) => {
+    if (match.skipped) {
+      toggleSkip(match);
+      return;
+    }
+    setHideConfirmTarget(match);
+  };
+
+  const confirmHideProfile = async () => {
+    if (!hideConfirmTarget?.id) return;
+
+    const profileId = hideConfirmTarget.id;
+    const pendingKey = `${profileId}:SKIP`;
+    setActionError('');
+    setPendingInteractions((prev) => ({ ...prev, [pendingKey]: true }));
+    setHideConfirmTarget(null);
+
+    try {
+      await setProfileInteraction(profileId, 'SKIP', true);
+
+      setMatchInteractionState(profileId, {
+        liked: false,
+        shortlisted: false,
+        skipped: true,
+      });
+    } catch (err) {
+      setActionError(err?.response?.data?.message || 'Failed to hide profile.');
+    } finally {
+      setPendingInteractions((prev) => {
+        const next = { ...prev };
+        delete next[pendingKey];
+        return next;
+      });
+    }
+  };
 
   const toggleFilterChip = (key, value) =>
     setFilterDraft((prev) => ({
@@ -811,7 +868,7 @@ export function SearchScreen() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B7280]" />
               <input
                 type="text"
-                placeholder="Search name, location, gotra..."
+                placeholder="Search name, location, gotra, education..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-9 pr-8 py-2 bg-[#F8F9FB] border border-[#E5E7EB] rounded-xl text-sm text-[#1A1A1A] placeholder-[#9CA3AF] focus:outline-none focus:border-[#6C5CE7] focus:ring-1 focus:ring-[#6C5CE7] transition-colors"
@@ -940,32 +997,41 @@ export function SearchScreen() {
                         className="relative overflow-hidden"
                         style={{ aspectRatio: '3/4' }}
                       >
-                        <ImageWithFallback
-                          src={match.photo}
-                          alt={match.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 cursor-pointer"
-                          onClick={() => openProfile(match.id, match.name)}
-                        />
+                        {match.photoVisibility === 'ALL' || (match.photoVisibility === 'MATCHES' && (match.liked || match.shortlisted)) || match.photoVisibility === undefined ? (
+                          <ImageWithFallback
+                            src={match.photo}
+                            alt={match.name}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 cursor-pointer"
+                            onClick={() => openProfile(match.id, match.name)}
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-[#FEF3C7] flex flex-col items-center justify-center cursor-pointer" onClick={() => openProfile(match.id, match.name)}>
+                            <Lock className="w-6 h-6 text-[#92400E] mb-2" />
+                            <p className="text-xs font-medium text-[#92400E] text-center px-2">Photos locked until match</p>
+                          </div>
+                        )}
 
                         <div className="absolute top-2.5 left-2.5 bg-gradient-to-r from-[#6C5CE7] to-[#A29BFE] text-white px-2 sm:px-2.5 py-1 rounded-full flex items-center gap-1">
                           <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-white" />
                           <span className="text-xs font-medium">{match.compatibility}%</span>
                         </div>
 
-                        <button
-                          type="button"
-                          disabled={shortlistPending}
-                          onClick={() => toggleShortlist(match)}
-                          className={`absolute top-2.5 right-2.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all ${
-                            match.shortlisted
-                              ? 'bg-[#F59E0B] text-white shadow-md'
-                              : 'bg-white/80 text-[#6B7280] hover:bg-white'
-                          } ${shortlistPending ? 'opacity-60 cursor-not-allowed' : ''}`}
-                        >
-                          <Star
-                            className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${match.shortlisted ? 'fill-white' : ''}`}
-                          />
-                        </button>
+                        {!match.skipped && (
+                          <button
+                            type="button"
+                            disabled={shortlistPending}
+                            onClick={() => toggleShortlist(match)}
+                            className={`absolute top-2.5 right-2.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all ${
+                              match.shortlisted
+                                ? 'bg-[#F59E0B] text-white shadow-md'
+                                : 'bg-white/80 text-[#6B7280] hover:bg-white'
+                            } ${shortlistPending ? 'opacity-60 cursor-not-allowed' : ''}`}
+                          >
+                            <Star
+                              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${match.shortlisted ? 'fill-white' : ''}`}
+                            />
+                          </button>
+                        )}
 
                         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
                         <div
@@ -977,6 +1043,9 @@ export function SearchScreen() {
                             <MapPin className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white/80 flex-shrink-0" />
                             <span className="text-xs text-white/80 truncate">{match.location}</span>
                           </div>
+                          {match.showLastSeen && (
+                            <p className="text-[11px] text-white/75 mt-1">{formatLastSeen(match.lastSeenAt)}</p>
+                          )}
                         </div>
                       </div>
 
@@ -1002,21 +1071,23 @@ export function SearchScreen() {
                         </div>
 
                         <div className="flex gap-1.5 sm:gap-2">
-                          <button
-                            type="button"
-                            disabled={likePending}
-                            onClick={() => toggleLike(match)}
-                            className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1 sm:gap-1.5 text-xs font-medium transition-all ${
-                              match.liked
-                                ? 'bg-[#E84393] text-white'
-                                : 'bg-[#F8F9FB] text-[#6B7280] hover:bg-[#E84393]/10 hover:text-[#E84393]'
-                            } ${likePending ? 'opacity-60 cursor-not-allowed' : ''}`}
-                          >
-                            <Heart
-                              className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${match.liked ? 'fill-white' : ''}`}
-                            />
-                            {match.liked ? 'Liked' : 'Like'}
-                          </button>
+                          {!match.skipped && (
+                            <button
+                              type="button"
+                              disabled={likePending}
+                              onClick={() => toggleLike(match)}
+                              className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1 sm:gap-1.5 text-xs font-medium transition-all ${
+                                match.liked
+                                  ? 'bg-[#E84393] text-white'
+                                  : 'bg-[#F8F9FB] text-[#6B7280] hover:bg-[#E84393]/10 hover:text-[#E84393]'
+                              } ${likePending ? 'opacity-60 cursor-not-allowed' : ''}`}
+                            >
+                              <Heart
+                                className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${match.liked ? 'fill-white' : ''}`}
+                              />
+                              {match.liked ? 'Liked' : 'Like'}
+                            </button>
+                          )}
                           <button
                             onClick={() => openProfile(match.id, match.name)}
                             className="flex-1 py-2 rounded-xl bg-[#6C5CE7] text-white text-xs font-medium hover:bg-[#5B4CD6] transition-colors"
@@ -1026,14 +1097,14 @@ export function SearchScreen() {
                           <button
                             type="button"
                             disabled={skipPending}
-                            onClick={() => toggleSkip(match)}
+                            onClick={() => requestHideProfile(match)}
                             className={`flex-1 py-2 rounded-xl text-xs font-medium transition-colors ${
                               match.skipped
                                 ? 'bg-[#E5E7EB] text-[#374151] hover:bg-[#D1D5DB]'
                                 : 'bg-[#F8F9FB] text-[#6B7280] hover:bg-[#E5E7EB]'
                             } ${skipPending ? 'opacity-60 cursor-not-allowed' : ''}`}
                           >
-                            {match.skipped ? 'Unhide' : 'Hide'}
+                            {match.skipped ? 'Unhide' : 'Hide Profile'}
                           </button>
                         </div>
                       </div>
@@ -1065,6 +1136,50 @@ export function SearchScreen() {
       </AnimatePresence>
 
       {/* Logout modal */}
+      <AnimatePresence>
+        {hideConfirmTarget && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.15 }}
+              className="bg-white rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-md"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-[#1A1A1A] font-semibold text-base">Hide this profile?</h3>
+                <button
+                  onClick={() => setHideConfirmTarget(null)}
+                  className="text-[#9CA3AF] hover:text-[#1A1A1A] transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <ul className="mb-5 space-y-2 text-sm text-[#4B5563] list-disc pl-5">
+                <li>You will not be able to chat with this profile.</li>
+                <li>You will need to send interest again if you unhide later.</li>
+                <li>Liked and shortlisted status will be removed.</li>
+              </ul>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setHideConfirmTarget(null)}
+                  className="flex-1 py-2.5 border border-[#E5E7EB] rounded-xl text-sm font-medium text-[#6B7280] hover:bg-[#F8F9FB] transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={confirmHideProfile}
+                  disabled={Boolean(pendingInteractions[`${hideConfirmTarget.id}:SKIP`] || loading)}
+                  className="flex-1 py-2.5 rounded-xl bg-[#6C5CE7] text-white font-medium text-sm hover:bg-[#5B4CD6] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Hide Profile
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
       <AnimatePresence>
         {showLogout && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">

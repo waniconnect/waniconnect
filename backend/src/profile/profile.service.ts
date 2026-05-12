@@ -38,6 +38,20 @@ export class ProfileService {
 			relatives:     { orderBy: { sortOrder: 'asc' as const } },
 			addresses:     { orderBy: { sortOrder: 'asc' as const } },
 			invite:        true,
+			candidateUser: {
+				select: {
+					id: true,
+					lastSeenAt: true,
+					settings: { select: { photoVisibility: true, showLastSeen: true, readReceipts: true } },
+				},
+			},
+			createdByUser: {
+				select: {
+					id: true,
+					lastSeenAt: true,
+					settings: { select: { photoVisibility: true, showLastSeen: true, readReceipts: true } },
+				},
+			},
 		};
 	}
 

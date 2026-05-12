@@ -28,4 +28,10 @@ export class BlocksController {
   ) {
     return this.blocksService.getBlockStatus(req.user, profileId);
   }
+
+  @Get('me')
+  @Roles(Role.CREATOR, Role.CANDIDATE)
+  getMyBlockedProfiles(@Request() req: { user: AuthenticatedUser }) {
+    return this.blocksService.getMyBlockedProfiles(req.user);
+  }
 }

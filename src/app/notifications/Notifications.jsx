@@ -45,6 +45,7 @@ export function NotificationsScreen() {
   const displayName = user?.fullName || user?.name || 'User';
   const displayEmail = user?.email || '';
   const initials = displayName.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase();
+  const isCreator = user?.role === 'CREATOR';
 
   useEffect(() => {
     const handler = (e) => {
@@ -120,6 +121,9 @@ export function NotificationsScreen() {
     }
 
     if (notification.action?.kind === 'conversation' && notification.action.conversationId) {
+      if (isCreator) {
+        return;
+      }
       navigate(`/chat/${notification.action.conversationId}`);
       return;
     }
@@ -272,10 +276,10 @@ export function NotificationsScreen() {
                             ) : (
                               <div
                                 className="w-12 h-12 rounded-full flex items-center justify-center"
-                                style={{ backgroundColor: `${getNotificationVisual(notification.type).color}15` }}
+                                style={{ backgroundColor: `${getNotificationVisual(notification).color}15` }}
                               >
                                 {(() => {
-                                  const { icon: Icon, color } = getNotificationVisual(notification.type);
+                                  const { icon: Icon, color } = getNotificationVisual(notification);
                                   return <Icon className="w-6 h-6" style={{ color }} />;
                                 })()}
                               </div>
@@ -283,10 +287,10 @@ export function NotificationsScreen() {
                             {notification.actor?.photo && (
                               <div
                                 className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center border-2 border-white"
-                                style={{ backgroundColor: getNotificationVisual(notification.type).color }}
+                                  style={{ backgroundColor: getNotificationVisual(notification).color }}
                               >
                                 {(() => {
-                                  const { icon: Icon } = getNotificationVisual(notification.type);
+                                    const { icon: Icon } = getNotificationVisual(notification);
                                   return <Icon className="w-2.5 h-2.5 text-white" />;
                                 })()}
                               </div>
@@ -305,14 +309,16 @@ export function NotificationsScreen() {
                             </div>
                             <p className="text-sm text-[#6B7280] leading-relaxed mb-3">{notification.message}</p>
                             <div className="flex items-center gap-2">
-                              <button
-                                onClick={() => openNotificationAction(notification)}
-                                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white rounded-lg transition-opacity hover:opacity-90"
-                                style={{ backgroundColor: getNotificationVisual(notification.type).color }}
-                              >
-                                {notification.action?.label || 'Open'}
-                                <ChevronRight className="w-3 h-3" />
-                              </button>
+                              {!(isCreator && notification.action?.kind === 'conversation' && notification.action?.conversationId) && (
+                                <button
+                                  onClick={() => openNotificationAction(notification)}
+                                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white rounded-lg transition-opacity hover:opacity-90"
+                                  style={{ backgroundColor: getNotificationVisual(notification).color }}
+                                >
+                                  {notification.action?.label || 'Open'}
+                                  <ChevronRight className="w-3 h-3" />
+                                </button>
+                              )}
                               {notification.unread && (
                                 <button
                                   onClick={() => void markRead(notification.id)}

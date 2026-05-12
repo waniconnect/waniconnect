@@ -4,10 +4,11 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   Heart, Settings,
   Eye, TrendingUp, Star, MapPin, Briefcase, ChevronRight,
-  Sparkles, LogOut, X, User,
+  Sparkles, LogOut, X, User, Lock,
   MessageCircle, BookmarkPlus, Ban,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
+import { PhotoVisibilityPlaceholder } from '../components/PhotoVisibilityPlaceholder';
 import { useTranslation } from 'react-i18next';
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar, NavbarUtils } from '../common/navbar';
@@ -32,6 +33,25 @@ function toProfileSlug(name) {
     .replace(/-+/g, '-') || 'profile';
 }
 
+function formatLastSeen(value) {
+  if (!value) return 'Last seen recently';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Last seen recently';
+
+  const diffMs = Date.now() - date.getTime();
+  const mins = Math.floor(diffMs / (1000 * 60));
+  if (mins < 1) return 'Last seen just now';
+  if (mins < 60) return `Last seen ${mins}m ago`;
+
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `Last seen ${hours}h ago`;
+
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `Last seen ${days}d ago`;
+
+  return `Last seen ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+}
+
 export function HomeScreen() {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -50,6 +70,15 @@ export function HomeScreen() {
     const profileSlug = toProfileSlug(profileName);
     navigate(`/profile/${profileSlug}`, { state: { profileId } });
   };
+
+  // Determine if photos can be shown based on visibility setting
+  const canShowPhoto = (photoVisibility = 'MATCHES', hasInteraction = false) => {
+    if (photoVisibility === 'ALL') return true;
+    if (photoVisibility === 'MATCHES' && hasInteraction) return true;
+    if (photoVisibility === 'NONE') return false;
+    return true; // default to showing if MATCHES but no interaction yet
+  };
+
   const [pendingLikeId, setPendingLikeId] = useState('');
   const [pendingRequestId, setPendingRequestId] = useState('');
   const profileMenuRef = useRef(null);
@@ -74,8 +103,8 @@ export function HomeScreen() {
         if (mounted) setDashboard(data);
       } catch (e) {
         if (!mounted) return;
-        const msg = e?.response?.data?.message || e?.message || t('home.errors.loadFailed');
-        setError(typeof msg === 'string' ? msg : t('home.errors.loadFailed'));
+        const msg = e?.response?.data?.message || e?.message || 'Unable to load dashboard';
+        setError(typeof msg === 'string' ? msg : 'Unable to load dashboard');
       } finally {
         if (mounted) setLoading(false);
       }
@@ -83,7 +112,7 @@ export function HomeScreen() {
     return () => {
       mounted = false;
     };
-  }, [t]);
+  }, []);
 
   const stats = statsMeta.map((s) => ({
     ...s,
@@ -115,6 +144,16 @@ export function HomeScreen() {
         { key: 'career', step: 3, done: false },
         { key: 'family', step: 4, done: false },
       ];
+
+  const profileScore = Number(dashboard?.stats?.profileScore ?? 0);
+  const profileStrengthLabel =
+    profileScore >= 80
+      ? t('home.profileStrengthLevels.strong', { defaultValue: 'Strong' })
+      : profileScore >= 60
+      ? t('home.profileStrengthLevels.good', { defaultValue: 'Good' })
+      : profileScore >= 40
+      ? t('home.profileStrengthLevels.fair', { defaultValue: 'Fair' })
+      : t('home.profileStrengthLevels.weak', { defaultValue: 'Weak' });
 
   const openEditStep = (item) => {
     navigate(`/profile/me/edit?step=${item.step}`);
@@ -167,7 +206,8 @@ export function HomeScreen() {
     setError('');
     try {
       await setProfileInteraction(request.profileId, 'INTEREST', false);
-      await setProfileInteraction(request.profileId, 'SKIP', true);
+      await setProfileInteraction(request.profileId, 'SKIP', false);
+      await setProfileInteraction(request.profileId, 'DENY', true);
       await refreshDashboard();
     } catch (e) {
       const msg = e?.response?.data?.message || e?.message || t('home.errors.loadFailed');
@@ -364,7 +404,7 @@ export function HomeScreen() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6">
             {stats.map((stat, i) => (
               <motion.div
-                key={stat.label}
+                key={stat.key}
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.07 }}
@@ -411,11 +451,17 @@ export function HomeScreen() {
                       onClick={() => openProfile(match.id, match.name)}
                     >
                       <div className="relative flex-shrink-0">
-                        <ImageWithFallback
-                          src={match.photo}
-                          alt={match.name}
-                          className="w-12 h-12 rounded-full object-cover"
-                        />
+                        {canShowPhoto(match.photoVisibility, match.liked) ? (
+                          <ImageWithFallback
+                            src={match.photo}
+                            alt={match.name}
+                            className="w-12 h-12 rounded-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-12 h-12 rounded-full bg-[#F3F4F6] flex items-center justify-center">
+                            <Lock className="w-4 h-4 text-[#6B7280]" />
+                          </div>
+                        )}
                         <span className="absolute -bottom-1 -right-1 bg-[#22C55E] w-3.5 h-3.5 rounded-full border-2 border-white" />
                       </div>
                       <div className="flex-1 min-w-0">
@@ -428,6 +474,9 @@ export function HomeScreen() {
                             <Briefcase className="w-3 h-3" /> {match.occupation}
                           </span>
                         </div>
+                        {match.showLastSeen && (
+                          <p className="text-[11px] text-[#9CA3AF] mt-1">{formatLastSeen(match.lastSeenAt)}</p>
+                        )}
                       </div>
                       <div className="flex items-center gap-3 flex-shrink-0">
                         <div className="flex items-center gap-1.5 bg-[#6C5CE715] px-2.5 py-1 rounded-full">
@@ -481,11 +530,17 @@ export function HomeScreen() {
                       onClick={() => openProfile(request.profileId, request.name)}
                     >
                       <div className="relative flex-shrink-0">
-                        <ImageWithFallback
-                          src={request.photo}
-                          alt={request.name}
-                          className="w-12 h-12 rounded-full object-cover"
-                        />
+                        {canShowPhoto(request.photoVisibility, false) ? (
+                          <ImageWithFallback
+                            src={request.photo}
+                            alt={request.name}
+                            className="w-12 h-12 rounded-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-12 h-12 rounded-full bg-[#FEF3C7] flex items-center justify-center">
+                            <Lock className="w-4 h-4 text-[#92400E]" />
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex-1 min-w-0">
@@ -498,6 +553,9 @@ export function HomeScreen() {
                             <Briefcase className="w-3 h-3" /> {request.occupation}
                           </span>
                         </div>
+                        {request.showLastSeen && (
+                          <p className="text-[11px] text-[#9CA3AF] mt-1">{formatLastSeen(request.lastSeenAt)}</p>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-2 flex-shrink-0">
@@ -570,11 +628,17 @@ export function HomeScreen() {
                         onClick={() => openProfile(request.profileId, request.name)}
                       >
                         <div className="relative flex-shrink-0">
-                          <ImageWithFallback
-                            src={request.photo}
-                            alt={request.name}
-                            className="w-12 h-12 rounded-full object-cover"
-                          />
+                          {canShowPhoto(request.photoVisibility, true) ? (
+                            <ImageWithFallback
+                              src={request.photo}
+                              alt={request.name}
+                              className="w-12 h-12 rounded-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-12 h-12 rounded-full bg-[#F3F4F6] flex items-center justify-center">
+                              <Lock className="w-4 h-4 text-[#6B7280]" />
+                            </div>
+                          )}
                         </div>
 
                         <div className="flex-1 min-w-0">
@@ -587,25 +651,30 @@ export function HomeScreen() {
                               <Briefcase className="w-3 h-3" /> {request.occupation}
                             </span>
                           </div>
+                          {request.showLastSeen && (
+                            <p className="text-[11px] text-[#9CA3AF] mt-1">{formatLastSeen(request.lastSeenAt)}</p>
+                          )}
                         </div>
 
                         <div className="flex items-center gap-1.5 flex-shrink-0">
-                          <button
-                            type="button"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              navigate(`/chat/${request.profileId}`);
-                            }}
-                            disabled={isBusy}
-                            title="Chat"
-                            className={`w-8 h-8 rounded-full text-xs font-medium transition-colors flex items-center justify-center ${
-                              isBusy
-                                ? 'bg-[#E5E7EB] text-[#9CA3AF] cursor-not-allowed'
-                                : 'bg-[#6C5CE7] text-white hover:opacity-90'
-                            }`}
-                          >
-                            <MessageCircle className="w-3.5 h-3.5" />
-                          </button>
+                          {role !== 'CREATOR' && (
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                navigate(`/chat/${request.profileId}`);
+                              }}
+                              disabled={isBusy}
+                              title="Chat"
+                              className={`w-8 h-8 rounded-full text-xs font-medium transition-colors flex items-center justify-center ${
+                                isBusy
+                                  ? 'bg-[#E5E7EB] text-[#9CA3AF] cursor-not-allowed'
+                                  : 'bg-[#6C5CE7] text-white hover:opacity-90'
+                              }`}
+                            >
+                              <MessageCircle className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={(event) => handleAcceptedLike(event, request)}
@@ -672,13 +741,13 @@ export function HomeScreen() {
                         cx="50" cy="50" r="40" fill="none"
                         stroke="#6C5CE7" strokeWidth="8"
                         strokeDasharray="251.2"
-                        strokeDashoffset={251.2 - (251.2 * Number(dashboard?.stats?.profileScore ?? 0)) / 100}
+                        strokeDashoffset={251.2 - (251.2 * profileScore) / 100}
                         strokeLinecap="round"
                       />
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
-                      <span className="text-2xl font-semibold text-[#1A1A1A]">{dashboard?.stats?.profileScore ?? 0}%</span>
-                      <span className="text-xs text-[#6B7280]">{t('home.strong')}</span>
+                      <span className="text-2xl font-semibold text-[#1A1A1A]">{profileScore}%</span>
+                      <span className="text-xs text-[#6B7280]">{profileStrengthLabel}</span>
                     </div>
                   </div>
                 </div>
@@ -848,22 +917,24 @@ export function HomeScreen() {
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5 flex-shrink-0">
-                        <button
-                          type="button"
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            navigate(`/chat/${request.profileId}`);
-                          }}
-                          disabled={isBusy}
-                          title="Chat"
-                          className={`w-8 h-8 rounded-full text-xs font-medium transition-colors flex items-center justify-center ${
-                            isBusy
-                              ? 'bg-[#E5E7EB] text-[#9CA3AF] cursor-not-allowed'
-                              : 'bg-[#6C5CE7] text-white hover:opacity-90'
-                          }`}
-                        >
-                          <MessageCircle className="w-3.5 h-3.5" />
-                        </button>
+                        {role !== 'CREATOR' && (
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              navigate(`/chat/${request.profileId}`);
+                            }}
+                            disabled={isBusy}
+                            title="Chat"
+                            className={`w-8 h-8 rounded-full text-xs font-medium transition-colors flex items-center justify-center ${
+                              isBusy
+                                ? 'bg-[#E5E7EB] text-[#9CA3AF] cursor-not-allowed'
+                                : 'bg-[#6C5CE7] text-white hover:opacity-90'
+                            }`}
+                          >
+                            <MessageCircle className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={(event) => handleAcceptedLike(event, request)}

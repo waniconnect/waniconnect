@@ -1,4 +1,4 @@
-import { Bell, MessageCircle, Star, UserPlus } from 'lucide-react';
+import { Bell, MessageCircle, Star, UserPlus, UserX } from 'lucide-react';
 
 export function toProfileSlug(name) {
   if (!name) return 'profile';
@@ -10,7 +10,24 @@ export function toProfileSlug(name) {
     .replace(/-+/g, '-') || 'profile';
 }
 
-export function getNotificationVisual(type) {
+function isDeniedInterestNotification(notificationOrType, titleOverride = '', messageOverride = '') {
+  if (notificationOrType && typeof notificationOrType === 'object') {
+    const title = String(notificationOrType.title || '').toLowerCase();
+    const message = String(notificationOrType.message || '').toLowerCase();
+    return notificationOrType.type === 'INTEREST_RECEIVED' && (title.includes('interest denied') || message.includes('denied your interest'));
+  }
+
+  const title = String(titleOverride || '').toLowerCase();
+  const message = String(messageOverride || '').toLowerCase();
+  return notificationOrType === 'INTEREST_RECEIVED' && (title.includes('interest denied') || message.includes('denied your interest'));
+}
+
+export function getNotificationVisual(notificationOrType, titleOverride = '', messageOverride = '') {
+  if (isDeniedInterestNotification(notificationOrType, titleOverride, messageOverride)) {
+    return { icon: UserX, color: '#B91C1C' };
+  }
+
+  const type = typeof notificationOrType === 'object' ? notificationOrType.type : notificationOrType;
   switch (type) {
     case 'PROFILE_SHORTLISTED':
       return { icon: Star, color: '#F59E0B' };

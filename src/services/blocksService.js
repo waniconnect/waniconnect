@@ -9,3 +9,8 @@ export async function getBlockStatus(profileId) {
   const res = await api.get(`/blocks/profile/${profileId}/status`);
   return res.data;
 }
+
+export async function getBlockedProfiles() {
+  const res = await api.get('/blocks/me');
+  return res.data;
+}

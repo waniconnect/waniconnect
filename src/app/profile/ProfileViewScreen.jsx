@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
+import toast from 'react-hot-toast';
 import {
-  Heart, MessageCircle, MapPin, Briefcase, GraduationCap,
+  Heart, MapPin, Briefcase, GraduationCap,
   LogOut, Settings, Sparkles, Share2, Flag, MoreHorizontal, BookmarkPlus,
-  X, UserX, ChevronLeft, ChevronRight, Eye,
-  Camera, Globe, User, CheckCircle, Home, Star, Activity,
+  X, UserX, ChevronLeft, ChevronRight, Eye, Handshake,
+  Camera, Globe, User, CheckCircle, Home, Star, Activity, MessageCircle,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
+import { PhotoVisibilityPlaceholder } from '../components/PhotoVisibilityPlaceholder';
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar, NavbarUtils } from '../common/navbar';
 import { useAuthContext } from '../../context/AuthContext';
@@ -18,6 +20,8 @@ import { toggleBlock, getBlockStatus } from '../../services/blocksService';
 import { getKundaliMatchForProfile } from '../../services/kundaliService';
 import { getMyProfile } from '../../services/profileService';
 import { createSharedProfileLink } from '../../services/shareProfileService';
+import { getChatConversations } from '../../services/chatService';
+import { usePresence } from '../../context/PresenceContext';
 import { KundaliMilanSection } from '../kundali/KundaliMilanSection';
 import { BloodCompatibilitySection } from '../blood/BloodCompatibilitySection';
 
@@ -27,6 +31,25 @@ function calcAge(dob) {
   if (!dob) return null;
   const diff = Date.now() - new Date(dob).getTime();
   return Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25));
+}
+
+function formatLastSeen(value) {
+  if (!value) return 'Last seen recently';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Last seen recently';
+
+  const diffMs = Date.now() - date.getTime();
+  const mins = Math.floor(diffMs / (1000 * 60));
+  if (mins < 1) return 'Last seen just now';
+  if (mins < 60) return `Last seen ${mins}m ago`;
+
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `Last seen ${hours}h ago`;
+
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `Last seen ${days}d ago`;
+
+  return `Last seen ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
 }
 
 function fmt(val, other) {
@@ -52,6 +75,46 @@ function toTitleCaseLabel(value) {
   if (!value) return '';
   const normalized = String(value).replaceAll('_', ' ').toLowerCase();
   return normalized.replace(/\b\w/g, (m) => m.toUpperCase());
+}
+
+function slugifyName(value) {
+  const text = String(value || 'profile').trim().toLowerCase();
+  return text
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '') || 'profile';
+}
+
+function encodeProfileIdToken(profileId) {
+  try {
+    return btoa(profileId)
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/g, '');
+  } catch {
+    return '';
+  }
+}
+
+function decodeProfileIdToken(token) {
+  if (!token) return '';
+  try {
+    const normalized = token.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
+    return atob(padded);
+  } catch {
+    return '';
+  }
+}
+
+function extractProfileIdFromSlugParam(routeSlug) {
+  if (!routeSlug || routeSlug === 'view') return '';
+  const separatorIndex = routeSlug.lastIndexOf('~');
+  if (separatorIndex === -1) return routeSlug;
+
+  const token = routeSlug.slice(separatorIndex + 1);
+  return decodeProfileIdToken(token);
 }
 
 function InfoRow({ label, value }) {
@@ -80,7 +143,7 @@ export function ProfileViewScreen() {
   const navigate = useNavigate();
   const location = useLocation();
   const { slug } = useParams();
-  const { user, profileId: ctxProfileId } = useAuthContext();
+  const { user, profileId: ctxProfileId, token } = useAuthContext();
 
   const moreRef = useRef(null);
   const profileMenuRef = useRef(null);
@@ -90,7 +153,6 @@ export function ProfileViewScreen() {
   const [liked, setLiked] = useState(false);
   const [interestSent, setInterestSent] = useState(false);
   const [interestReceived, setInterestReceived] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [interactionLoading, setInteractionLoading] = useState(false);
   const [reportLoading, setReportLoading] = useState(false);
@@ -101,6 +163,17 @@ export function ProfileViewScreen() {
   const [showLogout, setShowLogout] = useState(false);
   const [showRevokeConfirm, setShowRevokeConfirm] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareMode, setShareMode] = useState('normal');
+  const [shareLoading, setShareLoading] = useState(false);
+  const [expiringShareUrl, setExpiringShareUrl] = useState('');
+  const [shareError, setShareError] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [denied, setDenied] = useState(false);
+  const [interestDenied, setInterestDenied] = useState(false);
+  const [hideConfirmOpen, setHideConfirmOpen] = useState(false);
+  const [blockConfirmOpen, setBlockConfirmOpen] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -109,7 +182,8 @@ export function ProfileViewScreen() {
   const [kundaliLoading, setKundaliLoading] = useState(false);
   const [kundaliError, setKundaliError] = useState('');
   const [myProfile, setMyProfile] = useState(null);
-  const selectedProfileId = location.state?.profileId || '';
+  const [profileOnline, setProfileOnline] = useState(null);
+  const selectedProfileId = location.state?.profileId || extractProfileIdFromSlugParam(slug);
 
   const displayName = user?.fullName || user?.name || 'User';
   const displayInitials = displayName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
@@ -124,10 +198,10 @@ export function ProfileViewScreen() {
   }, []);
 
   useEffect(() => {
-    if (slug === 'view' || !selectedProfileId) {
+    if (!selectedProfileId) {
       navigate('/search', { replace: true });
     }
-  }, [navigate, selectedProfileId, slug]);
+  }, [navigate, selectedProfileId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -158,7 +232,15 @@ export function ProfileViewScreen() {
             setLiked(Boolean(interactionStatus.liked));
             setShortlisted(interactionStatus.shortlisted);
             setHidden(Boolean(interactionStatus.skipped));
-            setBlocked(blockStatus.blocked);
+            setDenied(Boolean(interactionStatus.denied));
+            setInterestDenied(Boolean(interactionStatus.interestDenied));
+            const isBlocked = Boolean(blockStatus.blocked);
+            setBlocked(isBlocked);
+            if (isBlocked) {
+              toast('This profile is blocked. Unblock to enable actions.', {
+                position: 'top-center',
+              });
+            }
             setMyProfile(ownProfile);
           }
         } catch (_) {
@@ -198,6 +280,44 @@ export function ProfileViewScreen() {
     };
   }, [ctxProfileId, selectedProfileId]);
 
+  const { getOnlineStatus, showOnlineStatus } = usePresence();
+  const profileUserId = profile?.candidateUserId || profile?.createdByUserId;
+  const globalOnlineStatus = getOnlineStatus(profileUserId);
+
+  useEffect(() => {
+    if (!token || user?.role !== 'CANDIDATE' || !profile?.id) {
+      setProfileOnline(null);
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    const loadInitialPresence = async () => {
+      try {
+        const conversations = await getChatConversations();
+        if (cancelled) return;
+
+        const match = (conversations || []).find((item) => (
+          item?.otherUser?.profileId === profile.id || item?.otherUser?.userId === profileUserId
+        ));
+
+        if (match) {
+          setProfileOnline(Boolean(match.otherUser?.online));
+        } else {
+          setProfileOnline(globalOnlineStatus);
+        }
+      } catch {
+        if (!cancelled) {
+          setProfileOnline(globalOnlineStatus);
+        }
+      }
+    };
+
+    void loadInitialPresence();
+
+    return undefined;
+  }, [profile?.id, profileUserId, token, user?.role, globalOnlineStatus]);
+
   const derived = useMemo(() => {
     if (!profile) return null;
 
@@ -227,6 +347,11 @@ export function ProfileViewScreen() {
 
     const occupationPrimary = [cleanText(profile.occupation), cleanText(profile.workCity)].filter(Boolean).join(', ');
 
+    // Determine photo visibility
+    const photoVisibility = profile.candidateUser?.settings?.photoVisibility || profile.createdByUser?.settings?.photoVisibility || 'MATCHES';
+    const showLastSeen = (profile.candidateUser?.settings?.showLastSeen ?? profile.createdByUser?.settings?.showLastSeen) ?? false;
+    const lastSeenAt = profile.candidateUser?.lastSeenAt || profile.createdByUser?.lastSeenAt || null;
+
     return {
       photos,
       fullName,
@@ -246,19 +371,38 @@ export function ProfileViewScreen() {
       relativesByCategory: rels,
       educationPrimary,
       occupationPrimary,
+      photoVisibility,
+      showLastSeen,
+      lastSeenAt,
     };
   }, [profile]);
 
   const isOwnProfile = Boolean(profile?.id && ctxProfileId && profile.id === ctxProfileId);
   const interestAccepted = Boolean(interestSent && interestReceived);
+  const hasMatch = interestAccepted || liked || shortlisted;
+  const actionsDisabledByBlock = blocked;
+  
+  // Determine if photos can be shown based on visibility setting
+  const canShowPhotos = isOwnProfile || derived?.photoVisibility === 'ALL' || (derived?.photoVisibility === 'MATCHES' && hasMatch);
+  
+  // Only show live status if: viewing someone else's profile, user is candidate, status is known, and showOnlineStatus is enabled
+  const showLiveStatus = !isOwnProfile && user?.role === 'CANDIDATE' && profileOnline !== null && showOnlineStatus;
+  const canRenderPresenceBadge = showLiveStatus && (profileOnline || derived?.showLastSeen);
+  const normalShareSlug = profile?.id ? `${slugifyName(profile?.candidateFullName || 'profile')}~${encodeProfileIdToken(profile.id)}` : '';
+  const normalShareUrl = normalShareSlug ? `${window.location.origin}/profile/${normalShareSlug}` : '';
+  const activeShareUrl = shareMode === 'expiring' ? expiringShareUrl : normalShareUrl;
 
   async function handleSendInterest() {
-    if (interactionLoading) return;
+    if (interactionLoading || hidden || actionsDisabledByBlock) return;
     setInteractionLoading(true);
     try {
       const newVal = !interestSent;
       const result = await setProfileInteraction(profile.id, 'INTEREST', newVal);
       setInterestSent(Boolean(result.interestSent));
+      setInterestReceived(Boolean(result.interestReceived));
+      setHidden(Boolean(result.skipped));
+      setDenied(Boolean(result.denied));
+      setInterestDenied(Boolean(result.interestDenied));
     } catch (err) {
       console.error('Failed to send interest:', err?.response?.data?.message || err.message);
     } finally {
@@ -267,14 +411,17 @@ export function ProfileViewScreen() {
   }
 
   async function handleAcceptInterest() {
-    if (interactionLoading || !profile?.id) return;
+    if (interactionLoading || !profile?.id || hidden || actionsDisabledByBlock) return;
     setInteractionLoading(true);
     try {
       await setProfileInteraction(profile.id, 'SKIP', false);
+      await setProfileInteraction(profile.id, 'DENY', false);
       const result = await setProfileInteraction(profile.id, 'INTEREST', true);
       setInterestSent(Boolean(result.interestSent));
       setInterestReceived(Boolean(result.interestReceived));
       setHidden(Boolean(result.skipped));
+      setDenied(Boolean(result.denied));
+      setInterestDenied(Boolean(result.interestDenied));
     } catch (err) {
       console.error('Failed to accept interest:', err?.response?.data?.message || err.message);
     } finally {
@@ -283,14 +430,21 @@ export function ProfileViewScreen() {
   }
 
   async function handleDenyInterest() {
-    if (interactionLoading || !profile?.id) return;
+    if (interactionLoading || !profile?.id || hidden || actionsDisabledByBlock) return;
     setInteractionLoading(true);
     try {
+      // Deny incoming request without hiding the profile.
       await setProfileInteraction(profile.id, 'INTEREST', false);
-      const result = await setProfileInteraction(profile.id, 'SKIP', true);
+      await setProfileInteraction(profile.id, 'SKIP', false);
+      const result = await setProfileInteraction(profile.id, 'DENY', true);
+
       setInterestSent(Boolean(result.interestSent));
       setInterestReceived(Boolean(result.interestReceived));
+      setLiked(Boolean(result.liked));
+      setShortlisted(Boolean(result.shortlisted));
       setHidden(Boolean(result.skipped));
+      setDenied(Boolean(result.denied));
+      setInterestDenied(Boolean(result.interestDenied));
     } catch (err) {
       console.error('Failed to deny interest:', err?.response?.data?.message || err.message);
     } finally {
@@ -299,7 +453,7 @@ export function ProfileViewScreen() {
   }
 
   async function handleLike() {
-    if (interactionLoading) return;
+    if (interactionLoading || actionsDisabledByBlock) return;
     setInteractionLoading(true);
     try {
       const newVal = !liked;
@@ -313,7 +467,7 @@ export function ProfileViewScreen() {
   }
 
   async function handleShortlist() {
-    if (interactionLoading) return;
+    if (interactionLoading || actionsDisabledByBlock) return;
     setInteractionLoading(true);
     try {
       const newVal = !shortlisted;
@@ -326,56 +480,90 @@ export function ProfileViewScreen() {
     }
   }
 
-  async function handleHide() {
-    if (interactionLoading) return;
+  function handleHideProfile() {
+    if (actionsDisabledByBlock) return;
+    setHideConfirmOpen(true);
+  }
+
+  async function setHiddenState(nextHidden) {
+    if (interactionLoading || actionsDisabledByBlock) return;
     setInteractionLoading(true);
     try {
-      const newVal = !hidden;
-      const result = await setProfileInteraction(profile.id, 'SKIP', newVal);
+      const result = await setProfileInteraction(profile.id, 'SKIP', nextHidden);
       const nowHidden = Boolean(result.skipped);
       setHidden(nowHidden);
+      setDenied(Boolean(result.denied));
+      setInterestDenied(Boolean(result.interestDenied));
+      
       if (nowHidden) {
+        // Backend hides + resets interaction state for both profiles.
+        setLiked(false);
+        setShortlisted(false);
+        setInterestSent(false);
+        setInterestReceived(false);
+        setDenied(false);
+        setInterestDenied(false);
         sessionStorage.setItem('wani_search_tab', 'Hidden');
       } else {
         sessionStorage.removeItem('wani_search_tab');
       }
     } catch (err) {
-      console.error('Failed to hide profile:', err?.response?.data?.message || err.message);
+      console.error('Failed to update hidden status:', err?.response?.data?.message || err.message);
     } finally {
       setInteractionLoading(false);
     }
   }
 
-  async function handleShareProfile() {
-    if (!profile?.id) return;
+  async function handleConfirmHideProfile() {
+    setHideConfirmOpen(false);
+    await setHiddenState(true);
+  }
 
-    let url = window.location.href;
+  async function handleUnhideProfile() {
+    await setHiddenState(false);
+  }
+
+  async function handleShareProfile() {
+    if (!profile?.id || actionsDisabledByBlock) return;
+
+    setShareOpen(true);
+    setShareMode('normal');
+    setShareError('');
+    setCopied(false);
+  }
+
+  async function handleSelectShareMode(nextMode) {
+    setShareMode(nextMode);
+    setShareError('');
+    setCopied(false);
+
+    if (nextMode !== 'expiring' || expiringShareUrl || shareLoading || !profile?.id) return;
+
+    if (shareLoading) return;
+
+    setShareLoading(true);
     try {
       const linkData = await createSharedProfileLink(profile.id);
       if (linkData?.path) {
-        url = `${window.location.origin}${linkData.path}`;
+        setExpiringShareUrl(`${window.location.origin}${linkData.path}`);
+      } else {
+        setExpiringShareUrl(window.location.href);
       }
     } catch (err) {
       console.error('Failed to create share link:', err?.response?.data?.message || err.message);
-      alert('Unable to generate secure share link right now. Please try again.');
-      return;
+      setShareError('Unable to generate expiring share link right now. Please try again.');
+    } finally {
+      setShareLoading(false);
     }
+  }
 
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: `${derived.fullName} - Wani Connect`,
-          text: `Check out ${derived.fullName}'s profile on Wani Connect`,
-          url,
-        });
-      } catch (_) {}
-    } else {
-      try {
-        await navigator.clipboard.writeText(url);
-        alert('Profile link copied to clipboard!');
-      } catch (_) {
-        alert(`Share this link: ${url}`);
-      }
+  async function handleCopyShareLink() {
+    if (!activeShareUrl) return;
+    try {
+      await navigator.clipboard.writeText(activeShareUrl);
+      setCopied(true);
+    } catch (_) {
+      setShareError('Could not copy the link. Please copy it manually.');
     }
   }
 
@@ -393,15 +581,28 @@ export function ProfileViewScreen() {
     }
   }
 
-  async function handleBlock() {
+  function requestBlockToggle() {
+    if (blockLoading || !profile?.id) return;
+    setMoreOpen(false);
+    setBlockConfirmOpen(true);
+  }
+
+  async function handleConfirmBlockToggle() {
     if (blockLoading) return;
     setBlockLoading(true);
     try {
       const result = await toggleBlock(profile.id);
-      setBlocked(result.blocked);
-      setMoreOpen(false);
+      const isNowBlocked = Boolean(result?.blocked);
+      setBlocked(isNowBlocked);
+      setBlockConfirmOpen(false);
+      toast.success(isNowBlocked ? 'Profile blocked successfully.' : 'Profile unblocked successfully.', {
+        position: 'top-center',
+      });
     } catch (err) {
       console.error('Failed to block:', err?.response?.data?.message || err.message);
+      toast.error(err?.response?.data?.message || 'Unable to update block status right now.', {
+        position: 'top-center',
+      });
     } finally {
       setBlockLoading(false);
     }
@@ -546,29 +747,37 @@ export function ProfileViewScreen() {
             <div className='lg:col-span-2 flex flex-col gap-4 sm:gap-5'>
               <div className='bg-white rounded-2xl overflow-hidden shadow-[0px_2px_12px_rgba(0,0,0,0.05)]'>
                 <div className='relative' style={{ aspectRatio: '3/4' }}>
-                  <ImageWithFallback src={derived.photos[photoIndex]} alt={derived.fullName} className='w-full h-full object-cover' />
-                  <div className='absolute top-3 left-3 flex items-center gap-1.5 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-full'>
-                    <span className='w-2 h-2 bg-[#22C55E] rounded-full' />
-                    <span className='text-xs font-medium text-[#1A1A1A]'>Profile active</span>
-                  </div>
-                  <div className='absolute top-3 right-3 flex items-center gap-1.5 bg-black/50 backdrop-blur-sm px-2.5 py-1 rounded-full'>
-                    <Camera className='w-3 h-3 text-white' />
-                    <span className='text-xs text-white'>{photoIndex + 1}/{derived.photos.length}</span>
-                  </div>
-                  {derived.photos.length > 1 && (
+                  {canShowPhotos ? (
+                    <ImageWithFallback src={derived.photos[photoIndex]} alt={derived.fullName} className='w-full h-full object-cover' />
+                  ) : (
+                    <PhotoVisibilityPlaceholder
+                      photoVisibility={derived.photoVisibility}
+                      isMatch={hasMatch}
+                      className='w-full h-full'
+                    />
+                  )}
+                  {canShowPhotos && (
                     <>
-                      <button
-                        onClick={() => setPhotoIndex((i) => (i - 1 + derived.photos.length) % derived.photos.length)}
-                        className='absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-black/40 hover:bg-black/60 rounded-full flex items-center justify-center text-white transition-colors'
-                      >
-                        <ChevronLeft className='w-4 h-4' />
-                      </button>
-                      <button
-                        onClick={() => setPhotoIndex((i) => (i + 1) % derived.photos.length)}
-                        className='absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-black/40 hover:bg-black/60 rounded-full flex items-center justify-center text-white transition-colors'
-                      >
-                        <ChevronRight className='w-4 h-4' />
-                      </button>
+                      <div className='absolute top-3 right-3 flex items-center gap-1.5 bg-black/50 backdrop-blur-sm px-2.5 py-1 rounded-full'>
+                        <Camera className='w-3 h-3 text-white' />
+                        <span className='text-xs text-white'>{photoIndex + 1}/{derived.photos.length}</span>
+                      </div>
+                      {derived.photos.length > 1 && (
+                        <>
+                          <button
+                            onClick={() => setPhotoIndex((i) => (i - 1 + derived.photos.length) % derived.photos.length)}
+                            className='absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-black/40 hover:bg-black/60 rounded-full flex items-center justify-center text-white transition-colors'
+                          >
+                            <ChevronLeft className='w-4 h-4' />
+                          </button>
+                          <button
+                            onClick={() => setPhotoIndex((i) => (i + 1) % derived.photos.length)}
+                            className='absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-black/40 hover:bg-black/60 rounded-full flex items-center justify-center text-white transition-colors'
+                          >
+                            <ChevronRight className='w-4 h-4' />
+                          </button>
+                        </>
+                      )}
                     </>
                   )}
                   <div className='absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/70 to-transparent' />
@@ -580,7 +789,7 @@ export function ProfileViewScreen() {
                     </div>
                   </div>
                 </div>
-                {derived.photos.length > 1 && (
+                {canShowPhotos && derived.photos.length > 1 && (
                   <div className='flex gap-2 p-3'>
                     {derived.photos.map((photo, i) => (
                       <button
@@ -656,21 +865,54 @@ export function ProfileViewScreen() {
               />
 
               <div className='bg-white rounded-2xl p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] flex flex-col gap-3'>
-                {interestReceived && !interestSent ? (
+                {hidden ? (
+                  <div className='flex items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-2.5'>
+                    <span className='inline-flex items-center gap-1.5 text-sm font-medium text-[#374151]'>
+                      <Eye className='w-4 h-4' />
+                      Hidden
+                    </span>
+                  </div>
+                ) : interestReceived && !interestSent && !denied ? (
                   <div className='grid grid-cols-2 gap-2'>
                     <button
                       onClick={handleAcceptInterest}
-                      disabled={interactionLoading || isOwnProfile}
+                      disabled={interactionLoading || isOwnProfile || blocked}
                       className='w-full py-3 rounded-xl font-medium text-sm text-white bg-[#22C55E] hover:bg-[#16A34A] transition-colors disabled:opacity-60 disabled:cursor-not-allowed'
                     >
                       {interactionLoading ? 'Updating...' : 'Accept Interest'}
                     </button>
                     <button
                       onClick={handleDenyInterest}
-                      disabled={interactionLoading || isOwnProfile}
+                      disabled={interactionLoading || isOwnProfile || blocked}
                       className='w-full py-3 rounded-xl font-medium text-sm text-[#6B7280] bg-[#F3F4F6] hover:bg-[#E5E7EB] transition-colors disabled:opacity-60 disabled:cursor-not-allowed'
                     >
                       {interactionLoading ? 'Updating...' : 'Deny'}
+                    </button>
+                  </div>
+                ) : interestDenied ? (
+                  <button
+                    disabled
+                    className='w-full py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] disabled:opacity-90 disabled:cursor-default'
+                  >
+                    <X className='w-4 h-4' />
+                    {`Interest Denied by ${derived.fullName}`}
+                  </button>
+                ) : denied && !interestSent ? (
+                  <div className='grid grid-cols-2 gap-2'>
+                    <button
+                      disabled
+                      className='w-full py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 bg-[#F3F4F6] text-[#6B7280] border border-[#E5E7EB] disabled:opacity-90 disabled:cursor-default'
+                    >
+                      <X className='w-4 h-4' />
+                      You Denied
+                    </button>
+                    <button
+                      onClick={handleSendInterest}
+                      disabled={interactionLoading || isOwnProfile || hidden || blocked}
+                      className='w-full py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-60 disabled:cursor-not-allowed bg-gradient-to-r from-[#6C5CE7] to-[#A29BFE] text-white hover:opacity-90'
+                    >
+                      <Handshake className='w-4 h-4' />
+                      {interactionLoading ? 'Updating...' : 'Send Interest Again'}
                     </button>
                   </div>
                 ) : (
@@ -680,12 +922,12 @@ export function ProfileViewScreen() {
                         disabled
                         className='w-full py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 bg-[#22C55E] text-white disabled:opacity-80 disabled:cursor-default'
                       >
-                        <Heart className='w-4 h-4 fill-white' />
+                        <Handshake className='w-4 h-4' />
                         {interestAccepted ? 'Interest Accepted' : 'Interest Sent'}
                       </button>
                       <button
                         onClick={() => setShowRevokeConfirm(true)}
-                        disabled={interactionLoading || isOwnProfile}
+                        disabled={interactionLoading || isOwnProfile || blocked}
                         className='w-full py-3 rounded-xl font-medium text-sm text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] hover:bg-[#FEE2E2] transition-colors disabled:opacity-60 disabled:cursor-not-allowed'
                       >
                         Revoke Interest
@@ -694,53 +936,60 @@ export function ProfileViewScreen() {
                   ) : (
                     <button
                       onClick={handleSendInterest}
-                      disabled={interactionLoading || isOwnProfile}
+                      disabled={interactionLoading || isOwnProfile || blocked}
                       className='w-full py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-60 disabled:cursor-not-allowed bg-gradient-to-r from-[#6C5CE7] to-[#A29BFE] text-white hover:opacity-90'
                     >
-                      <Heart className='w-4 h-4' />
+                      <Handshake className='w-4 h-4' />
                       {interactionLoading ? 'Updating...' : 'Send Interest'}
                     </button>
                   )
                 )}
-                <button
-                  onClick={() => navigate(`/chat/${profile.id}`)}
-                  disabled={!isOwnProfile && !(interestSent && interestReceived)}
-                  className='w-full py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 border border-[#6C5CE7] text-[#6C5CE7] hover:bg-[#6C5CE715] transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
-                >
-                  <MessageCircle className='w-4 h-4' />
-                  {!isOwnProfile && !(interestSent && interestReceived) ? 'Chat Locked' : 'Send Message'}
-                </button>
+                {user?.role !== 'CREATOR' && (
+                  <button
+                    onClick={() => navigate(`/chat/${profile.id}`)}
+                    disabled={blocked || hidden || (!isOwnProfile && !(interestSent && interestReceived))}
+                    className='w-full py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 border border-[#6C5CE7] text-[#6C5CE7] hover:bg-[#6C5CE715] transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+                  >
+                    <MessageCircle className='w-4 h-4' />
+                    {blocked ? 'Blocked' : hidden || (!isOwnProfile && !(interestSent && interestReceived)) ? 'Chat Locked' : 'Send Message'}
+                  </button>
+                )}
                 <div className='grid grid-cols-3 gap-2'>
                   <button
                     onClick={handleLike}
-                    disabled={interactionLoading || isOwnProfile}
-                    className={`py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${liked ? 'border-[#E84393] bg-[#E8439315] text-[#E84393]' : 'border-[#E5E7EB] text-[#6B7280] hover:border-[#E84393] hover:text-[#E84393]'}`}
+                    disabled={interactionLoading || isOwnProfile || hidden || blocked}
+                    className={`py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${liked ? 'border-[#E84393] bg-[#E8439315] text-[#E84393]' : 'border-[#E5E7EB] text-[#E84393] hover:bg-[#E8439310]'}`}
                   >
                     <Heart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
                     {liked ? 'Liked' : 'Like'}
                   </button>
                   <button
                     onClick={handleShortlist}
-                    disabled={interactionLoading || isOwnProfile}
-                    className={`py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${shortlisted ? 'border-[#F59E0B] bg-[#F59E0B15] text-[#F59E0B]' : 'border-[#E5E7EB] text-[#6B7280] hover:border-[#F59E0B] hover:text-[#F59E0B]'}`}
+                    disabled={interactionLoading || isOwnProfile || hidden || blocked}
+                    className={`py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${shortlisted ? 'border-[#F59E0B] bg-[#F59E0B15] text-[#F59E0B]' : 'border-[#E5E7EB] text-[#F59E0B] hover:bg-[#F59E0B10]'}`}
                   >
                     <BookmarkPlus className='w-4 h-4' />
                     {shortlisted ? 'Shortlisted' : 'Shortlist'}
                   </button>
                   <button
-                    onClick={handleHide}
-                    disabled={interactionLoading || isOwnProfile}
-                    className={`py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${hidden ? 'border-[#6B7280] bg-[#6B728015] text-[#374151]' : 'border-[#E5E7EB] text-[#6B7280] hover:border-[#6B7280] hover:text-[#374151]'}`}
+                    onClick={hidden ? handleUnhideProfile : handleHideProfile}
+                    disabled={interactionLoading || isOwnProfile || blocked}
+                    className={`py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${hidden ? 'border-[#6B7280] bg-[#6B728015] text-[#374151]' : 'border-[#E5E7EB] text-[#DC2626] hover:bg-[#FEF2F2]'}`}
                   >
                     <Eye className='w-4 h-4' />
-                    {hidden ? 'Hidden' : 'Hide'}
+                    {hidden ? 'Unhide' : 'Hide Profile'}
                   </button>
                 </div>
+                {blocked && (
+                  <div className='w-full rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-sm text-[#B91C1C]'>
+                    This profile is blocked. Unblock to enable actions.
+                  </div>
+                )}
               </div>
 
               <div className='bg-white rounded-2xl p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.05)]'>
                 <div className='flex gap-2'>
-                  <button onClick={handleShareProfile} className='flex-1 py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5 text-[#6B7280] hover:bg-[#F8F9FB] transition-colors border border-[#E5E7EB]'>
+                  <button onClick={handleShareProfile} disabled={blocked} className='flex-1 py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5 text-[#6B7280] hover:bg-[#F8F9FB] transition-colors border border-[#E5E7EB] disabled:opacity-60 disabled:cursor-not-allowed'>
                     <Share2 className='w-4 h-4' />
                     Share Profile
                   </button>
@@ -759,11 +1008,11 @@ export function ProfileViewScreen() {
                           exit={{ opacity: 0, scale: 0.95, y: -4 }}
                           className='absolute bottom-full right-0 mb-2 w-44 bg-white rounded-xl shadow-[0px_8px_32px_rgba(0,0,0,0.12)] border border-[#E5E7EB] overflow-hidden z-20'
                         >
-                          <button onClick={handleBlock} disabled={blockLoading} className={`w-full flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors disabled:opacity-60 ${blocked ? 'text-[#EF4444] hover:bg-[#FEF2F2]' : 'text-[#6B7280] hover:bg-[#F8F9FB]'}`}>
+                          <button onClick={requestBlockToggle} disabled={blockLoading} className={`w-full flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors disabled:opacity-60 ${blocked ? 'text-[#EF4444] hover:bg-[#FEF2F2]' : 'text-[#6B7280] hover:bg-[#F8F9FB]'}`}>
                             <UserX className='w-4 h-4' />
                             {blocked ? 'Unblock Profile' : 'Block Profile'}
                           </button>
-                          <button onClick={() => { setMoreOpen(false); setReportOpen(true); }} className='w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-[#EF4444] hover:bg-[#FEF2F2] transition-colors'>
+                          <button onClick={() => { setMoreOpen(false); setReportOpen(true); }} disabled={blocked} className='w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-[#EF4444] hover:bg-[#FEF2F2] transition-colors disabled:opacity-60 disabled:cursor-not-allowed'>
                             <Flag className='w-4 h-4' />
                             Report Profile
                           </button>
@@ -785,6 +1034,18 @@ export function ProfileViewScreen() {
                         <CheckCircle className='w-3.5 h-3.5 text-[#22C55E]' />
                         <span className='text-xs font-medium text-[#22C55E]'>Verified</span>
                       </div>
+                      {canRenderPresenceBadge && (
+                        <div
+                          className={`flex items-center gap-1 px-2 py-0.5 rounded-full ${
+                            profileOnline ? 'bg-[#22C55E15]' : 'bg-[#F3F4F6]'
+                          }`}
+                        >
+                          <span className={`w-2 h-2 rounded-full ${profileOnline ? 'bg-[#22C55E]' : 'bg-[#9CA3AF]'}`} />
+                          <span className={`text-xs font-medium ${profileOnline ? 'text-[#22C55E]' : 'text-[#6B7280]'}`}>
+                            {profileOnline ? 'Live Now' : formatLastSeen(derived?.lastSeenAt)}
+                          </span>
+                        </div>
+                      )}
                     </div>
                     <div className='flex items-center gap-2 mt-1 flex-wrap text-sm text-[#6B7280]'>
                       <span>
@@ -1157,6 +1418,137 @@ export function ProfileViewScreen() {
       <AppNavbar />
 
       <AnimatePresence>
+        {blockConfirmOpen && (
+          <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/40'>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.15 }}
+              className='bg-white rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-sm mx-4'
+            >
+              <div className='flex items-center justify-between mb-4'>
+                <h3 className='text-[#1A1A1A] font-semibold text-base'>{blocked ? 'Unblock this profile?' : 'Block this profile?'}</h3>
+                <button onClick={() => setBlockConfirmOpen(false)} className='text-[#9CA3AF] hover:text-[#1A1A1A] transition-colors'>
+                  <X className='w-5 h-5' />
+                </button>
+              </div>
+              <p className='text-sm text-[#6B7280] mb-5 leading-relaxed'>
+                {blocked
+                  ? 'You will restore actions and can interact with this profile again.'
+                  : 'You will block this profile and all actions (interest, like, shortlist, hide, share, report, and chat) will be disabled until you unblock.'}
+              </p>
+              <div className='flex gap-3'>
+                <button
+                  onClick={() => setBlockConfirmOpen(false)}
+                  className='flex-1 py-2.5 border border-[#E5E7EB] rounded-xl text-sm font-medium text-[#6B7280] hover:bg-[#F8F9FB] transition-colors'
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleConfirmBlockToggle}
+                  disabled={blockLoading}
+                  className='flex-1 py-2.5 bg-[#EF4444] text-white rounded-xl text-sm font-medium hover:bg-[#DC2626] transition-colors disabled:opacity-60 disabled:cursor-not-allowed'
+                >
+                  {blockLoading ? 'Updating...' : blocked ? 'Unblock' : 'Block'}
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {shareOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className='fixed inset-0 bg-black/40 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4'
+            onClick={() => setShareOpen(false)}
+          >
+            <motion.div
+              initial={{ y: 20, opacity: 0, scale: 0.98 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: 20, opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.18 }}
+              className='bg-white rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 w-full sm:max-w-xl shadow-[0px_24px_64px_rgba(0,0,0,0.2)]'
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className='flex items-center justify-between mb-4'>
+                <h3 className='text-[#1A1A1A] font-semibold text-lg'>Share profile</h3>
+                <button onClick={() => setShareOpen(false)} className='text-[#6B7280] hover:text-[#1A1A1A] transition-colors'>
+                  <X className='w-5 h-5' />
+                </button>
+              </div>
+
+              <p className='text-sm text-[#6B7280] mb-4'>Share {derived.fullName}'s profile with family and friends.</p>
+
+              <div className='grid grid-cols-2 gap-2 mb-4'>
+                <button
+                  onClick={() => handleSelectShareMode('normal')}
+                  className={`py-2.5 rounded-xl border text-sm font-medium transition-colors ${shareMode === 'normal' ? 'border-[#6C5CE7] bg-[#6C5CE715] text-[#6C5CE7]' : 'border-[#E5E7EB] text-[#6B7280] hover:bg-[#F8F9FB]'}`}
+                >
+                  Normal Link
+                </button>
+                <button
+                  onClick={() => handleSelectShareMode('expiring')}
+                  className={`py-2.5 rounded-xl border text-sm font-medium transition-colors ${shareMode === 'expiring' ? 'border-[#6C5CE7] bg-[#6C5CE715] text-[#6C5CE7]' : 'border-[#E5E7EB] text-[#6B7280] hover:bg-[#F8F9FB]'}`}
+                >
+                  7-Day Expiring Link
+                </button>
+              </div>
+
+              <div className='grid grid-cols-3 sm:grid-cols-5 gap-3 mb-5'>
+                <a
+                  href={activeShareUrl ? `https://wa.me/?text=${encodeURIComponent(`Check out ${derived.fullName}'s profile on Wani Connect: ${activeShareUrl}`)}` : undefined}
+                  target='_blank'
+                  rel='noreferrer'
+                  className={`flex flex-col items-center gap-2 ${activeShareUrl ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'}`}
+                  onClick={(e) => {
+                    if (!activeShareUrl) e.preventDefault();
+                  }}
+                >
+                  <span className='w-12 h-12 rounded-full bg-[#25D366] text-white flex items-center justify-center'>
+                    <svg viewBox='0 0 24 24' className='w-6 h-6 fill-current' aria-hidden='true'>
+                      <path d='M20.52 3.48A11.92 11.92 0 0 0 12.01 0C5.39 0 0 5.39 0 12.01c0 2.12.56 4.19 1.62 6.01L0 24l6.16-1.61a11.9 11.9 0 0 0 5.85 1.5h.01c6.62 0 12-5.39 12-12.01 0-3.21-1.25-6.23-3.5-8.4zM12.02 21.9h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.66.96.98-3.57-.24-.37A9.92 9.92 0 0 1 2.1 12C2.1 6.47 6.5 2.1 12.01 2.1c2.66 0 5.16 1.04 7.03 2.92A9.86 9.86 0 0 1 21.9 12c0 5.52-4.38 9.9-9.88 9.9zm5.43-7.44c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.66.15-.2.3-.76.97-.93 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.66-1.58-.91-2.17-.24-.58-.49-.5-.66-.5h-.56c-.2 0-.52.07-.8.37-.27.3-1.05 1.03-1.05 2.5s1.08 2.9 1.23 3.1c.15.2 2.12 3.24 5.14 4.54.72.31 1.29.5 1.73.64.73.23 1.39.2 1.92.12.59-.09 1.76-.72 2.01-1.42.25-.69.25-1.28.17-1.41-.07-.12-.27-.2-.57-.35z' />
+                    </svg>
+                  </span>
+                  <span className='text-xs text-[#4B5563] text-center'>WhatsApp</span>
+                </a>
+              </div>
+
+              <div className='rounded-2xl border border-[#E5E7EB] bg-[#F8F9FB] p-2 flex items-center gap-2'>
+                <input
+                  value={shareLoading && shareMode === 'expiring' ? 'Generating link...' : (activeShareUrl || '')}
+                  readOnly
+                  className='flex-1 bg-transparent text-sm text-[#1A1A1A] px-2 py-2 outline-none'
+                  placeholder='Share link will appear here'
+                />
+                <button
+                  onClick={handleCopyShareLink}
+                  disabled={!activeShareUrl || (shareLoading && shareMode === 'expiring')}
+                  className='px-4 py-2 rounded-xl bg-white border border-[#E5E7EB] text-sm font-medium text-[#1A1A1A] hover:bg-[#F3F4F6] transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+                >
+                  {copied ? 'Copied' : 'Copy'}
+                </button>
+              </div>
+
+              {shareError && <p className='text-sm text-[#EF4444] mt-3'>{shareError}</p>}
+
+              <p className='mt-4 text-xs leading-relaxed text-[#6B7280] bg-[#F8F9FB] border border-[#E5E7EB] rounded-xl p-3'>
+                {shareMode === 'expiring'
+                  ? 'This unique link is valid for 7 days and expires automatically. People with this link can view only basic profile information. Full profile details are available only to registered users after sign-in.'
+                  : 'This is a normal profile link that opens inside Wani Connect for signed-in users. Registered users can view the complete profile after login.'}
+              </p>
+
+             
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
         {reportOpen && (
           <motion.div
             initial={{ opacity: 0 }}
@@ -1199,6 +1591,47 @@ export function ProfileViewScreen() {
               </button>
             </motion.div>
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {hideConfirmOpen && (
+          <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/40'>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.15 }}
+              className='bg-white rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-sm mx-4'
+            >
+              <div className='flex items-center justify-between mb-4'>
+                <h3 className='text-[#1A1A1A] font-semibold text-base'>Hide this profile?</h3>
+                <button onClick={() => setHideConfirmOpen(false)} className='text-[#9CA3AF] hover:text-[#1A1A1A] transition-colors'>
+                  <X className='w-5 h-5' />
+                </button>
+              </div>
+              <ul className='mb-5 space-y-2 text-sm text-[#4B5563] list-disc pl-5'>
+                <li>You will not be able to chat with this profile.</li>
+                <li>You will need to send interest again if you unhide later.</li>
+                <li>Liked and shortlisted status will be removed.</li>
+              </ul>
+              <div className='flex gap-3'>
+                <button
+                  onClick={() => setHideConfirmOpen(false)}
+                  className='flex-1 py-2.5 border border-[#E5E7EB] rounded-xl text-sm font-medium text-[#6B7280] hover:bg-[#F8F9FB] transition-colors'
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleConfirmHideProfile}
+                  disabled={interactionLoading}
+                  className='flex-1 py-2.5 rounded-xl bg-[#EF4444] text-white font-medium text-sm hover:bg-[#DC2626] transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+                >
+                  {interactionLoading ? 'Hiding...' : 'Hide Profile'}
+                </button>
+              </div>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
 

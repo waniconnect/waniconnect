@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
+import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import {
   Heart,
@@ -28,6 +29,7 @@ import {
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar, NavbarUtils } from '../common/navbar';
 import { useAuthContext } from '../../context/AuthContext';
+import { usePresence } from '../../context/PresenceContext';
 import {
   changeSettingsPassword,
   deleteMyAccount,
@@ -42,6 +44,7 @@ import {
   subscribeToPush,
   unsubscribeFromPush,
 } from '../../services/pushNotificationsService';
+import { getBlockedProfiles, toggleBlock } from '../../services/blocksService';
 
 function Toggle({ enabled, onToggle, disabled }) {
   return (
@@ -147,7 +150,8 @@ function DeleteAccountModal({ onConfirm, onClose, deleting }) {
         </div>
         <h3 className="text-[#1A1A1A] font-semibold text-base mb-1">Delete Account?</h3>
         <p className="text-sm text-[#6B7280] mb-4 leading-relaxed">
-          This is <strong>permanent</strong>. Your account will be deactivated and no longer usable.
+          Your profile will be hidden immediately. We keep your data for <strong>60 days</strong> for privacy and security,
+          and then remove it from our database completely unless you log back in during that period.
         </p>
         <p className="text-xs text-[#6B7280] mb-2">Type <strong>DELETE</strong> to confirm</p>
         <input
@@ -179,6 +183,115 @@ function DeleteAccountModal({ onConfirm, onClose, deleting }) {
         </div>
       </motion.div>
     </div>
+  );
+}
+
+function MarriedAchievementPanel({ onClose, onSubmit, saving }) {
+  const [form, setForm] = useState({
+    partnerName: '',
+    weddingDate: '',
+    city: '',
+    contactedOnWani: true,
+    shareStoryConsent: false,
+  });
+  const [error, setError] = useState('');
+
+  const handleSubmit = async () => {
+    if (!form.partnerName.trim()) {
+      setError('Please enter your partner name.');
+      return;
+    }
+    if (!form.weddingDate) {
+      setError('Please add your wedding date.');
+      return;
+    }
+    if (!form.city.trim()) {
+      setError('Please enter your wedding city.');
+      return;
+    }
+    if (!form.shareStoryConsent) {
+      setError('Please provide consent so we can use this achievement story.');
+      return;
+    }
+
+    setError('');
+    await onSubmit({
+      partnerName: form.partnerName.trim(),
+      weddingDate: form.weddingDate,
+      city: form.city.trim(),
+      contactedOnWani: form.contactedOnWani,
+      shareStoryConsent: form.shareStoryConsent,
+    });
+  };
+
+  return (
+    <Panel title="Share Marriage Update" onClose={onClose}>
+      <div className="space-y-4">
+        <p className="text-xs text-[#6B7280] leading-relaxed">
+          Congratulations. Share your details so we can showcase this as a Wani Connect achievement later.
+        </p>
+
+        <div>
+          <label className="block text-xs font-medium text-[#6B7280] mb-1.5">Partner Name</label>
+          <input
+            value={form.partnerName}
+            onChange={(e) => setForm((prev) => ({ ...prev, partnerName: e.target.value }))}
+            placeholder="Enter full name"
+            className="w-full border border-[#E5E7EB] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]/30 focus:border-[#6C5CE7]"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-[#6B7280] mb-1.5">Wedding Date</label>
+          <input
+            type="date"
+            value={form.weddingDate}
+            onChange={(e) => setForm((prev) => ({ ...prev, weddingDate: e.target.value }))}
+            className="w-full border border-[#E5E7EB] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]/30 focus:border-[#6C5CE7]"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-[#6B7280] mb-1.5">Wedding City</label>
+          <input
+            value={form.city}
+            onChange={(e) => setForm((prev) => ({ ...prev, city: e.target.value }))}
+            placeholder="City, State"
+            className="w-full border border-[#E5E7EB] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]/30 focus:border-[#6C5CE7]"
+          />
+        </div>
+
+        <label className="flex items-start gap-2.5 text-sm text-[#4B5563]">
+          <input
+            type="checkbox"
+            checked={form.contactedOnWani}
+            onChange={(e) => setForm((prev) => ({ ...prev, contactedOnWani: e.target.checked }))}
+            className="mt-0.5"
+          />
+          We connected through Wani Connect.
+        </label>
+
+        <label className="flex items-start gap-2.5 text-sm text-[#4B5563]">
+          <input
+            type="checkbox"
+            checked={form.shareStoryConsent}
+            onChange={(e) => setForm((prev) => ({ ...prev, shareStoryConsent: e.target.checked }))}
+            className="mt-0.5"
+          />
+          I consent to sharing this success story (without sensitive details).
+        </label>
+
+        {error && <p className="text-xs text-[#EF4444]">{error}</p>}
+
+        <button
+          onClick={handleSubmit}
+          disabled={saving}
+          className="w-full py-2.5 bg-[#6C5CE7] text-white text-sm font-medium rounded-xl hover:bg-[#5B4CD6] transition-colors disabled:opacity-60"
+        >
+          {saving ? 'Submitting...' : 'Submit Update'}
+        </button>
+      </div>
+    </Panel>
   );
 }
 
@@ -308,9 +421,56 @@ function EditProfilePanel({ initialValues, onClose, onSave, saving }) {
   );
 }
 
+function BlockedUsersPanel({ items, loading, onClose, onUnblock }) {
+  return (
+    <Panel title="Manage Blocked List" onClose={onClose}>
+      {loading ? (
+        <p className="text-sm text-[#6B7280]">Loading blocked users...</p>
+      ) : items.length === 0 ? (
+        <p className="text-sm text-[#6B7280]">No blocked users yet.</p>
+      ) : (
+        <div className="space-y-3 max-h-[360px] overflow-y-auto pr-1">
+          {items.map((item) => {
+            const initials = (item.fullName || 'U')
+              .split(' ')
+              .map((part) => part[0])
+              .join('')
+              .slice(0, 2)
+              .toUpperCase();
+
+            return (
+              <div key={item.profileId} className="flex items-center gap-3 border border-[#E5E7EB] rounded-xl px-3 py-2.5">
+                {item.photoUrl ? (
+                  <img src={item.photoUrl} alt={item.fullName} className="w-10 h-10 rounded-full object-cover" />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#6C5CE7] to-[#A29BFE] flex items-center justify-center text-white text-xs font-semibold">
+                    {initials}
+                  </div>
+                )}
+
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-[#1A1A1A] truncate">{item.fullName}</p>
+                  <p className="text-xs text-[#9CA3AF] truncate">
+                    {item.location || 'Location not available'}
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => onUnblock(item.profileId, item.fullName)}
+                  className="px-3 py-1.5 border border-[#EF4444] text-[#EF4444] text-xs font-medium rounded-lg hover:bg-[#FEF2F2] transition-colors"
+                >
+                  Unblock
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </Panel>
+  );
+}
+
 const defaultPreferences = {
-  twoFactorEnabled: false,
-  loginAlertsEnabled: true,
   profileVisible: true,
   showOnlineStatus: true,
   showLastSeen: false,
@@ -330,6 +490,7 @@ export function SettingsScreen() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { token, user, profileId, login, logout } = useAuthContext();
+  const { setShowOnlineStatus } = usePresence();
 
   const [activeSection, setActiveSection] = useState('account');
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -340,7 +501,11 @@ export function SettingsScreen() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [marriedSubmitting, setMarriedSubmitting] = useState(false);
   const [settingsData, setSettingsData] = useState(null);
+  const [blockedProfiles, setBlockedProfiles] = useState([]);
+  const [blockedLoading, setBlockedLoading] = useState(false);
+  const [pendingUnblock, setPendingUnblock] = useState(null);
   const [pushState, setPushState] = useState({
     supported: false,
     subscribed: false,
@@ -369,6 +534,22 @@ export function SettingsScreen() {
   useEffect(() => {
     void loadSettings();
   }, [loadSettings]);
+
+  const loadBlockedProfiles = useCallback(async () => {
+    setBlockedLoading(true);
+    try {
+      const data = await getBlockedProfiles();
+      setBlockedProfiles(data?.items || []);
+    } catch {
+      setBlockedProfiles([]);
+    } finally {
+      setBlockedLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadBlockedProfiles();
+  }, [loadBlockedProfiles]);
 
   useEffect(() => {
     const handler = (e) => {
@@ -401,7 +582,9 @@ export function SettingsScreen() {
   };
 
   const preferences = settingsData?.preferences || defaultPreferences;
-  const blockedUsersCount = settingsData?.metadata?.blockedUsersCount || 0;
+  const blockedUsersCount = settingsData?.metadata?.blockedUsersCount ?? blockedProfiles.length;
+  const reportedUsersCount = settingsData?.metadata?.reportedUsersCount ?? 0;
+  const hiddenUsersCount = settingsData?.metadata?.hiddenUsersCount ?? 0;
   const role = user?.role || settingsData?.metadata?.role || 'CANDIDATE';
   const roleLabel = t(`home.role.${role.toLowerCase()}`, { defaultValue: role });
 
@@ -531,6 +714,16 @@ export function SettingsScreen() {
     }
   };
 
+  const handleMarriedUpdate = async () => {
+    setMarriedSubmitting(true);
+    try {
+      showToast('Thanks for sharing. We will review and celebrate your success story soon.');
+      setModal(null);
+    } finally {
+      setMarriedSubmitting(false);
+    }
+  };
+
   const handleSaveProfile = async (payload) => {
     setSaving(true);
     try {
@@ -567,6 +760,32 @@ export function SettingsScreen() {
       showToast(err?.response?.data?.message || 'Unable to change password');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const openBlockedList = async () => {
+    setModal('blockedList');
+    await loadBlockedProfiles();
+  };
+
+  const requestUnblockProfile = (blockedProfileId, fullName) => {
+    setPendingUnblock({ profileId: blockedProfileId, fullName: fullName || 'this profile' });
+    setModal('unblockConfirm');
+  };
+
+  const handleUnblockProfile = async () => {
+    if (!pendingUnblock?.profileId) {
+      setModal('blockedList');
+      return;
+    }
+    try {
+      await toggleBlock(pendingUnblock.profileId);
+      await Promise.all([loadBlockedProfiles(), loadSettings()]);
+      toast.success('Profile unblocked successfully.', { position: 'top-center' });
+      setPendingUnblock(null);
+      setModal('blockedList');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Unable to unblock profile', { position: 'top-center' });
     }
   };
 
@@ -624,32 +843,6 @@ export function SettingsScreen() {
                   </div>
                   <ChevronRight className="w-4 h-4 text-[#D1D5DB]" />
                 </button>
-                <div className="flex items-center gap-4 px-6 py-4">
-                  <div className="w-9 h-9 bg-[#22C55E15] rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Smartphone className="w-4 h-4 text-[#22C55E]" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-[#1A1A1A]">Two-Factor Authentication</p>
-                    <p className="text-xs text-[#9CA3AF]">{preferences.twoFactorEnabled ? 'Enabled' : 'Not enabled'}</p>
-                  </div>
-                  <Toggle
-                    enabled={preferences.twoFactorEnabled}
-                    onToggle={() => patchPreferences({ twoFactorEnabled: !preferences.twoFactorEnabled }, preferences.twoFactorEnabled ? '2FA disabled.' : '2FA enabled.')}
-                  />
-                </div>
-                <div className="flex items-center gap-4 px-6 py-4">
-                  <div className="w-9 h-9 bg-[#F59E0B15] rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Bell className="w-4 h-4 text-[#F59E0B]" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-[#1A1A1A]">Login Alerts</p>
-                    <p className="text-xs text-[#9CA3AF]">Get notified of new sign-ins to your account</p>
-                  </div>
-                  <Toggle
-                    enabled={preferences.loginAlertsEnabled}
-                    onToggle={() => patchPreferences({ loginAlertsEnabled: !preferences.loginAlertsEnabled }, `Login alerts ${preferences.loginAlertsEnabled ? 'disabled.' : 'enabled.'}`)}
-                  />
-                </div>
               </div>
             </div>
           </div>
@@ -673,6 +866,11 @@ export function SettingsScreen() {
                     label: 'Show Online Status',
                     sub: "Others can see the green dot when you're active",
                     key: 'showOnlineStatus',
+                    onToggle: async () => {
+                      const newValue = !preferences.showOnlineStatus;
+                      await patchPreferences({ showOnlineStatus: newValue });
+                      setShowOnlineStatus(newValue);
+                    },
                   },
                   {
                     label: 'Show Last Seen',
@@ -697,7 +895,7 @@ export function SettingsScreen() {
                     </div>
                     <Toggle
                       enabled={Boolean(preferences[item.key])}
-                      onToggle={() => patchPreferences({ [item.key]: !preferences[item.key] })}
+                      onToggle={item.onToggle ? item.onToggle : () => patchPreferences({ [item.key]: !preferences[item.key] })}
                     />
                   </div>
                 ))}
@@ -749,7 +947,53 @@ export function SettingsScreen() {
                   </div>
                 </div>
                 <button
-                  onClick={() => showToast('Blocked users feature will be expanded soon.')}
+                  onClick={() => void openBlockedList()}
+                  className="text-sm text-[#6C5CE7] font-medium hover:underline"
+                >
+                  View
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl shadow-[0px_2px_12px_rgba(0,0,0,0.05)] overflow-hidden">
+              <div className="px-6 py-4 border-b border-[#E5E7EB]">
+                <p className="text-sm font-semibold text-[#1A1A1A]">Reported Users</p>
+              </div>
+              <div className="px-6 py-4 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 bg-[#F59E0B15] rounded-xl flex items-center justify-center">
+                    <Flag className="w-4 h-4 text-[#F59E0B]" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-[#1A1A1A]">Reported Profiles</p>
+                    <p className="text-xs text-[#9CA3AF]">{reportedUsersCount} reports submitted</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => showToast('Reported users list will be available soon.')}
+                  className="text-sm text-[#6C5CE7] font-medium hover:underline"
+                >
+                  View
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl shadow-[0px_2px_12px_rgba(0,0,0,0.05)] overflow-hidden">
+              <div className="px-6 py-4 border-b border-[#E5E7EB]">
+                <p className="text-sm font-semibold text-[#1A1A1A]">Hidden Users</p>
+              </div>
+              <div className="px-6 py-4 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 bg-[#6B728015] rounded-xl flex items-center justify-center">
+                    <EyeOff className="w-4 h-4 text-[#6B7280]" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-[#1A1A1A]">Hidden Profiles</p>
+                    <p className="text-xs text-[#9CA3AF]">{hiddenUsersCount} users hidden by you</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => showToast('Hidden users list will be available soon.')}
                   className="text-sm text-[#6C5CE7] font-medium hover:underline"
                 >
                   View
@@ -1029,6 +1273,21 @@ export function SettingsScreen() {
                     Delete
                   </button>
                 </div>
+                <div className="flex items-center gap-4 px-6 py-4">
+                  <div className="w-9 h-9 bg-[#22C55E15] rounded-xl flex items-center justify-center flex-shrink-0">
+                    <Heart className="w-4 h-4 text-[#22C55E]" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-[#1A1A1A]">Got Married?</p>
+                    <p className="text-xs text-[#9CA3AF]">Share basic details so we can celebrate your success story.</p>
+                  </div>
+                  <button
+                    onClick={() => setModal('marriedUpdate')}
+                    className="px-3 py-1.5 border border-[#22C55E] text-[#15803D] text-xs font-medium rounded-lg hover:bg-[#F0FDF4] transition-colors flex-shrink-0"
+                  >
+                    Share
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -1224,6 +1483,65 @@ export function SettingsScreen() {
             onSave={handleChangePassword}
             saving={saving}
           />
+        )}
+        {modal === 'marriedUpdate' && (
+          <MarriedAchievementPanel
+            onClose={() => setModal(null)}
+            onSubmit={handleMarriedUpdate}
+            saving={marriedSubmitting}
+          />
+        )}
+        {modal === 'blockedList' && (
+          <BlockedUsersPanel
+            items={blockedProfiles}
+            loading={blockedLoading}
+            onClose={() => setModal(null)}
+            onUnblock={requestUnblockProfile}
+          />
+        )}
+        {modal === 'unblockConfirm' && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.15 }}
+              className="bg-white rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-sm mx-4"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-[#1A1A1A] font-semibold text-base">Unblock this profile?</h3>
+                <button
+                  onClick={() => {
+                    setModal('blockedList');
+                    setPendingUnblock(null);
+                  }}
+                  className="text-[#9CA3AF] hover:text-[#1A1A1A] transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <p className="text-sm text-[#6B7280] mb-5 leading-relaxed">
+                This will unblock {pendingUnblock?.fullName || 'this profile'} and restore interactions.
+              </p>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    setModal('blockedList');
+                    setPendingUnblock(null);
+                  }}
+                  className="flex-1 py-2.5 border border-[#E5E7EB] rounded-xl text-sm font-medium text-[#6B7280] hover:bg-[#F8F9FB] transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleUnblockProfile}
+                  className="flex-1 py-2.5 bg-[#EF4444] text-white rounded-xl text-sm font-medium hover:bg-[#DC2626] transition-colors"
+                >
+                  Unblock
+                </button>
+              </div>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </div>

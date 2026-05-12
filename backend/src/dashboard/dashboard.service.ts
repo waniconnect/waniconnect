@@ -5,6 +5,8 @@ import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { PrismaService } from '../prisma/prisma.service';
 import { SearchService } from '../search/search.service';
 
+const DENY_INTERACTION = 'DENY' as unknown as InteractionType;
+
 type MatchItem = {
   id: string;
   name: string;
@@ -14,6 +16,8 @@ type MatchItem = {
   compatibility: number;
   photo: string;
   liked: boolean;
+  lastSeenAt: string | null;
+  showLastSeen: boolean;
 };
 
 type ActivityItem = {
@@ -36,6 +40,9 @@ type InterestRequestItem = {
   occupation: string;
   photo: string;
   receivedAt: string;
+  photoVisibility: string;
+  lastSeenAt: string | null;
+  showLastSeen: boolean;
 };
 
 type AcceptedRequestItem = {
@@ -48,6 +55,9 @@ type AcceptedRequestItem = {
   acceptedAt: string;
   liked: boolean;
   shortlisted: boolean;
+    lastSeenAt: string | null;
+    showLastSeen: boolean;
+  photoVisibility: string;
 };
 
 type ViewerProfile = Prisma.ProfileGetPayload<{
@@ -73,6 +83,7 @@ export class DashboardService {
   async getHomeData(actor: AuthenticatedUser) {
     const viewerProfile = await this.findViewerProfile(actor);
     const viewerProfileId = viewerProfile?.id ?? null;
+    const blockedProfileIds = await this.getBlockedProfileIds(actor.userId);
 
     const [
       matchesResult,
@@ -85,16 +96,30 @@ export class DashboardService {
     ] = await Promise.all([
       this.searchService.getMatches(actor, { limit: 6 }),
       this.prisma.profile.count({
-        where: viewerProfileId ? { id: { not: viewerProfileId } } : undefined,
+        where: {
+          id: viewerProfileId ? { not: viewerProfileId } : undefined,
+          AND: [
+            {
+              OR: [
+                { candidateUser: { isNot: { settings: { is: { profileVisible: false } } } } },
+                { candidateUser: { is: null } },
+                { createdByUser: { isNot: { settings: { is: { profileVisible: false } } } } },
+              ],
+            },
+          ],
+        },
       }),
       this.getProfileViewsProxy(actor, viewerProfileId),
       this.getSentInterestsCount(actor, viewerProfileId),
       this.getRecentInteractions(actor.userId),
-      this.getIncomingInterestRequests(actor, viewerProfile),
-      this.getAcceptedInterestRequests(actor, viewerProfile),
+      this.getIncomingInterestRequests(actor, viewerProfile, blockedProfileIds),
+      this.getAcceptedInterestRequests(actor, viewerProfile, blockedProfileIds),
     ]);
 
-    const recentMatches = (matchesResult.items || []).slice(0, 3).map((m) => ({
+    const recentMatches = (matchesResult.items || [])
+      .filter((m) => !blockedProfileIds.includes(m.id) && !m.skipped)
+      .slice(0, 3)
+      .map((m) => ({
       id: m.id,
       name: m.name,
       age: m.age,
@@ -103,7 +128,9 @@ export class DashboardService {
       compatibility: m.compatibility,
       photo: m.photo,
       liked: Boolean(m.liked),
-    } as MatchItem));
+      lastSeenAt: m.lastSeenAt || null,
+      showLastSeen: Boolean(m.showLastSeen),
+      } as MatchItem));
 
     const profileScore = this.computeProfileScore(viewerProfile);
     const completeness = this.computeCompleteness(viewerProfile);
@@ -130,6 +157,7 @@ export class DashboardService {
   private async getAcceptedInterestRequests(
     actor: AuthenticatedUser,
     viewerProfile: ViewerProfile | null,
+    blockedProfileIds: string[],
   ): Promise<AcceptedRequestItem[]> {
     if (actor.role !== Role.CANDIDATE || !viewerProfile) {
       return [];
@@ -156,6 +184,15 @@ export class DashboardService {
     const requesterProfiles = await this.prisma.profile.findMany({
       where: {
         candidateUserId: { in: requesterUserIds },
+        id: blockedProfileIds.length ? { notIn: blockedProfileIds } : undefined,
+        AND: [
+          {
+            OR: [
+              { candidateUser: { isNot: { settings: { is: { profileVisible: false } } } } },
+              { candidateUser: { is: null } },
+            ],
+          },
+        ],
       },
       select: {
         id: true,
@@ -169,6 +206,9 @@ export class DashboardService {
           orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
           take: 1,
           select: { url: true },
+        },
+        candidateUser: {
+          select: { lastSeenAt: true, settings: { select: { photoVisibility: true, showLastSeen: true, readReceipts: true } } },
         },
       },
     });
@@ -194,6 +234,7 @@ export class DashboardService {
             InteractionType.LIKE,
             InteractionType.SHORTLIST,
             InteractionType.SKIP,
+            DENY_INTERACTION,
           ],
         },
       },
@@ -222,7 +263,11 @@ export class DashboardService {
         }
 
         const interactionTypes = interactionTypesByProfileId.get(profile.id) ?? new Set<InteractionType>();
-        if (!interactionTypes.has(InteractionType.INTEREST) || interactionTypes.has(InteractionType.SKIP)) {
+        if (
+          !interactionTypes.has(InteractionType.INTEREST) ||
+          interactionTypes.has(InteractionType.SKIP) ||
+          interactionTypes.has(DENY_INTERACTION)
+        ) {
           return null;
         }
 
@@ -238,6 +283,11 @@ export class DashboardService {
           acceptedAt: acceptedAt.toISOString(),
           liked: interactionTypes.has(InteractionType.LIKE),
           shortlisted: interactionTypes.has(InteractionType.SHORTLIST),
+          photoVisibility: profile.candidateUser?.settings?.photoVisibility || 'MATCHES',
+          lastSeenAt: profile.candidateUser?.settings?.showLastSeen
+            ? this.toIsoString(profile.candidateUser?.lastSeenAt)
+            : null,
+          showLastSeen: profile.candidateUser?.settings?.showLastSeen ?? false,
         } as AcceptedRequestItem;
       })
       .filter((item): item is AcceptedRequestItem => Boolean(item))
@@ -248,6 +298,7 @@ export class DashboardService {
   private async getIncomingInterestRequests(
     actor: AuthenticatedUser,
     viewerProfile: ViewerProfile | null,
+    blockedProfileIds: string[],
   ): Promise<InterestRequestItem[]> {
     if (actor.role !== Role.CANDIDATE || !viewerProfile) {
       return [];
@@ -275,6 +326,15 @@ export class DashboardService {
     const requesterProfiles = await this.prisma.profile.findMany({
       where: {
         candidateUserId: { in: requesterUserIds },
+        id: blockedProfileIds.length ? { notIn: blockedProfileIds } : undefined,
+        AND: [
+          {
+            OR: [
+              { candidateUser: { isNot: { settings: { is: { profileVisible: false } } } } },
+              { candidateUser: { is: null } },
+            ],
+          },
+        ],
       },
       select: {
         id: true,
@@ -288,6 +348,9 @@ export class DashboardService {
           orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
           take: 1,
           select: { url: true },
+        },
+        candidateUser: {
+          select: { lastSeenAt: true, settings: { select: { photoVisibility: true, showLastSeen: true, readReceipts: true } } },
         },
       },
     });
@@ -303,13 +366,18 @@ export class DashboardService {
           where: {
             actorUserId: actor.userId,
             targetProfileId: { in: requesterProfiles.map((profile) => profile.id) },
-            type: { in: [InteractionType.INTEREST, InteractionType.SKIP] },
+            type: { in: [InteractionType.INTEREST, InteractionType.SKIP, DENY_INTERACTION] },
           },
           select: { targetProfileId: true, type: true },
         })
       : [];
 
-    const responseByProfileId = new Map(viewerResponses.map((item) => [item.targetProfileId, item.type]));
+    const responseTypesByProfileId = new Map<string, Set<InteractionType>>();
+    for (const response of viewerResponses) {
+      const existing = responseTypesByProfileId.get(response.targetProfileId) ?? new Set<InteractionType>();
+      existing.add(response.type);
+      responseTypesByProfileId.set(response.targetProfileId, existing);
+    }
 
     return incoming
       .map((item) => {
@@ -318,8 +386,12 @@ export class DashboardService {
           return null;
         }
 
-        const viewerResponseType = responseByProfileId.get(requesterProfile.id);
-        if (viewerResponseType === InteractionType.INTEREST || viewerResponseType === InteractionType.SKIP) {
+        const viewerResponseTypes = responseTypesByProfileId.get(requesterProfile.id) ?? new Set<InteractionType>();
+        if (
+          viewerResponseTypes.has(InteractionType.INTEREST) ||
+          viewerResponseTypes.has(InteractionType.SKIP) ||
+          viewerResponseTypes.has(DENY_INTERACTION)
+        ) {
           return null;
         }
 
@@ -333,9 +405,30 @@ export class DashboardService {
           occupation: requesterProfile.occupation || 'Not specified',
           photo: requesterProfile.photos[0]?.url || '',
           receivedAt: item.updatedAt.toISOString(),
+          photoVisibility: requesterProfile.candidateUser?.settings?.photoVisibility || 'MATCHES',
+          lastSeenAt: requesterProfile.candidateUser?.settings?.showLastSeen
+            ? this.toIsoString(requesterProfile.candidateUser?.lastSeenAt)
+            : null,
+          showLastSeen: requesterProfile.candidateUser?.settings?.showLastSeen ?? false,
         } as InterestRequestItem;
       })
       .filter((item): item is InterestRequestItem => Boolean(item));
+  }
+
+  private toIsoString(value: Date | null | undefined): string | null {
+    if (!(value instanceof Date)) {
+      return null;
+    }
+    return value.toISOString();
+  }
+
+  private async getBlockedProfileIds(actorUserId: string): Promise<string[]> {
+    const blocks = await this.prisma.profileBlock.findMany({
+      where: { blockerUserId: actorUserId },
+      select: { blockedProfileId: true },
+    });
+
+    return blocks.map((item) => item.blockedProfileId);
   }
 
   private async getRecentInteractions(actorUserId: string) {

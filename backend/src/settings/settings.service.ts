@@ -18,6 +18,9 @@ export class SettingsService {
 
   async getSettingsOverview(actor: AuthenticatedUser) {
     const { user, profile, settings } = await this.getContext(actor);
+    const blockedUsersCount = await this.prisma.profileBlock.count({
+      where: { blockerUserId: actor.userId },
+    });
 
     return {
       account: {
@@ -32,7 +35,7 @@ export class SettingsService {
       metadata: {
         role: user.role,
         profileId: profile?.id || null,
-        blockedUsersCount: 0,
+        blockedUsersCount,
       },
     };
   }

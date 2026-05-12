@@ -37,17 +37,38 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         return;
       }
 
+      const wasOnline = this.chatService.isUserOnline(payload.sub);
       client.data.userId = payload.sub;
       client.data.role = payload.role;
       this.chatService.registerSocket(payload.sub, client.id);
       client.join(`user:${payload.sub}`);
+
+      const peerPresence = await this.chatService.getPeerPresenceSnapshot(payload.sub);
+      for (const presence of peerPresence) {
+        client.emit('chat:presence', presence);
+      }
+
+      if (!wasOnline) {
+        await this.chatService.broadcastPresence(this.server, payload.sub, true);
+      }
     } catch {
       client.disconnect();
     }
   }
 
-  handleDisconnect(client: Socket) {
-    this.chatService.handleDisconnect(client.data.userId, client.id);
+  async handleDisconnect(client: Socket) {
+    const userId = client.data.userId;
+    if (!userId) {
+      return;
+    }
+
+    const wasOnline = this.chatService.isUserOnline(userId);
+    this.chatService.handleDisconnect(userId, client.id);
+
+    if (wasOnline && !this.chatService.isUserOnline(userId)) {
+      await this.chatService.recordDisconnectActivity(userId);
+      await this.chatService.broadcastPresence(this.server, userId, false);
+    }
   }
 
   @SubscribeMessage('chat:activate')
