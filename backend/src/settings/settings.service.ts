@@ -4,7 +4,7 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { PhotoVisibility, Role } from '@prisma/client';
+import { InteractionType, PhotoVisibility, Role } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { PrismaService } from '../prisma/prisma.service';
@@ -18,9 +18,20 @@ export class SettingsService {
 
   async getSettingsOverview(actor: AuthenticatedUser) {
     const { user, profile, settings } = await this.getContext(actor);
-    const blockedUsersCount = await this.prisma.profileBlock.count({
-      where: { blockerUserId: actor.userId },
-    });
+    const [blockedUsersCount, reportedUsersCount, hiddenUsersCount] = await Promise.all([
+      this.prisma.profileBlock.count({
+        where: { blockerUserId: actor.userId },
+      }),
+      this.prisma.profileReport.count({
+        where: { reporterUserId: actor.userId },
+      }),
+      this.prisma.profileInteraction.count({
+        where: {
+          actorUserId: actor.userId,
+          type: InteractionType.SKIP,
+        },
+      }),
+    ]);
 
     return {
       account: {
@@ -36,7 +47,89 @@ export class SettingsService {
         role: user.role,
         profileId: profile?.id || null,
         blockedUsersCount,
+        reportedUsersCount,
+        hiddenUsersCount,
       },
+    };
+  }
+
+  async getReportedUsers(actor: AuthenticatedUser) {
+    const items = await this.prisma.profileReport.findMany({
+      where: { reporterUserId: actor.userId },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        reason: true,
+        createdAt: true,
+        isResolved: true,
+        targetProfile: {
+          select: {
+            id: true,
+            candidateFullName: true,
+            currentCity: true,
+            nativePlace: true,
+            occupation: true,
+            photos: {
+              orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
+              take: 1,
+              select: { url: true },
+            },
+          },
+        },
+      },
+    });
+
+    return {
+      count: items.length,
+      items: items.map((entry) => ({
+        profileId: entry.targetProfile.id,
+        fullName: entry.targetProfile.candidateFullName || 'Unknown User',
+        location: entry.targetProfile.currentCity || entry.targetProfile.nativePlace || '',
+        occupation: entry.targetProfile.occupation || '',
+        photoUrl: entry.targetProfile.photos[0]?.url || null,
+        reason: entry.reason,
+        isResolved: entry.isResolved,
+        reportedAt: entry.createdAt,
+      })),
+    };
+  }
+
+  async getHiddenUsers(actor: AuthenticatedUser) {
+    const items = await this.prisma.profileInteraction.findMany({
+      where: {
+        actorUserId: actor.userId,
+        type: InteractionType.SKIP,
+      },
+      orderBy: { updatedAt: 'desc' },
+      select: {
+        createdAt: true,
+        updatedAt: true,
+        targetProfile: {
+          select: {
+            id: true,
+            candidateFullName: true,
+            currentCity: true,
+            nativePlace: true,
+            occupation: true,
+            photos: {
+              orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
+              take: 1,
+              select: { url: true },
+            },
+          },
+        },
+      },
+    });
+
+    return {
+      count: items.length,
+      items: items.map((entry) => ({
+        profileId: entry.targetProfile.id,
+        fullName: entry.targetProfile.candidateFullName || 'Unknown User',
+        location: entry.targetProfile.currentCity || entry.targetProfile.nativePlace || '',
+        occupation: entry.targetProfile.occupation || '',
+        photoUrl: entry.targetProfile.photos[0]?.url || null,
+        hiddenAt: entry.updatedAt || entry.createdAt,
+      })),
     };
   }
 
@@ -90,6 +183,7 @@ export class SettingsService {
 
   async updatePreferences(actor: AuthenticatedUser, dto: UpdateSettingsPreferencesDto) {
     const { user } = await this.getContext(actor);
+    const presenceVisibility = dto.showOnlineStatus ?? dto.showLastSeen;
 
     const settings = await this.prisma.userSettings.upsert({
       where: { userId: user.id },
@@ -97,8 +191,8 @@ export class SettingsService {
         twoFactorEnabled: dto.twoFactorEnabled,
         loginAlertsEnabled: dto.loginAlertsEnabled,
         profileVisible: dto.profileVisible,
-        showOnlineStatus: dto.showOnlineStatus,
-        showLastSeen: dto.showLastSeen,
+        showOnlineStatus: presenceVisibility,
+        showLastSeen: presenceVisibility,
         photoVisibility: dto.photoVisibility,
         readReceipts: dto.readReceipts,
         showDistance: dto.showDistance,
@@ -114,8 +208,8 @@ export class SettingsService {
         twoFactorEnabled: dto.twoFactorEnabled ?? false,
         loginAlertsEnabled: dto.loginAlertsEnabled ?? true,
         profileVisible: dto.profileVisible ?? true,
-        showOnlineStatus: dto.showOnlineStatus ?? true,
-        showLastSeen: dto.showLastSeen ?? false,
+        showOnlineStatus: presenceVisibility ?? true,
+        showLastSeen: presenceVisibility ?? true,
         photoVisibility: dto.photoVisibility ?? PhotoVisibility.MATCHES,
         readReceipts: dto.readReceipts ?? true,
         showDistance: dto.showDistance ?? true,
@@ -253,7 +347,7 @@ export class SettingsService {
       loginAlertsEnabled: settings?.loginAlertsEnabled ?? true,
       profileVisible: settings?.profileVisible ?? true,
       showOnlineStatus: settings?.showOnlineStatus ?? true,
-      showLastSeen: settings?.showLastSeen ?? false,
+      showLastSeen: settings?.showOnlineStatus ?? settings?.showLastSeen ?? true,
       photoVisibility: settings?.photoVisibility ?? PhotoVisibility.MATCHES,
       readReceipts: settings?.readReceipts ?? true,
       showDistance: settings?.showDistance ?? true,

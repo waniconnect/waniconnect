@@ -1,4 +1,8 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { PrismaService } from '../prisma/prisma.service';
@@ -26,7 +30,7 @@ export class ReportsService {
       throw new ForbiddenException('You cannot report your own profile');
     }
 
-    await this.prisma.profileReport.upsert({
+    const report = await this.prisma.profileReport.upsert({
       where: {
         reporterUserId_targetProfileId: {
           reporterUserId: actor.userId,
@@ -35,12 +39,33 @@ export class ReportsService {
       },
       create: {
         reporterUserId: actor.userId,
+        reporterEmail: dto.reporterEmail,
         targetProfileId: profileId,
         reason: dto.reason,
       },
-      update: { reason: dto.reason },
+      update: {
+        reporterEmail: dto.reporterEmail,
+        reason: dto.reason,
+        isResolved: false,
+        resolvedAt: null,
+        resolvedByUserId: null,
+      },
     });
 
-    return { success: true };
+    await this.prisma.adminAuditLog.create({
+      data: {
+        actorUserId: actor.userId,
+        entityType: 'PROFILE_REPORT',
+        entityId: report.id,
+        action: 'profile_report_submitted',
+        metadataJson: {
+          targetProfileId: profileId,
+          reporterEmail: dto.reporterEmail,
+          reason: dto.reason,
+        },
+      },
+    });
+
+    return { success: true, reportId: report.id };
   }
 }

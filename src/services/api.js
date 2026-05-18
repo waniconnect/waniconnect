@@ -1,16 +1,74 @@
 import axios from 'axios';
 
+const FORCED_LOGOUT_MESSAGE_KEY = 'forcedLogoutMessage';
+
 const api = axios.create({
   baseURL: process.env.REACT_APP_API_URL || `http://${window.location.hostname}:4000`,
   headers: { 'Content-Type': 'application/json' },
 });
 
+const AUTH_ROUTES = [
+  '/auth/login',
+  '/auth/admin/login',
+  '/auth/staff/login',
+  '/auth/signup/self',
+  '/auth/signup/creator',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+  '/auth/otp/send',
+  '/auth/otp/verify',
+];
+
+function clearAuthAndRedirect() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+  localStorage.removeItem('profileId');
+  sessionStorage.removeItem('token');
+  sessionStorage.removeItem('user');
+  sessionStorage.removeItem('profileId');
+
+  const path = window.location.pathname || '';
+  const target = path.startsWith('/admin')
+    ? '/admin/login'
+    : path.startsWith('/staff')
+      ? '/staff/login'
+      : '/login';
+
+  if (path !== target) {
+    window.location.replace(target);
+  }
+}
+
+function getForcedLogoutMessage(error) {
+  const serverMessage = error?.response?.data?.message;
+  if (typeof serverMessage === 'string' && serverMessage.trim()) {
+    return serverMessage;
+  }
+  return 'Your session has ended. Please sign in again.';
+}
+
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+  const token = sessionStorage.getItem('token') || localStorage.getItem('token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const requestUrl = error?.config?.url || '';
+    const isAuthRoute = AUTH_ROUTES.some((route) => requestUrl.includes(route));
+
+    if (status === 401 && !isAuthRoute) {
+      sessionStorage.setItem(FORCED_LOGOUT_MESSAGE_KEY, getForcedLogoutMessage(error));
+      clearAuthAndRedirect();
+    }
+
+    return Promise.reject(error);
+  },
+);
 
 export default api;

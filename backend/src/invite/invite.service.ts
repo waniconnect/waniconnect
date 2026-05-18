@@ -78,7 +78,11 @@ export class InviteService {
 			process.env.FRONTEND_BASE_URL ||
 			process.env.FRONTEND_URL ||
 			'http://localhost:3000';
-		const inviteUrl = `${frontendBaseUrl}/invite/${invite.token}`;
+		const inviteSlug = this.buildInviteSlug(
+			profile.candidateFullName,
+			sender?.fullName,
+		);
+		const inviteUrl = `${frontendBaseUrl}/invite/${inviteSlug}?t=${encodeURIComponent(invite.token)}`;
 
 		await this.emailService.sendCandidateInviteEmail({
 			to: invite.inviteEmail ?? '',
@@ -327,6 +331,27 @@ export class InviteService {
 
 	private generateOtpCode(): string {
 		return String(Math.floor(100000 + Math.random() * 900000));
+	}
+
+	private slugifyNamePart(value?: string | null): string {
+		const cleaned = (value || '')
+			.trim()
+			.toLowerCase()
+			.replace(/[^a-z0-9\s-]/g, ' ')
+			.replace(/\s+/g, ' ')
+			.trim();
+
+		if (!cleaned) {
+			return 'user';
+		}
+
+		return cleaned.split(' ').slice(0, 2).join('-');
+	}
+
+	private buildInviteSlug(candidateName?: string | null, creatorName?: string | null): string {
+		const candidate = this.slugifyNamePart(candidateName);
+		const creator = this.slugifyNamePart(creatorName);
+		return `${candidate}-by-${creator}`;
 	}
 
 	private parseOptionalDate(value: string): Date {

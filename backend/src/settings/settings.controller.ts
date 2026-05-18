@@ -17,6 +17,16 @@ export class SettingsController {
     return this.settingsService.getSettingsOverview(req.user);
   }
 
+  @Get('reported-users')
+  getReportedUsers(@Request() req: { user: AuthenticatedUser }) {
+    return this.settingsService.getReportedUsers(req.user);
+  }
+
+  @Get('hidden-users')
+  getHiddenUsers(@Request() req: { user: AuthenticatedUser }) {
+    return this.settingsService.getHiddenUsers(req.user);
+  }
+
   @Patch('account')
   updateAccount(
     @Request() req: { user: AuthenticatedUser },

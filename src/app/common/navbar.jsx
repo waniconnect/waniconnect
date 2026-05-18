@@ -49,8 +49,11 @@ export function AppNavbar() {
         <div className="flex items-center">
       {navItems.map((item) => {
         const isChat = item.path.startsWith('/chat');
+        const isAdmin = item.path.startsWith('/admin');
         const active = isChat
           ? location.pathname.startsWith('/chat')
+          : isAdmin
+          ? location.pathname.startsWith('/admin')
           : location.pathname === item.path;
         return (
           <button

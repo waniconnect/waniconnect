@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { motion } from 'motion/react';
+import toast from 'react-hot-toast';
 import { Heart, Mail, Lock, Eye, EyeOff, ShieldCheck, Users, Star, Phone, Info } from 'lucide-react';
 import { useAuthContext } from '../../context/AuthContext';
 import { login as loginUser } from '../../services/authService';
+
+const FORCED_LOGOUT_MESSAGE_KEY = 'forcedLogoutMessage';
 
 // Detects if the value looks like a phone number (digits, spaces, +, dashes)
 function isPhone(val) {
@@ -21,9 +24,12 @@ export function LoginScreen() {
 
   // Async / error state
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [, setError] = useState('');
 
   const phoneDetected = isPhone(identifier);
+  const showAuthError = (message) => {
+    toast.error(message, { position: 'top-center' });
+  };
 
   useEffect(() => {
     const html = document.documentElement;
@@ -36,10 +42,19 @@ export function LoginScreen() {
     return () => { obs.disconnect(); if (hadDark) html.classList.add('dark'); };
   }, []);
 
+  useEffect(() => {
+    const forcedMessage = sessionStorage.getItem(FORCED_LOGOUT_MESSAGE_KEY);
+    if (!forcedMessage) return;
+    sessionStorage.removeItem(FORCED_LOGOUT_MESSAGE_KEY);
+    toast.error(forcedMessage, { position: 'top-center' });
+  }, []);
+
   // ── Password login ──────────────────────────────────────────────
   const handlePasswordLogin = async () => {
     if (!identifier.trim() || !password) {
-      setError('Please enter your email/phone and password.');
+      const message = 'Please enter your email/phone and password.';
+      setError(message);
+      showAuthError(message);
       return;
     }
     setError('');
@@ -50,9 +65,13 @@ export function LoginScreen() {
       navigate('/home');
     } catch (err) {
       if (!err?.response) {
-        setError('Unable to reach server. Please ensure backend is running and try again.');
+        const message = 'Unable to reach server. Please ensure backend is running and try again.';
+        setError(message);
+        showAuthError(message);
       } else {
-        setError(err?.response?.data?.message || 'Invalid credentials. Please try again.');
+        const message = err?.response?.data?.message || 'Invalid credentials. Please try again.';
+        setError(message);
+        showAuthError(message);
       }
     } finally {
       setLoading(false);
@@ -316,7 +335,7 @@ export function LoginScreen() {
                     style={{ background: 'linear-gradient(135deg,#6C5CE7,#A29BFE)' }}
                   >A</div>
                   <div>
-                    <div className="text-[#1A1A1A] text-sm font-semibold">Aarti Amrutkar, 24</div>
+                    <div className="text-[#1A1A1A] text-sm font-semibold">S Amrutkar, 24</div>
                     <div className="text-[#6B7280] text-xs">Deloitte, MBA · Mumbai</div>
                   </div>
                   <div className="ml-auto text-right">
@@ -429,18 +448,6 @@ export function LoginScreen() {
                 </div>
               </motion.div>
             </div>
-
-            {/* Error message */}
-            {error && (
-              <motion.p
-                key={error}
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-xs text-red-500 font-medium mt-4 text-center"
-              >
-                {error}
-              </motion.p>
-            )}
 
             {/* Sign In button */}
             <button

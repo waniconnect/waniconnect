@@ -1,4 +1,4 @@
-import { Controller, Get, Patch, Delete, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Patch, Delete, Param, UseGuards, Request } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -27,10 +27,22 @@ export class AdminController {
     return this.adminService.banUser(id);
   }
 
+  // PATCH /admin/users/:id/unban
+  @Patch('users/:id/unban')
+  unbanUser(@Param('id') id: string) {
+    return this.adminService.unbanUser(id);
+  }
+
   // PATCH /admin/users/:id/flag
   @Patch('users/:id/flag')
   flagUser(@Param('id') id: string) {
     return this.adminService.flagUser(id);
+  }
+
+  // PATCH /admin/users/:id/unflag
+  @Patch('users/:id/unflag')
+  unflagUser(@Param('id') id: string) {
+    return this.adminService.unflagUser(id);
   }
 
   // DELETE /admin/users/:id
@@ -55,5 +67,29 @@ export class AdminController {
   @Get('chat/flagged-messages')
   getFlaggedMessages() {
     return this.adminService.getFlaggedChatMessages();
+  }
+
+  // GET /admin/profile-reports
+  @Get('profile-reports')
+  getProfileReports() {
+    return this.adminService.getProfileReports();
+  }
+
+  // PATCH /admin/profile-reports/:id/resolve
+  @Patch('profile-reports/:id/resolve')
+  resolveProfileReport(@Param('id') id: string, @Request() req: { user: { userId: string } }) {
+    return this.adminService.resolveProfileReport(id, req.user.userId);
+  }
+
+  // PATCH /admin/chat/messages/:id/review
+  @Patch('chat/messages/:id/review')
+  reviewFlaggedMessage(@Param('id') id: string, @Request() req: { user: { userId: string } }) {
+    return this.adminService.reviewFlaggedMessage(id, req.user.userId);
+  }
+
+  // PATCH /admin/chat/messages/:id/hide
+  @Patch('chat/messages/:id/hide')
+  hideFlaggedMessage(@Param('id') id: string, @Request() req: { user: { userId: string } }) {
+    return this.adminService.hideFlaggedMessage(id, req.user.userId);
   }
 }

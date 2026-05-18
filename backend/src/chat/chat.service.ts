@@ -126,7 +126,7 @@ export class ChatService {
     }
   }
 
-  async getPeerPresenceSnapshot(userId: string): Promise<Array<{ userId: string; online: boolean }>> {
+  async getPeerPresenceSnapshot(userId: string): Promise<Array<{ userId: string; online: boolean; lastSeenAt: string | null }>> {
     const peerUserIds = await this.getPeerUserIds(userId);
     if (peerUserIds.length === 0) {
       return [];
@@ -142,10 +142,21 @@ export class ChatService {
     const settingsByUserId = new Map(
       peerSettings.map((item) => [item.userId, item.showOnlineStatus !== false]),
     );
+    const peers = await this.prisma.user.findMany({
+      where: { id: { in: peerUserIds } },
+      select: {
+        id: true,
+        lastSeenAt: true,
+      },
+    });
+    const lastSeenByUserId = new Map(
+      peers.map((peer) => [peer.id, peer.lastSeenAt ? peer.lastSeenAt.toISOString() : null]),
+    );
 
     return peerUserIds.map((peerUserId) => ({
       userId: peerUserId,
       online: (settingsByUserId.get(peerUserId) ?? true) && this.isUserOnline(peerUserId),
+      lastSeenAt: settingsByUserId.get(peerUserId) ?? true ? (lastSeenByUserId.get(peerUserId) ?? null) : null,
     }));
   }
 
@@ -163,7 +174,7 @@ export class ChatService {
             id: true,
             fullName: true,
             lastSeenAt: true,
-            settings: { select: { showOnlineStatus: true, showLastSeen: true, readReceipts: true } },
+            settings: { select: { showOnlineStatus: true, readReceipts: true } },
             candidateProfile: {
               select: {
                 id: true,
@@ -182,7 +193,7 @@ export class ChatService {
             id: true,
             fullName: true,
             lastSeenAt: true,
-            settings: { select: { showOnlineStatus: true, showLastSeen: true, readReceipts: true } },
+            settings: { select: { showOnlineStatus: true, readReceipts: true } },
             candidateProfile: {
               select: {
                 id: true,
@@ -216,6 +227,9 @@ export class ChatService {
         : conversation.participantAUser;
       const myState = conversation.participantStates.find((item) => item.userId === userId);
       const otherReadReceiptsEnabled = otherUser.settings?.readReceipts !== false;
+      const otherOnline =
+        otherUser.settings?.showOnlineStatus !== false &&
+        this.onlineUsers.has(otherUser.id);
       const visibleReadAt = conversation.lastMessage?.senderUserId === userId && !otherReadReceiptsEnabled
         ? null
         : conversation.lastMessage?.readAt;
@@ -231,14 +245,14 @@ export class ChatService {
             otherUser.fullName ||
             'Candidate',
           photo: otherUser.candidateProfile?.photos?.[0]?.url || null,
-          online:
-            otherUser.settings?.showOnlineStatus !== false &&
-            this.onlineUsers.has(otherUser.id),
+          online: otherOnline,
           lastSeenAt:
-            otherUser.settings?.showLastSeen !== false
-              ? otherUser.lastSeenAt
+            otherUser.settings?.showOnlineStatus !== false
+              ? otherOnline
+                ? null
+                : otherUser.lastSeenAt
               : null,
-          showLastSeen: otherUser.settings?.showLastSeen !== false,
+          showLastSeen: otherUser.settings?.showOnlineStatus !== false,
           readReceiptsEnabled: otherReadReceiptsEnabled,
         },
         unreadCount: myState?.unreadCount || 0,

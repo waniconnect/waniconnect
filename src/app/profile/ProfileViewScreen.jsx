@@ -6,7 +6,7 @@ import {
   Heart, MapPin, Briefcase, GraduationCap,
   LogOut, Settings, Sparkles, Share2, Flag, MoreHorizontal, BookmarkPlus,
   X, UserX, ChevronLeft, ChevronRight, Eye, Handshake,
-  Camera, Globe, User, CheckCircle, Home, Star, Activity, MessageCircle,
+  Camera, Globe, User, CheckCircle, Home, Star, Activity, MessageCircle, Info,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { PhotoVisibilityPlaceholder } from '../components/PhotoVisibilityPlaceholder';
@@ -139,6 +139,52 @@ function SectionCard({ title, icon: Icon, children }) {
   );
 }
 
+function computeProfileCompletion(profile) {
+  if (!profile) return 0;
+
+  const aboutDone = Boolean(
+    profile.about &&
+    (profile.currentCity || profile.nativePlace) &&
+    (profile.maritalStatus || profile.community || profile.motherTongue),
+  );
+  const personalDone = Boolean(
+    profile.height ||
+    profile.complexion ||
+    profile.diet ||
+    profile.exercise ||
+    (Array.isArray(profile.hobbies) && profile.hobbies.length > 0) ||
+    (Array.isArray(profile.languagesKnown) && profile.languagesKnown.length > 0),
+  );
+  const careerDone = Boolean(
+    profile.employmentStatus ||
+    profile.occupation ||
+    profile.annualIncome ||
+    (Array.isArray(profile.educations) && profile.educations.length > 0) ||
+    (Array.isArray(profile.employments) && profile.employments.length > 0) ||
+    (Array.isArray(profile.businesses) && profile.businesses.length > 0) ||
+    (Array.isArray(profile.incomeSources) && profile.incomeSources.length > 0),
+  );
+  const familyDone = Boolean(
+    profile.familyType ||
+    profile.fatherName ||
+    profile.motherName ||
+    (Array.isArray(profile.siblings) && profile.siblings.length > 0) ||
+    (Array.isArray(profile.relatives) && profile.relatives.length > 0) ||
+    (Array.isArray(profile.addresses) && profile.addresses.length > 0),
+  );
+
+  const checkpoints = [
+    aboutDone,
+    Array.isArray(profile.photos) && profile.photos.length > 0,
+    personalDone,
+    careerDone,
+    familyDone,
+  ];
+
+  const done = checkpoints.filter(Boolean).length;
+  return Math.round((done / checkpoints.length) * 100);
+}
+
 export function ProfileViewScreen() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -147,6 +193,7 @@ export function ProfileViewScreen() {
 
   const moreRef = useRef(null);
   const profileMenuRef = useRef(null);
+  const verificationHintRef = useRef(null);
 
   const [photoIndex, setPhotoIndex] = useState(0);
   const [shortlisted, setShortlisted] = useState(false);
@@ -160,6 +207,8 @@ export function ProfileViewScreen() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [selectedReason, setSelectedReason] = useState('');
+  const [reporterEmail, setReporterEmail] = useState(user?.email || '');
+  const [customReason, setCustomReason] = useState('');
   const [showLogout, setShowLogout] = useState(false);
   const [showRevokeConfirm, setShowRevokeConfirm] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -170,6 +219,7 @@ export function ProfileViewScreen() {
   const [shareError, setShareError] = useState('');
   const [copied, setCopied] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [showVerificationHint, setShowVerificationHint] = useState(false);
   const [denied, setDenied] = useState(false);
   const [interestDenied, setInterestDenied] = useState(false);
   const [hideConfirmOpen, setHideConfirmOpen] = useState(false);
@@ -192,6 +242,7 @@ export function ProfileViewScreen() {
     const handler = (e) => {
       if (moreRef.current && !moreRef.current.contains(e.target)) setMoreOpen(false);
       if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) setProfileMenuOpen(false);
+      if (verificationHintRef.current && !verificationHintRef.current.contains(e.target)) setShowVerificationHint(false);
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
@@ -280,7 +331,7 @@ export function ProfileViewScreen() {
     };
   }, [ctxProfileId, selectedProfileId]);
 
-  const { getOnlineStatus, showOnlineStatus } = usePresence();
+  const { getOnlineStatus } = usePresence();
   const profileUserId = profile?.candidateUserId || profile?.createdByUserId;
   const globalOnlineStatus = getOnlineStatus(profileUserId);
 
@@ -349,8 +400,21 @@ export function ProfileViewScreen() {
 
     // Determine photo visibility
     const photoVisibility = profile.candidateUser?.settings?.photoVisibility || profile.createdByUser?.settings?.photoVisibility || 'MATCHES';
-    const showLastSeen = (profile.candidateUser?.settings?.showLastSeen ?? profile.createdByUser?.settings?.showLastSeen) ?? false;
-    const lastSeenAt = profile.candidateUser?.lastSeenAt || profile.createdByUser?.lastSeenAt || null;
+    const showLastSeen = (profile.candidateUser?.settings?.showOnlineStatus ?? profile.createdByUser?.settings?.showOnlineStatus) ?? false;
+    const rawLastSeenAt = profile.candidateUser?.lastSeenAt || profile.createdByUser?.lastSeenAt || null;
+    const lastSeenAt = showLastSeen ? rawLastSeenAt : null;
+    const ownerUser = profile.candidateUser || profile.createdByUser || null;
+    const phoneVerified = Boolean(ownerUser?.phoneVerified || profile.candidatePhoneVerified);
+    const emailVerified = Boolean(ownerUser?.email || profile.candidateEmail);
+    const profileCompletionScore = computeProfileCompletion(profile);
+    const verified = profileCompletionScore >= 100 && phoneVerified && emailVerified;
+    const unmetVerificationChecks = [];
+    if (profileCompletionScore < 100) unmetVerificationChecks.push('Profile completion is not 100%');
+    if (!phoneVerified) unmetVerificationChecks.push('Phone is not OTP verified');
+    if (!emailVerified) unmetVerificationChecks.push('Email is not OTP verified');
+    const verificationHint = verified
+      ? 'Verified profile'
+      : `Not Verified: ${unmetVerificationChecks.join('; ')}`;
 
     return {
       photos,
@@ -374,6 +438,12 @@ export function ProfileViewScreen() {
       photoVisibility,
       showLastSeen,
       lastSeenAt,
+      profileCompletionScore,
+      phoneVerified,
+      emailVerified,
+      verified,
+      verificationHint,
+      unmetVerificationChecks,
     };
   }, [profile]);
 
@@ -385,9 +455,13 @@ export function ProfileViewScreen() {
   // Determine if photos can be shown based on visibility setting
   const canShowPhotos = isOwnProfile || derived?.photoVisibility === 'ALL' || (derived?.photoVisibility === 'MATCHES' && hasMatch);
   
-  // Only show live status if: viewing someone else's profile, user is candidate, status is known, and showOnlineStatus is enabled
-  const showLiveStatus = !isOwnProfile && user?.role === 'CANDIDATE' && profileOnline !== null && showOnlineStatus;
-  const canRenderPresenceBadge = showLiveStatus && (profileOnline || derived?.showLastSeen);
+  // Respect the viewed profile's activity visibility setting for both online and last-seen.
+  const canRenderPresenceBadge = (
+    !isOwnProfile &&
+    user?.role === 'CANDIDATE' &&
+    Boolean(derived?.showLastSeen) &&
+    (profileOnline !== null || Boolean(derived?.lastSeenAt))
+  );
   const normalShareSlug = profile?.id ? `${slugifyName(profile?.candidateFullName || 'profile')}~${encodeProfileIdToken(profile.id)}` : '';
   const normalShareUrl = normalShareSlug ? `${window.location.origin}/profile/${normalShareSlug}` : '';
   const activeShareUrl = shareMode === 'expiring' ? expiringShareUrl : normalShareUrl;
@@ -568,14 +642,18 @@ export function ProfileViewScreen() {
   }
 
   async function handleReport() {
-    if (!selectedReason || reportLoading) return;
+    const reason = customReason.trim() || selectedReason;
+    if (!reason || !reporterEmail.trim() || reportLoading) return;
     setReportLoading(true);
     try {
-      await reportProfile(profile.id, selectedReason);
+      await reportProfile(profile.id, reason, reporterEmail.trim());
       setReportOpen(false);
       setSelectedReason('');
+      setCustomReason('');
+      toast.success('Report submitted. Admin team will review this profile.', { position: 'top-center' });
     } catch (err) {
       console.error('Failed to report:', err?.response?.data?.message || err.message);
+      toast.error(err?.response?.data?.message || 'Unable to submit report right now.', { position: 'top-center' });
     } finally {
       setReportLoading(false);
     }
@@ -1030,10 +1108,56 @@ export function ProfileViewScreen() {
                   <div>
                     <div className='flex items-center gap-2 flex-wrap'>
                       <h2 className='text-[#1A1A1A] text-xl sm:text-2xl font-semibold'>{derived.title} {derived.fullName}</h2>
-                      <div className='flex items-center gap-1 bg-[#22C55E15] px-2 py-0.5 rounded-full'>
-                        <CheckCircle className='w-3.5 h-3.5 text-[#22C55E]' />
-                        <span className='text-xs font-medium text-[#22C55E]'>Verified</span>
-                      </div>
+                      {derived?.verified ? (
+                        <div className='flex items-center gap-1 bg-[#22C55E15] px-2 py-0.5 rounded-full'>
+                          <CheckCircle className='w-3.5 h-3.5 text-[#22C55E]' />
+                          <span className='text-xs font-medium text-[#22C55E]'>Verified</span>
+                        </div>
+                      ) : (
+                        <div className='relative inline-flex items-center gap-1.5' ref={verificationHintRef}>
+                          {isOwnProfile ? (
+                            <button
+                              type='button'
+                              onClick={() => navigate('/settings')}
+                              className='text-xs font-medium text-[#6C5CE7] bg-[#EEF2FF] px-2 py-0.5 rounded-full hover:bg-[#E0E7FF] transition-colors'
+                            >
+                              Verify Profile
+                            </button>
+                          ) : (
+                            <div className='flex items-center gap-1 bg-[#F59E0B1A] px-2 py-0.5 rounded-full'>
+                              <span className='text-xs font-medium text-[#B45309]'>Not Verified</span>
+                            </div>
+                          )}
+                          <button
+                            type='button'
+                            onClick={() => setShowVerificationHint((v) => !v)}
+                            className='text-[#B45309] hover:text-[#92400E] transition-colors'
+                            aria-label='Show verification details'
+                            title={derived?.verificationHint}
+                          >
+                            <Info className='w-3.5 h-3.5' />
+                          </button>
+                          <AnimatePresence>
+                            {showVerificationHint && (
+                              <motion.div
+                                initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                                className='absolute top-full mt-1 left-0 z-20 w-64 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-2.5 shadow-[0px_8px_24px_rgba(180,83,9,0.16)]'
+                              >
+                                <p className='text-[11px] font-semibold text-[#92400E] mb-1'>Not Verified Because</p>
+                                <ul className='space-y-1'>
+                                  {(derived?.unmetVerificationChecks || []).map((item) => (
+                                    <li key={item} className='text-[11px] text-[#78350F] leading-4'>
+                                      - {item}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+                      )}
                       {canRenderPresenceBadge && (
                         <div
                           className={`flex items-center gap-1 px-2 py-0.5 rounded-full ${
@@ -1570,21 +1694,47 @@ export function ProfileViewScreen() {
                   <X className='w-5 h-5' />
                 </button>
               </div>
-              <p className='text-sm text-[#6B7280] mb-4'>Why are you reporting this profile?</p>
+              <p className='text-sm text-[#6B7280] mb-3'>Share your email and reason so admin can review this profile properly.</p>
+              <div className='mb-3'>
+                <label className='text-xs font-semibold text-[#374151] mb-1 block'>Your Email</label>
+                <input
+                  type='email'
+                  value={reporterEmail}
+                  onChange={(e) => setReporterEmail(e.target.value)}
+                  placeholder='you@example.com'
+                  className='w-full h-10 rounded-xl border border-[#E5E7EB] px-3 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#6C5CE7]'
+                />
+              </div>
+              <p className='text-sm text-[#6B7280] mb-2'>Choose a quick reason (optional):</p>
               <div className='flex flex-col gap-2 mb-5'>
                 {['Fake Profile', 'Inappropriate Content', 'Harassment', 'Scam / Fraud', 'Other'].map((reason) => (
                   <button
                     key={reason}
-                    onClick={() => setSelectedReason(reason)}
+                    onClick={() => {
+                      setSelectedReason(reason);
+                      if (!customReason.trim()) {
+                        setCustomReason(reason);
+                      }
+                    }}
                     className={`text-left px-4 py-3 rounded-xl border text-sm transition-colors ${selectedReason === reason ? 'border-[#EF4444] bg-[#FEF2F2] text-[#EF4444]' : 'border-[#E5E7EB] text-[#1A1A1A] hover:border-[#EF4444] hover:bg-[#FEF2F2]'}`}
                   >
                     {reason}
                   </button>
                 ))}
               </div>
+              <div className='mb-5'>
+                <label className='text-xs font-semibold text-[#374151] mb-1 block'>Reason Details</label>
+                <textarea
+                  value={customReason}
+                  onChange={(e) => setCustomReason(e.target.value)}
+                  rows={4}
+                  placeholder='Write what happened...'
+                  className='w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#6C5CE7]'
+                />
+              </div>
               <button
                 onClick={handleReport}
-                disabled={!selectedReason || reportLoading}
+                disabled={!customReason.trim() || !reporterEmail.trim() || reportLoading}
                 className='w-full py-3 rounded-xl bg-[#EF4444] text-white font-medium text-sm hover:bg-[#DC2626] transition-colors disabled:opacity-40 disabled:cursor-not-allowed'
               >
                 {reportLoading ? 'Submitting...' : 'Submit Report'}

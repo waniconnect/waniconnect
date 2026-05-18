@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import { motion } from 'motion/react';
+import toast from 'react-hot-toast';
 import { Heart, KeyRound, Lock, Eye, EyeOff, Mail, CheckCircle } from 'lucide-react';
 import {
   acceptInvite,
@@ -10,7 +11,8 @@ import {
 } from '../../services/inviteService';
 
 export function InviteAcceptScreen() {
-  const { token } = useParams();
+  const { slug } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
@@ -27,30 +29,64 @@ export function InviteAcceptScreen() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
   const [showCPwd, setShowCPwd] = useState(false);
+  const [inviteToken, setInviteToken] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('t') || slug || '';
+  });
 
   const [inviteInfo, setInviteInfo] = useState(null);
+  const showAuthError = (message) => {
+    toast.error(message, { position: 'top-center' });
+  };
 
   const inputCls =
     'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] focus:outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10 transition-all';
 
   useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const tokenFromQuery = params.get('t');
+
+    if (tokenFromQuery && tokenFromQuery !== inviteToken) {
+      setInviteToken(tokenFromQuery);
+    }
+
+    if (tokenFromQuery) {
+      if (slug) {
+        navigate(`/invite/${slug}`, { replace: true });
+      }
+      return;
+    }
+
+    if (!inviteToken && slug) {
+      // Backward compatibility: old links used /invite/:token.
+      setInviteToken(slug);
+    }
+  }, [location.search, slug, inviteToken, navigate]);
+
+  useEffect(() => {
     let mounted = true;
     const load = async () => {
-      if (!token) {
-        setError('Invite token is missing.');
+      if (!inviteToken) {
+        const message = 'Invite token is missing.';
+        setError(message);
+        showAuthError(message);
         setLoading(false);
         return;
       }
       try {
-        const data = await validateInviteToken(token);
+        const data = await validateInviteToken(inviteToken);
         if (!mounted) return;
         if (!data.valid) {
-          setError(data.expired ? 'This invite link has expired.' : 'This invite is not valid anymore.');
+          const message = data.expired ? 'This invite link has expired.' : 'This invite is not valid anymore.';
+          setError(message);
+          showAuthError(message);
         }
         setInviteInfo(data);
       } catch (err) {
         if (!mounted) return;
-        setError(err?.response?.data?.message || 'Unable to load invite details.');
+        const message = err?.response?.data?.message || 'Unable to load invite details.';
+        setError(message);
+        showAuthError(message);
       } finally {
         if (mounted) setLoading(false);
       }
@@ -60,7 +96,7 @@ export function InviteAcceptScreen() {
     return () => {
       mounted = false;
     };
-  }, [token]);
+  }, [inviteToken]);
 
   useEffect(() => {
     if (otpTimer <= 0) return;
@@ -74,47 +110,55 @@ export function InviteAcceptScreen() {
   );
 
   const handleSendOtp = async () => {
-    if (!token) return;
+    if (!inviteToken) return;
     setError('');
     setSubmitting(true);
     try {
-      await sendInviteOtp(token);
+      await sendInviteOtp(inviteToken);
       setOtpSent(true);
       setOtpTimer(30);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Failed to send invite OTP.');
+      const message = err?.response?.data?.message || 'Failed to send invite OTP.';
+      setError(message);
+      showAuthError(message);
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleVerifyOtp = async () => {
-    if (!token) return;
+    if (!inviteToken) return;
     if (otp.length !== 6) {
-      setError('Please enter the 6-digit OTP.');
+      const message = 'Please enter the 6-digit OTP.';
+      setError(message);
+      showAuthError(message);
       return;
     }
     setError('');
     setSubmitting(true);
     try {
-      await verifyInviteOtp(token, otp);
+      await verifyInviteOtp(inviteToken, otp);
       setOtpVerified(true);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Invalid or expired OTP.');
+      const message = err?.response?.data?.message || 'Invalid or expired OTP.';
+      setError(message);
+      showAuthError(message);
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleAcceptInvite = async () => {
-    if (!token || !canSetPassword) return;
+    if (!inviteToken || !canSetPassword) return;
     setError('');
     setSubmitting(true);
     try {
-      await acceptInvite({ token, otpCode: otp, password });
+      await acceptInvite({ token: inviteToken, otpCode: otp, password });
       setSuccess(true);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Failed to complete account setup.');
+      const message = err?.response?.data?.message || 'Failed to complete account setup.';
+      setError(message);
+      showAuthError(message);
     } finally {
       setSubmitting(false);
     }
@@ -167,8 +211,6 @@ export function InviteAcceptScreen() {
                   ? `Welcome ${inviteInfo.profile.candidateFullName}. Verify OTP from your email and set your password.`
                   : 'Verify OTP from your email and set your password.'}
               </p>
-
-              {error && <p className="text-xs text-red-500 font-medium mb-4">{error}</p>}
 
               {!inviteInfo?.valid ? (
                 <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-4 text-sm text-[#991B1B]">

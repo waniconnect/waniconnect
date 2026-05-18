@@ -45,6 +45,37 @@ type CreateStaffDto = {
 	password: string;
 };
 
+type StaffBulkSignupItemResult = {
+	index: number;
+	status: 'created' | 'failed';
+	role?: Role;
+	candidateUserId?: string;
+	creatorUserId?: string;
+	profileId?: string;
+	inviteToken?: string;
+	error?: string;
+};
+
+type StaffBulkSignupItem = {
+	profileFor: string;
+	profileForOther?: string;
+	nameTitle?: string;
+	nameTitleOther?: string;
+	name?: string;
+	email?: string;
+	phone?: string;
+	gender?: string;
+	dob?: string;
+	password: string;
+	creatorTitle?: string;
+	creatorTitleOther?: string;
+	creatorName?: string;
+	creatorPhone?: string;
+	creatorEmail?: string;
+	creatorGender?: string;
+	creatorRelation?: string;
+};
+
 const PROFILE_FOR_MAP: Record<string, ProfileFor> = {
 	Self: ProfileFor.SELF,
 	Son: ProfileFor.SON,
@@ -113,84 +144,7 @@ export class AuthService {
 	}
 
 	async signupCreator(dto: SignupCreatorDto) {
-		if (dto.profileFor === 'Self') {
-			throw new BadRequestException(
-				'Self profile should use /auth/signup/self endpoint',
-			);
-		}
-
-		const creatorEmail = this.normalizeEmail(dto.creatorEmail);
-		const creatorPhone = this.normalizePhone(dto.creatorPhone);
-
-		await this.ensureUniqueUserIdentity(creatorEmail, creatorPhone);
-
-		const candidateEmail = this.normalizeOptionalEmail(dto.email);
-		const candidatePhone = this.normalizeOptionalPhone(dto.phone);
-		const candidateDob = this.parseOptionalDate(dto.dob);
-
-		const passwordHash = await bcrypt.hash(dto.password, 10);
-		const profileFor = PROFILE_FOR_MAP[dto.profileFor] || ProfileFor.OTHER;
-
-		const result = await this.prisma.$transaction(async (tx) => {
-			const creator = await tx.user.create({
-				data: {
-					role: Role.CREATOR,
-					title: dto.creatorTitle,
-					titleOther: dto.creatorTitleOther,
-					fullName: dto.creatorName,
-					gender: dto.creatorGender,
-					email: creatorEmail,
-					phone: creatorPhone,
-					passwordHash,
-				},
-			});
-
-			const profile = await tx.profile.create({
-				data: {
-					createdByUserId: creator.id,
-					profileFor,
-					profileForOther: dto.profileForOther,
-					creatorRelation: dto.creatorRelation,
-					candidateTitle: dto.nameTitle,
-					candidateTitleOther: dto.nameTitleOther,
-					candidateFullName: dto.name,
-					candidateEmail,
-					candidatePhone,
-					candidateGender: dto.gender,
-					candidateDateOfBirth: candidateDob,
-					isClaimed: false,
-				},
-			});
-
-			const invite = await tx.profileInvite.create({
-				data: {
-					senderId: creator.id,
-					profileId: profile.id,
-					status: InviteStatus.PENDING,
-					invitePhone: candidatePhone,
-					inviteEmail: candidateEmail,
-					expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-				},
-			});
-
-			return { creator, profile, invite };
-		});
-
-		if (result.invite.inviteEmail) {
-			const frontendBaseUrl =
-				process.env.FRONTEND_BASE_URL ||
-				process.env.FRONTEND_URL ||
-				'http://localhost:3000';
-			const inviteUrl = `${frontendBaseUrl}/invite/${result.invite.token}`;
-
-			await this.emailService.sendCandidateInviteEmail({
-				to: result.invite.inviteEmail,
-				inviteUrl,
-				candidateName: result.profile.candidateFullName,
-				creatorName: result.creator.fullName,
-				expiresAt: result.invite.expiresAt,
-			});
-		}
+		const result = await this.createCreatorSignupWithInvite(dto);
 
 		return {
 			user: this.safeUser(result.creator),
@@ -229,12 +183,195 @@ export class AuthService {
 			throw new UnauthorizedException('Invalid credentials');
 		}
 
+		if (user.role === Role.ADMIN) {
+			throw new UnauthorizedException('Use admin login at /auth/admin/login');
+		}
+
+		if (user.role === Role.STAFF) {
+			throw new UnauthorizedException('Use staff login at /auth/staff/login');
+		}
+
 		const profileId = await this.findProfileIdForUser(user.id, user.role);
 
 		return {
 			user: this.safeUser(user),
 			profileId,
 			accessToken: await this.signToken(user),
+		};
+	}
+
+	async adminLogin(dto: LoginDto) {
+		const identifier = dto.identifier?.trim();
+		if (!identifier || !dto.password) {
+			throw new BadRequestException('Identifier and password are required');
+		}
+
+		const maybeEmail = identifier.includes('@')
+			? this.normalizeEmail(identifier)
+			: null;
+		const maybePhone = this.normalizePhone(identifier);
+
+		const user = await this.prisma.user.findFirst({
+			where: {
+				OR: [
+					...(maybeEmail ? [{ email: maybeEmail }] : []),
+					{ phone: maybePhone },
+				],
+			},
+		});
+
+		if (!user || user.isBanned || !user.isActive) {
+			throw new UnauthorizedException('Invalid credentials');
+		}
+
+		const ok = await bcrypt.compare(dto.password, user.passwordHash);
+		if (!ok) {
+			throw new UnauthorizedException('Invalid credentials');
+		}
+
+		if (user.role !== Role.ADMIN) {
+			throw new UnauthorizedException('Admin access required');
+		}
+
+		const profileId = await this.findProfileIdForUser(user.id, user.role);
+
+		return {
+			user: this.safeUser(user),
+			profileId,
+			accessToken: await this.signToken(user),
+		};
+	}
+
+	async staffLogin(dto: LoginDto) {
+		const identifier = dto.identifier?.trim();
+		if (!identifier || !dto.password) {
+			throw new BadRequestException('Identifier and password are required');
+		}
+
+		const maybeEmail = identifier.includes('@')
+			? this.normalizeEmail(identifier)
+			: null;
+		const maybePhone = this.normalizePhone(identifier);
+
+		const user = await this.prisma.user.findFirst({
+			where: {
+				OR: [
+					...(maybeEmail ? [{ email: maybeEmail }] : []),
+					{ phone: maybePhone },
+				],
+			},
+		});
+
+		if (!user || user.isBanned || !user.isActive) {
+			throw new UnauthorizedException('Invalid credentials');
+		}
+
+		const ok = await bcrypt.compare(dto.password, user.passwordHash);
+		if (!ok) {
+			throw new UnauthorizedException('Invalid credentials');
+		}
+
+		if (user.role !== Role.STAFF) {
+			throw new UnauthorizedException('Staff access required');
+		}
+
+		const profileId = await this.findProfileIdForUser(user.id, user.role);
+
+		return {
+			user: this.safeUser(user),
+			profileId,
+			accessToken: await this.signToken(user),
+		};
+	}
+
+	async bulkSignupCreatorProfiles(
+		items: StaffBulkSignupItem[],
+	): Promise<{
+		total: number;
+		created: number;
+		failed: number;
+		results: StaffBulkSignupItemResult[];
+	}> {
+		if (!Array.isArray(items) || items.length === 0) {
+			throw new BadRequestException('At least one signup item is required');
+		}
+
+		if (items.length > 10) {
+			throw new BadRequestException('You can create up to 10 profiles per request');
+		}
+
+		const results: StaffBulkSignupItemResult[] = [];
+
+		for (let index = 0; index < items.length; index += 1) {
+			const item = items[index];
+			try {
+				if (item.profileFor === 'Self') {
+					this.validateSelfBulkRow(item);
+					const result = await this.signupSelf({
+						nameTitle: item.nameTitle,
+						nameTitleOther: item.nameTitleOther,
+						name: item.name!,
+						email: item.email!,
+						phone: item.phone!,
+						gender: item.gender,
+						dob: item.dob,
+						password: item.password,
+					});
+					results.push({
+						index,
+						status: 'created',
+						role: Role.CANDIDATE,
+						candidateUserId: result.user.id,
+						profileId: result.profileId,
+					});
+				} else {
+					this.validateCreatorBulkRow(item);
+					const result = await this.createCreatorSignupWithInvite({
+						creatorTitle: item.creatorTitle,
+						creatorTitleOther: item.creatorTitleOther,
+						creatorName: item.creatorName!,
+						creatorPhone: item.creatorPhone!,
+						creatorEmail: item.creatorEmail!,
+						creatorGender: item.creatorGender,
+						creatorRelation: item.creatorRelation,
+						password: item.password,
+						profileFor: item.profileFor,
+						profileForOther: item.profileForOther,
+						nameTitle: item.nameTitle,
+						nameTitleOther: item.nameTitleOther,
+						name: item.name?.trim() || 'Pending Candidate',
+						phone: item.phone,
+						email: item.email,
+						gender: item.gender,
+						dob: item.dob,
+					});
+					results.push({
+						index,
+						status: 'created',
+						role: Role.CREATOR,
+						creatorUserId: result.creator.id,
+						profileId: result.profile.id,
+						inviteToken: result.invite.token,
+					});
+				}
+			} catch (error) {
+				const message = error instanceof Error ? error.message : 'Failed to create signup row';
+				results.push({
+					index,
+					status: 'failed',
+					error: message,
+				});
+			}
+		}
+
+		const created = results.filter((item) => item.status === 'created').length;
+		const failed = results.length - created;
+
+		return {
+			total: items.length,
+			created,
+			failed,
+			results,
 		};
 	}
 
@@ -486,6 +623,159 @@ export class AuthService {
 		};
 	}
 
+	private async createCreatorSignupWithInvite(dto: {
+		creatorTitle?: string;
+		creatorTitleOther?: string;
+		creatorName: string;
+		creatorPhone: string;
+		creatorEmail: string;
+		creatorGender?: string;
+		creatorRelation?: string;
+		password: string;
+		profileFor: string;
+		profileForOther?: string;
+		nameTitle?: string;
+		nameTitleOther?: string;
+		name: string;
+		phone?: string;
+		email?: string;
+		gender?: string;
+		dob?: string;
+	}) {
+		if (dto.profileFor === 'Self') {
+			throw new BadRequestException(
+				'Self profile should use /auth/signup/self endpoint',
+			);
+		}
+
+		const creatorEmail = this.normalizeEmail(dto.creatorEmail);
+		const creatorPhone = this.normalizePhone(dto.creatorPhone);
+
+		await this.ensureUniqueUserIdentity(creatorEmail, creatorPhone);
+
+		const candidateEmail = this.normalizeOptionalEmail(dto.email);
+		const candidatePhone = this.normalizeOptionalPhone(dto.phone);
+		this.ensureDistinctCreatorAndCandidateIdentity({
+			creatorEmail,
+			creatorPhone,
+			candidateEmail,
+			candidatePhone,
+		});
+		const candidateDob = this.parseOptionalDate(dto.dob);
+
+		const passwordHash = await bcrypt.hash(dto.password, 10);
+		const profileFor = PROFILE_FOR_MAP[dto.profileFor] || ProfileFor.OTHER;
+
+		const result = await this.prisma.$transaction(async (tx) => {
+			const creator = await tx.user.create({
+				data: {
+					role: Role.CREATOR,
+					title: dto.creatorTitle,
+					titleOther: dto.creatorTitleOther,
+					fullName: dto.creatorName,
+					gender: dto.creatorGender,
+					email: creatorEmail,
+					phone: creatorPhone,
+					passwordHash,
+				},
+			});
+
+			const profile = await tx.profile.create({
+				data: {
+					createdByUserId: creator.id,
+					profileFor,
+					profileForOther: dto.profileForOther,
+					creatorRelation: dto.creatorRelation,
+					candidateTitle: dto.nameTitle,
+					candidateTitleOther: dto.nameTitleOther,
+					candidateFullName: dto.name,
+					candidateEmail,
+					candidatePhone,
+					candidateGender: dto.gender,
+					candidateDateOfBirth: candidateDob,
+					isClaimed: false,
+				},
+			});
+
+			const invite = await tx.profileInvite.create({
+				data: {
+					senderId: creator.id,
+					profileId: profile.id,
+					status: InviteStatus.PENDING,
+					invitePhone: candidatePhone,
+					inviteEmail: candidateEmail,
+					expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+				},
+			});
+
+			return { creator, profile, invite };
+		});
+
+		if (result.invite.inviteEmail) {
+			const frontendBaseUrl =
+				process.env.FRONTEND_BASE_URL ||
+				process.env.FRONTEND_URL ||
+				'http://localhost:3000';
+			const inviteSlug = this.buildInviteSlug(
+				result.profile.candidateFullName,
+				result.creator.fullName,
+			);
+			const inviteUrl = `${frontendBaseUrl}/invite/${inviteSlug}?t=${encodeURIComponent(result.invite.token)}`;
+
+			await this.emailService.sendCandidateInviteEmail({
+				to: result.invite.inviteEmail,
+				inviteUrl,
+				candidateName: result.profile.candidateFullName,
+				creatorName: result.creator.fullName,
+				expiresAt: result.invite.expiresAt,
+			});
+		}
+
+		return result;
+	}
+
+	private validateSelfBulkRow(item: StaffBulkSignupItem): void {
+		if (!item.name?.trim()) {
+			throw new BadRequestException('Candidate name is required for Self flow');
+		}
+		if (!item.email?.trim()) {
+			throw new BadRequestException('Candidate email is required for Self flow');
+		}
+		if (!item.phone?.trim()) {
+			throw new BadRequestException('Candidate phone is required for Self flow');
+		}
+		if (!item.password || item.password.length < 8) {
+			throw new BadRequestException('Password must be at least 8 characters');
+		}
+	}
+
+	private validateCreatorBulkRow(item: StaffBulkSignupItem): void {
+		if (!item.creatorName?.trim()) {
+			throw new BadRequestException('Creator name is required for creator flow');
+		}
+		if (!item.creatorEmail?.trim()) {
+			throw new BadRequestException('Creator email is required for creator flow');
+		}
+		if (!item.creatorPhone?.trim()) {
+			throw new BadRequestException('Creator phone is required for creator flow');
+		}
+		if (!item.creatorRelation?.trim()) {
+			throw new BadRequestException('Creator relation is required for creator flow');
+		}
+		this.ensureDistinctCreatorAndCandidateIdentity({
+			creatorEmail: this.normalizeOptionalEmail(item.creatorEmail),
+			creatorPhone: this.normalizeOptionalPhone(item.creatorPhone),
+			candidateEmail: this.normalizeOptionalEmail(item.email),
+			candidatePhone: this.normalizeOptionalPhone(item.phone),
+		});
+		if (item.profileFor === 'Other' && !item.profileForOther?.trim()) {
+			throw new BadRequestException('Profile relation details are required for Other');
+		}
+		if (!item.password || item.password.length < 8) {
+			throw new BadRequestException('Password must be at least 8 characters');
+		}
+	}
+
 	private async signToken(user: User): Promise<string> {
 		return this.jwtService.signAsync({ sub: user.id, role: user.role });
 	}
@@ -512,6 +802,33 @@ export class AuthService {
 		}
 	}
 
+	private ensureDistinctCreatorAndCandidateIdentity(args: {
+		creatorEmail?: string | null;
+		creatorPhone?: string | null;
+		candidateEmail?: string | null;
+		candidatePhone?: string | null;
+	}): void {
+		if (
+			args.creatorEmail &&
+			args.candidateEmail &&
+			args.creatorEmail === args.candidateEmail
+		) {
+			throw new BadRequestException(
+				'Creator and candidate email addresses must be different',
+			);
+		}
+
+		if (
+			args.creatorPhone &&
+			args.candidatePhone &&
+			args.creatorPhone === args.candidatePhone
+		) {
+			throw new BadRequestException(
+				'Creator and candidate phone numbers must be different',
+			);
+		}
+	}
+
 	private normalizeEmail(value: string): string {
 		return value.trim().toLowerCase();
 	}
@@ -525,6 +842,27 @@ export class AuthService {
 
 	private normalizePhone(value: string): string {
 		return value.replace(/\D/g, '');
+	}
+
+	private slugifyNamePart(value?: string | null): string {
+		const cleaned = (value || '')
+			.trim()
+			.toLowerCase()
+			.replace(/[^a-z0-9\s-]/g, ' ')
+			.replace(/\s+/g, ' ')
+			.trim();
+
+		if (!cleaned) {
+			return 'user';
+		}
+
+		return cleaned.split(' ').slice(0, 2).join('-');
+	}
+
+	private buildInviteSlug(candidateName?: string | null, creatorName?: string | null): string {
+		const candidate = this.slugifyNamePart(candidateName);
+		const creator = this.slugifyNamePart(creatorName);
+		return `${candidate}-by-${creator}`;
 	}
 
 	private normalizeOptionalPhone(value?: string | null): string | null {

@@ -15,6 +15,16 @@ export async function login(data) {
   return res.data;
 }
 
+export async function adminLogin(data) {
+  const res = await api.post('/auth/admin/login', data);
+  return res.data;
+}
+
+export async function staffLogin(data) {
+  const res = await api.post('/auth/staff/login', data);
+  return res.data;
+}
+
 /**
  * Step 1 of forgot-password: sends a PASSWORD_RESET OTP to the given email or phone.
  * Always returns { success: true } to avoid user enumeration.

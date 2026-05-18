@@ -144,6 +144,7 @@ model User {
   sentChatMessages ChatMessage[] @relation("ChatMessageSender")
   chatAbuseSignals ChatAbuseSignal[]
   adminAuditLogs   AdminAuditLog[] @relation("AdminAuditActor")
+  profileVisitsGiven    ProfileVisit[] @relation("ProfileVisitViewer")
 
   @@map("users")
 }
@@ -317,6 +318,7 @@ model Profile {
   kundaliProfileData    KundaliProfileData?
   kundaliBoyMatches     KundaliMatch[]       @relation("KundaliBoyProfile")
   kundaliGirlMatches    KundaliMatch[]       @relation("KundaliGirlProfile")
+  profileVisitsReceived ProfileVisit[]
 
   invite                ProfileInvite?
 
@@ -330,6 +332,20 @@ model Profile {
   @@index([employmentStatus])
   @@index([familyType])
   @@map("profiles")
+}
+
+model ProfileVisit {
+  id              String   @id @default(cuid())
+  viewerUserId    String
+  viewerUser      User     @relation("ProfileVisitViewer", fields: [viewerUserId], references: [id], onDelete: Cascade)
+  targetProfileId String
+  targetProfile   Profile  @relation(fields: [targetProfileId], references: [id], onDelete: Cascade)
+  viewedAt        DateTime @default(now())
+
+  @@index([targetProfileId, viewedAt])
+  @@index([viewerUserId, viewedAt])
+  @@index([viewerUserId, targetProfileId, viewedAt])
+  @@map("profile_visits")
 }
 
 model ProfilePhoto {
@@ -741,13 +757,18 @@ model ProfileReport {
   id              String   @id @default(cuid())
   reporterUserId  String
   reporterUser    User     @relation("ProfileReports", fields: [reporterUserId], references: [id], onDelete: Cascade)
+  reporterEmail   String
   targetProfileId String
   targetProfile   Profile  @relation("ProfileReportsTarget", fields: [targetProfileId], references: [id], onDelete: Cascade)
   reason          String
+  isResolved      Boolean  @default(false)
+  resolvedAt      DateTime?
+  resolvedByUserId String?
   createdAt       DateTime @default(now())
 
   @@unique([reporterUserId, targetProfileId])
-  @@index([targetProfileId])
+  @@index([targetProfileId, isResolved])
+  @@index([isResolved, createdAt])
   @@map("profile_reports")
 }
 

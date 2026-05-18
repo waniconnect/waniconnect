@@ -89,6 +89,9 @@ export function ChatScreen() {
   const [chatMenuOpen, setChatMenuOpen] = useState(false);
   const [hideConfirmOpen, setHideConfirmOpen] = useState(false);
   const [blockConfirmOpen, setBlockConfirmOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState('');
+  const [reporterEmail, setReporterEmail] = useState(user?.email || '');
   const socketRef = useRef(null);
   const messagesEndRef = useRef(null);
   const profileMenuRef = useRef(null);
@@ -196,8 +199,8 @@ export function ChatScreen() {
             ...item.otherUser,
             online: Boolean(presence?.online),
             lastSeenAt: presence?.online
-              ? item.otherUser?.lastSeenAt
-              : (presence?.lastSeenAt || new Date().toISOString()),
+              ? null
+              : (presence?.lastSeenAt || item.otherUser?.lastSeenAt || null),
           },
         };
       }));
@@ -421,12 +424,16 @@ export function ChatScreen() {
 
   const handleChatReport = async () => {
     if (!activeOtherUser?.profileId || chatActionLoading) return;
+    if (!reportReason.trim() || !reporterEmail.trim()) return;
     try {
       setChatActionLoading(true);
-      await reportProfile(activeOtherUser.profileId, 'Other');
-      setChatMenuOpen(false);
+      await reportProfile(activeOtherUser.profileId, reportReason.trim(), reporterEmail.trim());
+      setReportOpen(false);
+      setReportReason('');
+      toast.success('Report submitted. Admin team will review this profile.', { position: 'top-center' });
     } catch (err) {
       setError(err?.response?.data?.message || 'Unable to report profile');
+      toast.error(err?.response?.data?.message || 'Unable to submit report right now.', { position: 'top-center' });
     } finally {
       setChatActionLoading(false);
     }
@@ -736,7 +743,10 @@ export function ChatScreen() {
                             {chatBlocked ? 'Unblock Profile' : 'Block Profile'}
                           </button>
                           <button
-                            onClick={handleChatReport}
+                            onClick={() => {
+                              setChatMenuOpen(false);
+                              setReportOpen(true);
+                            }}
                             disabled={chatActionLoading}
                             className="w-full text-left px-3.5 py-2.5 text-sm text-[#EF4444] hover:bg-[#FEF2F2] dark:hover:bg-[#2a1d26] disabled:opacity-60"
                           >
@@ -958,6 +968,70 @@ export function ChatScreen() {
                   className="flex-1 py-2.5 rounded-xl bg-[#6C5CE7] text-white font-medium text-sm hover:bg-[#5B4CD6] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {chatActionLoading ? 'Hiding...' : 'Hide Profile'}
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {reportOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.15 }}
+              className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-md"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-[#1A1A1A] dark:text-[#e8e9f3] font-semibold text-base">Report Profile</h3>
+                <button
+                  onClick={() => setReportOpen(false)}
+                  className="text-[#9CA3AF] dark:text-[#8b8fa8] hover:text-[#1A1A1A] dark:hover:text-[#e8e9f3] transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <label className="text-xs font-semibold text-[#374151] dark:text-[#d6d8e8] block mb-1">Your Email</label>
+                  <input
+                    type="email"
+                    value={reporterEmail}
+                    onChange={(e) => setReporterEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full h-10 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] bg-white dark:bg-[#141726] px-3 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-[#374151] dark:text-[#d6d8e8] block mb-1">Reason</label>
+                  <textarea
+                    rows={4}
+                    value={reportReason}
+                    onChange={(e) => setReportReason(e.target.value)}
+                    placeholder="Tell us why this profile should be reviewed"
+                    className="w-full rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] bg-white dark:bg-[#141726] px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-5 flex gap-3">
+                <button
+                  onClick={() => setReportOpen(false)}
+                  className="flex-1 py-2.5 border border-[#E5E7EB] dark:border-[#2d3148] rounded-xl text-sm font-medium text-[#6B7280] dark:text-[#8b8fa8] hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f] transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleChatReport}
+                  disabled={!reportReason.trim() || !reporterEmail.trim() || chatActionLoading}
+                  className="flex-1 py-2.5 rounded-xl bg-[#EF4444] text-white font-medium text-sm hover:bg-[#DC2626] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {chatActionLoading ? 'Submitting...' : 'Submit Report'}
                 </button>
               </div>
             </motion.div>

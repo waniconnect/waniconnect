@@ -26,8 +26,8 @@ export class ProfileController {
 
   // GET /profile/:id — any authenticated user
   @Get(':id')
-  getProfile(@Param('id') id: string) {
-    return this.profileService.findById(id);
+  getProfile(@Param('id') id: string, @Request() req: { user: AuthenticatedUser }) {
+    return this.profileService.findById(id, req.user);
   }
 
   // PATCH /profile/step1/:id

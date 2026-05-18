@@ -33,11 +33,14 @@ import { usePresence } from '../../context/PresenceContext';
 import {
   changeSettingsPassword,
   deleteMyAccount,
+  getHiddenUsers,
   getMySettings,
+  getReportedUsers,
   setSettingsPaused,
   updateSettingsAccount,
   updateSettingsPreferences,
 } from '../../services/settingsService';
+import { setProfileInteraction } from '../../services/interactionsService';
 import {
   getPushSubscriptionState,
   isPushSupported,
@@ -470,10 +473,101 @@ function BlockedUsersPanel({ items, loading, onClose, onUnblock }) {
   );
 }
 
+function ReportedUsersPanel({ items, loading, onClose }) {
+  return (
+    <Panel title="Reported Users" onClose={onClose}>
+      {loading ? (
+        <p className="text-sm text-[#6B7280]">Loading reported users...</p>
+      ) : items.length === 0 ? (
+        <p className="text-sm text-[#6B7280]">No reported users yet.</p>
+      ) : (
+        <div className="space-y-3 max-h-[360px] overflow-y-auto pr-1">
+          {items.map((item) => {
+            const initials = (item.fullName || 'U')
+              .split(' ')
+              .map((part) => part[0])
+              .join('')
+              .slice(0, 2)
+              .toUpperCase();
+
+            return (
+              <div key={`${item.profileId}-${item.reportedAt}`} className="flex items-center gap-3 border border-[#E5E7EB] rounded-xl px-3 py-2.5">
+                {item.photoUrl ? (
+                  <img src={item.photoUrl} alt={item.fullName} className="w-10 h-10 rounded-full object-cover" />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#F59E0B] to-[#FBBF24] flex items-center justify-center text-white text-xs font-semibold">
+                    {initials}
+                  </div>
+                )}
+
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-[#1A1A1A] truncate">{item.fullName}</p>
+                  <p className="text-xs text-[#9CA3AF] truncate">{item.location || 'Location not available'}</p>
+                  <p className="text-xs text-[#6B7280] truncate">{item.reason || 'No reason provided'}</p>
+                </div>
+
+                <span className={`px-2 py-1 rounded-md text-[11px] font-medium ${item.isResolved ? 'bg-[#ECFDF3] text-[#166534]' : 'bg-[#FEF3C7] text-[#92400E]'}`}>
+                  {item.isResolved ? 'Resolved' : 'Open'}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+function HiddenUsersPanel({ items, loading, onClose, onUnhide }) {
+  return (
+    <Panel title="Hidden Users" onClose={onClose}>
+      {loading ? (
+        <p className="text-sm text-[#6B7280]">Loading hidden users...</p>
+      ) : items.length === 0 ? (
+        <p className="text-sm text-[#6B7280]">No hidden users yet.</p>
+      ) : (
+        <div className="space-y-3 max-h-[360px] overflow-y-auto pr-1">
+          {items.map((item) => {
+            const initials = (item.fullName || 'U')
+              .split(' ')
+              .map((part) => part[0])
+              .join('')
+              .slice(0, 2)
+              .toUpperCase();
+
+            return (
+              <div key={item.profileId} className="flex items-center gap-3 border border-[#E5E7EB] rounded-xl px-3 py-2.5">
+                {item.photoUrl ? (
+                  <img src={item.photoUrl} alt={item.fullName} className="w-10 h-10 rounded-full object-cover" />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#6B7280] to-[#9CA3AF] flex items-center justify-center text-white text-xs font-semibold">
+                    {initials}
+                  </div>
+                )}
+
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-[#1A1A1A] truncate">{item.fullName}</p>
+                  <p className="text-xs text-[#9CA3AF] truncate">{item.location || 'Location not available'}</p>
+                </div>
+
+                <button
+                  onClick={() => onUnhide(item.profileId)}
+                  className="px-3 py-1.5 border border-[#6C5CE7] text-[#6C5CE7] text-xs font-medium rounded-lg hover:bg-[#6C5CE715] transition-colors"
+                >
+                  Unhide
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </Panel>
+  );
+}
+
 const defaultPreferences = {
   profileVisible: true,
   showOnlineStatus: true,
-  showLastSeen: false,
   photoVisibility: 'MATCHES',
   readReceipts: true,
   showDistance: true,
@@ -497,7 +591,7 @@ export function SettingsScreen() {
   const profileMenuRef = useRef(null);
 
   const [modal, setModal] = useState(null);
-  const [toast, setToast] = useState('');
+  const [inlineToast, setInlineToast] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -505,6 +599,10 @@ export function SettingsScreen() {
   const [settingsData, setSettingsData] = useState(null);
   const [blockedProfiles, setBlockedProfiles] = useState([]);
   const [blockedLoading, setBlockedLoading] = useState(false);
+  const [reportedProfiles, setReportedProfiles] = useState([]);
+  const [reportedLoading, setReportedLoading] = useState(false);
+  const [hiddenProfiles, setHiddenProfiles] = useState([]);
+  const [hiddenLoading, setHiddenLoading] = useState(false);
   const [pendingUnblock, setPendingUnblock] = useState(null);
   const [pushState, setPushState] = useState({
     supported: false,
@@ -514,8 +612,8 @@ export function SettingsScreen() {
   const [pushBusy, setPushBusy] = useState(false);
 
   const showToast = (msg) => {
-    setToast(msg);
-    setTimeout(() => setToast(''), 2500);
+    setInlineToast(msg);
+    setTimeout(() => setInlineToast(''), 2500);
   };
 
   const loadSettings = useCallback(async () => {
@@ -550,6 +648,30 @@ export function SettingsScreen() {
   useEffect(() => {
     void loadBlockedProfiles();
   }, [loadBlockedProfiles]);
+
+  const loadReportedProfiles = useCallback(async () => {
+    setReportedLoading(true);
+    try {
+      const data = await getReportedUsers();
+      setReportedProfiles(data?.items || []);
+    } catch {
+      setReportedProfiles([]);
+    } finally {
+      setReportedLoading(false);
+    }
+  }, []);
+
+  const loadHiddenProfiles = useCallback(async () => {
+    setHiddenLoading(true);
+    try {
+      const data = await getHiddenUsers();
+      setHiddenProfiles(data?.items || []);
+    } catch {
+      setHiddenProfiles([]);
+    } finally {
+      setHiddenLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     const handler = (e) => {
@@ -768,6 +890,16 @@ export function SettingsScreen() {
     await loadBlockedProfiles();
   };
 
+  const openReportedList = async () => {
+    setModal('reportedList');
+    await loadReportedProfiles();
+  };
+
+  const openHiddenList = async () => {
+    setModal('hiddenList');
+    await loadHiddenProfiles();
+  };
+
   const requestUnblockProfile = (blockedProfileId, fullName) => {
     setPendingUnblock({ profileId: blockedProfileId, fullName: fullName || 'this profile' });
     setModal('unblockConfirm');
@@ -786,6 +918,17 @@ export function SettingsScreen() {
       setModal('blockedList');
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Unable to unblock profile', { position: 'top-center' });
+    }
+  };
+
+  const handleUnhideProfile = async (targetProfileId) => {
+    if (!targetProfileId) return;
+    try {
+      await setProfileInteraction(targetProfileId, 'SKIP', false);
+      await Promise.all([loadHiddenProfiles(), loadSettings()]);
+      toast.success('Profile unhidden successfully.', { position: 'top-center' });
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Unable to unhide profile', { position: 'top-center' });
     }
   };
 
@@ -863,19 +1006,14 @@ export function SettingsScreen() {
                     key: 'profileVisible',
                   },
                   {
-                    label: 'Show Online Status',
-                    sub: "Others can see the green dot when you're active",
+                    label: 'Show Activity Status',
+                    sub: "Others can see when you're online and your last seen",
                     key: 'showOnlineStatus',
                     onToggle: async () => {
                       const newValue = !preferences.showOnlineStatus;
                       await patchPreferences({ showOnlineStatus: newValue });
                       setShowOnlineStatus(newValue);
                     },
-                  },
-                  {
-                    label: 'Show Last Seen',
-                    sub: 'Show when you were last active on the app',
-                    key: 'showLastSeen',
                   },
                   {
                     label: 'Read Receipts',
@@ -970,7 +1108,7 @@ export function SettingsScreen() {
                   </div>
                 </div>
                 <button
-                  onClick={() => showToast('Reported users list will be available soon.')}
+                  onClick={() => void openReportedList()}
                   className="text-sm text-[#6C5CE7] font-medium hover:underline"
                 >
                   View
@@ -993,7 +1131,7 @@ export function SettingsScreen() {
                   </div>
                 </div>
                 <button
-                  onClick={() => showToast('Hidden users list will be available soon.')}
+                  onClick={() => void openHiddenList()}
                   className="text-sm text-[#6C5CE7] font-medium hover:underline"
                 >
                   View
@@ -1435,7 +1573,7 @@ export function SettingsScreen() {
 
             <main className="flex-1 overflow-y-auto px-4 pt-4 sm:px-6 sm:pt-6 pb-20 lg:pb-6">
               <AnimatePresence>
-                {toast && (
+                {inlineToast && (
                   <motion.div
                     initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -1443,7 +1581,7 @@ export function SettingsScreen() {
                     className="mb-4 flex items-center gap-3 bg-[#F0FDF4] border border-[#86EFAC] text-[#166534] text-sm px-4 py-3 rounded-xl"
                   >
                     <Check className="w-4 h-4 flex-shrink-0" />
-                    {toast}
+                    {inlineToast}
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -1497,6 +1635,21 @@ export function SettingsScreen() {
             loading={blockedLoading}
             onClose={() => setModal(null)}
             onUnblock={requestUnblockProfile}
+          />
+        )}
+        {modal === 'reportedList' && (
+          <ReportedUsersPanel
+            items={reportedProfiles}
+            loading={reportedLoading}
+            onClose={() => setModal(null)}
+          />
+        )}
+        {modal === 'hiddenList' && (
+          <HiddenUsersPanel
+            items={hiddenProfiles}
+            loading={hiddenLoading}
+            onClose={() => setModal(null)}
+            onUnhide={handleUnhideProfile}
           />
         )}
         {modal === 'unblockConfirm' && (

@@ -10,6 +10,7 @@ import { updateStep2, updateStep3, updateStep4, updateStep5, presignProfilePhoto
 import { useAuthContext } from '../../../context/AuthContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { createPortal } from 'react-dom';
+import toast from 'react-hot-toast';
 import {
   Heart, ChevronRight, ChevronLeft, Check,
   Eye, EyeOff, User, Mail, Phone, Lock, Briefcase, Home, Users, Plus,
@@ -90,7 +91,7 @@ export function SignupScreen() {
   const { login: authLogin } = useAuthContext();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [submitError, setSubmitError] = useState('');
+  const [, setSubmitError] = useState('');
   const [showPwd, setShowPwd] = useState(false);
   const [showCPwd, setShowCPwd] = useState(false);
   const [showProfileForPrompt, setShowProfileForPrompt] = useState(true);
@@ -158,6 +159,59 @@ export function SignupScreen() {
 
   const set = (field, value) => setFormData((prev) => ({ ...prev, [field]: value }));
 
+  const getGenderFromTitle = (title) => {
+    const normalized = String(title || '').trim().toLowerCase().replace(/\.$/, '');
+    const maleTitles = new Set(['mr', 'chi', 'shri']);
+    const femaleTitles = new Set(['mrs', 'ms', 'ku', 'smt']);
+
+    if (maleTitles.has(normalized)) return 'Male';
+    if (femaleTitles.has(normalized)) return 'Female';
+    return '';
+  };
+
+  const handleCreatorTitleChange = (value) => {
+    set('creatorTitle', value);
+    const inferredGender = getGenderFromTitle(value);
+    if (inferredGender) {
+      set('creatorGender', inferredGender);
+    }
+  };
+
+  const handleCandidateTitleChange = (value) => {
+    set('nameTitle', value);
+    const inferredGender = getGenderFromTitle(value);
+    if (inferredGender) {
+      set('gender', inferredGender);
+    }
+  };
+
+  const creatorRelationOptionsByGender = {
+    Male: ['Father', 'Brother', 'Uncle (Kaka)', 'Uncle (Mama)', 'Guardian', 'Friend', 'Other'],
+    Female: ['Mother', 'Sister', 'Aunt (Kaki)', 'Aunt (Mami)', 'Guardian', 'Friend', 'Other'],
+  };
+
+  const creatorTitleGender = getGenderFromTitle(formData?.creatorTitle);
+  const candidateTitleGender = getGenderFromTitle(formData?.nameTitle);
+  const filteredCreatorRelationOptions = creatorTitleGender
+    ? creatorRelationOptionsByGender[creatorTitleGender]
+    : CREATOR_RELATION_OPTIONS;
+
+  const handleCandidateGenderChange = (value) => {
+    if (candidateTitleGender && value !== candidateTitleGender) {
+      showValidationError(`Gender is locked to ${candidateTitleGender} based on selected title.`);
+      return;
+    }
+    set('gender', value);
+  };
+
+  const handleCreatorGenderChange = (value) => {
+    if (creatorTitleGender && value !== creatorTitleGender) {
+      showValidationError(`Gender is locked to ${creatorTitleGender} based on selected title.`);
+      return;
+    }
+    set('creatorGender', value);
+  };
+
   const handleCandidateOtpSend = async () => {
     if (!isValidEmail(f.email)) return;
     try {
@@ -166,7 +220,9 @@ export function SignupScreen() {
       setCandidateEmailVerified(false);
       setCandidateEmailOtp('');
     } catch (err) {
-      setSubmitError(err?.response?.data?.message || 'Failed to send OTP.');
+      const message = err?.response?.data?.message || 'Failed to send OTP.';
+      setSubmitError(message);
+      showValidationError(message);
     }
   };
 
@@ -176,7 +232,9 @@ export function SignupScreen() {
       await verifyEmailOtp(f.email, candidateEmailOtp);
       setCandidateEmailVerified(true);
     } catch (err) {
-      setSubmitError(err?.response?.data?.message || 'OTP verification failed.');
+      const message = err?.response?.data?.message || 'OTP verification failed.';
+      setSubmitError(message);
+      showValidationError(message);
     }
   };
 
@@ -188,7 +246,9 @@ export function SignupScreen() {
       setCreatorEmailVerified(false);
       setCreatorEmailOtp('');
     } catch (err) {
-      setSubmitError(err?.response?.data?.message || 'Failed to send OTP.');
+      const message = err?.response?.data?.message || 'Failed to send OTP.';
+      setSubmitError(message);
+      showValidationError(message);
     }
   };
 
@@ -198,11 +258,92 @@ export function SignupScreen() {
       await verifyEmailOtp(f.creatorEmail, creatorEmailOtp);
       setCreatorEmailVerified(true);
     } catch (err) {
-      setSubmitError(err?.response?.data?.message || 'OTP verification failed.');
+      const message = err?.response?.data?.message || 'OTP verification failed.';
+      setSubmitError(message);
+      showValidationError(message);
     }
   };
 
+  const showValidationError = (message) => {
+    toast.error(message, { position: 'top-center' });
+  };
+
+  const validateStepOneMandatory = () => {
+    const data = formData;
+
+    if (!data.profileFor) return 'Please select who this profile is for.';
+    if (data.profileFor === 'Other' && !String(data.profileForOther || '').trim()) return 'Please specify profile relation.';
+
+    if (!data.nameTitle) return 'Please select candidate title.';
+    if (data.nameTitle === 'Other' && !String(data.nameTitleOther || '').trim()) return 'Please specify candidate title.';
+    if (!String(data.name || '').trim()) return 'Please enter candidate full name.';
+    if (!String(data.email || '').trim()) return 'Please enter candidate email address.';
+    if (!isValidEmail(data.email)) return 'Please enter a valid candidate email address.';
+    if (!String(data.phone || '').trim()) return 'Please enter candidate phone number.';
+    if (!isValidPhone(data.phone)) return 'Please enter a valid candidate phone number.';
+    if (!data.gender) return 'Please select candidate gender.';
+    if (!data.dob) return 'Please select candidate date of birth.';
+
+    if (data.profileFor === 'Self' && !candidateEmailVerified) {
+      return 'Please verify your email OTP before continuing.';
+    }
+
+    if (data.profileFor !== 'Self') {
+      if (!data.creatorTitle) return 'Please select creator title.';
+      if (data.creatorTitle === 'Other' && !String(data.creatorTitleOther || '').trim()) return 'Please specify creator title.';
+      if (!String(data.creatorName || '').trim()) return 'Please enter creator full name.';
+      if (!data.creatorRelation) return 'Please select creator relation to candidate.';
+      if (!data.creatorGender) return 'Please select creator gender.';
+      if (!String(data.creatorPhone || '').trim()) return 'Please enter creator phone number.';
+      if (!isValidPhone(data.creatorPhone)) return 'Please enter a valid creator phone number.';
+      if (!String(data.creatorEmail || '').trim()) return 'Please enter creator email address.';
+      if (!isValidEmail(data.creatorEmail)) return 'Please enter a valid creator email address.';
+      if (String(data.creatorEmail || '').trim().toLowerCase() === String(data.email || '').trim().toLowerCase()) {
+        return 'Creator and candidate email addresses must be different.';
+      }
+      if (phoneDigits(data.creatorPhone) === phoneDigits(data.phone)) {
+        return 'Creator and candidate phone numbers must be different.';
+      }
+      if (!creatorEmailVerified) return 'Please verify creator email OTP before continuing.';
+    }
+
+    if (!String(data.password || '').trim()) return 'Please enter password.';
+    if (!passwordRegex.test(data.password)) return 'Password must include at least 6 letters, 1 number, and 1 special character.';
+    if (!String(data.confirmPassword || '').trim()) return 'Please confirm password.';
+    if (data.password !== data.confirmPassword) return 'Passwords do not match.';
+
+    return '';
+  };
+
+  const handlePrimaryAction = () => {
+    if (step < STEPS.length) {
+      if (step === 1) {
+        const validationError = validateStepOneMandatory();
+        if (validationError) {
+          showValidationError(validationError);
+          return;
+        }
+      }
+      setStep((prev) => prev + 1);
+      return;
+    }
+
+    const validationError = validateStepOneMandatory();
+    if (validationError) {
+      showValidationError(validationError);
+      return;
+    }
+
+    handleSignup();
+  };
+
   const handleSignup = async () => {
+    const validationError = validateStepOneMandatory();
+    if (validationError) {
+      showValidationError(validationError);
+      return;
+    }
+
     setSubmitError('');
     setLoading(true);
     try {
@@ -305,11 +446,14 @@ export function SignupScreen() {
             photo.file.type,
             photo.file.size,
           );
-          await fetch(uploadUrl, {
+          const uploadResponse = await fetch(uploadUrl, {
             method: 'PUT',
             headers: { 'Content-Type': photo.file.type },
             body: photo.file,
           });
+          if (!uploadResponse.ok) {
+            throw new Error(`Photo upload failed with status ${uploadResponse.status}.`);
+          }
           uploadedPhotos.push({ url: publicUrl, storageKey, caption: photo.name });
         }
         step3Payload.photos = uploadedPhotos.map((p, i) => ({
@@ -435,7 +579,9 @@ export function SignupScreen() {
 
       navigate('/home');
     } catch (err) {
-      setSubmitError(err?.response?.data?.message || 'Signup failed. Please try again.');
+      const message = err?.response?.data?.message || 'Signup failed. Please try again.';
+      setSubmitError(message);
+      showValidationError(message);
     } finally {
       setLoading(false);
     }
@@ -581,6 +727,12 @@ export function SignupScreen() {
       setShowProfileForPrompt(false);
     }
   }, [step]);
+
+  useEffect(() => {
+    if (f.creatorRelation && !filteredCreatorRelationOptions.includes(f.creatorRelation)) {
+      set('creatorRelation', '');
+    }
+  }, [f.creatorRelation, filteredCreatorRelationOptions]);
 
   const stepTitles = [
     'Set Up Your Account',
@@ -814,7 +966,7 @@ export function SignupScreen() {
                   <div className="sm:col-span-2">
                     <Label>Your Full Name</Label>
                     <div className="flex gap-2">
-                      <TitleSelect value={f.creatorTitle} onChange={(v) => set('creatorTitle', v)} />
+                      <TitleSelect value={f.creatorTitle} onChange={handleCreatorTitleChange} />
                       <div className="relative flex-1">
                         <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
                         <input type="text" value={f.creatorName} onChange={(e) => set('creatorName', e.target.value)} placeholder="Enter creator's first name and last name" className={`${inputCls} pl-10`} />
@@ -837,7 +989,7 @@ export function SignupScreen() {
                     <Select value={f.creatorRelation} onValueChange={(v) => set('creatorRelation', v)}>
                       <SelectTrigger><SelectValue placeholder="Select relation of creator with candidate" /></SelectTrigger>
                       <SelectContent>
-                        {CREATOR_RELATION_OPTIONS.map((o) => (
+                        {filteredCreatorRelationOptions.map((o) => (
                           <SelectItem key={o} value={o}>{o}</SelectItem>
                         ))}
                       </SelectContent>
@@ -845,7 +997,7 @@ export function SignupScreen() {
                   </div>
                   <div>
                     <Label>Gender</Label>
-                    <ButtonGroup options={GENDER_OPTIONS} value={f.creatorGender} onChange={(v) => set('creatorGender', v)} />
+                    <ButtonGroup options={GENDER_OPTIONS} value={f.creatorGender} onChange={handleCreatorGenderChange} />
                   </div>
                   <div>
                     <Label>Your Phone Number</Label>
@@ -1052,7 +1204,7 @@ export function SignupScreen() {
               <div>
                 <Label>Full Name</Label>
                 <div className="flex gap-2">
-                  <TitleSelect value={f.nameTitle} onChange={(v) => set('nameTitle', v)} />
+                  <TitleSelect value={f.nameTitle} onChange={handleCandidateTitleChange} />
                   <div className="relative flex-1">
                     <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
                     <input type="text" value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="Enter candidate's first name and last name" className={`${inputCls} pl-10`} />
@@ -1150,15 +1302,15 @@ export function SignupScreen() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-[220px_280px] gap-3 sm:justify-start">
+                <div>
+                  <Label>Gender</Label>
+                      <ButtonGroup options={GENDER_OPTIONS} value={f.gender} onChange={handleCandidateGenderChange} />
+                </div>
                 <div>
                   <Label>Date of Birth</Label>
                   <input type="date" value={f.dob} onChange={(e) => set('dob', e.target.value)} max={candidateDobMax} className={inputCls} />
                   <p className="mt-1 text-[11px] text-[#6B7280]">Minimum age: {f.gender === 'Female' ? '18' : '21'} years</p>
-                </div>
-                <div>
-                  <Label>Gender</Label>
-                  <ButtonGroup options={GENDER_OPTIONS} value={f.gender} onChange={(v) => set('gender', v)} />
                 </div>
               </div>
             </div>
@@ -1644,11 +1796,8 @@ export function SignupScreen() {
                     )}
                   </div>
 
-                  {submitError && (
-                    <p className="text-xs text-[#EF4444] font-medium">{submitError}</p>
-                  )}
                   <button
-                    onClick={() => step < STEPS.length ? setStep((prev) => prev + 1) : handleSignup()}
+                    onClick={handlePrimaryAction}
                     disabled={loading}
                     className="flex items-center gap-2 text-sm font-semibold text-white px-6 py-3 rounded-xl hover:opacity-90 transition-opacity disabled:opacity-60"
                     style={{ background: 'linear-gradient(135deg,#6C5CE7,#A29BFE)', boxShadow: '0 4px 16px rgba(108,92,231,0.3)' }}

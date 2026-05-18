@@ -19,9 +19,126 @@
     },
     "recentMatches": "Recent Matches",
     "viewAll": "View all",
+    "smartSuggestions": "Smart Daily Suggestions",
+    "suggestionMeta": {
+      "completion": "{{count}}% complete",
+      "shared": "{{count}} shared",
+      "verified": "Verified",
+      "activeAgo": "Active {{value}} ago"
+    },
+    "topCompatibility": {
+      "title": "Top Compatibility Today",
+      "empty": "High-compatibility matches will appear here as we learn your preferences."
+    },
+    "suggestionTabs": {
+      "todayBestMatches": "Today's Best",
+      "newThisWeek": "New This Week",
+      "mostActiveNearby": "Active Nearby",
+      "highlyCompatible": "Highly Compatible"
+    },
+    "profileVisitors": {
+      "title": "Profile Visitors",
+      "empty": "Recent viewers will appear here as engagement grows.",
+      "viewedRecently": "Viewed recently",
+      "viewedJustNow": "Viewed just now",
+      "viewedMinutesAgo": "Viewed {{count}}m ago",
+      "viewedHoursAgo": "Viewed {{count}}h ago",
+      "viewedDaysAgo": "Viewed {{count}}d ago",
+      "viewedOnDate": "Viewed {{date}}",
+      "viewedThisWeek": "Viewed this week",
+      "viewedTimesThisWeek": "Viewed {{count}} times this week"
+    },
+    "compatibilityHighlights": {
+      "title": "Compatibility Highlights",
+      "empty": "Compatibility signals will appear once we have enough profile data."
+    },
+    "profileAnalytics": {
+      "title": "Profile Analytics",
+      "weeklyViews": "Weekly views",
+      "acceptance": "Acceptance",
+      "response": "Response",
+      "empty": "Analytics will appear as engagement grows."
+    },
+    "matchQuality": {
+      "title": "Match Quality Score",
+      "indexSuffix": "/ 100 quality index",
+      "empty": "We are preparing quality insights for your profile.",
+      "explainer": "Based on profile activity, compatibility, and preferences."
+    },
+    "bestMatch": {
+      "eyebrow": "Today's Best Match",
+      "cta": "View Profile",
+      "professionFallback": "Profession not shared",
+      "locationFallback": "Location not shared",
+      "reasons": {
+        "default": "Strong overall compatibility based on your profile preferences.",
+        "sharedInterests": "{{count}} shared interests and compatible lifestyle choices.",
+        "profileQuality": "Highly complete profile with reliable matching signals.",
+        "activeNow": "Active recently, increasing chances of quick response.",
+        "educationBackground": "Shared education background and aligned partner intent."
+      }
+    },
+    "premium": {
+      "title": "Upgrade to Premium",
+      "description": "Unlock unlimited chat, advanced profile insights, and higher visibility in daily match suggestions.",
+      "cta": "Explore Premium"
+    },
+    "interestRequests": {
+      "title": "Interest Requests",
+      "received": "{{count}} received",
+      "empty": "Incoming interests appear here. Accept an interest to unlock chat.",
+      "improveVisibility": "Improve profile visibility",
+      "accept": "Accept",
+      "deny": "Deny"
+    },
+    "pendingActions": {
+      "title": "Pending Actions",
+      "empty": "You are all caught up. Keep the momentum going."
+    },
+    "trust": {
+      "title": "Trust & Authenticity",
+      "mobileVerified": "Mobile Verified",
+      "photoVerified": "Photo Verified",
+      "activeRecently": "Active Recently",
+      "familyComplete": "Family Details Complete",
+      "statusOn": "Verified",
+      "statusOff": "Pending"
+    },
+    "acceptedRequests": {
+      "title": "Accepted Requests",
+      "active": "{{count}} active",
+      "empty": "Profiles with mutually accepted interest will appear here.",
+      "chat": "Chat",
+      "like": "Like",
+      "unlike": "Unlike",
+      "shortlist": "Shortlist",
+      "removeShortlist": "Remove shortlist",
+      "revokeInterest": "Revoke interest"
+    },
+    "modals": {
+      "allInterestRequests": "All Interest Requests",
+      "allAcceptedRequests": "All Accepted Requests",
+      "noPendingInterestRequests": "No pending interest requests.",
+      "noAcceptedRequests": "No accepted requests yet.",
+      "revokeTitle": "Revoke Interest?",
+      "revokeMessage": "This will withdraw your interest from {{name}}. You can send it again later.",
+      "revokeMessageFallbackName": "this profile",
+      "cancel": "Cancel",
+      "revoke": "Revoke",
+      "updating": "Updating..."
+    },
     "activities": {},
     "time": {},
     "profileStrength": "Profile Strength",
+    "profileVisibility": "Profile visibility",
+    "profileStrengthPotential": "High response potential",
+    "profileStrengthVisibility": {
+      "excellent": "Excellent",
+      "high": "High",
+      "moderate": "Moderate",
+      "growing": "Growing"
+    },
+    "profileStrengthPerformance": "Your profile performs better than {{percent}}% profiles.",
     "completeness": {
       "about": "About Profile",
       "photos": "Profile Photos",

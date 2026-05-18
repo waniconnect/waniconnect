@@ -51,13 +51,11 @@ export class SignupCreatorDto {
 	@MinLength(2)
 	name!: string;
 
-	@IsOptional()
 	@Matches(/^\+?\d{10,15}$/)
-	phone?: string;
+	phone!: string;
 
-	@IsOptional()
 	@IsEmail()
-	email?: string;
+	email!: string;
 
 	@IsOptional()
 	@IsString()

@@ -166,7 +166,7 @@ export function SplashScreen() {
                   <div className="flex gap-0.5 mb-0.5">
                     {[...Array(5)].map((_, i) => <Star key={i} className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />)}
                   </div>
-                  <p className="text-xs text-[#6B7280]">Trusted by <span className="font-semibold text-[#1A1A1A]">5 Lakh+</span> families</p>
+                  <p className="text-xs text-[#6B7280]">Trusted by <span className="font-semibold text-[#1A1A1A]">500+</span> families</p>
                 </div>
               </div>
             </motion.div>
@@ -186,7 +186,7 @@ export function SplashScreen() {
                 <div className="flex items-start justify-between mb-4">
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-bold text-[#1A1A1A] text-base">Sakshi Sonje, 24</span>
+                      <span className="font-bold text-[#1A1A1A] text-base">N Sonje, 24</span>
                       <ShieldCheck className="w-4 h-4 text-[#22C55E]" />
                     </div>
                     <div className="flex items-center gap-2 text-xs text-[#6B7280] mt-1">
@@ -215,7 +215,7 @@ export function SplashScreen() {
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white font-bold text-base flex-shrink-0" style={{ background: 'linear-gradient(135deg,#E84393,#A29BFE)' }}>R</div>
                   <div>
-                    <div className="font-semibold text-[#1A1A1A] text-sm">Rohit Badhan, 27</div>
+                    <div className="font-semibold text-[#1A1A1A] text-sm">Y Badhan, 27</div>
                     <div className="text-xs text-[#6B7280]">Amdocs, Software Engineer · Pune</div>
                   </div>
                 </div>

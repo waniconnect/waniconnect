@@ -14,6 +14,7 @@ import { BlocksModule } from './blocks/blocks.module';
 import { ChatModule } from './chat/chat.module';
 import { KundaliModule } from './kundali/kundali.module';
 import { AdminModule } from './admin/admin.module';
+import { StaffModule } from './staff/staff.module';
 import { ShareProfileModule } from './share-profile/ShareProfile.module';
 import { UploadModule } from './upload/upload.module';
 
@@ -34,6 +35,7 @@ import { UploadModule } from './upload/upload.module';
 		ChatModule,
 		KundaliModule,
 		AdminModule,
+		StaffModule,
 		ShareProfileModule,
 		UploadModule,
 	],

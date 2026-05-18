@@ -41,21 +41,25 @@ export class ProfileService {
 			candidateUser: {
 				select: {
 					id: true,
+					email: true,
+					phoneVerified: true,
 					lastSeenAt: true,
-					settings: { select: { photoVisibility: true, showLastSeen: true, readReceipts: true } },
+					settings: { select: { photoVisibility: true, showOnlineStatus: true, readReceipts: true } },
 				},
 			},
 			createdByUser: {
 				select: {
 					id: true,
+					email: true,
+					phoneVerified: true,
 					lastSeenAt: true,
-					settings: { select: { photoVisibility: true, showLastSeen: true, readReceipts: true } },
+					settings: { select: { photoVisibility: true, showOnlineStatus: true, readReceipts: true } },
 				},
 			},
 		};
 	}
 
-	async findById(id: string) {
+	async findById(id: string, actor?: AuthenticatedUser) {
 		const profile = await this.prisma.profile.findUnique({
 			where: { id },
 			include: this.profileInclude,
@@ -65,7 +69,45 @@ export class ProfileService {
 			throw new NotFoundException('Profile not found');
 		}
 
+		if (actor && (actor.role === Role.CANDIDATE || actor.role === Role.CREATOR)) {
+			await this.logProfileVisit(actor, profile.id, profile.createdByUserId, profile.candidateUserId);
+		}
+
 		return profile;
+	}
+
+	private async logProfileVisit(
+		actor: AuthenticatedUser,
+		targetProfileId: string,
+		targetCreatedByUserId: string,
+		targetCandidateUserId: string | null,
+	) {
+		const isOwnProfile =
+			targetCreatedByUserId === actor.userId ||
+			(targetCandidateUserId ? targetCandidateUserId === actor.userId : false);
+
+		if (isOwnProfile) {
+			return;
+		}
+
+		const dedupeWindowStart = new Date(Date.now() - 30 * 60 * 1000);
+		const existing = await this.prisma.$queryRaw<Array<{ id: string }>>`
+			SELECT "id"
+			FROM "profile_visits"
+			WHERE "viewerUserId" = ${actor.userId}
+			  AND "targetProfileId" = ${targetProfileId}
+			  AND "viewedAt" >= ${dedupeWindowStart}
+			LIMIT 1
+		`;
+
+		if (existing.length > 0) {
+			return;
+		}
+
+		await this.prisma.$executeRaw`
+			INSERT INTO "profile_visits" ("id", "viewerUserId", "targetProfileId", "viewedAt")
+			VALUES (${`pv_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`}, ${actor.userId}, ${targetProfileId}, NOW())
+		`;
 	}
 
 	/**

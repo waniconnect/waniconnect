@@ -63,10 +63,10 @@ export class SearchService {
 				photos: { orderBy: { sortOrder: 'asc' } },
 				educations: { orderBy: { sortOrder: 'asc' } },
 				candidateUser: {
-					select: { lastSeenAt: true, settings: { select: { photoVisibility: true, showLastSeen: true, readReceipts: true } } },
+					select: { lastSeenAt: true, phoneVerified: true, settings: { select: { photoVisibility: true, showOnlineStatus: true, readReceipts: true } } },
 				},
 				createdByUser: {
-					select: { lastSeenAt: true, settings: { select: { photoVisibility: true, showLastSeen: true, readReceipts: true } } },
+					select: { lastSeenAt: true, phoneVerified: true, settings: { select: { photoVisibility: true, showOnlineStatus: true, readReceipts: true } } },
 				},
 			},
 		});
@@ -85,10 +85,13 @@ export class SearchService {
 			const fallbackPhotoUrl = p.photos.find((x) => x.url?.trim())?.url;
 			const photoVisibility = p.candidateUser?.settings?.photoVisibility || p.createdByUser?.settings?.photoVisibility || 'MATCHES';
 						const lastSeenAt = p.candidateUser?.lastSeenAt || p.createdByUser?.lastSeenAt || null;
-						const showLastSeen = (p.candidateUser?.settings?.showLastSeen ?? p.createdByUser?.settings?.showLastSeen) ?? false;
+						const showLastSeen = (p.candidateUser?.settings?.showOnlineStatus ?? p.createdByUser?.settings?.showOnlineStatus) ?? false;
 			return {
 				id: p.id,
+				candidateUserId: p.candidateUserId || null,
+				createdByUserId: p.createdByUserId || null,
 				name: p.candidateFullName,
+				createdAt: p.createdAt,
 				age: this.calcAge(p.candidateDateOfBirth),
 				location: p.currentCity || p.nativePlace || '',
 				education: p.educations[0]?.degreeType || p.educations[0]?.level || '',
@@ -108,6 +111,11 @@ export class SearchService {
 				familyType: p.familyType || '',
 				income: p.annualIncome || '',
 				employmentStatus: p.employmentStatus || '',
+				exercise: p.exercise || '',
+				smoking: p.smoking || '',
+				drinking: p.drinking || '',
+				hobbies: p.hobbies || [],
+				verified: Boolean(p.candidateUser?.phoneVerified || p.createdByUser?.phoneVerified),
 				liked: state.liked,
 				shortlisted: state.shortlisted,
 				skipped: state.skipped,

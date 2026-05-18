@@ -68,6 +68,18 @@ export class AuthController {
     return this.authService.login(body);
   }
 
+  // POST /auth/admin/login — public, but only accepts ADMIN credentials
+  @Post('admin/login')
+  adminLogin(@Body() body: LoginDto) {
+    return this.authService.adminLogin(body);
+  }
+
+  // POST /auth/staff/login — public, but only accepts STAFF credentials
+  @Post('staff/login')
+  staffLogin(@Body() body: LoginDto) {
+    return this.authService.staffLogin(body);
+  }
+
   // POST /auth/otp/send — public
   @Post('otp/send')
   sendOtp(@Body() body: SendOtpDto) {

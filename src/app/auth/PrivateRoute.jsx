@@ -1,4 +1,4 @@
-import { Navigate, Outlet } from 'react-router';
+import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuthContext } from '../../context/AuthContext';
 
 /**
@@ -7,10 +7,24 @@ import { useAuthContext } from '../../context/AuthContext';
  * a post-login redirect can be implemented later.
  */
 export function PrivateRoute() {
-  const { isAuthenticated } = useAuthContext();
+  const { isAuthenticated, user } = useAuthContext();
+  const location = useLocation();
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    const to = location.pathname.startsWith('/admin')
+      ? '/admin/login'
+      : location.pathname.startsWith('/staff')
+        ? '/staff/login'
+        : '/login';
+    return <Navigate to={to} replace />;
+  }
+
+  if (user?.role === 'ADMIN' && location.pathname !== '/admin' && location.pathname !== '/forbidden') {
+    return <Navigate to="/admin" replace />;
+  }
+
+  if (user?.role === 'STAFF' && location.pathname !== '/staff' && location.pathname !== '/forbidden') {
+    return <Navigate to="/staff" replace />;
   }
 
   return <Outlet />;

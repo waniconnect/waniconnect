@@ -994,11 +994,14 @@ export function EditProfileScreen() {
           photo.file.type,
           photo.file.size,
         );
-        await fetch(uploadUrl, {
+        const uploadResponse = await fetch(uploadUrl, {
           method: 'PUT',
           headers: { 'Content-Type': photo.file.type },
           body: photo.file,
         });
+        if (!uploadResponse.ok) {
+          throw new Error(`Photo upload failed with status ${uploadResponse.status}.`);
+        }
         // Revoke the old blob URL to free memory
         if (photo.previewUrl?.startsWith('blob:')) URL.revokeObjectURL(photo.previewUrl);
         result.push({ ...photo, file: null, previewUrl: null, url: publicUrl, storageKey });

@@ -19,9 +19,126 @@
     },
     "recentMatches": "नवीन मॅचेस",
     "viewAll": "सर्व पहा",
+    "smartSuggestions": "स्मार्ट डेली सजेशन्स",
+    "suggestionMeta": {
+      "completion": "{{count}}% पूर्ण",
+      "shared": "{{count}} समान",
+      "verified": "व्हेरिफाइड",
+      "activeAgo": "{{value}} पूर्वी सक्रिय"
+    },
+    "topCompatibility": {
+      "title": "आजची टॉप सुसंगतता",
+      "empty": "तुमची प्राधान्ये समजत गेल्यावर उच्च-सुसंगत मॅचेस येथे दिसतील."
+    },
+    "suggestionTabs": {
+      "todayBestMatches": "आजचे सर्वोत्तम",
+      "newThisWeek": "या आठवड्यात नवीन",
+      "mostActiveNearby": "जवळपास सर्वाधिक सक्रिय",
+      "highlyCompatible": "उच्च सुसंगत"
+    },
+    "profileVisitors": {
+      "title": "प्रोफाइल व्हिजिटर्स",
+      "empty": "एंगेजमेंट वाढल्यावर अलीकडील व्हिजिटर्स येथे दिसतील.",
+      "viewedRecently": "अलीकडे पाहिले",
+      "viewedJustNow": "आत्ताच पाहिले",
+      "viewedMinutesAgo": "{{count}}मि. पूर्वी पाहिले",
+      "viewedHoursAgo": "{{count}}ता. पूर्वी पाहिले",
+      "viewedDaysAgo": "{{count}}दि. पूर्वी पाहिले",
+      "viewedOnDate": "{{date}} रोजी पाहिले",
+      "viewedThisWeek": "या आठवड्यात पाहिले",
+      "viewedTimesThisWeek": "या आठवड्यात {{count}} वेळा पाहिले"
+    },
+    "compatibilityHighlights": {
+      "title": "सुसंगतता हायलाइट्स",
+      "empty": "पुरेसा प्रोफाइल डेटा मिळाल्यावर सुसंगततेचे संकेत दिसतील."
+    },
+    "profileAnalytics": {
+      "title": "प्रोफाइल ॲनालिटिक्स",
+      "weeklyViews": "साप्ताहिक व्ह्यूज",
+      "acceptance": "स्वीकार दर",
+      "response": "प्रतिसाद दर",
+      "empty": "एंगेजमेंट वाढल्यावर ॲनालिटिक्स दिसतील."
+    },
+    "matchQuality": {
+      "title": "मॅच क्वालिटी स्कोअर",
+      "indexSuffix": "/ 100 गुणवत्ता निर्देशांक",
+      "empty": "तुमच्या प्रोफाइलसाठी गुणवत्ता इनसाइट्स तयार होत आहेत.",
+      "explainer": "प्रोफाइल अ‍ॅक्टिव्हिटी, सुसंगतता आणि प्राधान्यांवर आधारित."
+    },
+    "bestMatch": {
+      "eyebrow": "आजची सर्वोत्तम मॅच",
+      "cta": "प्रोफाइल पहा",
+      "professionFallback": "व्यवसाय माहिती उपलब्ध नाही",
+      "locationFallback": "स्थान माहिती उपलब्ध नाही",
+      "reasons": {
+        "default": "तुमच्या प्राधान्यांनुसार एकूण सुसंगतता मजबूत आहे.",
+        "sharedInterests": "{{count}} समान आवडी आणि सुसंगत जीवनशैली.",
+        "profileQuality": "उच्च पूर्णता असलेले प्रोफाइल, जुळणी संकेत अधिक विश्वसनीय.",
+        "activeNow": "अलीकडे सक्रिय, जलद प्रतिसादाची शक्यता अधिक.",
+        "educationBackground": "सामायिक शैक्षणिक पार्श्वभूमी आणि जुळणारा उद्देश."
+      }
+    },
+    "premium": {
+      "title": "प्रीमियमला अपग्रेड करा",
+      "description": "अमर्यादित चॅट, प्रगत प्रोफाइल इनसाइट्स आणि डेली मॅच सजेशन्समध्ये अधिक दृश्यमानता मिळवा.",
+      "cta": "प्रीमियम पहा"
+    },
+    "interestRequests": {
+      "title": "इंटरेस्ट विनंत्या",
+      "received": "{{count}} प्राप्त",
+      "empty": "इनकमिंग इंटरेस्ट येथे दिसतील. इंटरेस्ट स्वीकारल्यावर चॅट अनलॉक होईल.",
+      "improveVisibility": "प्रोफाइल दृश्यमानता वाढवा",
+      "accept": "स्वीकारा",
+      "deny": "नकार द्या"
+    },
+    "pendingActions": {
+      "title": "प्रलंबित कृती",
+      "empty": "सर्व अपडेट आहे. ही गती कायम ठेवा."
+    },
+    "trust": {
+      "title": "विश्वास आणि प्रामाणिकता",
+      "mobileVerified": "मोबाईल व्हेरिफाइड",
+      "photoVerified": "फोटो व्हेरिफाइड",
+      "activeRecently": "अलीकडे सक्रिय",
+      "familyComplete": "कौटुंबिक माहिती पूर्ण",
+      "statusOn": "व्हेरिफाइड",
+      "statusOff": "प्रलंबित"
+    },
+    "acceptedRequests": {
+      "title": "स्वीकारलेल्या विनंत्या",
+      "active": "{{count}} सक्रिय",
+      "empty": "परस्पर स्वीकारलेल्या इंटरेस्टची प्रोफाइल्स येथे दिसतील.",
+      "chat": "चॅट",
+      "like": "लाईक",
+      "unlike": "अनलाईक",
+      "shortlist": "शॉर्टलिस्ट",
+      "removeShortlist": "शॉर्टलिस्टमधून काढा",
+      "revokeInterest": "इंटरेस्ट मागे घ्या"
+    },
+    "modals": {
+      "allInterestRequests": "सर्व इंटरेस्ट विनंत्या",
+      "allAcceptedRequests": "सर्व स्वीकारलेल्या विनंत्या",
+      "noPendingInterestRequests": "कोणतीही प्रलंबित इंटरेस्ट विनंती नाही.",
+      "noAcceptedRequests": "अजून स्वीकारलेल्या विनंत्या नाहीत.",
+      "revokeTitle": "इंटरेस्ट मागे घ्यायचा?",
+      "revokeMessage": "यामुळे {{name}} कडून पाठवलेला इंटरेस्ट मागे घेतला जाईल. नंतर पुन्हा पाठवू शकता.",
+      "revokeMessageFallbackName": "या प्रोफाइलवरून",
+      "cancel": "रद्द करा",
+      "revoke": "मागे घ्या",
+      "updating": "अपडेट होत आहे..."
+    },
     "activities": {},
     "time": {},
     "profileStrength": "प्रोफाइलची ताकद",
+    "profileVisibility": "प्रोफाइल व्हिजिबिलिटी",
+    "profileStrengthPotential": "उच्च प्रतिसाद क्षमता",
+    "profileStrengthVisibility": {
+      "excellent": "उत्कृष्ट",
+      "high": "उच्च",
+      "moderate": "मध्यम",
+      "growing": "वाढत आहे"
+    },
+    "profileStrengthPerformance": "तुमचे प्रोफाइल {{percent}}% प्रोफाइलपेक्षा चांगले काम करते.",
     "completeness": {
       "about": "प्रोफाइलबद्दल",
       "photos": "प्रोफाइल फोटो",

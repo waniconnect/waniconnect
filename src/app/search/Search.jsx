@@ -11,6 +11,7 @@ import { PhotoVisibilityPlaceholder } from '../components/PhotoVisibilityPlaceho
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar, NavbarUtils } from '../common/navbar';
 import { useAuthContext } from '../../context/AuthContext';
+import { usePresence } from '../../context/PresenceContext';
 import { setProfileInteraction } from '../../services/interactionsService';
 import { searchProfiles } from '../../services/searchService';
 import {
@@ -63,8 +64,20 @@ const familyTypeOptions       = FAMILY_TYPE_OPTIONS;
 const manglikOptions          = MANGLIK_OPTIONS;
 
 const FALLBACK_PHOTO = 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=1080&q=80';
+const PAGE_SIZE_OPTIONS = [12, 24, 36, 48];
 
 const tabs = ['All Matches', 'Liked', 'Shortlisted', 'Hidden'];
+
+const tabIconMap = {
+  'All Matches': Users,
+  Liked: Heart,
+  Shortlisted: Star,
+  Hidden: Lock,
+};
+
+function getTabIcon(tab) {
+  return tabIconMap[tab] || Users;
+}
 
 function toProfileSlug(name) {
   if (!name) return 'profile';
@@ -471,6 +484,7 @@ export function SearchScreen() {
   const navigate    = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuthContext();
+  const { getOnlineStatus } = usePresence();
   const sortMenuRef = useRef(null);
   const profileMenuRef = useRef(null);
 
@@ -489,6 +503,9 @@ export function SearchScreen() {
   const [pendingInteractions, setPendingInteractions] = useState({});
   const [retryTick,           setRetryTick]           = useState(0);
   const [hideConfirmTarget,   setHideConfirmTarget]   = useState(null);
+  const [pageSize,            setPageSize]            = useState(12);
+  const [currentPage,         setCurrentPage]         = useState(1);
+  const [pageInput,           setPageInput]           = useState('1');
 
   const openProfile = (profileId, profileName) => {
     if (!profileId) return;
@@ -732,6 +749,66 @@ export function SearchScreen() {
     return serverMatches.filter((m) => !m.skipped);
   }, [activeTab, serverMatches]);
 
+  const totalPages = Math.max(1, Math.ceil(displayedMatches.length / pageSize));
+
+  useEffect(() => {
+    setCurrentPage(1);
+    setPageInput('1');
+  }, [activeTab, search, sortBy, appliedFilters, pageSize]);
+
+  useEffect(() => {
+    const clampedPage = Math.min(currentPage, totalPages);
+    if (clampedPage !== currentPage) {
+      setCurrentPage(clampedPage);
+      setPageInput(String(clampedPage));
+      return;
+    }
+    setPageInput(String(currentPage));
+  }, [currentPage, totalPages]);
+
+  const paginatedMatches = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    const end = start + pageSize;
+    return displayedMatches.slice(start, end);
+  }, [displayedMatches, currentPage, pageSize]);
+
+  const paginationStart = displayedMatches.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const paginationEnd = Math.min(currentPage * pageSize, displayedMatches.length);
+
+  const pageItems = useMemo(() => {
+    if (totalPages <= 5) {
+      return Array.from({ length: totalPages }, (_, idx) => idx + 1);
+    }
+
+    const pages = new Set([1, totalPages, currentPage - 1, currentPage, currentPage + 1]);
+    const sortedPages = [...pages].filter((p) => p >= 1 && p <= totalPages).sort((a, b) => a - b);
+    const items = [];
+
+    for (let i = 0; i < sortedPages.length; i += 1) {
+      const page = sortedPages[i];
+      const prev = sortedPages[i - 1];
+
+      if (i > 0 && page - prev > 1) {
+        items.push(`ellipsis-${prev}-${page}`);
+      }
+
+      items.push(page);
+    }
+
+    return items;
+  }, [currentPage, totalPages]);
+
+  const goToPage = () => {
+    const parsed = Number(pageInput);
+    if (!Number.isFinite(parsed)) {
+      setPageInput(String(currentPage));
+      return;
+    }
+    const safePage = Math.max(1, Math.min(totalPages, Math.floor(parsed)));
+    setCurrentPage(safePage);
+    setPageInput(String(safePage));
+  };
+
   const currentSort = sortOptions.find((o) => o.value === sortBy);
 
   return (
@@ -758,7 +835,7 @@ export function SearchScreen() {
             <div>
               <h1 className="text-[#1A1A1A] font-semibold text-base sm:text-xl leading-tight">Search</h1>
               <p className="text-[#6B7280] text-xs sm:text-sm">
-                {displayedMatches.length} of {serverTotal} profiles shown
+                Showing {paginationStart}-{paginationEnd} of {displayedMatches.length} profiles
               </p>
             </div>
           </div>
@@ -827,7 +904,7 @@ export function SearchScreen() {
 
           {/* Row 1: Tabs */}
           <div
-            className="flex items-center gap-1 bg-[#F8F9FB] rounded-xl p-1 w-fit max-w-full overflow-x-auto"
+            className="flex items-center gap-1 bg-[#F8F9FB] dark:bg-[#111827] rounded-xl p-1 w-fit max-w-full overflow-x-auto"
             style={{ scrollbarWidth: 'none' }}
           >
             {tabs.map((tab) => (
@@ -836,11 +913,15 @@ export function SearchScreen() {
                 onClick={() => setActiveTab(tab)}
                 className={`flex-shrink-0 flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
                   activeTab === tab
-                    ? 'bg-white text-[#6C5CE7] shadow-sm'
-                    : 'text-[#6B7280] hover:text-[#1A1A1A]'
+                    ? 'bg-white text-[#6C5CE7] dark:bg-[#1F2937] dark:text-[#C4B5FD] shadow-sm'
+                    : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#1A1A1A] dark:hover:text-[#F3F4F6] hover:bg-white dark:hover:bg-[#1F2937]'
                 }`}
               >
-                {tab}
+                {(() => {
+                  const TabIcon = getTabIcon(tab);
+                  return <TabIcon className="w-3.5 h-3.5" />;
+                })()}
+                <span>{tab}</span>
                 {tab === 'Liked' && likedCount > 0 && (
                   <span className="bg-[#6C5CE7] text-white text-xs rounded-full px-1.5 py-0.5 leading-none">
                     {likedCount}
@@ -852,7 +933,7 @@ export function SearchScreen() {
                   </span>
                 )}
                 {tab === 'Hidden' && hiddenCount > 0 && (
-                  <span className="bg-[#6B7280] text-white text-xs rounded-full px-1.5 py-0.5 leading-none">
+                  <span className="bg-[#6B7280] dark:bg-[#374151] text-white text-xs rounded-full px-1.5 py-0.5 leading-none">
                     {hiddenCount}
                   </span>
                 )}
@@ -979,10 +1060,14 @@ export function SearchScreen() {
                 </div>
               )}
               <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
-                {displayedMatches.map((match, index) => {
+                {paginatedMatches.map((match, index) => {
                   const likePending = Boolean(pendingInteractions[`${match.id}:LIKE`]);
                   const shortlistPending = Boolean(pendingInteractions[`${match.id}:SHORTLIST`]);
                   const skipPending = Boolean(pendingInteractions[`${match.id}:SKIP`]);
+                  const matchUserId = match?.candidateUserId || match?.createdByUserId || match?.userId || null;
+                  const profileOnline = matchUserId ? getOnlineStatus(matchUserId) : null;
+                  const showActivity = Boolean(match.showLastSeen) && (profileOnline === true || Boolean(match.lastSeenAt));
+                  const activityLabel = profileOnline === true ? 'Live Now' : formatLastSeen(match.lastSeenAt);
 
                   return (
                     <motion.div
@@ -1043,8 +1128,8 @@ export function SearchScreen() {
                             <MapPin className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white/80 flex-shrink-0" />
                             <span className="text-xs text-white/80 truncate">{match.location}</span>
                           </div>
-                          {match.showLastSeen && (
-                            <p className="text-[11px] text-white/75 mt-1">{formatLastSeen(match.lastSeenAt)}</p>
+                          {showActivity && (
+                            <p className={`text-[11px] mt-1 ${profileOnline === true ? 'text-[#22C55E]' : 'text-white/75'}`}>{activityLabel}</p>
                           )}
                         </div>
                       </div>
@@ -1112,6 +1197,102 @@ export function SearchScreen() {
                   );
                 })}
               </div>
+
+              {displayedMatches.length > 0 && (
+                <div className="mt-5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A3140] bg-white dark:bg-[#0F172A] px-3 sm:px-4 py-3">
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#9CA3AF]">
+                      Showing {paginationStart}-{paginationEnd} of {displayedMatches.length} results
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                      <div className="flex items-center gap-2">
+                        <label className="text-xs sm:text-sm text-[#6B7280] dark:text-[#9CA3AF]">Per page</label>
+                        <select
+                          value={pageSize}
+                          onChange={(event) => setPageSize(Number(event.target.value) || 12)}
+                          className="h-9 px-2.5 bg-[#F8F9FB] dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#374151] rounded-xl text-xs sm:text-sm text-[#1A1A1A] dark:text-[#F3F4F6] focus:outline-none focus:border-[#6C5CE7]"
+                        >
+                          {PAGE_SIZE_OPTIONS.map((size) => (
+                            <option key={size} value={size}>{size}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <label className="text-xs sm:text-sm text-[#6B7280] dark:text-[#9CA3AF]">Page</label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={totalPages}
+                          value={pageInput}
+                          onChange={(event) => setPageInput(event.target.value)}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter') goToPage();
+                          }}
+                          className="w-16 h-9 px-2 bg-[#F8F9FB] dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#374151] rounded-xl text-xs sm:text-sm text-[#1A1A1A] dark:text-[#F3F4F6] focus:outline-none focus:border-[#6C5CE7]"
+                        />
+                        <button
+                          type="button"
+                          onClick={goToPage}
+                          className="h-9 px-3 rounded-xl bg-[#F3F4F6] dark:bg-[#1F2937] text-[#374151] dark:text-[#E5E7EB] text-xs sm:text-sm font-medium hover:bg-[#E5E7EB] dark:hover:bg-[#374151] transition-colors"
+                        >
+                          Go
+                        </button>
+                        <span className="text-xs text-[#9CA3AF] dark:text-[#6B7280]">/ {totalPages}</span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ml-auto md:ml-0">
+                        <button
+                          type="button"
+                          onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                          disabled={currentPage <= 1}
+                          className="h-9 px-3 rounded-xl border border-[#E5E7EB] dark:border-[#374151] text-[#374151] dark:text-[#E5E7EB] text-xs sm:text-sm font-medium hover:bg-[#F8F9FB] dark:hover:bg-[#111827] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          Previous
+                        </button>
+
+                        {pageItems.map((item) => {
+                          if (typeof item === 'string') {
+                            return (
+                              <span
+                                key={item}
+                                className="h-9 px-2 inline-flex items-center justify-center text-[#9CA3AF] dark:text-[#6B7280] text-sm"
+                              >
+                                ...
+                              </span>
+                            );
+                          }
+
+                          return (
+                            <button
+                              key={item}
+                              type="button"
+                              onClick={() => setCurrentPage(item)}
+                              className={`h-9 min-w-[2.25rem] px-2 rounded-xl text-xs sm:text-sm font-medium transition-colors ${
+                                currentPage === item
+                                  ? 'bg-[#6C5CE7] text-white'
+                                  : 'border border-[#E5E7EB] dark:border-[#374151] text-[#374151] dark:text-[#E5E7EB] hover:bg-[#F8F9FB] dark:hover:bg-[#111827]'
+                              }`}
+                            >
+                              {item}
+                            </button>
+                          );
+                        })}
+
+                        <button
+                          type="button"
+                          onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                          disabled={currentPage >= totalPages}
+                          className="h-9 px-3 rounded-xl bg-[#6C5CE7] text-white text-xs sm:text-sm font-medium hover:bg-[#5B4CD6] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          Next
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </>
           )}
         </main>

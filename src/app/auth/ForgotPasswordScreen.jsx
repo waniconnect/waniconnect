@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
+import toast from 'react-hot-toast';
 import { Heart, Mail, KeyRound, Lock, Eye, EyeOff, ChevronLeft, CheckCircle } from 'lucide-react';
 import { forgotPassword, resetPassword as resetPasswordApi } from '../../services/authService';
 
@@ -18,7 +19,10 @@ export function ForgotPasswordScreen() {
   const [showCPwd, setShowCPwd] = useState(false);
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [, setError] = useState('');
+  const showAuthError = (message) => {
+    toast.error(message, { position: 'top-center' });
+  };
 
   const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] focus:outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10 transition-all';
 
@@ -42,7 +46,9 @@ export function ForgotPasswordScreen() {
   const handleSendOtp = async () => {
     if (!identifier.trim()) return;
     if (!identifier.includes('@')) {
-      setError('Please enter your registered email address.');
+      const message = 'Please enter your registered email address.';
+      setError(message);
+      showAuthError(message);
       return;
     }
     setError('');
@@ -52,7 +58,9 @@ export function ForgotPasswordScreen() {
       setStep(1);
       setOtpTimer(30);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Failed to send OTP. Please try again.');
+      const message = err?.response?.data?.message || 'Failed to send OTP. Please try again.';
+      setError(message);
+      showAuthError(message);
     } finally {
       setLoading(false);
     }
@@ -60,7 +68,9 @@ export function ForgotPasswordScreen() {
 
   const handleResendOtp = async () => {
     if (!identifier.includes('@')) {
-      setError('Please enter your registered email address.');
+      const message = 'Please enter your registered email address.';
+      setError(message);
+      showAuthError(message);
       return;
     }
     setError('');
@@ -70,7 +80,9 @@ export function ForgotPasswordScreen() {
       setOtpTimer(30);
       setOtp('');
     } catch (err) {
-      setError(err?.response?.data?.message || 'Failed to resend OTP.');
+      const message = err?.response?.data?.message || 'Failed to resend OTP.';
+      setError(message);
+      showAuthError(message);
     } finally {
       setLoading(false);
     }
@@ -79,7 +91,9 @@ export function ForgotPasswordScreen() {
   // OTP is validated client-side here; verification happens atomically at reset step
   const handleVerifyOtp = () => {
     if (otp.length !== 6) {
-      setError('Please enter the full 6-digit OTP.');
+      const message = 'Please enter the full 6-digit OTP.';
+      setError(message);
+      showAuthError(message);
       return;
     }
     setError('');
@@ -89,7 +103,9 @@ export function ForgotPasswordScreen() {
   const handleResetPassword = async () => {
     if (!newPassword || newPassword !== confirmPassword) return;
     if (newPassword.length < 8) {
-      setError('Password must be at least 8 characters.');
+      const message = 'Password must be at least 8 characters.';
+      setError(message);
+      showAuthError(message);
       return;
     }
     setError('');
@@ -98,7 +114,9 @@ export function ForgotPasswordScreen() {
       await resetPasswordApi(identifier.trim(), otp, newPassword);
       setStep(3);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Invalid or expired OTP. Please start over.');
+      const message = err?.response?.data?.message || 'Invalid or expired OTP. Please start over.';
+      setError(message);
+      showAuthError(message);
     } finally {
       setLoading(false);
     }
@@ -317,17 +335,6 @@ export function ForgotPasswordScreen() {
                   </motion.div>
                 )}
               </AnimatePresence>
-
-              {error && (
-                <motion.p
-                  key={error}
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="text-xs text-red-500 font-medium mt-4 text-center"
-                >
-                  {error}
-                </motion.p>
-              )}
 
               <button
                 type="button"

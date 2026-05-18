@@ -1,18 +1,49 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
 const AuthContext = createContext(null);
 
+function parseStoredUser(value) {
+  if (!value) return null;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+}
+
+function getStoredAuthSnapshot() {
+  const sessionToken = sessionStorage.getItem('token');
+  if (sessionToken) {
+    return {
+      token: sessionToken,
+      user: parseStoredUser(sessionStorage.getItem('user')),
+      profileId: sessionStorage.getItem('profileId') || null,
+      mode: 'session',
+    };
+  }
+
+  const localToken = localStorage.getItem('token');
+  return {
+    token: localToken || null,
+    user: parseStoredUser(localStorage.getItem('user')),
+    profileId: localStorage.getItem('profileId') || null,
+    mode: 'local',
+  };
+}
+
+function clearAuthStorage() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+  localStorage.removeItem('profileId');
+  sessionStorage.removeItem('token');
+  sessionStorage.removeItem('user');
+  sessionStorage.removeItem('profileId');
+}
+
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => localStorage.getItem('token') || null);
-  const [user, setUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem('user');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
-  const [profileId, setProfileId] = useState(() => localStorage.getItem('profileId') || null);
+  const [token, setToken] = useState(() => getStoredAuthSnapshot().token);
+  const [user, setUser] = useState(() => getStoredAuthSnapshot().user);
+  const [profileId, setProfileId] = useState(() => getStoredAuthSnapshot().profileId);
 
   /**
    * Call after a successful signup or login.
@@ -20,25 +51,47 @@ export function AuthProvider({ children }) {
    * @param {object} userData     Safe user object (no passwordHash)
    * @param {string} [pid]        profileId returned by the signup endpoints
    */
-  function login(accessToken, userData, pid) {
-    localStorage.setItem('token', accessToken);
-    localStorage.setItem('user', JSON.stringify(userData));
+  function login(accessToken, userData, pid, options = {}) {
+    const mode = options.persist === 'session' ? 'session' : 'local';
+    const storage = mode === 'session' ? sessionStorage : localStorage;
+    const otherStorage = mode === 'session' ? localStorage : sessionStorage;
+
+    otherStorage.removeItem('token');
+    otherStorage.removeItem('user');
+    otherStorage.removeItem('profileId');
+
+    storage.setItem('token', accessToken);
+    storage.setItem('user', JSON.stringify(userData));
     if (pid) {
-      localStorage.setItem('profileId', pid);
+      storage.setItem('profileId', pid);
       setProfileId(pid);
+    } else {
+      storage.removeItem('profileId');
+      setProfileId(null);
     }
+
     setToken(accessToken);
     setUser(userData);
   }
 
   function logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('profileId');
+    clearAuthStorage();
     setToken(null);
     setUser(null);
     setProfileId(null);
   }
+
+  useEffect(() => {
+    const clearAdminAuthOnUnload = () => {
+      const snapshot = getStoredAuthSnapshot();
+      if (snapshot?.user?.role === 'ADMIN') {
+        clearAuthStorage();
+      }
+    };
+
+    window.addEventListener('beforeunload', clearAdminAuthOnUnload);
+    return () => window.removeEventListener('beforeunload', clearAdminAuthOnUnload);
+  }, []);
 
   return (
     <AuthContext.Provider value={{ token, user, profileId, login, logout, isAuthenticated: !!token }}>

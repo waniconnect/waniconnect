@@ -5,6 +5,21 @@ import { PrismaService } from '../prisma/prisma.service';
 export class AdminService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private async assertMessageExists(messageId: string) {
+    const message = await this.prisma.chatMessage.findUnique({
+      where: { id: messageId },
+      select: {
+        id: true,
+        conversationId: true,
+        moderationState: true,
+        flaggedReason: true,
+      },
+    });
+
+    if (!message) throw new NotFoundException('Message not found');
+    return message;
+  }
+
   async listUsers() {
     return this.prisma.user.findMany({
       select: {
@@ -22,9 +37,68 @@ export class AdminService {
   }
 
   async deleteUser(id: string) {
-    const user = await this.prisma.user.findUnique({ where: { id } });
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        createdProfiles: {
+          select: { id: true },
+        },
+      },
+    });
     if (!user) throw new NotFoundException('User not found');
-    await this.prisma.user.delete({ where: { id } });
+
+    const profileIds = user.createdProfiles.map((profile) => profile.id);
+
+    await this.prisma.$transaction(async (tx) => {
+      // Remove invites linked to this user (as sender) or to profiles being deleted.
+      const invites = await tx.profileInvite.findMany({
+        where: {
+          OR: [
+            { senderId: id },
+            profileIds.length ? { profileId: { in: profileIds } } : undefined,
+          ].filter(Boolean) as Array<Record<string, unknown>>,
+        },
+        select: { id: true },
+      });
+
+      const inviteIds = invites.map((invite) => invite.id);
+      if (inviteIds.length) {
+        await tx.inviteOtp.deleteMany({
+          where: {
+            inviteId: { in: inviteIds },
+          },
+        });
+
+        await tx.profileInvite.deleteMany({
+          where: {
+            id: { in: inviteIds },
+          },
+        });
+      }
+
+      // This relation is optional but restrictive; clear ownership before user delete.
+      await tx.profile.updateMany({
+        where: { candidateUserId: id },
+        data: { candidateUserId: null },
+      });
+
+      if (profileIds.length) {
+        await tx.profile.deleteMany({
+          where: {
+            id: { in: profileIds },
+          },
+        });
+      }
+
+      // OTP relation does not define onDelete behavior in schema.
+      await tx.otpCode.deleteMany({
+        where: { userId: id },
+      });
+
+      await tx.user.delete({ where: { id } });
+    });
+
     return { message: 'User deleted successfully' };
   }
 
@@ -38,6 +112,16 @@ export class AdminService {
     });
   }
 
+  async unbanUser(id: string) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw new NotFoundException('User not found');
+    return this.prisma.user.update({
+      where: { id },
+      data: { isBanned: false, isActive: true },
+      select: { id: true, isBanned: true, isActive: true },
+    });
+  }
+
   async flagUser(id: string) {
     // Flag is a soft marker — kept in isActive for now
     const user = await this.prisma.user.findUnique({ where: { id } });
@@ -46,6 +130,16 @@ export class AdminService {
       where: { id },
       data: { isActive: false },
       select: { id: true, isActive: true },
+    });
+  }
+
+  async unflagUser(id: string) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw new NotFoundException('User not found');
+    return this.prisma.user.update({
+      where: { id },
+      data: { isActive: true },
+      select: { id: true, isBanned: true, isActive: true },
     });
   }
 
@@ -71,6 +165,97 @@ export class AdminService {
         },
       },
     });
+  }
+
+  async getProfileReports() {
+    const reports = await this.prisma.profileReport.findMany({
+      where: { isResolved: false },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      include: {
+        reporterUser: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            role: true,
+          },
+        },
+        targetProfile: {
+          select: {
+            id: true,
+            candidateFullName: true,
+            candidateEmail: true,
+            candidatePhone: true,
+            createdByUser: {
+              select: {
+                id: true,
+                fullName: true,
+                email: true,
+                role: true,
+              },
+            },
+            candidateUser: {
+              select: {
+                id: true,
+                fullName: true,
+                email: true,
+                role: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    return reports.map((report) => {
+      const moderationTargetUser = report.targetProfile.candidateUser || report.targetProfile.createdByUser;
+      return {
+        id: report.id,
+        reason: report.reason,
+        reporterEmail: report.reporterEmail,
+        createdAt: report.createdAt,
+        reporterUser: report.reporterUser,
+        targetProfile: {
+          id: report.targetProfile.id,
+          candidateFullName: report.targetProfile.candidateFullName,
+          candidateEmail: report.targetProfile.candidateEmail,
+          candidatePhone: report.targetProfile.candidatePhone,
+        },
+        moderationTargetUser,
+      };
+    });
+  }
+
+  async resolveProfileReport(reportId: string, actorUserId: string) {
+    const report = await this.prisma.profileReport.findUnique({ where: { id: reportId } });
+    if (!report) {
+      throw new NotFoundException('Profile report not found');
+    }
+
+    await this.prisma.$transaction([
+      this.prisma.profileReport.update({
+        where: { id: reportId },
+        data: {
+          isResolved: true,
+          resolvedAt: new Date(),
+          resolvedByUserId: actorUserId,
+        },
+      }),
+      this.prisma.adminAuditLog.create({
+        data: {
+          actorUserId,
+          entityType: 'PROFILE_REPORT',
+          entityId: reportId,
+          action: 'profile_report_resolved',
+          metadataJson: {
+            targetProfileId: report.targetProfileId,
+          },
+        },
+      }),
+    ]);
+
+    return { success: true };
   }
 
   async getFlaggedChatMessages() {
@@ -147,5 +332,92 @@ export class AdminService {
     }
 
     return output;
+  }
+
+  async reviewFlaggedMessage(messageId: string, actorUserId: string) {
+    const message = await this.assertMessageExists(messageId);
+
+    await this.prisma.$transaction([
+      this.prisma.chatMessage.update({
+        where: { id: messageId },
+        data: {
+          moderationState: 'CLEAN',
+          flaggedReason: null,
+        },
+      }),
+      this.prisma.chatModerationEvent.create({
+        data: {
+          conversationId: message.conversationId,
+          messageId,
+          actorUserId,
+          eventType: 'ADMIN_REVIEWED',
+          reasonCode: 'admin_review_resolved',
+        },
+      }),
+      this.prisma.adminAuditLog.create({
+        data: {
+          actorUserId,
+          entityType: 'CHAT_MESSAGE',
+          entityId: messageId,
+          action: 'admin_reviewed_message',
+          beforeJson: {
+            moderationState: message.moderationState,
+            flaggedReason: message.flaggedReason,
+          },
+          afterJson: {
+            moderationState: 'CLEAN',
+            flaggedReason: null,
+          },
+          metadataJson: {
+            conversationId: message.conversationId,
+          },
+        },
+      }),
+    ]);
+
+    return { success: true };
+  }
+
+  async hideFlaggedMessage(messageId: string, actorUserId: string) {
+    const message = await this.assertMessageExists(messageId);
+
+    await this.prisma.$transaction([
+      this.prisma.chatMessage.update({
+        where: { id: messageId },
+        data: {
+          moderationState: 'HIDDEN',
+        },
+      }),
+      this.prisma.chatModerationEvent.create({
+        data: {
+          conversationId: message.conversationId,
+          messageId,
+          actorUserId,
+          eventType: 'ADMIN_HIDDEN',
+          reasonCode: 'admin_hidden_message',
+        },
+      }),
+      this.prisma.adminAuditLog.create({
+        data: {
+          actorUserId,
+          entityType: 'CHAT_MESSAGE',
+          entityId: messageId,
+          action: 'admin_hidden_message',
+          beforeJson: {
+            moderationState: message.moderationState,
+            flaggedReason: message.flaggedReason,
+          },
+          afterJson: {
+            moderationState: 'HIDDEN',
+            flaggedReason: message.flaggedReason,
+          },
+          metadataJson: {
+            conversationId: message.conversationId,
+          },
+        },
+      }),
+    ]);
+
+    return { success: true };
   }
 }

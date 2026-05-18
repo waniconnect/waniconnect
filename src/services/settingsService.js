@@ -5,6 +5,16 @@ export async function getMySettings() {
   return res.data;
 }
 
+export async function getReportedUsers() {
+  const res = await api.get('/settings/reported-users');
+  return res.data;
+}
+
+export async function getHiddenUsers() {
+  const res = await api.get('/settings/hidden-users');
+  return res.data;
+}
+
 export async function updateSettingsAccount(data) {
   const res = await api.patch('/settings/account', data);
   return res.data;

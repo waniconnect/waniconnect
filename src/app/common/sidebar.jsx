@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import {
-  LayoutDashboard, Search, MessageCircle, Settings, Menu,
+  LayoutDashboard, Search, MessageCircle, Settings, Menu, Shield,
 } from 'lucide-react';
 import { useAuthContext } from '../../context/AuthContext';
 
 export const ALL_NAV_ITEMS = [
-  { icon: LayoutDashboard, label: 'Dashboard', path: '/home',     badge: null, roles: ['ADMIN', 'STAFF', 'CREATOR', 'CANDIDATE'] },
-  { icon: Search,          label: 'Search',    path: '/search',   badge: null, roles: ['ADMIN', 'STAFF', 'CREATOR', 'CANDIDATE'] },
+  { icon: LayoutDashboard, label: 'Dashboard', path: '/home',     badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
+  { icon: Search,          label: 'Search',    path: '/search',   badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
+  { icon: Shield,          label: 'Admin',     path: '/admin', badge: null, roles: ['ADMIN'] },
   // Chat is only available to CANDIDATE — CREATOR manages the profile but doesn't chat
   { icon: MessageCircle,   label: 'Messages',  path: '/chat',     badge: 2,    roles: ['CANDIDATE'] },
-  { icon: Settings,        label: 'Settings',  path: '/settings', badge: null, roles: ['ADMIN', 'STAFF', 'CREATOR', 'CANDIDATE'] },
+  { icon: Settings,        label: 'Settings',  path: '/settings', badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
 ];
 
 export function AppSidebar() {
@@ -43,7 +44,13 @@ export function AppSidebar() {
       {/* Nav items */}
       <nav className="flex-1 py-4 overflow-y-auto">
         {navItems.map((item) => {
-          const active = location.pathname === item.path;
+          const isChat = item.path.startsWith('/chat');
+          const isAdmin = item.path.startsWith('/admin');
+          const active = isChat
+            ? location.pathname.startsWith('/chat')
+            : isAdmin
+            ? location.pathname.startsWith('/admin')
+            : location.pathname === item.path;
           return (
             <button
               key={item.label}
