@@ -4,7 +4,28 @@ import { useAuthContext } from './AuthContext';
 import { getMySettings } from '../services/settingsService';
 
 const PresenceContext = createContext(null);
-const SOCKET_URL = process.env.REACT_APP_API_URL || `http://${window.location.hostname}:4000`;
+
+function resolveSocketOrigin() {
+  if (process.env.REACT_APP_SOCKET_URL) {
+    return process.env.REACT_APP_SOCKET_URL;
+  }
+
+  if (process.env.REACT_APP_API_URL) {
+    try {
+      const parsed = new URL(process.env.REACT_APP_API_URL, window.location.origin);
+      parsed.pathname = '';
+      parsed.search = '';
+      parsed.hash = '';
+      return parsed.toString().replace(/\/$/, '');
+    } catch {
+      // Fall through to local default.
+    }
+  }
+
+  return `http://${window.location.hostname}:4000`;
+}
+
+const SOCKET_ORIGIN = resolveSocketOrigin();
 
 export function PresenceProvider({ children }) {
   const { token, user } = useAuthContext();
@@ -44,9 +65,11 @@ export function PresenceProvider({ children }) {
     }
 
     let mounted = true;
-    const socket = io(SOCKET_URL, {
+    const socket = io(SOCKET_ORIGIN, {
+      path: '/socket.io',
       auth: { token },
-      transports: ['websocket'],
+      transports: ['websocket', 'polling'],
+      withCredentials: true,
     });
 
     socket.on('connect', () => {

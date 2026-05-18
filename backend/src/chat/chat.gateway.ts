@@ -12,11 +12,21 @@ import { JwtService } from '@nestjs/jwt';
 import { Role } from '../auth/roles.enum';
 import { ChatService } from './chat.service';
 
+const socketAllowedOrigins = (process.env.ALLOWED_ORIGINS || process.env.CLIENT_URL || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 /**
  * Chat is restricted to CANDIDATE role only.
  * CREATOR and STAFF have no access to the chat section.
  */
-@WebSocketGateway({ cors: { origin: process.env.CLIENT_URL } })
+@WebSocketGateway({
+  cors: {
+    origin: socketAllowedOrigins.length > 0 ? socketAllowedOrigins : true,
+    credentials: true,
+  },
+})
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
   server!: Server;

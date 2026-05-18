@@ -6,12 +6,23 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { Server, Socket } from 'socket.io';
 
+const socketAllowedOrigins = (process.env.ALLOWED_ORIGINS || process.env.CLIENT_URL || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 /**
  * Real-time notification delivery gateway.
  * All authenticated roles (CANDIDATE, CREATOR, STAFF) may connect here.
  * Chat functionality is intentionally excluded — see ChatGateway.
  */
-@WebSocketGateway({ namespace: '/notifications', cors: { origin: process.env.CLIENT_URL } })
+@WebSocketGateway({
+  namespace: '/notifications',
+  cors: {
+    origin: socketAllowedOrigins.length > 0 ? socketAllowedOrigins : true,
+    credentials: true,
+  },
+})
 export class NotificationsGateway implements OnGatewayConnection {
   @WebSocketServer()
   server!: Server;
