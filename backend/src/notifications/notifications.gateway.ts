@@ -6,10 +6,44 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { Server, Socket } from 'socket.io';
 
-const socketAllowedOrigins = (process.env.ALLOWED_ORIGINS || process.env.CLIENT_URL || '')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+function normalizeOrigin(origin: string): string {
+  return origin.trim().replace(/\/$/, '');
+}
+
+function isHostLocalOrIp(hostname: string): boolean {
+  return hostname === 'localhost' || /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname);
+}
+
+function expandOriginVariants(origin: string): string[] {
+  const normalized = normalizeOrigin(origin);
+  try {
+    const parsed = new URL(normalized);
+    const host = parsed.hostname;
+    if (isHostLocalOrIp(host)) {
+      return [normalized];
+    }
+
+    const variants = new Set<string>([normalized]);
+    const altHost = host.startsWith('www.') ? host.slice(4) : `www.${host}`;
+    if (altHost && altHost !== host) {
+      variants.add(`${parsed.protocol}//${altHost}${parsed.port ? `:${parsed.port}` : ''}`);
+    }
+
+    return Array.from(variants);
+  } catch {
+    return [normalized];
+  }
+}
+
+const socketAllowedOrigins = Array.from(
+  new Set(
+    [process.env.ALLOWED_ORIGINS, process.env.CLIENT_URL]
+      .flatMap((value) => (value || '').split(','))
+      .map((origin) => origin.trim())
+      .filter(Boolean)
+      .flatMap((origin) => expandOriginVariants(origin)),
+  ),
+);
 
 /**
  * Real-time notification delivery gateway.

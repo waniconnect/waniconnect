@@ -4,6 +4,45 @@ import { json, urlencoded } from 'express';
 import { AppModule } from './app.module';
 import { validateEnv } from './env.validation';
 
+function normalizeOrigin(origin: string): string {
+	return origin.trim().replace(/\/$/, '');
+}
+
+function isHostLocalOrIp(hostname: string): boolean {
+	return hostname === 'localhost' || /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname);
+}
+
+function expandOriginVariants(origin: string): string[] {
+	const normalized = normalizeOrigin(origin);
+	try {
+		const parsed = new URL(normalized);
+		const host = parsed.hostname;
+		if (isHostLocalOrIp(host)) {
+			return [normalized];
+		}
+
+		const variants = new Set<string>([normalized]);
+		const altHost = host.startsWith('www.') ? host.slice(4) : `www.${host}`;
+		if (altHost && altHost !== host) {
+			const alt = `${parsed.protocol}//${altHost}${parsed.port ? `:${parsed.port}` : ''}`;
+			variants.add(alt);
+		}
+
+		return Array.from(variants);
+	} catch {
+		return [normalized];
+	}
+}
+
+function parseConfiguredOrigins(...values: Array<string | undefined>): string[] {
+	const configured = values
+		.flatMap((value) => (value || '').split(','))
+		.map((origin) => origin.trim())
+		.filter(Boolean);
+
+	return Array.from(new Set(configured.flatMap((origin) => expandOriginVariants(origin))));
+}
+
 async function bootstrap() {
 	validateEnv();
 	const app = await NestFactory.create(AppModule);
@@ -16,10 +55,10 @@ async function bootstrap() {
 	});
 	app.use(json({ limit: '35mb' }));
 	app.use(urlencoded({ extended: true, limit: '35mb' }));
-	const configuredOrigins = (process.env.CLIENT_URL || '')
-		.split(',')
-		.map((origin) => origin.trim())
-		.filter(Boolean);
+	const configuredOrigins = parseConfiguredOrigins(
+		process.env.ALLOWED_ORIGINS,
+		process.env.CLIENT_URL,
+	);
 	const isDev = process.env.NODE_ENV !== 'production';
 	const allowedOrigins = new Set([
 		...configuredOrigins,
@@ -31,7 +70,8 @@ async function bootstrap() {
 			origin: string | undefined,
 			callback: (err: Error | null, allow?: boolean) => void,
 		) => {
-			if (!origin || allowedOrigins.size === 0 || allowedOrigins.has(origin)) {
+			const normalizedOrigin = origin ? normalizeOrigin(origin) : origin;
+			if (!normalizedOrigin || allowedOrigins.size === 0 || allowedOrigins.has(normalizedOrigin)) {
 				callback(null, true);
 				return;
 			}
@@ -39,7 +79,7 @@ async function bootstrap() {
 			const isLanDevOrigin =
 				isDev &&
 				/^http:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[0-1])\.)\d{1,3}\.\d{1,3}:3000$/.test(
-					origin,
+					normalizedOrigin,
 				);
 
 			if (isLanDevOrigin) {
