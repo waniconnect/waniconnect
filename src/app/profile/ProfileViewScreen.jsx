@@ -27,6 +27,13 @@ import { BloodCompatibilitySection } from '../blood/BloodCompatibilitySection';
 
 const FALLBACK_PHOTO = 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=1080&q=80';
 
+function normalizeId(value) {
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+  return String(value);
+}
+
 function calcAge(dob) {
   if (!dob) return null;
   const diff = Date.now() - new Date(dob).getTime();
@@ -232,7 +239,8 @@ export function ProfileViewScreen() {
   const [kundaliLoading, setKundaliLoading] = useState(false);
   const [kundaliError, setKundaliError] = useState('');
   const [myProfile, setMyProfile] = useState(null);
-  const [profileOnline, setProfileOnline] = useState(null);
+  const [snapshotOnline, setSnapshotOnline] = useState(null);
+  const [conversationPresenceUserId, setConversationPresenceUserId] = useState(null);
   const selectedProfileId = location.state?.profileId || extractProfileIdFromSlugParam(slug);
 
   const displayName = user?.fullName || user?.name || 'User';
@@ -332,12 +340,26 @@ export function ProfileViewScreen() {
   }, [ctxProfileId, selectedProfileId]);
 
   const { getOnlineStatus } = usePresence();
-  const profileUserId = profile?.candidateUserId || profile?.createdByUserId;
+
+  const profileUserId = normalizeId(
+    conversationPresenceUserId ||
+    profile?.candidateUserId ||
+    profile?.createdByUserId ||
+    profile?.candidateUser?.id ||
+    profile?.createdByUser?.id ||
+    null
+  );
   const globalOnlineStatus = getOnlineStatus(profileUserId);
+  const resolvedOnlineStatus = globalOnlineStatus ?? snapshotOnline;
 
   useEffect(() => {
     if (!token || user?.role !== 'CANDIDATE' || !profile?.id) {
-      setProfileOnline(null);
+      setSnapshotOnline(null);
+      setConversationPresenceUserId(null);
+      return undefined;
+    }
+
+    if (globalOnlineStatus !== null) {
       return undefined;
     }
 
@@ -348,18 +370,27 @@ export function ProfileViewScreen() {
         const conversations = await getChatConversations();
         if (cancelled) return;
 
-        const match = (conversations || []).find((item) => (
-          item?.otherUser?.profileId === profile.id || item?.otherUser?.userId === profileUserId
-        ));
+        const profileIdKey = normalizeId(profile.id);
+        const match = (conversations || []).find((item) => {
+          const otherProfileId = normalizeId(item?.otherUser?.profileId);
+          const otherUserId = normalizeId(item?.otherUser?.userId);
+          return otherProfileId === profileIdKey || otherUserId === profileUserId;
+        });
 
         if (match) {
-          setProfileOnline(Boolean(match.otherUser?.online));
+          const matchedOtherUserId = normalizeId(match?.otherUser?.userId);
+          if (matchedOtherUserId) {
+            setConversationPresenceUserId(matchedOtherUserId);
+          }
+          setSnapshotOnline(Boolean(match.otherUser?.online));
         } else {
-          setProfileOnline(globalOnlineStatus);
+          setConversationPresenceUserId(null);
+          setSnapshotOnline(null);
         }
       } catch {
         if (!cancelled) {
-          setProfileOnline(globalOnlineStatus);
+          setConversationPresenceUserId(null);
+          setSnapshotOnline(null);
         }
       }
     };
@@ -460,7 +491,7 @@ export function ProfileViewScreen() {
     !isOwnProfile &&
     user?.role === 'CANDIDATE' &&
     Boolean(derived?.showLastSeen) &&
-    (profileOnline !== null || Boolean(derived?.lastSeenAt))
+    (resolvedOnlineStatus !== null || Boolean(derived?.lastSeenAt))
   );
   const normalShareSlug = profile?.id ? `${slugifyName(profile?.candidateFullName || 'profile')}~${encodeProfileIdToken(profile.id)}` : '';
   const normalShareUrl = normalShareSlug ? `${window.location.origin}/profile/${normalShareSlug}` : '';
@@ -1161,12 +1192,12 @@ export function ProfileViewScreen() {
                       {canRenderPresenceBadge && (
                         <div
                           className={`flex items-center gap-1 px-2 py-0.5 rounded-full ${
-                            profileOnline ? 'bg-[#22C55E15]' : 'bg-[#F3F4F6]'
+                            resolvedOnlineStatus ? 'bg-[#22C55E15]' : 'bg-[#F3F4F6]'
                           }`}
                         >
-                          <span className={`w-2 h-2 rounded-full ${profileOnline ? 'bg-[#22C55E]' : 'bg-[#9CA3AF]'}`} />
-                          <span className={`text-xs font-medium ${profileOnline ? 'text-[#22C55E]' : 'text-[#6B7280]'}`}>
-                            {profileOnline ? 'Live Now' : formatLastSeen(derived?.lastSeenAt)}
+                          <span className={`w-2 h-2 rounded-full ${resolvedOnlineStatus ? 'bg-[#22C55E]' : 'bg-[#9CA3AF]'}`} />
+                          <span className={`text-xs font-medium ${resolvedOnlineStatus ? 'text-[#22C55E]' : 'text-[#6B7280]'}`}>
+                            {resolvedOnlineStatus ? 'Live Now' : formatLastSeen(derived?.lastSeenAt)}
                           </span>
                         </div>
                       )}

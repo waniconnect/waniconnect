@@ -22,10 +22,17 @@ function resolveSocketOrigin() {
     }
   }
 
-  return `http://${window.location.hostname}:4000`;
+  return window.location.origin;
 }
 
 const SOCKET_ORIGIN = resolveSocketOrigin();
+
+function normalizeUserId(userId) {
+  if (userId === null || userId === undefined) {
+    return null;
+  }
+  return String(userId);
+}
 
 export function PresenceProvider({ children }) {
   const { token, user } = useAuthContext();
@@ -72,36 +79,50 @@ export function PresenceProvider({ children }) {
       withCredentials: true,
     });
 
-    socket.on('connect', () => {
+    const onConnect = () => {
       if (mounted) {
         setSocketConnected(true);
       }
-    });
+    };
 
-    socket.on('disconnect', () => {
+    const onDisconnect = () => {
       if (mounted) {
         setSocketConnected(false);
       }
-    });
+    };
 
-    socket.on('chat:presence', (presence) => {
-      if (mounted && presence?.userId) {
-        setOnlineUsers((prev) => ({
-          ...prev,
-          [presence.userId]: Boolean(presence.online),
-        }));
+    const onPresence = (presence) => {
+      const normalizedUserId = normalizeUserId(presence?.userId);
+      if (mounted && normalizedUserId) {
+        setOnlineUsers((prev) => {
+          return {
+            ...prev,
+            [normalizedUserId]: Boolean(presence.online),
+          };
+        });
       }
-    });
+    };
+
+    socket.on('connect', onConnect);
+    socket.on('disconnect', onDisconnect);
+    socket.on('chat:presence', onPresence);
 
     return () => {
       mounted = false;
+      socket.off('connect', onConnect);
+      socket.off('disconnect', onDisconnect);
+      socket.off('chat:presence', onPresence);
       socket.disconnect();
     };
   }, [token, user?.role]);
 
   const getOnlineStatus = useCallback(
     (userId) => {
-      return onlineUsers[userId] ?? null;
+      const normalizedUserId = normalizeUserId(userId);
+      if (!normalizedUserId) {
+        return null;
+      }
+      return onlineUsers[normalizedUserId] ?? null;
     },
     [onlineUsers]
   );

@@ -3,7 +3,7 @@ import axios from 'axios';
 const FORCED_LOGOUT_MESSAGE_KEY = 'forcedLogoutMessage';
 
 const api = axios.create({
-  baseURL: process.env.REACT_APP_API_URL || `http://${window.location.hostname}:4000`,
+  baseURL: '/api',
   headers: { 'Content-Type': 'application/json' },
 });
 

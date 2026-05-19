@@ -18,7 +18,7 @@ function resolveSocketOrigin() {
     }
   }
 
-  return `http://${window.location.hostname}:4000`;
+  return window.location.origin;
 }
 
 const SOCKET_URL = `${resolveSocketOrigin()}/notifications`;

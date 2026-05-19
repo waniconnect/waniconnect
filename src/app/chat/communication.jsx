@@ -36,8 +36,8 @@ import { reportProfile } from '../../services/reportsService';
 import { setProfileInteraction } from '../../services/interactionsService';
 import { getProfileInteractionStatus } from '../../services/interactionsService';
 
-const SOCKET_URL = process.env.REACT_APP_API_URL || `http://${window.location.hostname}:4000`;
-const API_BASE_URL = process.env.REACT_APP_API_URL || `http://${window.location.hostname}:4000`;
+const SOCKET_URL = window.location.origin;
+const API_BASE_URL = window.location.origin;
 const FALLBACK_PHOTO =
   'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=1080&q=80';
 
