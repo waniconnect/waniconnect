@@ -72,6 +72,7 @@ export function PresenceProvider({ children }) {
     }
 
     let mounted = true;
+    console.log('[SOCKET AUTH TOKEN]', token);
     const socket = io(SOCKET_ORIGIN, {
       path: '/socket.io',
       auth: { token },
@@ -80,15 +81,28 @@ export function PresenceProvider({ children }) {
     });
 
     const onConnect = () => {
+      console.log('[SOCKET CONNECTED]', {
+        socketId: socket.id,
+        connected: socket.connected,
+      });
       if (mounted) {
         setSocketConnected(true);
       }
     };
 
-    const onDisconnect = () => {
+    const onDisconnect = (reason) => {
+      console.log('[SOCKET DISCONNECTED]', reason);
       if (mounted) {
         setSocketConnected(false);
       }
+    };
+
+    const onConnectError = (err) => {
+      console.log('[SOCKET CONNECT ERROR]', err);
+    };
+
+    const onAnyEvent = (event, ...args) => {
+      console.log('[SOCKET EVENT]', event, args);
     };
 
     const onPresence = (presence) => {
@@ -105,13 +119,17 @@ export function PresenceProvider({ children }) {
 
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
+    socket.on('connect_error', onConnectError);
     socket.on('chat:presence', onPresence);
+    socket.onAny(onAnyEvent);
 
     return () => {
       mounted = false;
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
+      socket.off('connect_error', onConnectError);
       socket.off('chat:presence', onPresence);
+      socket.offAny(onAnyEvent);
       socket.disconnect();
     };
   }, [token, user?.role]);

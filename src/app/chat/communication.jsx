@@ -147,10 +147,35 @@ export function ChatScreen() {
       return undefined;
     }
 
+    console.log('[SOCKET AUTH TOKEN]', token);
     const socket = io(SOCKET_URL, {
       auth: { token },
       transports: ['websocket'],
     });
+
+    const onConnect = () => {
+      console.log('[SOCKET CONNECTED]', {
+        socketId: socket.id,
+        connected: socket.connected,
+      });
+    };
+
+    const onDisconnect = (reason) => {
+      console.log('[SOCKET DISCONNECTED]', reason);
+    };
+
+    const onConnectError = (err) => {
+      console.log('[SOCKET CONNECT ERROR]', err);
+    };
+
+    const onAnyEvent = (event, ...args) => {
+      console.log('[SOCKET EVENT]', event, args);
+    };
+
+    socket.on('connect', onConnect);
+    socket.on('disconnect', onDisconnect);
+    socket.on('connect_error', onConnectError);
+    socket.onAny(onAnyEvent);
 
     socket.on('chat:message', (incoming) => {
       setMessages((prev) => {
@@ -243,6 +268,10 @@ export function ChatScreen() {
 
     socketRef.current = socket;
     return () => {
+      socket.off('connect', onConnect);
+      socket.off('disconnect', onDisconnect);
+      socket.off('connect_error', onConnectError);
+      socket.offAny(onAnyEvent);
       socket.emit('chat:activate', { conversationId: null });
       socket.disconnect();
       socketRef.current = null;
