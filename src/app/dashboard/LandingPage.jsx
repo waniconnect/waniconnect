@@ -215,7 +215,7 @@ export function SplashScreen() {
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white font-bold text-base flex-shrink-0" style={{ background: 'linear-gradient(135deg,#E84393,#A29BFE)' }}>R</div>
                   <div>
-                    <div className="font-semibold text-[#1A1A1A] text-sm">Y Badhan, 27</div>
+                    <div className="font-semibold text-[#1A1A1A] text-sm">Yash Badhan, 27</div>
                     <div className="text-xs text-[#6B7280]">Amdocs, Software Engineer · Pune</div>
                   </div>
                 </div>
