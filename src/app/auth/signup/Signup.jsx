@@ -40,6 +40,20 @@ import {
   NAKSHATRA_OPTIONS,
 } from '../../../config/constants';
 
+const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
+const brandMaroon = '#6B1428';
+const brandMaroonDark = '#4A0D1C';
+const brandMaroonDeep = '#3D0F1A';
+const brandMaroonLight = '#8B2540';
+const brandGold = '#C4A052';
+const brandGoldLight = '#E8D5A3';
+const brandCream = '#FDF8F3';
+const brandFont = "Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+const primaryBtnGradient = `linear-gradient(135deg, ${brandMaroon}, ${brandMaroonLight})`;
+const primaryBtnShadow = '0 4px 20px rgba(107,20,40,0.35)';
+const panelBgMaroon = `linear-gradient(165deg, ${brandMaroonDeep} 0%, ${brandMaroon} 45%, ${brandMaroonDark} 100%)`;
+const progressGradient = `linear-gradient(90deg, ${brandMaroon}, ${brandMaroonLight})`;
+
 const STEPS = [
   { id: 1, label: 'Account', icon: User, desc: 'Basic account info' },
   { id: 2, label: 'About', icon: Heart, desc: 'About yourself' },
@@ -1672,14 +1686,31 @@ export function SignupScreen() {
 
       <div
         className="hidden lg:flex lg:w-72 xl:w-80 flex-col justify-between p-10 relative overflow-hidden flex-shrink-0 h-screen sticky top-0"
-        style={{ background: 'linear-gradient(160deg, #1A1A2E 0%, #2D1B69 100%)' }}
+        style={{ background: panelBgMaroon }}
       >
-        <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full" style={{ background: 'radial-gradient(circle, rgba(108,92,231,0.3) 0%, transparent 70%)' }} />
-        <div className="flex items-center gap-3 relative z-10">
-          <div className="w-9 h-9 bg-gradient-to-br from-[#6C5CE7] to-[#A29BFE] rounded-xl flex items-center justify-center shadow">
-            <Heart className="w-4 h-4 text-white fill-white" />
+        <div
+          className="absolute inset-0 opacity-[0.04] pointer-events-none"
+          style={{
+            backgroundImage: 'linear-gradient(rgba(196,160,82,1) 1px,transparent 1px),linear-gradient(90deg,rgba(196,160,82,1) 1px,transparent 1px)',
+            backgroundSize: '48px 48px',
+          }}
+        />
+        <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full pointer-events-none" style={{ background: `radial-gradient(circle, ${brandGold}35 0%, transparent 70%)` }} />
+        <div className="flex items-center gap-2.5 sm:gap-3 relative z-10 min-w-0">
+          <img
+            src={brandLogoMark}
+            alt=""
+            role="presentation"
+            className="h-14 w-14 sm:h-16 sm:w-16 xl:h-[4.5rem] xl:w-[4.5rem] object-contain shrink-0"
+            decoding="async"
+          />
+          <div className="min-w-0">
+            <span className="font-bold text-white text-lg xl:text-xl block leading-tight" style={{ fontFamily: brandFont }}>
+              <span style={{ fontFamily: "'Noto Serif Devanagari', serif", color: brandGoldLight }}>वाणी</span>{' '}
+              Connect
+            </span>
+            <span className="text-[10px] uppercase tracking-[0.18em] text-white/45">Where traditions meet connections</span>
           </div>
-          <span className="font-bold text-white text-lg">Wani Connect</span>
         </div>
 
         <div className="relative z-10">
@@ -1690,7 +1721,7 @@ export function SignupScreen() {
             return (
               <div key={stepItem.id} className="flex gap-4">
                 <div className="flex flex-col items-center">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 ${done ? 'bg-[#22C55E]' : active ? 'bg-[#6C5CE7]' : 'bg-white/10'}`}>
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 ${done ? 'bg-[#22C55E]' : active ? 'bg-[#6B1428]' : 'bg-white/10'}`}>
                     {done ? <Check className="w-5 h-5 text-white" /> : <Icon className={`w-4 h-4 ${active ? 'text-white' : 'text-white/35'}`} />}
                   </div>
                   {index < STEPS.length - 1 && <div className={`w-px h-8 my-1.5 transition-colors duration-300 ${done ? 'bg-[#22C55E]/60' : 'bg-white/12'}`} />}
@@ -1709,14 +1740,18 @@ export function SignupScreen() {
         </p>
       </div>
 
-      <div className="flex-1 flex flex-col bg-[#F8F9FB] overflow-y-auto">
-        <div className="lg:hidden bg-white border-b border-[#E5E7EB] px-5 py-4 flex items-center gap-4 sticky top-0 z-10">
-          <div className="w-8 h-8 bg-gradient-to-br from-[#6C5CE7] to-[#A29BFE] rounded-lg flex items-center justify-center flex-shrink-0">
-            <Heart className="w-4 h-4 text-white fill-white" />
-          </div>
-          <div className="flex-1">
-            <div className="h-1.5 bg-[#E5E7EB] rounded-full overflow-hidden">
-              <div className="h-full rounded-full transition-all duration-300" style={{ width: `${completedPct}%`, background: 'linear-gradient(90deg,#6C5CE7,#A29BFE)' }} />
+      <div className="flex-1 flex flex-col overflow-y-auto" style={{ backgroundColor: brandCream }}>
+        <div className="lg:hidden bg-white border-b border-[#E8DDD4] px-5 py-4 flex items-center gap-4 sticky top-0 z-10">
+          <img
+            src={brandLogoMark}
+            alt=""
+            role="presentation"
+            className="h-10 w-10 object-contain shrink-0"
+            decoding="async"
+          />
+          <div className="flex-1 min-w-0">
+            <div className="h-1.5 bg-[#E8DDD4] rounded-full overflow-hidden">
+              <div className="h-full rounded-full transition-all duration-300" style={{ width: `${completedPct}%`, background: progressGradient }} />
             </div>
             <p className="text-xs text-[#6B7280] mt-1">{progressHeadline} - {progressSubline}</p>
           </div>
@@ -1728,10 +1763,10 @@ export function SignupScreen() {
               <div className="mb-6">
                 <div className="flex items-center justify-between gap-4 mb-0">
                   <h2 className="text-2xl font-bold text-[#1A1A1A]">{stepTitles[step - 1]}</h2>
-                  <div className="flex-shrink-0 flex items-center gap-2.5 bg-[#F5F3FF] border border-[#EDE9FE] px-3.5 py-2 rounded-2xl shadow-sm">
+                  <div className="flex-shrink-0 flex items-center gap-2.5 bg-white border px-3.5 py-2 rounded-2xl shadow-sm" style={{ borderColor: `${brandGold}40` }}>
                     <div className="relative w-10 h-10">
                       <svg viewBox="0 0 40 40" className="w-full h-full -rotate-90">
-                        <circle cx="20" cy="20" r="15" fill="none" stroke="#EDE9FE" strokeWidth="3.5" />
+                        <circle cx="20" cy="20" r="15" fill="none" stroke="#E8DDD4" strokeWidth="3.5" />
                         <circle
                           cx="20" cy="20" r="15" fill="none" stroke="url(#stepGrad)" strokeWidth="3.5" strokeLinecap="round"
                           strokeDasharray={`${2 * Math.PI * 15}`}
@@ -1740,19 +1775,19 @@ export function SignupScreen() {
                         />
                         <defs>
                           <linearGradient id="stepGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stopColor="#6C5CE7" />
-                            <stop offset="100%" stopColor="#A29BFE" />
+                            <stop offset="0%" stopColor={brandMaroon} />
+                            <stop offset="100%" stopColor={brandMaroonLight} />
                           </linearGradient>
                         </defs>
                       </svg>
                       <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-                        <span className="text-[11px] font-black text-[#6C5CE7]">{remainingSteps}</span>
-                        <span className="text-[8px] text-[#A29BFE] font-semibold">left</span>
+                        <span className="text-[11px] font-black" style={{ color: brandMaroon }}>{remainingSteps}</span>
+                        <span className="text-[8px] font-semibold" style={{ color: brandMaroonLight }}>left</span>
                       </div>
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-sm font-black text-[#6C5CE7] leading-tight">{remainingPct}%</span>
-                      <span className="text-[10px] text-[#A29BFE] font-medium leading-tight">left</span>
+                      <span className="text-sm font-black leading-tight" style={{ color: brandMaroon }}>{remainingPct}%</span>
+                      <span className="text-[10px] font-medium leading-tight" style={{ color: brandMaroonLight }}>left</span>
                     </div>
                   </div>
                 </div>
@@ -1765,19 +1800,24 @@ export function SignupScreen() {
 
               <div className="flex flex-col gap-3">
                 {step >= 1 && step <= 4 && (
-                  <div className="flex items-center gap-3 p-3.5 rounded-xl border border-dashed border-[#DDD6FE] bg-[#F5F3FF]">
-                    <div className="w-8 h-8 rounded-lg bg-[#6C5CE7]/10 flex items-center justify-center flex-shrink-0">
-                      <Check className="w-4 h-4 text-[#6C5CE7]" />
+                  <div className="flex items-center gap-3 p-3.5 rounded-xl border border-dashed" style={{ borderColor: `${brandGold}55`, backgroundColor: brandCream }}>
+                    <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${brandMaroon}12` }}>
+                      <Check className="w-4 h-4" style={{ color: brandMaroon }} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-[#4C1D95]">In a hurry? Create your profile now</p>
-                      <p className="text-[11px] text-[#7C3AED]/70 leading-snug">
+                      <p className="text-xs font-semibold" style={{ color: brandMaroon }}>In a hurry? Create your profile now</p>
+                      <p className="text-[11px] text-[#6B5344] leading-snug">
                         {f.profileFor === 'Self'
                           ? 'Minimum required: your name, phone, and password. You can fill in the remaining details from your profile page later.'
                           : 'Minimum required: creator name, creator phone, candidate name, and candidate invite email. You can fill in the remaining details later.'}
                       </p>
                     </div>
-                    <button onClick={() => setShowSkipModal(true)} className="flex-shrink-0 flex items-center gap-1.5 text-xs font-semibold text-white bg-[#6C5CE7] hover:opacity-90 transition-opacity px-3.5 py-2 rounded-lg whitespace-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => setShowSkipModal(true)}
+                      className="flex-shrink-0 flex items-center gap-1.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity px-3.5 py-2 rounded-lg whitespace-nowrap"
+                      style={{ background: primaryBtnGradient, boxShadow: primaryBtnShadow }}
+                    >
                       Create Profile <Check className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -1791,7 +1831,7 @@ export function SignupScreen() {
                       </button>
                     ) : (
                       <button onClick={() => navigate('/login')} className="text-sm text-[#6B7280] hover:text-[#1A1A1A]">
-                        Have an account? <span className="text-[#6C5CE7] font-semibold">Sign In</span>
+                        Have an account? <span className="font-semibold" style={{ color: brandMaroon }}>Sign In</span>
                       </button>
                     )}
                   </div>
@@ -1800,7 +1840,7 @@ export function SignupScreen() {
                     onClick={handlePrimaryAction}
                     disabled={loading}
                     className="flex items-center gap-2 text-sm font-semibold text-white px-6 py-3 rounded-xl hover:opacity-90 transition-opacity disabled:opacity-60"
-                    style={{ background: 'linear-gradient(135deg,#6C5CE7,#A29BFE)', boxShadow: '0 4px 16px rgba(108,92,231,0.3)' }}
+                    style={{ background: primaryBtnGradient, boxShadow: primaryBtnShadow, fontFamily: brandFont }}
                   >
                     {step < STEPS.length ? <>Continue <ChevronRight className="w-4 h-4" /></> : loading ? 'Creating…' : <>Create Profile <Check className="w-4 h-4" /></>}
                   </button>
@@ -1845,7 +1885,7 @@ export function SignupScreen() {
                     onClick={() => { setShowSkipModal(false); handleSignup(); }}
                     disabled={loading}
                     className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white hover:opacity-90 transition-opacity disabled:opacity-60"
-                    style={{ background: 'linear-gradient(135deg,#6C5CE7,#A29BFE)' }}
+                    style={{ background: primaryBtnGradient, boxShadow: primaryBtnShadow, fontFamily: brandFont }}
                   >
                     {loading ? 'Creating…' : 'Yes, Create Profile'}
                   </button>

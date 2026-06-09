@@ -5,6 +5,8 @@ import {
 } from 'lucide-react';
 import { useAuthContext } from '../../context/AuthContext';
 
+const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
+
 export const ALL_NAV_ITEMS = [
   { icon: LayoutDashboard, label: 'Dashboard', path: '/home',     badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
   { icon: Search,          label: 'Search',    path: '/search',   badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
@@ -25,19 +27,25 @@ export function AppSidebar() {
 
   return (
     <aside
-      className="flex flex-col h-full bg-white border-r border-[#E5E7EB]"
+      className="flex flex-col h-full bg-white dark:bg-[#1c1f2e] border-r border-[#E5E7EB] dark:border-[#2d3148]"
       style={{ width: sidebarOpen ? 256 : 60, transition: 'width 0.25s ease' }}
     >
-      {/* Toggle button */}
+      {/* Toggle — height aligns with page header for seamless border */}
       <button
         onClick={() => setSidebarOpen((v) => !v)}
-        className="flex items-center gap-3 px-5 py-5 border-b border-[#E5E7EB] w-full hover:bg-[#F8F9FB] transition-colors text-left"
+        className="flex items-center gap-3 px-5 h-[57px] box-border border-b border-[#E5E7EB] dark:border-[#2d3148] w-full shrink-0 hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f] transition-colors text-left"
       >
         <div className="w-9 h-9 flex items-center justify-center flex-shrink-0">
-          <Menu className="w-5 h-5 text-[#6B7280]" />
+          {sidebarOpen ? (
+            <Menu className="w-5 h-5 text-[#6B7280] dark:text-[#8b8fa8]" />
+          ) : (
+            <img src={brandLogoMark} alt="" className="w-7 h-7 object-contain" width={28} height={28} decoding="async" />
+          )}
         </div>
         {sidebarOpen && (
-          <span className="font-semibold text-[#1A1A1A] text-lg whitespace-nowrap">वाणी Connect</span>
+          <span className="font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] text-lg whitespace-nowrap">
+            वाणी Connect
+          </span>
         )}
       </button>
 
@@ -57,12 +65,12 @@ export function AppSidebar() {
               onClick={() => navigate(item.path)}
               className={`relative w-full flex items-center gap-3 px-5 py-3 text-sm font-medium transition-colors ${
                 active
-                  ? 'bg-[#6C5CE715] text-[#6C5CE7]'
-                  : 'text-[#6B7280] hover:bg-[#F8F9FB] hover:text-[#1A1A1A]'
+                  ? 'bg-[#6B142812] dark:bg-[#6B142830] text-[#6B1428] dark:text-[#E8D5A3]'
+                  : 'text-[#6B7280] dark:text-[#8b8fa8] hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f] hover:text-[#1A1A1A] dark:hover:text-[#e8e9f3]'
               }`}
             >
               {active && (
-                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-[#6C5CE7] rounded-r-full" />
+                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-[#6B1428] dark:bg-[#C4A052] rounded-r-full" />
               )}
               <item.icon className="w-5 h-5 flex-shrink-0" />
               {sidebarOpen && <span className="flex-1 text-left whitespace-nowrap">{item.label}</span>}

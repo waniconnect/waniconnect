@@ -70,19 +70,13 @@ async function bootstrap() {
 			origin: string | undefined,
 			callback: (err: Error | null, allow?: boolean) => void,
 		) => {
-			const normalizedOrigin = origin ? normalizeOrigin(origin) : origin;
-			if (!normalizedOrigin || allowedOrigins.size === 0 || allowedOrigins.has(normalizedOrigin)) {
+			if (isDev) {
 				callback(null, true);
 				return;
 			}
 
-			const isLanDevOrigin =
-				isDev &&
-				/^http:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[0-1])\.)\d{1,3}\.\d{1,3}:3000$/.test(
-					normalizedOrigin,
-				);
-
-			if (isLanDevOrigin) {
+			const normalizedOrigin = origin ? normalizeOrigin(origin) : origin;
+			if (!normalizedOrigin || allowedOrigins.size === 0 || allowedOrigins.has(normalizedOrigin)) {
 				callback(null, true);
 				return;
 			}
@@ -99,6 +93,9 @@ async function bootstrap() {
 			forbidNonWhitelisted: true,
 		}),
 	);
+
+	// Match frontend axios baseURL `/api` and production nginx `/api/*` routing.
+	app.setGlobalPrefix('api');
 
 	const port = Number(process.env.PORT || 4000);
 	await app.listen(port, '0.0.0.0');

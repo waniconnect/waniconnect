@@ -22,8 +22,8 @@ self.addEventListener('push', (event) => {
       type: payload.type || 'GENERAL',
       timestamp: payload.timestamp || Date.now(),
     },
-    badge: '/favicon.ico',
-    icon: '/favicon.ico',
+    badge: '/brand-favicon.png',
+    icon: '/brand-favicon.png',
     silent: payload.playSound === false,
   };
 

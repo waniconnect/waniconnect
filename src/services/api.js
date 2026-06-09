@@ -1,9 +1,10 @@
 import axios from 'axios';
+import { resolveApiBaseUrl } from '../config/devBackend';
 
 const FORCED_LOGOUT_MESSAGE_KEY = 'forcedLogoutMessage';
 
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: resolveApiBaseUrl(),
   headers: { 'Content-Type': 'application/json' },
 });
 

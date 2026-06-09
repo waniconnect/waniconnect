@@ -1,0 +1,2 @@
+// Chat message DTO
+

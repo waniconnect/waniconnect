@@ -5,8 +5,8 @@ import {
   Heart, Settings,
   Eye, TrendingUp, Star, MapPin, Briefcase, ChevronRight, ChevronLeft,
   Sparkles, LogOut, X, User, Lock,
-  MessageCircle, BookmarkPlus, Ban, Users, BarChart3, Crown,
-  BadgeCheck, Timer, ArrowUp, ArrowDown, Minus,
+  MessageCircle, BookmarkPlus, Ban, Crown,
+  BadgeCheck, Timer, BarChart3,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { PhotoVisibilityPlaceholder } from '../components/PhotoVisibilityPlaceholder';
@@ -18,11 +18,39 @@ import { usePresence } from '../../context/PresenceContext';
 import { getHomeDashboard } from '../../services/dashboardService';
 import { setProfileInteraction } from '../../services/interactionsService';
 
+const brandMaroon = '#6B1428';
+const brandMaroonDark = '#4A0D1C';
+const brandMaroonDeep = '#3D0F1A';
+const brandMaroonLight = '#8B2540';
+const brandGold = '#C4A052';
+const brandGoldLight = '#E8D5A3';
+const brandGoldDark = '#B8860B';
+const brandCream = '#FDF8F3';
+const brandCreamDark = '#F5EDE4';
+const brandRose = '#E84393';
+
+const primaryBtnGradient = `linear-gradient(135deg, ${brandMaroon}, ${brandMaroonLight})`;
+const sectionBgMaroon = `linear-gradient(165deg, ${brandMaroonDeep} 0%, ${brandMaroon} 45%, ${brandMaroonDark} 100%)`;
+const premiumGradient = `linear-gradient(135deg, ${brandMaroonDeep} 0%, ${brandMaroon} 45%, ${brandGoldDark} 100%)`;
+
+/* Shell + card surfaces (aligned with sidebar/navbar border system) */
+const shellBorder = 'border-[#E5E7EB] dark:border-[#2d3148]';
+const surfaceCard = `bg-white dark:bg-[#1c1f2e] border ${shellBorder}`;
+const boxCard = `${surfaceCard} rounded-2xl`;
+const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
+const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
+const textAccent = 'text-[#9A7229] dark:text-[#C4A052]';
+const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
+const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]';
+const innerWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
+const borderSubtle = shellBorder;
+const divideSubtle = `divide-[#E5E7EB] dark:divide-[#2d3148]`;
+
 const statsMeta = [
-  { key: 'profileViews', icon: Eye, color: '#6C5CE7', bg: '#6C5CE715', labelKey: 'home.stats.profileViews', hintKey: 'home.stats.profileViewsHint' },
-  { key: 'totalMatches', icon: Heart, color: '#E84393', bg: '#E8439315', labelKey: 'home.stats.totalMatches', hintKey: 'home.stats.totalMatchesHint' },
-  { key: 'interestsSent', icon: Star, color: '#22C55E', bg: '#22C55E15', labelKey: 'home.stats.interestsSent', hintKey: 'home.stats.interestsSentHint' },
-  { key: 'profileScore', icon: TrendingUp, color: '#F59E0B', bg: '#F59E0B15', labelKey: 'home.stats.profileScore', hintKey: 'home.stats.profileScoreHint' },
+  { key: 'profileViews', icon: Eye, color: brandMaroon, bg: '#6B142812', labelKey: 'home.stats.profileViews', hintKey: 'home.stats.profileViewsHint' },
+  { key: 'totalMatches', icon: Heart, color: brandRose, bg: '#E8439315', labelKey: 'home.stats.totalMatches', hintKey: 'home.stats.totalMatchesHint' },
+  { key: 'interestsSent', icon: Star, color: brandGoldDark, bg: '#C4A05218', labelKey: 'home.stats.interestsSent', hintKey: 'home.stats.interestsSentHint' },
+  { key: 'profileScore', icon: TrendingUp, color: brandMaroonLight, bg: '#8B254015', labelKey: 'home.stats.profileScore', hintKey: 'home.stats.profileScoreHint' },
 ];
 
 function toProfileSlug(name) {
@@ -480,44 +508,41 @@ export function HomeScreen() {
   }, [viewAllModal, totalVisitorsModalPages]);
 
   return (
-    <div className="flex h-screen bg-[#F8F9FB] overflow-hidden">
+    <div className="flex h-screen overflow-hidden bg-white dark:bg-[#1c1f2e]">
       {/* Desktop sidebar */}
-      <div className="hidden lg:flex h-full flex-shrink-0">
+      <div className="hidden lg:flex h-full flex-shrink-0 bg-white dark:bg-[#1c1f2e]">
         <AppSidebar />
       </div>
 
-
-
       {/* Main */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-white dark:bg-[#1c1f2e]">
 
         {/* Top bar */}
-        <header className="bg-white border-b border-[#E5E7EB] px-4 sm:px-6 py-3.5 flex items-center justify-between flex-shrink-0">
-          <div className="flex items-center gap-3 sm:gap-4">
-            <button
-              onClick={() => navigate('/home')}
-              className="hidden lg:flex items-center justify-center w-9 h-9 bg-gradient-to-br from-[#6C5CE7] to-[#A29BFE] rounded-xl flex-shrink-0"
-            >
-              <Heart className="w-5 h-5 text-white fill-white" />
-            </button>
-            <div>
-              <h1 className="text-[#1A1A1A] font-semibold text-base sm:text-xl leading-tight">{t(greetingKey, { name: displayName })}</h1>
-              <p className="text-[#6B7280] text-xs sm:text-sm hidden sm:block">{t(role === 'CREATOR' ? 'home.subtitleCreator' : 'home.subtitleCandidate')}</p>
-            </div>
+        <header className={`bg-white dark:bg-[#1c1f2e] border-b ${shellBorder} px-4 sm:px-6 h-[57px] box-border flex items-center justify-between shrink-0`}>
+          <div className="min-w-0">
+            <h1 className={`font-semibold text-base sm:text-xl leading-tight ${textHeading}`}>
+              {t(greetingKey, { name: displayName })}
+            </h1>
+            <p className={`text-xs sm:text-sm hidden sm:block ${textBody}`}>
+              {t(role === 'CREATOR' ? 'home.subtitleCreator' : 'home.subtitleCandidate')}
+            </p>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
             <NavbarUtils />
-            <div className="hidden sm:flex items-center pl-3 border-l border-[#E5E7EB] relative" ref={profileMenuRef}>
+            <div className={`hidden sm:flex items-center pl-3 border-l ${shellBorder} relative`} ref={profileMenuRef}>
               <button
                 onClick={() => setProfileMenuOpen((v) => !v)}
                 className="flex items-center gap-2.5 hover:opacity-80 transition-opacity"
               >
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#6C5CE7] to-[#A29BFE] flex items-center justify-center text-white text-sm font-semibold flex-shrink-0">
+                <div
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-semibold flex-shrink-0 ring-2 ring-[#E8D5A3] dark:ring-[#C4A052]/40"
+                  style={{ background: primaryBtnGradient }}
+                >
                   {initials}
                 </div>
                 <div className="text-left leading-tight">
-                  <p className="text-sm font-semibold text-[#1A1A1A]">{displayName}</p>
-                  <p className="text-xs text-[#6B7280]">{t(`home.role.${role.toLowerCase()}`, { defaultValue: role })}</p>
+                  <p className={`text-sm font-semibold ${textHeading}`}>{displayName}</p>
+                  <p className={`text-xs ${textBody}`}>{t(`home.role.${role.toLowerCase()}`, { defaultValue: role })}</p>
                 </div>
               </button>
 
@@ -529,34 +554,34 @@ export function HomeScreen() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -6, scale: 0.97 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-full mt-2 w-52 bg-white border border-[#E5E7EB] rounded-2xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] overflow-hidden z-40"
+                    className="absolute right-0 top-full mt-2 w-52 bg-white dark:bg-[#1c1f2e] border border-[#E5E7EB] dark:border-[#2d3148] rounded-2xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] overflow-hidden z-40"
                   >
                     {/* Profile header */}
-                    <div className="px-4 py-3 border-b border-[#E5E7EB]">
-                      <p className="text-sm font-semibold text-[#1A1A1A]">{displayName}</p>
-                      <p className="text-xs text-[#6B7280]">{displayEmail}</p>
+                    <div className="px-4 py-3 border-b border-[#E5E7EB] dark:border-[#2d3148]">
+                      <p className={`text-sm font-semibold ${textHeading}`}>{displayName}</p>
+                      <p className={`text-xs ${textBody}`}>{displayEmail}</p>
                     </div>
                     {/* Menu items */}
                     <div className="py-1">
                       <button
                         onClick={() => { setProfileMenuOpen(false); navigate('/profile/me/view'); }}
-                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#1A1A1A] hover:bg-[#F8F9FB] transition-colors"
+                        className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm ${textHeading} ${hoverRow} transition-colors`}
                       >
-                        <User className="w-4 h-4 text-[#6B7280]" />
+                        <User className={`w-4 h-4 ${textBody}`} />
                         {t('home.viewProfile')}
                       </button>
                       <button
                         onClick={() => { setProfileMenuOpen(false); navigate('/settings'); }}
-                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#1A1A1A] hover:bg-[#F8F9FB] transition-colors"
+                        className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm ${textHeading} ${hoverRow} transition-colors`}
                       >
-                        <Settings className="w-4 h-4 text-[#6B7280]" />
+                        <Settings className={`w-4 h-4 ${textBody}`} />
                         {t('home.settings')}
                       </button>
                     </div>
-                    <div className="border-t border-[#E5E7EB] py-1">
+                    <div className="border-t border-[#E5E7EB] dark:border-[#2d3148] py-1">
                       <button
                         onClick={() => { setProfileMenuOpen(false); setShowLogout(true); }}
-                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"
+                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#EF4444] hover:bg-[#FEF2F2] dark:hover:bg-[#2a1d26] transition-colors"
                       >
                         <LogOut className="w-4 h-4" />
                         Log Out
@@ -570,246 +595,104 @@ export function HomeScreen() {
         </header>
 
         {/* Scrollable content */}
-        <main className="flex-1 overflow-y-auto px-3 pt-3 sm:px-6 sm:pt-6 pb-20 lg:pb-6">
-          <div className="max-w-[1420px] mx-auto">
+        <main className="flex-1 overflow-y-auto bg-[#F8F9FB] dark:bg-[#141726] px-3 pt-3 sm:px-6 sm:pt-6 pb-20 lg:pb-6 flex flex-col">
+          <div className="max-w-[1420px] mx-auto w-full flex-1 flex flex-col">
           {loading && (
-            <div className="bg-white rounded-2xl p-6 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] mb-4 text-sm text-[#6B7280]">
+            <div className={`${surfaceCard} rounded-2xl p-6 mb-4 text-sm ${textBody} flex items-center gap-3`}>
+              <Sparkles className={`w-4 h-4 animate-pulse ${textBrand}`} />
               {t('home.loading')}
             </div>
           )}
 
           {error && (
-            <div className="bg-[#FEF2F2] border border-[#FCA5A5] text-[#B91C1C] rounded-2xl p-4 mb-4 text-sm">
+            <div className="bg-[#FEF2F2] dark:bg-[#2a1d26] border border-[#FCA5A5] dark:border-[#7f1d1d] text-[#B91C1C] dark:text-[#fca5a5] rounded-2xl p-4 mb-4 text-sm">
               {error}
             </div>
           )}
 
-          {/* Stats row */}
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-4 sm:mb-5">
+          {/* Quick stats */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-5 shrink-0">
             {stats.map((stat, i) => (
               <motion.div
                 key={stat.key}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.07 }}
-                className="bg-white rounded-2xl p-3.5 sm:p-4 border border-[#EEF0F5] dark:border-[#2A3140] shadow-[0px_2px_12px_rgba(0,0,0,0.05)]"
+                transition={{ delay: i * 0.06 }}
+                className={`${boxCard} p-4 sm:p-5 flex flex-col min-h-[7.5rem]`}
               >
-                <div className="flex items-start justify-between gap-2 mb-2.5 sm:mb-3">
-                  <div className="min-w-0 flex items-center gap-2">
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ backgroundColor: stat.bg }}>
-                      <stat.icon className="w-4 h-4" style={{ color: stat.color }} />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#1A1A1A] truncate">{stat.label}</p>
-                      <p className="text-[11px] text-[#9CA3AF] truncate">{stat.key === 'interestsSent' ? interestsLabel : stat.hint}</p>
-                    </div>
+                <div className="flex items-start justify-between gap-2 mb-3">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: stat.bg }}>
+                    <stat.icon className="w-5 h-5" style={{ color: stat.color }} />
                   </div>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F3F4F6] text-[#4B5563] dark:bg-[#1F2937] dark:text-[#D1D5DB] whitespace-nowrap hidden sm:inline-flex">
-                    {statSignals?.[stat.key]?.deltaLabel || 'No change'}
-                  </span>
-                </div>
-                <p className="text-2xl sm:text-2xl font-bold text-[#111827] dark:text-[#F9FAFB] leading-tight">{stat.value}</p>
-                <div className="mt-2 space-y-1">
-                  <div className="flex items-center gap-1.5 text-[11px]">
-                    {statSignals?.[stat.key]?.trend === 'up' && <ArrowUp className="w-3 h-3 text-[#16A34A]" />}
-                    {statSignals?.[stat.key]?.trend === 'down' && <ArrowDown className="w-3 h-3 text-[#DC2626]" />}
-                    {!statSignals?.[stat.key]?.trend || statSignals?.[stat.key]?.trend === 'flat' ? <Minus className="w-3 h-3 text-[#9CA3AF]" /> : null}
-                    <span className="text-[#6B7280] dark:text-[#9CA3AF]">{statSignals?.[stat.key]?.insight || ''}</span>
-                  </div>
-                  <div className="sm:hidden">
-                    <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F3F4F6] text-[#4B5563] dark:bg-[#1F2937] dark:text-[#D1D5DB]">
-                      {statSignals?.[stat.key]?.deltaLabel || 'No change'}
+                  {statSignals?.[stat.key]?.deltaLabel && (
+                    <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${innerWell} ${textBody} hidden sm:inline`}>
+                      {statSignals[stat.key].deltaLabel}
                     </span>
-                  </div>
-                  {stat.key === 'profileScore' && (
-                    <div className="mt-2 h-1.5 w-full rounded-full bg-[#EEF2FF] overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-[#6C5CE7]"
-                        style={{ width: `${Math.max(0, Math.min(100, stat.rawValue))}%` }}
-                      />
-                    </div>
                   )}
                 </div>
+                <p className={`text-2xl sm:text-3xl font-bold leading-none ${textBrand}`}>{stat.value}</p>
+                <p className={`text-xs sm:text-sm font-semibold mt-1.5 ${textHeading}`}>{stat.label}</p>
+                <p className={`text-[10px] mt-0.5 truncate hidden sm:block ${textBody}`}>
+                  {stat.key === 'interestsSent' ? interestsLabel : stat.hint}
+                </p>
+                {stat.key === 'profileScore' && (
+                  <div className="mt-3 h-1.5 w-full rounded-full bg-[#E5E7EB] dark:bg-[#2d3148] overflow-hidden">
+                    <div
+                      className="h-full rounded-full"
+                      style={{ width: `${Math.max(0, Math.min(100, stat.rawValue))}%`, background: primaryBtnGradient }}
+                    />
+                  </div>
+                )}
               </motion.div>
             ))}
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-4 sm:mb-6">
-            {heroMatch && (
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.12 }}
-                className="col-span-2 lg:col-span-1 rounded-2xl border border-[#EEF0F5] dark:border-[#2A3140] bg-white shadow-[0px_2px_12px_rgba(0,0,0,0.05)] p-4 cursor-pointer hover:bg-[#F8F9FB] transition-colors"
-                onClick={() => openProfile(heroMatch.profileId, heroMatch.name)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    openProfile(heroMatch.profileId, heroMatch.name);
-                  }
-                }}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-[#F3F4F6] flex-shrink-0">
-                    {canShowPhoto(heroMatch.photoVisibility, heroMatch.liked) ? (
-                      <ImageWithFallback src={heroMatch.photo} alt={heroMatch.name} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <PhotoVisibilityPlaceholder className="w-8 h-8" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <p className="text-[11px] font-semibold tracking-wide uppercase text-[#6C5CE7]">{t('home.bestMatch.eyebrow')}</p>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#6C5CE715] text-[#6C5CE7] text-[11px] font-semibold">
-                        <Sparkles className="w-3 h-3" /> {heroMatch.compatibility || 0}%
-                      </span>
+          {/* Main content */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 flex-1 lg:items-stretch">
+
+            {/* Left: Smart Suggestions + Premium (separate cards) */}
+            <div className="lg:col-span-2 order-2 lg:order-1 flex flex-col gap-3 sm:gap-4 min-h-0 lg:h-full">
+              <div className={`${boxCard} overflow-hidden shrink-0`}>
+                <div className={`flex items-center justify-between px-4 sm:px-6 py-4 border-b ${borderSubtle}`}>
+                  <div className="flex items-center min-w-0 gap-2">
+                    <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[#6B142812] dark:bg-[#6B142830]">
+                      <Sparkles className={`w-4 h-4 ${textBrand}`} />
                     </div>
-                    <p className="text-base font-semibold text-[#1A1A1A] truncate">{heroMatch.name}{heroMatch.age ? `, ${heroMatch.age}` : ''}</p>
-                    <p className="text-xs text-[#4B5563] mt-0.5 truncate">
-                      {(heroMatch.occupation || t('home.bestMatch.professionFallback'))} • {(heroMatch.location || t('home.bestMatch.locationFallback'))}
-                    </p>
-                    <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#4338CA] dark:bg-[#1E293B] dark:text-[#C4B5FD]">
-                        {t('home.suggestionMeta.completion', { count: heroMatch.profileCompletion || 0 })}
-                      </span>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#ECFDF3] text-[#166534] dark:bg-[#163227] dark:text-[#86EFAC]">
-                        {t('home.suggestionMeta.shared', { count: heroMatch.mutualInterestsCount || 0 })}
-                      </span>
-                      {heroMatch.verified && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#14532D] flex items-center gap-1">
-                          <BadgeCheck className="w-3 h-3" /> {t('home.suggestionMeta.verified')}
-                        </span>
-                      )}
+                    <div>
+                      <h2 className={`text-base font-semibold ${textHeading}`}>{t('home.smartSuggestions')}</h2>
+                      <p className={`text-[10px] hidden sm:block ${textAccent}`}>Curated matches for you</p>
                     </div>
-                    <p className="mt-1.5 text-xs text-[#374151] dark:text-[#D1D5DB] leading-snug line-clamp-3">{bestMatchReason(heroMatch)}</p>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-
-            <div className="bg-white rounded-2xl p-3 sm:p-4 border border-[#EEF0F5] dark:border-[#2A3140] shadow-[0px_2px_12px_rgba(0,0,0,0.05)]">
-              <div className="flex items-center gap-2 mb-2.5 sm:mb-3">
-                <div className="w-8 h-8 rounded-lg bg-[#ECFDF3] dark:bg-[#163227] flex items-center justify-center">
-                  <BarChart3 className="w-4 h-4 text-[#15803D] dark:text-[#4ADE80]" />
-                </div>
-                <h3 className="text-xs sm:text-sm font-semibold text-[#1A1A1A] leading-tight">{t('home.profileAnalytics.title')}</h3>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-2 mb-2">
-                <div>
-                  <p className="text-[10px] sm:text-[11px] text-[#6B7280] leading-tight">{t('home.profileAnalytics.weeklyViews')}</p>
-                  <p className="text-base sm:text-lg font-semibold text-[#1A1A1A] leading-tight">{profileAnalytics?.weeklyViews ?? 0}</p>
-                </div>
-                <div>
-                  <p className="text-[10px] sm:text-[11px] text-[#6B7280] leading-tight">{t('home.profileAnalytics.acceptance')}</p>
-                  <p className="text-base sm:text-lg font-semibold text-[#1A1A1A] leading-tight">{profileAnalytics?.interestAcceptanceRate ?? 0}%</p>
-                </div>
-                <div>
-                  <p className="text-[10px] sm:text-[11px] text-[#6B7280] leading-tight">{t('home.profileAnalytics.response')}</p>
-                  <p className="text-base sm:text-lg font-semibold text-[#1A1A1A] leading-tight">{profileAnalytics?.matchResponseRate ?? 0}%</p>
-                </div>
-              </div>
-              <p className="text-[11px] sm:text-xs text-[#6B7280] leading-snug line-clamp-2">{profileAnalytics?.summary || t('home.profileAnalytics.empty')}</p>
-            </div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.16 }}
-              className="bg-white rounded-2xl p-3 sm:p-4 border border-[#EEF0F5] dark:border-[#2A3140] shadow-[0px_2px_12px_rgba(0,0,0,0.05)]"
-            >
-              <div className="flex items-center justify-between mb-2.5 sm:mb-3">
-                <div className="flex items-center">
-                <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] dark:bg-[#1E293B] flex items-center justify-center mr-2">
-                  <Users className="w-4 h-4 text-[#6C5CE7] dark:text-[#A78BFA]" />
-                </div>
-                <h2 className="text-[#1A1A1A] text-xs sm:text-sm font-semibold leading-tight">{t('home.profileVisitors.title')}</h2>
-                </div>
-                {profileVisitors.length > profileVisitorsPreviewLimit && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setVisitorsModalPage(1);
-                      setViewAllModal('visitors');
-                    }}
-                    className="text-xs sm:text-sm text-[#6C5CE7] font-medium inline-flex items-center gap-1 hover:underline"
-                  >
-                    {t('home.viewAll')} <ChevronRight className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-              <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
-                {profileVisitors.length === 0 && (
-                  <p className="text-[11px] text-[#6B7280] leading-snug col-span-2">{t('home.profileVisitors.empty')}</p>
-                )}
-                {profileVisitorsPreview.map((visitor) => (
-                  <button
-                    key={`${visitor.profileId}-${visitor.viewedAt}`}
-                    type="button"
-                    onClick={() => openProfile(visitor.profileId, visitor.name)}
-                    className="w-full text-left flex items-center gap-2 p-1.5 rounded-xl hover:bg-[#F8F9FB] transition-colors min-w-0"
-                  >
-                    <ImageWithFallback
-                      src={visitor.photo}
-                      alt={visitor.name}
-                      className="w-8 h-8 rounded-full object-cover flex-shrink-0"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-medium text-[#1A1A1A] truncate">{visitor.name}{visitor.age ? `, ${visitor.age}` : ''}</p>
-                      {!!visitor.location && <p className="text-[10px] text-[#6B7280] truncate">{visitor.location}</p>}
-                      {!!visitor.occupation && <p className="text-[10px] text-[#6B7280] truncate">{visitor.occupation}</p>}
-                      <p className="text-[10px] text-[#9CA3AF] truncate">{formatViewedAt(visitor.viewedAt, t)}</p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Two-column content */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
-
-            {/* Left: Smart Suggestions */}
-            <div className="lg:col-span-2 flex flex-col gap-4 sm:gap-5">
-              <div className="bg-white rounded-2xl border border-[#EEF0F5] dark:border-[#2A3140] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] overflow-hidden">
-                <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#E5E7EB]">
-                  <div className="flex items-center min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-[#F5F3FF] dark:bg-[#2A1D4D] flex items-center justify-center mr-2">
-                    <Sparkles className="w-4 h-4 text-[#6C5CE7] dark:text-[#C4B5FD]" />
-                  </div>
-                  <h2 className="text-[#1A1A1A] text-base font-semibold tracking-tight">{t('home.smartSuggestions')}</h2>
                   </div>
                   {showSmartSuggestionsViewAll && (
                     <button
                       type="button"
                       onClick={openSmartSuggestionsViewAll}
-                      className="text-xs sm:text-sm text-[#6C5CE7] font-medium inline-flex items-center gap-1 hover:underline"
+                      className={`text-xs sm:text-sm font-medium inline-flex items-center gap-1 hover:underline ${textBrand}`}
                     >
                       {t('home.viewAll')} <ChevronRight className="w-4 h-4" />
                     </button>
                   )}
                 </div>
-                <div className="px-4 sm:px-6 py-2.5 sm:py-3 border-b border-[#E5E7EB] flex gap-2 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                <div className={`px-4 sm:px-6 py-3 border-b ${borderSubtle} flex gap-2 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden`}>
                   {suggestionTabs.map((tab) => (
                     <button
                       key={tab.key}
                       type="button"
                       onClick={() => setSuggestionTab(tab.key)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors inline-flex items-center gap-1.5 flex-shrink-0 ${
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all inline-flex items-center gap-1.5 flex-shrink-0 ${
                         suggestionTab === tab.key
-                          ? 'bg-[#6C5CE7] text-white'
-                          : 'bg-[#F3F4F6] text-[#6B7280] hover:text-[#1A1A1A]'
+                          ? 'text-white shadow-sm'
+                          : `${innerWell} ${textBody} hover:opacity-90 border ${borderSubtle}`
                       }`}
+                      style={suggestionTab === tab.key ? { background: primaryBtnGradient } : undefined}
                     >
                       {tab.label}
                       {tab.key === 'interestRequests' && interestRequests.length > 0 && (
                         <span
                           className={`min-w-[18px] h-[18px] rounded-full px-1 text-[10px] font-semibold inline-flex items-center justify-center ${
-                            suggestionTab === tab.key ? 'bg-white text-[#6C5CE7]' : 'bg-[#6C5CE7] text-white'
+                            suggestionTab === tab.key ? 'bg-white/25 text-white' : 'text-white'
                           }`}
+                          style={suggestionTab !== tab.key ? { background: brandMaroon } : undefined}
                         >
                           {interestRequests.length}
                         </span>
@@ -817,12 +700,17 @@ export function HomeScreen() {
                     </button>
                   ))}
                 </div>
-                <div className="divide-y divide-[#EEF0F5] dark:divide-[#2A3140]">
+                <div className={isMatchSuggestionTab ? 'p-4 sm:p-5' : `divide-y ${divideSubtle}`}>
                   {matchSuggestionTabKeys.includes(suggestionTab) && activeSuggestions.length === 0 && (
-                    <div className="px-6 py-8 text-sm text-[#6B7280]">{t('home.noMatches')}</div>
+                    <div className="px-6 py-12 text-center">
+                      <Heart className={`w-10 h-10 mx-auto mb-3 opacity-30 ${textBrand}`} />
+                      <p className={`text-sm ${textBody}`}>{t('home.noMatches')}</p>
+                    </div>
                   )}
 
-                  {isMatchSuggestionTab && activeSuggestionsPreview.map((match, i) => {
+                  {isMatchSuggestionTab && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
+                  {activeSuggestionsPreview.map((match, i) => {
                       const matchUserId = match?.candidateUserId || match?.createdByUserId || match?.userId || null;
                       const profileOnline = matchUserId ? getOnlineStatus(matchUserId) : null;
                       const hasActiveNowSignal = Number(match?.activeMinutes ?? 1) <= 0;
@@ -834,99 +722,86 @@ export function HomeScreen() {
                       return (
                     <motion.div
                       key={match.profileId || `${match.name}-${i}`}
-                      initial={{ opacity: 0, x: -12 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.2 + i * 0.07 }}
-                      className="flex items-start sm:items-center gap-3 px-4 sm:px-5 py-3.5 hover:bg-[#F8F9FB] transition-colors cursor-pointer"
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.15 + i * 0.08 }}
+                      className="group relative rounded-2xl overflow-hidden border border-[#E8D5A340] dark:border-[#2d3148] bg-white dark:bg-[#252a3f] shadow-[0_4px_20px_rgba(107,20,40,0.08)] dark:shadow-none hover:shadow-[0_8px_28px_rgba(107,20,40,0.14)] dark:hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] transition-all cursor-pointer"
                       onClick={() => openProfile(match.profileId, match.name)}
                     >
-                      <div className="relative flex-shrink-0">
+                      <div className={`relative aspect-[4/5] w-full overflow-hidden ${innerWell}`}>
                         {canShowPhoto(match.photoVisibility, match.liked) ? (
                           <ImageWithFallback
                             src={match.photo}
                             alt={match.name}
-                            className="w-11 h-11 rounded-full object-cover"
+                            className="absolute inset-0 w-full h-full object-cover object-[center_20%] group-hover:scale-105 transition-transform duration-500"
                           />
                         ) : (
-                          <div className="w-11 h-11 rounded-full bg-[#F3F4F6] flex items-center justify-center">
-                            <Lock className="w-4 h-4 text-[#6B7280]" />
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <Lock className="w-8 h-8 text-[#C4A052]" />
                           </div>
                         )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#3D0F1A]/70 via-transparent to-transparent" />
                         {canRenderPresenceBadge && (
-                          <span
-                            className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-white ${
-                              canUseLivePresence ? 'bg-[#22C55E]' : 'bg-[#9CA3AF]'
-                            }`}
-                          />
+                          <span className={`absolute top-3 left-3 text-[10px] px-2 py-0.5 rounded-full font-medium ${
+                            canUseLivePresence ? 'bg-[#22C55E] text-white' : 'bg-black/40 text-white/90 backdrop-blur-sm'
+                          }`}>
+                            {matchActivity}
+                          </span>
                         )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-[#1A1A1A] text-sm">{match.name}, {match.age}</p>
-                        <div className="flex items-center gap-3 mt-0.5">
-                          <span className="flex items-center gap-1 text-xs text-[#6B7280]">
-                            <MapPin className="w-3 h-3" /> {match.location}
-                          </span>
-                          <span className="flex items-center gap-1 text-xs text-[#6B7280]">
-                            <Briefcase className="w-3 h-3" /> {match.occupation}
-                          </span>
-                        </div>
-                        <div className="mt-1.5 flex flex-wrap gap-1.5">
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#4338CA] dark:bg-[#1E293B] dark:text-[#C4B5FD]">{t('home.suggestionMeta.completion', { count: match.profileCompletion || 0 })}</span>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#ECFDF3] text-[#166534] dark:bg-[#163227] dark:text-[#86EFAC]">{t('home.suggestionMeta.shared', { count: match.mutualInterestsCount || 0 })}</span>
-                          {match.verified && (
-                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#14532D] flex items-center gap-1">
-                              <BadgeCheck className="w-3 h-3" /> {t('home.suggestionMeta.verified')}
-                            </span>
-                          )}
-                          {canRenderPresenceBadge && Boolean(matchActivity) && (
-                            <span
-                              className={`text-[10px] px-2 py-0.5 rounded-full ${
-                                canUseLivePresence ? 'bg-[#22C55E15] text-[#22C55E]' : 'bg-[#F3F4F6] text-[#6B7280]'
-                              }`}
-                            >
-                              {matchActivity}
-                            </span>
-                          )}
-                        </div>
-                        <p className="mt-1 text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">{bestMatchReason(match)}</p>
-                      </div>
-                      <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 mt-1 sm:mt-0">
-                        <div className="flex items-center gap-1.5 bg-[#6C5CE715] px-2.5 py-1 rounded-full">
-                          <Sparkles className="w-3 h-3 text-[#6C5CE7]" />
-                          <span className="text-xs font-medium text-[#6C5CE7]">{match.compatibility}%</span>
+                        <div className="absolute top-3 right-3 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold text-white backdrop-blur-sm" style={{ background: 'rgba(196,160,82,0.9)' }}>
+                          <Sparkles className="w-3 h-3" /> {match.compatibility}%
                         </div>
                         <button
                           type="button"
                           disabled={pendingLikeId === match.profileId}
                           onClick={(e) => toggleRecentMatchLike(e, match)}
-                          className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                          className={`absolute bottom-3 right-3 w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition-all ${
                             match.liked
-                              ? 'bg-[#E84393] text-white'
-                              : 'bg-[#E8439315] text-[#E84393] hover:bg-[#E84393] hover:text-white'
+                              ? 'bg-[#E84393] text-white scale-110'
+                              : 'bg-white/90 dark:bg-[#1c1f2e]/90 text-[#E84393] hover:bg-[#E84393] hover:text-white'
                           } ${pendingLikeId === match.profileId ? 'opacity-60 cursor-not-allowed' : ''}`}
                         >
                           <Heart className={`w-4 h-4 ${match.liked ? 'fill-white' : ''}`} />
                         </button>
                       </div>
+                      <div className="p-3.5">
+                        <p className={`font-semibold text-sm truncate ${textHeading}`}>{match.name}, {match.age}</p>
+                        <div className={`flex items-center gap-2 mt-1 text-xs ${textBody}`}>
+                          {match.location && <span className="inline-flex items-center gap-0.5 truncate"><MapPin className="w-3 h-3 flex-shrink-0" />{match.location}</span>}
+                        </div>
+                        {match.occupation && (
+                          <p className={`text-xs mt-0.5 truncate flex items-center gap-0.5 ${textAccent}`}><Briefcase className="w-3 h-3" />{match.occupation}</p>
+                        )}
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          {match.verified && (
+                            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[#DCFCE7] dark:bg-[#163227] text-[#14532D] dark:text-[#86EFAC] flex items-center gap-0.5">
+                              <BadgeCheck className="w-2.5 h-2.5" /> Verified
+                            </span>
+                          )}
+                          <span className={`text-[9px] px-1.5 py-0.5 rounded-full bg-[#6B142810] dark:bg-[#6B142830] ${textBrand}`}>
+                            {match.mutualInterestsCount || 0} shared
+                          </span>
+                        </div>
+                      </div>
                     </motion.div>
                       );
                   })}
+                    </div>
+                  )}
 
                   {suggestionTab === 'interestRequests' && interestRequestsPreview.length === 0 && (
-                    <div className="px-6 py-8 text-sm text-[#6B7280] flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-full bg-[#EEF2FF] flex items-center justify-center flex-shrink-0">
-                        <Heart className="w-4 h-4 text-[#6C5CE7]" />
+                    <div className="px-6 py-10 text-center">
+                      <div className="w-14 h-14 rounded-full mx-auto mb-3 flex items-center justify-center bg-[#6B142812] dark:bg-[#6B142830]">
+                        <Heart className={`w-6 h-6 ${textBrand}`} />
                       </div>
-                      <div>
-                        <p className="text-sm text-[#4B5563]">{t('home.interestRequests.empty')}</p>
-                        <button
-                          type="button"
-                          onClick={() => navigate('/profile/me/edit')}
-                          className="mt-2 text-xs text-[#6C5CE7] font-medium hover:underline"
-                        >
-                          {t('home.interestRequests.improveVisibility')}
-                        </button>
-                      </div>
+                      <p className={`text-sm ${textBody}`}>{t('home.interestRequests.empty')}</p>
+                      <button
+                        type="button"
+                        onClick={() => navigate('/profile/me/edit')}
+                        className={`mt-3 text-xs font-semibold hover:underline ${textBrand}`}
+                      >
+                        {t('home.interestRequests.improveVisibility')}
+                      </button>
                     </div>
                   )}
 
@@ -941,7 +816,7 @@ export function HomeScreen() {
                       initial={{ opacity: 0, x: -12 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.28 + i * 0.06 }}
-                      className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 px-4 sm:px-6 py-3.5 hover:bg-[#F8F9FB] transition-colors cursor-pointer"
+                      className={`flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 px-4 sm:px-6 py-3.5 ${hoverRow} transition-colors cursor-pointer`}
                       onClick={() => openProfile(request.profileId, request.name)}
                     >
                       <div className="relative flex-shrink-0 self-start sm:self-auto">
@@ -949,22 +824,22 @@ export function HomeScreen() {
                           <ImageWithFallback
                             src={request.photo}
                             alt={request.name}
-                            className="w-12 h-12 rounded-full object-cover"
+                            className="w-12 h-12 rounded-full object-cover ring-2 ring-[#E8D5A3] dark:ring-[#C4A052]/40"
                           />
                         ) : (
-                          <div className="w-12 h-12 rounded-full bg-[#FEF3C7] flex items-center justify-center">
-                            <Lock className="w-4 h-4 text-[#92400E]" />
+                          <div className="w-12 h-12 rounded-full flex items-center justify-center bg-[#C4A05220] dark:bg-[#C4A05230]">
+                            <Lock className={`w-4 h-4 ${textAccent}`} />
                           </div>
                         )}
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-[#1A1A1A] text-sm">{request.name}{request.age ? `, ${request.age}` : ''}</p>
+                        <p className={`font-medium text-sm ${textHeading}`}>{request.name}{request.age ? `, ${request.age}` : ''}</p>
                         <div className="flex items-center gap-3 mt-0.5">
-                          <span className="flex items-center gap-1 text-xs text-[#6B7280]">
+                          <span className="flex items-center gap-1 text-xs text-[#7A5C20] dark:text-[#8b8fa8]">
                             <MapPin className="w-3 h-3" /> {request.location}
                           </span>
-                          <span className="flex items-center gap-1 text-xs text-[#6B7280]">
+                          <span className="flex items-center gap-1 text-xs text-[#7A5C20] dark:text-[#8b8fa8]">
                             <Briefcase className="w-3 h-3" /> {request.occupation}
                           </span>
                         </div>
@@ -980,9 +855,10 @@ export function HomeScreen() {
                           disabled={pendingRequestId === request.profileId}
                           className={`h-8 px-3 rounded-xl text-xs font-medium transition-colors ${
                             pendingRequestId === request.profileId
-                              ? 'bg-[#E5E7EB] text-[#9CA3AF] cursor-not-allowed'
-                              : 'bg-[#22C55E] text-white hover:bg-[#16A34A]'
+                              ? 'bg-[#E5E7EB] dark:bg-[#2d3148] text-[#9CA3AF] dark:text-[#6b7280] cursor-not-allowed'
+                              : 'text-white hover:opacity-90'
                           }`}
+                          style={pendingRequestId !== request.profileId ? { background: primaryBtnGradient } : undefined}
                         >
                           {t('home.interestRequests.accept')}
                         </button>
@@ -992,8 +868,8 @@ export function HomeScreen() {
                           disabled={pendingRequestId === request.profileId}
                           className={`h-8 px-3 rounded-xl text-xs font-medium transition-colors ${
                             pendingRequestId === request.profileId
-                              ? 'bg-[#E5E7EB] text-[#9CA3AF] cursor-not-allowed'
-                              : 'bg-[#F3F4F6] text-[#6B7280] hover:bg-[#E5E7EB]'
+                              ? 'bg-[#E5E7EB] dark:bg-[#2d3148] text-[#9CA3AF] dark:text-[#6b7280] cursor-not-allowed'
+                              : `${innerWell} ${textBody} hover:opacity-90 border ${borderSubtle}`
                           }`}
                         >
                           {t('home.interestRequests.deny')}
@@ -1004,7 +880,7 @@ export function HomeScreen() {
                   })}
 
                   {suggestionTab === 'acceptedRequests' && acceptedRequestsPreview.length === 0 && (
-                    <div className="px-6 py-8 text-sm text-[#6B7280]">
+                    <div className={`px-6 py-8 text-sm ${textBody}`}>
                       {t('home.acceptedRequests.empty')}
                     </div>
                   )}
@@ -1028,7 +904,7 @@ export function HomeScreen() {
                         initial={{ opacity: 0, x: -12 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: 0.32 + i * 0.06 }}
-                        className="flex flex-col sm:flex-row sm:items-center gap-3 px-4 sm:px-6 py-3.5 hover:bg-[#F8F9FB] transition-colors cursor-pointer"
+                        className={`flex flex-col sm:flex-row sm:items-center gap-3 px-4 sm:px-6 py-3.5 ${hoverRow} transition-colors cursor-pointer`}
                         onClick={() => openProfile(request.profileId, request.name)}
                       >
                         <div className="relative flex-shrink-0 self-start sm:self-auto">
@@ -1039,22 +915,22 @@ export function HomeScreen() {
                               className="w-12 h-12 rounded-full object-cover"
                             />
                           ) : (
-                            <div className="w-12 h-12 rounded-full bg-[#F3F4F6] flex items-center justify-center">
-                              <Lock className="w-4 h-4 text-[#6B7280]" />
+                            <div className={`w-12 h-12 rounded-full flex items-center justify-center ${innerWell}`}>
+                              <Lock className={`w-4 h-4 ${textBody}`} />
                             </div>
                           )}
                         </div>
 
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-[#1A1A1A] text-sm truncate">{request.name}{request.age ? `, ${request.age}` : ''}</p>
+                          <p className="font-medium text-[#4A0D1C] dark:text-[#e8e9f3] text-sm truncate">{request.name}{request.age ? `, ${request.age}` : ''}</p>
                           <div className="flex items-center gap-3 mt-0.5">
                               {!!request.location && (
-                                <span className="flex items-center gap-1 text-xs text-[#6B7280]">
+                                <span className="flex items-center gap-1 text-xs text-[#7A5C20] dark:text-[#8b8fa8]">
                                   <MapPin className="w-3 h-3" /> {request.location}
                                 </span>
                               )}
                               {!!request.occupation && (
-                                <span className="flex items-center gap-1 text-xs text-[#6B7280] truncate">
+                                <span className="flex items-center gap-1 text-xs text-[#7A5C20] dark:text-[#8b8fa8] truncate">
                                   <Briefcase className="w-3 h-3" /> {request.occupation}
                                 </span>
                               )}
@@ -1076,8 +952,8 @@ export function HomeScreen() {
                               title={t('home.acceptedRequests.chat')}
                               className={`w-8 h-8 rounded-full text-xs font-medium transition-colors flex items-center justify-center ${
                                 isBusy
-                                  ? 'bg-[#E5E7EB] text-[#9CA3AF] cursor-not-allowed'
-                                  : 'bg-[#6C5CE7] text-white hover:opacity-90'
+                                  ? 'bg-[#E5E7EB] dark:bg-[#2d3148] text-[#9CA3AF] dark:text-[#6b7280] cursor-not-allowed'
+                                  : 'bg-[#6B1428] text-white hover:opacity-90'
                               }`}
                             >
                               <MessageCircle className="w-3.5 h-3.5" />
@@ -1116,7 +992,7 @@ export function HomeScreen() {
                             title={t('home.acceptedRequests.revokeInterest')}
                             className={`w-8 h-8 rounded-full text-xs font-medium transition-colors flex items-center justify-center ${
                               isBusy
-                                ? 'bg-[#E5E7EB] text-[#9CA3AF] cursor-not-allowed'
+                                ? 'bg-[#E5E7EB] dark:bg-[#2d3148] text-[#9CA3AF] dark:text-[#6b7280] cursor-not-allowed'
                                 : 'bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEE2E2]'
                             }`}
                           >
@@ -1127,49 +1003,233 @@ export function HomeScreen() {
                     );
                   })}
                 </div>
-              </div>             
+              </div>
+
+              {/* Premium — separate card, expands to align with Recent Activity */}
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="mt-auto flex-1 min-h-[7.5rem] lg:min-h-0 rounded-2xl p-5 sm:p-6 relative overflow-hidden flex flex-col justify-center shadow-[0_4px_16px_rgba(107,20,40,0.15)]"
+                style={{ background: premiumGradient }}
+              >
+                <div className="absolute top-0 right-0 w-32 h-32 rounded-full opacity-20" style={{ background: brandGoldLight, transform: 'translate(30%, -30%)' }} />
+                <div className="absolute bottom-0 left-0 w-24 h-24 rounded-full opacity-10" style={{ background: brandGoldLight, transform: 'translate(-30%, 30%)' }} />
+                <div className="relative flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-6">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2.5 mb-2">
+                      <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-white/10">
+                        <Crown className="w-5 h-5 text-[#E8D5A3]" />
+                      </div>
+                      <h3 className="text-base sm:text-lg font-semibold text-white">{t('home.premium.title')}</h3>
+                    </div>
+                    <p className="text-sm text-[#E8D5A3]/90 leading-relaxed max-w-xl">
+                      {t('home.premium.description')}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/settings')}
+                    className="w-full sm:w-auto sm:min-w-[11rem] h-11 px-6 rounded-xl text-sm font-semibold transition-colors hover:bg-[#F5EDE4] shrink-0"
+                    style={{ background: brandGoldLight, color: brandMaroonDeep }}
+                  >
+                    {t('home.premium.cta')}
+                  </button>
+                </div>
+              </motion.div>
             </div>
 
-            {/* Right: Activity + Profile Strength */}
-            <div className="flex flex-col gap-4 sm:gap-5">
+            {/* Right sidebar widgets */}
+            <div className="lg:col-span-1 order-1 lg:order-2 flex flex-col gap-4 lg:h-full">
 
+              {/* Today's best match */}
+              {heroMatch && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`${boxCard} overflow-hidden`}
+                >
+                  <div className="px-4 py-3 border-b border-white/10" style={{ background: sectionBgMaroon }}>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#E8D5A3]">{t('home.bestMatch.eyebrow')}</p>
+                  </div>
+                  <div
+                    className="p-4 cursor-pointer"
+                    style={{ background: sectionBgMaroon }}
+                    onClick={() => openProfile(heroMatch.profileId, heroMatch.name)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        openProfile(heroMatch.profileId, heroMatch.name);
+                      }
+                    }}
+                  >
+                    <div className="flex items-start gap-4">
+                      <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden flex-shrink-0 ring-2 ring-[#E8D5A3]/40 bg-white/10">
+                        {canShowPhoto(heroMatch.photoVisibility, heroMatch.liked) ? (
+                          <ImageWithFallback
+                            src={heroMatch.photo}
+                            alt={heroMatch.name}
+                            className="w-full h-full object-cover object-center"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center">
+                            <PhotoVisibilityPlaceholder className="w-9 h-9 opacity-60" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0 pt-0.5">
+                        <p className="text-base sm:text-lg font-bold text-white leading-tight truncate">
+                          {heroMatch.name}{heroMatch.age ? `, ${heroMatch.age}` : ''}
+                        </p>
+                        {heroMatch.location && (
+                          <p className="text-xs text-[#E8D5A3]/90 mt-1 flex items-center gap-1 truncate">
+                            <MapPin className="w-3.5 h-3.5 flex-shrink-0" />{heroMatch.location}
+                          </p>
+                        )}
+                        {heroMatch.occupation && (
+                          <p className="text-xs text-[#E8D5A3]/80 mt-0.5 flex items-center gap-1 truncate">
+                            <Briefcase className="w-3.5 h-3.5 flex-shrink-0" />{heroMatch.occupation}
+                          </p>
+                        )}
+                        <div className="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 text-[#E8D5A3] text-xs font-bold">
+                          <Sparkles className="w-3 h-3" /> {heroMatch.compatibility || 0}% Match
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 mt-4">
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); openProfile(heroMatch.profileId, heroMatch.name); }}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-[#3D0F1A]"
+                        style={{ background: brandGoldLight }}
+                      >
+                        View Profile <ChevronRight className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={pendingLikeId === heroMatch.profileId}
+                        onClick={(e) => toggleRecentMatchLike(e, heroMatch)}
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                          heroMatch.liked ? 'bg-[#E84393] text-white' : 'bg-white/15 text-white hover:bg-[#E84393] border border-white/20'
+                        } ${pendingLikeId === heroMatch.profileId ? 'opacity-60' : ''}`}
+                      >
+                        <Heart className={`w-5 h-5 ${heroMatch.liked ? 'fill-white' : ''}`} />
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* Profile analytics */}
+              <div className={`${boxCard} p-4 sm:p-5`}>
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-[#6B142812] dark:bg-[#6B142830]">
+                    <BarChart3 className={`w-4 h-4 ${textBrand}`} />
+                  </div>
+                  <h3 className={`text-sm font-semibold ${textHeading}`}>{t('home.profileAnalytics.title')}</h3>
+                </div>
+                <div className="grid grid-cols-3 gap-3">
+                  <div className={`text-center p-3 rounded-xl ${innerWell}`}>
+                    <p className={`text-xl font-bold ${textBrand}`}>{profileAnalytics?.weeklyViews ?? 0}</p>
+                    <p className={`text-[10px] mt-1 leading-tight ${textBody}`}>{t('home.profileAnalytics.weeklyViews')}</p>
+                  </div>
+                  <div className={`text-center p-3 rounded-xl ${innerWell}`}>
+                    <p className={`text-xl font-bold ${textBrand}`}>{profileAnalytics?.interestAcceptanceRate ?? 0}%</p>
+                    <p className={`text-[10px] mt-1 leading-tight ${textBody}`}>{t('home.profileAnalytics.acceptance')}</p>
+                  </div>
+                  <div className={`text-center p-3 rounded-xl ${innerWell}`}>
+                    <p className={`text-xl font-bold ${textBrand}`}>{profileAnalytics?.matchResponseRate ?? 0}%</p>
+                    <p className={`text-[10px] mt-1 leading-tight ${textBody}`}>{t('home.profileAnalytics.response')}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Profile visitors */}
+              <div className={`${boxCard} p-4 sm:p-5`}>
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-[#C4A05218] dark:bg-[#C4A05225]">
+                      <Eye className={`w-4 h-4 ${textAccent}`} />
+                    </div>
+                    <h3 className={`text-sm font-semibold ${textHeading}`}>{t('home.profileVisitors.title')}</h3>
+                  </div>
+                  {profileVisitors.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => { setVisitorsModalPage(1); setViewAllModal('visitors'); }}
+                      className={`text-xs font-medium inline-flex items-center gap-0.5 hover:underline ${textBrand}`}
+                    >
+                      {t('home.viewAll')} <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+                {profileVisitors.length === 0 ? (
+                  <p className={`text-sm ${textBody}`}>{t('home.profileVisitors.empty')}</p>
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    {profileVisitorsPreview.map((visitor) => (
+                      <button
+                        key={`${visitor.profileId}-${visitor.viewedAt}`}
+                        type="button"
+                        onClick={() => openProfile(visitor.profileId, visitor.name)}
+                        className={`w-full text-left flex items-center gap-3 p-2.5 rounded-xl ${hoverRow} transition-colors`}
+                      >
+                        <ImageWithFallback src={visitor.photo} alt={visitor.name} className="w-10 h-10 rounded-full object-cover flex-shrink-0 ring-2 ring-[#E8D5A3]/30 dark:ring-[#C4A052]/30" />
+                        <div className="min-w-0 flex-1">
+                          <p className={`text-sm font-medium truncate ${textHeading}`}>{visitor.name}{visitor.age ? `, ${visitor.age}` : ''}</p>
+                          <p className={`text-xs truncate ${textAccent}`}>{formatViewedAt(visitor.viewedAt, t)}</p>
+                        </div>
+                        <ChevronRight className={`w-4 h-4 flex-shrink-0 ${textAccent}`} />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-auto flex flex-col gap-4 w-full">
               {/* Profile Strength */}
               {profileScore < 100 && (
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.25 }}
-                  className="bg-white rounded-2xl p-5 border border-[#EEF0F5] dark:border-[#2A3140] shadow-[0px_2px_12px_rgba(0,0,0,0.05)]"
+                  className={`${boxCard} p-4 sm:p-5`}
                 >
-                  <h2 className="text-[#1A1A1A] text-base font-semibold mb-4">{t('home.profileStrength')}</h2>
-                  <div className="flex items-center justify-center mb-4">
-                    <div className="relative w-28 h-28">
+                  <h2 className={`text-sm font-semibold mb-3 ${textHeading}`}>{t('home.profileStrength')}</h2>
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="relative w-16 h-16 flex-shrink-0">
                       <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
-                        <circle cx="50" cy="50" r="40" fill="none" stroke="#E5E7EB" strokeWidth="8" />
+                        <circle cx="50" cy="50" r="40" fill="none" className="stroke-[#E8D5A3] dark:stroke-[#2d3148]" strokeWidth="8" />
                         <circle
                           cx="50" cy="50" r="40" fill="none"
-                          stroke="#6C5CE7" strokeWidth="8"
+                          className="stroke-[#6B1428] dark:stroke-[#E8D5A3]"
+                          strokeWidth="8"
                           strokeDasharray="251.2"
                           strokeDashoffset={251.2 - (251.2 * profileScore) / 100}
                           strokeLinecap="round"
                         />
                       </svg>
                       <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="text-[11px] text-[#6B7280]">{t('home.profileVisibility')}</span>
-                        <span className="text-lg font-semibold text-[#1A1A1A] leading-tight">{profileVisibilityLabel}</span>
+                        <span className={`text-sm font-bold ${textBrand}`}>{profileScore}%</span>
                       </div>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className={`text-xs font-medium ${textHeading}`}>{profileVisibilityLabel}</p>
+                      <p className={`text-[10px] mt-0.5 ${textBody}`}>{t('home.profileStrengthPotential')}</p>
                     </div>
                   </div>
                   {completeness.map((item) => (
-                    <div key={item.key} className="flex items-center justify-between py-1.5 gap-3">
-                      <span className="text-sm text-[#6B7280]">{t(`home.completeness.${item.key}`)}</span>
+                    <div key={item.key} className="flex items-center justify-between py-1 gap-2">
+                      <span className={`text-xs ${textBody}`}>{t(`home.completeness.${item.key}`)}</span>
                       {item.done ? (
                         <span className="text-xs font-medium text-[#22C55E]">{t('home.done')}</span>
                       ) : (
                         <button
                           type="button"
                           onClick={() => openEditStep(item)}
-                          className="text-xs font-medium text-[#F59E0B] hover:text-[#D97706] transition-colors"
+                          className={`text-xs font-medium transition-colors ${textAccent}`}
                         >
                           {t('home.add')}
                         </button>
@@ -1178,78 +1238,56 @@ export function HomeScreen() {
                   ))}
                   <button
                     onClick={() => navigate('/profile/me/edit')}
-                    className="mt-3 w-full border border-[#6C5CE7] text-[#6C5CE7] rounded-xl py-2 text-sm font-medium hover:bg-[#6C5CE715] transition-colors"
+                    className="mt-2 w-full rounded-lg py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                    style={{ background: primaryBtnGradient }}
                   >
                     {t('home.editProfile')}
                   </button>
-                  <p className="mt-3 text-xs text-[#6B7280] leading-snug">{t('home.profileStrengthPotential')}</p>
-                  <p className="mt-1 text-xs font-medium text-[#4B5563] leading-snug">
-                    {t('home.profileStrengthPerformance', { percent: Math.max(12, Math.min(98, profileScore + 18)) })}
-                  </p>
                 </motion.div>
               )}
 
-              {/* Recent Activity */}
+              {/* Recent Activity — bottom-aligned with suggestions column */}
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.35 }}
-                className="bg-white rounded-2xl p-5 border border-[#EEF0F5] dark:border-[#2A3140] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] flex-1"
+                className={`${boxCard} p-4 sm:p-5`}
               >
-                <div className="flex items-center justify-between gap-2 mb-4">
+                <div className="flex items-center justify-between gap-2 mb-3">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-[#F3F4F6] flex items-center justify-center">
-                      <Timer className="w-4 h-4 text-[#6B7280]" />
+                    <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-[#C4A05218] dark:bg-[#C4A05225]">
+                      <Timer className={`w-4 h-4 ${textAccent}`} />
                     </div>
-                    <h2 className="text-[#1A1A1A] text-base font-semibold">{t('home.recentActivity')}</h2>
+                    <h2 className={`text-sm font-semibold ${textHeading}`}>{t('home.recentActivity')}</h2>
                   </div>
-                  {activities.length > recentActivityPreviewLimit && (
+                  {activities.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setViewAllModal('activity')}
-                      className="text-xs sm:text-sm text-[#6C5CE7] font-medium inline-flex items-center gap-1 hover:underline"
+                      className={`text-xs font-medium inline-flex items-center gap-0.5 hover:underline ${textBrand}`}
                     >
-                      {t('home.viewAll')} <ChevronRight className="w-4 h-4" />
+                      {t('home.viewAll')} <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   )}
                 </div>
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-2">
                   {activities.length === 0 && (
-                    <p className="text-sm text-[#6B7280]">{t('home.noActivities')}</p>
+                    <p className={`text-sm ${textBody}`}>{t('home.noActivities')}</p>
                   )}
                   {activitiesPreview.map((act, i) => (
-                    <div key={i} className="flex items-start gap-3">
-                      <div className="w-2 h-2 rounded-full mt-1.5 flex-shrink-0" style={{ backgroundColor: act.dot }} />
-                      <div>
-                        <p className="text-sm text-[#1A1A1A] leading-snug">{act.text}</p>
-                        <p className="text-xs text-[#6B7280] mt-0.5">{act.time}</p>
+                    <div key={i} className={`flex items-start gap-3 p-2.5 rounded-xl ${hoverRow} transition-colors`}>
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-[#6B142812] dark:bg-[#6B142830]">
+                        <Heart className={`w-3.5 h-3.5 ${textBrand}`} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className={`text-sm leading-snug ${textHeading}`}>{act.text}</p>
+                        <p className={`text-xs mt-0.5 ${textAccent}`}>{act.time}</p>
                       </div>
                     </div>
                   ))}
                 </div>
               </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                className="rounded-2xl p-5 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] bg-gradient-to-r from-[#111827] via-[#1F2937] to-[#374151]"
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <Crown className="w-4 h-4 text-[#FBBF24]" />
-                  <h3 className="text-sm font-semibold text-white">{t('home.premium.title')}</h3>
-                </div>
-                <p className="text-xs text-[#D1D5DB] leading-relaxed mb-4">
-                  {t('home.premium.description')}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => navigate('/settings')}
-                  className="w-full h-9 rounded-xl bg-white text-[#111827] text-sm font-semibold hover:bg-[#F3F4F6] dark:bg-[#111827] dark:text-[#F9FAFB] dark:hover:bg-[#0B1220] transition-colors"
-                >
-                  {t('home.premium.cta')}
-                </button>
-              </motion.div>
+              </div>
             </div>
           </div>
           </div>
@@ -1265,10 +1303,10 @@ export function HomeScreen() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.15 }}
-              className="bg-white rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] w-full max-w-2xl max-h-[80vh] overflow-hidden"
+              className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] w-full max-w-2xl max-h-[80vh] overflow-hidden"
             >
-              <div className="px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between">
-                <h3 className="text-[#1A1A1A] font-semibold text-base">
+              <div className={`px-5 py-4 border-b ${borderSubtle} flex items-center justify-between`}>
+                <h3 className="text-[#4A0D1C] dark:text-[#e8e9f3] font-semibold text-base">
                   {viewAllModal === 'interest'
                     ? t('home.modals.allInterestRequests')
                     : viewAllModal === 'accepted'
@@ -1284,15 +1322,15 @@ export function HomeScreen() {
                     setViewAllModal('');
                     setVisitorsModalPage(1);
                   }}
-                  className="text-[#9CA3AF] hover:text-[#1A1A1A] transition-colors"
+                  className="text-[#9CA3AF] hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="overflow-y-auto max-h-[calc(80vh-72px)] divide-y divide-[#E5E7EB]">
+              <div className={`overflow-y-auto max-h-[calc(80vh-72px)] divide-y ${divideSubtle}`}>
                 {viewAllModal === 'matches' && activeSuggestions.length === 0 && (
-                  <div className="px-6 py-8 text-sm text-[#6B7280]">{t('home.noMatches')}</div>
+                  <div className="px-6 py-8 text-sm text-[#7A5C20] dark:text-[#8b8fa8]">{t('home.noMatches')}</div>
                 )}
                 {viewAllModal === 'matches' && activeSuggestions.map((match, i) => (
                   <motion.div
@@ -1300,7 +1338,7 @@ export function HomeScreen() {
                     initial={{ opacity: 0, x: -12 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.05 + i * 0.04 }}
-                    className="flex items-start sm:items-center gap-3 px-4 sm:px-6 py-3.5 hover:bg-[#F8F9FB] transition-colors cursor-pointer"
+                    className="flex items-start sm:items-center gap-3 px-4 sm:px-6 py-3.5 hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f] transition-colors cursor-pointer"
                     onClick={() => openProfile(match.profileId, match.name)}
                   >
                     <div className="relative flex-shrink-0">
@@ -1311,18 +1349,18 @@ export function HomeScreen() {
                           className="w-11 h-11 rounded-full object-cover"
                         />
                       ) : (
-                        <div className="w-11 h-11 rounded-full bg-[#F3F4F6] flex items-center justify-center">
-                          <Lock className="w-4 h-4 text-[#6B7280]" />
+                        <div className={`w-11 h-11 rounded-full flex items-center justify-center ${innerWell}`}>
+                          <Lock className={`w-4 h-4 ${textBody}`} />
                         </div>
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-[#1A1A1A] text-sm">{match.name}, {match.age}</p>
+                      <p className="font-medium text-[#4A0D1C] dark:text-[#e8e9f3] text-sm">{match.name}, {match.age}</p>
                       <div className="flex items-center gap-3 mt-0.5">
-                        <span className="flex items-center gap-1 text-xs text-[#6B7280]">
+                        <span className="flex items-center gap-1 text-xs text-[#7A5C20] dark:text-[#8b8fa8]">
                           <MapPin className="w-3 h-3" /> {match.location}
                         </span>
-                        <span className="flex items-center gap-1 text-xs text-[#6B7280]">
+                        <span className="flex items-center gap-1 text-xs text-[#7A5C20] dark:text-[#8b8fa8]">
                           <Briefcase className="w-3 h-3" /> {match.occupation}
                         </span>
                       </div>
@@ -1335,7 +1373,7 @@ export function HomeScreen() {
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">{bestMatchReason(match)}</p>
+                      <p className={`mt-1 text-[11px] ${textBody}`}>{bestMatchReason(match)}</p>
                     </div>
                     <button
                       type="button"
@@ -1352,12 +1390,12 @@ export function HomeScreen() {
                   </motion.div>
                 ))}
                 {viewAllModal === 'interest' && modalInterestRequests.length === 0 && (
-                  <div className="px-6 py-8 text-sm text-[#6B7280]">{t('home.modals.noPendingInterestRequests')}</div>
+                  <div className="px-6 py-8 text-sm text-[#7A5C20] dark:text-[#8b8fa8]">{t('home.modals.noPendingInterestRequests')}</div>
                 )}
                 {viewAllModal === 'interest' && modalInterestRequests.map((request) => (
                   <div
                     key={`modal-${request.profileId}-${request.receivedAt}`}
-                    className="flex items-center gap-4 px-6 py-4 hover:bg-[#F8F9FB] transition-colors cursor-pointer"
+                    className="flex items-center gap-4 px-6 py-4 hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f] transition-colors cursor-pointer"
                     onClick={() => openProfile(request.profileId, request.name)}
                   >
                     <ImageWithFallback
@@ -1366,12 +1404,12 @@ export function HomeScreen() {
                       className="w-12 h-12 rounded-full object-cover flex-shrink-0"
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-[#1A1A1A] text-sm">{request.name}{request.age ? `, ${request.age}` : ''}</p>
+                      <p className="font-medium text-[#4A0D1C] dark:text-[#e8e9f3] text-sm">{request.name}{request.age ? `, ${request.age}` : ''}</p>
                       <div className="flex items-center gap-3 mt-0.5">
-                        <span className="flex items-center gap-1 text-xs text-[#6B7280]">
+                        <span className="flex items-center gap-1 text-xs text-[#7A5C20] dark:text-[#8b8fa8]">
                           <MapPin className="w-3 h-3" /> {request.location}
                         </span>
-                        <span className="flex items-center gap-1 text-xs text-[#6B7280]">
+                        <span className="flex items-center gap-1 text-xs text-[#7A5C20] dark:text-[#8b8fa8]">
                           <Briefcase className="w-3 h-3" /> {request.occupation}
                         </span>
                       </div>
@@ -1383,9 +1421,10 @@ export function HomeScreen() {
                         disabled={pendingRequestId === request.profileId}
                         className={`h-8 px-3 rounded-xl text-xs font-medium transition-colors ${
                           pendingRequestId === request.profileId
-                            ? 'bg-[#E5E7EB] text-[#9CA3AF] cursor-not-allowed'
-                            : 'bg-[#22C55E] text-white hover:bg-[#16A34A]'
+                            ? 'bg-[#E5E7EB] dark:bg-[#2d3148] text-[#9CA3AF] dark:text-[#6b7280] cursor-not-allowed'
+                            : 'text-white hover:opacity-90'
                         }`}
+                        style={pendingRequestId !== request.profileId ? { background: primaryBtnGradient } : undefined}
                       >
                         {t('home.interestRequests.accept')}
                       </button>
@@ -1395,8 +1434,8 @@ export function HomeScreen() {
                         disabled={pendingRequestId === request.profileId}
                         className={`h-8 px-3 rounded-xl text-xs font-medium transition-colors ${
                           pendingRequestId === request.profileId
-                            ? 'bg-[#E5E7EB] text-[#9CA3AF] cursor-not-allowed'
-                            : 'bg-[#F3F4F6] text-[#6B7280] hover:bg-[#E5E7EB]'
+                            ? 'bg-[#E5E7EB] dark:bg-[#2d3148] text-[#9CA3AF] dark:text-[#6b7280] cursor-not-allowed'
+                            : 'bg-[#FDF8F3] text-[#7A5C20] hover:bg-[#F5EDE4] border border-[#E8D5A340]'
                         }`}
                       >
                         {t('home.interestRequests.deny')}
@@ -1406,7 +1445,7 @@ export function HomeScreen() {
                 ))}
 
                 {viewAllModal === 'accepted' && modalAcceptedRequests.length === 0 && (
-                  <div className="px-6 py-8 text-sm text-[#6B7280]">{t('home.modals.noAcceptedRequests')}</div>
+                  <div className="px-6 py-8 text-sm text-[#7A5C20] dark:text-[#8b8fa8]">{t('home.modals.noAcceptedRequests')}</div>
                 )}
                 {viewAllModal === 'accepted' && modalAcceptedRequests.map((request) => {
                   const likeAction = `${request.profileId}:LIKE`;
@@ -1421,7 +1460,7 @@ export function HomeScreen() {
                   return (
                     <div
                       key={`modal-${request.profileId}-${request.acceptedAt}`}
-                      className="flex items-center gap-3 px-6 py-4 hover:bg-[#F8F9FB] transition-colors cursor-pointer"
+                      className="flex items-center gap-3 px-6 py-4 hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f] transition-colors cursor-pointer"
                       onClick={() => openProfile(request.profileId, request.name)}
                     >
                       <ImageWithFallback
@@ -1430,15 +1469,15 @@ export function HomeScreen() {
                         className="w-12 h-12 rounded-full object-cover flex-shrink-0"
                       />
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-[#1A1A1A] text-sm truncate">{request.name}{request.age ? `, ${request.age}` : ''}</p>
+                        <p className="font-medium text-[#4A0D1C] dark:text-[#e8e9f3] text-sm truncate">{request.name}{request.age ? `, ${request.age}` : ''}</p>
                         <div className="flex items-center gap-3 mt-0.5">
                             {!!request.location && (
-                              <span className="flex items-center gap-1 text-xs text-[#6B7280]">
+                              <span className="flex items-center gap-1 text-xs text-[#7A5C20] dark:text-[#8b8fa8]">
                                 <MapPin className="w-3 h-3" /> {request.location}
                               </span>
                             )}
                             {!!request.occupation && (
-                              <span className="flex items-center gap-1 text-xs text-[#6B7280] truncate">
+                              <span className="flex items-center gap-1 text-xs text-[#7A5C20] dark:text-[#8b8fa8] truncate">
                                 <Briefcase className="w-3 h-3" /> {request.occupation}
                               </span>
                             )}
@@ -1456,8 +1495,8 @@ export function HomeScreen() {
                             title={t('home.acceptedRequests.chat')}
                             className={`w-8 h-8 rounded-full text-xs font-medium transition-colors flex items-center justify-center ${
                               isBusy
-                                ? 'bg-[#E5E7EB] text-[#9CA3AF] cursor-not-allowed'
-                                : 'bg-[#6C5CE7] text-white hover:opacity-90'
+                                ? 'bg-[#E5E7EB] dark:bg-[#2d3148] text-[#9CA3AF] dark:text-[#6b7280] cursor-not-allowed'
+                                : 'bg-[#6B1428] text-white hover:opacity-90'
                             }`}
                           >
                             <MessageCircle className="w-3.5 h-3.5" />
@@ -1496,7 +1535,7 @@ export function HomeScreen() {
                           title={t('home.acceptedRequests.revokeInterest')}
                           className={`w-8 h-8 rounded-full text-xs font-medium transition-colors flex items-center justify-center ${
                             isBusy
-                              ? 'bg-[#E5E7EB] text-[#9CA3AF] cursor-not-allowed'
+                              ? 'bg-[#E5E7EB] dark:bg-[#2d3148] text-[#9CA3AF] dark:text-[#6b7280] cursor-not-allowed'
                               : 'bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEE2E2]'
                           }`}
                         >
@@ -1508,14 +1547,14 @@ export function HomeScreen() {
                 })}
 
                 {viewAllModal === 'visitors' && modalProfileVisitors.length === 0 && (
-                  <div className="px-6 py-8 text-sm text-[#6B7280]">{t('home.profileVisitors.empty')}</div>
+                  <div className="px-6 py-8 text-sm text-[#7A5C20] dark:text-[#8b8fa8]">{t('home.profileVisitors.empty')}</div>
                 )}
                 {viewAllModal === 'visitors' && modalProfileVisitors.map((visitor) => (
                   <button
                     key={`modal-visitor-${visitor.profileId}-${visitor.viewedAt}`}
                     type="button"
                     onClick={() => openProfile(visitor.profileId, visitor.name)}
-                    className="w-full text-left flex items-center gap-3 px-6 py-4 hover:bg-[#F8F9FB] transition-colors"
+                    className="w-full text-left flex items-center gap-3 px-6 py-4 hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f] transition-colors"
                   >
                     <ImageWithFallback
                       src={visitor.photo}
@@ -1523,15 +1562,15 @@ export function HomeScreen() {
                       className="w-10 h-10 rounded-full object-cover flex-shrink-0"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-[#1A1A1A] truncate">{visitor.name}{visitor.age ? `, ${visitor.age}` : ''}</p>
-                      {!!visitor.location && <p className="text-xs text-[#6B7280] truncate">{visitor.location}</p>}
-                      {!!visitor.occupation && <p className="text-xs text-[#6B7280] truncate">{visitor.occupation}</p>}
+                      <p className="text-sm font-medium text-[#4A0D1C] dark:text-[#e8e9f3] truncate">{visitor.name}{visitor.age ? `, ${visitor.age}` : ''}</p>
+                      {!!visitor.location && <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8] truncate">{visitor.location}</p>}
+                      {!!visitor.occupation && <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8] truncate">{visitor.occupation}</p>}
                       <p className="text-xs text-[#9CA3AF] mt-0.5 truncate">{formatViewedAt(visitor.viewedAt, t)}</p>
                     </div>
                   </button>
                 ))}
                 {viewAllModal === 'visitors' && profileVisitors.length > profileVisitorsModalPageSize && (
-                  <div className="px-6 py-3 flex items-center justify-between bg-white">
+                  <div className="px-6 py-3 flex items-center justify-between bg-white dark:bg-[#1c1f2e]">
                     <button
                       type="button"
                       onClick={() => setVisitorsModalPage((prev) => Math.max(1, prev - 1))}
@@ -1539,12 +1578,12 @@ export function HomeScreen() {
                       className={`inline-flex items-center gap-1.5 text-sm font-medium transition-colors ${
                         visitorsModalPage <= 1
                           ? 'text-[#9CA3AF] cursor-not-allowed'
-                          : 'text-[#6C5CE7] hover:text-[#5B4BCB]'
+                          : 'text-[#6B1428] hover:text-[#4A0D1C]'
                       }`}
                     >
                       <ChevronLeft className="w-4 h-4" /> Previous
                     </button>
-                    <p className="text-xs text-[#6B7280]">
+                    <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8]">
                       Page {visitorsModalPage} of {totalVisitorsModalPages}
                     </p>
                     <button
@@ -1554,7 +1593,7 @@ export function HomeScreen() {
                       className={`inline-flex items-center gap-1.5 text-sm font-medium transition-colors ${
                         visitorsModalPage >= totalVisitorsModalPages
                           ? 'text-[#9CA3AF] cursor-not-allowed'
-                          : 'text-[#6C5CE7] hover:text-[#5B4BCB]'
+                          : 'text-[#6B1428] hover:text-[#4A0D1C]'
                       }`}
                     >
                       Next <ChevronRight className="w-4 h-4" />
@@ -1563,14 +1602,14 @@ export function HomeScreen() {
                 )}
 
                 {viewAllModal === 'activity' && modalActivities.length === 0 && (
-                  <div className="px-6 py-8 text-sm text-[#6B7280]">{t('home.noActivities')}</div>
+                  <div className="px-6 py-8 text-sm text-[#7A5C20] dark:text-[#8b8fa8]">{t('home.noActivities')}</div>
                 )}
                 {viewAllModal === 'activity' && modalActivities.map((act, i) => (
-                  <div key={`modal-activity-${i}`} className="flex items-start gap-3 px-6 py-4 hover:bg-[#F8F9FB] transition-colors">
+                  <div key={`modal-activity-${i}`} className="flex items-start gap-3 px-6 py-4 hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f] transition-colors">
                     <div className="w-2 h-2 rounded-full mt-1.5 flex-shrink-0" style={{ backgroundColor: act.dot }} />
                     <div>
-                      <p className="text-sm text-[#1A1A1A] leading-snug">{act.text}</p>
-                      <p className="text-xs text-[#6B7280] mt-0.5">{act.time}</p>
+                      <p className="text-sm text-[#4A0D1C] dark:text-[#e8e9f3] leading-snug">{act.text}</p>
+                      <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8] mt-0.5">{act.time}</p>
                     </div>
                   </div>
                 ))}
@@ -1588,21 +1627,21 @@ export function HomeScreen() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.15 }}
-              className="bg-white rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-sm"
+              className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-sm"
             >
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-[#1A1A1A] font-semibold text-base">{t('home.modals.revokeTitle')}</h3>
+                <h3 className={`font-semibold text-base ${textHeading}`}>{t('home.modals.revokeTitle')}</h3>
                 <button
                   onClick={() => {
                     setShowRevokeConfirm(false);
                     setRevokeTarget(null);
                   }}
-                  className="text-[#9CA3AF] hover:text-[#1A1A1A] transition-colors"
+                  className="text-[#9CA3AF] hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <p className="text-sm text-[#6B7280] mb-5 leading-relaxed">
+              <p className="text-sm text-[#7A5C20] dark:text-[#8b8fa8] mb-5 leading-relaxed">
                 {t('home.modals.revokeMessage', { name: revokeTarget?.name || t('home.modals.revokeMessageFallbackName') })}
               </p>
               <div className="flex gap-3">
@@ -1611,7 +1650,7 @@ export function HomeScreen() {
                     setShowRevokeConfirm(false);
                     setRevokeTarget(null);
                   }}
-                  className="flex-1 py-2.5 border border-[#E5E7EB] rounded-xl text-sm font-medium text-[#6B7280] hover:bg-[#F8F9FB] transition-colors"
+                  className={`flex-1 py-2.5 border rounded-xl text-sm font-medium ${borderSubtle} ${textBody} ${hoverRow} transition-colors`}
                 >
                   {t('home.modals.cancel')}
                 </button>
@@ -1637,22 +1676,22 @@ export function HomeScreen() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.15 }}
-              className="bg-white rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-sm mx-4"
+              className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-sm mx-4"
             >
               <div className="flex items-center justify-between mb-4">
-                <div className="w-11 h-11 bg-[#FEF2F2] rounded-xl flex items-center justify-center">
+                <div className="w-11 h-11 bg-[#FEF2F2] dark:bg-[#2a1d26] rounded-xl flex items-center justify-center">
                   <LogOut className="w-5 h-5 text-[#EF4444]" />
                 </div>
-                <button onClick={() => setShowLogout(false)} className="text-[#9CA3AF] hover:text-[#1A1A1A] transition-colors">
+                <button onClick={() => setShowLogout(false)} className="text-[#9CA3AF] hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] transition-colors">
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <h3 className="text-[#1A1A1A] font-semibold text-base mb-1">{t('home.logout.title')}</h3>
-              <p className="text-sm text-[#6B7280] mb-5 leading-relaxed">
+              <h3 className="text-[#4A0D1C] dark:text-[#e8e9f3] font-semibold text-base mb-1">{t('home.logout.title')}</h3>
+              <p className="text-sm text-[#7A5C20] dark:text-[#8b8fa8] mb-5 leading-relaxed">
                 {t('home.logout.message')}
               </p>
               <div className="flex gap-3">
-                <button onClick={() => setShowLogout(false)} className="flex-1 py-2.5 border border-[#E5E7EB] rounded-xl text-sm font-medium text-[#6B7280] hover:bg-[#F8F9FB] transition-colors">
+                <button onClick={() => setShowLogout(false)} className={`flex-1 py-2.5 border rounded-xl text-sm font-medium ${borderSubtle} ${textBody} ${hoverRow} transition-colors`}>
                   {t('home.logout.stay')}
                 </button>
                 <button onClick={() => { logout(); navigate('/login'); }} className="flex-1 py-2.5 bg-[#EF4444] text-white rounded-xl text-sm font-medium hover:bg-[#DC2626] transition-colors">
