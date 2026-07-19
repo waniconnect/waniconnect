@@ -498,15 +498,23 @@ export class AuthService {
 			const purpose = dto.purpose
 				|| (dto.email ? OtpPurpose.EMAIL_VERIFY : OtpPurpose.PHONE_VERIFY);
 
-			await this.prisma.otpCode.create({
-				data: { userId: dto.userId, purpose, code, expiresAt },
-			});
-
+			// Only persist an OTP once we know it can actually be delivered. Creating the
+			// record before this check would leave an unusable OTP if the matching contact
+			// field is missing.
 			if (purpose === OtpPurpose.EMAIL_VERIFY && dto.email) {
+				await this.prisma.otpCode.create({
+					data: { userId: dto.userId, purpose, code, expiresAt },
+				});
 				await this.emailService.sendOtpEmail(this.normalizeEmail(dto.email), code);
-			} else if (purpose === OtpPurpose.PHONE_VERIFY && dto.phone) {
+				return { success: true, message: 'OTP sent' };
+			}
+
+			if (purpose === OtpPurpose.PHONE_VERIFY && dto.phone) {
 				const phone = this.normalizePhone(dto.phone);
 				const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
+				await this.prisma.otpCode.create({
+					data: { userId: dto.userId, purpose, code, expiresAt },
+				});
 				const sendResult = await this.whatsAppService.sendOtp({
 					toE164: this.whatsAppService.buildE164(phoneCountryCode, phone),
 					code,
@@ -523,7 +531,11 @@ export class AuthService {
 				return response;
 			}
 
-			return { success: true, message: 'OTP sent' };
+			throw new BadRequestException(
+				purpose === OtpPurpose.EMAIL_VERIFY
+					? 'email is required to send this OTP'
+					: 'phone is required to send this OTP',
+			);
 		}
 
 		if (dto.email) {
