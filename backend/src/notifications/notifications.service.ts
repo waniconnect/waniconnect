@@ -332,6 +332,14 @@ export class NotificationsService {
 			preferenceKey: 'notifMessages',
 		});
 
+		this.notificationsGateway.server
+			?.to(`user:${input.recipientUserId}`)
+			.emit('notification:new', {
+				type: NotificationType.CHAT_MESSAGE,
+				conversationId: input.conversationId,
+				previewText: message,
+			});
+
 		return notification;
 	}
 

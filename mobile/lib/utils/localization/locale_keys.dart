@@ -1,2 +1,0 @@
-// Localization keys and translations
-

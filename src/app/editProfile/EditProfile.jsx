@@ -4,13 +4,14 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   Heart, Users, Briefcase, Home, ChevronLeft, ChevronRight, Check,
   Settings, Save, LogOut, User, X, Plus, Trash2, GraduationCap, AlertTriangle,
+  BadgeCheck, ShieldAlert,
 } from 'lucide-react';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   MultiSelectWithOtherInput,
 } from '../components/ui/select';
 import { AppSidebar } from '../common/sidebar';
-import { AppNavbar, NavbarUtils } from '../common/navbar';
+import { AppNavbar, NavbarUtils, HeaderUserAvatar, formatUserRoleLabel } from '../common/navbar';
 import { useAuthContext } from '../../context/AuthContext';
 import {
   getMyProfile, updateStep2, updateStep3, updateStep4, updateStep5,
@@ -26,9 +27,15 @@ import {
   MOTHER_TONGUE_OPTIONS,
   RELIGIOUS_PRACTICE_OPTIONS,
   COMMUNITY_OPTIONS,
-  MANGLIK_OPTIONS,
-  KUNDALI_AVAILABLE_OPTIONS,
 } from '../../config/constants';
+import { GrandparentBlock } from '../components/GrandparentBlock';
+import { LocationSelect } from '../components/LocationSelect';
+import { BirthPlaceAutocomplete } from '../components/BirthPlaceAutocomplete';
+import { BirthTimeInput } from '../components/BirthTimeInput';
+import { IncomeInput } from '../components/IncomeInput';
+import { StoredPhoneInput } from '../components/PhoneInput';
+import { assignLocationPayload, emptyLocationFields } from '../utils/locationData';
+import { ContactUpdateCard } from './ContactUpdateCard';
 
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -41,12 +48,12 @@ const STEPS = [
   { id: 4, label: 'Family',   icon: Home,      desc: 'Family background' },
 ];
 
-const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] text-sm text-[#1A1A1A] dark:text-[#e8e9f3] placeholder:text-[#9CA3AF] dark:placeholder:text-[#8b8fa8] bg-[#F8F9FB] dark:bg-[#252840] focus:outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10 transition-all';
+const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] text-sm text-[#1A1A1A] dark:text-[#e8e9f3] placeholder:text-[#9CA3AF] dark:placeholder:text-[#8b8fa8] bg-[#F8F9FB] dark:bg-[#252840] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
 
-const EMPTY_EDUCATION  = { level: '', levelOther: '', degreeType: '', degreeTypeOther: '', fieldOfStudy: '', collegeName: '', universityName: '', collegeCity: '', cgpa: '' };
-const EMPTY_EMPLOYMENT = { designation: '', employerType: '', companyName: '', companyAddress: '', annualIncome: '', workCity: '', isCurrent: true };
-const EMPTY_BUSINESS   = { businessName: '', businessAddress: '', businessType: '', businessNature: '', annualTurnover: '', employeeCount: '', isCurrent: true };
-const EMPTY_INCOME_SRC = { source: '', sourceOther: '', amount: '' };
+const EMPTY_EDUCATION  = { level: '', levelOther: '', degreeType: '', degreeTypeOther: '', fieldOfStudy: '', collegeName: '', universityName: '', collegeCity: '', collegeCityOther: '', collegeState: '', collegeStateOther: '', collegeCountry: '', collegeCountryOther: '', cgpa: '' };
+const EMPTY_EMPLOYMENT = { designation: '', employerType: '', companyName: '', companyAddress: '', annualIncome: '', annualIncomeCurrency: 'INR', workCity: '', workCityOther: '', workState: '', workStateOther: '', workCountry: '', workCountryOther: '', isCurrent: true };
+const EMPTY_BUSINESS   = { businessName: '', businessAddress: '', businessType: '', businessNature: '', annualTurnover: '', annualTurnoverCurrency: 'INR', employeeCount: '', isCurrent: true };
+const EMPTY_INCOME_SRC = { source: '', sourceOther: '', amount: '', amountCurrency: 'INR' };
 const EMPTY_SIBLING    = { type: 'Brother', title: '', name: '', occupation: '', city: '', education: '', mobile: '', isMarried: false, spouseTitle: '', spouseName: '', spouseOccupation: '', spouseCity: '', spouseEducation: '', spouseMobile: '', filTitle: '', filName: '', filOccupation: '', filCity: '', filMobile: '' };
 const EMPTY_RELATIVE   = { title: '', name: '', occupation: '', city: '', mobile: '' };
 const EMPTY_ADDRESS    = { label: '', line1: '', city: '', state: '', pincode: '' };
@@ -68,7 +75,7 @@ function loadImageDimensions(objectUrl) {
    Reusable micro-components
 ───────────────────────────────────────────────────────────────────────────── */
 function Label({ children }) {
-  return <label className="block text-xs font-semibold text-[#374151] dark:text-[#c8cade] mb-1.5">{children}</label>;
+  return <label className="block text-sm font-semibold text-[#374151] dark:text-[#c8cade] mb-1.5">{children}</label>;
 }
 
 function ButtonGroup({ options, value, onChange }) {
@@ -76,12 +83,28 @@ function ButtonGroup({ options, value, onChange }) {
     <div className="flex flex-wrap gap-2">
       {options.map((opt) => (
         <button key={opt} type="button" onClick={() => onChange(value === opt ? '' : opt)}
-          className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-all border ${value === opt ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B7280] dark:text-[#8b8fa8] hover:border-[#6C5CE7] hover:text-[#6C5CE7]'}`}>
+          className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium transition-all border ${value === opt ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B7280] dark:text-[#8b8fa8] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>
           {opt}
         </button>
       ))}
     </div>
   );
+}
+
+function estimateEditCompletion({ f, photos, hobbies, educations, siblings, contactInfo }) {
+  const aboutDone = Boolean(f.about || f.maritalStatus || f.community || f.motherTongue);
+  const photoDone = Array.isArray(photos) && photos.length > 0;
+  const personalDone = Boolean(f.height || f.diet || f.complexion || (Array.isArray(hobbies) && hobbies.length > 0));
+  const careerDone = Boolean(
+    f.employmentStatus ||
+    f.occupation ||
+    (Array.isArray(educations) && educations.some((e) => e.level || e.degreeType)),
+  );
+  const familyDone = Boolean(
+    f.familyType || f.fatherName || f.motherName || (Array.isArray(siblings) && siblings.length > 0),
+  );
+  const done = [aboutDone, photoDone, personalDone, careerDone, familyDone].filter(Boolean).length;
+  return Math.round((done / 5) * 100);
 }
 
 function TitleSelect({ value, onChange }) {
@@ -98,10 +121,10 @@ function Divider() { return <div className="h-px bg-[#F3F4F6] dark:bg-[#2d3148]"
 function SectionHeader({ icon: Icon, title }) {
   return (
     <div className="flex items-center gap-2.5 mb-4">
-      <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] dark:bg-[#252840] flex items-center justify-center flex-shrink-0">
-        <Icon className="w-3.5 h-3.5 text-[#6C5CE7]" />
+      <div className="w-8 h-8 rounded-xl bg-[#6B142812] dark:bg-[#E8D5A325] flex items-center justify-center flex-shrink-0">
+        <Icon className="w-4 h-4 text-[#6B1428] dark:text-[#E8D5A3]" />
       </div>
-      <span className="text-sm font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">{title}</span>
+      <span className="text-base font-semibold text-[#4A0D1C] dark:text-[#e8e9f3]">{title}</span>
     </div>
   );
 }
@@ -114,7 +137,7 @@ function FamilyParentBlock({ f, set, prefix, title }) {
         <div><Label>Title</Label><TitleSelect value={f[`${prefix}Title`]} onChange={(v) => set(`${prefix}Title`, v)} /></div>
         <div><Label>Full Name</Label><input type="text" value={f[`${prefix}Name`]} onChange={(e) => set(`${prefix}Name`, e.target.value)} placeholder="Full name" className={inputCls} /></div>
         <div><Label>Occupation</Label><input type="text" value={f[`${prefix}Occupation`]} onChange={(e) => set(`${prefix}Occupation`, e.target.value)} placeholder="e.g. Business" className={inputCls} /></div>
-        <div className="col-span-2"><Label>Mobile Number</Label><input type="tel" value={f[`${prefix}Mobile`]} onChange={(e) => set(`${prefix}Mobile`, e.target.value)} placeholder="+91 XXXXX XXXXX" className={inputCls} /></div>
+        <div className="col-span-2"><StoredPhoneInput label="Mobile Number" value={f[`${prefix}Mobile`]} onChange={(v) => set(`${prefix}Mobile`, v)} placeholder="Phone number" /></div>
         <div><Label>City</Label><input type="text" value={f[`${prefix}City`]} onChange={(e) => set(`${prefix}City`, e.target.value)} placeholder="e.g. Pune" className={inputCls} /></div>
       </div>
     </div>
@@ -126,7 +149,7 @@ function FamilyRelativeSection({ label, items, setItem, addItem, removeItem }) {
     <div>
       <div className="flex items-center justify-between mb-4">
         <SectionHeader icon={User} title={label} />
-        <button type="button" onClick={addItem} className="flex items-center gap-1.5 text-xs font-semibold text-[#6C5CE7] bg-[#F5F3FF] border border-[#EDE9FE] hover:bg-[#EDE9FE] px-3 py-1.5 rounded-lg transition-colors"><Plus className="w-3.5 h-3.5" /> Add More</button>
+        <button type="button" onClick={addItem} className="flex items-center gap-1.5 text-xs font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-1.5 rounded-lg transition-colors"><Plus className="w-3.5 h-3.5" /> Add More</button>
       </div>
       {items.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#1c1f2e] py-5 text-center"><p className="text-xs text-[#9CA3AF]">None added yet</p></div>
@@ -142,7 +165,7 @@ function FamilyRelativeSection({ label, items, setItem, addItem, removeItem }) {
                 <div><Label>Title</Label><TitleSelect value={r.title} onChange={(v) => setItem(idx, 'title', v)} /></div>
                 <div><Label>Full Name</Label><input type="text" value={r.name} onChange={(e) => setItem(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} /></div>
                 <div><Label>Occupation</Label><input type="text" value={r.occupation} onChange={(e) => setItem(idx, 'occupation', e.target.value)} placeholder="e.g. Retired Farmer" className={inputCls} /></div>
-                <div className="col-span-2"><Label>Mobile Number</Label><input type="tel" value={r.mobile} onChange={(e) => setItem(idx, 'mobile', e.target.value)} placeholder="+91 XXXXX XXXXX" className={inputCls} /></div>
+                <div className="col-span-2"><StoredPhoneInput label="Mobile Number" value={r.mobile} onChange={(v) => setItem(idx, 'mobile', v)} placeholder="Phone number" /></div>
                 <div><Label>City</Label><input type="text" value={r.city || ''} onChange={(e) => setItem(idx, 'city', e.target.value)} placeholder="e.g. Nashik" className={inputCls} /></div>
               </div>
             </div>
@@ -159,7 +182,6 @@ function FamilyRelativeSection({ label, items, setItem, addItem, removeItem }) {
 function Step1Form({ f, set }) {
   const MARITAL_OPTIONS = MARITAL_STATUS_OPTIONS;
   const RELIGIOUS_OPTIONS = RELIGIOUS_PRACTICE_OPTIONS;
-  const KUNDALI_OPTIONS = KUNDALI_AVAILABLE_OPTIONS;
 
   return (
     <div className="space-y-6">
@@ -214,8 +236,10 @@ function Step1Form({ f, set }) {
               <SelectContent>{RELIGIOUS_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
             </Select>
           </div>
-          <div><Label>Native Place</Label><input type="text" value={f.nativePlace} onChange={(e) => set('nativePlace', e.target.value)} placeholder="e.g. Nashik, Maharashtra" className={inputCls} /></div>
-          <div><Label>Current City</Label><input type="text" value={f.currentCity} onChange={(e) => set('currentCity', e.target.value)} placeholder="e.g. Mumbai" className={inputCls} /></div>
+          <div className="sm:col-span-2">
+            <Label>Current Residence</Label>
+            <LocationSelect prefix="current" values={f} onChange={(field, value) => set(field, value)} />
+          </div>
         </div>
       </div>
       <Divider />
@@ -238,28 +262,31 @@ function Step1Form({ f, set }) {
       </div>
       <Divider />
       <div>
-        <SectionHeader icon={Heart} title="Kundali / Horoscope" />
+        <SectionHeader icon={Heart} title="Birth Details for Kundali" />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <Label>Rashi</Label>
-            <Select value={f.rashi} onValueChange={(v) => set('rashi', v)}>
-              <SelectTrigger><SelectValue placeholder="Select rashi" /></SelectTrigger>
-              <SelectContent>{['Mesh (Aries)','Vrishabh (Taurus)','Mithun (Gemini)','Kark (Cancer)','Simha (Leo)','Kanya (Virgo)','Tula (Libra)','Vrishchik (Scorpio)','Dhanu (Sagittarius)','Makar (Capricorn)','Kumbh (Aquarius)','Meen (Pisces)'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label>Nakshatra</Label>
-            <Select value={f.nakshatra} onValueChange={(v) => set('nakshatra', v)}>
-              <SelectTrigger><SelectValue placeholder="Select nakshatra" /></SelectTrigger>
-              <SelectContent>{['Ashwini','Bharani','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha','Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha','Moola','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishtha','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
-          <div><Label>Manglik</Label><ButtonGroup options={MANGLIK_OPTIONS} value={f.manglik} onChange={(v) => set('manglik', v)} /></div>
-          <div><Label>Kundali Available</Label><ButtonGroup options={KUNDALI_OPTIONS} value={f.kundaliAvailable} onChange={(v) => set('kundaliAvailable', v)} /></div>
           <div><Label>Birth Name (on Kundali)</Label><input type="text" value={f.birthName} onChange={(e) => set('birthName', e.target.value)} placeholder="Name as on kundali" className={inputCls} /></div>
-          <div><Label>Birth Place</Label><input type="text" value={f.birthPlace} onChange={(e) => set('birthPlace', e.target.value)} placeholder="e.g. Pune" className={inputCls} /></div>
-          <div className="sm:col-span-2"><Label>Birth Time</Label><input type="text" value={f.birthTime} onChange={(e) => set('birthTime', e.target.value)} placeholder="e.g. 06:30 AM" className={inputCls} /></div>
+          <div>
+            <Label>Birth Place</Label>
+            <BirthPlaceAutocomplete
+              value={f.birthPlace}
+              latitude={f.birthLatitude}
+              longitude={f.birthLongitude}
+              onChange={({ birthPlace, birthLatitude, birthLongitude }) => {
+                set('birthPlace', birthPlace);
+                set('birthLatitude', birthLatitude);
+                set('birthLongitude', birthLongitude);
+              }}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <Label>Birth Time</Label>
+            <BirthTimeInput value={f.birthTime} onChange={(value) => set('birthTime', value)} />
+          </div>
         </div>
+        <p className="mt-3 text-xs leading-relaxed text-[#6B7280] dark:text-[#8b8fa8]">
+          Rashi, Nakshatra and Manglik status are calculated automatically from date,
+          selected birth place and exact birth time.
+        </p>
       </div>
     </div>
   );
@@ -285,10 +312,10 @@ function Step2Form({ f, set, hobbies, setHobbies, photos, photoError, onPhotoAdd
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {photos.map((photo, index) => (
-            <div key={photo.id || `${photo.name || 'photo'}-${index}`} className="relative aspect-square rounded-xl overflow-hidden border-2 border-[#6C5CE7] group bg-[#F8F9FB] dark:bg-[#252840]">
+            <div key={photo.id || `${photo.name || 'photo'}-${index}`} className="relative aspect-square rounded-xl overflow-hidden border-2 border-[#6B1428] group bg-[#F8F9FB] dark:bg-[#252840]">
               <img src={photo.url} alt={photo.caption || `Photo ${index + 1}`} className="w-full h-full object-cover" />
               {index === 0 && (
-                <span className="absolute top-1.5 left-1.5 bg-[#6C5CE7] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
+                <span className="absolute top-1.5 left-1.5 bg-[#6B1428] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
                   Main
                 </span>
               )}
@@ -302,7 +329,7 @@ function Step2Form({ f, set, hobbies, setHobbies, photos, photoError, onPhotoAdd
             </div>
           ))}
           {photos.length < PHOTO_MAX && (
-            <label className="aspect-square rounded-xl border-2 border-dashed border-[#D1D5DB] dark:border-[#3c425e] hover:border-[#6C5CE7] hover:bg-[#F5F3FF] dark:hover:bg-[#252840] transition-colors cursor-pointer flex flex-col items-center justify-center gap-1.5">
+            <label className="aspect-square rounded-xl border-2 border-dashed border-[#D1D5DB] dark:border-[#3c425e] hover:border-[#6B1428] hover:bg-[#FDF8F3] dark:hover:bg-[#252840] transition-colors cursor-pointer flex flex-col items-center justify-center gap-1.5">
               <input
                 type="file"
                 accept=".jpg,.jpeg,.png"
@@ -369,17 +396,17 @@ function Step2Form({ f, set, hobbies, setHobbies, photos, photoError, onPhotoAdd
             <div className="flex flex-wrap gap-2 mt-1.5">
               {PRESET_HOBBIES.map((h) => (
                 <button key={h} type="button" onClick={() => toggleHobby(h)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${hobbies.includes(h) ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B7280] dark:text-[#8b8fa8] hover:border-[#6C5CE7] hover:text-[#6C5CE7]'}`}>
+                  className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${hobbies.includes(h) ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B7280] dark:text-[#8b8fa8] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>
                   {h}
                 </button>
               ))}
               {hobbies.filter((h) => !PRESET_HOBBIES.includes(h)).map((h) => (
-                <span key={h} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#6C5CE7] border border-[#6C5CE7] text-white">
+                <span key={h} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#6B1428] border border-[#6B1428] text-white">
                   {h}<button type="button" onClick={() => setHobbies((p) => p.filter((x) => x !== h))} className="hover:opacity-70">×</button>
                 </span>
               ))}
               <button type="button" onClick={() => setShowOtherHobby((v) => !v)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${showOtherHobby ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white' : 'bg-white dark:bg-[#252840] border-dashed border-[#9CA3AF] text-[#6B7280] hover:border-[#6C5CE7] hover:text-[#6C5CE7]'}`}>
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${showOtherHobby ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] border-dashed border-[#9CA3AF] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>
                 + Other
               </button>
             </div>
@@ -389,7 +416,7 @@ function Step2Form({ f, set, hobbies, setHobbies, photos, photoError, onPhotoAdd
                   onKeyDown={(e) => { if (e.key === 'Enter' && otherHobbyInput.trim()) { e.preventDefault(); const v = otherHobbyInput.trim(); setHobbies((p) => p.includes(v) ? p : [...p, v]); setOtherHobbyInput(''); }}}
                   placeholder="Type a hobby and press Add or Enter" className={`${inputCls} flex-1`} />
                 <button type="button" onClick={() => { const v = otherHobbyInput.trim(); if (v) { setHobbies((p) => p.includes(v) ? p : [...p, v]); setOtherHobbyInput(''); }}}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#6C5CE7] hover:opacity-90 transition-opacity flex-shrink-0">Add</button>
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#6B1428] hover:opacity-90 transition-opacity flex-shrink-0">Add</button>
               </div>
             )}
           </div>
@@ -421,7 +448,7 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
       <div>
         <div className="flex items-center justify-between mb-4">
           <SectionHeader icon={GraduationCap} title="Education" />
-          <button type="button" onClick={() => setEducations((p) => [...p, { ...EMPTY_EDUCATION }])} className="flex items-center gap-1.5 text-xs font-semibold text-[#6C5CE7] bg-[#F5F3FF] border border-[#EDE9FE] hover:bg-[#EDE9FE] px-3 py-1.5 rounded-lg transition-colors"><Plus className="w-3.5 h-3.5" /> Add More</button>
+          <button type="button" onClick={() => setEducations((p) => [...p, { ...EMPTY_EDUCATION }])} className="flex items-center gap-1.5 text-xs font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-1.5 rounded-lg transition-colors"><Plus className="w-3.5 h-3.5" /> Add More</button>
         </div>
         <div className="space-y-4">
           {educations.map((edu, idx) => (
@@ -457,7 +484,10 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                   <div><Label>University / Board</Label><input type="text" value={edu.universityName} onChange={(e) => setEdu(idx, 'universityName', e.target.value)} placeholder="e.g. Pune University" className={inputCls} /></div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div><Label>City of College</Label><input type="text" value={edu.collegeCity} onChange={(e) => setEdu(idx, 'collegeCity', e.target.value)} placeholder="e.g. Pune" className={inputCls} /></div>
+                  <div className="col-span-2">
+                    <Label>College Location</Label>
+                    <LocationSelect prefix="college" values={edu} onChange={(field, value) => setEdu(idx, field, value)} />
+                  </div>
                   <div><Label>Percentage / CGPA</Label><input type="text" value={edu.cgpa} onChange={(e) => setEdu(idx, 'cgpa', e.target.value)} placeholder="e.g. 8.4 CGPA" className={inputCls} /></div>
                 </div>
               </div>
@@ -479,14 +509,14 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
               <Label>Weekly Off Days</Label>
               <div className="flex flex-wrap gap-2 mt-1">
                 {['Rotating / Variable','No Fixed Off'].map((opt) => (
-                  <button key={opt} type="button" onClick={() => { set('leaveDays', f.leaveDays === opt ? '' : opt); set('leaveDaysCustom', []); }} className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-all ${f.leaveDays === opt ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B7280] hover:border-[#6C5CE7] hover:text-[#6C5CE7]'}`}>{opt}</button>
+                  <button key={opt} type="button" onClick={() => { set('leaveDays', f.leaveDays === opt ? '' : opt); set('leaveDaysCustom', []); }} className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-all ${f.leaveDays === opt ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>{opt}</button>
                 ))}
-                <button type="button" onClick={() => { set('leaveDays', f.leaveDays === 'Custom' ? '' : 'Custom'); if (f.leaveDays === 'Custom') set('leaveDaysCustom', []); }} className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-all ${f.leaveDays === 'Custom' ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white' : 'bg-white dark:bg-[#252840] border-dashed border-[#9CA3AF] text-[#6B7280] hover:border-[#6C5CE7] hover:text-[#6C5CE7]'}`}>Choose Specific Days</button>
+                <button type="button" onClick={() => { set('leaveDays', f.leaveDays === 'Custom' ? '' : 'Custom'); if (f.leaveDays === 'Custom') set('leaveDaysCustom', []); }} className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-all ${f.leaveDays === 'Custom' ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] border-dashed border-[#9CA3AF] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>Choose Specific Days</button>
               </div>
               {f.leaveDays === 'Custom' && (
                 <div className="flex flex-wrap gap-2 mt-2">
                   {['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((day) => (
-                    <button key={day} type="button" onClick={() => { const days = Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : []; set('leaveDaysCustom', days.includes(day) ? days.filter((d) => d !== day) : [...days, day]); }} className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${(Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : []).includes(day) ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B7280] hover:border-[#6C5CE7] hover:text-[#6C5CE7]'}`}>{day}</button>
+                    <button key={day} type="button" onClick={() => { const days = Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : []; set('leaveDaysCustom', days.includes(day) ? days.filter((d) => d !== day) : [...days, day]); }} className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${(Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : []).includes(day) ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>{day}</button>
                   ))}
                 </div>
               )}
@@ -515,12 +545,15 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                   <div><Label>Employer Type</Label><Select value={emp.employerType} onValueChange={(v) => setEmp(idx, 'employerType', v)}><SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger><SelectContent>{['Private Sector','Government / PSU','MNC','Defence / Paramilitary','NGO / Non-Profit'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select></div>
                   <div><Label>Company Name</Label><input type="text" value={emp.companyName} onChange={(e) => setEmp(idx, 'companyName', e.target.value)} placeholder="e.g. Amazon" className={inputCls} /></div>
                   <div><Label>Company Address</Label><input type="text" value={emp.companyAddress} onChange={(e) => setEmp(idx, 'companyAddress', e.target.value)} placeholder="e.g. Electronic City" className={inputCls} /></div>
-                  <div><Label>Annual Income (₹)</Label><input type="text" inputMode="numeric" value={emp.annualIncome} onChange={(e) => setEmp(idx, 'annualIncome', e.target.value)} placeholder="e.g. 800000" className={inputCls} /></div>
-                  <div><Label>Work City</Label><input type="text" value={emp.workCity} onChange={(e) => setEmp(idx, 'workCity', e.target.value)} placeholder="e.g. Bangalore" className={inputCls} /></div>
+                  <IncomeInput label="Annual Income" amount={emp.annualIncome} currency={emp.annualIncomeCurrency || 'INR'} onAmountChange={(v) => setEmp(idx, 'annualIncome', v)} onCurrencyChange={(v) => setEmp(idx, 'annualIncomeCurrency', v)} />
+                  <div className="col-span-2">
+                    <Label>Work Location</Label>
+                    <LocationSelect prefix="work" values={emp} onChange={(field, value) => setEmp(idx, field, value)} />
+                  </div>
                 </div>
               </div>
             ))}
-            <button type="button" onClick={() => setEmployments((p) => [...p, { ...EMPTY_EMPLOYMENT, isCurrent: false }])} className="w-full flex items-center justify-center gap-2 text-xs font-semibold text-[#6C5CE7] bg-[#F5F3FF] border border-dashed border-[#C4B5FD] hover:bg-[#EDE9FE] py-2.5 rounded-xl transition-colors"><Plus className="w-3.5 h-3.5" /> Add Previous Organisation</button>
+            <button type="button" onClick={() => setEmployments((p) => [...p, { ...EMPTY_EMPLOYMENT, isCurrent: false }])} className="w-full flex items-center justify-center gap-2 text-xs font-semibold text-[#6B1428] bg-[#FDF8F3] border border-dashed border-[#E8D5A3] hover:bg-[#F5E6D3] py-2.5 rounded-xl transition-colors"><Plus className="w-3.5 h-3.5" /> Add Previous Organisation</button>
           </div>
         )}
         {f.employmentStatus === 'Business Owner' && (
@@ -536,19 +569,32 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                   <div><Label>Business Address</Label><input type="text" value={biz.businessAddress} onChange={(e) => setBiz(idx, 'businessAddress', e.target.value)} placeholder="e.g. Cuff Parade, Mumbai" className={inputCls} /></div>
                   <div><Label>Business Type</Label><Select value={biz.businessType} onValueChange={(v) => setBiz(idx, 'businessType', v)}><SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger><SelectContent>{['Trading / Retail','Manufacturing','Services','Technology / IT','Food & Restaurant','Real Estate','Healthcare','Education','Transport / Logistics','Other'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select></div>
                   <div><Label>Nature of Business</Label><input type="text" value={biz.businessNature} onChange={(e) => setBiz(idx, 'businessNature', e.target.value)} placeholder="Brief description" className={inputCls} /></div>
-                  <div><Label>Annual Turnover (₹)</Label><input type="text" inputMode="numeric" value={biz.annualTurnover} onChange={(e) => setBiz(idx, 'annualTurnover', e.target.value)} placeholder="e.g. 2000000" className={inputCls} /></div>
+                  <IncomeInput label="Annual Turnover" amount={biz.annualTurnover} currency={biz.annualTurnoverCurrency || 'INR'} onAmountChange={(v) => setBiz(idx, 'annualTurnover', v)} onCurrencyChange={(v) => setBiz(idx, 'annualTurnoverCurrency', v)} placeholder="e.g. 2000000" />
                   <div><Label>No. of Employees</Label><input type="text" inputMode="numeric" value={biz.employeeCount} onChange={(e) => setBiz(idx, 'employeeCount', e.target.value)} placeholder="e.g. 15" className={inputCls} /></div>
                 </div>
               </div>
             ))}
-            <button type="button" onClick={() => setBusinesses((p) => [...p, { ...EMPTY_BUSINESS, isCurrent: false }])} className="w-full flex items-center justify-center gap-2 text-xs font-semibold text-[#6C5CE7] bg-[#F5F3FF] border border-dashed border-[#C4B5FD] hover:bg-[#EDE9FE] py-2.5 rounded-xl transition-colors"><Plus className="w-3.5 h-3.5" /> Add Another Business</button>
+            <button type="button" onClick={() => setBusinesses((p) => [...p, { ...EMPTY_BUSINESS, isCurrent: false }])} className="w-full flex items-center justify-center gap-2 text-xs font-semibold text-[#6B1428] bg-[#FDF8F3] border border-dashed border-[#E8D5A3] hover:bg-[#F5E6D3] py-2.5 rounded-xl transition-colors"><Plus className="w-3.5 h-3.5" /> Add Another Business</button>
+          </div>
+        )}
+        {f.employmentStatus === 'Self-Employed' && (
+          <div className="grid grid-cols-2 gap-4 mb-5">
+            <div className="col-span-2">
+              <Label>Profession / What do you do?</Label>
+              <input type="text" value={f.occupation} onChange={(e) => set('occupation', e.target.value)} placeholder="e.g. Freelance Designer, Consultant, Doctor" className={inputCls} />
+            </div>
+            <IncomeInput label="Annual Income" amount={f.annualIncome} currency={f.annualIncomeCurrency || 'INR'} onAmountChange={(v) => set('annualIncome', v)} onCurrencyChange={(v) => set('annualIncomeCurrency', v)} placeholder="e.g. 600000" />
+            <div className="col-span-2">
+              <Label>Work Location</Label>
+              <LocationSelect prefix="work" values={f} onChange={(field, value) => set(field, value)} />
+            </div>
           </div>
         )}
         {(f.employmentStatus === 'Employed' || f.employmentStatus === 'Business Owner' || f.employmentStatus === 'Self-Employed' || incomeSources.length > 0) && (
           <div className="mt-5">
             <div className="flex items-center justify-between mb-3">
               <Label>Additional Income Sources</Label>
-              <button type="button" onClick={() => setIncomeSources((p) => [...p, { ...EMPTY_INCOME_SRC }])} className="flex items-center gap-1.5 text-xs font-semibold text-[#6C5CE7] bg-[#F5F3FF] border border-[#EDE9FE] hover:bg-[#EDE9FE] px-3 py-1.5 rounded-lg transition-colors"><Plus className="w-3.5 h-3.5" /> Add</button>
+              <button type="button" onClick={() => setIncomeSources((p) => [...p, { ...EMPTY_INCOME_SRC }])} className="flex items-center gap-1.5 text-xs font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-1.5 rounded-lg transition-colors"><Plus className="w-3.5 h-3.5" /> Add</button>
             </div>
             {incomeSources.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#1c1f2e] py-4 text-center"><p className="text-xs text-[#9CA3AF]">No additional income sources added</p></div>
@@ -559,7 +605,7 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                     <button type="button" onClick={() => setIncomeSources((p) => p.filter((_, j) => j !== idx))} className="absolute top-3 right-3 w-6 h-6 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
                     <div className="grid grid-cols-2 gap-3">
                       <div><Label>Source Type</Label><Select value={src.source} onValueChange={(v) => setSrc(idx, 'source', v)}><SelectTrigger><SelectValue placeholder="Select source" /></SelectTrigger><SelectContent>{['Rental Income','Agricultural Income','Freelance / Consulting','Investment / Dividends','Pension','Family Business Profit','Other'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select>{src.source === 'Other' && <input type="text" value={src.sourceOther} onChange={(e) => setSrc(idx, 'sourceOther', e.target.value)} placeholder="Specify source" className={`${inputCls} mt-2`} />}</div>
-                      <div><Label>Amount (₹/year)</Label><input type="text" inputMode="numeric" value={src.amount} onChange={(e) => setSrc(idx, 'amount', e.target.value)} placeholder="e.g. 120000" className={inputCls} /></div>
+                      <IncomeInput label="Amount (per year)" amount={src.amount} currency={src.amountCurrency || 'INR'} onAmountChange={(v) => setSrc(idx, 'amount', v)} onCurrencyChange={(v) => setSrc(idx, 'amountCurrency', v)} placeholder="e.g. 120000" />
                     </div>
                   </div>
                 ))}
@@ -595,14 +641,18 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
       <Divider />
       <FamilyParentBlock f={f} set={set} prefix="mother" title="Mother's Details" />
       <Divider />
-      <FamilyParentBlock f={f} set={set} prefix="paternalGrand" title="Paternal Grandfather" />
+      <GrandparentBlock f={f} set={set} prefix="paternalGrand" title="Paternal Grandfather" />
       <Divider />
-      <FamilyParentBlock f={f} set={set} prefix="maternalGrand" title="Maternal Grandfather" />
+      <GrandparentBlock f={f} set={set} prefix="paternalGrandmother" title="Paternal Grandmother" />
+      <Divider />
+      <GrandparentBlock f={f} set={set} prefix="maternalGrand" title="Maternal Grandfather" />
+      <Divider />
+      <GrandparentBlock f={f} set={set} prefix="maternalGrandmother" title="Maternal Grandmother" />
       <Divider />
       <div>
         <div className="flex items-center justify-between mb-4">
           <SectionHeader icon={Users} title="Siblings" />
-          <button type="button" onClick={() => setSiblings((p) => [...p, { ...EMPTY_SIBLING }])} className="flex items-center gap-1.5 text-xs font-semibold text-[#6C5CE7] bg-[#F5F3FF] border border-[#EDE9FE] hover:bg-[#EDE9FE] px-3 py-1.5 rounded-lg transition-colors"><Plus className="w-3.5 h-3.5" /> Add Sibling</button>
+          <button type="button" onClick={() => setSiblings((p) => [...p, { ...EMPTY_SIBLING }])} className="flex items-center gap-1.5 text-xs font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-1.5 rounded-lg transition-colors"><Plus className="w-3.5 h-3.5" /> Add Sibling</button>
         </div>
         {siblings.length === 0 ? (
           <div className="rounded-xl border border-dashed border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#1c1f2e] py-5 text-center"><p className="text-xs text-[#9CA3AF]">No siblings added yet</p></div>
@@ -614,7 +664,7 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
                   <div className="flex items-center gap-2">
                     <div className="flex border border-[#E5E7EB] dark:border-[#2d3148] rounded-lg overflow-hidden text-xs font-semibold">
                       {['Brother','Sister'].map((t) => (
-                        <button key={t} type="button" onClick={() => setSib(idx, 'type', t)} className={`px-3 py-1.5 transition-colors ${sib.type === t ? 'bg-[#6C5CE7] text-white' : 'bg-white dark:bg-[#252840] text-[#6B7280] hover:text-[#6C5CE7]'}`}>{t}</button>
+                        <button key={t} type="button" onClick={() => setSib(idx, 'type', t)} className={`px-3 py-1.5 transition-colors ${sib.type === t ? 'bg-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] text-[#6B7280] hover:text-[#6B1428]'}`}>{t}</button>
                       ))}
                     </div>
                     <span className="text-xs text-[#9CA3AF]">#{idx + 1}</span>
@@ -625,16 +675,16 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
                   <div><Label>Title</Label><TitleSelect value={sib.title} onChange={(v) => setSib(idx, 'title', v)} /></div>
                   <div><Label>Full Name</Label><input type="text" value={sib.name} onChange={(e) => setSib(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} /></div>
                   <div><Label>Occupation</Label><input type="text" value={sib.occupation} onChange={(e) => setSib(idx, 'occupation', e.target.value)} placeholder="e.g. Engineer at TCS" className={inputCls} /></div>
-                  <div className="col-span-2"><Label>Mobile Number</Label><input type="tel" value={sib.mobile} onChange={(e) => setSib(idx, 'mobile', e.target.value)} placeholder="+91 XXXXX XXXXX" className={inputCls} /></div>
+                  <div className="col-span-2"><StoredPhoneInput label="Mobile Number" value={sib.mobile} onChange={(v) => setSib(idx, 'mobile', v)} placeholder="Phone number" /></div>
                   <div><Label>City</Label><input type="text" value={sib.city || ''} onChange={(e) => setSib(idx, 'city', e.target.value)} placeholder="e.g. Mumbai" className={inputCls} /></div>
                   <div className="col-span-3"><Label>Education</Label><input type="text" value={sib.education} onChange={(e) => setSib(idx, 'education', e.target.value)} placeholder="e.g. B.Tech" className={inputCls} /></div>
                 </div>
                 <div className="flex items-center gap-3 pt-3 border-t border-[#F3F4F6] dark:border-[#2d3148]">
                   <span className="text-xs font-semibold text-[#374151] dark:text-[#c8cade]">Married?</span>
-                  <button type="button" onClick={() => setSib(idx, 'isMarried', !sib.isMarried)} className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${sib.isMarried ? 'bg-[#6C5CE7]' : 'bg-[#E5E7EB]'}`}>
+                  <button type="button" onClick={() => setSib(idx, 'isMarried', !sib.isMarried)} className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${sib.isMarried ? 'bg-[#6B1428]' : 'bg-[#E5E7EB]'}`}>
                     <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-sm transition-transform ${sib.isMarried ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
                   </button>
-                  <span className={`text-xs font-semibold ${sib.isMarried ? 'text-[#6C5CE7]' : 'text-[#9CA3AF]'}`}>{sib.isMarried ? 'Yes' : 'No'}</span>
+                  <span className={`text-xs font-semibold ${sib.isMarried ? 'text-[#6B1428]' : 'text-[#9CA3AF]'}`}>{sib.isMarried ? 'Yes' : 'No'}</span>
                 </div>
                 {sib.isMarried && (
                   <div className="space-y-3 pt-3 border-t border-[#F3F4F6] dark:border-[#2d3148]">
@@ -643,7 +693,7 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
                       <div><Label>Title</Label><TitleSelect value={sib.spouseTitle} onChange={(v) => setSib(idx, 'spouseTitle', v)} /></div>
                       <div><Label>Spouse Name</Label><input type="text" value={sib.spouseName} onChange={(e) => setSib(idx, 'spouseName', e.target.value)} placeholder="Full name" className={inputCls} /></div>
                       <div><Label>Occupation</Label><input type="text" value={sib.spouseOccupation} onChange={(e) => setSib(idx, 'spouseOccupation', e.target.value)} placeholder="e.g. Doctor" className={inputCls} /></div>
-                      <div className="col-span-2"><Label>Spouse Mobile</Label><input type="tel" value={sib.spouseMobile} onChange={(e) => setSib(idx, 'spouseMobile', e.target.value)} placeholder="+91 XXXXX XXXXX" className={inputCls} /></div>
+                      <div className="col-span-2"><StoredPhoneInput label="Spouse Mobile" value={sib.spouseMobile} onChange={(v) => setSib(idx, 'spouseMobile', v)} placeholder="Phone number" /></div>
                       <div><Label>Spouse City</Label><input type="text" value={sib.spouseCity || ''} onChange={(e) => setSib(idx, 'spouseCity', e.target.value)} placeholder="e.g. Pune" className={inputCls} /></div>
                       <div className="col-span-3"><Label>Spouse Education</Label><input type="text" value={sib.spouseEducation} onChange={(e) => setSib(idx, 'spouseEducation', e.target.value)} placeholder="e.g. MBBS" className={inputCls} /></div>
                     </div>
@@ -652,7 +702,7 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
                       <div><Label>Title</Label><TitleSelect value={sib.filTitle} onChange={(v) => setSib(idx, 'filTitle', v)} /></div>
                       <div><Label>Full Name</Label><input type="text" value={sib.filName} onChange={(e) => setSib(idx, 'filName', e.target.value)} placeholder="Full name" className={inputCls} /></div>
                       <div><Label>Occupation</Label><input type="text" value={sib.filOccupation} onChange={(e) => setSib(idx, 'filOccupation', e.target.value)} placeholder="e.g. Retired Government Officer" className={inputCls} /></div>
-                      <div className="col-span-2"><Label>Mobile Number</Label><input type="tel" value={sib.filMobile} onChange={(e) => setSib(idx, 'filMobile', e.target.value)} placeholder="+91 XXXXX XXXXX" className={inputCls} /></div>
+                      <div className="col-span-2"><StoredPhoneInput label="Mobile Number" value={sib.filMobile} onChange={(v) => setSib(idx, 'filMobile', v)} placeholder="Phone number" /></div>
                       <div><Label>City</Label><input type="text" value={sib.filCity || ''} onChange={(e) => setSib(idx, 'filCity', e.target.value)} placeholder="e.g. Delhi" className={inputCls} /></div>
                     </div>
                   </div>
@@ -676,7 +726,7 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
       <div>
         <div className="flex items-center justify-between mb-4">
           <SectionHeader icon={Home} title="Addresses" />
-          <button type="button" onClick={() => setAddresses((p) => [...p, { ...EMPTY_ADDRESS }])} className="flex items-center gap-1.5 text-xs font-semibold text-[#6C5CE7] bg-[#F5F3FF] border border-[#EDE9FE] hover:bg-[#EDE9FE] px-3 py-1.5 rounded-lg transition-colors"><Plus className="w-3.5 h-3.5" /> Add Address</button>
+          <button type="button" onClick={() => setAddresses((p) => [...p, { ...EMPTY_ADDRESS }])} className="flex items-center gap-1.5 text-xs font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-1.5 rounded-lg transition-colors"><Plus className="w-3.5 h-3.5" /> Add Address</button>
         </div>
         {addresses.length === 0 ? (
           <div className="rounded-xl border border-dashed border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#1c1f2e] py-5 text-center"><p className="text-xs text-[#9CA3AF]">No addresses added yet</p></div>
@@ -707,7 +757,7 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
 export function EditProfileScreen() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, profileId: ctxProfileId } = useAuthContext();
+  const { user, profileId: ctxProfileId, token, login } = useAuthContext();
 
   const displayName     = user?.fullName || user?.name || 'User';
   const displayInitials = displayName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
@@ -721,8 +771,16 @@ export function EditProfileScreen() {
   const [showLogout,      setShowLogout]      = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef(null);
+  const contactSectionRef = useRef(null);
   const photosRef = useRef([]);
   const [profileId, setProfileId] = useState(ctxProfileId || null);
+  const [contactInfo, setContactInfo] = useState({
+    email: user?.email || '',
+    phone: user?.phone || '',
+    phoneCountryCode: '91',
+    emailVerified: Boolean(user?.emailVerified),
+    phoneVerified: Boolean(user?.phoneVerified),
+  });
   const [photos, setPhotos] = useState([]);
   const [photoError, setPhotoError] = useState('');
 
@@ -730,23 +788,26 @@ export function EditProfileScreen() {
   /* ── Form state (flat scalars) ── */
   const [f, setF] = useState({
     maritalStatus: '', community: '', gotra: '', gotraOther: '', kuldevi: '', kuldeviOther: '',
-    motherTongue: '', motherTongueOther: '', religiousPractice: '', nativePlace: '', currentCity: '',
+    motherTongue: '', motherTongueOther: '', religiousPractice: '',
+    ...emptyLocationFields('current'),
     about: '', expectations: [], expectationsOther: '',
-    rashi: '', nakshatra: '', manglik: '', kundaliAvailable: '',
-    birthName: '', birthPlace: '', birthTime: '',
+    birthName: '', birthPlace: '', birthLatitude: null, birthLongitude: null, birthTime: '',
     complexion: '', height: '', bloodGroup: '', disability: '', disabilityOther: '',
     diet: '', exercise: '', smoking: '', drinking: '',
     favCuisine: [], favCuisineOther: '', favMusic: [], favMusicOther: '',
     favSports: [], favSportsOther: '', languagesKnown: [], languagesKnownOther: '',
     favMovies: [], favMoviesOther: '', favTravel: [], favTravelOther: '',
     employmentStatus: '', workType: '', leaveDays: '', leaveDaysCustom: [],
-    occupation: '', annualIncome: '', workCity: '',
+    occupation: '', annualIncome: '', annualIncomeCurrency: 'INR',
+    ...emptyLocationFields('work'),
     studentCourse: '', expectedYear: '', notWorkingReason: '',
     familyType: '',
     fatherTitle: '', fatherName: '', fatherOccupation: '', fatherMobile: '', fatherCity: '',
     motherTitle: '', motherName: '', motherOccupation: '', motherMobile: '', motherCity: '',
-    paternalGrandTitle: '', paternalGrandName: '', paternalGrandOccupation: '', paternalGrandMobile: '', paternalGrandCity: '',
-    maternalGrandTitle: '', maternalGrandName: '', maternalGrandOccupation: '', maternalGrandMobile: '', maternalGrandCity: '',
+    paternalGrandTitle: '', paternalGrandName: '', paternalGrandOccupation: '', paternalGrandMobile: '', paternalGrandCity: '', paternalGrandIsDeceased: false,
+    paternalGrandmotherTitle: '', paternalGrandmotherName: '', paternalGrandmotherOccupation: '', paternalGrandmotherMobile: '', paternalGrandmotherCity: '', paternalGrandmotherIsDeceased: false,
+    maternalGrandTitle: '', maternalGrandName: '', maternalGrandOccupation: '', maternalGrandMobile: '', maternalGrandCity: '', maternalGrandIsDeceased: false,
+    maternalGrandmotherTitle: '', maternalGrandmotherName: '', maternalGrandmotherOccupation: '', maternalGrandmotherMobile: '', maternalGrandmotherCity: '', maternalGrandmotherIsDeceased: false,
   });
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
 
@@ -866,6 +927,16 @@ export function EditProfileScreen() {
         const p = await getMyProfile();
         if (cancelled) return;
         setProfileId(p.id);
+        {
+          const owner = p.candidateUser || p.createdByUser || null;
+          setContactInfo({
+            email: owner?.email || p.candidateEmail || user?.email || '',
+            phone: owner?.phone || p.candidatePhone || user?.phone || '',
+            phoneCountryCode: owner?.phoneCountryCode || p.candidatePhoneCountryCode || '91',
+            emailVerified: Boolean(owner?.emailVerified),
+            phoneVerified: Boolean(owner?.phoneVerified || p.candidatePhoneVerified),
+          });
+        }
         setF({
           maritalStatus:       p.maritalStatus       || '',
           community:           p.community           || '',
@@ -876,17 +947,19 @@ export function EditProfileScreen() {
           motherTongue:        p.motherTongue        || '',
           motherTongueOther:   p.motherTongueOther   || '',
           religiousPractice:   p.religiousPractice   || '',
-          nativePlace:         p.nativePlace         || '',
           currentCity:         p.currentCity         || '',
+          currentCityOther:    p.currentCityOther    || '',
+          currentState:        p.currentState        || '',
+          currentStateOther:   p.currentStateOther   || '',
+          currentCountry:      p.currentCountry      || '',
+          currentCountryOther: p.currentCountryOther || '',
           about:               p.about               || '',
           expectations:        p.expectations        || [],
           expectationsOther:   p.expectationsOther   || '',
-          rashi:               p.rashi               || '',
-          nakshatra:           p.nakshatra           || '',
-          manglik:             p.manglik             || '',
-          kundaliAvailable:    p.kundaliAvailable    || '',
           birthName:           p.birthName           || '',
           birthPlace:          p.birthPlace          || '',
+          birthLatitude:       p.birthLatitude != null ? Number(p.birthLatitude) : null,
+          birthLongitude:      p.birthLongitude != null ? Number(p.birthLongitude) : null,
           birthTime:           p.birthTime           || '',
           complexion:          p.complexion          || '',
           height:              p.height              || '',
@@ -915,7 +988,13 @@ export function EditProfileScreen() {
           leaveDaysCustom:     p.leaveDaysCustom     || [],
           occupation:          p.occupation          || '',
           annualIncome:        p.annualIncome        || '',
+          annualIncomeCurrency: p.annualIncomeCurrency || 'INR',
           workCity:            p.workCity            || '',
+          workCityOther:       p.workCityOther       || '',
+          workState:           p.workState           || '',
+          workStateOther:      p.workStateOther      || '',
+          workCountry:         p.workCountry         || '',
+          workCountryOther:    p.workCountryOther    || '',
           studentCourse:       p.studentCourse       || '',
           expectedYear:        p.expectedYear        || '',
           notWorkingReason:    p.notWorkingReason    || '',
@@ -935,17 +1014,45 @@ export function EditProfileScreen() {
           paternalGrandOccupation: p.paternalGrandOccupation || '',
           paternalGrandMobile:     p.paternalGrandMobile     || '',
           paternalGrandCity:       p.paternalGrandCity       || '',
+          paternalGrandIsDeceased: Boolean(p.paternalGrandIsDeceased),
+          paternalGrandmotherTitle:      p.paternalGrandmotherTitle      || '',
+          paternalGrandmotherName:       p.paternalGrandmotherName       || '',
+          paternalGrandmotherOccupation: p.paternalGrandmotherOccupation || '',
+          paternalGrandmotherMobile:     p.paternalGrandmotherMobile     || '',
+          paternalGrandmotherCity:       p.paternalGrandmotherCity       || '',
+          paternalGrandmotherIsDeceased: Boolean(p.paternalGrandmotherIsDeceased),
           maternalGrandTitle:      p.maternalGrandTitle      || '',
           maternalGrandName:       p.maternalGrandName       || '',
           maternalGrandOccupation: p.maternalGrandOccupation || '',
           maternalGrandMobile:     p.maternalGrandMobile     || '',
           maternalGrandCity:       p.maternalGrandCity       || '',
+          maternalGrandIsDeceased: Boolean(p.maternalGrandIsDeceased),
+          maternalGrandmotherTitle:      p.maternalGrandmotherTitle      || '',
+          maternalGrandmotherName:       p.maternalGrandmotherName       || '',
+          maternalGrandmotherOccupation: p.maternalGrandmotherOccupation || '',
+          maternalGrandmotherMobile:     p.maternalGrandmotherMobile     || '',
+          maternalGrandmotherCity:       p.maternalGrandmotherCity       || '',
+          maternalGrandmotherIsDeceased: Boolean(p.maternalGrandmotherIsDeceased),
         });
         setHobbies(p.hobbies || []);
-        setEducations(p.educations?.length > 0 ? p.educations.map((e) => ({ level: e.level || '', levelOther: e.levelOther || '', degreeType: e.degreeType || '', degreeTypeOther: e.degreeTypeOther || '', fieldOfStudy: e.fieldOfStudy || '', collegeName: e.collegeName || '', universityName: e.universityName || '', collegeCity: e.collegeCity || '', cgpa: e.cgpa || '' })) : [{ ...EMPTY_EDUCATION }]);
-        setEmployments(p.employments?.length > 0 ? p.employments.map((e) => ({ designation: e.designation || '', employerType: e.employerType || '', companyName: e.companyName || '', companyAddress: e.companyAddress || '', annualIncome: e.annualIncome || '', workCity: e.workCity || '', isCurrent: e.isCurrent })) : [{ ...EMPTY_EMPLOYMENT }]);
-        setBusinesses(p.businesses?.length > 0 ? p.businesses.map((b) => ({ businessName: b.businessName || '', businessAddress: b.businessAddress || '', businessType: b.businessType || '', businessNature: b.businessNature || '', annualTurnover: b.annualTurnover || '', employeeCount: b.employeeCount || '', isCurrent: b.isCurrent })) : [{ ...EMPTY_BUSINESS }]);
-        setIncomeSources(p.incomeSources?.map((s) => ({ source: s.source || '', sourceOther: s.sourceOther || '', amount: s.amount || '' })) || []);
+        setEducations(p.educations?.length > 0 ? p.educations.map((e) => ({
+          level: e.level || '', levelOther: e.levelOther || '', degreeType: e.degreeType || '', degreeTypeOther: e.degreeTypeOther || '',
+          fieldOfStudy: e.fieldOfStudy || '', collegeName: e.collegeName || '', universityName: e.universityName || '',
+          collegeCity: e.collegeCity || '', collegeCityOther: e.collegeCityOther || '',
+          collegeState: e.collegeState || '', collegeStateOther: e.collegeStateOther || '',
+          collegeCountry: e.collegeCountry || '', collegeCountryOther: e.collegeCountryOther || '',
+          cgpa: e.cgpa || '',
+        })) : [{ ...EMPTY_EDUCATION }]);
+        setEmployments(p.employments?.length > 0 ? p.employments.map((e) => ({
+          designation: e.designation || '', employerType: e.employerType || '', companyName: e.companyName || '',
+          companyAddress: e.companyAddress || '', annualIncome: e.annualIncome || '', annualIncomeCurrency: e.annualIncomeCurrency || 'INR',
+          workCity: e.workCity || '', workCityOther: e.workCityOther || '',
+          workState: e.workState || '', workStateOther: e.workStateOther || '',
+          workCountry: e.workCountry || '', workCountryOther: e.workCountryOther || '',
+          isCurrent: e.isCurrent,
+        })) : [{ ...EMPTY_EMPLOYMENT }]);
+        setBusinesses(p.businesses?.length > 0 ? p.businesses.map((b) => ({ businessName: b.businessName || '', businessAddress: b.businessAddress || '', businessType: b.businessType || '', businessNature: b.businessNature || '', annualTurnover: b.annualTurnover || '', annualTurnoverCurrency: b.annualTurnoverCurrency || 'INR', employeeCount: b.employeeCount || '', isCurrent: b.isCurrent })) : [{ ...EMPTY_BUSINESS }]);
+        setIncomeSources(p.incomeSources?.map((s) => ({ source: s.source || '', sourceOther: s.sourceOther || '', amount: s.amount || '', amountCurrency: s.amountCurrency || 'INR' })) || []);
         setPhotos((p.photos || []).filter((photo) => photo.url).map((photo) => ({
           id: photo.id,
           url: photo.url,
@@ -1019,7 +1126,7 @@ export function EditProfileScreen() {
     setSaveError('');
     try {
       if (step === 1) {
-        await updateStep2(profileId, {
+        const step2Payload = {
           community:         f.community         || undefined,
           maritalStatus:     f.maritalStatus     || undefined,
           gotra:             f.gotra             || undefined,
@@ -1028,19 +1135,17 @@ export function EditProfileScreen() {
           motherTongue:      f.motherTongue      || undefined,
           motherTongueOther: f.motherTongueOther || undefined,
           religiousPractice: f.religiousPractice || undefined,
-          nativePlace:       f.nativePlace       || undefined,
-          currentCity:       f.currentCity       || undefined,
           about:             f.about             || undefined,
           expectations:      f.expectations?.length > 0 ? f.expectations : undefined,
           expectationsOther: f.expectationsOther || undefined,
-          rashi:             f.rashi             || undefined,
-          nakshatra:         f.nakshatra         || undefined,
-          manglik:           f.manglik           || undefined,
-          kundaliAvailable:  f.kundaliAvailable  || undefined,
           birthName:         f.birthName         || undefined,
           birthPlace:        f.birthPlace        || undefined,
+          birthLatitude:     Number.isFinite(f.birthLatitude) ? f.birthLatitude : undefined,
+          birthLongitude:    Number.isFinite(f.birthLongitude) ? f.birthLongitude : undefined,
           birthTime:         f.birthTime         || undefined,
-        });
+        };
+        assignLocationPayload(step2Payload, 'current', f);
+        await updateStep2(profileId, step2Payload);
       } else if (step === 2) {
         // Upload any locally-picked photos to S3 before saving profile
         const uploadedPhotos = await uploadPendingPhotos(photos);
@@ -1092,11 +1197,12 @@ export function EditProfileScreen() {
           leaveDaysCustom:  f.leaveDaysCustom?.length > 0 ? f.leaveDaysCustom : undefined,
           occupation:       f.occupation       || undefined,
           annualIncome:     f.annualIncome     || undefined,
-          workCity:         f.workCity         || undefined,
+          annualIncomeCurrency: f.annualIncomeCurrency || undefined,
           studentCourse:    f.studentCourse    || undefined,
           expectedYear:     f.expectedYear     || undefined,
           notWorkingReason: f.notWorkingReason || undefined,
         };
+        assignLocationPayload(step4Payload, 'work', f);
         const filledEdu = educations.filter((e) => e.level);
         step4Payload.educations = filledEdu.map((e, i) => ({ ...e, sortOrder: i }));
         if (f.employmentStatus === 'Employed') {
@@ -1134,11 +1240,25 @@ export function EditProfileScreen() {
           paternalGrandOccupation: f.paternalGrandOccupation || undefined,
           paternalGrandMobile:     f.paternalGrandMobile     || undefined,
           paternalGrandCity:       f.paternalGrandCity       || undefined,
+          paternalGrandIsDeceased: f.paternalGrandIsDeceased,
+          paternalGrandmotherTitle:      f.paternalGrandmotherTitle      || undefined,
+          paternalGrandmotherName:       f.paternalGrandmotherName       || undefined,
+          paternalGrandmotherOccupation: f.paternalGrandmotherOccupation || undefined,
+          paternalGrandmotherMobile:     f.paternalGrandmotherMobile     || undefined,
+          paternalGrandmotherCity:       f.paternalGrandmotherCity       || undefined,
+          paternalGrandmotherIsDeceased: f.paternalGrandmotherIsDeceased,
           maternalGrandTitle:      f.maternalGrandTitle      || undefined,
           maternalGrandName:       f.maternalGrandName       || undefined,
           maternalGrandOccupation: f.maternalGrandOccupation || undefined,
           maternalGrandMobile:     f.maternalGrandMobile     || undefined,
           maternalGrandCity:       f.maternalGrandCity       || undefined,
+          maternalGrandIsDeceased: f.maternalGrandIsDeceased,
+          maternalGrandmotherTitle:      f.maternalGrandmotherTitle      || undefined,
+          maternalGrandmotherName:       f.maternalGrandmotherName       || undefined,
+          maternalGrandmotherOccupation: f.maternalGrandmotherOccupation || undefined,
+          maternalGrandmotherMobile:     f.maternalGrandmotherMobile     || undefined,
+          maternalGrandmotherCity:       f.maternalGrandmotherCity       || undefined,
+          maternalGrandmotherIsDeceased: f.maternalGrandmotherIsDeceased,
           siblings: siblings.filter((s) => s.name).map((s, i) => ({
             type: s.type === 'Sister' ? 'SISTER' : 'BROTHER',
             title: s.title || undefined, name: s.name,
@@ -1165,11 +1285,21 @@ export function EditProfileScreen() {
     }
   };
 
+  const scrollToContact = () => {
+    contactSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const stepTitles = ['Tell Us About Yourself', 'Personal Details', 'Career & Education', 'Family Background'];
+  const stepDescs  = ['Cultural identity, kundali, bio & partner preferences', 'Physical, lifestyle, hobbies & interests', 'Education, employment & income', 'Parents, grandparents, siblings & relatives'];
+  const completionPct = estimateEditCompletion({ f, photos, hobbies, educations, siblings, contactInfo });
+  const needsEmailVerify = Boolean(contactInfo.email) && !contactInfo.emailVerified;
+  const needsPhoneVerify = Boolean(contactInfo.phone) && !contactInfo.phoneVerified;
+
   /* ── Loading / error screens ── */
   if (loading) return (
     <div className="flex h-screen items-center justify-center bg-[#F8F9FB] dark:bg-[#0f1117]">
       <div className="flex flex-col items-center gap-3">
-        <div className="w-10 h-10 border-4 border-[#6C5CE7] border-t-transparent rounded-full animate-spin" />
+        <div className="w-10 h-10 border-4 border-[#6B1428] border-t-transparent rounded-full animate-spin" />
         <p className="text-sm text-[#6B7280] dark:text-[#8b8fa8]">Loading your profile...</p>
       </div>
     </div>
@@ -1179,13 +1309,52 @@ export function EditProfileScreen() {
     <div className="flex h-screen items-center justify-center bg-[#F8F9FB] dark:bg-[#0f1117] px-4">
       <div className="text-center">
         <p className="text-[#EF4444] font-semibold mb-2">{loadError}</p>
-        <button onClick={() => window.location.reload()} className="text-sm text-[#6C5CE7] underline">Retry</button>
+        <button type="button" onClick={() => window.location.reload()} className="text-sm text-[#6B1428] underline">Retry</button>
       </div>
     </div>
   );
 
-  const stepTitles = ['Tell Us About Yourself', 'Personal Details', 'Career & Education', 'Family Background'];
-  const stepDescs  = ['Cultural identity, kundali, bio & partner preferences', 'Physical, lifestyle, hobbies & interests', 'Education, employment & income', 'Parents, grandparents, siblings & relatives'];
+  const saveBar = (
+    <div className="flex items-center justify-between gap-3 w-full">
+      <div className="min-w-0">
+        {step > 1 ? (
+          <button
+            type="button"
+            onClick={() => setStep((s) => s - 1)}
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-2 text-sm font-medium text-[#6B7280] dark:text-[#8b8fa8] hover:text-[#1A1A1A] dark:hover:text-[#e8e9f3] transition-colors"
+          >
+            <ChevronLeft className="w-4 h-4" /> Previous
+          </button>
+        ) : (
+          <span className="text-xs sm:text-sm text-[#9CA3AF] dark:text-[#8b8fa8] pl-1">Step {step} of 4</span>
+        )}
+      </div>
+      <div className="flex items-center gap-2 flex-shrink-0">
+        {saveError ? <p className="hidden sm:block text-xs text-[#EF4444] max-w-[140px] truncate">{saveError}</p> : null}
+        {savedStep === step ? (
+          <span className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-[#22C55E]"><Check className="w-3.5 h-3.5" /> Saved</span>
+        ) : null}
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={saving}
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-semibold text-white bg-[#6B1428] px-4 sm:px-5 rounded-xl hover:bg-[#5A1020] disabled:opacity-60 transition-colors"
+        >
+          {saving ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Save className="w-4 h-4" />}
+          {saving ? 'Saving…' : 'Save'}
+        </button>
+        {step < 4 ? (
+          <button
+            type="button"
+            onClick={() => setStep((s) => s + 1)}
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-2 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] hover:underline transition-colors"
+          >
+            Next <ChevronRight className="w-4 h-4" />
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
 
   return (
     <div className="flex h-screen bg-[#F8F9FB] dark:bg-[#0f1117] overflow-hidden">
@@ -1193,21 +1362,20 @@ export function EditProfileScreen() {
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
 
         {/* Header */}
-        <header className="bg-white dark:bg-[#1c1f2e] border-b border-[#E5E7EB] dark:border-[#2d3148] px-4 sm:px-6 py-5 flex items-center justify-between flex-shrink-0">
-          <div className="flex items-center gap-3 sm:gap-4">
-            <button onClick={() => navigate('/home')} className="hidden lg:flex items-center justify-center w-9 h-9 bg-gradient-to-br from-[#6C5CE7] to-[#A29BFE] rounded-xl flex-shrink-0"><Heart className="w-5 h-5 text-white fill-white" /></button>
-            <button onClick={() => navigate(-1)} className="lg:hidden text-[#6B7280] dark:text-[#8b8fa8] hover:text-[#1A1A1A]"><ChevronLeft className="w-5 h-5" /></button>
-            <h1 className="text-[#1A1A1A] dark:text-[#e8e9f3] font-semibold text-base sm:text-xl">Edit Profile</h1>
+        <header className="bg-white dark:bg-[#1c1f2e] border-b border-[#E5E7EB] dark:border-[#2d3148] px-4 sm:px-6 h-[57px] box-border flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <button type="button" onClick={() => navigate(-1)} className="lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[#6B7280] dark:text-[#8b8fa8] hover:text-[#1A1A1A]"><ChevronLeft className="w-5 h-5" /></button>
+            <h1 className="text-[#1A1A1A] dark:text-[#e8e9f3] font-semibold text-base sm:text-xl truncate">Edit Profile</h1>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
-            <button onClick={() => navigate('/profile/me/view')} className="flex items-center gap-2 text-sm font-medium text-[#6B7280] dark:text-[#8b8fa8] px-4 py-2 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] hover:bg-[#F8F9FB] dark:hover:bg-[#252840] transition-colors">View Profile</button>
+            <button type="button" onClick={() => navigate('/profile/me/view')} className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#6B1428] dark:text-[#E8D5A3] px-3 sm:px-4 rounded-xl border border-[#6B1428]/40 dark:border-[#E8D5A350] hover:bg-[#FDF8F3] dark:hover:bg-[#252840] transition-colors">View Profile</button>
             <NavbarUtils />
             <div className="hidden sm:flex items-center pl-3 border-l border-[#E5E7EB] dark:border-[#2d3148] relative" ref={profileMenuRef}>
-              <button onClick={() => setProfileMenuOpen((v) => !v)} className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#6C5CE7] to-[#A29BFE] flex items-center justify-center text-white text-sm font-semibold flex-shrink-0">{displayInitials}</div>
+              <button type="button" onClick={() => setProfileMenuOpen((v) => !v)} className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
+                <HeaderUserAvatar initials={displayInitials} />
                 <div className="text-left leading-tight">
                   <p className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">{displayName}</p>
-                  <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8]">{user?.role || 'User'}</p>
+                  <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8]">{formatUserRoleLabel(user?.role)}</p>
                 </div>
               </button>
               <AnimatePresence>
@@ -1219,11 +1387,11 @@ export function EditProfileScreen() {
                       <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8]">{user?.email || ''}</p>
                     </div>
                     <div className="py-1">
-                      <button onClick={() => { setProfileMenuOpen(false); navigate('/profile/me/view'); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-[#F8F9FB] dark:hover:bg-[#252840] transition-colors"><User className="w-4 h-4 text-[#6B7280]" /> View Profile</button>
-                      <button onClick={() => { setProfileMenuOpen(false); navigate('/settings'); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-[#F8F9FB] dark:hover:bg-[#252840] transition-colors"><Settings className="w-4 h-4 text-[#6B7280]" /> Settings</button>
+                      <button type="button" onClick={() => { setProfileMenuOpen(false); navigate('/profile/me/view'); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-[#F8F9FB] dark:hover:bg-[#252840] transition-colors"><User className="w-4 h-4 text-[#6B7280]" /> View Profile</button>
+                      <button type="button" onClick={() => { setProfileMenuOpen(false); navigate('/settings'); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-[#F8F9FB] dark:hover:bg-[#252840] transition-colors"><Settings className="w-4 h-4 text-[#6B7280]" /> Settings</button>
                     </div>
                     <div className="border-t border-[#E5E7EB] dark:border-[#2d3148] py-1">
-                      <button onClick={() => { setProfileMenuOpen(false); setShowLogout(true); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><LogOut className="w-4 h-4" /> Log Out</button>
+                      <button type="button" onClick={() => { setProfileMenuOpen(false); setShowLogout(true); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><LogOut className="w-4 h-4" /> Log Out</button>
                     </div>
                   </motion.div>
                 )}
@@ -1233,20 +1401,20 @@ export function EditProfileScreen() {
         </header>
 
         {/* Content */}
-        <main className="flex-1 overflow-y-auto px-3 pt-4 sm:px-6 sm:pt-6 pb-24 lg:pb-8">
+        <main className="flex-1 overflow-y-auto px-3 pt-4 sm:px-6 sm:pt-6 pb-36 lg:pb-8">
           <div className="flex gap-5 lg:gap-6 items-start">
 
             {/* Desktop step sidebar */}
-            <div className="hidden lg:block w-56 flex-shrink-0">
-              <div className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-hidden">
+            <div className="hidden lg:block w-56 flex-shrink-0 sticky top-0">
+              <div className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-hidden border border-transparent dark:border-[#2d3148]">
                 {STEPS.map((s) => (
-                  <button key={s.id} onClick={() => setStep(s.id)}
-                    className={`w-full flex items-center gap-3 px-4 py-3.5 text-left border-b border-[#F3F4F6] dark:border-[#2d3148] last:border-0 transition-colors ${step === s.id ? 'bg-[#6C5CE7]/10' : 'hover:bg-[#F8F9FB] dark:hover:bg-[#252840]'}`}>
-                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${step === s.id ? 'bg-[#6C5CE7]' : 'bg-[#F3F4F6] dark:bg-[#252840]'}`}>
+                  <button key={s.id} type="button" onClick={() => setStep(s.id)}
+                    className={`w-full flex items-center gap-3 px-4 py-3.5 text-left border-b border-[#F3F4F6] dark:border-[#2d3148] last:border-0 transition-colors ${step === s.id ? 'bg-[#6B142812]' : 'hover:bg-[#F8F9FB] dark:hover:bg-[#252840]'}`}>
+                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${step === s.id ? 'bg-[#6B1428]' : 'bg-[#F3F4F6] dark:bg-[#252840]'}`}>
                       <s.icon className={`w-4 h-4 ${step === s.id ? 'text-white' : 'text-[#6B7280] dark:text-[#8b8fa8]'}`} />
                     </div>
-                    <div className="text-left">
-                      <p className={`text-sm font-semibold ${step === s.id ? 'text-[#6C5CE7]' : 'text-[#374151] dark:text-[#c8cade]'}`}>{s.label}</p>
+                    <div className="text-left min-w-0">
+                      <p className={`text-sm font-semibold ${step === s.id ? 'text-[#6B1428] dark:text-[#E8D5A3]' : 'text-[#374151] dark:text-[#c8cade]'}`}>{s.label}</p>
                       <p className="text-xs text-[#9CA3AF] dark:text-[#8b8fa8]">{s.desc}</p>
                     </div>
                     {savedStep === s.id && <Check className="w-4 h-4 text-[#22C55E] ml-auto flex-shrink-0" />}
@@ -1255,58 +1423,123 @@ export function EditProfileScreen() {
               </div>
             </div>
 
-            {/* Form card */}
-            <div className="flex-1 min-w-0">
-              {/* Mobile step tabs */}
-              <div className="flex lg:hidden gap-1 mb-4 bg-white dark:bg-[#1c1f2e] rounded-2xl p-1 shadow-[0_4px_24px_rgba(0,0,0,0.06)]">
+            {/* Form column */}
+            <div className="flex-1 min-w-0 space-y-4">
+              {/* Completion / verify banner */}
+              <div className="bg-white dark:bg-[#1c1f2e] rounded-2xl p-4 sm:p-5 shadow-[0_4px_24px_rgba(0,0,0,0.06)] border border-transparent dark:border-[#2d3148]">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <p className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">Profile strength</p>
+                      <span className="text-sm font-bold text-[#6B1428] dark:text-[#E8D5A3]">{completionPct}%</span>
+                    </div>
+                    <div className="h-2.5 rounded-full bg-[#F3F4F6] dark:bg-[#252840] overflow-hidden">
+                      <div className="h-full rounded-full bg-[#6B1428] transition-all duration-500" style={{ width: `${completionPct}%` }} />
+                    </div>
+                    <p className="text-xs sm:text-sm text-[#7A5C20] dark:text-[#8b8fa8] mt-2">
+                      Complete sections and verify contact details so families trust your profile.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2 sm:justify-end">
+                    {completionPct >= 100 && contactInfo.emailVerified && contactInfo.phoneVerified ? (
+                      <span className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full text-sm font-medium bg-[#DCFCE7] text-[#166534]">
+                        <BadgeCheck className="w-4 h-4" /> Verified ready
+                      </span>
+                    ) : (
+                      <>
+                        {(needsEmailVerify || needsPhoneVerify) && (
+                          <button
+                            type="button"
+                            onClick={scrollToContact}
+                            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl text-sm font-semibold border border-[#F59E0B]/50 bg-[#FFFBEB] text-[#B45309] hover:bg-[#FEF3C7] transition-colors"
+                          >
+                            <ShieldAlert className="w-4 h-4" />
+                            {needsEmailVerify && needsPhoneVerify ? 'Verify email & phone' : needsEmailVerify ? 'Verify email' : 'Verify phone'}
+                          </button>
+                        )}
+                        {photos.length === 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setStep(2)}
+                            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl text-sm font-semibold border border-[#6B1428]/30 text-[#6B1428] dark:text-[#E8D5A3] hover:bg-[#FDF8F3] dark:hover:bg-[#252840] transition-colors"
+                          >
+                            Add photos
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div ref={contactSectionRef}>
+                <ContactUpdateCard
+                  email={contactInfo.email}
+                  phone={contactInfo.phone}
+                  phoneCountryCode={contactInfo.phoneCountryCode}
+                  emailVerified={contactInfo.emailVerified}
+                  phoneVerified={contactInfo.phoneVerified}
+                  onUpdated={(res) => {
+                    const u = res?.user;
+                    if (!u) return;
+                    setContactInfo({
+                      email: u.email || '',
+                      phone: u.phone || '',
+                      phoneCountryCode: u.phoneCountryCode || '91',
+                      emailVerified: Boolean(u.emailVerified),
+                      phoneVerified: Boolean(u.phoneVerified),
+                    });
+                    if (token) {
+                      login(token, u, res.profileId || profileId || ctxProfileId || null);
+                    }
+                  }}
+                />
+              </div>
+
+              {/* Mobile step tabs — larger for 18–60 usability */}
+              <div className="flex lg:hidden gap-1.5 bg-white dark:bg-[#1c1f2e] rounded-2xl p-1.5 shadow-[0_4px_24px_rgba(0,0,0,0.06)] border border-transparent dark:border-[#2d3148]">
                 {STEPS.map((s) => (
-                  <button key={s.id} onClick={() => setStep(s.id)}
-                    className={`flex-1 flex flex-col items-center py-2 rounded-xl text-center transition-colors ${step === s.id ? 'bg-[#6C5CE7] text-white' : 'text-[#6B7280] dark:text-[#8b8fa8] hover:text-[#6C5CE7]'}`}>
-                    <s.icon className="w-4 h-4 mb-0.5" />
-                    <span className="text-[10px] font-semibold">{s.label}</span>
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setStep(s.id)}
+                    className={`flex-1 min-h-[52px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-center transition-colors ${step === s.id ? 'bg-[#6B1428] text-white shadow-sm' : 'text-[#6B7280] dark:text-[#8b8fa8] hover:text-[#6B1428] hover:bg-[#FDF8F3] dark:hover:bg-[#252840]'}`}
+                  >
+                    <s.icon className="w-4 h-4" />
+                    <span className="text-xs font-semibold leading-tight">{s.label}</span>
+                    <span className={`text-[10px] ${step === s.id ? 'text-white/80' : 'text-[#9CA3AF]'}`}>{s.id}/4</span>
                   </button>
                 ))}
               </div>
 
-              <div className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-hidden">
-                <div className="px-6 py-5 border-b border-[#F3F4F6] dark:border-[#2d3148]">
-                  <h2 className="text-base font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">{stepTitles[step - 1]}</h2>
-                  <p className="text-xs text-[#9CA3AF] dark:text-[#8b8fa8] mt-0.5">{stepDescs[step - 1]}</p>
+              <div className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-hidden border border-transparent dark:border-[#2d3148]">
+                <div className="px-5 sm:px-6 py-4 sm:py-5 border-b border-[#F3F4F6] dark:border-[#2d3148]">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#6B1428] dark:text-[#E8D5A3] mb-1">Step {step} of 4</p>
+                  <h2 className="text-base sm:text-lg font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">{stepTitles[step - 1]}</h2>
+                  <p className="text-sm text-[#7A5C20] dark:text-[#8b8fa8] mt-0.5">{stepDescs[step - 1]}</p>
                 </div>
-                <div className="px-6 py-6">
+                <div className="px-5 sm:px-6 py-5 sm:py-6">
                   {step === 1 && <Step1Form f={f} set={set} />}
                   {step === 2 && <Step2Form f={f} set={set} hobbies={hobbies} setHobbies={setHobbies} photos={photos} photoError={photoError} onPhotoAdd={handlePhotoAdd} onPhotoRemove={handlePhotoRemove} />}
                   {step === 3 && <Step3Form f={f} set={set} educations={educations} setEducations={setEducations} employments={employments} setEmployments={setEmployments} businesses={businesses} setBusinesses={setBusinesses} incomeSources={incomeSources} setIncomeSources={setIncomeSources} />}
                   {step === 4 && <Step4Form f={f} set={set} siblings={siblings} setSiblings={setSiblings} kakas={kakas} setKakas={setKakas} mamas={mamas} setMamas={setMamas} fuvas={fuvas} setFuvas={setFuvas} mavsas={mavsas} setMavsas={setMavsas} customRelatives={customRelatives} setCustomRelatives={setCustomRelatives} addresses={addresses} setAddresses={setAddresses} />}
                 </div>
-                <div className="px-6 py-4 border-t border-[#F3F4F6] dark:border-[#2d3148] flex items-center justify-between gap-3 bg-[#FAFBFC] dark:bg-[#181b27]">
-                  <div>
-                    {step > 1 && (
-                      <button onClick={() => setStep((s) => s - 1)} className="flex items-center gap-1.5 text-sm font-medium text-[#6B7280] dark:text-[#8b8fa8] hover:text-[#1A1A1A] dark:hover:text-[#e8e9f3] transition-colors">
-                        <ChevronLeft className="w-4 h-4" /> Previous
-                      </button>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {saveError && <p className="text-xs text-[#EF4444]">{saveError}</p>}
-                    {savedStep === step && (
-                      <span className="flex items-center gap-1 text-xs font-semibold text-[#22C55E]"><Check className="w-3.5 h-3.5" /> Saved</span>
-                    )}
-                    <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 text-sm font-semibold text-white bg-[#6C5CE7] px-5 py-2.5 rounded-xl hover:bg-[#5b4bd4] disabled:opacity-60 transition-colors">
-                      {saving ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Save className="w-4 h-4" />}
-                      {saving ? 'Saving...' : 'Save Changes'}
-                    </button>
-                    {step < 4 && (
-                      <button onClick={() => setStep((s) => s + 1)} className="flex items-center gap-1.5 text-sm font-medium text-[#6C5CE7] hover:underline transition-colors">
-                        Next <ChevronRight className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
+                {/* Desktop / tablet footer inside card */}
+                <div className="hidden lg:flex px-6 py-4 border-t border-[#F3F4F6] dark:border-[#2d3148] bg-[#FAFBFC] dark:bg-[#181b27]">
+                  {saveBar}
                 </div>
               </div>
             </div>
           </div>
         </main>
+
+        {/* Sticky save bar (mobile) — always visible above bottom nav */}
+        <div className="lg:hidden fixed left-0 right-0 bottom-[64px] z-30 px-3 pb-2 pointer-events-none">
+          <div className="pointer-events-auto max-w-3xl mx-auto rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] bg-white/95 dark:bg-[#1c1f2e]/95 backdrop-blur-md shadow-[0_-8px_32px_rgba(0,0,0,0.12)] px-3 py-2.5">
+            {saveError ? <p className="text-xs text-[#EF4444] mb-1.5 px-1">{saveError}</p> : null}
+            {saveBar}
+          </div>
+        </div>
       </div>
 
       <AppNavbar />

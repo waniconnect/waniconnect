@@ -2,6 +2,8 @@ import { GraduationCap, Briefcase, Plus, Trash2 } from 'lucide-react';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '../../components/ui/select';
+import { LocationSelect } from '../../components/LocationSelect';
+import { IncomeInput } from '../../components/IncomeInput';
 import {
   BASIC_EDUCATION_LEVEL_OPTIONS,
   EDUCATION_LEVEL_OPTIONS,
@@ -113,7 +115,7 @@ export function SignupStep4({
 
                 {/* Row 2: Degree Type + Specialisation — only for bachelor level and above */}
                 {edu.level && !BASIC_EDUCATION_LEVEL_OPTIONS.includes(edu.level) && (
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-3">
                     <div>
                       <Label>Degree Name</Label>
                       <Select value={edu.degreeType} onValueChange={(v) => setEdu(idx, 'degreeType', v)}>
@@ -146,7 +148,7 @@ export function SignupStep4({
                 )}
 
                 {/* Row 3: College + University */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-3">
                   <div>
                     <Label>College / Institute Name</Label>
                     <input
@@ -169,19 +171,17 @@ export function SignupStep4({
                   </div>
                 </div>
 
-                {/* Row 4: City + CGPA */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label>City of College</Label>
-                    <input
-                      type="text"
-                      value={edu.collegeCity}
-                      onChange={(e) => setEdu(idx, 'collegeCity', e.target.value)}
-                      placeholder="e.g. Pune"
-                      className={inputCls}
+                {/* Row 4: College location + CGPA */}
+                <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-3">
+                  <div className="col-span-2">
+                    <Label>College Location</Label>
+                    <LocationSelect
+                      prefix="college"
+                      values={edu}
+                      onChange={(field, value) => setEdu(idx, field, value)}
                     />
                   </div>
-                  <div>
+                  <div className="col-span-2 sm:col-span-1">
                     <Label>Percentage <span className="text-[#9CA3AF] font-normal">(Optional)</span></Label>
                     <input
                       type="text"
@@ -202,7 +202,7 @@ export function SignupStep4({
 
       {/* ── Employment ── */}
       <div>
-        <div className="flex items-center gap-2.5 mb-4">
+        <div className="flex items-center gap-2.5 mb-4 max-lg:hidden">
           <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] flex items-center justify-center flex-shrink-0">
             <Briefcase className="w-3.5 h-3.5 text-[#6C5CE7]" />
           </div>
@@ -219,7 +219,7 @@ export function SignupStep4({
         </div>
 
         {(f.employmentStatus === 'Employed' || f.employmentStatus === 'Business Owner' || f.employmentStatus === 'Self-Employed') && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 max-lg:grid-cols-1 gap-4 mb-5">
             <div>
               <Label>Work Type</Label>
               <ButtonGroup
@@ -294,7 +294,7 @@ export function SignupStep4({
                     </button>
                   )}
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-3">
                   <div>
                     <Label>Job Title / Designation</Label>
                     <input type="text" value={emp.designation} onChange={(e) => setEmp(idx, 'designation', e.target.value)} placeholder="e.g. Software Engineer" className={inputCls} />
@@ -316,25 +316,19 @@ export function SignupStep4({
                     <Label>Company Address</Label>
                     <input type="text" value={emp.companyAddress} onChange={(e) => setEmp(idx, 'companyAddress', e.target.value)} placeholder="e.g. Phase 1, Electronic City, Bangalore" className={inputCls} />
                   </div>
-                  <div>
-                    <Label>{emp.isCurrent ? 'Annual Income (₹)' : 'Salary / Income (₹, then)'}</Label>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      value={emp.annualIncome}
-                      onChange={(e) => setEmp(idx, 'annualIncome', e.target.value)}
-                      placeholder="e.g. 800000"
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <Label>Current/Work City <span className="text-[#9CA3AF] font-normal"></span></Label>
-                    <input
-                      type="text"
-                      value={emp.workCity}
-                      onChange={(e) => setEmp(idx, 'workCity', e.target.value)}
-                      placeholder="e.g. Bangalore"
-                      className={inputCls}
+                  <IncomeInput
+                    label={emp.isCurrent ? 'Annual Income' : 'Salary / Income (then)'}
+                    amount={emp.annualIncome}
+                    currency={emp.annualIncomeCurrency || 'INR'}
+                    onAmountChange={(v) => setEmp(idx, 'annualIncome', v)}
+                    onCurrencyChange={(v) => setEmp(idx, 'annualIncomeCurrency', v)}
+                  />
+                  <div className="col-span-2">
+                    <Label>Work Location</Label>
+                    <LocationSelect
+                      prefix="work"
+                      values={emp}
+                      onChange={(field, value) => setEmp(idx, field, value)}
                     />
                   </div>
                 </div>
@@ -374,7 +368,7 @@ export function SignupStep4({
                     </button>
                   )}
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-3">
                   <div>
                     <Label>Business Name</Label>
                     <input type="text" value={biz.businessName} onChange={(e) => setBiz(idx, 'businessName', e.target.value)} placeholder="e.g. Pooja Enterprises" className={inputCls} />
@@ -396,17 +390,14 @@ export function SignupStep4({
                     <Label>Nature of Business</Label>
                     <input type="text" value={biz.businessNature} onChange={(e) => setBiz(idx, 'businessNature', e.target.value)} placeholder="Enter brief description" className={inputCls} />
                   </div>
-                  <div>
-                    <Label>{biz.isCurrent ? 'Annual Turnover (₹)' : 'Turnover (₹, then)'}</Label>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      value={biz.annualTurnover}
-                      onChange={(e) => setBiz(idx, 'annualTurnover', e.target.value)}
-                      placeholder="e.g. 5000000"
-                      className={inputCls}
-                    />
-                  </div>
+                  <IncomeInput
+                    label={biz.isCurrent ? 'Annual Turnover' : 'Turnover (then)'}
+                    amount={biz.annualTurnover}
+                    currency={biz.annualTurnoverCurrency || 'INR'}
+                    onAmountChange={(v) => setBiz(idx, 'annualTurnover', v)}
+                    onCurrencyChange={(v) => setBiz(idx, 'annualTurnoverCurrency', v)}
+                    placeholder="e.g. 5000000"
+                  />
                   <div>
                     <Label>Team Size (Employees)</Label>
                     <Select value={biz.employeeCount} onValueChange={(v) => setBiz(idx, 'employeeCount', v)}>
@@ -431,30 +422,25 @@ export function SignupStep4({
 
         {/* ── Self-Employed ── */}
         {f.employmentStatus === 'Self-Employed' && (
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-4">
             <div className="col-span-2">
               <Label>Profession / What do you do?</Label>
               <input type="text" value={f.occupation} onChange={(e) => set('occupation', e.target.value)} placeholder="e.g. Freelance Designer, Consultant, Doctor" className={inputCls} />
             </div>
-            <div>
-              <Label>Annual Income (₹)</Label>
-              <input
-                type="text"
-                inputMode="numeric"
-                value={f.annualIncome}
-                onChange={(e) => set('annualIncome', e.target.value)}
-                placeholder="e.g. 600000"
-                className={inputCls}
-              />
-            </div>
-            <div>
-              <Label>Current/Work City <span className="text-[#9CA3AF] font-normal"></span></Label>
-              <input
-                type="text"
-                value={f.workCity || ''}
-                onChange={(e) => set('workCity', e.target.value)}
-                placeholder="e.g. Bangalore"
-                className={inputCls}
+            <IncomeInput
+              label="Annual Income"
+              amount={f.annualIncome}
+              currency={f.annualIncomeCurrency || 'INR'}
+              onAmountChange={(v) => set('annualIncome', v)}
+              onCurrencyChange={(v) => set('annualIncomeCurrency', v)}
+              placeholder="e.g. 600000"
+            />
+            <div className="col-span-2">
+              <Label>Work Location</Label>
+              <LocationSelect
+                prefix="work"
+                values={f}
+                onChange={(field, value) => set(field, value)}
               />
             </div>
           </div>
@@ -462,7 +448,7 @@ export function SignupStep4({
 
         {/* ── Student ── */}
         {f.employmentStatus === 'Student' && (
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-4">
             <div className="col-span-2">
               <Label>Course / Programme Currently Pursuing</Label>
               <input type="text" value={f.studentCourse} onChange={(e) => set('studentCourse', e.target.value)} placeholder="e.g. B.Tech Computer Science" className={inputCls} />
@@ -481,7 +467,7 @@ export function SignupStep4({
 
         {/* ── Not Working ── */}
         {f.employmentStatus === 'Not Working' && (
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-4">
             <div>
               <Label>Reason</Label>
               <Select value={f.notWorkingReason} onValueChange={(v) => set('notWorkingReason', v)}>
@@ -553,17 +539,14 @@ export function SignupStep4({
                           />
                         )}
                       </div>
-                      <div>
-                        <Label>Annual Amount (₹)</Label>
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          value={src.amount}
-                          onChange={(e) => setIncomeSrc(idx, 'amount', e.target.value)}
-                          placeholder="e.g. 120000"
-                          className={inputCls}
-                        />
-                      </div>
+                      <IncomeInput
+                        label="Annual Amount"
+                        amount={src.amount}
+                        currency={src.amountCurrency || 'INR'}
+                        onAmountChange={(v) => setIncomeSrc(idx, 'amount', v)}
+                        onCurrencyChange={(v) => setIncomeSrc(idx, 'amountCurrency', v)}
+                        placeholder="e.g. 120000"
+                      />
                     </div>
                     <button
                       type="button"

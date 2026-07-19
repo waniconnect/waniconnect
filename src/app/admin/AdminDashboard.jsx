@@ -219,6 +219,13 @@ export function AdminDashboardScreen() {
                   </div>
                   <div className="flex items-center gap-2">
                     <button
+                      type="button"
+                      onClick={() => navigate('/admin/community')}
+                      className="h-9 px-3 rounded-xl border border-[#6B1428] text-[#6B1428] dark:border-[#E8D5A3] dark:text-[#E8D5A3] text-sm font-medium hover:bg-[#6B142812] dark:hover:bg-[#E8D5A320]"
+                    >
+                      Community CRM
+                    </button>
+                    <button
                       onClick={loadData}
                       disabled={loading}
                       className="h-9 px-3 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] text-sm font-medium hover:bg-[#F8F9FB] dark:hover:bg-[#141726] disabled:opacity-60 inline-flex items-center gap-2"

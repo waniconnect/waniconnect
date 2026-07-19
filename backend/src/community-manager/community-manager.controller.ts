@@ -1,0 +1,343 @@
+import {
+	Body,
+	Controller,
+	Delete,
+	Get,
+	Param,
+	Patch,
+	Post,
+	Query,
+	Request,
+	UseGuards,
+} from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RolesGuard } from '../auth/roles.guard';
+import { Roles } from '../auth/roles.decorator';
+import { Role } from '../auth/roles.enum';
+import { AuthenticatedUser } from '../auth/jwt.strategy';
+import { CommunityManagerService } from './community-manager.service';
+import { ReferralSignupDto } from './dto/referral-signup.dto';
+import { ReferralListQueryDto } from './dto/referral-list-query.dto';
+import { CreateManagerNoteDto } from './dto/create-manager-note.dto';
+import { UpdateCrmStatusDto } from './dto/update-crm-status.dto';
+
+@Controller('community')
+export class CommunityManagerController {
+	constructor(private readonly service: CommunityManagerService) {}
+
+	// ──────────── CM-protected endpoints ────────────
+
+	@Get('dashboard')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	getDashboard(@Request() req: { user: AuthenticatedUser }) {
+		return this.service.getDashboard(req.user.userId);
+	}
+
+	@Get('referrals')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	getReferrals(
+		@Request() req: { user: AuthenticatedUser },
+		@Query() query: ReferralListQueryDto,
+	) {
+		return this.service.getReferrals(req.user.userId, query);
+	}
+
+	@Get('referrals/:profileId')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	getReferralProfile(
+		@Request() req: { user: AuthenticatedUser },
+		@Param('profileId') profileId: string,
+	) {
+		return this.service.getReferralProfile(req.user.userId, profileId);
+	}
+
+	@Get('network/peers')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	listNetworkPeers(@Request() req: { user: AuthenticatedUser }) {
+		return this.service.listNetworkPeers(req.user.userId);
+	}
+
+	@Post('referrals/:profileId/notes')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	addProfileNote(
+		@Request() req: { user: AuthenticatedUser },
+		@Param('profileId') profileId: string,
+		@Body() body: CreateManagerNoteDto,
+	) {
+		return this.service.addProfileNote(req.user.userId, profileId, body);
+	}
+
+	@Patch('referrals/:profileId/crm-status')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	updateCrmStatus(
+		@Request() req: { user: AuthenticatedUser },
+		@Param('profileId') profileId: string,
+		@Body() body: UpdateCrmStatusDto,
+	) {
+		return this.service.updateCrmStatus(req.user.userId, profileId, body);
+	}
+
+	@Get('team')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	listTeam(@Request() req: { user: AuthenticatedUser }) {
+		return this.service.listTeam(req.user.userId);
+	}
+
+	@Post('team')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	addTeamMember(
+		@Request() req: { user: AuthenticatedUser },
+		@Body()
+		body: {
+			fullName: string;
+			email: string;
+			phone?: string;
+			password: string;
+			role?: 'ADMIN' | 'STAFF';
+		},
+	) {
+		return this.service.addTeamMember(req.user.userId, body);
+	}
+
+	@Delete('team/:memberId')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	removeTeamMember(
+		@Request() req: { user: AuthenticatedUser },
+		@Param('memberId') memberId: string,
+	) {
+		return this.service.removeTeamMember(req.user.userId, memberId);
+	}
+
+	@Post('adopt/:profileId')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	requestAdopt(
+		@Request() req: { user: AuthenticatedUser },
+		@Param('profileId') profileId: string,
+	) {
+		return this.service.requestAdopt(req.user.userId, profileId);
+	}
+
+	@Get('adopt/pending')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	getPendingAdoptRequests(@Request() req: { user: AuthenticatedUser }) {
+		return this.service.getPendingAdoptRequests(req.user.userId);
+	}
+
+	@Patch('adopt/:id/respond')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	respondToAdopt(
+		@Request() req: { user: AuthenticatedUser },
+		@Param('id') id: string,
+		@Body() body: { approve: boolean },
+	) {
+		return this.service.respondToAdopt(req.user.userId, id, body.approve);
+	}
+
+	@Get('intros')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	listIntros(@Request() req: { user: AuthenticatedUser }) {
+		return this.service.listIntros(req.user.userId);
+	}
+
+	@Post('intros')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	createIntro(
+		@Request() req: { user: AuthenticatedUser },
+		@Body() body: { profileAId: string; profileBId: string; note?: string },
+	) {
+		return this.service.createIntro(req.user.userId, body);
+	}
+
+	@Get('intros/pending')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	getPendingIntros(@Request() req: { user: AuthenticatedUser }) {
+		return this.service.getPendingIntrosForCandidate(req.user.userId);
+	}
+
+	@Patch('intros/:id/respond')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	respondToIntro(
+		@Request() req: { user: AuthenticatedUser },
+		@Param('id') id: string,
+		@Body() body: { approve: boolean },
+	) {
+		return this.service.respondToIntro(req.user.userId, id, body.approve);
+	}
+
+	@Get('match/ready')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	listReadyToMatch(
+		@Request() req: { user: AuthenticatedUser },
+		@Query('limit') limit?: string,
+	) {
+		return this.service.listReadyToMatch(
+			req.user.userId,
+			limit ? Number(limit) : 40,
+		);
+	}
+
+	@Get('match/compare')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	compareProfiles(
+		@Request() req: { user: AuthenticatedUser },
+		@Query('profileAId') profileAId: string,
+		@Query('profileBId') profileBId: string,
+	) {
+		return this.service.compareProfiles(req.user.userId, profileAId, profileBId);
+	}
+
+	@Get('pipeline')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	getPipeline(@Request() req: { user: AuthenticatedUser }) {
+		return this.service.getPipeline(req.user.userId);
+	}
+
+	@Post('pipeline/assign')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	assignReferral(
+		@Request() req: { user: AuthenticatedUser },
+		@Body()
+		body: {
+			referredUserId: string;
+			assigneeUserId: string;
+			dueAt?: string;
+			note?: string;
+		},
+	) {
+		return this.service.assignReferral(req.user.userId, body);
+	}
+
+	@Get('audit-logs')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	listAuditLogs(
+		@Request() req: { user: AuthenticatedUser },
+		@Query('limit') limit?: string,
+	) {
+		return this.service.listAuditLogs(
+			req.user.userId,
+			limit ? Number(limit) : 50,
+		);
+	}
+
+	@Get('link')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	getReferralLink(@Request() req: { user: AuthenticatedUser }) {
+		return this.service.getReferralLink(req.user.userId);
+	}
+
+	@Post('edit-permission/:profileId')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	requestEditPermission(
+		@Request() req: { user: AuthenticatedUser },
+		@Param('profileId') profileId: string,
+	) {
+		return this.service.requestEditPermission(req.user.userId, profileId);
+	}
+
+	@Patch('profile/:profileId/step1')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	updateStep1(
+		@Request() req: { user: AuthenticatedUser },
+		@Param('profileId') profileId: string,
+		@Body() body: any,
+	) {
+		return this.service.updateProfileStep(req.user.userId, profileId, 1, body);
+	}
+
+	@Patch('profile/:profileId/step2')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	updateStep2(
+		@Request() req: { user: AuthenticatedUser },
+		@Param('profileId') profileId: string,
+		@Body() body: any,
+	) {
+		return this.service.updateProfileStep(req.user.userId, profileId, 2, body);
+	}
+
+	@Patch('profile/:profileId/step3')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	updateStep3(
+		@Request() req: { user: AuthenticatedUser },
+		@Param('profileId') profileId: string,
+		@Body() body: any,
+	) {
+		return this.service.updateProfileStep(req.user.userId, profileId, 3, body);
+	}
+
+	@Patch('profile/:profileId/step4')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	updateStep4(
+		@Request() req: { user: AuthenticatedUser },
+		@Param('profileId') profileId: string,
+		@Body() body: any,
+	) {
+		return this.service.updateProfileStep(req.user.userId, profileId, 4, body);
+	}
+
+	@Patch('profile/:profileId/step5')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Roles(Role.COMMUNITY_MANAGER)
+	updateStep5(
+		@Request() req: { user: AuthenticatedUser },
+		@Param('profileId') profileId: string,
+		@Body() body: any,
+	) {
+		return this.service.updateProfileStep(req.user.userId, profileId, 5, body);
+	}
+
+	// ──────────── User-protected endpoints (any authenticated user) ────────────
+
+	@Get('edit-permissions/pending')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	getPendingEditPermissions(@Request() req: { user: AuthenticatedUser }) {
+		return this.service.getPendingEditPermissions(req.user.userId);
+	}
+
+	@Patch('edit-permission/:id/respond')
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	respondToEditPermission(
+		@Request() req: { user: AuthenticatedUser },
+		@Param('id') id: string,
+		@Body() body: { approve: boolean },
+	) {
+		return this.service.respondToEditPermission(req.user.userId, id, body.approve);
+	}
+
+	// ──────────── Public endpoints (no auth) ────────────
+
+	@Get('join/:slug')
+	validateReferralSlug(@Param('slug') slug: string) {
+		return this.service.validateReferralSlug(slug);
+	}
+
+	@Post('join/:slug/signup')
+	referralSignup(
+		@Param('slug') slug: string,
+		@Body() dto: ReferralSignupDto,
+	) {
+		return this.service.referralSignup(slug, dto);
+	}
+}

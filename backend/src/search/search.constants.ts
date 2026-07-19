@@ -12,6 +12,13 @@ export const SEARCH_CITY_VALUES = [
 	'Kolkata', 'Ahmedabad', 'Jaipur', 'Surat', 'Nagpur', 'Nashik',
 ] as const;
 
+export const SEARCH_COUNTRY_VALUES = [
+	'India', 'United States', 'United Kingdom', 'Canada', 'Australia',
+	'United Arab Emirates', 'Singapore', 'Germany', 'New Zealand', 'Ireland',
+	'France', 'Netherlands', 'Switzerland', 'Japan', 'Qatar', 'Saudi Arabia',
+	'Other',
+] as const;
+
 export const MARITAL_STATUS_VALUES = [
 	'Never Married',
 	'Divorced',

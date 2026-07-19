@@ -15,7 +15,9 @@ export function PrivateRoute() {
       ? '/admin/login'
       : location.pathname.startsWith('/staff')
         ? '/staff/login'
-        : '/login';
+        : location.pathname.startsWith('/community')
+          ? '/community/login'
+          : '/login';
     return <Navigate to={to} replace />;
   }
 
@@ -25,6 +27,10 @@ export function PrivateRoute() {
 
   if (user?.role === 'STAFF' && location.pathname !== '/staff' && location.pathname !== '/forbidden') {
     return <Navigate to="/staff" replace />;
+  }
+
+  if (user?.role === 'COMMUNITY_MANAGER' && !location.pathname.startsWith('/community') && location.pathname !== '/forbidden') {
+    return <Navigate to="/community" replace />;
   }
 
   return <Outlet />;

@@ -1,3 +1,7 @@
+import { formatFullLocation, resolveLocationPart, LOCATION_OTHER } from '../app/utils/locationData';
+
+export { formatFullLocation, resolveLocationPart, LOCATION_OTHER };
+
 export const TITLES = ['Mr.', 'Ms.', 'Mrs.', 'Chi.', 'Ku.', 'Shri. ', 'Smt. ', 'Dr.', 'Er.', 'Ar.', 'Prof.', 'Late.'];
 
 export const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] focus:outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10 transition-all';
@@ -235,3 +239,39 @@ export const SEARCH_OCCUPATION_OPTIONS = [
 export const SEARCH_INCOME_RANGE_OPTIONS = [
   'Below Rs5L', 'Rs5L-Rs10L', 'Rs10L-Rs20L', 'Rs20L-Rs50L', 'Rs50L+', 'No preference',
 ];
+
+export const CURRENCY_OPTIONS = [
+  { code: 'INR', symbol: '₹', label: 'INR (₹)' },
+  { code: 'USD', symbol: '$', label: 'USD ($)' },
+  { code: 'GBP', symbol: '£', label: 'GBP (£)' },
+  { code: 'EUR', symbol: '€', label: 'EUR (€)' },
+  { code: 'AED', symbol: 'AED', label: 'AED' },
+  { code: 'AUD', symbol: 'A$', label: 'AUD (A$)' },
+  { code: 'CAD', symbol: 'C$', label: 'CAD (C$)' },
+  { code: 'SGD', symbol: 'S$', label: 'SGD (S$)' },
+  { code: 'CHF', symbol: 'CHF', label: 'CHF' },
+  { code: 'JPY', symbol: '¥', label: 'JPY (¥)' },
+  { code: 'QAR', symbol: 'QAR', label: 'QAR' },
+  { code: 'SAR', symbol: 'SAR', label: 'SAR' },
+  { code: 'NZD', symbol: 'NZ$', label: 'NZD (NZ$)' },
+];
+
+export function formatMoney(amount, currency = 'INR') {
+  if (!amount) return '';
+  const entry = CURRENCY_OPTIONS.find((c) => c.code === currency) || CURRENCY_OPTIONS[0];
+  return `${entry.symbol} ${amount}`.trim();
+}
+
+/** @deprecated Prefer formatFullLocation with city/state/country + Other fields */
+export function formatCityCountry(city, country) {
+  return formatFullLocation({ city, country });
+}
+
+/** Prefix "Late" for deceased grandparents */
+export function formatPersonName(title, name, isDeceased) {
+  const parts = [];
+  if (isDeceased) parts.push('Late');
+  if (title) parts.push(String(title).trim());
+  if (name) parts.push(String(name).trim());
+  return parts.join(' ').trim();
+}

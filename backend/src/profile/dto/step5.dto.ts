@@ -73,12 +73,28 @@ export class Step5Dto {
   @IsOptional() @IsString() paternalGrandOccupation?: string;
   @IsOptional() @IsString() paternalGrandMobile?: string;
   @IsOptional() @IsString() paternalGrandCity?: string;
+  @IsOptional() @IsBoolean() paternalGrandIsDeceased?: boolean;
+
+  @IsOptional() @IsString() paternalGrandmotherTitle?: string;
+  @IsOptional() @IsString() paternalGrandmotherName?: string;
+  @IsOptional() @IsString() paternalGrandmotherOccupation?: string;
+  @IsOptional() @IsString() paternalGrandmotherMobile?: string;
+  @IsOptional() @IsString() paternalGrandmotherCity?: string;
+  @IsOptional() @IsBoolean() paternalGrandmotherIsDeceased?: boolean;
 
   @IsOptional() @IsString() maternalGrandTitle?: string;
   @IsOptional() @IsString() maternalGrandName?: string;
   @IsOptional() @IsString() maternalGrandOccupation?: string;
   @IsOptional() @IsString() maternalGrandMobile?: string;
   @IsOptional() @IsString() maternalGrandCity?: string;
+  @IsOptional() @IsBoolean() maternalGrandIsDeceased?: boolean;
+
+  @IsOptional() @IsString() maternalGrandmotherTitle?: string;
+  @IsOptional() @IsString() maternalGrandmotherName?: string;
+  @IsOptional() @IsString() maternalGrandmotherOccupation?: string;
+  @IsOptional() @IsString() maternalGrandmotherMobile?: string;
+  @IsOptional() @IsString() maternalGrandmotherCity?: string;
+  @IsOptional() @IsBoolean() maternalGrandmotherIsDeceased?: boolean;
 
   // Nested repeatable sections (replace-all strategy)
   @IsOptional() @IsArray() @ValidateNested({ each: true }) @Type(() => SiblingItemDto)

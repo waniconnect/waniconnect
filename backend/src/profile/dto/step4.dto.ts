@@ -17,6 +17,11 @@ export class EducationItemDto {
   @IsOptional() @IsString() collegeName?: string;
   @IsOptional() @IsString() universityName?: string;
   @IsOptional() @IsString() collegeCity?: string;
+  @IsOptional() @IsString() collegeCityOther?: string;
+  @IsOptional() @IsString() collegeState?: string;
+  @IsOptional() @IsString() collegeStateOther?: string;
+  @IsOptional() @IsString() collegeCountry?: string;
+  @IsOptional() @IsString() collegeCountryOther?: string;
   @IsOptional() @IsString() cgpa?: string;
   @IsOptional() @IsInt() sortOrder?: number;
 }
@@ -27,7 +32,13 @@ export class EmploymentItemDto {
   @IsOptional() @IsString() companyName?: string;
   @IsOptional() @IsString() companyAddress?: string;
   @IsOptional() @IsString() annualIncome?: string;
+  @IsOptional() @IsString() annualIncomeCurrency?: string;
   @IsOptional() @IsString() workCity?: string;
+  @IsOptional() @IsString() workCityOther?: string;
+  @IsOptional() @IsString() workState?: string;
+  @IsOptional() @IsString() workStateOther?: string;
+  @IsOptional() @IsString() workCountry?: string;
+  @IsOptional() @IsString() workCountryOther?: string;
   @IsOptional() @IsBoolean() isCurrent?: boolean;
   @IsOptional() @IsInt() sortOrder?: number;
 }
@@ -38,6 +49,7 @@ export class BusinessItemDto {
   @IsOptional() @IsString() businessType?: string;
   @IsOptional() @IsString() businessNature?: string;
   @IsOptional() @IsString() annualTurnover?: string;
+  @IsOptional() @IsString() annualTurnoverCurrency?: string;
   @IsOptional() @IsString() employeeCount?: string;
   @IsOptional() @IsBoolean() isCurrent?: boolean;
   @IsOptional() @IsInt() sortOrder?: number;
@@ -47,6 +59,7 @@ export class IncomeSourceItemDto {
   @IsOptional() @IsString() source?: string;
   @IsOptional() @IsString() sourceOther?: string;
   @IsOptional() @IsString() amount?: string;
+  @IsOptional() @IsString() amountCurrency?: string;
   @IsOptional() @IsInt() sortOrder?: number;
 }
 
@@ -59,7 +72,13 @@ export class Step4Dto {
   @IsOptional() @IsArray() @IsString({ each: true }) leaveDaysCustom?: string[];
   @IsOptional() @IsString() occupation?: string;
   @IsOptional() @IsString() annualIncome?: string;
+  @IsOptional() @IsString() annualIncomeCurrency?: string;
   @IsOptional() @IsString() workCity?: string;
+  @IsOptional() @IsString() workCityOther?: string;
+  @IsOptional() @IsString() workState?: string;
+  @IsOptional() @IsString() workStateOther?: string;
+  @IsOptional() @IsString() workCountry?: string;
+  @IsOptional() @IsString() workCountryOther?: string;
   @IsOptional() @IsString() studentCourse?: string;
   @IsOptional() @IsString() expectedYear?: string;
   @IsOptional() @IsString() notWorkingReason?: string;

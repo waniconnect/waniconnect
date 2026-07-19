@@ -65,7 +65,11 @@ export async function subscribeToPush() {
     throw error;
   }
 
-  const registration = await navigator.serviceWorker.register('/sw.js');
+  let registration = await navigator.serviceWorker.getRegistration('/sw.js');
+  if (!registration) {
+    registration = await navigator.serviceWorker.register('/sw.js');
+  }
+  await navigator.serviceWorker.ready;
   let subscription = await registration.pushManager.getSubscription();
 
   if (!subscription) {

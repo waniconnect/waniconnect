@@ -1,0 +1,230 @@
+import { useEffect, useMemo, useState } from 'react';
+import toast from 'react-hot-toast';
+import {
+  GitCompare,
+  Loader2,
+  Sparkles,
+} from 'lucide-react';
+import {
+  listReadyToMatch,
+  compareProfiles,
+  createIntro,
+} from '../../services/communityService';
+
+const BRAND = '#6B1428';
+
+function FieldRow({ label, a, b }) {
+  const same = a != null && b != null && String(a) === String(b);
+  return (
+    <div className="grid grid-cols-3 gap-2 py-2 border-b border-[#F1F5F9] dark:border-[#2a2e3d] text-sm">
+      <p className="text-xs text-[#94A3B8] self-center">{label}</p>
+      <p className={`font-medium ${same ? 'text-emerald-700 dark:text-emerald-400' : ''}`}>{a ?? '—'}</p>
+      <p className={`font-medium ${same ? 'text-emerald-700 dark:text-emerald-400' : ''}`}>{b ?? '—'}</p>
+    </div>
+  );
+}
+
+export function CommunityMatchScreen() {
+  const [ready, setReady] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState([]);
+  const [compare, setCompare] = useState(null);
+  const [comparing, setComparing] = useState(false);
+  const [note, setNote] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [orgRole, setOrgRole] = useState('STAFF');
+  const [genderFilter, setGenderFilter] = useState('all');
+
+  useEffect(() => {
+    listReadyToMatch({ limit: 60 })
+      .then((data) => {
+        setReady(data.items || []);
+        setOrgRole(data.orgRole || 'STAFF');
+      })
+      .catch(() => toast.error('Failed to load ready profiles'))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const filtered = useMemo(() => {
+    if (genderFilter === 'all') return ready;
+    return ready.filter((p) => p.gender === genderFilter);
+  }, [ready, genderFilter]);
+
+  const toggleSelect = (profileId) => {
+    setSelected((prev) => {
+      if (prev.includes(profileId)) return prev.filter((id) => id !== profileId);
+      if (prev.length >= 2) return [prev[1], profileId];
+      return [...prev, profileId];
+    });
+    setCompare(null);
+  };
+
+  const runCompare = async () => {
+    if (selected.length !== 2) {
+      toast.error('Select exactly two profiles');
+      return;
+    }
+    setComparing(true);
+    try {
+      const data = await compareProfiles(selected[0], selected[1]);
+      setCompare(data);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Compare failed');
+    } finally {
+      setComparing(false);
+    }
+  };
+
+  const suggestIntro = async () => {
+    if (!compare?.canCreateIntro) {
+      toast.error('Only community admins can create intros');
+      return;
+    }
+    setCreating(true);
+    try {
+      await createIntro({
+        profileAId: compare.a.profileId,
+        profileBId: compare.b.profileId,
+        note: note.trim() || undefined,
+      });
+      toast.success('Intro proposed — candidates will approve in Settings');
+      setNote('');
+      setSelected([]);
+      setCompare(null);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to create intro');
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  return (
+    <div className="w-full space-y-4 text-[#1A1A1A] dark:text-[#E8EAED]">
+        <div className="flex flex-wrap gap-2 items-center">
+          {['all', 'Male', 'Female'].map((g) => (
+            <button
+              key={g}
+              type="button"
+              onClick={() => setGenderFilter(g)}
+              className={`h-8 px-3 rounded-lg text-xs font-semibold ${
+                genderFilter === g ? 'bg-[#6B1428] text-white' : 'border border-[#E8DFD4] dark:border-[#3d4260]'
+              }`}
+            >
+              {g === 'all' ? 'All' : g}
+            </button>
+          ))}
+          <span className="text-xs text-[#94A3B8] ml-auto">{selected.length}/2 selected</span>
+          <button
+            type="button"
+            disabled={selected.length !== 2 || comparing}
+            onClick={runCompare}
+            className="h-9 px-4 rounded-xl text-white text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+            style={{ background: BRAND }}
+          >
+            {comparing ? <Loader2 className="w-4 h-4 animate-spin" /> : <GitCompare className="w-4 h-4" />}
+            Compare
+          </button>
+        </div>
+
+        {loading ? (
+          <div className="py-16 text-center text-[#94A3B8]">Loading ready profiles…</div>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {filtered.map((p) => {
+              const active = selected.includes(p.profileId);
+              return (
+                <button
+                  key={p.profileId}
+                  type="button"
+                  onClick={() => toggleSelect(p.profileId)}
+                  className={`text-left rounded-2xl border p-4 transition-colors ${
+                    active
+                      ? 'border-[#6B1428] bg-[#6B142812] dark:bg-[#E8D5A320]'
+                      : 'border-[#E8DFD4] dark:border-[#2a2e3d] bg-white dark:bg-[#1c1f2e]'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-semibold">{p.fullName}</p>
+                      <p className="text-xs text-[#94A3B8] mt-0.5">
+                        {p.age ? `${p.age} yrs` : '—'} · {p.gender || '—'} · {p.currentCity || '—'}
+                      </p>
+                    </div>
+                    <span className="text-[10px] font-bold text-[#6B1428] dark:text-[#E8D5A3]">
+                      {Math.round(p.completion || 0)}%
+                    </span>
+                  </div>
+                  <p className="text-[11px] mt-2 text-[#64748B]">
+                    {p.originManager?.groupName || '—'} · {p.crmStatus || '—'}
+                  </p>
+                  <p className="text-[11px] text-[#94A3B8] mt-1 truncate">
+                    {p.occupation || '—'} · {p.community || '—'}
+                  </p>
+                </button>
+              );
+            })}
+            {filtered.length === 0 && (
+              <p className="col-span-full text-center text-[#94A3B8] py-10">
+                No ready-to-match profiles yet. Mark referrals READY_TO_MATCH or raise completion ≥80%.
+              </p>
+            )}
+          </div>
+        )}
+
+        {compare && (
+          <section className="rounded-2xl border border-[#E8DFD4] dark:border-[#2a2e3d] bg-white dark:bg-[#1c1f2e] p-5 shadow-sm">
+            <div className="flex items-center gap-2 mb-3">
+              <Sparkles className="w-4 h-4 text-[#6B1428] dark:text-[#E8D5A3]" />
+              <h2 className="font-semibold">Side-by-side compare</h2>
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-xs font-bold uppercase tracking-wide text-[#94A3B8] mb-1">
+              <span>Field</span>
+              <span>{compare.a.fullName}</span>
+              <span>{compare.b.fullName}</span>
+            </div>
+            <FieldRow label="Age" a={compare.a.age} b={compare.b.age} />
+            <FieldRow label="Gender" a={compare.a.gender} b={compare.b.gender} />
+            <FieldRow label="Community" a={compare.a.community} b={compare.b.community} />
+            <FieldRow label="City" a={compare.a.currentCity} b={compare.b.currentCity} />
+            <FieldRow label="Manglik" a={compare.a.manglik} b={compare.b.manglik} />
+            <FieldRow label="Gotra" a={compare.a.gotra} b={compare.b.gotra} />
+            <FieldRow label="Occupation" a={compare.a.occupation} b={compare.b.occupation} />
+            <FieldRow label="Income" a={compare.a.annualIncome} b={compare.b.annualIncome} />
+            <FieldRow label="Completion" a={`${compare.a.completion}%`} b={`${compare.b.completion}%`} />
+            <FieldRow label="Brought by" a={compare.a.originManager?.groupName} b={compare.b.originManager?.groupName} />
+
+            <div className="flex flex-wrap gap-2 mt-3 text-xs">
+              {compare.signals?.oppositeGender && (
+                <span className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">Opposite gender</span>
+              )}
+              {compare.signals?.sameCommunity && (
+                <span className="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">Same community</span>
+              )}
+              {compare.signals?.bothReady && (
+                <span className="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">Both ready</span>
+              )}
+            </div>
+
+            <div className="mt-4 space-y-2">
+              <textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                rows={2}
+                placeholder="Optional note for candidates"
+                className="w-full rounded-xl border border-[#E8DFD4] dark:border-[#3d4260] bg-transparent px-3 py-2 text-sm"
+              />
+              <button
+                type="button"
+                disabled={creating || orgRole !== 'ADMIN'}
+                onClick={suggestIntro}
+                className="h-10 px-4 rounded-xl text-white text-sm font-semibold disabled:opacity-50"
+                style={{ background: BRAND }}
+              >
+                {creating ? 'Proposing…' : orgRole === 'ADMIN' ? 'Suggest intro' : 'Admin only: suggest intro'}
+              </button>
+            </div>
+          </section>
+        )}
+    </div>
+  );
+}

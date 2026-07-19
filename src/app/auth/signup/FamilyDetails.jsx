@@ -2,6 +2,8 @@
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '../../components/ui/select';
+import { GrandparentBlock } from '../../components/GrandparentBlock';
+import { StoredPhoneInput } from '../../components/PhoneInput';
 import { TITLES, FAMILY_TYPE_OPTIONS, SIBLING_TYPE_OPTIONS } from '../../../config/constants';
 
 const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] focus:outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10 transition-all';
@@ -82,7 +84,7 @@ export function SignupStep5({
       {/* â”€â”€ Father's Details â”€â”€ */}
       <div>
         <SectionHeader icon={User} title="Father's Details" />
-        <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
+        <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
           <div>
             <Label>Title</Label>
             <TitleSelect value={f.fatherTitle} onChange={(v) => set('fatherTitle', v)} />
@@ -96,8 +98,7 @@ export function SignupStep5({
             <input type="text" value={f.fatherOccupation} onChange={(e) => set('fatherOccupation', e.target.value)} placeholder="e.g. Business, Government Service" className={inputCls} />
           </div>
           <div className="col-span-2">
-            <Label>Mobile Number</Label>
-            <input type="tel" value={f.fatherMobile} onChange={(e) => set('fatherMobile', e.target.value)} placeholder="+91 XXXXX XXXXX" className={inputCls} />
+            <StoredPhoneInput label="Mobile Number" value={f.fatherMobile} onChange={(v) => set('fatherMobile', v)} placeholder="Phone number" />
           </div>
           <div>
             <Label>City</Label>
@@ -111,7 +112,7 @@ export function SignupStep5({
       {/* â”€â”€ Mother's Details â”€â”€ */}
       <div>
         <SectionHeader icon={User} title="Mother's Details" />
-        <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
+        <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
           <div>
             <Label>Title</Label>
             <TitleSelect value={f.motherTitle} onChange={(v) => set('motherTitle', v)} />
@@ -125,8 +126,7 @@ export function SignupStep5({
             <input type="text" value={f.motherOccupation} onChange={(e) => set('motherOccupation', e.target.value)} placeholder="e.g. Homemaker, Teacher" className={inputCls} />
           </div>
           <div className="col-span-2">
-            <Label>Mobile Number</Label>
-            <input type="tel" value={f.motherMobile} onChange={(e) => set('motherMobile', e.target.value)} placeholder="+91 XXXXX XXXXX" className={inputCls} />
+            <StoredPhoneInput label="Mobile Number" value={f.motherMobile} onChange={(v) => set('motherMobile', v)} placeholder="Phone number" />
           </div>
           <div>
             <Label>City</Label>
@@ -176,7 +176,7 @@ export function SignupStep5({
                   </button>
                 </div>
                 {/* Basic fields */}
-                <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
+                <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
                   <div>
                     <Label>Title</Label>
                     <TitleSelect value={sib.title} onChange={(v) => setSib(idx, 'title', v)} />
@@ -191,7 +191,7 @@ export function SignupStep5({
                   </div>
                   <div className="col-span-2">
                     <Label>Mobile Number</Label>
-                    <input type="tel" value={sib.mobile} onChange={(e) => setSib(idx, 'mobile', e.target.value)} placeholder="+91 XXXXX XXXXX" className={inputCls} />
+                    <StoredPhoneInput label="Mobile Number" value={sib.mobile} onChange={(v) => setSib(idx, 'mobile', v)} placeholder="Phone number" />
                   </div>
                   <div>
                     <Label>City</Label>
@@ -217,7 +217,7 @@ export function SignupStep5({
                     <p className="text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF]">
                       {sib.type === 'Brother' ? "Brother's Wife" : "Sister's Husband"}
                     </p>
-                    <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
+                    <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
                       <div>
                         <Label>Title</Label>
                         <TitleSelect value={sib.spouseTitle} onChange={(v) => setSib(idx, 'spouseTitle', v)} />
@@ -232,7 +232,7 @@ export function SignupStep5({
                       </div>
                       <div className="col-span-2">
                         <Label>Spouse Mobile</Label>
-                        <input type="tel" value={sib.spouseMobile} onChange={(e) => setSib(idx, 'spouseMobile', e.target.value)} placeholder="+91 XXXXX XXXXX" className={inputCls} />
+                        <StoredPhoneInput label="Spouse Mobile" value={sib.spouseMobile} onChange={(v) => setSib(idx, 'spouseMobile', v)} placeholder="Phone number" />
                       </div>
                       <div>
                         <Label>Spouse City</Label>
@@ -244,7 +244,7 @@ export function SignupStep5({
                       </div>
                     </div>
                     <p className="text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF] mt-1">Father-in-Law</p>
-                    <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
+                    <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
                       <div>
                         <Label>Title</Label>
                         <TitleSelect value={sib.filTitle} onChange={(v) => setSib(idx, 'filTitle', v)} />
@@ -259,7 +259,7 @@ export function SignupStep5({
                       </div>
                       <div className="col-span-2">
                         <Label>Mobile Number</Label>
-                        <input type="tel" value={sib.filMobile} onChange={(e) => setSib(idx, 'filMobile', e.target.value)} placeholder="+91 XXXXX XXXXX" className={inputCls} />
+                        <StoredPhoneInput label="Mobile Number" value={sib.filMobile} onChange={(v) => setSib(idx, 'filMobile', v)} placeholder="Phone number" />
                       </div>
                       <div>
                         <Label>City</Label>
@@ -276,61 +276,19 @@ export function SignupStep5({
 
       <div className="h-px bg-[#F3F4F6]" />
 
-      {/* â”€â”€ Paternal Grandfather â”€â”€ */}
-      <div>
-        <SectionHeader icon={User} title="Paternal Grandfather" />
-        <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
-          <div>
-            <Label>Title</Label>
-            <TitleSelect value={f.paternalGrandTitle} onChange={(v) => set('paternalGrandTitle', v)} />
-          </div>
-          <div>
-            <Label>Full Name</Label>
-            <input type="text" value={f.paternalGrandName} onChange={(e) => set('paternalGrandName', e.target.value)} placeholder="Full name" className={inputCls} />
-          </div>
-          <div>
-            <Label>Occupation</Label>
-            <input type="text" value={f.paternalGrandOccupation} onChange={(e) => set('paternalGrandOccupation', e.target.value)} placeholder="e.g. Retired Farmer" className={inputCls} />
-          </div>
-          <div className="col-span-2">
-            <Label>Mobile Number</Label>
-            <input type="tel" value={f.paternalGrandMobile} onChange={(e) => set('paternalGrandMobile', e.target.value)} placeholder="+91 XXXXX XXXXX" className={inputCls} />
-          </div>
-          <div>
-            <Label>City</Label>
-            <input type="text" value={f.paternalGrandCity} onChange={(e) => set('paternalGrandCity', e.target.value)} placeholder="e.g. Nashik" className={inputCls} />
-          </div>
-        </div>
-      </div>
+      <GrandparentBlock f={f} set={set} prefix="paternalGrand" title="Paternal Grandfather" />
 
       <div className="h-px bg-[#F3F4F6]" />
 
-      {/* â”€â”€ Maternal Grandfather â”€â”€ */}
-      <div>
-        <SectionHeader icon={User} title="Maternal Grandfather" />
-        <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
-          <div>
-            <Label>Title</Label>
-            <TitleSelect value={f.maternalGrandTitle} onChange={(v) => set('maternalGrandTitle', v)} />
-          </div>
-          <div>
-            <Label>Full Name</Label>
-            <input type="text" value={f.maternalGrandName} onChange={(e) => set('maternalGrandName', e.target.value)} placeholder="Full name" className={inputCls} />
-          </div>
-          <div>
-            <Label>Occupation</Label>
-            <input type="text" value={f.maternalGrandOccupation} onChange={(e) => set('maternalGrandOccupation', e.target.value)} placeholder="e.g. Retired Teacher" className={inputCls} />
-          </div>
-          <div className="col-span-2">
-            <Label>Mobile Number</Label>
-            <input type="tel" value={f.maternalGrandMobile} onChange={(e) => set('maternalGrandMobile', e.target.value)} placeholder="+91 XXXXX XXXXX" className={inputCls} />
-          </div>
-          <div>
-            <Label>City</Label>
-            <input type="text" value={f.maternalGrandCity} onChange={(e) => set('maternalGrandCity', e.target.value)} placeholder="e.g. Aurangabad" className={inputCls} />
-          </div>
-        </div>
-      </div>
+      <GrandparentBlock f={f} set={set} prefix="paternalGrandmother" title="Paternal Grandmother" />
+
+      <div className="h-px bg-[#F3F4F6]" />
+
+      <GrandparentBlock f={f} set={set} prefix="maternalGrand" title="Maternal Grandfather" />
+
+      <div className="h-px bg-[#F3F4F6]" />
+
+      <GrandparentBlock f={f} set={set} prefix="maternalGrandmother" title="Maternal Grandmother" />
 
       <div className="h-px bg-[#F3F4F6]" />
 
@@ -361,7 +319,7 @@ export function SignupStep5({
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
-                <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
+                <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
                   <div>
                     <Label>Title</Label>
                     <TitleSelect value={k.title} onChange={(v) => setKaka(idx, 'title', v)} />
@@ -376,7 +334,7 @@ export function SignupStep5({
                   </div>
                   <div className="col-span-2">
                     <Label>Mobile Number</Label>
-                    <input type="tel" value={k.mobile} onChange={(e) => setKaka(idx, 'mobile', e.target.value)} placeholder="+91 XXXXX XXXXX" className={inputCls} />
+                    <StoredPhoneInput label="Mobile Number" value={k.mobile} onChange={(v) => setKaka(idx, 'mobile', v)} placeholder="Phone number" />
                   </div>
                   <div>
                     <Label>City</Label>
@@ -418,7 +376,7 @@ export function SignupStep5({
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
-                <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
+                <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
                   <div>
                     <Label>Title</Label>
                     <TitleSelect value={m.title} onChange={(v) => setMama(idx, 'title', v)} />
@@ -433,7 +391,7 @@ export function SignupStep5({
                   </div>
                   <div className="col-span-2">
                     <Label>Contact Number</Label>
-                    <input type="tel" value={m.mobile} onChange={(e) => setMama(idx, 'mobile', e.target.value)} placeholder="+91 XXXXX XXXXX" className={inputCls} />
+                    <StoredPhoneInput label="Mobile Number" value={m.mobile} onChange={(v) => setMama(idx, 'mobile', v)} placeholder="Phone number" />
                   </div>
                   <div>
                     <Label>City</Label>
@@ -475,7 +433,7 @@ export function SignupStep5({
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
-                <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
+                <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
                   <div>
                     <Label>Title</Label>
                     <TitleSelect value={fv.title} onChange={(v) => setFuva(idx, 'title', v)} />
@@ -490,7 +448,7 @@ export function SignupStep5({
                   </div>
                   <div className="col-span-2">
                     <Label>Mobile Number</Label>
-                    <input type="tel" value={fv.mobile} onChange={(e) => setFuva(idx, 'mobile', e.target.value)} placeholder="+91 XXXXX XXXXX" className={inputCls} />
+                    <StoredPhoneInput label="Mobile Number" value={fv.mobile} onChange={(v) => setFuva(idx, 'mobile', v)} placeholder="Phone number" />
                   </div>
                   <div>
                     <Label>City</Label>
@@ -532,7 +490,7 @@ export function SignupStep5({
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
-                <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
+                <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
                   <div>
                     <Label>Title</Label>
                     <TitleSelect value={mv.title} onChange={(v) => setMavsa(idx, 'title', v)} />
@@ -547,7 +505,7 @@ export function SignupStep5({
                   </div>
                   <div className="col-span-2">
                     <Label>Contact Number</Label>
-                    <input type="tel" value={mv.mobile} onChange={(e) => setMavsa(idx, 'mobile', e.target.value)} placeholder="+91 XXXXX XXXXX" className={inputCls} />
+                    <StoredPhoneInput label="Mobile Number" value={mv.mobile} onChange={(v) => setMavsa(idx, 'mobile', v)} placeholder="Phone number" />
                   </div>
                   <div>
                     <Label>City</Label>
@@ -605,7 +563,7 @@ export function SignupStep5({
                       className={inputCls}
                     />
                   </div>
-                  <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
+                  <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
                     <div>
                       <Label>Title</Label>
                       <TitleSelect value={rel.title} onChange={(v) => setCustomRel(idx, 'title', v)} />
@@ -620,7 +578,7 @@ export function SignupStep5({
                     </div>
                     <div className="col-span-2">
                       <Label>Mobile Number</Label>
-                      <input type="tel" value={rel.mobile} onChange={(e) => setCustomRel(idx, 'mobile', e.target.value)} placeholder="+91 XXXXX XXXXX" className={inputCls} />
+                      <StoredPhoneInput label="Mobile Number" value={rel.mobile} onChange={(v) => setCustomRel(idx, 'mobile', v)} placeholder="Phone number" />
                     </div>
                     <div>
                       <Label>City</Label>

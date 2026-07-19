@@ -2,9 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Heart, MapPin, User, GraduationCap, Briefcase, Sparkles } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
+import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
 import { getSharedProfile } from '../../services/shareProfileService';
-
-const FALLBACK_PHOTO = 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=1080&q=80';
 
 export function ShareProfile() {
   const { slug, code } = useParams();
@@ -108,11 +107,15 @@ export function ShareProfile() {
         <div className='grid grid-cols-1 md:grid-cols-2 gap-5'>
           <div className='bg-white rounded-2xl overflow-hidden shadow-[0px_2px_12px_rgba(0,0,0,0.05)]'>
             <div className='relative' style={{ aspectRatio: '3/4' }}>
-              <ImageWithFallback
-                src={profile.photoUrl || FALLBACK_PHOTO}
-                alt={profile.fullName}
-                className='w-full h-full object-cover'
-              />
+              {profile.photoUrl ? (
+                <ImageWithFallback
+                  src={profile.photoUrl}
+                  alt={profile.fullName}
+                  className='w-full h-full object-cover'
+                />
+              ) : (
+                <NoPhotoPlaceholder className='w-full h-full' iconClassName='w-14 h-14' />
+              )}
               <div className='absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/70 to-transparent' />
               <div className='absolute left-4 right-4 bottom-4'>
                 <h2 className='text-white text-xl font-semibold'>

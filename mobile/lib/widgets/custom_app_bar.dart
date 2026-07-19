@@ -1,2 +1,0 @@
-// Custom app bar widget
-

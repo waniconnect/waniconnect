@@ -4,17 +4,31 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { InteractionType, PhotoVisibility, Role } from '@prisma/client';
+import { InteractionType, OtpPurpose, PhotoVisibility, Role } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
+import { randomInt } from 'crypto';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
+import { EmailService } from '../email/email.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { WhatsAppService } from '../whatsapp/whatsapp.service';
 import { ChangeSettingsPasswordDto } from './dto/change-settings-password.dto';
+import {
+  ConfirmContactVerifyDto,
+  ConfirmEmailChangeDto,
+  ConfirmPhoneChangeDto,
+  RequestEmailChangeDto,
+  RequestPhoneChangeDto,
+} from './dto/request-contact-change.dto';
 import { UpdateSettingsAccountDto } from './dto/update-settings-account.dto';
 import { UpdateSettingsPreferencesDto } from './dto/update-settings-preferences.dto';
 
 @Injectable()
 export class SettingsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly emailService: EmailService,
+    private readonly whatsAppService: WhatsAppService,
+  ) {}
 
   async getSettingsOverview(actor: AuthenticatedUser) {
     const { user, profile, settings } = await this.getContext(actor);
@@ -38,6 +52,12 @@ export class SettingsService {
         fullName: user.fullName || profile?.candidateFullName || '',
         email: user.email || profile?.candidateEmail || '',
         phone: user.phone || profile?.candidatePhone || '',
+        phoneCountryCode: user.phoneCountryCode || profile?.candidatePhoneCountryCode || '91',
+        emailVerified: Boolean(user.emailVerified),
+        phoneVerified: Boolean(user.phoneVerified),
+        pendingEmail: user.pendingEmail || null,
+        pendingPhone: user.pendingPhone || null,
+        pendingPhoneCountryCode: user.pendingPhoneCountryCode || null,
         about: profile?.about || '',
         memberSince: user.createdAt,
         plan: 'Free',
@@ -139,32 +159,22 @@ export class SettingsService {
     const cleanEmail = dto.email?.trim().toLowerCase();
     const cleanPhone = dto.phone?.replace(/\D/g, '');
 
-    if (cleanEmail && cleanEmail !== user.email) {
-      const conflict = await this.prisma.user.findFirst({
-        where: { email: cleanEmail, NOT: { id: user.id } },
-        select: { id: true },
-      });
-      if (conflict) {
-        throw new BadRequestException('Email already in use');
-      }
+    if (cleanEmail && cleanEmail !== (user.email || '').toLowerCase()) {
+      throw new BadRequestException(
+        'Email can only be changed with OTP verification. Use contact change endpoints.',
+      );
     }
 
-    if (cleanPhone && cleanPhone !== user.phone) {
-      const conflict = await this.prisma.user.findFirst({
-        where: { phone: cleanPhone, NOT: { id: user.id } },
-        select: { id: true },
-      });
-      if (conflict) {
-        throw new BadRequestException('Phone already in use');
-      }
+    if (cleanPhone && cleanPhone !== (user.phone || '').replace(/\D/g, '')) {
+      throw new BadRequestException(
+        'Phone can only be changed with OTP verification. Use contact change endpoints.',
+      );
     }
 
     const updatedUser = await this.prisma.user.update({
       where: { id: user.id },
       data: {
         fullName: dto.fullName?.trim() || undefined,
-        email: cleanEmail || undefined,
-        phone: cleanPhone || undefined,
       },
     });
 
@@ -179,6 +189,524 @@ export class SettingsService {
       user: this.safeUser(updatedUser),
       profileId: profile?.id || null,
     };
+  }
+
+  async requestEmailChange(actor: AuthenticatedUser, dto: RequestEmailChangeDto) {
+    const { user } = await this.getContext(actor);
+    const email = dto.email.trim().toLowerCase();
+
+    if (email === (user.email || '').toLowerCase()) {
+      throw new BadRequestException('This is already your current email');
+    }
+
+    const conflict = await this.prisma.user.findFirst({
+      where: { email, NOT: { id: user.id } },
+      select: { id: true },
+    });
+    if (conflict) {
+      throw new BadRequestException('Email already in use');
+    }
+
+    await this.assertOtpSendRateLimit({ email });
+
+    const code = this.generateOtpCode();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: user.id },
+        data: { pendingEmail: email },
+      }),
+      this.prisma.otpCode.create({
+        data: {
+          userId: user.id,
+          email,
+          purpose: OtpPurpose.EMAIL_VERIFY,
+          code,
+          expiresAt,
+        },
+      }),
+    ]);
+
+    await this.emailService.sendOtpEmail(email, code);
+
+    return {
+      success: true,
+      message: 'OTP sent to the new email address',
+      pendingEmail: email,
+    };
+  }
+
+  async confirmEmailChange(actor: AuthenticatedUser, dto: ConfirmEmailChangeDto) {
+    const { user, profile } = await this.getContext(actor);
+    const email = dto.email.trim().toLowerCase();
+
+    if (!user.pendingEmail || user.pendingEmail.toLowerCase() !== email) {
+      throw new BadRequestException('No pending email change for this address. Request a new OTP.');
+    }
+
+    const otp = await this.prisma.otpCode.findFirst({
+      where: {
+        userId: user.id,
+        email,
+        purpose: OtpPurpose.EMAIL_VERIFY,
+        code: dto.code.trim(),
+        used: false,
+        expiresAt: { gt: new Date() },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    if (!otp) {
+      throw new BadRequestException('Invalid or expired OTP');
+    }
+
+    const conflict = await this.prisma.user.findFirst({
+      where: { email, NOT: { id: user.id } },
+      select: { id: true },
+    });
+    if (conflict) {
+      throw new BadRequestException('Email already in use');
+    }
+
+    const updatedUser = await this.prisma.$transaction(async (tx) => {
+      await tx.otpCode.update({
+        where: { id: otp.id },
+        data: { used: true },
+      });
+
+      const next = await tx.user.update({
+        where: { id: user.id },
+        data: {
+          email,
+          emailVerified: true,
+          pendingEmail: null,
+        },
+      });
+
+      if (profile) {
+        await tx.profile.update({
+          where: { id: profile.id },
+          data: { candidateEmail: email },
+        });
+      }
+
+      return next;
+    });
+
+    return {
+      success: true,
+      message: 'Email updated and verified',
+      user: this.safeUser(updatedUser),
+      profileId: profile?.id || null,
+    };
+  }
+
+  async requestPhoneChange(actor: AuthenticatedUser, dto: RequestPhoneChangeDto) {
+    const { user } = await this.getContext(actor);
+    const phone = dto.phone.replace(/\D/g, '');
+    const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
+    const toE164 = this.whatsAppService.buildE164(phoneCountryCode, phone);
+
+    if (
+      phone === (user.phone || '').replace(/\D/g, '')
+      && phoneCountryCode === this.normalizeCountryCode(user.phoneCountryCode)
+    ) {
+      throw new BadRequestException('This is already your current phone number');
+    }
+
+    const conflict = await this.prisma.user.findFirst({
+      where: { phone, NOT: { id: user.id } },
+      select: { id: true },
+    });
+    if (conflict) {
+      throw new BadRequestException('Phone already in use');
+    }
+
+    await this.assertOtpSendRateLimit({ phone, phoneCountryCode });
+
+    const code = this.generateOtpCode();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+    const [, otpRecord] = await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          pendingPhone: phone,
+          pendingPhoneCountryCode: phoneCountryCode,
+        },
+      }),
+      this.prisma.otpCode.create({
+        data: {
+          userId: user.id,
+          phone,
+          phoneCountryCode,
+          purpose: OtpPurpose.PHONE_VERIFY,
+          code,
+          expiresAt,
+        },
+      }),
+    ]);
+
+    let sendResult;
+    try {
+      sendResult = await this.whatsAppService.sendOtp({
+        toE164,
+        code,
+      });
+    } catch (error) {
+      // Do not leave an unusable pending change or count a failed delivery
+      // against the user's resend allowance.
+      await this.prisma.$transaction([
+        this.prisma.otpCode.deleteMany({ where: { id: otpRecord.id } }),
+        this.prisma.user.updateMany({
+          where: {
+            id: user.id,
+            pendingPhone: phone,
+            pendingPhoneCountryCode: phoneCountryCode,
+          },
+          data: {
+            pendingPhone: null,
+            pendingPhoneCountryCode: null,
+          },
+        }),
+      ]);
+      throw error;
+    }
+
+    const response: {
+      success: boolean;
+      message: string;
+      pendingPhone: string;
+      pendingPhoneCountryCode: string;
+      devOtp?: string;
+    } = {
+      success: true,
+      message: sendResult.usedDevBypass
+        ? 'OTP generated (WhatsApp not ready — use Dev OTP)'
+        : 'OTP sent via WhatsApp to the new number',
+      pendingPhone: phone,
+      pendingPhoneCountryCode: phoneCountryCode,
+    };
+
+    if (sendResult.usedDevBypass) {
+      response.devOtp = code;
+    }
+
+    return response;
+  }
+
+  async confirmPhoneChange(actor: AuthenticatedUser, dto: ConfirmPhoneChangeDto) {
+    const { user, profile } = await this.getContext(actor);
+    const phone = dto.phone.replace(/\D/g, '');
+    const phoneCountryCode = this.normalizeCountryCode(
+      dto.phoneCountryCode || user.pendingPhoneCountryCode,
+    );
+
+    if (
+      !user.pendingPhone
+      || user.pendingPhone !== phone
+      || this.normalizeCountryCode(user.pendingPhoneCountryCode) !== phoneCountryCode
+    ) {
+      throw new BadRequestException('No pending phone change for this number. Request a new OTP.');
+    }
+
+    const otp = await this.prisma.otpCode.findFirst({
+      where: {
+        userId: user.id,
+        phone,
+        phoneCountryCode,
+        purpose: OtpPurpose.PHONE_VERIFY,
+        code: dto.code.trim(),
+        used: false,
+        expiresAt: { gt: new Date() },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    if (!otp) {
+      throw new BadRequestException('Invalid or expired OTP');
+    }
+
+    const conflict = await this.prisma.user.findFirst({
+      where: { phone, NOT: { id: user.id } },
+      select: { id: true },
+    });
+    if (conflict) {
+      throw new BadRequestException('Phone already in use');
+    }
+
+    const updatedUser = await this.prisma.$transaction(async (tx) => {
+      await tx.otpCode.update({
+        where: { id: otp.id },
+        data: { used: true },
+      });
+
+      const next = await tx.user.update({
+        where: { id: user.id },
+        data: {
+          phone,
+          phoneCountryCode,
+          phoneVerified: true,
+          pendingPhone: null,
+          pendingPhoneCountryCode: null,
+        },
+      });
+
+      if (profile) {
+        await tx.profile.update({
+          where: { id: profile.id },
+          data: {
+            candidatePhone: phone,
+            candidatePhoneCountryCode: phoneCountryCode,
+            candidatePhoneVerified: true,
+          },
+        });
+      }
+
+      return next;
+    });
+
+    return {
+      success: true,
+      message: 'Phone updated and verified',
+      user: this.safeUser(updatedUser),
+      profileId: profile?.id || null,
+    };
+  }
+
+  /** Send OTP to the account's current email so it can be marked verified. */
+  async requestEmailVerify(actor: AuthenticatedUser) {
+    const { user } = await this.getContext(actor);
+    const email = (user.email || '').trim().toLowerCase();
+
+    if (!email) {
+      throw new BadRequestException('No email on your account. Add one via Change email first.');
+    }
+    if (user.emailVerified) {
+      throw new BadRequestException('Email is already verified');
+    }
+
+    await this.assertOtpSendRateLimit({ email });
+
+    const code = this.generateOtpCode();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+    await this.prisma.otpCode.create({
+      data: {
+        userId: user.id,
+        email,
+        purpose: OtpPurpose.EMAIL_VERIFY,
+        code,
+        expiresAt,
+      },
+    });
+
+    await this.emailService.sendOtpEmail(email, code);
+
+    return {
+      success: true,
+      message: 'OTP sent to your email',
+      email,
+    };
+  }
+
+  async confirmEmailVerify(actor: AuthenticatedUser, dto: ConfirmContactVerifyDto) {
+    const { user, profile } = await this.getContext(actor);
+    const email = (user.email || '').trim().toLowerCase();
+
+    if (!email) {
+      throw new BadRequestException('No email on your account');
+    }
+    if (user.emailVerified) {
+      throw new BadRequestException('Email is already verified');
+    }
+
+    const otp = await this.prisma.otpCode.findFirst({
+      where: {
+        userId: user.id,
+        email,
+        purpose: OtpPurpose.EMAIL_VERIFY,
+        code: dto.code.trim(),
+        used: false,
+        expiresAt: { gt: new Date() },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    if (!otp) {
+      throw new BadRequestException('Invalid or expired OTP');
+    }
+
+    const updatedUser = await this.prisma.$transaction(async (tx) => {
+      await tx.otpCode.update({
+        where: { id: otp.id },
+        data: { used: true },
+      });
+
+      return tx.user.update({
+        where: { id: user.id },
+        data: { emailVerified: true },
+      });
+    });
+
+    return {
+      success: true,
+      message: 'Email verified',
+      user: this.safeUser(updatedUser),
+      profileId: profile?.id || null,
+    };
+  }
+
+  /** Send WhatsApp OTP to the account's current phone so it can be marked verified. */
+  async requestPhoneVerify(actor: AuthenticatedUser) {
+    const { user } = await this.getContext(actor);
+    const phone = (user.phone || '').replace(/\D/g, '');
+    const phoneCountryCode = this.normalizeCountryCode(user.phoneCountryCode);
+
+    if (!phone) {
+      throw new BadRequestException('No phone on your account. Add one via Change phone first.');
+    }
+    if (user.phoneVerified) {
+      throw new BadRequestException('Phone is already verified');
+    }
+
+    const toE164 = this.whatsAppService.buildE164(phoneCountryCode, phone);
+    await this.assertOtpSendRateLimit({ phone, phoneCountryCode });
+
+    const code = this.generateOtpCode();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+    const otpRecord = await this.prisma.otpCode.create({
+      data: {
+        userId: user.id,
+        phone,
+        phoneCountryCode,
+        purpose: OtpPurpose.PHONE_VERIFY,
+        code,
+        expiresAt,
+      },
+    });
+
+    let sendResult;
+    try {
+      sendResult = await this.whatsAppService.sendOtp({
+        toE164,
+        code,
+      });
+    } catch (error) {
+      // A failed Meta request must not consume one of the three resend slots.
+      await this.prisma.otpCode.deleteMany({ where: { id: otpRecord.id } });
+      throw error;
+    }
+
+    const response: {
+      success: boolean;
+      message: string;
+      phone: string;
+      phoneCountryCode: string;
+      devOtp?: string;
+    } = {
+      success: true,
+      message: sendResult.usedDevBypass
+        ? 'OTP generated (WhatsApp not ready — use Dev OTP)'
+        : 'OTP sent via WhatsApp to your phone',
+      phone,
+      phoneCountryCode,
+    };
+
+    if (sendResult.usedDevBypass) {
+      response.devOtp = code;
+    }
+
+    return response;
+  }
+
+  async confirmPhoneVerify(actor: AuthenticatedUser, dto: ConfirmContactVerifyDto) {
+    const { user, profile } = await this.getContext(actor);
+    const phone = (user.phone || '').replace(/\D/g, '');
+    const phoneCountryCode = this.normalizeCountryCode(user.phoneCountryCode);
+
+    if (!phone) {
+      throw new BadRequestException('No phone on your account');
+    }
+    if (user.phoneVerified) {
+      throw new BadRequestException('Phone is already verified');
+    }
+
+    const otp = await this.prisma.otpCode.findFirst({
+      where: {
+        userId: user.id,
+        phone,
+        phoneCountryCode,
+        purpose: OtpPurpose.PHONE_VERIFY,
+        code: dto.code.trim(),
+        used: false,
+        expiresAt: { gt: new Date() },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    if (!otp) {
+      throw new BadRequestException('Invalid or expired OTP');
+    }
+
+    const updatedUser = await this.prisma.$transaction(async (tx) => {
+      await tx.otpCode.update({
+        where: { id: otp.id },
+        data: { used: true },
+      });
+
+      const next = await tx.user.update({
+        where: { id: user.id },
+        data: { phoneVerified: true },
+      });
+
+      if (profile) {
+        await tx.profile.update({
+          where: { id: profile.id },
+          data: { candidatePhoneVerified: true },
+        });
+      }
+
+      return next;
+    });
+
+    return {
+      success: true,
+      message: 'Phone verified',
+      user: this.safeUser(updatedUser),
+      profileId: profile?.id || null,
+    };
+  }
+
+  private generateOtpCode(): string {
+    return String(randomInt(100000, 1000000));
+  }
+
+  private normalizeCountryCode(value?: string | null): string {
+    const digits = (value || '91').replace(/\D/g, '');
+    return digits || '91';
+  }
+
+  private async assertOtpSendRateLimit(where: {
+    email?: string;
+    phone?: string;
+    phoneCountryCode?: string;
+  }) {
+    const since = new Date(Date.now() - 10 * 60 * 1000);
+    const count = await this.prisma.otpCode.count({
+      where: {
+        ...where,
+        createdAt: { gte: since },
+      },
+    });
+
+    if (count >= 3) {
+      throw new BadRequestException(
+        'Too many OTP requests. Please try again in a few minutes.',
+      );
+    }
   }
 
   async updatePreferences(actor: AuthenticatedUser, dto: UpdateSettingsPreferencesDto) {
@@ -295,7 +823,14 @@ export class SettingsService {
       throw new NotFoundException('User not found');
     }
 
-    let profile: { id: string; candidateFullName: string; candidateEmail: string | null; candidatePhone: string | null; about: string | null } | null = null;
+    let profile: {
+      id: string;
+      candidateFullName: string;
+      candidateEmail: string | null;
+      candidatePhone: string | null;
+      candidatePhoneCountryCode: string | null;
+      about: string | null;
+    } | null = null;
 
     if (user.role === Role.CANDIDATE) {
       profile = await this.prisma.profile.findFirst({
@@ -305,6 +840,7 @@ export class SettingsService {
           candidateFullName: true,
           candidateEmail: true,
           candidatePhone: true,
+          candidatePhoneCountryCode: true,
           about: true,
         },
       });
@@ -317,6 +853,7 @@ export class SettingsService {
           candidateFullName: true,
           candidateEmail: true,
           candidatePhone: true,
+          candidatePhoneCountryCode: true,
           about: true,
         },
       });
@@ -371,7 +908,12 @@ export class SettingsService {
     dateOfBirth: Date | null;
     email: string | null;
     phone: string | null;
+    phoneCountryCode?: string | null;
     phoneVerified: boolean;
+    emailVerified?: boolean;
+    pendingEmail?: string | null;
+    pendingPhone?: string | null;
+    pendingPhoneCountryCode?: string | null;
     isActive: boolean;
     isBanned: boolean;
     createdAt: Date;

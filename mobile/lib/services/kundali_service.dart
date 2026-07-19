@@ -1,2 +1,0 @@
-// Kundali (astrological) matching service
-

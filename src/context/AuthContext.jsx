@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { forceDisconnectSockets } from '../config/socket';
 
 const AuthContext = createContext(null);
 
@@ -75,6 +76,8 @@ export function AuthProvider({ children }) {
   }
 
   function logout() {
+    // Cut sockets before clearing auth so peers get chat:presence offline immediately.
+    forceDisconnectSockets();
     clearAuthStorage();
     setToken(null);
     setUser(null);
@@ -82,15 +85,21 @@ export function AuthProvider({ children }) {
   }
 
   useEffect(() => {
-    const clearAdminAuthOnUnload = () => {
+    const onPageHide = () => {
+      // pagehide is more reliable than beforeunload for mobile + instant offline.
+      forceDisconnectSockets();
       const snapshot = getStoredAuthSnapshot();
       if (snapshot?.user?.role === 'ADMIN') {
         clearAuthStorage();
       }
     };
 
-    window.addEventListener('beforeunload', clearAdminAuthOnUnload);
-    return () => window.removeEventListener('beforeunload', clearAdminAuthOnUnload);
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('beforeunload', onPageHide);
+    return () => {
+      window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('beforeunload', onPageHide);
+    };
   }, []);
 
   return (

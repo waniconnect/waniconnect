@@ -1,2 +1,0 @@
-// Custom text field widget
-

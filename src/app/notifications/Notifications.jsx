@@ -1,8 +1,7 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react';
+﻿import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Heart,
   Bell,
   Settings,
   CheckCheck,
@@ -15,7 +14,7 @@ import {
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NotificationsPopup } from '../components/NotificationsPopup';
 import { AppSidebar } from '../common/sidebar';
-import { AppNavbar, NavbarUtils } from '../common/navbar';
+import { AppNavbar, NavbarUtils, HeaderUserAvatar, formatUserRoleLabel } from '../common/navbar';
 import { useAuthContext } from '../../context/AuthContext';
 import { useRealtimeNotifications } from '../../hooks/useRealtimeNotifications';
 import {
@@ -47,6 +46,22 @@ export function NotificationsScreen() {
   const initials = displayName.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase();
   const isCreator = user?.role === 'CREATOR';
 
+  const loadNotifications = useCallback(async ({ silent = false } = {}) => {
+    try {
+      if (!silent) setLoading(true);
+      setError('');
+      const data = await getMyNotifications();
+      const nextItems = Array.isArray(data?.items) ? data.items : [];
+      setNotifications(nextItems.filter((notification) => notification?.unread));
+    } catch (err) {
+      if (!silent) {
+        setError(err?.response?.data?.message || 'Failed to load notifications.');
+      }
+    } finally {
+      if (!silent) setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     const handler = (e) => {
       if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) {
@@ -59,7 +74,7 @@ export function NotificationsScreen() {
 
   useEffect(() => {
     void loadNotifications();
-  }, []);
+  }, [loadNotifications]);
 
   useEffect(() => () => {
     if (refreshTimerRef.current) {
@@ -67,35 +82,20 @@ export function NotificationsScreen() {
     }
   }, []);
 
-  const scheduleRefresh = () => {
+  const handleRealtimeNotification = useCallback(() => {
     if (refreshTimerRef.current) {
       clearTimeout(refreshTimerRef.current);
     }
-
     refreshTimerRef.current = setTimeout(() => {
-      void loadNotifications();
-    }, 200);
-  };
+      void loadNotifications({ silent: true });
+    }, 150);
+  }, [loadNotifications]);
 
   useRealtimeNotifications({
     token,
     enabled: Boolean(token),
-    onNotification: scheduleRefresh,
+    onNotification: handleRealtimeNotification,
   });
-
-  const loadNotifications = async () => {
-    try {
-      setLoading(true);
-      setError('');
-      const data = await getMyNotifications();
-      const nextItems = Array.isArray(data?.items) ? data.items : [];
-      setNotifications(nextItems.filter((notification) => notification?.unread));
-    } catch (err) {
-      setError(err?.response?.data?.message || 'Failed to load notifications.');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const totalUnread = notifications.filter((notification) => notification.unread).length;
   const groups = useMemo(() => groupNotificationsByDate(notifications), [notifications]);
@@ -144,25 +144,17 @@ export function NotificationsScreen() {
       </div>
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <header className="bg-white border-b border-[#E5E7EB] px-6 py-4 flex items-center justify-between flex-shrink-0">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => navigate('/home')}
-              className="hidden lg:flex items-center justify-center w-9 h-9 bg-gradient-to-br from-[#6C5CE7] to-[#A29BFE] rounded-xl flex-shrink-0"
-            >
-              <Heart className="w-5 h-5 text-white fill-white" />
-            </button>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-[#1A1A1A] text-xl">Notifications</h1>
-                {totalUnread > 0 && (
-                  <span className="bg-[#6C5CE7] text-white text-xs font-medium px-2 py-0.5 rounded-full">
-                    {totalUnread} new
-                  </span>
-                )}
-              </div>
-              <p className="text-[#6B7280] text-sm">Stay updated on your matches and messages</p>
+        <header className="bg-white border-b border-[#E5E7EB] px-4 sm:px-6 h-[57px] box-border flex items-center justify-between shrink-0">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h1 className="text-[#1A1A1A] font-semibold text-base sm:text-xl leading-tight">Notifications</h1>
+              {totalUnread > 0 && (
+                <span className="bg-[#6C5CE7] text-white text-xs font-medium px-2 py-0.5 rounded-full">
+                  {totalUnread} new
+                </span>
+              )}
             </div>
+            <p className="text-[#6B7280] text-xs sm:text-sm hidden sm:block">Stay updated on your matches and messages</p>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
             {totalUnread > 0 && (
@@ -180,12 +172,10 @@ export function NotificationsScreen() {
                 onClick={() => setProfileMenuOpen((v) => !v)}
                 className="flex items-center gap-2.5 hover:opacity-80 transition-opacity"
               >
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#6C5CE7] to-[#A29BFE] flex items-center justify-center text-white text-sm font-semibold flex-shrink-0">
-                  {initials}
-                </div>
+                <HeaderUserAvatar initials={initials} />
                 <div className="text-left leading-tight">
                   <p className="text-sm font-semibold text-[#1A1A1A]">{displayName}</p>
-                  <p className="text-xs text-[#6B7280]">{user?.role || 'User'}</p>
+                  <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8]">{formatUserRoleLabel(user?.role)}</p>
                 </div>
               </button>
               <AnimatePresence>

@@ -88,25 +88,11 @@ function LoadingSkeleton() {
   );
 }
 
-export function KundaliMilanSection({ kundali, loading, error }) {
+export function KundaliMilanSection({ kundali, loading, error, embedded = false }) {
   const scoreColor = kundali?.total ? SCORE_COLOR(kundali.total.obtained, kundali.total.maximum) : null;
 
-  return (
-    <div className='bg-white rounded-2xl p-5 shadow-[0px_2px_12px_rgba(0,0,0,0.05)]'>
-      {/* Header */}
-      <div className='flex items-center justify-between mb-4'>
-        <div className='flex items-center gap-2'>
-          <Sparkles className='w-4 h-4 text-[#6C5CE7]' />
-          <h3 className='text-sm font-semibold text-[#1A1A1A]'>Kundali Milan</h3>
-        </div>
-        {kundali?.total && scoreColor && (
-          <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${scoreColor.bg} ${scoreColor.text}`}>
-            {kundali.total.obtained}/{kundali.total.maximum} · {scoreColor.label}
-          </span>
-        )}
-      </div>
-
-      {/* States */}
+  const body = (
+    <>
       {loading && <LoadingSkeleton />}
 
       {!loading && error && (
@@ -197,6 +183,27 @@ export function KundaliMilanSection({ kundali, loading, error }) {
           )}
         </div>
       )}
+    </>
+  );
+
+  if (embedded) {
+    return <div>{body}</div>;
+  }
+
+  return (
+    <div className='bg-white rounded-2xl p-5 shadow-[0px_2px_12px_rgba(0,0,0,0.05)]'>
+      <div className='flex items-center justify-between mb-4'>
+        <div className='flex items-center gap-2'>
+          <Sparkles className='w-4 h-4 text-[#6C5CE7]' />
+          <h3 className='text-sm font-semibold text-[#1A1A1A]'>Kundali Milan</h3>
+        </div>
+        {kundali?.total && scoreColor && (
+          <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${scoreColor.bg} ${scoreColor.text}`}>
+            {kundali.total.obtained}/{kundali.total.maximum} · {scoreColor.label}
+          </span>
+        )}
+      </div>
+      {body}
     </div>
   );
 }

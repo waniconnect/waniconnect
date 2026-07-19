@@ -1,2 +1,0 @@
-// Repository pattern for chat
-

@@ -72,4 +72,29 @@ export function validateEnv(): void {
 		);
 		process.exit(1);
 	}
+
+	// In production, WhatsApp OTP must be fully configured (no silent Dev OTP fallback).
+	if (process.env.NODE_ENV === 'production') {
+		const forceDev = (process.env.WHATSAPP_FORCE_DEV_OTP || '').trim().toLowerCase();
+		if (forceDev === '1' || forceDev === 'true' || forceDev === 'yes') {
+			process.stderr.write(
+				'\nSTARTUP FAILED: WHATSAPP_FORCE_DEV_OTP cannot be enabled in production.\n\n',
+			);
+			process.exit(1);
+		}
+
+		const whatsappRequired = [
+			'WHATSAPP_ACCESS_TOKEN',
+			'WHATSAPP_PHONE_NUMBER_ID',
+			'WHATSAPP_OTP_TEMPLATE_NAME',
+		];
+		const missingWa = whatsappRequired.filter((key) => !process.env[key]?.trim());
+		if (missingWa.length > 0) {
+			process.stderr.write(
+				'\nSTARTUP FAILED: WhatsApp OTP is required in production.\n' +
+				`Missing: ${missingWa.join(', ')}\n\n`,
+			);
+			process.exit(1);
+		}
+	}
 }

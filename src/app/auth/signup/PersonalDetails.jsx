@@ -60,7 +60,7 @@ export function SignupStep3({
 
       {/* ── Physical Attributes ── */}
       <div>
-        <div className="flex items-center gap-2.5 mb-4">
+        <div className="flex items-center gap-2.5 mb-4 max-lg:hidden">
           <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] flex items-center justify-center flex-shrink-0">
             <Users className="w-3.5 h-3.5 text-[#6C5CE7]" />
           </div>
@@ -107,7 +107,7 @@ export function SignupStep3({
 
       {/* ── Lifestyle & Habits ── */}
       <div>
-        <div className="flex items-center gap-2.5 mb-4">
+        <div className="flex items-center gap-2.5 mb-4 max-lg:hidden">
           <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] flex items-center justify-center flex-shrink-0">
             <Heart className="w-3.5 h-3.5 text-[#6C5CE7]" />
           </div>
@@ -125,7 +125,7 @@ export function SignupStep3({
 
       {/* ── Hobbies & Interests ── */}
       <div>
-        <div className="flex items-center gap-2.5 mb-4">
+        <div className="flex items-center gap-2.5 mb-4 max-lg:hidden">
           <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] flex items-center justify-center flex-shrink-0">
             <Star className="w-3.5 h-3.5 text-[#6C5CE7]" />
           </div>
@@ -307,7 +307,7 @@ export function SignupStep3({
 
       {/* ── Partner Preferences ── */}
       <div>
-        <div className="flex items-center gap-2.5 mb-4">
+        <div className="flex items-center gap-2.5 mb-4 max-lg:hidden">
           <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] flex items-center justify-center flex-shrink-0">
             <BookOpen className="w-3.5 h-3.5 text-[#6C5CE7]" />
           </div>

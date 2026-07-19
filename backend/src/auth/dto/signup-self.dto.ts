@@ -16,8 +16,12 @@ export class SignupSelfDto {
 	@IsEmail()
 	email!: string;
 
-	@Matches(/^\+?\d{10,15}$/)
+	@Matches(/^\+?\d{6,15}$/)
 	phone!: string;
+
+	@IsOptional()
+	@IsString()
+	phoneCountryCode?: string;
 
 	@IsOptional()
 	@IsString()

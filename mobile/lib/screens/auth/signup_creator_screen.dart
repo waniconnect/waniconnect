@@ -1,2 +1,0 @@
-// Signup screen (Creator account)
-

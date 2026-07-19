@@ -17,7 +17,6 @@ import { randomUUID } from 'crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { Server } from 'socket.io';
-import { NotificationsGateway } from '../notifications/notifications.gateway';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ChatCryptoService } from './chat-crypto.service';
@@ -51,7 +50,6 @@ export class ChatService {
     private readonly prisma: PrismaService,
     private readonly notificationsService: NotificationsService,
     private readonly chatCryptoService: ChatCryptoService,
-    private readonly notificationsGateway: NotificationsGateway,
   ) {
     if (!existsSync(this.storageRoot)) {
       mkdirSync(this.storageRoot, { recursive: true });
@@ -524,14 +522,6 @@ export class ChatService {
         } catch (err) {
           // Notification failure must not break message delivery
         }
-
-        this.notificationsGateway.server
-          ?.to(`user:${recipientUserId}`)
-          .emit('notification:new', {
-            type: 'CHAT_MESSAGE',
-            conversationId: conversation.id,
-            previewText,
-          });
       }
     }
 

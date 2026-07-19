@@ -25,6 +25,7 @@ import {
 	parseCsvAllowed,
 	normalizeAllowedValue,
 } from './search.constants';
+import { computeCompatibilityOverall } from './compatibility.util';
 
 function getOppositeGender(gender?: string | null): string | null {
 	if (!gender) {
@@ -63,10 +64,22 @@ export class SearchService {
 				photos: { orderBy: { sortOrder: 'asc' } },
 				educations: { orderBy: { sortOrder: 'asc' } },
 				candidateUser: {
-					select: { lastSeenAt: true, phoneVerified: true, settings: { select: { photoVisibility: true, showOnlineStatus: true, readReceipts: true } } },
+					select: {
+						lastSeenAt: true,
+						phoneVerified: true,
+						emailVerified: true,
+						settings: { select: { photoVisibility: true, showOnlineStatus: true, readReceipts: true } },
+						referredByManager: { select: { groupName: true, slug: true } },
+					},
 				},
 				createdByUser: {
-					select: { lastSeenAt: true, phoneVerified: true, settings: { select: { photoVisibility: true, showOnlineStatus: true, readReceipts: true } } },
+					select: {
+						lastSeenAt: true,
+						phoneVerified: true,
+						emailVerified: true,
+						settings: { select: { photoVisibility: true, showOnlineStatus: true, readReceipts: true } },
+						referredByManager: { select: { groupName: true, slug: true } },
+					},
 				},
 			},
 		});
@@ -76,16 +89,36 @@ export class SearchService {
 			actor.userId,
 			postFiltered.map((profile) => profile.id),
 		);
+		const mutualAcceptedIds = await this.getMutualInterestAcceptedProfileIds(
+			actor.userId,
+			viewerProfileId,
+			postFiltered,
+		);
 
 		// Return both visible and hidden profiles; frontend tabs decide which set to display.
-		const mapped = postFiltered.map((p) => {
-			const state = interactionState.get(p.id) || { liked: false, shortlisted: false, skipped: false };
-			const compatibility = this.computeCompatibilityScore(viewerProfile, p);
+		// Exclude mutual/accepted chat-ready matches (they appear under Accepted Requests).
+		const mapped = postFiltered
+			.filter((p) => !mutualAcceptedIds.has(p.id))
+			.map((p) => {
+			const state = interactionState.get(p.id) || {
+				liked: false,
+				shortlisted: false,
+				skipped: false,
+				interestSent: false,
+			};
+			const compatibility = computeCompatibilityOverall(viewerProfile, p);
 			const primaryPhotoUrl = p.photos.find((x) => x.isPrimary && x.url?.trim())?.url;
 			const fallbackPhotoUrl = p.photos.find((x) => x.url?.trim())?.url;
-			const photoVisibility = p.candidateUser?.settings?.photoVisibility || p.createdByUser?.settings?.photoVisibility || 'MATCHES';
-						const lastSeenAt = p.candidateUser?.lastSeenAt || p.createdByUser?.lastSeenAt || null;
-						const showLastSeen = (p.candidateUser?.settings?.showOnlineStatus ?? p.createdByUser?.settings?.showOnlineStatus) ?? false;
+			const ownerUser =
+				p.candidateUserId && p.candidateUser ? p.candidateUser : p.createdByUser;
+			const photoVisibility = ownerUser?.settings?.photoVisibility || 'MATCHES';
+			const lastSeenAt = ownerUser?.lastSeenAt || null;
+			const showLastSeen = ownerUser?.settings?.showOnlineStatus ?? false;
+			const verified = Boolean(
+				ownerUser?.phoneVerified ||
+					ownerUser?.emailVerified ||
+					p.candidatePhoneVerified,
+			);
 			return {
 				id: p.id,
 				candidateUserId: p.candidateUserId || null,
@@ -93,7 +126,15 @@ export class SearchService {
 				name: p.candidateFullName,
 				createdAt: p.createdAt,
 				age: this.calcAge(p.candidateDateOfBirth),
-				location: p.currentCity || p.nativePlace || '',
+				location: this.formatLocation(
+					p.currentCity,
+					p.currentCityOther,
+					p.currentState,
+					p.currentStateOther,
+					p.currentCountry,
+					p.currentCountryOther,
+					p.nativePlace,
+				),
 				education: p.educations[0]?.degreeType || p.educations[0]?.level || '',
 				collegeName: p.educations[0]?.collegeName || p.educations[0]?.universityName || '',
 				occupation: p.occupation || p.employmentStatus || '',
@@ -115,10 +156,13 @@ export class SearchService {
 				smoking: p.smoking || '',
 				drinking: p.drinking || '',
 				hobbies: p.hobbies || [],
-				verified: Boolean(p.candidateUser?.phoneVerified || p.createdByUser?.phoneVerified),
+				verified,
+				managedByCommunity:
+					(ownerUser as any)?.referredByManager?.groupName || null,
 				liked: state.liked,
 				shortlisted: state.shortlisted,
 				skipped: state.skipped,
+				interestSent: state.interestSent,
 				photoVisibility,
 							lastSeenAt: showLastSeen ? lastSeenAt : null,
 							showLastSeen,
@@ -138,8 +182,71 @@ export class SearchService {
 		};
 	}
 
+	/**
+	 * Mutual interest = both sides have INTEREST (Accepted Requests / chat unlocked).
+	 * These should not reappear in search suggestions.
+	 */
+	private async getMutualInterestAcceptedProfileIds(
+		actorUserId: string,
+		viewerProfileId: string | null,
+		profiles: Array<{ id: string; candidateUserId: string | null }>,
+	): Promise<Set<string>> {
+		const accepted = new Set<string>();
+		if (!viewerProfileId || profiles.length === 0) {
+			return accepted;
+		}
+
+		const outgoing = await this.prisma.profileInteraction.findMany({
+			where: {
+				actorUserId,
+				type: InteractionType.INTEREST,
+				targetProfileId: { in: profiles.map((p) => p.id) },
+			},
+			select: { targetProfileId: true },
+		});
+		if (outgoing.length === 0) {
+			return accepted;
+		}
+
+		const outgoingIds = new Set(outgoing.map((row) => row.targetProfileId));
+		const candidateUserIds = profiles
+			.filter((p) => outgoingIds.has(p.id) && p.candidateUserId)
+			.map((p) => p.candidateUserId as string);
+
+		if (candidateUserIds.length === 0) {
+			return accepted;
+		}
+
+		const incoming = await this.prisma.profileInteraction.findMany({
+			where: {
+				targetProfileId: viewerProfileId,
+				type: InteractionType.INTEREST,
+				actorUserId: { in: candidateUserIds },
+			},
+			select: { actorUserId: true },
+		});
+		const incomingUserIds = new Set(incoming.map((row) => row.actorUserId));
+
+		for (const profile of profiles) {
+			if (
+				profile.candidateUserId &&
+				outgoingIds.has(profile.id) &&
+				incomingUserIds.has(profile.candidateUserId)
+			) {
+				accepted.add(profile.id);
+			}
+		}
+
+		return accepted;
+	}
+
 	private async getInteractionState(actorUserId: string, profileIds: string[]) {
-		const state = new Map<string, { liked: boolean; shortlisted: boolean; skipped: boolean }>();
+		const state = new Map<string, {
+			liked: boolean;
+			shortlisted: boolean;
+			skipped: boolean;
+			interestSent: boolean;
+		}>();
 
 		if (profileIds.length === 0) {
 			return state;
@@ -148,8 +255,15 @@ export class SearchService {
 		const interactions = await this.prisma.profileInteraction.findMany({
 			where: {
 				actorUserId,
-				targetProfileId: { in: profileIds } ,
-				type: { in: [InteractionType.LIKE, InteractionType.SHORTLIST, InteractionType.SKIP] },
+				targetProfileId: { in: profileIds },
+				type: {
+					in: [
+						InteractionType.LIKE,
+						InteractionType.SHORTLIST,
+						InteractionType.SKIP,
+						InteractionType.INTEREST,
+					],
+				},
 			},
 			select: {
 				targetProfileId: true,
@@ -162,6 +276,7 @@ export class SearchService {
 				liked: false,
 				shortlisted: false,
 				skipped: false,
+				interestSent: false,
 			};
 
 			if (interaction.type === InteractionType.LIKE) {
@@ -172,6 +287,9 @@ export class SearchService {
 			}
 			if (interaction.type === InteractionType.SKIP) {
 				current.skipped = true;
+			}
+			if (interaction.type === InteractionType.INTEREST) {
+				current.interestSent = true;
 			}
 
 			state.set(interaction.targetProfileId, current);
@@ -190,12 +308,16 @@ export class SearchService {
 
 	private async findViewerProfile(actor: AuthenticatedUser) {
 		if (actor.role === Role.CANDIDATE) {
-			return this.prisma.profile.findUnique({ where: { candidateUserId: actor.userId } });
+			return this.prisma.profile.findUnique({
+				where: { candidateUserId: actor.userId },
+				include: { educations: { orderBy: { sortOrder: 'asc' } } },
+			});
 		}
 		if (actor.role === Role.CREATOR) {
 			return this.prisma.profile.findFirst({
 				where: { createdByUserId: actor.userId },
 				orderBy: { createdAt: 'desc' },
+				include: { educations: { orderBy: { sortOrder: 'asc' } } },
 			});
 		}
 		return null;
@@ -248,6 +370,8 @@ export class SearchService {
 			where.OR = [
 				{ candidateFullName: { contains: q, mode: 'insensitive' } },
 				{ currentCity: { contains: q, mode: 'insensitive' } },
+				{ currentCountry: { contains: q, mode: 'insensitive' } },
+				{ workCountry: { contains: q, mode: 'insensitive' } },
 				{ nativePlace: { contains: q, mode: 'insensitive' } },
 				{ occupation: { contains: q, mode: 'insensitive' } },
 				{ motherTongue: { contains: q, mode: 'insensitive' } },
@@ -263,6 +387,26 @@ export class SearchService {
 				OR: locations.flatMap((loc) => [
 					{ currentCity: { contains: loc, mode: 'insensitive' as const } },
 					{ nativePlace: { contains: loc, mode: 'insensitive' as const } },
+				]),
+			});
+		}
+
+		const countries = this.parseFreeTextCsv(query.countries);
+		if (countries.length > 0) {
+			andFilters.push({
+				OR: countries.flatMap((country) => [
+					{ currentCountry: { equals: country, mode: 'insensitive' as const } },
+					{ currentCountryOther: { equals: country, mode: 'insensitive' as const } },
+					{ workCountry: { equals: country, mode: 'insensitive' as const } },
+					{ workCountryOther: { equals: country, mode: 'insensitive' as const } },
+					{ employments: { some: { OR: [
+						{ workCountry: { equals: country, mode: 'insensitive' as const } },
+						{ workCountryOther: { equals: country, mode: 'insensitive' as const } },
+					] } } },
+					{ educations: { some: { OR: [
+						{ collegeCountry: { equals: country, mode: 'insensitive' as const } },
+						{ collegeCountryOther: { equals: country, mode: 'insensitive' as const } },
+					] } } },
 				]),
 			});
 		}
@@ -388,53 +532,27 @@ export class SearchService {
 		return true;
 	}
 
-	private computeCompatibilityScore(
-		viewer: {
-			motherTongue: string | null;
-			gotra: string | null;
-			diet: string | null;
-			familyType: string | null;
-			maritalStatus: string | null;
-			expectations: string[];
-		} | null,
-		candidate: {
-			motherTongue: string | null;
-			gotra: string | null;
-			diet: string | null;
-			familyType: string | null;
-			maritalStatus: string | null;
-			expectations: string[];
-			hobbies: string[];
-			employmentStatus: string | null;
-			currentCity: string | null;
-			nativePlace: string | null;
-			candidateDateOfBirth: Date | null;
-		},
-	): number {
-		let score = 60;
-
-		if (viewer) {
-			const addIfMatch = (a?: string | null, b?: string | null, points = 6) => {
-				if (a && b && a.toLowerCase() === b.toLowerCase()) score += points;
-			};
-			addIfMatch(viewer.motherTongue, candidate.motherTongue, 8);
-			addIfMatch(viewer.gotra, candidate.gotra, 8);
-			addIfMatch(viewer.diet, candidate.diet, 6);
-			addIfMatch(viewer.familyType, candidate.familyType, 6);
-			addIfMatch(viewer.maritalStatus, candidate.maritalStatus, 6);
-
-			if (viewer.expectations?.length > 0 && candidate.expectations?.length > 0) {
-				const overlap = viewer.expectations.filter((e) => candidate.expectations.includes(e)).length;
-				score += Math.min(overlap * 2, 8);
-			}
-		}
-
-		if (candidate.hobbies?.length > 0) score += 2;
-		if (candidate.employmentStatus) score += 3;
-		if (candidate.currentCity || candidate.nativePlace) score += 3;
-		if (candidate.candidateDateOfBirth) score += 2;
-
-		return Math.max(55, Math.min(99, score));
+	private formatLocation(
+		city: string | null | undefined,
+		cityOther: string | null | undefined,
+		state: string | null | undefined,
+		stateOther: string | null | undefined,
+		country: string | null | undefined,
+		countryOther: string | null | undefined,
+		nativePlace: string | null | undefined,
+	): string {
+		const resolve = (value?: string | null, other?: string | null) => {
+			if (!value) return '';
+			if (value === 'Other') return (other || '').trim();
+			return value.trim();
+		};
+		const parts = [
+			resolve(city, cityOther),
+			resolve(state, stateOther),
+			resolve(country, countryOther),
+		].filter(Boolean);
+		if (parts.length > 0) return parts.join(', ');
+		return nativePlace?.trim() || '';
 	}
 
 	private calcAge(dob: Date | null): number | null {
@@ -444,15 +562,15 @@ export class SearchService {
 	}
 
 	private sortRows(
-		a: { compatibility: number; age: number | null; name: string },
-		b: { compatibility: number; age: number | null; name: string },
+		a: { compatibility: number | null; age: number | null; name: string },
+		b: { compatibility: number | null; age: number | null; name: string },
 		sort: NonNullable<SearchQueryDto['sort']>,
 	): number {
 		switch (sort) {
 			case 'compatibility_desc':
-				return b.compatibility - a.compatibility;
+				return (b.compatibility ?? -1) - (a.compatibility ?? -1);
 			case 'compatibility_asc':
-				return a.compatibility - b.compatibility;
+				return (a.compatibility ?? 101) - (b.compatibility ?? 101);
 			case 'age_asc':
 				return (a.age ?? 999) - (b.age ?? 999);
 			case 'age_desc':

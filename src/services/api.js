@@ -18,6 +18,7 @@ const AUTH_ROUTES = [
   '/auth/reset-password',
   '/auth/otp/send',
   '/auth/otp/verify',
+  '/auth/community/login',
 ];
 
 function clearAuthAndRedirect() {
@@ -33,7 +34,9 @@ function clearAuthAndRedirect() {
     ? '/admin/login'
     : path.startsWith('/staff')
       ? '/staff/login'
-      : '/login';
+      : path.startsWith('/community')
+        ? '/community/login'
+        : '/login';
 
   if (path !== target) {
     window.location.replace(target);

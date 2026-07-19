@@ -21,8 +21,16 @@ import { ShareProfile } from './profile/ShareProfile';
 import { AccessDeniedScreen } from './auth/AccessDeniedScreen';
 import { AdminRoute } from './auth/AdminRoute';
 import { StaffRoute } from './auth/StaffRoute';
+import { CommunityManagerRoute } from './auth/CommunityManagerRoute';
 import { AdminDashboardScreen } from './admin/AdminDashboard';
+import { AdminCommunityScreen } from './admin/AdminCommunity';
 import { StaffDashboardScreen } from './staff/StaffDashboard';
+import { CommunityLoginScreen } from './auth/CommunityLoginScreen';
+import { CommunityDashboardScreen } from './community/CommunityDashboard';
+import { CommunityProfileViewScreen } from './community/CommunityProfileView';
+import { CommunityMatchScreen } from './community/CommunityMatch';
+import { CommunityPipelineScreen } from './community/CommunityPipeline';
+import { JoinForm } from './community/JoinForm';
 
 export const router = createBrowserRouter([
   // ── Public routes ────────────────────────────────────────────────
@@ -30,6 +38,8 @@ export const router = createBrowserRouter([
   { path: '/login',          Component: LoginScreen },
   { path: '/admin/login',    Component: AdminLoginScreen },
   { path: '/staff/login',    Component: StaffLoginScreen },
+  { path: '/community/login', Component: CommunityLoginScreen },
+  { path: '/join/:slug',     Component: JoinForm },
   { path: '/signup',         Component: SignupScreen },
   { path: '/forgot-password',Component: ForgotPasswordScreen },
   { path: '/invite/:slug',   Component: InviteAcceptScreen },
@@ -56,12 +66,22 @@ export const router = createBrowserRouter([
         Component: AdminRoute,
         children: [
           { path: '/admin', Component: AdminDashboardScreen },
+          { path: '/admin/community', Component: AdminCommunityScreen },
         ],
       },
       {
         Component: StaffRoute,
         children: [
           { path: '/staff', Component: StaffDashboardScreen },
+        ],
+      },
+      {
+        Component: CommunityManagerRoute,
+        children: [
+          { path: '/community', Component: CommunityDashboardScreen },
+          { path: '/community/match', Component: CommunityMatchScreen },
+          { path: '/community/pipeline', Component: CommunityPipelineScreen },
+          { path: '/community/profile/:id', Component: CommunityProfileViewScreen },
         ],
       },
     ],

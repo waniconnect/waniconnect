@@ -4,6 +4,7 @@ import { InviteModule } from './invite/invite.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProfileModule } from './profile/profile.module';
 import { EmailModule } from './email/email.module';
+import { WhatsAppModule } from './whatsapp/whatsapp.module';
 import { SearchModule } from './search/search.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { InteractionsModule } from './interactions/interactions.module';
@@ -17,11 +18,13 @@ import { AdminModule } from './admin/admin.module';
 import { StaffModule } from './staff/staff.module';
 import { ShareProfileModule } from './share-profile/ShareProfile.module';
 import { UploadModule } from './upload/upload.module';
+import { CommunityManagerModule } from './community-manager/community-manager.module';
 
 @Module({
 	imports: [
 		PrismaModule,
 		EmailModule,
+		WhatsAppModule,
 		AuthModule,
 		ProfileModule,
 		InviteModule,
@@ -38,6 +41,7 @@ import { UploadModule } from './upload/upload.module';
 		StaffModule,
 		ShareProfileModule,
 		UploadModule,
+		CommunityManagerModule,
 	],
 })
 export class AppModule {}

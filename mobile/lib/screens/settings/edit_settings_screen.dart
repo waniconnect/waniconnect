@@ -1,2 +1,0 @@
-// Edit settings screen
-

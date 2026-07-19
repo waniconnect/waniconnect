@@ -1,2 +1,0 @@
-// Profile interactions history screen
-

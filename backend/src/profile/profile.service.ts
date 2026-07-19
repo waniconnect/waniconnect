@@ -42,18 +42,33 @@ export class ProfileService {
 				select: {
 					id: true,
 					email: true,
+					phone: true,
+					phoneCountryCode: true,
+					emailVerified: true,
 					phoneVerified: true,
 					lastSeenAt: true,
 					settings: { select: { photoVisibility: true, showOnlineStatus: true, readReceipts: true } },
+					referredByManager: {
+						select: { id: true, groupName: true, slug: true },
+					},
 				},
 			},
 			createdByUser: {
 				select: {
 					id: true,
+					title: true,
+					titleOther: true,
+					fullName: true,
 					email: true,
+					phone: true,
+					phoneCountryCode: true,
+					emailVerified: true,
 					phoneVerified: true,
 					lastSeenAt: true,
 					settings: { select: { photoVisibility: true, showOnlineStatus: true, readReceipts: true } },
+					referredByManager: {
+						select: { id: true, groupName: true, slug: true },
+					},
 				},
 			},
 		};
@@ -188,14 +203,28 @@ export class ProfileService {
 			profileData.candidateFullName = dto.candidateFullName;
 		}
 		if (dto.candidateEmail !== undefined) {
-			profileData.candidateEmail = dto.candidateEmail
+			const nextEmail = dto.candidateEmail
 				? dto.candidateEmail.trim().toLowerCase()
 				: null;
+			const currentEmail = (profile.candidateEmail || '').trim().toLowerCase() || null;
+			if (nextEmail !== currentEmail) {
+				throw new BadRequestException(
+					'Email can only be changed with OTP verification from My Profile or Settings.',
+				);
+			}
+			profileData.candidateEmail = nextEmail;
 		}
 		if (dto.candidatePhone !== undefined) {
-			profileData.candidatePhone = dto.candidatePhone
+			const nextPhone = dto.candidatePhone
 				? dto.candidatePhone.replace(/\D/g, '')
 				: null;
+			const currentPhone = (profile.candidatePhone || '').replace(/\D/g, '') || null;
+			if (nextPhone !== currentPhone) {
+				throw new BadRequestException(
+					'Phone can only be changed with OTP verification from My Profile or Settings.',
+				);
+			}
+			profileData.candidatePhone = nextPhone;
 		}
 		if (dto.candidateGender !== undefined) {
 			profileData.candidateGender = dto.candidateGender || null;
@@ -273,6 +302,11 @@ export class ProfileService {
 		if (!profile) throw new NotFoundException('Profile not found');
 		this.assertCanEdit(profile, actor);
 
+		const birthPlaceChanged =
+			dto.birthPlace !== undefined && dto.birthPlace.trim() !== (profile.birthPlace || '').trim();
+		const birthCoordinatesProvided =
+			dto.birthLatitude !== undefined && dto.birthLongitude !== undefined;
+
 		return this.prisma.profile.update({
 			where: { id },
 			data: {
@@ -285,13 +319,29 @@ export class ProfileService {
 				motherTongueOther:  dto.motherTongueOther  ?? undefined,
 				religiousPractice:  dto.religiousPractice  ?? undefined,
 				nativePlace:        dto.nativePlace        ?? undefined,
-				currentCity:        dto.currentCity        ?? undefined,
+				currentCity:         dto.currentCity         ?? undefined,
+				currentCityOther:    dto.currentCityOther    ?? undefined,
+				currentState:        dto.currentState        ?? undefined,
+				currentStateOther:   dto.currentStateOther   ?? undefined,
+				currentCountry:      dto.currentCountry      ?? undefined,
+				currentCountryOther: dto.currentCountryOther ?? undefined,
 				about:              dto.about              ?? undefined,
 				expectations:       dto.expectations       ?? undefined,
 				expectationsOther:  dto.expectationsOther  ?? undefined,
 				birthName:          dto.birthName          ?? undefined,
 				birthPlace:         dto.birthPlace         ?? undefined,
-				birthTime:          dto.birthTime          ?? undefined,
+				birthLatitude:      birthCoordinatesProvided
+					? dto.birthLatitude
+					: birthPlaceChanged ? null : undefined,
+				birthLongitude:     birthCoordinatesProvided
+					? dto.birthLongitude
+					: birthPlaceChanged ? null : undefined,
+				birthTimezone:      dto.birthTimezone !== undefined
+					? dto.birthTimezone || null
+					: (birthPlaceChanged || birthCoordinatesProvided) ? null : undefined,
+				birthTime:          dto.birthTime
+					? this.normalizeBirthTime(dto.birthTime)
+					: dto.birthTime ?? undefined,
 				manglik:            dto.manglik            ?? undefined,
 				kundaliAvailable:   dto.kundaliAvailable   ?? undefined,
 				rashi:              dto.rashi              ?? undefined,
@@ -379,7 +429,13 @@ export class ProfileService {
 					leaveDaysCustom:  dto.leaveDaysCustom  ?? undefined,
 					occupation:       dto.occupation       ?? undefined,
 					annualIncome:     dto.annualIncome     ?? undefined,
+					annualIncomeCurrency: dto.annualIncomeCurrency ?? undefined,
 					workCity:         dto.workCity         ?? undefined,
+					workCityOther:    dto.workCityOther    ?? undefined,
+					workState:        dto.workState        ?? undefined,
+					workStateOther:   dto.workStateOther   ?? undefined,
+					workCountry:      dto.workCountry      ?? undefined,
+					workCountryOther: dto.workCountryOther ?? undefined,
 					studentCourse:    dto.studentCourse    ?? undefined,
 					expectedYear:     dto.expectedYear     ?? undefined,
 					notWorkingReason: dto.notWorkingReason ?? undefined,
@@ -400,7 +456,12 @@ export class ProfileService {
 							fieldOfStudy:   e.fieldOfStudy,
 							collegeName:    e.collegeName,
 							universityName: e.universityName,
-							collegeCity:    e.collegeCity,
+							collegeCity:         e.collegeCity,
+							collegeCityOther:    e.collegeCityOther,
+							collegeState:        e.collegeState,
+							collegeStateOther:   e.collegeStateOther,
+							collegeCountry:      e.collegeCountry,
+							collegeCountryOther: e.collegeCountryOther,
 							cgpa:           e.cgpa,
 							sortOrder:      e.sortOrder ?? i,
 						})),
@@ -419,7 +480,13 @@ export class ProfileService {
 							companyName:    e.companyName,
 							companyAddress: e.companyAddress,
 							annualIncome:   e.annualIncome,
+							annualIncomeCurrency: e.annualIncomeCurrency,
 							workCity:       e.workCity,
+							workCityOther:  e.workCityOther,
+							workState:      e.workState,
+							workStateOther: e.workStateOther,
+							workCountry:    e.workCountry,
+							workCountryOther: e.workCountryOther,
 							isCurrent:      e.isCurrent ?? false,
 							sortOrder:      e.sortOrder ?? i,
 						})),
@@ -438,6 +505,7 @@ export class ProfileService {
 							businessType:   b.businessType,
 							businessNature: b.businessNature,
 							annualTurnover: b.annualTurnover,
+							annualTurnoverCurrency: b.annualTurnoverCurrency,
 							employeeCount:  b.employeeCount,
 							isCurrent:      b.isCurrent ?? false,
 							sortOrder:      b.sortOrder ?? i,
@@ -455,6 +523,7 @@ export class ProfileService {
 							source:      s.source,
 							sourceOther: s.sourceOther,
 							amount:      s.amount,
+							amountCurrency: s.amountCurrency,
 							sortOrder:   s.sortOrder ?? i,
 						})),
 					});
@@ -501,11 +570,25 @@ export class ProfileService {
 					paternalGrandOccupation: dto.paternalGrandOccupation ?? undefined,
 					paternalGrandMobile:     dto.paternalGrandMobile     ?? undefined,
 					paternalGrandCity:       dto.paternalGrandCity       ?? undefined,
+					paternalGrandIsDeceased: dto.paternalGrandIsDeceased ?? undefined,
+					paternalGrandmotherTitle:      dto.paternalGrandmotherTitle      ?? undefined,
+					paternalGrandmotherName:       dto.paternalGrandmotherName       ?? undefined,
+					paternalGrandmotherOccupation: dto.paternalGrandmotherOccupation ?? undefined,
+					paternalGrandmotherMobile:     dto.paternalGrandmotherMobile     ?? undefined,
+					paternalGrandmotherCity:       dto.paternalGrandmotherCity       ?? undefined,
+					paternalGrandmotherIsDeceased: dto.paternalGrandmotherIsDeceased ?? undefined,
 					maternalGrandTitle:      dto.maternalGrandTitle      ?? undefined,
 					maternalGrandName:       dto.maternalGrandName       ?? undefined,
 					maternalGrandOccupation: dto.maternalGrandOccupation ?? undefined,
 					maternalGrandMobile:     dto.maternalGrandMobile     ?? undefined,
 					maternalGrandCity:       dto.maternalGrandCity       ?? undefined,
+					maternalGrandIsDeceased: dto.maternalGrandIsDeceased ?? undefined,
+					maternalGrandmotherTitle:      dto.maternalGrandmotherTitle      ?? undefined,
+					maternalGrandmotherName:       dto.maternalGrandmotherName       ?? undefined,
+					maternalGrandmotherOccupation: dto.maternalGrandmotherOccupation ?? undefined,
+					maternalGrandmotherMobile:     dto.maternalGrandmotherMobile     ?? undefined,
+					maternalGrandmotherCity:       dto.maternalGrandmotherCity       ?? undefined,
+					maternalGrandmotherIsDeceased: dto.maternalGrandmotherIsDeceased ?? undefined,
 				},
 			});
 
@@ -588,6 +671,23 @@ export class ProfileService {
 	}
 
 	// ────────────────────────── Shared helpers ───────────────────────────
+
+	private normalizeBirthTime(value: string): string {
+		const trimmed = value.trim().toUpperCase();
+		if (/^(0[1-9]|1[0-2]):[0-5]\d (AM|PM)$/.test(trimmed)) {
+			return trimmed;
+		}
+
+		const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(trimmed);
+		if (!match) {
+			throw new BadRequestException('Invalid birth time. Please select hour, minute and AM or PM.');
+		}
+
+		const hour24 = Number(match[1]);
+		const hour12 = hour24 % 12 || 12;
+		const meridian = hour24 >= 12 ? 'PM' : 'AM';
+		return `${String(hour12).padStart(2, '0')}:${match[2]} ${meridian}`;
+	}
 
 	private assertCanEdit(
 		profile: { createdByUserId: string; candidateUserId: string | null },

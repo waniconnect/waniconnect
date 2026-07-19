@@ -16,6 +16,7 @@ type ProfileForKundali = Pick<
   Profile,
   | 'id'
   | 'candidateFullName'
+  | 'birthName'
   | 'candidateDateOfBirth'
   | 'birthTime'
   | 'birthPlace'
@@ -189,6 +190,7 @@ export class KundaliService {
     return {
       id: true,
       candidateFullName: true,
+      birthName: true,
       candidateDateOfBirth: true,
       birthTime: true,
       birthPlace: true,
@@ -233,7 +235,7 @@ export class KundaliService {
   }
 
   private toPersonInput(profile: ProfileForKundali): KundaliPersonInput {
-    const fullName = profile.candidateFullName?.trim() || '';
+    const fullName = profile.birthName?.trim() || profile.candidateFullName?.trim() || '';
     const firstName = fullName.split(/\s+/).filter(Boolean)[0] || 'Unknown';
     const dob = profile.candidateDateOfBirth;
     const birthTime = profile.birthTime?.trim() || '';

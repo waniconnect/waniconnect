@@ -1,4 +1,4 @@
-import { IsArray, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsNumber, IsOptional, IsString, Matches, Max, Min } from 'class-validator';
 
 // Step 2 — Tell Us About Yourself
 export class Step2Dto {
@@ -13,6 +13,11 @@ export class Step2Dto {
   @IsOptional() @IsString() religiousPractice?: string;
   @IsOptional() @IsString() nativePlace?: string;
   @IsOptional() @IsString() currentCity?: string;
+  @IsOptional() @IsString() currentCityOther?: string;
+  @IsOptional() @IsString() currentState?: string;
+  @IsOptional() @IsString() currentStateOther?: string;
+  @IsOptional() @IsString() currentCountry?: string;
+  @IsOptional() @IsString() currentCountryOther?: string;
   @IsOptional() @IsString() about?: string;
 
   // Partner expectations
@@ -22,7 +27,15 @@ export class Step2Dto {
   // Kundali
   @IsOptional() @IsString() birthName?: string;
   @IsOptional() @IsString() birthPlace?: string;
-  @IsOptional() @IsString() birthTime?: string;
+  @IsOptional() @IsNumber() @Min(-90) @Max(90) birthLatitude?: number;
+  @IsOptional() @IsNumber() @Min(-180) @Max(180) birthLongitude?: number;
+  @IsOptional() @IsString() birthTimezone?: string;
+  @IsOptional()
+  @IsString()
+  @Matches(/^(?:(0[1-9]|1[0-2]):[0-5]\d (AM|PM)|(?:[01]\d|2[0-3]):[0-5]\d)$/, {
+    message: 'birthTime must use hh:mm AM/PM format',
+  })
+  birthTime?: string;
   @IsOptional() @IsString() manglik?: string;
   @IsOptional() @IsString() kundaliAvailable?: string;
   @IsOptional() @IsString() rashi?: string;

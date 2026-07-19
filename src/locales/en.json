@@ -5,21 +5,40 @@
     "greetingEvening": "Good evening, {{name}}",
     "subtitleCandidate": "Here are your newest compatible profiles",
     "subtitleCreator": "Here is your creator dashboard overview",
+    "guidedSummary": "{{matches}} profiles to explore · {{interests}} interest waiting",
+    "guidedSummaryPlural": "{{matches}} profiles to explore · {{interests}} interests waiting",
+    "guidedSummaryNoInterest": "{{matches}} profiles you can explore",
+    "needsAttention": {
+      "title": "Needs your attention",
+      "interestWaiting": "{{count}} interest request waiting",
+      "interestsWaiting": "{{count}} interest requests waiting",
+      "acceptedReady": "{{count}} accepted — ready to chat",
+      "reviewInterests": "Review interests",
+      "viewAccepted": "View accepted",
+      "improveProfile": "Complete your profile"
+    },
     "stats": {
       "profileViews": "Profile Views",
-      "profileViewsHint": "Live",
+      "profileViewsHint": "People looked at your profile",
       "totalMatches": "Total Matches",
-      "totalMatchesHint": "Updated now",
+      "totalMatchesHint": "Profiles you can explore",
       "interestsSent": "Interests Sent",
-      "interestsSentHint": "Role based",
-      "interestsSentCreator": "Invites sent",
-      "interestsSentCandidate": "Pending invites",
-      "profileScore": "Profile Score",
-      "profileScoreHint": "Completion"
+      "interestsSentHint": "Sent by you",
+      "interestsSentCreator": "Invites you have sent",
+      "interestsSentCandidate": "Waiting for a reply",
+      "profileScore": "Profile strength",
+      "profileScoreHint": "Complete & verified",
+      "improveProfile": "Improve profile"
     },
     "recentMatches": "Recent Matches",
     "viewAll": "View all",
     "smartSuggestions": "Smart Daily Suggestions",
+    "smartSuggestionsSubtitle": "Fresh matches and requests for you today",
+    "sendInterest": "Send interest",
+    "interestSent": "Interest sent",
+    "viewProfile": "View Profile",
+    "photoPrivate": "Photo private until match",
+    "featured": "Featured",
     "suggestionMeta": {
       "completion": "{{count}}% complete",
       "shared": "{{count}} shared",
@@ -37,27 +56,32 @@
       "highlyCompatible": "Highly Compatible"
     },
     "profileVisitors": {
-      "title": "Profile Visitors",
+      "title": "Who viewed you",
       "empty": "Recent viewers will appear here as engagement grows.",
       "viewedRecently": "Viewed recently",
-      "viewedJustNow": "Viewed just now",
-      "viewedMinutesAgo": "Viewed {{count}}m ago",
-      "viewedHoursAgo": "Viewed {{count}}h ago",
-      "viewedDaysAgo": "Viewed {{count}}d ago",
-      "viewedOnDate": "Viewed {{date}}",
+      "viewedJustNow": "Just now",
+      "viewedMinutesAgo": "{{count}} minutes ago",
+      "viewedHoursAgo": "{{count}} hours ago",
+      "viewedDaysAgo": "{{count}} days ago",
+      "viewedOnDate": "On {{date}}",
       "viewedThisWeek": "Viewed this week",
-      "viewedTimesThisWeek": "Viewed {{count}} times this week"
+      "viewedTimesThisWeek": "Viewed {{count}} times this week",
+      "view": "View",
+      "photoPrivate": "Photo private"
     },
     "compatibilityHighlights": {
       "title": "Compatibility Highlights",
       "empty": "Compatibility signals will appear once we have enough profile data."
     },
     "profileAnalytics": {
-      "title": "Profile Analytics",
+      "title": "How you’re doing",
       "weeklyViews": "Weekly views",
       "acceptance": "Acceptance",
       "response": "Response",
-      "empty": "Analytics will appear as engagement grows."
+      "empty": "Analytics will appear as engagement grows.",
+      "tipPhotos": "Profiles with clear photos usually get more views.",
+      "tipReply": "Replying to interests within 48 hours improves responses.",
+      "tipComplete": "A complete profile helps families trust your profile faster."
     },
     "matchQuality": {
       "title": "Match Quality Score",
@@ -155,6 +179,8 @@
     "add": "+ Add",
     "editProfile": "Edit Profile",
     "recentActivity": "Recent Activity",
+    "activityToday": "Today",
+    "activityYesterday": "Yesterday",
     "loading": "Loading dashboard...",
     "noMatches": "No matches yet. Update your profile to improve results.",
     "noActivities": "No recent activity yet.",
@@ -168,7 +194,6 @@
       "candidate": "Candidate"
     },
     "freePlan": "Free Plan",
-    "viewProfile": "View Profile",
     "settings": "Settings",
     "logout": {
       "title": "Log out of Wani Connect?",

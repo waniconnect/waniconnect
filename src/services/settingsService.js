@@ -20,6 +20,50 @@ export async function updateSettingsAccount(data) {
   return res.data;
 }
 
+export async function requestEmailChange(email) {
+  const res = await api.post('/settings/contact/email/request', { email });
+  return res.data;
+}
+
+export async function confirmEmailChange(email, code) {
+  const res = await api.post('/settings/contact/email/confirm', { email, code });
+  return res.data;
+}
+
+export async function requestPhoneChange(phone, phoneCountryCode = '91') {
+  const res = await api.post('/settings/contact/phone/request', { phone, phoneCountryCode });
+  return res.data;
+}
+
+export async function confirmPhoneChange(phone, code, phoneCountryCode = '91') {
+  const res = await api.post('/settings/contact/phone/confirm', {
+    phone,
+    code,
+    phoneCountryCode,
+  });
+  return res.data;
+}
+
+export async function requestEmailVerify() {
+  const res = await api.post('/settings/contact/email/verify/request');
+  return res.data;
+}
+
+export async function confirmEmailVerify(code) {
+  const res = await api.post('/settings/contact/email/verify/confirm', { code });
+  return res.data;
+}
+
+export async function requestPhoneVerify() {
+  const res = await api.post('/settings/contact/phone/verify/request');
+  return res.data;
+}
+
+export async function confirmPhoneVerify(code) {
+  const res = await api.post('/settings/contact/phone/verify/confirm', { code });
+  return res.data;
+}
+
 export async function updateSettingsPreferences(data) {
   const res = await api.patch('/settings/preferences', data);
   return res.data;

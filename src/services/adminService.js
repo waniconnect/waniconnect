@@ -64,3 +64,65 @@ export async function hideAdminFlaggedMessage(messageId) {
   const res = await api.patch(`/admin/chat/messages/${messageId}/hide`);
   return res.data;
 }
+
+// ──── Community managers & networks ────
+
+export async function listCommunityManagers() {
+  const res = await api.get('/admin/community-managers');
+  return res.data;
+}
+
+export async function createCommunityManager(data) {
+  const res = await api.post('/admin/community-managers', data);
+  return res.data;
+}
+
+export async function updateCommunityManager(id, data) {
+  const res = await api.patch(`/admin/community-managers/${id}`, data);
+  return res.data;
+}
+
+export async function deactivateCommunityManager(id) {
+  const res = await api.delete(`/admin/community-managers/${id}`);
+  return res.data;
+}
+
+export async function listCommunityNetworks() {
+  const res = await api.get('/admin/community-networks');
+  return res.data;
+}
+
+export async function createCommunityNetwork(data) {
+  const res = await api.post('/admin/community-networks', data);
+  return res.data;
+}
+
+export async function updateCommunityNetwork(id, data) {
+  const res = await api.patch(`/admin/community-networks/${id}`, data);
+  return res.data;
+}
+
+export async function addCommunityNetworkMember(networkId, communityManagerId) {
+  const res = await api.post(`/admin/community-networks/${networkId}/members`, {
+    communityManagerId,
+  });
+  return res.data;
+}
+
+export async function removeCommunityNetworkMember(networkId, communityManagerId) {
+  const res = await api.delete(
+    `/admin/community-networks/${networkId}/members/${communityManagerId}`,
+  );
+  return res.data;
+}
+
+export async function listAllCommunityReferrals(params = {}) {
+  const res = await api.get('/admin/community-referrals', { params });
+  return res.data;
+}
+
+export async function getCommunityCrmMetrics() {
+  const res = await api.get('/admin/community-crm-metrics');
+  return res.data;
+}
+

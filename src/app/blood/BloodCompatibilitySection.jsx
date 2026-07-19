@@ -1,5 +1,5 @@
 import { Droplets } from 'lucide-react';
-import { computeBloodCompatibility } from './bloodCompatibility';
+import { computeRhPregnancyAdvisory } from './bloodCompatibility';
 
 /**
  * BloodCompatibilitySection
@@ -10,28 +10,28 @@ import { computeBloodCompatibility } from './bloodCompatibility';
  *  theirBloodGroup{string|null}  Profile's blood group
  *  theirGender    {string|null}  Profile's gender
  */
-export function BloodCompatibilitySection({ myBloodGroup, myGender, theirBloodGroup, theirGender }) {
-  // Determine who is male/female for Rh logic
-  const myIsMale = myGender?.toUpperCase() === 'MALE';
-  const maleGroup   = myIsMale ? myBloodGroup   : theirBloodGroup;
-  const femaleGroup = myIsMale ? theirBloodGroup : myBloodGroup;
-
-  const result = computeBloodCompatibility(maleGroup, femaleGroup);
+export function BloodCompatibilitySection({
+  myBloodGroup,
+  myGender,
+  theirBloodGroup,
+  theirGender,
+  embedded = false,
+}) {
+  const result = computeRhPregnancyAdvisory(
+    myBloodGroup,
+    myGender,
+    theirBloodGroup,
+    theirGender,
+  );
 
   const { indicatorColor, badgeBg, badgeText, iconColor } = LEVEL_STYLES[result.level];
 
-  return (
-    <div className='bg-white rounded-2xl p-5 shadow-[0px_2px_12px_rgba(0,0,0,0.05)]'>
-      {/* Header */}
-      <div className='flex items-center justify-between mb-4'>
-        <div className='flex items-center gap-2'>
-          <Droplets className='w-4 h-4 text-[#6B7280]' />
-          <h3 className='text-sm font-semibold text-[#1A1A1A]'>Health Compatibility</h3>
-        </div>
-        <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${badgeBg} ${badgeText}`}>
-          {LEVEL_BADGE[result.level]}
-        </span>
-      </div>
+  const body = (
+    <>
+      <p className='text-xs text-[#6B7280] mb-4 leading-relaxed'>
+        Checks the common Rh-factor pregnancy consideration. It is not a marriage,
+        fertility, or overall health compatibility score.
+      </p>
 
       {/* Blood group chips */}
       <div className='flex items-center gap-3 mb-4'>
@@ -53,8 +53,29 @@ export function BloodCompatibilitySection({ myBloodGroup, myGender, theirBloodGr
 
       {/* Disclaimer */}
       <p className='text-[10px] text-[#9CA3AF] mt-3 leading-relaxed'>
-        For informational purposes only. Please consult a qualified medical professional for personal guidance.
+        Informational only. Blood groups entered in a profile are not a substitute for
+        laboratory testing, prenatal antibody screening, or medical advice.
       </p>
+    </>
+  );
+
+  if (embedded) {
+    return <div>{body}</div>;
+  }
+
+  return (
+    <div className='bg-white rounded-2xl p-5 shadow-[0px_2px_12px_rgba(0,0,0,0.05)]'>
+      {/* Header */}
+      <div className='flex items-center justify-between mb-4'>
+        <div className='flex items-center gap-2'>
+          <Droplets className='w-4 h-4 text-[#6B7280]' />
+          <h3 className='text-sm font-semibold text-[#1A1A1A]'>Rh Blood Group Advisory</h3>
+        </div>
+        <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${badgeBg} ${badgeText}`}>
+          {LEVEL_BADGE[result.level]}
+        </span>
+      </div>
+      {body}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useEffect, useState } from 'react';
+import { useMemo, useRef, useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -42,7 +42,7 @@ function Toggle({ enabled, onToggle }) {
       type="button"
       onClick={onToggle}
       className={`relative w-10 h-5 rounded-full transition-colors flex-shrink-0 ${
-        enabled ? 'bg-[#6C5CE7]' : 'bg-[#D1D5DB]'
+        enabled ? 'bg-[#6B1428]' : 'bg-[#D1D5DB]'
       }`}
     >
       <span
@@ -74,54 +74,9 @@ export function NotificationsPopup() {
   const groups = useMemo(() => groupNotificationsByDate(items), [items]);
   const isCreator = user?.role === 'CREATOR';
 
-  useEffect(() => {
-    function onClickOutside(e) {
-      if (containerRef.current && !containerRef.current.contains(e.target)) {
-        setOpen(false);
-        setView('notifications');
-      }
-    }
-    if (open) document.addEventListener('mousedown', onClickOutside);
-    return () => document.removeEventListener('mousedown', onClickOutside);
-  }, [open]);
-
-  useEffect(() => {
-    void loadNotifications();
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    void loadNotifications();
-    if (view === 'settings') {
-      void loadSettings();
-    }
-  }, [open, view]);
-
-  useEffect(() => () => {
-    if (refreshTimerRef.current) {
-      clearTimeout(refreshTimerRef.current);
-    }
-  }, []);
-
-  const scheduleRefresh = () => {
-    if (refreshTimerRef.current) {
-      clearTimeout(refreshTimerRef.current);
-    }
-
-    refreshTimerRef.current = setTimeout(() => {
-      void loadNotifications();
-    }, 200);
-  };
-
-  useRealtimeNotifications({
-    token,
-    enabled: Boolean(token),
-    onNotification: scheduleRefresh,
-  });
-
-  const loadNotifications = async () => {
+  const loadNotifications = useCallback(async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError('');
       const data = await getMyNotifications(100);
       const nextItems = Array.isArray(data)
@@ -137,11 +92,59 @@ export function NotificationsPopup() {
           : nextItems.filter((notification) => notification.unread).length,
       );
     } catch {
-      setError('Unable to load notifications right now.');
+      if (!silent) {
+        setError('Unable to load notifications right now.');
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    function onClickOutside(e) {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setOpen(false);
+        setView('notifications');
+      }
+    }
+    if (open) document.addEventListener('mousedown', onClickOutside);
+    return () => document.removeEventListener('mousedown', onClickOutside);
+  }, [open]);
+
+  useEffect(() => {
+    void loadNotifications();
+  }, [loadNotifications]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    void loadNotifications({ silent: false });
+    if (view === 'settings') {
+      void loadSettings();
+    }
+    return undefined;
+  }, [open, view, loadNotifications]);
+
+  useEffect(() => () => {
+    if (refreshTimerRef.current) {
+      clearTimeout(refreshTimerRef.current);
+    }
+  }, []);
+
+  const handleRealtimeNotification = useCallback(() => {
+    setUnreadCount((prev) => prev + 1);
+    if (refreshTimerRef.current) {
+      clearTimeout(refreshTimerRef.current);
+    }
+    refreshTimerRef.current = setTimeout(() => {
+      void loadNotifications({ silent: true });
+    }, 150);
+  }, [loadNotifications]);
+
+  useRealtimeNotifications({
+    token,
+    enabled: Boolean(token),
+    onNotification: handleRealtimeNotification,
+  });
 
   const loadSettings = async () => {
     try {
@@ -210,11 +213,13 @@ export function NotificationsPopup() {
 
   return (
     <div className="relative" ref={containerRef}>
-      {/* Bell button */}
       <button
+        type="button"
         onClick={() => { setOpen(!open); setView('notifications'); }}
         className={`relative w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
-          open ? 'bg-[#6C5CE715] text-[#6C5CE7]' : 'bg-[#F8F9FB] text-[#6B7280] hover:bg-[#E5E7EB]'
+          open
+            ? 'bg-[#6B142812] text-[#6B1428] dark:text-[#E8D5A3]'
+            : 'bg-[#F8F9FB] dark:bg-[#252a3f] text-[#6B7280] hover:bg-[#E5E7EB] dark:hover:bg-[#2d3148]'
         }`}
       >
         <Bell className="w-5 h-5" />
@@ -225,7 +230,6 @@ export function NotificationsPopup() {
         )}
       </button>
 
-      {/* Popup */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -233,24 +237,24 @@ export function NotificationsPopup() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 top-11 w-[380px] bg-white rounded-2xl shadow-[0px_16px_48px_rgba(0,0,0,0.14)] border border-[#E5E7EB] overflow-hidden z-50"
+            className="absolute right-0 top-11 w-[380px] bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0px_16px_48px_rgba(0,0,0,0.14)] border border-[#E5E7EB] dark:border-[#2d3148] overflow-hidden z-50"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E5E7EB]">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E5E7EB] dark:border-[#2d3148]">
               <div className="flex items-center gap-2">
                 {view === 'settings' && (
                   <button
+                    type="button"
                     onClick={() => setView('notifications')}
-                    className="text-[#6B7280] hover:text-[#1A1A1A] transition-colors mr-1"
+                    className="text-[#6B7280] hover:text-[#1A1A1A] dark:hover:text-[#e8e9f3] transition-colors mr-1"
                   >
                     <ArrowLeft className="w-4 h-4" />
                   </button>
                 )}
-                <h3 className="text-sm font-semibold text-[#1A1A1A]">
+                <h3 className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">
                   {view === 'settings' ? 'Notification Settings' : 'Notifications'}
                 </h3>
                 {view === 'notifications' && totalUnread > 0 && (
-                  <span className="bg-[#6C5CE7] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
+                  <span className="bg-[#6B1428] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
                     {totalUnread}
                   </span>
                 )}
@@ -258,34 +262,36 @@ export function NotificationsPopup() {
               <div className="flex items-center gap-1">
                 {view === 'notifications' && totalUnread > 0 && (
                   <button
+                    type="button"
                     onClick={markAllRead}
                     title="Mark all as read"
-                    className="p-1.5 text-[#6B7280] hover:text-[#6C5CE7] hover:bg-[#6C5CE715] rounded-lg transition-colors"
+                    className="p-1.5 text-[#6B7280] hover:text-[#6B1428] hover:bg-[#6B142812] rounded-lg transition-colors"
                   >
                     <CheckCheck className="w-4 h-4" />
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={() => setView(view === 'settings' ? 'notifications' : 'settings')}
                   title="Notification settings"
                   className={`p-1.5 rounded-lg transition-colors ${
                     view === 'settings'
-                      ? 'text-[#6C5CE7] bg-[#6C5CE715]'
-                      : 'text-[#6B7280] hover:text-[#6C5CE7] hover:bg-[#6C5CE715]'
+                      ? 'text-[#6B1428] bg-[#6B142812]'
+                      : 'text-[#6B7280] hover:text-[#6B1428] hover:bg-[#6B142812]'
                   }`}
                 >
                   <Settings className="w-4 h-4" />
                 </button>
                 <button
+                  type="button"
                   onClick={() => { setOpen(false); setView('notifications'); }}
-                  className="p-1.5 text-[#6B7280] hover:text-[#1A1A1A] hover:bg-[#F8F9FB] rounded-lg transition-colors"
+                  className="p-1.5 text-[#6B7280] hover:text-[#1A1A1A] dark:hover:text-[#e8e9f3] hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f] rounded-lg transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            {/* Body */}
             <AnimatePresence mode="wait">
               {view === 'notifications' ? (
                 <motion.div
@@ -299,19 +305,19 @@ export function NotificationsPopup() {
                 >
                   {loading ? (
                     <div className="flex flex-col items-center justify-center py-12 text-center px-4">
-                      <p className="text-sm font-medium text-[#1A1A1A]">Loading notifications...</p>
+                      <p className="text-sm font-medium text-[#1A1A1A] dark:text-[#e8e9f3]">Loading notifications...</p>
                     </div>
                   ) : error ? (
                     <div className="flex flex-col items-center justify-center py-12 text-center px-4">
-                      <p className="text-sm font-medium text-[#1A1A1A]">Unable to load notifications</p>
+                      <p className="text-sm font-medium text-[#1A1A1A] dark:text-[#e8e9f3]">Unable to load notifications</p>
                       <p className="text-xs text-[#9CA3AF] mt-1">Please try again in a moment.</p>
                     </div>
                   ) : items.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-12 text-center px-4">
-                      <div className="w-12 h-12 bg-[#6C5CE715] rounded-full flex items-center justify-center mb-3">
-                        <Bell className="w-6 h-6 text-[#6C5CE7]" />
+                      <div className="w-12 h-12 bg-[#6B142812] rounded-full flex items-center justify-center mb-3">
+                        <Bell className="w-6 h-6 text-[#6B1428]" />
                       </div>
-                      <p className="text-sm font-medium text-[#1A1A1A]">All caught up!</p>
+                      <p className="text-sm font-medium text-[#1A1A1A] dark:text-[#e8e9f3]">All caught up!</p>
                       <p className="text-xs text-[#9CA3AF] mt-1">
                         {totalUnread > 0
                           ? 'You have unread alerts. Open Notifications page to view full history.'
@@ -328,11 +334,10 @@ export function NotificationsPopup() {
                           {group.items.map((n) => (
                             <div
                               key={n.id}
-                              className={`flex items-start gap-3 px-4 py-3 hover:bg-[#F8F9FB] transition-colors group ${
-                                n.unread ? 'bg-[#6C5CE707]' : ''
+                              className={`flex items-start gap-3 px-4 py-3 hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f] transition-colors group ${
+                                n.unread ? 'bg-[#6B142807]' : ''
                               }`}
                             >
-                              {/* Avatar */}
                               <div className="relative flex-shrink-0 mt-0.5">
                                 {n.actor?.photo ? (
                                   (() => {
@@ -345,7 +350,7 @@ export function NotificationsPopup() {
                                           className="w-10 h-10 rounded-full object-cover"
                                         />
                                         <div
-                                          className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center border-2 border-white"
+                                          className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center border-2 border-white dark:border-[#1c1f2e]"
                                           style={{ backgroundColor: color }}
                                         >
                                           <Icon className="w-2 h-2 text-white" />
@@ -368,21 +373,21 @@ export function NotificationsPopup() {
                                 )}
                               </div>
 
-                              {/* Content */}
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-start justify-between gap-1 mb-0.5">
-                                  <p className="text-xs font-semibold text-[#1A1A1A] leading-snug">{n.title}</p>
+                                  <p className="text-xs font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] leading-snug">{n.title}</p>
                                   <div className="flex items-center gap-1.5 flex-shrink-0">
                                     <span className="text-[10px] text-[#9CA3AF]">{formatRelativeTime(n.createdAt)}</span>
                                     {n.unread && (
-                                      <span className="w-1.5 h-1.5 rounded-full bg-[#6C5CE7] flex-shrink-0" />
+                                      <span className="w-1.5 h-1.5 rounded-full bg-[#6B1428] flex-shrink-0" />
                                     )}
                                   </div>
                                 </div>
-                                <p className="text-xs text-[#6B7280] leading-relaxed mb-2">{n.message}</p>
+                                <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8] leading-relaxed mb-2">{n.message}</p>
                                 <div className="flex items-center gap-1.5">
                                   {!(isCreator && n.action?.kind === 'conversation' && n.action?.conversationId) && (
                                     <button
+                                      type="button"
                                       onClick={() => openNotificationAction(n)}
                                       className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-semibold text-white rounded-md hover:opacity-90 transition-opacity"
                                       style={{ backgroundColor: getNotificationVisual(n).color }}
@@ -392,6 +397,7 @@ export function NotificationsPopup() {
                                     </button>
                                   )}
                                   <button
+                                    type="button"
                                     onClick={() => dismiss(n.id)}
                                     className="p-1 text-[#D1D5DB] hover:text-[#EF4444] hover:bg-[#FEF2F2] rounded-md transition-colors opacity-0 group-hover:opacity-100"
                                     title="Dismiss"
@@ -424,27 +430,28 @@ export function NotificationsPopup() {
                     {settingsLoading || !settings ? (
                       <p className="text-sm text-[#6B7280] py-4">Loading preferences...</p>
                     ) : (
-                    <div className="flex flex-col gap-1">
-                      {settingsList.map((s) => (
-                        <div
-                          key={s.key}
-                          className="flex items-center justify-between gap-3 py-2.5 border-b border-[#F3F4F6] last:border-0"
-                        >
-                          <div className="min-w-0">
-                            <p className="text-sm font-medium text-[#1A1A1A] leading-snug">{s.label}</p>
-                            <p className="text-xs text-[#9CA3AF] mt-0.5">{s.description}</p>
+                      <div className="flex flex-col gap-1">
+                        {settingsList.map((s) => (
+                          <div
+                            key={s.key}
+                            className="flex items-center justify-between gap-3 py-2.5 border-b border-[#F3F4F6] dark:border-[#2d3148] last:border-0"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-[#1A1A1A] dark:text-[#e8e9f3] leading-snug">{s.label}</p>
+                              <p className="text-xs text-[#9CA3AF] mt-0.5">{s.description}</p>
+                            </div>
+                            <Toggle
+                              enabled={Boolean(settings[s.key])}
+                              onToggle={() => toggleSetting(s.key)}
+                            />
                           </div>
-                          <Toggle
-                            enabled={Boolean(settings[s.key])}
-                            onToggle={() => toggleSetting(s.key)}
-                          />
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
                     )}
                     <button
+                      type="button"
                       onClick={() => setView('notifications')}
-                      className="mt-4 w-full py-2 bg-[#6C5CE7] text-white text-sm font-medium rounded-xl hover:bg-[#5B4CD6] transition-colors"
+                      className="mt-4 w-full py-2 bg-[#6B1428] text-white text-sm font-medium rounded-xl hover:opacity-95 transition-opacity"
                     >
                       Save Preferences
                     </button>

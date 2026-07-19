@@ -14,6 +14,7 @@ datasource db {
 enum Role {
   ADMIN
   STAFF
+  COMMUNITY_MANAGER
   CREATOR
   CANDIDATE
 }
@@ -34,6 +35,7 @@ enum InviteStatus {
 }
 
 enum OtpPurpose {
+  EMAIL_VERIFY
   PHONE_VERIFY
   INVITE_ACCEPT
   PASSWORD_RESET
@@ -71,6 +73,66 @@ enum NotificationType {
   PROFILE_SHORTLISTED
   CHAT_MESSAGE
   CHAT_MESSAGE_FLAGGED
+  EDIT_PERMISSION_REQUEST
+  ADOPT_REQUEST
+  INTRO_PROPOSAL
+  INTRO_UPDATE
+}
+
+enum EditPermissionStatus {
+  PENDING
+  APPROVED
+  DENIED
+  REVOKED
+}
+
+enum CommunityOrgRole {
+  ADMIN
+  STAFF
+}
+
+enum CommunityAdoptStatus {
+  PENDING
+  APPROVED
+  DENIED
+}
+
+enum CommunityIntroStatus {
+  PENDING
+  SHARED
+  DECLINED
+  CANCELLED
+  CONNECTED
+  EXPIRED
+}
+
+enum CommunityIntroSideResponse {
+  PENDING
+  APPROVED
+  DECLINED
+}
+
+enum CommunityAuditAction {
+  VIEW_PROFILE
+  ADD_NOTE
+  UPDATE_CRM_STATUS
+  REQUEST_ADOPT
+  CREATE_INTRO
+  RESPOND_INTRO
+  ASSIGN_REFERRAL
+  EXPORT_CSV
+  ADD_TEAM_MEMBER
+  REMOVE_TEAM_MEMBER
+}
+
+/// Manager CRM pipeline for referred candidates (shared attribution; status may be updated by home manager)
+enum CrmReferralStatus {
+  NEW
+  CONTACTED
+  PROFILE_IN_PROGRESS
+  READY_TO_MATCH
+  ON_HOLD
+  CLOSED
 }
 
 enum ChatConversationStatus {
@@ -118,7 +180,13 @@ model User {
   dateOfBirth   DateTime?
   email         String?  @unique
   phone         String?  @unique
+  phoneCountryCode String? @default("91")
   phoneVerified Boolean  @default(false)
+  emailVerified Boolean  @default(false)
+  /// Pending contact change — applied only after OTP confirmation
+  pendingEmail              String?
+  pendingPhone              String?
+  pendingPhoneCountryCode   String?
   passwordHash  String
 
   isActive      Boolean  @default(true)
@@ -146,7 +214,34 @@ model User {
   adminAuditLogs   AdminAuditLog[] @relation("AdminAuditActor")
   profileVisitsGiven    ProfileVisit[] @relation("ProfileVisitViewer")
 
+  referredByManagerId String?
+  referredByManager   CommunityManager? @relation("ReferredUsers", fields: [referredByManagerId], references: [id], onDelete: SetNull)
+  /// CRM pipeline status for referred users (set by managers; first-touch attribution stays on referredByManagerId)
+  crmStatus           CrmReferralStatus @default(NEW)
+  communityManager    CommunityManager? @relation("CommunityManagerUser")
+  communityOrgMemberships CommunityOrgMember[]
+  communityAssignments    CommunityReferralAssignment[] @relation("AssignmentAssignee")
+  communityAuditLogs      CommunityCrmAuditLog[] @relation("CommunityAuditActor")
+  searchFilterPresets SearchFilterPreset[]
+
+  @@index([referredByManagerId])
+  @@index([crmStatus])
   @@map("users")
+}
+
+model SearchFilterPreset {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  filters     Json
+  fingerprint String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, fingerprint])
+  @@index([userId, updatedAt])
+  @@map("search_filter_presets")
 }
 
 model UserSettings {
@@ -201,21 +296,27 @@ model Profile {
   candidateFullName      String
   candidateEmail         String?
   candidatePhone         String?
+  candidatePhoneCountryCode String? @default("91")
   candidatePhoneVerified Boolean  @default(false)
   candidateGender        String?
   candidateDateOfBirth   DateTime?
 
   // Step 2: Personal and cultural details
-  community            String?
+  community            String? @default("Ladshakhiya Wani")
   maritalStatus        String?
   gotra                String?
   gotraOther           String?
   kuldevi              String?
-  motherTongue         String?
+  motherTongue         String? @default("Marathi")
   motherTongueOther    String?
   religiousPractice    String?
   nativePlace          String?
   currentCity          String?
+  currentCityOther     String?
+  currentState         String?
+  currentStateOther    String?
+  currentCountry       String?
+  currentCountryOther  String?
   about                String?
 
   // Step 2: Kundali/astrology details
@@ -265,7 +366,13 @@ model Profile {
   leaveDaysCustom      String[] @default([])
   occupation           String?
   annualIncome         String?
+  annualIncomeCurrency String?  @default("INR")
   workCity             String?
+  workCityOther        String?
+  workState            String?
+  workStateOther       String?
+  workCountry          String?
+  workCountryOther     String?
   studentCourse        String?
   expectedYear         String?
   notWorkingReason     String?
@@ -290,12 +397,28 @@ model Profile {
   paternalGrandOccupation  String?
   paternalGrandMobile      String?
   paternalGrandCity        String?
+  paternalGrandIsDeceased  Boolean  @default(false)
+
+  paternalGrandmotherTitle       String?
+  paternalGrandmotherName        String?
+  paternalGrandmotherOccupation  String?
+  paternalGrandmotherMobile      String?
+  paternalGrandmotherCity        String?
+  paternalGrandmotherIsDeceased  Boolean  @default(false)
 
   maternalGrandTitle       String?
   maternalGrandName        String?
   maternalGrandOccupation  String?
   maternalGrandMobile      String?
   maternalGrandCity        String?
+  maternalGrandIsDeceased  Boolean  @default(false)
+
+  maternalGrandmotherTitle       String?
+  maternalGrandmotherName        String?
+  maternalGrandmotherOccupation  String?
+  maternalGrandmotherMobile      String?
+  maternalGrandmotherCity        String?
+  maternalGrandmotherIsDeceased  Boolean  @default(false)
 
   isClaimed             Boolean  @default(false)
   createdAt             DateTime @default(now())
@@ -321,6 +444,11 @@ model Profile {
   profileVisitsReceived ProfileVisit[]
 
   invite                ProfileInvite?
+  editPermissions       ProfileEditPermission[]
+  managerNotes          ManagerProfileNote[]
+  adoptRequests         CommunityAdoptRequest[]
+  introAsA              CommunityIntro[] @relation("IntroProfileA")
+  introAsB              CommunityIntro[] @relation("IntroProfileB")
 
   @@index([createdByUserId])
   @@index([candidateDateOfBirth])
@@ -380,6 +508,11 @@ model ProfileEducation {
   collegeName     String?
   universityName  String?
   collegeCity     String?
+  collegeCityOther String?
+  collegeState    String?
+  collegeStateOther String?
+  collegeCountry  String?
+  collegeCountryOther String?
   cgpa            String?
   sortOrder       Int      @default(0)
 
@@ -400,7 +533,13 @@ model ProfileEmployment {
   companyName   String?
   companyAddress String?
   annualIncome  String?
+  annualIncomeCurrency String? @default("INR")
   workCity      String?
+  workCityOther String?
+  workState     String?
+  workStateOther String?
+  workCountry   String?
+  workCountryOther String?
   isCurrent     Boolean  @default(false)
   sortOrder     Int      @default(0)
 
@@ -421,6 +560,7 @@ model ProfileBusiness {
   businessType    String?
   businessNature  String?
   annualTurnover  String?
+  annualTurnoverCurrency String? @default("INR")
   employeeCount   String?
   isCurrent       Boolean  @default(false)
   sortOrder       Int      @default(0)
@@ -440,6 +580,7 @@ model ProfileIncomeSource {
   source      String?
   sourceOther String?
   amount      String?
+  amountCurrency String? @default("INR")
   sortOrder   Int      @default(0)
 
   createdAt   DateTime @default(now())
@@ -848,6 +989,7 @@ model OtpCode {
   userId    String?
   user      User?      @relation(fields: [userId], references: [id])
   phone     String?    // for pre-signup phone verification (no userId yet)
+  phoneCountryCode String?
   email     String?    // for pre-signup email verification
   purpose   OtpPurpose
   code      String
@@ -856,4 +998,180 @@ model OtpCode {
   createdAt DateTime   @default(now())
 
   @@map("otp_codes")
+}
+
+model CommunityManager {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation("CommunityManagerUser", fields: [userId], references: [id], onDelete: Cascade)
+  groupName     String
+  slug          String   @unique
+  phone         String?
+  description   String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  referredUsers       User[]                     @relation("ReferredUsers")
+  editPermissions     ProfileEditPermission[]
+  networkMemberships  CommunityNetworkMember[]
+  profileNotes        ManagerProfileNote[]
+  orgMembers          CommunityOrgMember[]
+  adoptRequests       CommunityAdoptRequest[]
+  introsRequested     CommunityIntro[]
+  referralAssignments CommunityReferralAssignment[]
+  auditLogs           CommunityCrmAuditLog[]
+
+  @@index([slug])
+  @@map("community_managers")
+}
+
+model CommunityOrgMember {
+  id                 String           @id @default(cuid())
+  communityManagerId String
+  communityManager   CommunityManager @relation(fields: [communityManagerId], references: [id], onDelete: Cascade)
+  userId             String
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role               CommunityOrgRole @default(STAFF)
+  isActive           Boolean          @default(true)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@unique([communityManagerId, userId])
+  @@index([userId])
+  @@map("community_org_members")
+}
+
+model CommunityAdoptRequest {
+  id                   String                @id @default(cuid())
+  requestingManagerId  String
+  requestingManager    CommunityManager      @relation(fields: [requestingManagerId], references: [id], onDelete: Cascade)
+  profileId            String
+  profile              Profile               @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  status               CommunityAdoptStatus  @default(PENDING)
+  requestedAt          DateTime              @default(now())
+  respondedAt          DateTime?
+
+  @@unique([requestingManagerId, profileId])
+  @@index([profileId, status])
+  @@map("community_adopt_requests")
+}
+
+model CommunityIntro {
+  id                  String                       @id @default(cuid())
+  requestingManagerId String
+  requestingManager   CommunityManager             @relation(fields: [requestingManagerId], references: [id], onDelete: Cascade)
+  profileAId          String
+  profileA            Profile                      @relation("IntroProfileA", fields: [profileAId], references: [id], onDelete: Cascade)
+  profileBId          String
+  profileB            Profile                      @relation("IntroProfileB", fields: [profileBId], references: [id], onDelete: Cascade)
+  note                String?
+  status              CommunityIntroStatus         @default(PENDING)
+  responseA           CommunityIntroSideResponse   @default(PENDING)
+  responseB           CommunityIntroSideResponse   @default(PENDING)
+  respondedAtA        DateTime?
+  respondedAtB        DateTime?
+  expiresAt           DateTime?
+  createdByUserId     String?
+  createdAt           DateTime                     @default(now())
+  updatedAt           DateTime                     @updatedAt
+
+  @@index([requestingManagerId, createdAt])
+  @@index([profileAId])
+  @@index([profileBId])
+  @@index([status])
+  @@map("community_intros")
+}
+
+model CommunityReferralAssignment {
+  id                 String           @id @default(cuid())
+  communityManagerId String
+  communityManager   CommunityManager @relation(fields: [communityManagerId], references: [id], onDelete: Cascade)
+  /// Candidate user who was referred
+  referredUserId     String
+  assigneeUserId     String
+  assignee           User             @relation("AssignmentAssignee", fields: [assigneeUserId], references: [id], onDelete: Cascade)
+  dueAt              DateTime?
+  note               String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@unique([communityManagerId, referredUserId])
+  @@index([assigneeUserId])
+  @@index([dueAt])
+  @@map("community_referral_assignments")
+}
+
+model CommunityCrmAuditLog {
+  id                 String                @id @default(cuid())
+  communityManagerId String
+  communityManager   CommunityManager      @relation(fields: [communityManagerId], references: [id], onDelete: Cascade)
+  actorUserId        String
+  actor              User                  @relation("CommunityAuditActor", fields: [actorUserId], references: [id], onDelete: Cascade)
+  action             CommunityAuditAction
+  entityType         String?
+  entityId           String?
+  meta               Json?
+  createdAt          DateTime              @default(now())
+
+  @@index([communityManagerId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@map("community_crm_audit_logs")
+}
+
+model CommunityNetwork {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  members CommunityNetworkMember[]
+
+  @@map("community_networks")
+}
+
+model CommunityNetworkMember {
+  id                 String           @id @default(cuid())
+  networkId          String
+  network            CommunityNetwork @relation(fields: [networkId], references: [id], onDelete: Cascade)
+  communityManagerId String
+  communityManager   CommunityManager @relation(fields: [communityManagerId], references: [id], onDelete: Cascade)
+  createdAt          DateTime         @default(now())
+
+  @@unique([networkId, communityManagerId])
+  @@index([communityManagerId])
+  @@map("community_network_members")
+}
+
+model ManagerProfileNote {
+  id        String           @id @default(cuid())
+  managerId String
+  manager   CommunityManager @relation(fields: [managerId], references: [id], onDelete: Cascade)
+  profileId String
+  profile   Profile          @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@index([profileId, createdAt])
+  @@index([managerId])
+  @@map("manager_profile_notes")
+}
+
+model ProfileEditPermission {
+  id          String               @id @default(cuid())
+  managerId   String
+  manager     CommunityManager     @relation(fields: [managerId], references: [id], onDelete: Cascade)
+  profileId   String
+  profile     Profile              @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  status      EditPermissionStatus @default(PENDING)
+  requestedAt DateTime             @default(now())
+  respondedAt DateTime?
+  expiresAt   DateTime?
+
+  @@unique([managerId, profileId])
+  @@index([profileId, status])
+  @@map("profile_edit_permissions")
 }

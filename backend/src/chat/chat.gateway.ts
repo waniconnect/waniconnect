@@ -51,13 +51,27 @@ const socketAllowedOrigins = Array.from(
   ),
 );
 
+const isDev = process.env.NODE_ENV !== 'production';
+const localDevOrigins = [
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'http://localhost:4000',
+  'http://127.0.0.1:4000',
+];
+
+/** Allow explicit allowlist in prod; always permit local CRA in development. */
+const gatewayCorsOrigin =
+  isDev || socketAllowedOrigins.length === 0
+    ? true
+    : Array.from(new Set([...socketAllowedOrigins, ...localDevOrigins]));
+
 /**
  * Chat is restricted to CANDIDATE role only.
  * CREATOR and STAFF have no access to the chat section.
  */
 @WebSocketGateway({
   cors: {
-    origin: socketAllowedOrigins.length > 0 ? socketAllowedOrigins : true,
+    origin: gatewayCorsOrigin,
     credentials: true,
   },
 })

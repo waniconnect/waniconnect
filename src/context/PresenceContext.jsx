@@ -1,31 +1,10 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { io } from 'socket.io-client';
 import { useAuthContext } from './AuthContext';
 import { getMySettings } from '../services/settingsService';
+import { acquireAppSocket, releaseAppSocket } from '../config/socket';
 
 const PresenceContext = createContext(null);
-
-function resolveSocketOrigin() {
-  if (process.env.REACT_APP_SOCKET_URL) {
-    return process.env.REACT_APP_SOCKET_URL;
-  }
-
-  if (process.env.REACT_APP_API_URL) {
-    try {
-      const parsed = new URL(process.env.REACT_APP_API_URL, window.location.origin);
-      parsed.pathname = '';
-      parsed.search = '';
-      parsed.hash = '';
-      return parsed.toString().replace(/\/$/, '');
-    } catch {
-      // Fall through to local default.
-    }
-  }
-
-  return window.location.origin;
-}
-
-const SOCKET_ORIGIN = resolveSocketOrigin();
+const SOCKET_HOLDER_ID = 'presence';
 
 function normalizeUserId(userId) {
   if (userId === null || userId === undefined) {
@@ -72,37 +51,21 @@ export function PresenceProvider({ children }) {
     }
 
     let mounted = true;
-    console.log('[SOCKET AUTH TOKEN]', token);
-    const socket = io(SOCKET_ORIGIN, {
-      path: '/socket.io',
-      auth: { token },
-      transports: ['websocket', 'polling'],
-      withCredentials: true,
-    });
+    const socket = acquireAppSocket(SOCKET_HOLDER_ID, token);
+    if (!socket) {
+      return undefined;
+    }
 
     const onConnect = () => {
-      console.log('[SOCKET CONNECTED]', {
-        socketId: socket.id,
-        connected: socket.connected,
-      });
       if (mounted) {
         setSocketConnected(true);
       }
     };
 
-    const onDisconnect = (reason) => {
-      console.log('[SOCKET DISCONNECTED]', reason);
+    const onDisconnect = () => {
       if (mounted) {
         setSocketConnected(false);
       }
-    };
-
-    const onConnectError = (err) => {
-      console.log('[SOCKET CONNECT ERROR]', err);
-    };
-
-    const onAnyEvent = (event, ...args) => {
-      console.log('[SOCKET EVENT]', event, args);
     };
 
     const onPresence = (presence) => {
@@ -117,20 +80,20 @@ export function PresenceProvider({ children }) {
       }
     };
 
+    if (socket.connected) {
+      onConnect();
+    }
+
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
-    socket.on('connect_error', onConnectError);
     socket.on('chat:presence', onPresence);
-    socket.onAny(onAnyEvent);
 
     return () => {
       mounted = false;
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
-      socket.off('connect_error', onConnectError);
       socket.off('chat:presence', onPresence);
-      socket.offAny(onAnyEvent);
-      socket.disconnect();
+      releaseAppSocket(SOCKET_HOLDER_ID);
     };
   }, [token, user?.role]);
 

@@ -14,8 +14,12 @@ export class SignupCreatorDto {
 	@MinLength(2)
 	creatorName!: string;
 
-	@Matches(/^\+?\d{10,15}$/)
+	@Matches(/^\+?\d{6,15}$/)
 	creatorPhone!: string;
+
+	@IsOptional()
+	@IsString()
+	creatorPhoneCountryCode?: string;
 
 	@IsEmail()
 	creatorEmail!: string;
@@ -51,8 +55,12 @@ export class SignupCreatorDto {
 	@MinLength(2)
 	name!: string;
 
-	@Matches(/^\+?\d{10,15}$/)
+	@Matches(/^\+?\d{6,15}$/)
 	phone!: string;
+
+	@IsOptional()
+	@IsString()
+	phoneCountryCode?: string;
 
 	@IsEmail()
 	email!: string;

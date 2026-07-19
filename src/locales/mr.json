@@ -5,21 +5,40 @@
     "greetingEvening": "शुभ संध्याकाळ, {{name}}",
     "subtitleCandidate": "तुमच्यासाठी जुळणारी नवीन प्रोफाइल्स",
     "subtitleCreator": "तुमचा क्रिएटर डॅशबोर्ड आढावा",
+    "guidedSummary": "{{matches}} प्रोफाइल पाहता येतील · {{interests}} इंटरेस्ट प्रतीक्षेत",
+    "guidedSummaryPlural": "{{matches}} प्रोफाइल पाहता येतील · {{interests}} इंटरेस्ट प्रतीक्षेत",
+    "guidedSummaryNoInterest": "{{matches}} प्रोफाइल तुम्ही पाहू शकता",
+    "needsAttention": {
+      "title": "तुमचे लक्ष हवे आहे",
+      "interestWaiting": "{{count}} इंटरेस्ट विनंती प्रतीक्षेत",
+      "interestsWaiting": "{{count}} इंटरेस्ट विनंत्या प्रतीक्षेत",
+      "acceptedReady": "{{count}} स्वीकारले — चॅटसाठी तयार",
+      "reviewInterests": "इंटरेस्ट पहा",
+      "viewAccepted": "स्वीकारलेले पहा",
+      "improveProfile": "प्रोफाइल पूर्ण करा"
+    },
     "stats": {
       "profileViews": "प्रोफाइल व्ह्यूज",
-      "profileViewsHint": "Live",
+      "profileViewsHint": "तुमचे प्रोफाइल पाहणाऱ्या व्यक्ती",
       "totalMatches": "एकूण मॅचेस",
-      "totalMatchesHint": "आत्ता अपडेट",
+      "totalMatchesHint": "तुम्ही पाहू शकता अशी प्रोफाइल्स",
       "interestsSent": "इंटरेस्ट पाठवले",
-      "interestsSentHint": "भूमिकेनुसार",
+      "interestsSentHint": "तुम्ही पाठवलेले",
       "interestsSentCreator": "पाठवलेले आमंत्रण",
-      "interestsSentCandidate": "प्रलंबित आमंत्रण",
-      "profileScore": "प्रोफाइल स्कोअर",
-      "profileScoreHint": "पूर्णता"
+      "interestsSentCandidate": "उत्तराची प्रतीक्षा",
+      "profileScore": "प्रोफाइल ताकद",
+      "profileScoreHint": "पूर्ण आणि व्हेरिफाइड",
+      "improveProfile": "प्रोफाइल सुधारा"
     },
     "recentMatches": "नवीन मॅचेस",
     "viewAll": "सर्व पहा",
     "smartSuggestions": "स्मार्ट डेली सजेशन्स",
+    "smartSuggestionsSubtitle": "आजच्या ताज्या मॅचेस आणि विनंत्या",
+    "sendInterest": "इंटरेस्ट पाठवा",
+    "interestSent": "इंटरेस्ट पाठवला",
+    "viewProfile": "प्रोफाइल पहा",
+    "photoPrivate": "मॅच होईपर्यंत फोटो खाजगी",
+    "featured": "विशेष",
     "suggestionMeta": {
       "completion": "{{count}}% पूर्ण",
       "shared": "{{count}} समान",
@@ -32,32 +51,37 @@
     },
     "suggestionTabs": {
       "todayBestMatches": "आजचे सर्वोत्तम",
-      "newThisWeek": "या आठवड्यात नवीन",
-      "mostActiveNearby": "जवळपास सर्वाधिक सक्रिय",
+      "newThisWeek": "या आठवड्यातील नवीन",
+      "mostActiveNearby": "जवळपास सक्रिय",
       "highlyCompatible": "उच्च सुसंगत"
     },
     "profileVisitors": {
-      "title": "प्रोफाइल व्हिजिटर्स",
+      "title": "तुम्हाला कोणी पाहिले",
       "empty": "एंगेजमेंट वाढल्यावर अलीकडील व्हिजिटर्स येथे दिसतील.",
       "viewedRecently": "अलीकडे पाहिले",
-      "viewedJustNow": "आत्ताच पाहिले",
-      "viewedMinutesAgo": "{{count}}मि. पूर्वी पाहिले",
-      "viewedHoursAgo": "{{count}}ता. पूर्वी पाहिले",
-      "viewedDaysAgo": "{{count}}दि. पूर्वी पाहिले",
-      "viewedOnDate": "{{date}} रोजी पाहिले",
+      "viewedJustNow": "आत्ताच",
+      "viewedMinutesAgo": "{{count}} मिनिटांपूर्वी",
+      "viewedHoursAgo": "{{count}} तासांपूर्वी",
+      "viewedDaysAgo": "{{count}} दिवसांपूर्वी",
+      "viewedOnDate": "{{date}} रोजी",
       "viewedThisWeek": "या आठवड्यात पाहिले",
-      "viewedTimesThisWeek": "या आठवड्यात {{count}} वेळा पाहिले"
+      "viewedTimesThisWeek": "या आठवड्यात {{count}} वेळा पाहिले",
+      "view": "पहा",
+      "photoPrivate": "फोटो खाजगी"
     },
     "compatibilityHighlights": {
       "title": "सुसंगतता हायलाइट्स",
       "empty": "पुरेसा प्रोफाइल डेटा मिळाल्यावर सुसंगततेचे संकेत दिसतील."
     },
     "profileAnalytics": {
-      "title": "प्रोफाइल ॲनालिटिक्स",
+      "title": "तुमची प्रगती",
       "weeklyViews": "साप्ताहिक व्ह्यूज",
       "acceptance": "स्वीकार दर",
       "response": "प्रतिसाद दर",
-      "empty": "एंगेजमेंट वाढल्यावर ॲनालिटिक्स दिसतील."
+      "empty": "एंगेजमेंट वाढल्यावर ॲनालिटिक्स दिसतील.",
+      "tipPhotos": "स्पष्ट फोटो असलेल्या प्रोफाइलला जास्त व्ह्यूज मिळतात.",
+      "tipReply": "४८ तासांत इंटरेस्टला उत्तर दिल्याने प्रतिसाद सुधारतो.",
+      "tipComplete": "पूर्ण प्रोफाइल कुटुंबांना अधिक विश्वास देते."
     },
     "matchQuality": {
       "title": "मॅच क्वालिटी स्कोअर",
@@ -155,6 +179,8 @@
     "add": "+ जोडा",
     "editProfile": "प्रोफाइल एडिट करा",
     "recentActivity": "अलीकडील ॲक्टिव्हिटी",
+    "activityToday": "आज",
+    "activityYesterday": "काल",
     "loading": "डॅशबोर्ड लोड होत आहे...",
     "noMatches": "अजून मॅचेस नाहीत. चांगल्या निकालांसाठी प्रोफाइल अपडेट करा.",
     "noActivities": "अलीकडील ॲक्टिव्हिटी नाही.",
@@ -168,7 +194,6 @@
       "candidate": "कॅन्डिडेट"
     },
     "freePlan": "फ्री प्लान",
-    "viewProfile": "प्रोफाइल पाहा",
     "settings": "सेटिंग्ज",
     "logout": {
       "title": "Wani Connect मधून लॉगआउट करायचे?",

@@ -25,6 +25,11 @@ export async function staffLogin(data) {
   return res.data;
 }
 
+export async function communityManagerLogin(data) {
+  const res = await api.post('/auth/community/login', data);
+  return res.data;
+}
+
 /**
  * Step 1 of forgot-password: sends a PASSWORD_RESET OTP to the given email or phone.
  * Always returns { success: true } to avoid user enumeration.
@@ -43,11 +48,30 @@ export async function resetPassword(identifier, code, newPassword) {
 }
 
 export async function sendEmailOtp(email) {
-  const res = await api.post('/auth/otp/send', { email });
+  const res = await api.post('/auth/otp/send', { email, purpose: 'EMAIL_VERIFY' });
   return res.data;
 }
 
 export async function verifyEmailOtp(email, code) {
-  const res = await api.post('/auth/otp/verify', { email, code });
+  const res = await api.post('/auth/otp/verify', { email, code, purpose: 'EMAIL_VERIFY' });
+  return res.data;
+}
+
+export async function sendPhoneOtp(phone, phoneCountryCode) {
+  const res = await api.post('/auth/otp/send', {
+    phone,
+    phoneCountryCode,
+    purpose: 'PHONE_VERIFY',
+  });
+  return res.data;
+}
+
+export async function verifyPhoneOtp(phone, phoneCountryCode, code) {
+  const res = await api.post('/auth/otp/verify', {
+    phone,
+    phoneCountryCode,
+    code,
+    purpose: 'PHONE_VERIFY',
+  });
   return res.data;
 }

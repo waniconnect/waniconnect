@@ -99,6 +99,11 @@ export class ShareProfileService {
 				candidateDateOfBirth: true,
 				candidateGender: true,
 				currentCity: true,
+				currentCityOther: true,
+				currentState: true,
+				currentStateOther: true,
+				currentCountry: true,
+				currentCountryOther: true,
 				nativePlace: true,
 				community: true,
 				motherTongue: true,
@@ -187,7 +192,7 @@ export class ShareProfileService {
 			title: cleanText(profile.candidateTitle),
 			age: getAge(profile.candidateDateOfBirth),
 			gender: cleanText(profile.candidateGender),
-			location: cleanText(profile.currentCity) || cleanText(profile.nativePlace),
+			location: this.formatSharedLocation(profile) || cleanText(profile.nativePlace),
 			community: cleanText(profile.community),
 			motherTongue: mapOtherValue(profile.motherTongue, profile.motherTongueOther),
 			height: cleanText(profile.height),
@@ -245,6 +250,22 @@ export class ShareProfileService {
 			.replace(/\s+/g, '-')
 			.replace(/-+/g, '-')
 			.replace(/^-|-$/g, '') || 'profile';
+	}
+
+	private formatSharedLocation(profile: {
+		currentCity: string | null;
+		currentCityOther: string | null;
+		currentState: string | null;
+		currentStateOther: string | null;
+		currentCountry: string | null;
+		currentCountryOther: string | null;
+	}): string {
+		const parts = [
+			mapOtherValue(profile.currentCity, profile.currentCityOther),
+			mapOtherValue(profile.currentState, profile.currentStateOther),
+			mapOtherValue(profile.currentCountry, profile.currentCountryOther),
+		].filter(Boolean) as string[];
+		return parts.join(', ');
 	}
 }
 

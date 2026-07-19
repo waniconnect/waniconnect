@@ -16,7 +16,7 @@ type MatchItem = {
   age: number | null;
   location: string;
   occupation: string;
-  compatibility: number;
+  compatibility: number | null;
   photo: string;
   photoVisibility: string;
   lifestyle?: {
@@ -33,6 +33,7 @@ type MatchItem = {
   verified: boolean;
   activeMinutes: number | null;
   liked: boolean;
+  interestSent: boolean;
   lastSeenAt: string | null;
   showLastSeen: boolean;
 };
@@ -115,6 +116,7 @@ type InterestRequestItem = {
   photoVisibility: string;
   lastSeenAt: string | null;
   showLastSeen: boolean;
+  verified?: boolean;
 };
 
 type AcceptedRequestItem = {
@@ -128,9 +130,10 @@ type AcceptedRequestItem = {
   acceptedAt: string;
   liked: boolean;
   shortlisted: boolean;
-    lastSeenAt: string | null;
-    showLastSeen: boolean;
+  lastSeenAt: string | null;
+  showLastSeen: boolean;
   photoVisibility: string;
+  verified?: boolean;
 };
 
 type ViewerProfile = Prisma.ProfileGetPayload<{
@@ -217,13 +220,18 @@ export class DashboardService {
       verified: Boolean(m.verified),
       activeMinutes: m.lastSeenAt ? this.getMinutesSince(m.lastSeenAt) : null,
       liked: Boolean(m.liked),
+      interestSent: Boolean(m.interestSent),
       lastSeenAt: m.lastSeenAt || null,
       showLastSeen: Boolean(m.showLastSeen),
       } as MatchItem));
 
-    const recentMatches = dashboardMatches.slice(0, 3);
-    const suggestions = this.buildDailySuggestions(dashboardMatches, viewerProfile);
-    const compatibilityInsights = this.buildCompatibilityInsights(viewerProfile, dashboardMatches[0] || null);
+    // Search already excludes mutual/accepted; keep suggestion lanes aligned.
+    const acceptedProfileIds = new Set(acceptedRequests.map((a) => a.profileId));
+    const suggestionMatches = dashboardMatches.filter((m) => !acceptedProfileIds.has(m.id));
+
+    const recentMatches = suggestionMatches.slice(0, 3);
+    const suggestions = this.buildDailySuggestions(suggestionMatches, viewerProfile);
+    const compatibilityInsights = this.buildCompatibilityInsights(viewerProfile, suggestionMatches[0] || null);
 
     const profileScore = this.computeProfileScore(viewerProfile);
     const completeness = this.computeCompleteness(viewerProfile);
@@ -241,9 +249,9 @@ export class DashboardService {
       profileAnalytics,
       matchQuality,
     });
-    const topCompatibilityToday = dashboardMatches
+    const topCompatibilityToday = suggestionMatches
       .slice()
-      .sort((a, b) => b.compatibility - a.compatibility)
+      .sort((a, b) => (b.compatibility ?? -1) - (a.compatibility ?? -1))
       .slice(0, 3);
 
     return {
@@ -302,20 +310,16 @@ export class DashboardService {
 
     const requesterProfiles = await this.prisma.profile.findMany({
       where: {
-        candidateUserId: { in: requesterUserIds },
-        id: blockedProfileIds.length ? { notIn: blockedProfileIds } : undefined,
-        AND: [
-          {
-            OR: [
-              { candidateUser: { isNot: { settings: { is: { profileVisible: false } } } } },
-              { candidateUser: { is: null } },
-            ],
-          },
+        OR: [
+          { candidateUserId: { in: requesterUserIds } },
+          { createdByUserId: { in: requesterUserIds } },
         ],
+        id: blockedProfileIds.length ? { notIn: blockedProfileIds } : undefined,
       },
       select: {
         id: true,
         candidateUserId: true,
+        createdByUserId: true,
         candidateFullName: true,
         candidateDateOfBirth: true,
         currentCity: true,
@@ -326,8 +330,22 @@ export class DashboardService {
           take: 1,
           select: { url: true },
         },
+        candidatePhoneVerified: true,
         candidateUser: {
-          select: { lastSeenAt: true, settings: { select: { photoVisibility: true, showOnlineStatus: true, readReceipts: true } } },
+          select: {
+            lastSeenAt: true,
+            phoneVerified: true,
+            emailVerified: true,
+            settings: { select: { photoVisibility: true, showOnlineStatus: true } },
+          },
+        },
+        createdByUser: {
+          select: {
+            lastSeenAt: true,
+            phoneVerified: true,
+            emailVerified: true,
+            settings: { select: { photoVisibility: true, showOnlineStatus: true } },
+          },
         },
       },
     });
@@ -372,11 +390,14 @@ export class DashboardService {
 
     return requesterProfiles
       .map((profile) => {
-        if (!profile.candidateUserId) {
+        const actorKey = profile.candidateUserId || profile.createdByUserId;
+        if (!actorKey) {
           return null;
         }
 
-        const acceptedAt = latestIncomingByUserId.get(profile.candidateUserId);
+        const acceptedAt = latestIncomingByUserId.get(actorKey)
+          || (profile.candidateUserId ? latestIncomingByUserId.get(profile.candidateUserId) : undefined)
+          || (profile.createdByUserId ? latestIncomingByUserId.get(profile.createdByUserId) : undefined);
         if (!acceptedAt) {
           return null;
         }
@@ -389,6 +410,11 @@ export class DashboardService {
         ) {
           return null;
         }
+
+        const presenceUser =
+          profile.candidateUserId && profile.candidateUser
+            ? profile.candidateUser
+            : profile.createdByUser;
 
         return {
           profileId: profile.id,
@@ -403,16 +429,21 @@ export class DashboardService {
           acceptedAt: acceptedAt.toISOString(),
           liked: interactionTypes.has(InteractionType.LIKE),
           shortlisted: interactionTypes.has(InteractionType.SHORTLIST),
-          photoVisibility: profile.candidateUser?.settings?.photoVisibility || 'MATCHES',
-          lastSeenAt: profile.candidateUser?.settings?.showOnlineStatus
-            ? this.toIsoString(profile.candidateUser?.lastSeenAt)
+          photoVisibility: presenceUser?.settings?.photoVisibility || 'MATCHES',
+          lastSeenAt: presenceUser?.settings?.showOnlineStatus
+            ? this.toIsoString(presenceUser?.lastSeenAt)
             : null,
-          showLastSeen: profile.candidateUser?.settings?.showOnlineStatus ?? false,
+          showLastSeen: presenceUser?.settings?.showOnlineStatus ?? false,
+          verified: Boolean(
+            presenceUser?.phoneVerified ||
+              presenceUser?.emailVerified ||
+              profile.candidatePhoneVerified,
+          ),
         } as AcceptedRequestItem;
       })
       .filter((item): item is AcceptedRequestItem => Boolean(item))
       .sort((a, b) => Date.parse(b.acceptedAt) - Date.parse(a.acceptedAt))
-      .slice(0, 8);
+      .slice(0, 24);
   }
 
   private async getIncomingInterestRequests(
@@ -424,13 +455,15 @@ export class DashboardService {
       return [];
     }
 
+    // Fetch a wide window first — response filters run later, so an early take
+    // can hide still-pending requests behind already answered ones.
     const incoming = await this.prisma.profileInteraction.findMany({
       where: {
         targetProfileId: viewerProfile.id,
         type: InteractionType.INTEREST,
       },
       orderBy: { updatedAt: 'desc' },
-      take: 8,
+      take: 100,
       select: {
         actorUserId: true,
         updatedAt: true,
@@ -443,22 +476,19 @@ export class DashboardService {
 
     const requesterUserIds = Array.from(new Set(incoming.map((item) => item.actorUserId)));
 
+    // Do NOT filter by profileVisible here — if they sent interest, always show them.
     const requesterProfiles = await this.prisma.profile.findMany({
       where: {
-        candidateUserId: { in: requesterUserIds },
-        id: blockedProfileIds.length ? { notIn: blockedProfileIds } : undefined,
-        AND: [
-          {
-            OR: [
-              { candidateUser: { isNot: { settings: { is: { profileVisible: false } } } } },
-              { candidateUser: { is: null } },
-            ],
-          },
+        OR: [
+          { candidateUserId: { in: requesterUserIds } },
+          { createdByUserId: { in: requesterUserIds } },
         ],
+        id: blockedProfileIds.length ? { notIn: blockedProfileIds } : undefined,
       },
       select: {
         id: true,
         candidateUserId: true,
+        createdByUserId: true,
         candidateFullName: true,
         candidateDateOfBirth: true,
         currentCity: true,
@@ -469,17 +499,36 @@ export class DashboardService {
           take: 1,
           select: { url: true },
         },
+        candidatePhoneVerified: true,
         candidateUser: {
-          select: { lastSeenAt: true, settings: { select: { photoVisibility: true, showOnlineStatus: true, readReceipts: true } } },
+          select: {
+            lastSeenAt: true,
+            phoneVerified: true,
+            emailVerified: true,
+            settings: { select: { photoVisibility: true, showOnlineStatus: true } },
+          },
+        },
+        createdByUser: {
+          select: {
+            lastSeenAt: true,
+            phoneVerified: true,
+            emailVerified: true,
+            settings: { select: { photoVisibility: true, showOnlineStatus: true } },
+          },
         },
       },
     });
 
-    const profileByUserId = new Map(
-      requesterProfiles
-        .filter((profile) => profile.candidateUserId)
-        .map((profile) => [profile.candidateUserId as string, profile]),
-    );
+    const profileByUserId = new Map<string, (typeof requesterProfiles)[number]>();
+    for (const profile of requesterProfiles) {
+      if (profile.candidateUserId) {
+        profileByUserId.set(profile.candidateUserId, profile);
+      }
+      // Prefer candidate-owned mapping; only fall back to creator link if needed.
+      if (profile.createdByUserId && !profileByUserId.has(profile.createdByUserId)) {
+        profileByUserId.set(profile.createdByUserId, profile);
+      }
+    }
 
     const viewerResponses = requesterProfiles.length
       ? await this.prisma.profileInteraction.findMany({
@@ -499,14 +548,17 @@ export class DashboardService {
       responseTypesByProfileId.set(response.targetProfileId, existing);
     }
 
+    const seenProfileIds = new Set<string>();
+
     return incoming
       .map((item) => {
         const requesterProfile = profileByUserId.get(item.actorUserId);
-        if (!requesterProfile) {
+        if (!requesterProfile || seenProfileIds.has(requesterProfile.id)) {
           return null;
         }
 
         const viewerResponseTypes = responseTypesByProfileId.get(requesterProfile.id) ?? new Set<InteractionType>();
+        // Pending = they sent INTEREST and you have not accepted / denied / hidden yet.
         if (
           viewerResponseTypes.has(InteractionType.INTEREST) ||
           viewerResponseTypes.has(InteractionType.SKIP) ||
@@ -514,6 +566,12 @@ export class DashboardService {
         ) {
           return null;
         }
+
+        seenProfileIds.add(requesterProfile.id);
+        const presenceUser =
+          requesterProfile.candidateUserId && requesterProfile.candidateUser
+            ? requesterProfile.candidateUser
+            : requesterProfile.createdByUser;
 
         return {
           profileId: requesterProfile.id,
@@ -526,14 +584,20 @@ export class DashboardService {
           occupation: requesterProfile.occupation || 'Not specified',
           photo: requesterProfile.photos[0]?.url || '',
           receivedAt: item.updatedAt.toISOString(),
-          photoVisibility: requesterProfile.candidateUser?.settings?.photoVisibility || 'MATCHES',
-          lastSeenAt: requesterProfile.candidateUser?.settings?.showOnlineStatus
-            ? this.toIsoString(requesterProfile.candidateUser?.lastSeenAt)
+          photoVisibility: presenceUser?.settings?.photoVisibility || 'MATCHES',
+          lastSeenAt: presenceUser?.settings?.showOnlineStatus
+            ? this.toIsoString(presenceUser?.lastSeenAt)
             : null,
-          showLastSeen: requesterProfile.candidateUser?.settings?.showOnlineStatus ?? false,
+          showLastSeen: presenceUser?.settings?.showOnlineStatus ?? false,
+          verified: Boolean(
+            presenceUser?.phoneVerified ||
+              presenceUser?.emailVerified ||
+              requesterProfile.candidatePhoneVerified,
+          ),
         } as InterestRequestItem;
       })
-      .filter((item): item is InterestRequestItem => Boolean(item));
+      .filter((item): item is InterestRequestItem => Boolean(item))
+      .slice(0, 24);
   }
 
   private toIsoString(value: Date | null | undefined): string | null {
@@ -935,7 +999,7 @@ export class DashboardService {
     ).length;
     const lifestylePercent = comparableLifestyle
       ? Math.round((matchingLifestyle / comparableLifestyle) * 100)
-      : topMatch.compatibility;
+      : (topMatch.compatibility ?? 70);
 
     const sharedInterests = Array.isArray(topMatch.hobbies)
       ? topMatch.hobbies.filter((interest) => viewerProfile.hobbies.includes(interest)).length
@@ -952,7 +1016,7 @@ export class DashboardService {
         ? viewerProfile.manglik.toLowerCase() === topMatch.manglik.toLowerCase()
           ? 88
           : 64
-        : Math.max(60, topMatch.compatibility - 12);
+        : Math.max(60, (topMatch.compatibility ?? 72) - 12);
 
     return [
       { label: 'Kundali score', value: `${kundaliScore}% signal alignment`, positive: kundaliScore >= 70 },
@@ -980,7 +1044,7 @@ export class DashboardService {
     const viewerCity = (viewerProfile?.currentCity || '').toLowerCase();
 
     const todayBestMatches = [...matches]
-      .sort((a, b) => b.compatibility - a.compatibility)
+      .sort((a, b) => (b.compatibility ?? -1) - (a.compatibility ?? -1))
       .slice(0, 3);
 
     const newThisWeek = matches
@@ -1002,8 +1066,8 @@ export class DashboardService {
       .slice(0, 3);
 
     const highlyCompatible = matches
-      .filter((item) => item.compatibility >= 85)
-      .sort((a, b) => b.compatibility - a.compatibility)
+      .filter((item) => (item.compatibility ?? 0) >= 85)
+      .sort((a, b) => (b.compatibility ?? -1) - (a.compatibility ?? -1))
       .slice(0, 3);
 
     return {
@@ -1023,11 +1087,13 @@ export class DashboardService {
       };
     }
 
-    const highlyCompatibleMatches = matches.filter((item) => item.compatibility >= 85).length;
-    const qualityBase = matches.slice(0, 10);
-    const qualityScore = Math.round(
-      qualityBase.reduce((sum, item) => sum + item.compatibility, 0) / qualityBase.length,
-    );
+    const highlyCompatibleMatches = matches.filter((item) => (item.compatibility ?? 0) >= 85).length;
+    const qualityBase = matches.slice(0, 10).filter((item) => item.compatibility != null);
+    const qualityScore = qualityBase.length
+      ? Math.round(
+          qualityBase.reduce((sum, item) => sum + (item.compatibility ?? 0), 0) / qualityBase.length,
+        )
+      : 0;
 
     return {
       highlyCompatibleMatches,

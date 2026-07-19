@@ -1,2 +1,0 @@
-// Asset paths constants
-

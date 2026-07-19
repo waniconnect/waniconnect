@@ -1,2 +1,0 @@
-// Signup request/response DTOs
-

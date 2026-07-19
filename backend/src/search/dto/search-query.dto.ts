@@ -6,6 +6,7 @@ export class SearchQueryDto {
   @IsOptional() @IsString() q?: string;
 
   @IsOptional() @IsString() locations?: string;
+  @IsOptional() @IsString() countries?: string;
   @IsOptional() @IsString() marital?: string;
   @IsOptional() @IsString() gotra?: string;
   @IsOptional() @IsString() kuldevi?: string;

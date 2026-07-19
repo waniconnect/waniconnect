@@ -13,8 +13,10 @@ import {
 } from '@prisma/client';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
+import { randomInt } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { EmailService } from '../email/email.service';
+import { WhatsAppService } from '../whatsapp/whatsapp.service';
 import { SignupCreatorDto } from './dto/signup-creator.dto';
 import { SignupSelfDto } from './dto/signup-self.dto';
 
@@ -25,6 +27,7 @@ type LoginDto = {
 
 type SendOtpDto = {
 	phone?: string;
+	phoneCountryCode?: string;
 	email?: string;
 	userId?: string;
 	purpose?: OtpPurpose;
@@ -32,6 +35,7 @@ type SendOtpDto = {
 
 type VerifyOtpDto = {
 	phone?: string;
+	phoneCountryCode?: string;
 	email?: string;
 	userId?: string;
 	code: string;
@@ -91,11 +95,15 @@ export class AuthService {
 		private readonly prisma: PrismaService,
 		private readonly jwtService: JwtService,
 		private readonly emailService: EmailService,
+		private readonly whatsAppService: WhatsAppService,
 	) {}
 
 	async signupSelf(dto: SignupSelfDto) {
 		const email = this.normalizeEmail(dto.email);
 		const phone = this.normalizePhone(dto.phone);
+		const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
+
+		await this.assertPreSignupVerifications(email, phone, phoneCountryCode);
 
 		await this.ensureUniqueUserIdentity(email, phone);
 
@@ -113,6 +121,9 @@ export class AuthService {
 					dateOfBirth: dob,
 					email,
 					phone,
+					phoneCountryCode,
+					emailVerified: true,
+					phoneVerified: true,
 					passwordHash,
 				},
 			});
@@ -127,6 +138,7 @@ export class AuthService {
 					candidateFullName: dto.name,
 					candidateEmail: email,
 					candidatePhone: phone,
+					candidatePhoneCountryCode: phoneCountryCode,
 					candidateGender: dto.gender,
 					candidateDateOfBirth: dob,
 					isClaimed: true,
@@ -187,11 +199,15 @@ export class AuthService {
 			throw new UnauthorizedException('Use admin login at /auth/admin/login');
 		}
 
-		if (user.role === Role.STAFF) {
-			throw new UnauthorizedException('Use staff login at /auth/staff/login');
-		}
+	if (user.role === Role.STAFF) {
+		throw new UnauthorizedException('Use staff login at /auth/staff/login');
+	}
 
-		const profileId = await this.findProfileIdForUser(user.id, user.role);
+	if (user.role === Role.COMMUNITY_MANAGER) {
+		throw new UnauthorizedException('Use community manager login at /auth/community/login');
+	}
+
+	const profileId = await this.findProfileIdForUser(user.id, user.role);
 
 		return {
 			user: this.safeUser(user),
@@ -280,6 +296,63 @@ export class AuthService {
 		return {
 			user: this.safeUser(user),
 			profileId,
+			accessToken: await this.signToken(user),
+		};
+	}
+
+	async communityManagerLogin(dto: LoginDto) {
+		const identifier = dto.identifier?.trim();
+		if (!identifier || !dto.password) {
+			throw new BadRequestException('Identifier and password are required');
+		}
+
+		const maybeEmail = identifier.includes('@')
+			? this.normalizeEmail(identifier)
+			: null;
+		const maybePhone = this.normalizePhone(identifier);
+
+		const user = await this.prisma.user.findFirst({
+			where: {
+				OR: [
+					...(maybeEmail ? [{ email: maybeEmail }] : []),
+					{ phone: maybePhone },
+				],
+			},
+		});
+
+		if (!user || user.isBanned || !user.isActive) {
+			throw new UnauthorizedException('Invalid credentials');
+		}
+
+		const ok = await bcrypt.compare(dto.password, user.passwordHash);
+		if (!ok) {
+			throw new UnauthorizedException('Invalid credentials');
+		}
+
+		if (user.role !== Role.COMMUNITY_MANAGER) {
+			throw new UnauthorizedException('Community manager access required');
+		}
+
+		const ownsOrg = await this.prisma.communityManager.findUnique({
+			where: { userId: user.id },
+			select: { id: true, isActive: true },
+		});
+		const membership = ownsOrg
+			? null
+			: await this.prisma.communityOrgMember.findFirst({
+					where: { userId: user.id, isActive: true },
+					select: { id: true },
+				});
+		if (!ownsOrg && !membership) {
+			throw new UnauthorizedException('No community organization linked to this account');
+		}
+		if (ownsOrg && !ownsOrg.isActive) {
+			throw new UnauthorizedException('Community organization is deactivated');
+		}
+
+		return {
+			user: this.safeUser(user),
+			profileId: null,
 			accessToken: await this.signToken(user),
 		};
 	}
@@ -379,7 +452,7 @@ export class AuthService {
 	 * Returns the profileId most relevant to the logged-in user.
 	 * - CANDIDATE: profile where they are the candidate (candidateUserId)
 	 * - CREATOR:   most recently created profile where they are the creator (createdByUserId)
-	 * - ADMIN/STAFF: no profile, returns null
+	 * - ADMIN/STAFF/COMMUNITY_MANAGER: no profile, returns null
 	 */
 	private async findProfileIdForUser(
 		userId: string,
@@ -402,6 +475,7 @@ export class AuthService {
 			return profile?.id ?? null;
 		}
 
+		// ADMIN, STAFF, COMMUNITY_MANAGER — no associated profile
 		return null;
 	}
 
@@ -410,36 +484,94 @@ export class AuthService {
 			throw new BadRequestException('phone, email, or userId is required');
 		}
 
-		if (dto.phone) {
-			throw new BadRequestException(
-				'Phone OTP is disabled. Please use email OTP verification.',
-			);
+		if (dto.phone && dto.email) {
+			throw new BadRequestException('Send email or phone OTP separately');
 		}
 
-		const purpose = dto.purpose || OtpPurpose.PHONE_VERIFY;
 		const code = this.generateOtpCode();
-		const email = dto.email ? this.normalizeEmail(dto.email) : undefined;
+		const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
 		if (dto.userId) {
 			const user = await this.prisma.user.findUnique({ where: { id: dto.userId } });
 			if (!user) throw new NotFoundException('User not found');
+
+			const purpose = dto.purpose
+				|| (dto.email ? OtpPurpose.EMAIL_VERIFY : OtpPurpose.PHONE_VERIFY);
+
 			await this.prisma.otpCode.create({
-				data: { userId: dto.userId, purpose, code, expiresAt: new Date(Date.now() + 10 * 60 * 1000) },
+				data: { userId: dto.userId, purpose, code, expiresAt },
 			});
-		} else if (email) {
-			// Pre-signup email OTP
-			await this.prisma.otpCode.create({
-				data: { email, purpose, code, expiresAt: new Date(Date.now() + 10 * 60 * 1000) },
-			});
-			await this.emailService.sendOtpEmail(email, code);
-		} else {
-			throw new BadRequestException('Email is required for OTP verification');
+
+			if (purpose === OtpPurpose.EMAIL_VERIFY && dto.email) {
+				await this.emailService.sendOtpEmail(this.normalizeEmail(dto.email), code);
+			} else if (purpose === OtpPurpose.PHONE_VERIFY && dto.phone) {
+				const phone = this.normalizePhone(dto.phone);
+				const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
+				const sendResult = await this.whatsAppService.sendOtp({
+					toE164: this.whatsAppService.buildE164(phoneCountryCode, phone),
+					code,
+				});
+				const response: { success: boolean; message: string; devOtp?: string } = {
+					success: true,
+					message: sendResult.usedDevBypass
+						? 'OTP generated (WhatsApp not ready — use Dev OTP)'
+						: 'OTP sent',
+				};
+				if (sendResult.usedDevBypass) {
+					response.devOtp = code;
+				}
+				return response;
+			}
+
+			return { success: true, message: 'OTP sent' };
 		}
 
-		return {
-			success: true,
-			message: 'OTP sent',
-		};
+		if (dto.email) {
+			const email = this.normalizeEmail(dto.email);
+			const purpose = dto.purpose || OtpPurpose.EMAIL_VERIFY;
+
+			await this.assertOtpSendRateLimit({ email });
+
+			await this.prisma.otpCode.create({
+				data: { email, purpose, code, expiresAt },
+			});
+			await this.emailService.sendOtpEmail(email, code);
+
+			return { success: true, message: 'OTP sent' };
+		}
+
+		if (dto.phone) {
+			const phone = this.normalizePhone(dto.phone);
+			const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
+			const purpose = dto.purpose || OtpPurpose.PHONE_VERIFY;
+			const toE164 = this.whatsAppService.buildE164(phoneCountryCode, phone);
+
+			await this.assertOtpSendRateLimit({ phone, phoneCountryCode });
+
+			await this.prisma.otpCode.create({
+				data: { phone, phoneCountryCode, purpose, code, expiresAt },
+			});
+
+			const sendResult = await this.whatsAppService.sendOtp({
+				toE164,
+				code,
+			});
+
+			const response: { success: boolean; message: string; devOtp?: string } = {
+				success: true,
+				message: sendResult.usedDevBypass
+					? 'OTP generated (WhatsApp not ready — use Dev OTP)'
+					: 'OTP sent via WhatsApp',
+			};
+
+			if (sendResult.usedDevBypass) {
+				response.devOtp = code;
+			}
+
+			return response;
+		}
+
+		throw new BadRequestException('Email or phone is required for OTP verification');
 	}
 
 	async verifyOtp(dto: VerifyOtpDto) {
@@ -447,23 +579,41 @@ export class AuthService {
 			throw new BadRequestException('phone, email, or userId is required');
 		}
 
-		if (dto.phone) {
-			throw new BadRequestException(
-				'Phone OTP verification is disabled. Please use email OTP verification.',
-			);
-		}
-
-		const purpose = dto.purpose || OtpPurpose.PHONE_VERIFY;
 		const phone = dto.phone ? this.normalizePhone(dto.phone) : undefined;
+		const phoneCountryCode = dto.phone
+			? this.normalizeCountryCode(dto.phoneCountryCode)
+			: undefined;
 		const email = dto.email ? this.normalizeEmail(dto.email) : undefined;
+
+		const purpose = dto.purpose
+			|| (email ? OtpPurpose.EMAIL_VERIFY : OtpPurpose.PHONE_VERIFY);
 
 		let whereClause: object;
 		if (dto.userId) {
-			whereClause = { userId: dto.userId, purpose, code: dto.code, used: false, expiresAt: { gt: new Date() } };
+			whereClause = {
+				userId: dto.userId,
+				purpose,
+				code: dto.code,
+				used: false,
+				expiresAt: { gt: new Date() },
+			};
 		} else if (email) {
-			whereClause = { email, purpose, code: dto.code, used: false, expiresAt: { gt: new Date() } };
+			whereClause = {
+				email,
+				purpose,
+				code: dto.code,
+				used: false,
+				expiresAt: { gt: new Date() },
+			};
 		} else {
-			whereClause = { phone, purpose, code: dto.code, used: false, expiresAt: { gt: new Date() } };
+			whereClause = {
+				phone,
+				phoneCountryCode,
+				purpose: OtpPurpose.PHONE_VERIFY,
+				code: dto.code,
+				used: false,
+				expiresAt: { gt: new Date() },
+			};
 		}
 
 		const otp = await this.prisma.otpCode.findFirst({
@@ -480,11 +630,19 @@ export class AuthService {
 			data: { used: true },
 		});
 
-		if (purpose === OtpPurpose.PHONE_VERIFY && dto.userId) {
-			await this.prisma.user.update({
-				where: { id: dto.userId },
-				data: { phoneVerified: true },
-			});
+		if (dto.userId) {
+			if (purpose === OtpPurpose.PHONE_VERIFY) {
+				await this.prisma.user.update({
+					where: { id: dto.userId },
+					data: { phoneVerified: true },
+				});
+			}
+			if (purpose === OtpPurpose.EMAIL_VERIFY) {
+				await this.prisma.user.update({
+					where: { id: dto.userId },
+					data: { emailVerified: true },
+				});
+			}
 		}
 
 		return { success: true, message: 'OTP verified' };
@@ -628,6 +786,7 @@ export class AuthService {
 		creatorTitleOther?: string;
 		creatorName: string;
 		creatorPhone: string;
+		creatorPhoneCountryCode?: string;
 		creatorEmail: string;
 		creatorGender?: string;
 		creatorRelation?: string;
@@ -638,6 +797,7 @@ export class AuthService {
 		nameTitleOther?: string;
 		name: string;
 		phone?: string;
+		phoneCountryCode?: string;
 		email?: string;
 		gender?: string;
 		dob?: string;
@@ -650,11 +810,21 @@ export class AuthService {
 
 		const creatorEmail = this.normalizeEmail(dto.creatorEmail);
 		const creatorPhone = this.normalizePhone(dto.creatorPhone);
+		const creatorPhoneCountryCode = this.normalizeCountryCode(dto.creatorPhoneCountryCode);
+
+		await this.assertPreSignupVerifications(
+			creatorEmail,
+			creatorPhone,
+			creatorPhoneCountryCode,
+		);
 
 		await this.ensureUniqueUserIdentity(creatorEmail, creatorPhone);
 
 		const candidateEmail = this.normalizeOptionalEmail(dto.email);
 		const candidatePhone = this.normalizeOptionalPhone(dto.phone);
+		const candidatePhoneCountryCode = dto.phone
+			? this.normalizeCountryCode(dto.phoneCountryCode)
+			: null;
 		this.ensureDistinctCreatorAndCandidateIdentity({
 			creatorEmail,
 			creatorPhone,
@@ -676,6 +846,9 @@ export class AuthService {
 					gender: dto.creatorGender,
 					email: creatorEmail,
 					phone: creatorPhone,
+					phoneCountryCode: creatorPhoneCountryCode,
+					emailVerified: true,
+					phoneVerified: true,
 					passwordHash,
 				},
 			});
@@ -691,6 +864,7 @@ export class AuthService {
 					candidateFullName: dto.name,
 					candidateEmail,
 					candidatePhone,
+					candidatePhoneCountryCode,
 					candidateGender: dto.gender,
 					candidateDateOfBirth: candidateDob,
 					isClaimed: false,
@@ -844,6 +1018,11 @@ export class AuthService {
 		return value.replace(/\D/g, '');
 	}
 
+	private normalizeCountryCode(value?: string | null): string {
+		const digits = (value || '91').replace(/\D/g, '');
+		return digits || '91';
+	}
+
 	private slugifyNamePart(value?: string | null): string {
 		const cleaned = (value || '')
 			.trim()
@@ -884,7 +1063,68 @@ export class AuthService {
 	}
 
 	private generateOtpCode(): string {
-		return String(Math.floor(100000 + Math.random() * 900000));
+		return String(randomInt(100000, 1000000));
+	}
+
+	private async assertOtpSendRateLimit(where: {
+		email?: string;
+		phone?: string;
+		phoneCountryCode?: string;
+	}) {
+		const since = new Date(Date.now() - 10 * 60 * 1000);
+		const count = await this.prisma.otpCode.count({
+			where: {
+				...where,
+				createdAt: { gte: since },
+			},
+		});
+
+		if (count >= 3) {
+			throw new BadRequestException(
+				'Too many OTP requests. Please try again in a few minutes.',
+			);
+		}
+	}
+
+	private async assertPreSignupVerifications(
+		email: string,
+		phone: string,
+		phoneCountryCode: string,
+	) {
+		const since = new Date(Date.now() - 15 * 60 * 1000);
+
+		const emailProof = await this.prisma.otpCode.findFirst({
+			where: {
+				email,
+				purpose: OtpPurpose.EMAIL_VERIFY,
+				used: true,
+				createdAt: { gte: since },
+			},
+			orderBy: { createdAt: 'desc' },
+		});
+
+		if (!emailProof) {
+			throw new BadRequestException(
+				'Please verify your email OTP before creating an account.',
+			);
+		}
+
+		const phoneProof = await this.prisma.otpCode.findFirst({
+			where: {
+				phone,
+				phoneCountryCode,
+				purpose: OtpPurpose.PHONE_VERIFY,
+				used: true,
+				createdAt: { gte: since },
+			},
+			orderBy: { createdAt: 'desc' },
+		});
+
+		if (!phoneProof) {
+			throw new BadRequestException(
+				'Please verify your WhatsApp OTP before creating an account.',
+			);
+		}
 	}
 
 	private safeUser(user: User) {

@@ -1,2 +1,0 @@
-// Multi select chip widget
-

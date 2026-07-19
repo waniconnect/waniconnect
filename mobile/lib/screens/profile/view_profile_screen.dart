@@ -1,2 +1,0 @@
-// View own profile screen
-

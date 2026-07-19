@@ -1,4 +1,4 @@
-import { Controller, Get, Patch, Delete, Param, UseGuards, Request } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Param, Body, Query, UseGuards, Request } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -91,5 +91,86 @@ export class AdminController {
   @Patch('chat/messages/:id/hide')
   hideFlaggedMessage(@Param('id') id: string, @Request() req: { user: { userId: string } }) {
     return this.adminService.hideFlaggedMessage(id, req.user.userId);
+  }
+
+  // POST /admin/community-managers
+  @Post('community-managers')
+  createCommunityManager(@Body() body: any) {
+    return this.adminService.createCommunityManager(body);
+  }
+
+  // GET /admin/community-managers
+  @Get('community-managers')
+  listCommunityManagers() {
+    return this.adminService.listCommunityManagers();
+  }
+
+  // PATCH /admin/community-managers/:id
+  @Patch('community-managers/:id')
+  updateCommunityManager(@Param('id') id: string, @Body() body: any) {
+    return this.adminService.updateCommunityManager(id, body);
+  }
+
+  // DELETE /admin/community-managers/:id
+  @Delete('community-managers/:id')
+  deactivateCommunityManager(@Param('id') id: string) {
+    return this.adminService.deactivateCommunityManager(id);
+  }
+
+  // GET /admin/community-networks
+  @Get('community-networks')
+  listCommunityNetworks() {
+    return this.adminService.listCommunityNetworks();
+  }
+
+  // POST /admin/community-networks
+  @Post('community-networks')
+  createCommunityNetwork(@Body() body: { name: string; description?: string }) {
+    return this.adminService.createCommunityNetwork(body);
+  }
+
+  // PATCH /admin/community-networks/:id
+  @Patch('community-networks/:id')
+  updateCommunityNetwork(
+    @Param('id') id: string,
+    @Body() body: { name?: string; description?: string; isActive?: boolean },
+  ) {
+    return this.adminService.updateCommunityNetwork(id, body);
+  }
+
+  // POST /admin/community-networks/:id/members
+  @Post('community-networks/:id/members')
+  addCommunityNetworkMember(
+    @Param('id') id: string,
+    @Body() body: { communityManagerId: string },
+  ) {
+    return this.adminService.addCommunityNetworkMember(id, body.communityManagerId);
+  }
+
+  // DELETE /admin/community-networks/:id/members/:managerId
+  @Delete('community-networks/:id/members/:managerId')
+  removeCommunityNetworkMember(
+    @Param('id') id: string,
+    @Param('managerId') managerId: string,
+  ) {
+    return this.adminService.removeCommunityNetworkMember(id, managerId);
+  }
+
+  // GET /admin/community-crm-metrics
+  @Get('community-crm-metrics')
+  getCommunityCrmMetrics() {
+    return this.adminService.getCommunityCrmMetrics();
+  }
+
+  // GET /admin/community-referrals (super-admin god view)
+  @Get('community-referrals')
+  listAllCommunityReferrals(
+    @Query('search') search?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.adminService.listAllCommunityReferrals({
+      search,
+      limit: limit ? Number(limit) : undefined,
+    });
   }
 }

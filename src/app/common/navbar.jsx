@@ -7,6 +7,37 @@ import { NotificationsPopup } from '../components/NotificationsPopup';
 
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
 
+/** Matches Home header avatar (maroon + gold ring). */
+export const HEADER_AVATAR_GRADIENT = 'linear-gradient(135deg, #6B1428, #8B2540)';
+export const HEADER_ROLE_CLASS = 'text-xs text-[#7A5C20] dark:text-[#8b8fa8]';
+
+const ROLE_LABELS = {
+  admin: 'Admin',
+  staff: 'Staff',
+  creator: 'Creator',
+  candidate: 'Candidate',
+  community_manager: 'Community Manager',
+};
+
+export function formatUserRoleLabel(role) {
+  const key = String(role || 'CANDIDATE').toLowerCase();
+  if (ROLE_LABELS[key]) return ROLE_LABELS[key];
+  return key
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+export function HeaderUserAvatar({ initials, className = 'w-8 h-8 text-sm' }) {
+  return (
+    <div
+      className={`${className} rounded-full flex items-center justify-center text-white font-semibold flex-shrink-0 ring-2 ring-[#E8D5A3] dark:ring-[#C4A052]/40`}
+      style={{ background: HEADER_AVATAR_GRADIENT }}
+    >
+      {initials}
+    </div>
+  );
+}
+
 /** Brand logo for page headers (replaces generic heart icon). */
 export function BrandNavMark({ className = 'h-7 w-7', onClick }) {
   const img = (

@@ -14,17 +14,19 @@ type LoginDto = {
 
 type SendOtpDto = {
   phone?: string;
+  phoneCountryCode?: string;
   email?: string;
   userId?: string;
-  purpose?: 'PHONE_VERIFY' | 'INVITE_ACCEPT' | 'PASSWORD_RESET';
+  purpose?: 'EMAIL_VERIFY' | 'PHONE_VERIFY' | 'INVITE_ACCEPT' | 'PASSWORD_RESET';
 };
 
 type VerifyOtpDto = {
   phone?: string;
+  phoneCountryCode?: string;
   email?: string;
   userId?: string;
   code: string;
-  purpose?: 'PHONE_VERIFY' | 'INVITE_ACCEPT' | 'PASSWORD_RESET';
+  purpose?: 'EMAIL_VERIFY' | 'PHONE_VERIFY' | 'INVITE_ACCEPT' | 'PASSWORD_RESET';
 };
 
 type ForgotPasswordDto = {
@@ -78,6 +80,12 @@ export class AuthController {
   @Post('staff/login')
   staffLogin(@Body() body: LoginDto) {
     return this.authService.staffLogin(body);
+  }
+
+  // POST /auth/community/login — public, but only accepts COMMUNITY_MANAGER credentials
+  @Post('community/login')
+  communityManagerLogin(@Body() body: LoginDto) {
+    return this.authService.communityManagerLogin(body);
   }
 
   // POST /auth/otp/send — public
