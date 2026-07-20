@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { randomBytes } from 'crypto';
+import { AuthenticatedUser } from '../auth/jwt.strategy';
+import { Role } from '../auth/roles.enum';
 
 type SharedProfileResponse = {
 	id: string;
@@ -29,9 +31,24 @@ export class ShareProfileService {
 	private readonly tokenTtlMs = 1000 * 60 * 60 * 24 * 7;
 	private shortLinkTableEnsured = false;
 
-	async createShareLink(profileId: string): Promise<{ slug: string; code: string; path: string }> {
-		const profile = await this.prisma.profile.findUnique({
-			where: { id: profileId },
+	async createShareLink(
+		profileId: string,
+		actor: AuthenticatedUser,
+	): Promise<{ slug: string; code: string; path: string }> {
+		const privileged = actor.role === Role.ADMIN || actor.role === Role.STAFF;
+		const profile = await this.prisma.profile.findFirst({
+			where: {
+				id: profileId,
+				verificationStatus: 'APPROVED',
+				...(privileged
+					? {}
+					: {
+							OR: [
+								{ createdByUserId: actor.userId },
+								{ candidateUserId: actor.userId },
+							],
+					  }),
+			},
 			select: {
 				candidateFullName: true,
 			},
@@ -94,6 +111,7 @@ export class ShareProfileService {
 			where: { id: profileId },
 			select: {
 				id: true,
+				verificationStatus: true,
 				candidateFullName: true,
 				candidateTitle: true,
 				candidateDateOfBirth: true,
@@ -144,7 +162,16 @@ export class ShareProfileService {
 						isActive: true,
 						isBanned: true,
 						settings: {
-							select: { profileVisible: true },
+							select: { profileVisible: true, photoVisibility: true },
+						},
+					},
+				},
+				createdByUser: {
+					select: {
+						isActive: true,
+						isBanned: true,
+						settings: {
+							select: { profileVisible: true, photoVisibility: true },
 						},
 					},
 				},
@@ -155,15 +182,14 @@ export class ShareProfileService {
 			throw new NotFoundException('Shared profile not found');
 		}
 
-		if (profile.candidateUser) {
-			const isHidden =
-				!profile.candidateUser.isActive ||
-				profile.candidateUser.isBanned ||
-				profile.candidateUser.settings?.profileVisible === false;
-
-			if (isHidden) {
-				throw new NotFoundException('Shared profile not found');
-			}
+		const owner = profile.candidateUser || profile.createdByUser;
+		const isHidden =
+			profile.verificationStatus !== 'APPROVED'
+			|| !owner.isActive
+			|| owner.isBanned
+			|| owner.settings?.profileVisible === false;
+		if (isHidden) {
+			throw new NotFoundException('Shared profile not found');
 		}
 
 		const currentEmployment =
@@ -182,8 +208,10 @@ export class ShareProfileService {
 			: null;
 
 		const primaryPhoto =
-			profile.photos.find((photo) => photo.isPrimary && cleanText(photo.url))?.url ||
-			profile.photos.find((photo) => cleanText(photo.url))?.url ||
+			(owner.settings?.photoVisibility === 'ALL'
+				? profile.photos.find((photo) => photo.isPrimary && cleanText(photo.url))?.url
+					|| profile.photos.find((photo) => cleanText(photo.url))?.url
+				: null) ||
 			null;
 
 		return {

@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   Heart, Users, Briefcase, Home, ChevronLeft, ChevronRight, Check,
   Settings, Save, LogOut, User, X, Plus, Trash2, GraduationCap, AlertTriangle,
-  BadgeCheck, ShieldAlert,
+  BadgeCheck, ShieldAlert, ShieldCheck, Clock3,
 } from 'lucide-react';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -36,6 +36,8 @@ import { IncomeInput } from '../components/IncomeInput';
 import { StoredPhoneInput } from '../components/PhoneInput';
 import { assignLocationPayload, emptyLocationFields } from '../utils/locationData';
 import { ContactUpdateCard } from './ContactUpdateCard';
+import { ProfileVerificationCard } from '../components/ProfileVerificationCard';
+import { getVerificationStatus } from '../../services/verificationService';
 
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -772,6 +774,7 @@ export function EditProfileScreen() {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef(null);
   const contactSectionRef = useRef(null);
+  const verificationSectionRef = useRef(null);
   const photosRef = useRef([]);
   const [profileId, setProfileId] = useState(ctxProfileId || null);
   const [contactInfo, setContactInfo] = useState({
@@ -781,6 +784,7 @@ export function EditProfileScreen() {
     emailVerified: Boolean(user?.emailVerified),
     phoneVerified: Boolean(user?.phoneVerified),
   });
+  const [verificationStatus, setVerificationStatus] = useState(null);
   const [photos, setPhotos] = useState([]);
   const [photoError, setPhotoError] = useState('');
 
@@ -832,6 +836,18 @@ export function EditProfileScreen() {
       setStep(requestedStep);
     }
   }, [location.search]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getVerificationStatus()
+      .then((next) => {
+        if (!cancelled) setVerificationStatus(next?.verificationStatus || null);
+      })
+      .catch(() => {
+        if (!cancelled) setVerificationStatus(null);
+      });
+    return () => { cancelled = true; };
+  }, []);
 
   /* ── Close profile menu on outside click ── */
   useEffect(() => {
@@ -1289,11 +1305,24 @@ export function EditProfileScreen() {
     contactSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const scrollToVerification = () => {
+    verificationSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const stepTitles = ['Tell Us About Yourself', 'Personal Details', 'Career & Education', 'Family Background'];
   const stepDescs  = ['Cultural identity, kundali, bio & partner preferences', 'Physical, lifestyle, hobbies & interests', 'Education, employment & income', 'Parents, grandparents, siblings & relatives'];
   const completionPct = estimateEditCompletion({ f, photos, hobbies, educations, siblings, contactInfo });
   const needsEmailVerify = Boolean(contactInfo.email) && !contactInfo.emailVerified;
   const needsPhoneVerify = Boolean(contactInfo.phone) && !contactInfo.phoneVerified;
+  const aadhaarNeedsUpload = ['DOCUMENT_PENDING', 'REJECTED', 'ON_HOLD'].includes(verificationStatus);
+  const aadhaarUnderReview = verificationStatus === 'PENDING_REVIEW';
+  const aadhaarApproved = verificationStatus === 'APPROVED';
+  const isVerifiedReady = (
+    completionPct >= 100
+    && contactInfo.emailVerified
+    && contactInfo.phoneVerified
+    && aadhaarApproved
+  );
 
   /* ── Loading / error screens ── */
   if (loading) return (
@@ -1437,11 +1466,11 @@ export function EditProfileScreen() {
                       <div className="h-full rounded-full bg-[#6B1428] transition-all duration-500" style={{ width: `${completionPct}%` }} />
                     </div>
                     <p className="text-xs sm:text-sm text-[#7A5C20] dark:text-[#8b8fa8] mt-2">
-                      Complete sections and verify contact details so families trust your profile.
+                      Complete sections, verify contact details, and finish Aadhaar verification so families trust your profile.
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2 sm:justify-end">
-                    {completionPct >= 100 && contactInfo.emailVerified && contactInfo.phoneVerified ? (
+                    {isVerifiedReady ? (
                       <span className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full text-sm font-medium bg-[#DCFCE7] text-[#166534]">
                         <BadgeCheck className="w-4 h-4" /> Verified ready
                       </span>
@@ -1457,6 +1486,21 @@ export function EditProfileScreen() {
                             {needsEmailVerify && needsPhoneVerify ? 'Verify email & phone' : needsEmailVerify ? 'Verify email' : 'Verify phone'}
                           </button>
                         )}
+                        {aadhaarNeedsUpload && (
+                          <button
+                            type="button"
+                            onClick={scrollToVerification}
+                            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl text-sm font-semibold border border-[#F59E0B]/50 bg-[#FFFBEB] text-[#B45309] hover:bg-[#FEF3C7] transition-colors"
+                          >
+                            <ShieldCheck className="w-4 h-4" />
+                            {verificationStatus === 'REJECTED' ? 'Re-upload Aadhaar' : 'Upload Aadhaar'}
+                          </button>
+                        )}
+                        {aadhaarUnderReview && (
+                          <span className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full text-sm font-medium bg-[#DBEAFE] text-[#1E40AF]">
+                            <Clock3 className="w-4 h-4" /> Aadhaar under review
+                          </span>
+                        )}
                         {photos.length === 0 && (
                           <button
                             type="button"
@@ -1470,6 +1514,13 @@ export function EditProfileScreen() {
                     )}
                   </div>
                 </div>
+              </div>
+
+              <div ref={verificationSectionRef}>
+                <ProfileVerificationCard
+                  className="mb-0"
+                  onStatusChange={(next) => setVerificationStatus(next?.verificationStatus || null)}
+                />
               </div>
 
               <div ref={contactSectionRef}>

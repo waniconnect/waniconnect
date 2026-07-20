@@ -1,0 +1,603 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { PrismaService } from '../prisma/prisma.service';
+import { AuthenticatedUser } from '../auth/jwt.strategy';
+import { Role } from '../auth/roles.enum';
+import {
+  CompleteVerificationDocumentDto,
+  DecideVerificationDocumentDto,
+  PresignVerificationDocumentDto,
+} from './dto/verification-document.dto';
+
+const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
+const UPLOAD_TTL_MS = 15 * 60 * 1000;
+const REVIEW_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
+
+const EXTENSIONS: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'application/pdf': 'pdf',
+};
+
+@Injectable()
+export class VerificationService {
+  private readonly s3: S3Client;
+  private readonly bucket: string;
+
+  constructor(private readonly prisma: PrismaService) {
+    this.s3 = new S3Client({
+      region: process.env.AWS_REGION ?? 'ap-south-1',
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
+    });
+    this.bucket = process.env.S3_KYC_BUCKET_NAME?.trim() ?? '';
+  }
+
+  async presignDocument(actor: AuthenticatedUser, dto: PresignVerificationDocumentDto) {
+    this.assertStorageConfigured();
+    const profile = await this.assertCanManageProfile(actor, dto.profileId);
+    await this.purgeDueDocuments();
+
+    const ext = EXTENSIONS[dto.contentType];
+    if (!ext || dto.fileSizeBytes > MAX_DOCUMENT_BYTES) {
+      throw new BadRequestException('Upload a PDF, JPG, or PNG file under 10 MB.');
+    }
+
+    const storageKey = `masked-aadhaar/${profile.id}/${crypto.randomUUID()}.${ext}`;
+    const originalFileName = this.sanitizeFileName(dto.originalFileName, ext);
+    const uploadExpiresAt = new Date(Date.now() + UPLOAD_TTL_MS);
+
+    const document = await this.prisma.verificationDocument.create({
+      data: {
+        profileId: profile.id,
+        uploadedByUserId: actor.userId,
+        storageKey,
+        originalFileName,
+        mimeType: dto.contentType,
+        byteSize: dto.fileSizeBytes,
+        uploadExpiresAt,
+      },
+      select: { id: true },
+    });
+
+    const command = new PutObjectCommand({
+      Bucket: this.bucket,
+      Key: storageKey,
+      ContentType: dto.contentType,
+      ServerSideEncryption: process.env.S3_KYC_KMS_KEY_ID ? 'aws:kms' : 'AES256',
+      ...(process.env.S3_KYC_KMS_KEY_ID
+        ? { SSEKMSKeyId: process.env.S3_KYC_KMS_KEY_ID }
+        : {}),
+    });
+    const uploadUrl = await getSignedUrl(this.s3, command, { expiresIn: 300 });
+
+    return {
+      verificationDocumentId: document.id,
+      uploadUrl,
+      uploadExpiresAt,
+      uploadHeaders: {
+        'Content-Type': dto.contentType,
+        'x-amz-server-side-encryption': process.env.S3_KYC_KMS_KEY_ID
+          ? 'aws:kms'
+          : 'AES256',
+        ...(process.env.S3_KYC_KMS_KEY_ID
+          ? { 'x-amz-server-side-encryption-aws-kms-key-id': process.env.S3_KYC_KMS_KEY_ID }
+          : {}),
+      },
+    };
+  }
+
+  async completeDocument(actor: AuthenticatedUser, dto: CompleteVerificationDocumentDto) {
+    this.assertStorageConfigured();
+    const document = await this.prisma.verificationDocument.findUnique({
+      where: { id: dto.verificationDocumentId },
+      include: {
+        profile: {
+          select: {
+            id: true,
+            createdByUserId: true,
+            candidateUserId: true,
+            candidateEmailVerified: true,
+            candidatePhoneVerified: true,
+          },
+        },
+      },
+    });
+    if (!document) throw new NotFoundException('Verification upload not found');
+    if (
+      document.uploadedByUserId !== actor.userId
+      || (document.profile.createdByUserId !== actor.userId
+        && document.profile.candidateUserId !== actor.userId)
+    ) {
+      throw new ForbiddenException('You cannot complete this verification upload');
+    }
+    if (document.status !== 'PENDING_UPLOAD' || document.uploadExpiresAt <= new Date()) {
+      throw new BadRequestException('This upload session has expired. Please upload again.');
+    }
+
+    const head = await this.s3.send(new HeadObjectCommand({
+      Bucket: this.bucket,
+      Key: document.storageKey,
+    }));
+    const actualSize = Number(head.ContentLength ?? 0);
+    const actualType = String(head.ContentType || '').toLowerCase();
+    if (
+      actualSize < 1
+      || actualSize > MAX_DOCUMENT_BYTES
+      || actualSize !== document.byteSize
+      || actualType !== document.mimeType
+    ) {
+      await this.rejectInvalidUpload(document.id, document.storageKey);
+      throw new BadRequestException('Uploaded file metadata does not match the selected file.');
+    }
+
+    const signature = await this.readSignature(document.storageKey);
+    if (!this.hasValidSignature(document.mimeType, signature)) {
+      await this.rejectInvalidUpload(document.id, document.storageKey);
+      throw new BadRequestException('The uploaded file content is not a valid PDF, JPG, or PNG.');
+    }
+
+    const submittedAt = new Date();
+    await this.prisma.$transaction([
+      this.prisma.verificationDocument.update({
+        where: { id: document.id },
+        data: {
+          status: 'PENDING_REVIEW',
+          submittedAt,
+          checksumSha256: dto.checksumSha256?.trim() || null,
+          byteSize: actualSize,
+        },
+      }),
+      this.prisma.profile.update({
+        where: { id: document.profileId },
+        data: {
+          verificationStatus: 'PENDING_REVIEW',
+          verificationSubmittedAt: submittedAt,
+          verificationReviewedAt: null,
+          verificationReviewedByUserId: null,
+          verificationDecisionReason: null,
+        },
+      }),
+    ]);
+
+    return { status: 'PENDING_REVIEW', submittedAt };
+  }
+
+  async getMyStatus(actor: AuthenticatedUser) {
+    await this.purgeDueDocuments();
+    const profile = await this.findManagedProfile(actor);
+    if (!profile) {
+      return { profileId: null, verificationStatus: 'DOCUMENT_PENDING', document: null };
+    }
+
+    const document = await this.prisma.verificationDocument.findFirst({
+      where: { profileId: profile.id },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        status: true,
+        originalFileName: true,
+        mimeType: true,
+        byteSize: true,
+        submittedAt: true,
+        reviewedAt: true,
+        decisionReason: true,
+        createdAt: true,
+      },
+    });
+
+    const contactVerified = actor.role === Role.CREATOR
+      ? profile.candidateEmailVerified && profile.candidatePhoneVerified
+      : profile.candidateUser?.emailVerified === true
+        && profile.candidateUser?.phoneVerified === true;
+
+    return {
+      profileId: profile.id,
+      verificationStatus: profile.verificationStatus,
+      verificationSubmittedAt: profile.verificationSubmittedAt,
+      verificationReviewedAt: profile.verificationReviewedAt,
+      verificationDecisionReason: profile.verificationDecisionReason,
+      contactVerified,
+      document,
+    };
+  }
+
+  async listPendingForAdmin(params?: {
+    status?: string;
+    sort?: 'oldest' | 'newest';
+    search?: string;
+  }) {
+    await this.purgeDueDocuments();
+    const status = (params?.status || 'PENDING_REVIEW').toUpperCase();
+    const sort = params?.sort === 'newest' ? 'desc' : 'asc';
+    const search = params?.search?.trim();
+
+    const where: Record<string, unknown> = {
+      status: { not: 'PURGED' },
+    };
+
+    if (status === 'ON_HOLD') {
+      where.status = 'PENDING_REVIEW';
+      where.profile = { verificationStatus: 'ON_HOLD' };
+    } else if (status === 'QUEUE' || status === 'PENDING_REVIEW') {
+      where.status = 'PENDING_REVIEW';
+      where.profile = { verificationStatus: { not: 'ON_HOLD' } };
+    } else if (status === 'ALL') {
+      where.status = { in: ['PENDING_REVIEW', 'APPROVED', 'REJECTED'] };
+    } else if (['APPROVED', 'REJECTED', 'PENDING_UPLOAD', 'EXPIRED'].includes(status)) {
+      where.status = status;
+    } else {
+      where.status = 'PENDING_REVIEW';
+      where.profile = { verificationStatus: { not: 'ON_HOLD' } };
+    }
+
+    if (search) {
+      const searchClause = {
+        OR: [
+          { originalFileName: { contains: search, mode: 'insensitive' as const } },
+          {
+            profile: {
+              OR: [
+                { candidateFullName: { contains: search, mode: 'insensitive' as const } },
+                { candidateEmail: { contains: search, mode: 'insensitive' as const } },
+                { candidatePhone: { contains: search } },
+              ],
+            },
+          },
+        ],
+      };
+      where.AND = [
+        ...(Array.isArray(where.AND) ? where.AND : []),
+        searchClause,
+      ];
+    }
+
+    return this.prisma.verificationDocument.findMany({
+      where,
+      orderBy: { submittedAt: sort },
+      take: 200,
+      select: {
+        id: true,
+        profileId: true,
+        status: true,
+        originalFileName: true,
+        mimeType: true,
+        byteSize: true,
+        submittedAt: true,
+        reviewedAt: true,
+        decisionReason: true,
+        profile: {
+          select: {
+            candidateFullName: true,
+            candidateEmail: true,
+            candidatePhone: true,
+            profileFor: true,
+            verificationStatus: true,
+            verificationDecisionReason: true,
+            createdByUser: {
+              select: { id: true, fullName: true, email: true },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  async getAdminViewUrl(documentId: string, actorUserId: string) {
+    this.assertStorageConfigured();
+    const document = await this.prisma.verificationDocument.findUnique({
+      where: { id: documentId },
+    });
+    if (!document || document.status === 'PURGED') {
+      throw new NotFoundException('Verification document not found');
+    }
+
+    const viewUrl = await getSignedUrl(
+      this.s3,
+      new GetObjectCommand({
+        Bucket: this.bucket,
+        Key: document.storageKey,
+        ResponseContentDisposition: 'inline',
+        ResponseContentType: document.mimeType,
+      }),
+      { expiresIn: 120 },
+    );
+
+    await this.prisma.adminAuditLog.create({
+      data: {
+        actorUserId,
+        entityType: 'PROFILE_VERIFICATION',
+        entityId: document.id,
+        action: 'verification_document_viewed',
+        metadataJson: { profileId: document.profileId },
+      },
+    });
+    return { viewUrl, expiresInSeconds: 120 };
+  }
+
+  async decide(documentId: string, actorUserId: string, dto: DecideVerificationDocumentDto) {
+    const document = await this.prisma.verificationDocument.findUnique({
+      where: { id: documentId },
+      include: { profile: true },
+    });
+    if (!document || document.status !== 'PENDING_REVIEW') {
+      throw new BadRequestException('This verification is no longer pending review');
+    }
+    if ((dto.decision === 'REJECTED' || dto.decision === 'ON_HOLD') && !dto.reason?.trim()) {
+      throw new BadRequestException(
+        dto.decision === 'ON_HOLD'
+          ? 'A hold reason is required'
+          : 'A rejection reason is required',
+      );
+    }
+
+    const reviewedAt = new Date();
+    const reason = dto.reason?.trim() || null;
+
+    if (dto.decision === 'ON_HOLD') {
+      await this.prisma.$transaction([
+        this.prisma.profile.update({
+          where: { id: document.profileId },
+          data: {
+            verificationStatus: 'ON_HOLD',
+            verificationDecisionReason: reason,
+          },
+        }),
+        this.prisma.adminAuditLog.create({
+          data: {
+            actorUserId,
+            entityType: 'PROFILE_VERIFICATION',
+            entityId: document.id,
+            action: 'profile_verification_on_hold',
+            beforeJson: {
+              documentStatus: document.status,
+              profileStatus: document.profile.verificationStatus,
+            },
+            afterJson: { profileStatus: 'ON_HOLD' },
+            metadataJson: { profileId: document.profileId, reason },
+          },
+        }),
+      ]);
+      return {
+        status: 'ON_HOLD',
+        reviewedAt: null,
+        deleteAfter: null,
+      };
+    }
+
+    const deleteAfter = new Date(reviewedAt.getTime() + REVIEW_RETENTION_MS);
+    const profileStatus = dto.decision === 'APPROVED' ? 'APPROVED' : 'REJECTED';
+
+    await this.prisma.$transaction([
+      this.prisma.verificationDocument.update({
+        where: { id: document.id },
+        data: {
+          status: dto.decision,
+          reviewedAt,
+          reviewedByUserId: actorUserId,
+          decisionReason: reason,
+          deleteAfter,
+        },
+      }),
+      this.prisma.profile.update({
+        where: { id: document.profileId },
+        data: {
+          verificationStatus: profileStatus,
+          verificationReviewedAt: reviewedAt,
+          verificationReviewedByUserId: actorUserId,
+          verificationDecisionReason: reason,
+        },
+      }),
+      this.prisma.adminAuditLog.create({
+        data: {
+          actorUserId,
+          entityType: 'PROFILE_VERIFICATION',
+          entityId: document.id,
+          action: dto.decision === 'APPROVED'
+            ? 'profile_verification_approved'
+            : 'profile_verification_rejected',
+          beforeJson: { status: document.status },
+          afterJson: { status: dto.decision, deleteAfter },
+          metadataJson: {
+            profileId: document.profileId,
+            reason,
+          },
+        },
+      }),
+    ]);
+
+    return { status: profileStatus, reviewedAt, deleteAfter };
+  }
+
+  async bulkDecide(
+    actorUserId: string,
+    dto: { ids: string[]; decision: 'APPROVED' | 'REJECTED' | 'ON_HOLD'; reason?: string },
+  ) {
+    const ids = [...new Set((dto.ids || []).filter(Boolean))];
+    if (!ids.length) throw new BadRequestException('At least one document id is required');
+    if (ids.length > 50) throw new BadRequestException('Bulk decisions are limited to 50 at a time');
+
+    const results: Array<{ id: string; ok: boolean; error?: string }> = [];
+    for (const id of ids) {
+      try {
+        await this.decide(id, actorUserId, {
+          decision: dto.decision,
+          reason: dto.reason,
+        });
+        results.push({ id, ok: true });
+      } catch (error: any) {
+        results.push({
+          id,
+          ok: false,
+          error: error?.message || 'Failed',
+        });
+      }
+    }
+    return {
+      total: results.length,
+      succeeded: results.filter((r) => r.ok).length,
+      failed: results.filter((r) => !r.ok).length,
+      results,
+    };
+  }
+
+  async purgeDueDocuments() {
+    if (!this.bucket) return { purged: 0 };
+    const now = new Date();
+    const due = await this.prisma.verificationDocument.findMany({
+      where: {
+        OR: [
+          { status: 'PENDING_UPLOAD', uploadExpiresAt: { lte: now } },
+          {
+            status: { in: ['APPROVED', 'REJECTED', 'EXPIRED'] },
+            deleteAfter: { lte: now },
+          },
+        ],
+      },
+      select: { id: true, storageKey: true },
+      take: 100,
+    });
+
+    let purged = 0;
+    for (const document of due) {
+      try {
+        await this.s3.send(new DeleteObjectCommand({
+          Bucket: this.bucket,
+          Key: document.storageKey,
+        }));
+        await this.prisma.verificationDocument.update({
+          where: { id: document.id },
+          data: { status: 'PURGED', purgedAt: now },
+        });
+        purged += 1;
+      } catch {
+        // A later scheduled/lazy cleanup pass will retry without losing metadata.
+      }
+    }
+    return { purged };
+  }
+
+  async deleteDocumentsForProfiles(profileIds: string[]) {
+    if (!this.bucket || profileIds.length === 0) return;
+    const documents = await this.prisma.verificationDocument.findMany({
+      where: {
+        profileId: { in: profileIds },
+        status: { not: 'PURGED' },
+      },
+      select: { storageKey: true },
+    });
+    for (const document of documents) {
+      await this.s3.send(new DeleteObjectCommand({
+        Bucket: this.bucket,
+        Key: document.storageKey,
+      }));
+    }
+  }
+
+  private async assertCanManageProfile(actor: AuthenticatedUser, profileId: string) {
+    const profile = await this.prisma.profile.findFirst({
+      where: {
+        id: profileId,
+        OR: [
+          { createdByUserId: actor.userId },
+          { candidateUserId: actor.userId },
+        ],
+      },
+      select: { id: true },
+    });
+    if (!profile) throw new ForbiddenException('You cannot verify this profile');
+    return profile;
+  }
+
+  private findManagedProfile(actor: AuthenticatedUser) {
+    return this.prisma.profile.findFirst({
+      where: actor.role === Role.CANDIDATE
+        ? { candidateUserId: actor.userId }
+        : { createdByUserId: actor.userId },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        verificationStatus: true,
+        verificationSubmittedAt: true,
+        verificationReviewedAt: true,
+        verificationDecisionReason: true,
+        candidateEmailVerified: true,
+        candidatePhoneVerified: true,
+        candidateUser: {
+          select: { emailVerified: true, phoneVerified: true },
+        },
+      },
+    });
+  }
+
+  private assertStorageConfigured() {
+    if (!this.bucket) {
+      throw new ServiceUnavailableException(
+        'Private verification-document storage is not configured',
+      );
+    }
+  }
+
+  private sanitizeFileName(fileName: string, fallbackExt: string) {
+    const safe = fileName
+      .replace(/[^\w.\- ]/g, '_')
+      .replace(/\d{4,}/g, 'redacted')
+      .trim()
+      .slice(0, 140);
+    return safe || `masked-aadhaar.${fallbackExt}`;
+  }
+
+  private async readSignature(storageKey: string): Promise<Uint8Array> {
+    const response = await this.s3.send(new GetObjectCommand({
+      Bucket: this.bucket,
+      Key: storageKey,
+      Range: 'bytes=0-15',
+    }));
+    if (!response.Body) return new Uint8Array();
+    return response.Body.transformToByteArray();
+  }
+
+  private hasValidSignature(mimeType: string, bytes: Uint8Array) {
+    if (mimeType === 'application/pdf') {
+      return String.fromCharCode(...bytes.slice(0, 5)) === '%PDF-';
+    }
+    if (mimeType === 'image/jpeg') {
+      return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    }
+    if (mimeType === 'image/png') {
+      return bytes[0] === 0x89
+        && bytes[1] === 0x50
+        && bytes[2] === 0x4e
+        && bytes[3] === 0x47;
+    }
+    return false;
+  }
+
+  private async rejectInvalidUpload(documentId: string, storageKey: string) {
+    await this.s3.send(new DeleteObjectCommand({
+      Bucket: this.bucket,
+      Key: storageKey,
+    })).catch(() => undefined);
+    await this.prisma.verificationDocument.update({
+      where: { id: documentId },
+      data: {
+        status: 'EXPIRED',
+        deleteAfter: new Date(),
+        purgedAt: new Date(),
+      },
+    });
+  }
+}

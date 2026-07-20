@@ -166,6 +166,24 @@ enum AdminAuditEntityType {
   CHAT_CONVERSATION
   USER
   PROFILE_REPORT
+  PROFILE_VERIFICATION
+}
+
+enum ProfileVerificationStatus {
+  DOCUMENT_PENDING
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  ON_HOLD
+}
+
+enum VerificationDocumentStatus {
+  PENDING_UPLOAD
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  EXPIRED
+  PURGED
 }
 
 model User {
@@ -183,6 +201,9 @@ model User {
   phoneCountryCode String? @default("91")
   phoneVerified Boolean  @default(false)
   emailVerified Boolean  @default(false)
+  /// Unverified accounts remain login-capable but matching access is held after this deadline.
+  contactVerificationDeadline DateTime?
+  verificationHeldAt DateTime?
   /// Pending contact change — applied only after OTP confirmation
   pendingEmail              String?
   pendingPhone              String?
@@ -204,6 +225,7 @@ model User {
   profileInteractions ProfileInteraction[]
   notifications    Notification[]  @relation("UserNotifications")
   profileReports   ProfileReport[] @relation("ProfileReports")
+  assignedProfileReports ProfileReport[] @relation("ProfileReportAssignee")
   profileBlocks    ProfileBlock[]  @relation("ProfileBlocks")
   pushSubscriptions PushSubscription[]
   chatConversationsA ChatConversation[] @relation("ChatParticipantA")
@@ -213,6 +235,8 @@ model User {
   chatAbuseSignals ChatAbuseSignal[]
   adminAuditLogs   AdminAuditLog[] @relation("AdminAuditActor")
   profileVisitsGiven    ProfileVisit[] @relation("ProfileVisitViewer")
+  uploadedVerificationDocuments VerificationDocument[] @relation("VerificationDocumentUploader")
+  reviewedVerificationDocuments VerificationDocument[] @relation("VerificationDocumentReviewer")
 
   referredByManagerId String?
   referredByManager   CommunityManager? @relation("ReferredUsers", fields: [referredByManagerId], references: [id], onDelete: SetNull)
@@ -298,6 +322,7 @@ model Profile {
   candidatePhone         String?
   candidatePhoneCountryCode String? @default("91")
   candidatePhoneVerified Boolean  @default(false)
+  candidateEmailVerified Boolean  @default(false)
   candidateGender        String?
   candidateDateOfBirth   DateTime?
 
@@ -420,8 +445,14 @@ model Profile {
   maternalGrandmotherCity        String?
   maternalGrandmotherIsDeceased  Boolean  @default(false)
 
-  isClaimed             Boolean  @default(false)
-  createdAt             DateTime @default(now())
+  isClaimed                     Boolean                   @default(false)
+  verificationStatus            ProfileVerificationStatus @default(DOCUMENT_PENDING)
+  verificationGrandfatheredAt   DateTime?
+  verificationSubmittedAt       DateTime?
+  verificationReviewedAt        DateTime?
+  verificationReviewedByUserId  String?
+  verificationDecisionReason    String?
+  createdAt                     DateTime                  @default(now())
   updatedAt             DateTime @updatedAt
 
   // Child relations (repeatable sections)
@@ -442,6 +473,7 @@ model Profile {
   kundaliBoyMatches     KundaliMatch[]       @relation("KundaliBoyProfile")
   kundaliGirlMatches    KundaliMatch[]       @relation("KundaliGirlProfile")
   profileVisitsReceived ProfileVisit[]
+  verificationDocuments VerificationDocument[]
 
   invite                ProfileInvite?
   editPermissions       ProfileEditPermission[]
@@ -459,7 +491,38 @@ model Profile {
   @@index([motherTongue])
   @@index([employmentStatus])
   @@index([familyType])
+  @@index([verificationStatus, verificationSubmittedAt])
   @@map("profiles")
+}
+
+model VerificationDocument {
+  id                String                     @id @default(cuid())
+  profileId         String
+  profile           Profile                    @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  uploadedByUserId  String
+  uploadedByUser    User                       @relation("VerificationDocumentUploader", fields: [uploadedByUserId], references: [id], onDelete: Cascade)
+  reviewedByUserId  String?
+  reviewedByUser    User?                      @relation("VerificationDocumentReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  status            VerificationDocumentStatus @default(PENDING_UPLOAD)
+  storageKey        String                     @unique
+  originalFileName  String
+  mimeType          String
+  byteSize          Int
+  checksumSha256    String?
+  submittedAt       DateTime?
+  uploadExpiresAt   DateTime
+  reviewedAt        DateTime?
+  decisionReason    String?
+  deleteAfter       DateTime?
+  purgedAt          DateTime?
+  createdAt         DateTime                   @default(now())
+  updatedAt         DateTime                   @updatedAt
+
+  @@index([profileId, createdAt])
+  @@index([status, submittedAt])
+  @@index([status, deleteAfter])
+  @@index([uploadExpiresAt])
+  @@map("verification_documents")
 }
 
 model ProfileVisit {
@@ -905,11 +968,15 @@ model ProfileReport {
   isResolved      Boolean  @default(false)
   resolvedAt      DateTime?
   resolvedByUserId String?
+  assignedToUserId String?
+  assignedToUser  User?    @relation("ProfileReportAssignee", fields: [assignedToUserId], references: [id], onDelete: SetNull)
+  adminNotes      String?
   createdAt       DateTime @default(now())
 
   @@unique([reporterUserId, targetProfileId])
   @@index([targetProfileId, isResolved])
   @@index([isResolved, createdAt])
+  @@index([assignedToUserId, isResolved])
   @@map("profile_reports")
 }
 

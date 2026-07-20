@@ -17,6 +17,7 @@ import { useAuthContext } from '../../context/AuthContext';
 import { usePresence } from '../../context/PresenceContext';
 import { getHomeDashboard } from '../../services/dashboardService';
 import { setProfileInteraction } from '../../services/interactionsService';
+import { ProfileVerificationCard } from '../components/ProfileVerificationCard';
 
 const brandMaroon = '#6B1428';
 const brandMaroonDark = '#4A0D1C';
@@ -715,6 +716,7 @@ export function HomeScreen() {
         {/* Scrollable content */}
         <main className="flex-1 overflow-y-auto bg-[#F8F9FB] dark:bg-[#141726] px-3 pt-3 sm:px-6 sm:pt-6 pb-20 lg:pb-6 flex flex-col">
           <div className="max-w-[1420px] mx-auto w-full flex-1 flex flex-col">
+          <ProfileVerificationCard className="mb-4 sm:mb-5" />
           {loading && (
             <div className={`${surfaceCard} rounded-2xl p-6 mb-4 text-sm ${textBody} flex items-center gap-3`}>
               <Sparkles className={`w-4 h-4 animate-pulse ${textBrand}`} />

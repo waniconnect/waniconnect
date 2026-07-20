@@ -10,6 +10,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "db:export": "node scripts/export-db-snapshot.cjs",
+    "db:upsert-admin": "node scripts/upsert-admin-user.cjs",
     "db:seed-dummy": "node scripts/seed-dummy-candidates.cjs",
     "db:seed-community-crm": "node scripts/seed-community-crm.cjs"
   },
@@ -22,6 +23,8 @@
     "@nestjs/passport": "^10.0.3",
     "@nestjs/platform-express": "^10.4.8",
     "@nestjs/platform-socket.io": "^10.4.22",
+    "@nestjs/schedule": "^4.1.2",
+    "@nestjs/throttler": "^5.2.0",
     "@nestjs/websockets": "^10.4.22",
     "@noble/hashes": "^2.2.0",
     "@prisma/client": "^5.22.0",

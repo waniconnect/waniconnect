@@ -70,6 +70,13 @@ api.interceptors.response.use(
       sessionStorage.setItem(FORCED_LOGOUT_MESSAGE_KEY, getForcedLogoutMessage(error));
       clearAuthAndRedirect();
     }
+    if (
+      status === 403
+      && error?.response?.data?.code === 'PROFILE_VERIFICATION_REQUIRED'
+      && window.location.pathname !== '/profile/verification'
+    ) {
+      window.location.replace('/profile/verification');
+    }
 
     return Promise.reject(error);
   },

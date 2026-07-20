@@ -1,313 +1,437 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
-import { AlertTriangle, RefreshCw, Search } from 'lucide-react';
-import { AppSidebar } from '../common/sidebar';
-import { AppNavbar, NavbarUtils } from '../common/navbar';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   getAdminFlaggedMessages,
+  getAdminProfileReports,
+  resolveAdminProfileReport,
+  updateAdminProfileReport,
   reviewAdminFlaggedMessage,
   hideAdminFlaggedMessage,
+  deleteAdminProfile,
+  flagAdminUser,
+  banAdminUser,
+  listModerationStaff,
+  getReportAnalytics,
 } from '../../services/adminService';
 import { ConfirmActionModal } from './ConfirmActionModal';
-
-const PAGE_SIZE = 10;
-
-function formatDateTime(value) {
-  if (!value) return 'N/A';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'N/A';
-  return date.toLocaleString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-}
+import {
+  AdminBadge,
+  AdminButton,
+  AdminCard,
+  AdminEmpty,
+  AdminError,
+  AdminInput,
+  AdminPageHeader,
+  AdminRefreshButton,
+  AdminSelect,
+  AdminTextarea,
+  formatAdminDate,
+} from './adminUi';
 
 export function AdminModerationScreen() {
-  const navigate = useNavigate();
-  const [items, setItems] = useState([]);
-  const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [expandedId, setExpandedId] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [busyMessageId, setBusyMessageId] = useState('');
+  const [tab, setTab] = useState('inbox');
+  const [messages, setMessages] = useState([]);
+  const [reports, setReports] = useState([]);
+  const [staff, setStaff] = useState([]);
+  const [analytics, setAnalytics] = useState(null);
+  const [reportStatus, setReportStatus] = useState('OPEN');
+  const [assignedFilter, setAssignedFilter] = useState('ALL');
+  const [search, setSearch] = useState('');
+  const [query, setQuery] = useState('');
+  const [busyId, setBusyId] = useState('');
   const [confirmAction, setConfirmAction] = useState(null);
+  const [notesById, setNotesById] = useState({});
 
-  const loadModeration = async () => {
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
     try {
-      setLoading(true);
-      setError('');
-      const data = await getAdminFlaggedMessages();
-      setItems(Array.isArray(data) ? data : []);
+      const [m, r, s, a] = await Promise.all([
+        getAdminFlaggedMessages(),
+        getAdminProfileReports({
+          status: reportStatus,
+          assignedTo: assignedFilter === 'ALL' ? undefined : assignedFilter,
+          search: search || undefined,
+        }),
+        listModerationStaff(),
+        getReportAnalytics(),
+      ]);
+      setMessages(Array.isArray(m) ? m : []);
+      setReports(Array.isArray(r) ? r : []);
+      setStaff(Array.isArray(s) ? s : []);
+      setAnalytics(a || null);
     } catch (e) {
-      const msg = e?.response?.data?.message || e?.message || 'Unable to load moderation queue';
-      setError(typeof msg === 'string' ? msg : 'Unable to load moderation queue');
+      setError(e?.response?.data?.message || 'Unable to load moderation queues');
     } finally {
       setLoading(false);
     }
-  };
+  }, [reportStatus, assignedFilter, search]);
 
   useEffect(() => {
-    loadModeration();
-  }, []);
-
-  const filteredItems = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter((item) => {
-      const sender = item?.sender?.name || '';
-      const reason = item?.reasonCode || '';
-      const event = item?.eventType || '';
-      const preview = item?.flaggedMessage?.previewText || '';
-      return [sender, reason, event, preview].some((field) => String(field).toLowerCase().includes(q));
-    });
-  }, [items, query]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
-
-  const paginatedItems = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
-    return filteredItems.slice(start, start + PAGE_SIZE);
-  }, [currentPage, filteredItems]);
+    load();
+  }, [load]);
 
   useEffect(() => {
-    setCurrentPage(1);
+    const handle = setTimeout(() => setSearch(query.trim()), 300);
+    return () => clearTimeout(handle);
   }, [query]);
 
-  useEffect(() => {
-    if (currentPage > totalPages) setCurrentPage(totalPages);
-  }, [currentPage, totalPages]);
+  const inboxItems = useMemo(() => {
+    const chat = messages.map((msg) => ({
+      kind: 'CHAT',
+      id: msg.flaggedMessage?.id || msg.messageId,
+      sortAt: msg.createdAt,
+      raw: msg,
+    }));
+    const reps = reports
+      .filter((r) => !r.isResolved)
+      .map((report) => ({
+        kind: 'REPORT',
+        id: report.id,
+        sortAt: report.createdAt,
+        raw: report,
+      }));
+    return [...chat, ...reps].sort((a, b) => new Date(b.sortAt) - new Date(a.sortAt));
+  }, [messages, reports]);
 
-  const performModerationAction = async () => {
-    if (!confirmAction?.messageId || !confirmAction?.action) return;
+  const runConfirm = async () => {
+    if (!confirmAction) return;
+    setBusyId(confirmAction.id);
+    setError('');
     try {
-      setBusyMessageId(confirmAction.messageId);
-      await confirmAction.action(confirmAction.messageId);
+      if (confirmAction.kind === 'hide-message') await hideAdminFlaggedMessage(confirmAction.id);
+      if (confirmAction.kind === 'delete-profile') await deleteAdminProfile(confirmAction.id);
+      if (confirmAction.kind === 'ban-user') await banAdminUser(confirmAction.id);
+      if (confirmAction.kind === 'flag-user') await flagAdminUser(confirmAction.id);
       setConfirmAction(null);
-      await loadModeration();
+      await load();
     } catch (e) {
-      const msg = e?.response?.data?.message || e?.message || 'Moderation action failed';
-      setError(typeof msg === 'string' ? msg : 'Moderation action failed');
+      setError(e?.response?.data?.message || 'Action failed');
     } finally {
-      setBusyMessageId('');
+      setBusyId('');
     }
   };
 
-  const openModerationConfirm = (messageId, type) => {
-    const config = {
-      review: {
-        title: 'Mark message as reviewed?',
-        message: 'This clears moderation state and resolves the flagged item.',
-        confirmLabel: 'Resolve',
-        variant: 'default',
-        action: reviewAdminFlaggedMessage,
-      },
-      hide: {
-        title: 'Hide this message?',
-        message: 'This will hide the message for participants and keep an audit trail.',
-        confirmLabel: 'Hide Message',
-        variant: 'danger',
-        action: hideAdminFlaggedMessage,
-      },
-    };
-
-    const selected = config[type];
-    if (!selected) return;
-    setConfirmAction({ ...selected, messageId });
+  const setNote = (id, value) => {
+    setNotesById((prev) => ({ ...prev, [id]: value }));
   };
 
   return (
-    <div className="h-screen bg-[#F8F9FB] dark:bg-[#0f111a] text-[#1A1A1A] dark:text-[#e8e9f3] overflow-hidden">
-      <div className="hidden lg:flex h-full">
-        <AppSidebar />
-        <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-          <main className="flex-1 overflow-y-auto p-5 sm:p-7">
-            <div className="max-w-7xl mx-auto space-y-5">
-              <header className="bg-white dark:bg-[#1c1f2e] rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] p-5 sm:p-6 shadow-sm">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-xs uppercase tracking-[0.18em] text-[#6B7280] dark:text-[#8b8fa8]">Admin Console</p>
-                    <h1 className="mt-1 text-2xl sm:text-3xl font-bold">Moderation Queue</h1>
-                    <p className="mt-2 text-sm text-[#6B7280] dark:text-[#8b8fa8]">Review flagged chat messages and their surrounding context.</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={loadModeration}
-                      disabled={loading}
-                      className="h-9 px-3 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] text-sm font-medium hover:bg-[#F8F9FB] dark:hover:bg-[#141726] disabled:opacity-60 inline-flex items-center gap-2"
-                    >
-                      <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-                      Refresh
-                    </button>
-                    <NavbarUtils />
-                  </div>
-                </div>
-              </header>
+    <div>
+      <AdminPageHeader
+        title="Moderation inbox"
+        description="Unified queue for flagged chat and profile reports. Assign staff, add notes, resolve."
+        actions={<AdminRefreshButton onClick={load} loading={loading} />}
+      />
+      <AdminError message={error} />
 
-              <section className="bg-white dark:bg-[#1c1f2e] rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] p-4 sm:p-5 shadow-sm">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="relative flex-1 max-w-md">
-                    <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Search sender, reason, event, or text"
-                      className="w-full h-10 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#141726] pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-[#6C5CE7]/30"
-                    />
-                  </div>
-                  <button onClick={() => navigate('/admin')} className="h-10 px-3 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] text-sm font-medium">Back to dashboard</button>
-                </div>
+      <div className="mb-4 flex flex-wrap gap-2">
+        {[
+          { id: 'inbox', label: `Inbox (${inboxItems.length})` },
+          { id: 'chat', label: `Chat (${messages.length})` },
+          { id: 'reports', label: `Reports (${reports.length})` },
+          { id: 'analytics', label: 'Analytics' },
+        ].map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id)}
+            className={`rounded-xl px-3 py-2 text-sm font-semibold ${
+              tab === item.id
+                ? 'bg-[#6B1428] text-white'
+                : 'border border-[#E5E7EB] bg-white text-[#374151] dark:border-[#2d3148] dark:bg-[#1c1f2e]'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
 
-                {error && <div className="mb-4 rounded-xl border border-red-200 bg-red-50 text-red-700 px-3 py-2 text-sm">{error}</div>}
+      {(tab === 'reports' || tab === 'inbox') ? (
+        <AdminCard className="mb-4 p-4">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <AdminInput
+              label="Search reports"
+              placeholder="Reason, name, email…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <AdminSelect label="Report status" value={reportStatus} onChange={(e) => setReportStatus(e.target.value)}>
+              <option value="OPEN">Open</option>
+              <option value="RESOLVED">Resolved</option>
+              <option value="ALL">All</option>
+            </AdminSelect>
+            <AdminSelect label="Assignee" value={assignedFilter} onChange={(e) => setAssignedFilter(e.target.value)}>
+              <option value="ALL">Anyone</option>
+              <option value="unassigned">Unassigned</option>
+              {staff.map((s) => (
+                <option key={s.id} value={s.id}>{s.fullName || s.email}</option>
+              ))}
+            </AdminSelect>
+          </div>
+        </AdminCard>
+      ) : null}
 
-                <div className="space-y-3">
-                  {loading && <p className="text-sm text-[#6B7280] dark:text-[#8b8fa8]">Loading moderation queue...</p>}
-                  {!loading && filteredItems.length === 0 && <p className="text-sm text-[#6B7280] dark:text-[#8b8fa8]">No flagged messages found.</p>}
-
-                  {!loading && paginatedItems.map((item) => {
-                    const expanded = expandedId === item.eventId;
-                    const busy = busyMessageId === item?.flaggedMessage?.id;
-                    return (
-                      <div key={item.eventId} className="rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] p-4">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold flex items-center gap-2">
-                              <AlertTriangle className="w-4 h-4 text-amber-500" />
-                              {item?.sender?.name || 'Unknown sender'}
-                            </p>
-                            <p className="mt-1 text-xs text-[#6B7280] dark:text-[#8b8fa8]">{item?.eventType || 'FLAGGED'} • {item?.reasonCode || 'No reason'} • {formatDateTime(item?.createdAt)}</p>
-                            <p className="mt-2 text-sm">{item?.flaggedMessage?.previewText || 'No message preview available.'}</p>
-                          </div>
-                          <button
-                            onClick={() => setExpandedId(expanded ? '' : item.eventId)}
-                            className="h-8 px-2.5 rounded-lg border border-[#E5E7EB] dark:border-[#2d3148] text-xs font-medium"
-                          >
-                            {expanded ? 'Hide context' : 'View context'}
-                          </button>
-                        </div>
-
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          <button
-                            onClick={() => openModerationConfirm(item?.flaggedMessage?.id, 'review')}
-                            disabled={busy || !item?.flaggedMessage?.id}
-                            className="h-8 px-2.5 rounded-lg border border-[#E5E7EB] dark:border-[#2d3148] text-xs font-medium hover:bg-[#F8F9FB] dark:hover:bg-[#141726] disabled:opacity-60"
-                          >
-                            Resolve
-                          </button>
-                          <button
-                            onClick={() => openModerationConfirm(item?.flaggedMessage?.id, 'hide')}
-                            disabled={busy || !item?.flaggedMessage?.id}
-                            className="h-8 px-2.5 rounded-lg border border-red-200 text-red-700 text-xs font-medium hover:bg-red-50 disabled:opacity-60"
-                          >
-                            Hide Message
-                          </button>
-                        </div>
-
-                        {expanded && (
-                          <div className="mt-3 rounded-lg bg-[#F8F9FB] dark:bg-[#141726] p-3 space-y-2">
-                            {(item?.surroundingContext || []).length === 0 && (
-                              <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8]">No surrounding context available.</p>
-                            )}
-                            {(item?.surroundingContext || []).map((ctx) => (
-                              <div key={ctx.id} className="text-xs border-b border-[#E5E7EB] dark:border-[#2d3148] pb-2 last:border-b-0 last:pb-0">
-                                <p className="font-medium text-[#6B7280] dark:text-[#8b8fa8]">{formatDateTime(ctx.sentAt)} • {ctx.moderationState || 'CLEAN'}</p>
-                                <p className="mt-1">{ctx.previewText || 'No text'}</p>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-
-                  {!loading && filteredItems.length > PAGE_SIZE && (
-                    <div className="pt-2 flex items-center justify-between gap-3">
-                      <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8]">
-                        Showing {(currentPage - 1) * PAGE_SIZE + 1} to {Math.min(currentPage * PAGE_SIZE, filteredItems.length)} of {filteredItems.length}
-                      </p>
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                          disabled={currentPage === 1}
-                          className="h-8 px-2.5 rounded-lg border border-[#E5E7EB] dark:border-[#2d3148] text-xs font-medium disabled:opacity-50"
-                        >
-                          Prev
-                        </button>
-                        <span className="text-xs text-[#6B7280] dark:text-[#8b8fa8]">Page {currentPage} / {totalPages}</span>
-                        <button
-                          onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                          disabled={currentPage === totalPages}
-                          className="h-8 px-2.5 rounded-lg border border-[#E5E7EB] dark:border-[#2d3148] text-xs font-medium disabled:opacity-50"
-                        >
-                          Next
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </section>
-            </div>
-          </main>
+      {tab === 'analytics' ? (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <AdminCard className="p-4">
+            <h3 className="font-semibold">Most reported profiles</h3>
+            <ul className="mt-3 space-y-2 text-sm">
+              {(analytics?.topReportedProfiles || []).map((row) => (
+                <li key={row.profileId} className="flex justify-between gap-2">
+                  <span>{row.profile?.candidateFullName || row.profileId}</span>
+                  <AdminBadge tone="red">{row.reportCount}</AdminBadge>
+                </li>
+              ))}
+              {!analytics?.topReportedProfiles?.length ? (
+                <li className="text-[#6B7280]">No report data yet.</li>
+              ) : null}
+            </ul>
+          </AdminCard>
+          <AdminCard className="p-4">
+            <h3 className="font-semibold">Top reporters</h3>
+            <ul className="mt-3 space-y-2 text-sm">
+              {(analytics?.topReporters || []).map((row) => (
+                <li key={row.userId} className="flex justify-between gap-2">
+                  <span>{row.user?.fullName || row.user?.email || row.userId}</span>
+                  <AdminBadge>{row.reportCount}</AdminBadge>
+                </li>
+              ))}
+            </ul>
+          </AdminCard>
+          <AdminCard className="p-4">
+            <h3 className="font-semibold">Recent blocks</h3>
+            <ul className="mt-3 space-y-2 text-sm">
+              {(analytics?.recentBlocks || []).map((b) => (
+                <li key={b.id}>
+                  {b.blocker?.fullName || 'User'} blocked {b.blockedProfile?.candidateFullName || 'profile'}
+                  <span className="block text-xs text-[#6B7280]">{formatAdminDate(b.createdAt)}</span>
+                </li>
+              ))}
+            </ul>
+          </AdminCard>
+          <AdminCard className="p-4">
+            <h3 className="font-semibold">Abuse signals</h3>
+            <ul className="mt-3 space-y-2 text-sm">
+              {(analytics?.recentAbuseSignals || []).map((s) => (
+                <li key={s.id}>
+                  {s.user?.fullName || s.user?.email || 'User'} · {s.signalType} (score {s.score})
+                  <span className="block text-xs text-[#6B7280]">{formatAdminDate(s.createdAt)}</span>
+                </li>
+              ))}
+            </ul>
+          </AdminCard>
         </div>
-      </div>
+      ) : null}
 
-      <div className="lg:hidden h-full flex flex-col">
-        <main className="flex-1 overflow-y-auto p-4 pb-24 space-y-4">
-          <header className="bg-white dark:bg-[#1c1f2e] rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] p-4 shadow-sm">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-xs uppercase tracking-[0.18em] text-[#6B7280] dark:text-[#8b8fa8]">Admin Console</p>
-                <h1 className="text-xl font-bold mt-1">Moderation Queue</h1>
-              </div>
-              <NavbarUtils />
-            </div>
-          </header>
+      {tab === 'inbox' || tab === 'chat' || tab === 'reports' ? (
+        <div className="space-y-3">
+          {tab === 'inbox' && inboxItems.length === 0 && !loading ? (
+            <AdminEmpty title="Inbox clear" body="No open chat flags or profile reports." />
+          ) : null}
 
-          <section className="bg-white dark:bg-[#1c1f2e] rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] p-4 shadow-sm space-y-2">
-            {loading && <p className="text-sm text-[#6B7280] dark:text-[#8b8fa8]">Loading moderation queue...</p>}
-            {!loading && paginatedItems.map((item) => (
-              <div key={item.eventId} className="rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] p-3">
-                <p className="font-semibold text-sm">{item?.sender?.name || 'Unknown sender'}</p>
-                <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8] mt-1">{item?.reasonCode || 'No reason'} • {formatDateTime(item?.createdAt)}</p>
-              </div>
-            ))}
+          {(tab === 'inbox' ? inboxItems : tab === 'chat'
+            ? messages.map((msg) => ({ kind: 'CHAT', id: msg.flaggedMessage?.id, raw: msg }))
+            : reports.map((report) => ({ kind: 'REPORT', id: report.id, raw: report }))
+          ).map((item) => {
+            if (item.kind === 'CHAT') {
+              const msg = item.raw;
+              const messageId = msg.flaggedMessage?.id || msg.messageId || msg.id;
+              return (
+                <AdminCard key={`chat-${msg.eventId || messageId}`} className="p-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <AdminBadge tone="amber">Chat</AdminBadge>
+                    <p className="text-sm font-semibold">{msg.reasonCode || msg.eventType || 'Flagged content'}</p>
+                  </div>
+                  <p className="mt-1 text-xs text-[#6B7280]">
+                    {msg.sender?.name || 'Unknown sender'} · {formatAdminDate(msg.createdAt)}
+                  </p>
+                  <p className="mt-3 rounded-xl bg-[#F8F9FB] px-3 py-2 text-sm dark:bg-[#1c1f2e]">
+                    {msg.flaggedMessage?.previewText || 'Encrypted / unavailable preview'}
+                  </p>
+                  {msg.surroundingContext?.length ? (
+                    <details className="mt-2 text-xs text-[#6B7280]">
+                      <summary className="cursor-pointer">Surrounding context</summary>
+                      <ul className="mt-1 space-y-1">
+                        {msg.surroundingContext.map((c) => (
+                          <li key={c.id}>{c.previewText || '(no preview)'} · {formatAdminDate(c.sentAt)}</li>
+                        ))}
+                      </ul>
+                    </details>
+                  ) : null}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <AdminButton
+                      variant="secondary"
+                      className="h-9"
+                      loading={busyId === messageId}
+                      onClick={async () => {
+                        setBusyId(messageId);
+                        try {
+                          await reviewAdminFlaggedMessage(messageId);
+                          await load();
+                        } catch (e) {
+                          setError(e?.response?.data?.message || 'Could not resolve message');
+                        } finally {
+                          setBusyId('');
+                        }
+                      }}
+                    >
+                      Mark reviewed
+                    </AdminButton>
+                    <AdminButton
+                      variant="danger"
+                      className="h-9"
+                      onClick={() => setConfirmAction({ kind: 'hide-message', id: messageId })}
+                    >
+                      Hide message
+                    </AdminButton>
+                  </div>
+                </AdminCard>
+              );
+            }
 
-            {!loading && filteredItems.length > PAGE_SIZE && (
-              <div className="pt-1 flex items-center justify-between gap-3">
-                <button
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  disabled={currentPage === 1}
-                  className="h-8 px-2.5 rounded-lg border border-[#E5E7EB] dark:border-[#2d3148] text-xs font-medium disabled:opacity-50"
-                >
-                  Prev
-                </button>
-                <span className="text-xs text-[#6B7280] dark:text-[#8b8fa8]">Page {currentPage} / {totalPages}</span>
-                <button
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={currentPage === totalPages}
-                  className="h-8 px-2.5 rounded-lg border border-[#E5E7EB] dark:border-[#2d3148] text-xs font-medium disabled:opacity-50"
-                >
-                  Next
-                </button>
-              </div>
-            )}
-          </section>
-        </main>
-        <AppNavbar />
-      </div>
+            const report = item.raw;
+            const profileId = report.targetProfile?.id || report.profileId;
+            const targetUserId = report.moderationTargetUser?.id;
+            const note = notesById[report.id] ?? report.adminNotes ?? '';
+            return (
+              <AdminCard key={`report-${report.id}`} className="p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <AdminBadge tone={report.isResolved ? 'green' : 'red'}>
+                    {report.isResolved ? 'Resolved report' : 'Report'}
+                  </AdminBadge>
+                  <p className="text-sm font-semibold">
+                    {report.targetProfile?.candidateFullName || 'Profile'}
+                  </p>
+                </div>
+                <p className="mt-1 text-xs text-[#6B7280]">
+                  Reason: {report.reason || 'Not specified'} · {formatAdminDate(report.createdAt)}
+                </p>
+                <p className="mt-1 text-xs text-[#6B7280]">
+                  Reporter: {report.reporterUser?.fullName || report.reporterEmail || '—'}
+                  {report.assignedToUser ? ` · Assigned: ${report.assignedToUser.fullName}` : ' · Unassigned'}
+                </p>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <AdminSelect
+                    label="Assign to"
+                    value={report.assignedToUser?.id || ''}
+                    onChange={async (e) => {
+                      const value = e.target.value;
+                      setBusyId(report.id);
+                      try {
+                        await updateAdminProfileReport(report.id, {
+                          assignedToUserId: value || null,
+                        });
+                        await load();
+                      } catch (err) {
+                        setError(err?.response?.data?.message || 'Assign failed');
+                      } finally {
+                        setBusyId('');
+                      }
+                    }}
+                  >
+                    <option value="">Unassigned</option>
+                    {staff.map((s) => (
+                      <option key={s.id} value={s.id}>{s.fullName || s.email} ({s.role})</option>
+                    ))}
+                  </AdminSelect>
+                  <AdminTextarea
+                    label="Admin notes"
+                    rows={2}
+                    value={note}
+                    onChange={(e) => setNote(report.id, e.target.value)}
+                    placeholder="Internal notes for this case"
+                  />
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {!report.isResolved ? (
+                    <AdminButton
+                      variant="secondary"
+                      className="h-9"
+                      loading={busyId === report.id}
+                      onClick={async () => {
+                        setBusyId(report.id);
+                        try {
+                          await updateAdminProfileReport(report.id, { adminNotes: note });
+                          await resolveAdminProfileReport(report.id, { adminNotes: note });
+                          await load();
+                        } catch (e) {
+                          setError(e?.response?.data?.message || 'Could not resolve report');
+                        } finally {
+                          setBusyId('');
+                        }
+                      }}
+                    >
+                      Resolve
+                    </AdminButton>
+                  ) : null}
+                  <AdminButton
+                    variant="secondary"
+                    className="h-9"
+                    onClick={async () => {
+                      setBusyId(report.id);
+                      try {
+                        await updateAdminProfileReport(report.id, { adminNotes: note });
+                        await load();
+                      } catch (e) {
+                        setError(e?.response?.data?.message || 'Could not save notes');
+                      } finally {
+                        setBusyId('');
+                      }
+                    }}
+                  >
+                    Save notes
+                  </AdminButton>
+                  {targetUserId ? (
+                    <AdminButton
+                      variant="secondary"
+                      className="h-9"
+                      onClick={() => setConfirmAction({ kind: 'flag-user', id: targetUserId })}
+                    >
+                      Flag user
+                    </AdminButton>
+                  ) : null}
+                  {targetUserId ? (
+                    <AdminButton
+                      variant="danger"
+                      className="h-9"
+                      onClick={() => setConfirmAction({ kind: 'ban-user', id: targetUserId })}
+                    >
+                      Ban user
+                    </AdminButton>
+                  ) : null}
+                  {profileId ? (
+                    <AdminButton
+                      variant="danger"
+                      className="h-9"
+                      onClick={() => setConfirmAction({ kind: 'delete-profile', id: profileId })}
+                    >
+                      Delete profile
+                    </AdminButton>
+                  ) : null}
+                </div>
+              </AdminCard>
+            );
+          })}
+
+          {tab === 'chat' && messages.length === 0 && !loading ? (
+            <AdminEmpty title="No open chat flags" body="Flagged messages needing review appear here." />
+          ) : null}
+          {tab === 'reports' && reports.length === 0 && !loading ? (
+            <AdminEmpty title="No reports in this filter" body="Try another status or assignee filter." />
+          ) : null}
+        </div>
+      ) : null}
 
       <ConfirmActionModal
-        open={!!confirmAction}
-        title={confirmAction?.title || ''}
-        message={confirmAction?.message || ''}
-        confirmLabel={confirmAction?.confirmLabel || 'Confirm'}
-        variant={confirmAction?.variant || 'default'}
-        loading={!!busyMessageId}
+        open={Boolean(confirmAction)}
+        title="Confirm moderation action"
+        message="This action affects live member content. Continue only if you have reviewed the case."
+        variant="danger"
+        loading={Boolean(busyId)}
         onCancel={() => setConfirmAction(null)}
-        onConfirm={performModerationAction}
+        onConfirm={runConfirm}
       />
     </div>
   );

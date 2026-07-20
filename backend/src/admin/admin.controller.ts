@@ -1,9 +1,27 @@
-import { Controller, Get, Post, Patch, Delete, Param, Body, Query, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Param,
+  Body,
+  Query,
+  UseGuards,
+  Request,
+  Header,
+  Res,
+} from '@nestjs/common';
+import { Response } from 'express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { Role } from '../auth/roles.enum';
 import { AdminService } from './admin.service';
+import {
+  BulkDecideVerificationDocumentsDto,
+  DecideVerificationDocumentDto,
+} from '../verification/dto/verification-document.dto';
 
 /**
  * All admin routes require ADMIN role.
@@ -15,10 +33,51 @@ import { AdminService } from './admin.service';
 export class AdminController {
   constructor(private readonly adminService: AdminService) {}
 
+  // GET /admin/users/stats
+  @Get('users/stats')
+  getUserStats() {
+    return this.adminService.getUserStats();
+  }
+
+  // GET /admin/users/export
+  @Get('users/export')
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  async exportUsers(
+    @Query('search') search?: string,
+    @Query('role') role?: string,
+    @Query('status') status?: string,
+    @Query('verified') verified?: string,
+    @Res() res?: Response,
+  ) {
+    const csv = await this.adminService.exportUsersCsv({ search, role, status, verified });
+    res!.setHeader('Content-Disposition', 'attachment; filename="waniconnect-users.csv"');
+    res!.send(csv);
+  }
+
   // GET /admin/users
   @Get('users')
-  listUsers() {
-    return this.adminService.listUsers();
+  listUsers(
+    @Query('search') search?: string,
+    @Query('role') role?: string,
+    @Query('status') status?: string,
+    @Query('verified') verified?: string,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
+  ) {
+    return this.adminService.listUsers({
+      search,
+      role,
+      status,
+      verified,
+      page: page ? Number(page) : undefined,
+      pageSize: pageSize ? Number(pageSize) : undefined,
+    });
+  }
+
+  // GET /admin/users/:id
+  @Get('users/:id')
+  getUserDetail(@Param('id') id: string) {
+    return this.adminService.getUserDetail(id);
   }
 
   // PATCH /admin/users/:id/ban
@@ -57,10 +116,81 @@ export class AdminController {
     return this.adminService.softDeleteProfile(id);
   }
 
+  // GET /admin/audit-logs/export
+  @Get('audit-logs/export')
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  async exportAuditLogs(
+    @Query('search') search?: string,
+    @Query('action') action?: string,
+    @Query('entityType') entityType?: string,
+    @Res() res?: Response,
+  ) {
+    const csv = await this.adminService.exportAuditLogsCsv({ search, action, entityType });
+    res!.setHeader('Content-Disposition', 'attachment; filename="waniconnect-audit-logs.csv"');
+    res!.send(csv);
+  }
+
   // GET /admin/audit-logs
   @Get('audit-logs')
-  getAuditLogs() {
-    return this.adminService.getAuditLogs();
+  getAuditLogs(
+    @Query('search') search?: string,
+    @Query('action') action?: string,
+    @Query('entityType') entityType?: string,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
+  ) {
+    return this.adminService.getAuditLogs({
+      search,
+      action,
+      entityType,
+      page: page ? Number(page) : undefined,
+      pageSize: pageSize ? Number(pageSize) : undefined,
+    });
+  }
+
+  @Get('profile-verifications/export')
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  async exportProfileVerifications(
+    @Query('status') status?: string,
+    @Res() res?: Response,
+  ) {
+    const csv = await this.adminService.exportVerificationsCsv({ status });
+    res!.setHeader('Content-Disposition', 'attachment; filename="waniconnect-verifications.csv"');
+    res!.send(csv);
+  }
+
+  @Get('profile-verifications')
+  listPendingProfileVerifications(
+    @Query('status') status?: string,
+    @Query('sort') sort?: 'oldest' | 'newest',
+    @Query('search') search?: string,
+  ) {
+    return this.adminService.listPendingProfileVerifications({ status, sort, search });
+  }
+
+  @Get('profile-verifications/:id/view-url')
+  getVerificationDocumentViewUrl(
+    @Param('id') id: string,
+    @Request() req: { user: { userId: string } },
+  ) {
+    return this.adminService.getVerificationDocumentViewUrl(id, req.user.userId);
+  }
+
+  @Patch('profile-verifications/:id/decision')
+  decideProfileVerification(
+    @Param('id') id: string,
+    @Request() req: { user: { userId: string } },
+    @Body() dto: DecideVerificationDocumentDto,
+  ) {
+    return this.adminService.decideProfileVerification(id, req.user.userId, dto);
+  }
+
+  @Post('profile-verifications/bulk-decision')
+  bulkDecideProfileVerifications(
+    @Request() req: { user: { userId: string } },
+    @Body() dto: BulkDecideVerificationDocumentsDto,
+  ) {
+    return this.adminService.bulkDecideProfileVerifications(req.user.userId, dto);
   }
 
   // GET /admin/chat/flagged-messages
@@ -71,65 +201,178 @@ export class AdminController {
 
   // GET /admin/profile-reports
   @Get('profile-reports')
-  getProfileReports() {
-    return this.adminService.getProfileReports();
+  getProfileReports(
+    @Query('status') status?: string,
+    @Query('assignedTo') assignedTo?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.adminService.getProfileReports({ status, assignedTo, search });
+  }
+
+  // PATCH /admin/profile-reports/:id
+  @Patch('profile-reports/:id')
+  updateProfileReport(
+    @Param('id') id: string,
+    @Request() req: { user: { userId: string } },
+    @Body() body: { assignedToUserId?: string | null; adminNotes?: string },
+  ) {
+    return this.adminService.updateProfileReport(id, req.user.userId, body);
   }
 
   // PATCH /admin/profile-reports/:id/resolve
   @Patch('profile-reports/:id/resolve')
-  resolveProfileReport(@Param('id') id: string, @Request() req: { user: { userId: string } }) {
-    return this.adminService.resolveProfileReport(id, req.user.userId);
+  resolveProfileReport(
+    @Param('id') id: string,
+    @Request() req: { user: { userId: string } },
+    @Body() body?: { adminNotes?: string },
+  ) {
+    return this.adminService.resolveProfileReport(id, req.user.userId, body);
+  }
+
+  @Get('moderation/staff')
+  listAssignableStaff() {
+    return this.adminService.listAssignableStaff();
+  }
+
+  @Get('metrics')
+  getPlatformMetrics() {
+    return this.adminService.getPlatformMetrics();
+  }
+
+  @Get('report-analytics')
+  getReportAnalytics() {
+    return this.adminService.getReportAnalytics();
+  }
+
+  @Get('invites')
+  listInvites(
+    @Query('status') status?: string,
+    @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
+  ) {
+    return this.adminService.listInvites({
+      status,
+      search,
+      page: page ? Number(page) : undefined,
+      pageSize: pageSize ? Number(pageSize) : undefined,
+    });
+  }
+
+  @Patch('invites/:id/expire')
+  expireInvite(
+    @Param('id') id: string,
+    @Request() req: { user: { userId: string } },
+  ) {
+    return this.adminService.expireInvite(id, req.user.userId);
+  }
+
+  @Patch('invites/:id/extend')
+  extendInvite(
+    @Param('id') id: string,
+    @Request() req: { user: { userId: string } },
+    @Body() body?: { days?: number },
+  ) {
+    return this.adminService.extendInvite(id, req.user.userId, body?.days ?? 7);
+  }
+
+  @Post('invites/:id/resend')
+  resendInvite(
+    @Param('id') id: string,
+    @Request() req: { user: { userId: string } },
+  ) {
+    return this.adminService.resendInviteDelivery(id, req.user.userId);
+  }
+
+  @Get('verification-retention')
+  listVerificationRetention(@Query('view') view?: string) {
+    return this.adminService.listVerificationRetention({ view });
   }
 
   // PATCH /admin/chat/messages/:id/review
   @Patch('chat/messages/:id/review')
-  reviewFlaggedMessage(@Param('id') id: string, @Request() req: { user: { userId: string } }) {
+  reviewFlaggedMessage(
+    @Param('id') id: string,
+    @Request() req: { user: { userId: string } },
+  ) {
     return this.adminService.reviewFlaggedMessage(id, req.user.userId);
   }
 
   // PATCH /admin/chat/messages/:id/hide
   @Patch('chat/messages/:id/hide')
-  hideFlaggedMessage(@Param('id') id: string, @Request() req: { user: { userId: string } }) {
+  hideFlaggedMessage(
+    @Param('id') id: string,
+    @Request() req: { user: { userId: string } },
+  ) {
     return this.adminService.hideFlaggedMessage(id, req.user.userId);
   }
 
-  // POST /admin/community-managers
-  @Post('community-managers')
-  createCommunityManager(@Body() body: any) {
-    return this.adminService.createCommunityManager(body);
-  }
+  // ──── Community managers ────
 
-  // GET /admin/community-managers
   @Get('community-managers')
   listCommunityManagers() {
     return this.adminService.listCommunityManagers();
   }
 
-  // PATCH /admin/community-managers/:id
+  @Post('community-managers')
+  createCommunityManager(
+    @Body()
+    body: {
+      fullName: string;
+      email: string;
+      phone?: string;
+      password: string;
+      groupName: string;
+      slug: string;
+      description?: string;
+    },
+  ) {
+    return this.adminService.createCommunityManager(body);
+  }
+
   @Patch('community-managers/:id')
-  updateCommunityManager(@Param('id') id: string, @Body() body: any) {
+  updateCommunityManager(
+    @Param('id') id: string,
+    @Body() body: { groupName?: string; slug?: string; description?: string; isActive?: boolean },
+  ) {
     return this.adminService.updateCommunityManager(id, body);
   }
 
-  // DELETE /admin/community-managers/:id
   @Delete('community-managers/:id')
   deactivateCommunityManager(@Param('id') id: string) {
     return this.adminService.deactivateCommunityManager(id);
   }
 
-  // GET /admin/community-networks
+  @Get('community-managers/:id/team')
+  listCommunityManagerTeam(@Param('id') id: string) {
+    return this.adminService.listCommunityManagerTeam(id);
+  }
+
+  @Post('community-managers/:id/team')
+  addCommunityManagerTeamMember(
+    @Param('id') id: string,
+    @Body()
+    body: {
+      fullName: string;
+      email: string;
+      phone?: string;
+      password: string;
+      role?: 'ADMIN' | 'STAFF';
+    },
+  ) {
+    return this.adminService.addCommunityManagerTeamMember(id, body);
+  }
+
   @Get('community-networks')
   listCommunityNetworks() {
     return this.adminService.listCommunityNetworks();
   }
 
-  // POST /admin/community-networks
   @Post('community-networks')
   createCommunityNetwork(@Body() body: { name: string; description?: string }) {
     return this.adminService.createCommunityNetwork(body);
   }
 
-  // PATCH /admin/community-networks/:id
   @Patch('community-networks/:id')
   updateCommunityNetwork(
     @Param('id') id: string,
@@ -138,7 +381,6 @@ export class AdminController {
     return this.adminService.updateCommunityNetwork(id, body);
   }
 
-  // POST /admin/community-networks/:id/members
   @Post('community-networks/:id/members')
   addCommunityNetworkMember(
     @Param('id') id: string,
@@ -147,7 +389,6 @@ export class AdminController {
     return this.adminService.addCommunityNetworkMember(id, body.communityManagerId);
   }
 
-  // DELETE /admin/community-networks/:id/members/:managerId
   @Delete('community-networks/:id/members/:managerId')
   removeCommunityNetworkMember(
     @Param('id') id: string,
@@ -156,21 +397,33 @@ export class AdminController {
     return this.adminService.removeCommunityNetworkMember(id, managerId);
   }
 
-  // GET /admin/community-crm-metrics
   @Get('community-crm-metrics')
   getCommunityCrmMetrics() {
     return this.adminService.getCommunityCrmMetrics();
   }
 
-  // GET /admin/community-referrals (super-admin god view)
+  @Get('community-referrals/export')
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  async exportCommunityReferrals(
+    @Query('search') search?: string,
+    @Res() res?: Response,
+  ) {
+    const csv = await this.adminService.exportReferralsCsv({ search });
+    res!.setHeader('Content-Disposition', 'attachment; filename="waniconnect-referrals.csv"');
+    res!.send(csv);
+  }
+
   @Get('community-referrals')
   listAllCommunityReferrals(
     @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
     @Query('limit') limit?: string,
   ) {
     return this.adminService.listAllCommunityReferrals({
       search,
-      limit: limit ? Number(limit) : undefined,
+      page: page ? Number(page) : undefined,
+      pageSize: pageSize ? Number(pageSize) : limit ? Number(limit) : undefined,
     });
   }
 }

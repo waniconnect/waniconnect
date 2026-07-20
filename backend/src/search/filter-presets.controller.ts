@@ -17,8 +17,9 @@ import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { CreateFilterPresetDto } from './dto/create-filter-preset.dto';
 import { UpdateFilterPresetDto } from './dto/update-filter-preset.dto';
 import { FilterPresetsService } from './filter-presets.service';
+import { VerificationAccessGuard } from '../verification/verification-access.guard';
 
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, VerificationAccessGuard)
 @Controller('search/filter-presets')
 export class FilterPresetsController {
   constructor(private readonly filterPresetsService: FilterPresetsService) {}

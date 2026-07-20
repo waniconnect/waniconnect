@@ -1637,6 +1637,7 @@ export class CommunityManagerService {
 					phone,
 					phoneCountryCode,
 					passwordHash,
+					contactVerificationDeadline: new Date(Date.now() + 48 * 60 * 60 * 1000),
 					referredByManagerId: cm.id,
 					crmStatus: CrmReferralStatus.NEW,
 				},
@@ -1743,6 +1744,7 @@ export class CommunityManagerService {
 					phone: creatorPhone,
 					phoneCountryCode: creatorPhoneCountryCode,
 					passwordHash,
+					contactVerificationDeadline: new Date(Date.now() + 48 * 60 * 60 * 1000),
 					referredByManagerId: cm.id,
 				},
 			});

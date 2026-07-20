@@ -15,7 +15,7 @@ import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import {
   Heart, ChevronRight, ChevronLeft, Check,
-  Eye, EyeOff, User, Mail, Phone, Lock, Briefcase, Home, Users, Plus,
+  Eye, EyeOff, User, Lock, Briefcase, Home, Users, Plus,
   AlertTriangle, X, MapPin, BookOpen,
 } from 'lucide-react';
 import {
@@ -27,7 +27,7 @@ import { SignupStep5 } from './FamilyDetails';
 import { LocationSelect } from '../../components/LocationSelect';
 import { BirthPlaceAutocomplete } from '../../components/BirthPlaceAutocomplete';
 import { BirthTimeInput } from '../../components/BirthTimeInput';
-import { PhoneInput, isValidNationalPhone } from '../../components/PhoneInput';
+import { isValidNationalPhone } from '../../components/PhoneInput';
 import { EmailOtpVerifyField, PhoneOtpVerifyField } from '../../components/ContactOtpVerify';
 import { assignLocationPayload, emptyLocationFields } from '../../utils/locationData';
 import {
@@ -442,11 +442,15 @@ export function SignupScreen() {
     if (!data.gender) return 'Please select candidate gender.';
     if (!data.dob) return 'Please select candidate date of birth.';
 
-    if (data.profileFor === 'Self' && !candidateEmailVerified) {
-      return 'Please verify your email OTP before continuing.';
+    if (!candidateEmailVerified) {
+      return data.profileFor === 'Self'
+        ? 'Please verify your email OTP before continuing.'
+        : 'Please verify the candidate email OTP before continuing.';
     }
-    if (data.profileFor === 'Self' && !candidatePhoneVerified) {
-      return 'Please verify your WhatsApp OTP before continuing.';
+    if (!candidatePhoneVerified) {
+      return data.profileFor === 'Self'
+        ? 'Please verify your WhatsApp OTP before continuing.'
+        : 'Please verify the candidate WhatsApp OTP before continuing.';
     }
 
     if (data.profileFor !== 'Self') {
@@ -1470,7 +1474,7 @@ export function SignupScreen() {
                 </p>
                 {f.profileFor !== 'Self' && (
                   <>
-                    <p className="mt-1 text-[11px] text-[#6B7280]">Candidate email below is used for invite delivery and OTP verification. Phone is captured for profile/contact details only.</p>
+                    <p className="mt-1 text-[11px] text-[#6B7280]">The candidate must verify both email and WhatsApp before this profile can be created. Their email is also used for the independent account invite.</p>
                     <p className="mt-1 text-[11px] font-semibold text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg px-3 py-2">
                       (This is candidate details section. Do not enter profile creator details here.)
                     </p>
@@ -1500,82 +1504,47 @@ export function SignupScreen() {
                 )}
               </div>
 
-              {f.profileFor === 'Self' ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <EmailOtpVerifyField
-                    email={f.email}
-                    onEmailChange={(e) => {
-                      set('email', e.target.value);
-                      if (candidateEmailVerified) {
-                        setCandidateEmailVerified(false);
-                        setCandidateEmailOtp('');
-                        setCandidateEmailOtpSent(false);
-                      }
-                    }}
-                    isValidEmail={isValidEmail}
-                    otpSent={candidateEmailOtpSent}
-                    otp={candidateEmailOtp}
-                    onOtpChange={(e) => setCandidateEmailOtp(e.target.value.replace(/\D/g, ''))}
-                    verified={candidateEmailVerified}
-                    onSend={handleCandidateOtpSend}
-                    onVerify={handleCandidateOtpVerify}
-                    inputCls={inputCls}
-                  />
-                  <PhoneOtpVerifyField
-                    countryCode={f.phoneCountryCode}
-                    nationalNumber={f.phone}
-                    onCountryCodeChange={(v) => {
-                      set('phoneCountryCode', v);
-                      resetCandidatePhoneVerification();
-                    }}
-                    onNationalNumberChange={(v) => {
-                      set('phone', v);
-                      resetCandidatePhoneVerification();
-                    }}
-                    isValidNationalPhone={isValidNationalPhone}
-                    otpSent={candidatePhoneOtpSent}
-                    otp={candidatePhoneOtp}
-                    onOtpChange={(e) => setCandidatePhoneOtp(e.target.value.replace(/\D/g, ''))}
-                    verified={candidatePhoneVerified}
-                    onSend={handleCandidatePhoneOtpSend}
-                    onVerify={handleCandidatePhoneOtpVerify}
-                    inputCls={inputCls}
-                  />
-                </div>
-              ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <Label>Email Address</Label>
-                  <div className="relative">
-                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
-                    <input
-                      type="email"
-                      value={f.email}
-                      onChange={(e) => set('email', e.target.value)}
-                      placeholder="you@example.com"
-                      className={`${inputCls} pl-10`}
-                    />
-                  </div>
-                  {f.email && !isValidEmail(f.email) && (
-                    <p className="mt-1 text-xs text-[#EF4444]">Please enter a valid email address.</p>
-                  )}
-                  <p className="mt-2 text-[11px] text-[#6B7280]">Invite and OTP verification will be sent here.</p>
-                </div>
-                <div>
-                <PhoneInput
-                  label="Phone Number"
+                <EmailOtpVerifyField
+                  label={f.profileFor === 'Self' ? 'Email Address' : 'Candidate Email Address'}
+                  email={f.email}
+                  onEmailChange={(e) => {
+                    set('email', e.target.value);
+                    setCandidateEmailVerified(false);
+                    setCandidateEmailOtp('');
+                    setCandidateEmailOtpSent(false);
+                  }}
+                  isValidEmail={isValidEmail}
+                  otpSent={candidateEmailOtpSent}
+                  otp={candidateEmailOtp}
+                  onOtpChange={(e) => setCandidateEmailOtp(e.target.value.replace(/\D/g, ''))}
+                  verified={candidateEmailVerified}
+                  onSend={handleCandidateOtpSend}
+                  onVerify={handleCandidateOtpVerify}
+                  inputCls={inputCls}
+                />
+                <PhoneOtpVerifyField
+                  label={f.profileFor === 'Self' ? 'Phone Number' : 'Candidate Phone Number'}
                   countryCode={f.phoneCountryCode}
                   nationalNumber={f.phone}
-                  onCountryCodeChange={(v) => set('phoneCountryCode', v)}
-                  onNationalNumberChange={(v) => set('phone', v)}
-                  placeholder="Phone number"
+                  onCountryCodeChange={(v) => {
+                    set('phoneCountryCode', v);
+                    resetCandidatePhoneVerification();
+                  }}
+                  onNationalNumberChange={(v) => {
+                    set('phone', v);
+                    resetCandidatePhoneVerification();
+                  }}
+                  isValidNationalPhone={isValidNationalPhone}
+                  otpSent={candidatePhoneOtpSent}
+                  otp={candidatePhoneOtp}
+                  onOtpChange={(e) => setCandidatePhoneOtp(e.target.value.replace(/\D/g, ''))}
+                  verified={candidatePhoneVerified}
+                  onSend={handleCandidatePhoneOtpSend}
+                  onVerify={handleCandidatePhoneOtpVerify}
+                  inputCls={inputCls}
                 />
-                {f.phone && !isValidNationalPhone(f.phone, f.phoneCountryCode) && (
-                  <p className="mt-1 text-xs text-[#EF4444]">Please enter a valid phone number.</p>
-                )}
-                </div>
               </div>
-              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-[220px_280px] gap-3 sm:justify-start">
                 <div>

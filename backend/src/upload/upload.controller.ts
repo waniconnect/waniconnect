@@ -6,6 +6,7 @@ import { Role } from '../auth/roles.enum';
 import { RolesGuard } from '../auth/roles.guard';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { UploadService } from './upload.service';
+import { Throttle } from '@nestjs/throttler';
 
 class PresignRequestDto {
 	@IsIn(['image/jpeg', 'image/jpg', 'image/png'])
@@ -32,6 +33,7 @@ export class UploadController {
 	 * Returns a short-lived S3 presigned PUT URL so the browser can upload directly.
 	 */
 	@Post('profile-photo/presign')
+	@Throttle({ default: { limit: 20, ttl: 60 * 60 * 1000 } })
 	@Roles(Role.CREATOR, Role.CANDIDATE)
 	getPresignedUploadUrl(
 		@Request() req: { user: AuthenticatedUser },
@@ -49,6 +51,7 @@ export class UploadController {
 	 * Deletes the S3 object. Only allows deleting keys under the caller's own prefix.
 	 */
 	@Delete('profile-photo')
+	@Throttle({ default: { limit: 30, ttl: 60 * 60 * 1000 } })
 	@Roles(Role.CREATOR, Role.CANDIDATE)
 	async deletePhoto(
 		@Request() req: { user: AuthenticatedUser },

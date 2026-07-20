@@ -1,8 +1,44 @@
 import api from './api';
 
-export async function listAdminUsers() {
-  const res = await api.get('/admin/users');
+function downloadCsvBlob(csvText, filename) {
+  const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function fetchCsv(path, params = {}, filename = 'export.csv') {
+  const res = await api.get(path, {
+    params,
+    responseType: 'text',
+    transformResponse: [(data) => data],
+  });
+  downloadCsvBlob(res.data, filename);
+  return true;
+}
+
+export async function listAdminUsers(params = {}) {
+  const res = await api.get('/admin/users', { params });
   return res.data;
+}
+
+export async function getAdminUserStats() {
+  const res = await api.get('/admin/users/stats');
+  return res.data;
+}
+
+export async function getAdminUserDetail(userId) {
+  const res = await api.get(`/admin/users/${userId}`);
+  return res.data;
+}
+
+export async function exportAdminUsersCsv(params = {}) {
+  return fetchCsv('/admin/users/export', params, 'waniconnect-users.csv');
 }
 
 export async function banAdminUser(userId) {
@@ -35,9 +71,13 @@ export async function deleteAdminProfile(profileId) {
   return res.data;
 }
 
-export async function getAdminAuditLogs() {
-  const res = await api.get('/admin/audit-logs');
+export async function getAdminAuditLogs(params = {}) {
+  const res = await api.get('/admin/audit-logs', { params });
   return res.data;
+}
+
+export async function exportAdminAuditLogsCsv(params = {}) {
+  return fetchCsv('/admin/audit-logs/export', params, 'waniconnect-audit-logs.csv');
 }
 
 export async function getAdminFlaggedMessages() {
@@ -45,13 +85,58 @@ export async function getAdminFlaggedMessages() {
   return res.data;
 }
 
-export async function getAdminProfileReports() {
-  const res = await api.get('/admin/profile-reports');
+export async function getAdminProfileReports(params = {}) {
+  const res = await api.get('/admin/profile-reports', { params });
   return res.data;
 }
 
-export async function resolveAdminProfileReport(reportId) {
-  const res = await api.patch(`/admin/profile-reports/${reportId}/resolve`);
+export async function updateAdminProfileReport(reportId, data) {
+  const res = await api.patch(`/admin/profile-reports/${reportId}`, data);
+  return res.data;
+}
+
+export async function resolveAdminProfileReport(reportId, data = {}) {
+  const res = await api.patch(`/admin/profile-reports/${reportId}/resolve`, data);
+  return res.data;
+}
+
+export async function listModerationStaff() {
+  const res = await api.get('/admin/moderation/staff');
+  return res.data;
+}
+
+export async function getPlatformMetrics() {
+  const res = await api.get('/admin/metrics');
+  return res.data;
+}
+
+export async function getReportAnalytics() {
+  const res = await api.get('/admin/report-analytics');
+  return res.data;
+}
+
+export async function listAdminInvites(params = {}) {
+  const res = await api.get('/admin/invites', { params });
+  return res.data;
+}
+
+export async function expireAdminInvite(inviteId) {
+  const res = await api.patch(`/admin/invites/${inviteId}/expire`);
+  return res.data;
+}
+
+export async function extendAdminInvite(inviteId, days = 7) {
+  const res = await api.patch(`/admin/invites/${inviteId}/extend`, { days });
+  return res.data;
+}
+
+export async function resendAdminInvite(inviteId) {
+  const res = await api.post(`/admin/invites/${inviteId}/resend`);
+  return res.data;
+}
+
+export async function listVerificationRetention(params = {}) {
+  const res = await api.get('/admin/verification-retention', { params });
   return res.data;
 }
 
@@ -65,6 +150,37 @@ export async function hideAdminFlaggedMessage(messageId) {
   return res.data;
 }
 
+export async function getPendingProfileVerifications(params = {}) {
+  const res = await api.get('/admin/profile-verifications', { params });
+  return res.data;
+}
+
+export async function exportProfileVerificationsCsv(params = {}) {
+  return fetchCsv('/admin/profile-verifications/export', params, 'waniconnect-verifications.csv');
+}
+
+export async function getProfileVerificationViewUrl(documentId) {
+  const res = await api.get(`/admin/profile-verifications/${documentId}/view-url`);
+  return res.data;
+}
+
+export async function decideProfileVerification(documentId, decision, reason) {
+  const res = await api.patch(`/admin/profile-verifications/${documentId}/decision`, {
+    decision,
+    reason,
+  });
+  return res.data;
+}
+
+export async function bulkDecideProfileVerifications(ids, decision, reason) {
+  const res = await api.post('/admin/profile-verifications/bulk-decision', {
+    ids,
+    decision,
+    reason,
+  });
+  return res.data;
+}
+
 // ──── Community managers & networks ────
 
 export async function listCommunityManagers() {
@@ -74,6 +190,21 @@ export async function listCommunityManagers() {
 
 export async function createCommunityManager(data) {
   const res = await api.post('/admin/community-managers', data);
+  return res.data;
+}
+
+export async function createStaffUser(data) {
+  const res = await api.post('/auth/staff/create', data);
+  return res.data;
+}
+
+export async function listCommunityManagerTeam(communityManagerId) {
+  const res = await api.get(`/admin/community-managers/${communityManagerId}/team`);
+  return res.data;
+}
+
+export async function addCommunityManagerTeamMember(communityManagerId, data) {
+  const res = await api.post(`/admin/community-managers/${communityManagerId}/team`, data);
   return res.data;
 }
 
@@ -121,8 +252,11 @@ export async function listAllCommunityReferrals(params = {}) {
   return res.data;
 }
 
+export async function exportCommunityReferralsCsv(params = {}) {
+  return fetchCsv('/admin/community-referrals/export', params, 'waniconnect-referrals.csv');
+}
+
 export async function getCommunityCrmMetrics() {
   const res = await api.get('/admin/community-crm-metrics');
   return res.data;
 }
-

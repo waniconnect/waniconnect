@@ -21,11 +21,12 @@ export function PrivateRoute() {
     return <Navigate to={to} replace />;
   }
 
-  if (user?.role === 'ADMIN' && location.pathname !== '/admin' && location.pathname !== '/forbidden') {
+  // Keep admins inside the admin console (including nested routes like /admin/verifications).
+  if (user?.role === 'ADMIN' && !location.pathname.startsWith('/admin') && location.pathname !== '/forbidden') {
     return <Navigate to="/admin" replace />;
   }
 
-  if (user?.role === 'STAFF' && location.pathname !== '/staff' && location.pathname !== '/forbidden') {
+  if (user?.role === 'STAFF' && !location.pathname.startsWith('/staff') && location.pathname !== '/forbidden') {
     return <Navigate to="/staff" replace />;
   }
 

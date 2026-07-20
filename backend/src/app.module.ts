@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module';
 import { InviteModule } from './invite/invite.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -19,9 +22,18 @@ import { StaffModule } from './staff/staff.module';
 import { ShareProfileModule } from './share-profile/ShareProfile.module';
 import { UploadModule } from './upload/upload.module';
 import { CommunityManagerModule } from './community-manager/community-manager.module';
+import { VerificationModule } from './verification/verification.module';
 
 @Module({
 	imports: [
+		ScheduleModule.forRoot(),
+		ThrottlerModule.forRoot([
+			{
+				name: 'default',
+				ttl: 60_000,
+				limit: 120,
+			},
+		]),
 		PrismaModule,
 		EmailModule,
 		WhatsAppModule,
@@ -42,6 +54,13 @@ import { CommunityManagerModule } from './community-manager/community-manager.mo
 		ShareProfileModule,
 		UploadModule,
 		CommunityManagerModule,
+		VerificationModule,
+	],
+	providers: [
+		{
+			provide: APP_GUARD,
+			useClass: ThrottlerGuard,
+		},
 	],
 })
 export class AppModule {}

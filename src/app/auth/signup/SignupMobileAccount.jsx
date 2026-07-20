@@ -1,8 +1,7 @@
-import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
+import { Eye, EyeOff, Lock, User } from 'lucide-react';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '../../components/ui/select';
-import { PhoneInput } from '../../components/PhoneInput';
 import { EmailOtpVerifyField, PhoneOtpVerifyField } from '../../components/ContactOtpVerify';
 import { MobileFieldLabel, MobileLockedField, mobileInputCls } from './SignupMobile';
 import { GENDER_OPTIONS, TITLES } from '../../../config/constants';
@@ -276,84 +275,51 @@ function CandidateForm({
         </div>
       </div>
 
-      {isSelf ? (
-        <>
-          <EmailOtpVerifyField
-            size="mobile"
-            inputCls={mobileInputCls}
-            email={f.email}
-            onEmailChange={(e) => {
-              set('email', e.target.value);
-              if (candidateEmailVerified) {
-                setCandidateEmailVerified(false);
-                setCandidateEmailOtp('');
-                setCandidateEmailOtpSent(false);
-              }
-            }}
-            isValidEmail={isValidEmail}
-            otpSent={candidateEmailOtpSent}
-            otp={candidateEmailOtp}
-            onOtpChange={(e) => setCandidateEmailOtp(e.target.value.replace(/\D/g, ''))}
-            verified={candidateEmailVerified}
-            onSend={handleCandidateOtpSend}
-            onVerify={handleCandidateOtpVerify}
-          />
-          <PhoneOtpVerifyField
-            size="mobile"
-            inputCls={mobileInputCls}
-            countryCode={f.phoneCountryCode}
-            nationalNumber={f.phone}
-            onCountryCodeChange={(v) => {
-              set('phoneCountryCode', v);
-              setCandidatePhoneVerified(false);
-              setCandidatePhoneOtp('');
-              setCandidatePhoneOtpSent(false);
-            }}
-            onNationalNumberChange={(v) => {
-              set('phone', v);
-              setCandidatePhoneVerified(false);
-              setCandidatePhoneOtp('');
-              setCandidatePhoneOtpSent(false);
-            }}
-            isValidNationalPhone={isValidNationalPhone}
-            otpSent={candidatePhoneOtpSent}
-            otp={candidatePhoneOtp}
-            onOtpChange={(e) => setCandidatePhoneOtp(e.target.value.replace(/\D/g, ''))}
-            verified={candidatePhoneVerified}
-            onSend={handleCandidatePhoneOtpSend}
-            onVerify={handleCandidatePhoneOtpVerify}
-          />
-        </>
-      ) : (
-        <>
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 space-y-2">
-            <MobileFieldLabel>Email for invite</MobileFieldLabel>
-            <div className="relative">
-              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
-              <input
-                type="email"
-                value={f.email}
-                onChange={(e) => set('email', e.target.value)}
-                placeholder="candidate@email.com"
-                className={`${mobileInputCls} pl-11`}
-              />
-            </div>
-            {f.email && !isValidEmail(f.email) && (
-              <p className="text-xs text-[#EF4444]">Please enter a valid email.</p>
-            )}
-            <p className="text-xs text-[#6B7280]">Invite will be sent to this email.</p>
-          </div>
-          <PhoneOtpVerifyField
-            size="mobile"
-            countryCode={f.phoneCountryCode}
-            nationalNumber={f.phone}
-            onCountryCodeChange={(v) => set('phoneCountryCode', v)}
-            onNationalNumberChange={(v) => set('phone', v)}
-            isValidNationalPhone={isValidNationalPhone}
-            showOtp={false}
-          />
-        </>
-      )}
+      <EmailOtpVerifyField
+        label={isSelf ? 'Email Address' : 'Candidate Email Address'}
+        size="mobile"
+        inputCls={mobileInputCls}
+        email={f.email}
+        onEmailChange={(e) => {
+          set('email', e.target.value);
+          setCandidateEmailVerified(false);
+          setCandidateEmailOtp('');
+          setCandidateEmailOtpSent(false);
+        }}
+        isValidEmail={isValidEmail}
+        otpSent={candidateEmailOtpSent}
+        otp={candidateEmailOtp}
+        onOtpChange={(e) => setCandidateEmailOtp(e.target.value.replace(/\D/g, ''))}
+        verified={candidateEmailVerified}
+        onSend={handleCandidateOtpSend}
+        onVerify={handleCandidateOtpVerify}
+      />
+      <PhoneOtpVerifyField
+        label={isSelf ? 'Phone Number' : 'Candidate Phone Number'}
+        size="mobile"
+        inputCls={mobileInputCls}
+        countryCode={f.phoneCountryCode}
+        nationalNumber={f.phone}
+        onCountryCodeChange={(v) => {
+          set('phoneCountryCode', v);
+          setCandidatePhoneVerified(false);
+          setCandidatePhoneOtp('');
+          setCandidatePhoneOtpSent(false);
+        }}
+        onNationalNumberChange={(v) => {
+          set('phone', v);
+          setCandidatePhoneVerified(false);
+          setCandidatePhoneOtp('');
+          setCandidatePhoneOtpSent(false);
+        }}
+        isValidNationalPhone={isValidNationalPhone}
+        otpSent={candidatePhoneOtpSent}
+        otp={candidatePhoneOtp}
+        onOtpChange={(e) => setCandidatePhoneOtp(e.target.value.replace(/\D/g, ''))}
+        verified={candidatePhoneVerified}
+        onSend={handleCandidatePhoneOtpSend}
+        onVerify={handleCandidatePhoneOtpVerify}
+      />
 
       <div>
         <MobileFieldLabel>Gender</MobileFieldLabel>

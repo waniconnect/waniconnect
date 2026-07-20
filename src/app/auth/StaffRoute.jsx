@@ -12,7 +12,7 @@ export function StaffRoute() {
     return <Navigate to="/forbidden" replace state={{ fromPath: location.pathname }} />;
   }
 
-  if (location.pathname !== '/staff') {
+  if (!location.pathname.startsWith('/staff')) {
     return <Navigate to="/staff" replace />;
   }
 

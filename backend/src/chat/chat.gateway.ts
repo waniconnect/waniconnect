@@ -11,6 +11,7 @@ import { Server, Socket } from 'socket.io';
 import { JwtService } from '@nestjs/jwt';
 import { Role } from '../auth/roles.enum';
 import { ChatService } from './chat.service';
+import { PrismaService } from '../prisma/prisma.service';
 
 function normalizeOrigin(origin: string): string {
   return origin.trim().replace(/\/$/, '');
@@ -78,19 +79,53 @@ const gatewayCorsOrigin =
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
   server!: Server;
+  private readonly connectionAttempts = new Map<string, number[]>();
 
   constructor(
     private readonly jwtService: JwtService,
     private readonly chatService: ChatService,
+    private readonly prisma: PrismaService,
   ) {}
 
   async handleConnection(client: Socket) {
     try {
+      const address = client.handshake.address || 'unknown';
+      const cutoff = Date.now() - 60_000;
+      const recentAttempts = (this.connectionAttempts.get(address) || [])
+        .filter((timestamp) => timestamp >= cutoff);
+      if (recentAttempts.length >= 20) {
+        client.disconnect();
+        return;
+      }
+      recentAttempts.push(Date.now());
+      this.connectionAttempts.set(address, recentAttempts);
+
       const token = client.handshake.auth?.token;
       const payload = this.jwtService.verify(token, { secret: process.env.JWT_SECRET });
 
       // Only CANDIDATE may use chat
       if (payload.role !== Role.CANDIDATE) {
+        client.disconnect();
+        return;
+      }
+      const user = await this.prisma.user.findUnique({
+        where: { id: payload.sub },
+        select: {
+          isActive: true,
+          isBanned: true,
+          emailVerified: true,
+          phoneVerified: true,
+          candidateProfile: { select: { verificationStatus: true } },
+        },
+      });
+      if (
+        !user
+        || !user.isActive
+        || user.isBanned
+        || !user.emailVerified
+        || !user.phoneVerified
+        || user.candidateProfile?.verificationStatus !== 'APPROVED'
+      ) {
         client.disconnect();
         return;
       }

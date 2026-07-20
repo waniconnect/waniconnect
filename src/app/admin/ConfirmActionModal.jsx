@@ -16,7 +16,7 @@ export function ConfirmActionModal({
   const confirmClass =
     variant === 'danger'
       ? 'bg-red-600 hover:bg-red-700 text-white'
-      : 'bg-[#6C5CE7] hover:bg-[#5b4bd6] text-white';
+      : 'bg-[#6B1428] hover:bg-[#5A1020] text-white';
 
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">

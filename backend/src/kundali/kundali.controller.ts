@@ -5,8 +5,11 @@ import { Role } from '../auth/roles.enum';
 import { RolesGuard } from '../auth/roles.guard';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { KundaliService } from './kundali.service';
+import { VerificationAccessGuard } from '../verification/verification-access.guard';
+import { Throttle } from '@nestjs/throttler';
 
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, VerificationAccessGuard)
+@Throttle({ default: { limit: 20, ttl: 60 * 1000 } })
 @Controller('kundali')
 export class KundaliController {
   constructor(private readonly kundaliService: KundaliService) {}

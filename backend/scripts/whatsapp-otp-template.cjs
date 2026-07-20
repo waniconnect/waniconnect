@@ -87,7 +87,7 @@ async function createTemplate() {
 	console.log('\nNext:');
 	console.log('1. Wait until status is APPROVED in WhatsApp Manager → Message templates.');
 	console.log(`2. Set in .env: WHATSAPP_OTP_TEMPLATE_NAME=${templateName}`);
-	console.log('3. Set WHATSAPP_FORCE_DEV_OTP=false and restart the backend.');
+	console.log('3. Restart the backend.');
 	console.log('4. Test: node scripts/whatsapp-otp-template.cjs send 91XXXXXXXXXX');
 }
 

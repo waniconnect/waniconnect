@@ -139,6 +139,8 @@ export class AuthService {
 					candidateEmail: email,
 					candidatePhone: phone,
 					candidatePhoneCountryCode: phoneCountryCode,
+					candidateEmailVerified: true,
+					candidatePhoneVerified: true,
 					candidateGender: dto.gender,
 					candidateDateOfBirth: dob,
 					isClaimed: true,
@@ -399,25 +401,28 @@ export class AuthService {
 					});
 				} else {
 					this.validateCreatorBulkRow(item);
-					const result = await this.createCreatorSignupWithInvite({
-						creatorTitle: item.creatorTitle,
-						creatorTitleOther: item.creatorTitleOther,
-						creatorName: item.creatorName!,
-						creatorPhone: item.creatorPhone!,
-						creatorEmail: item.creatorEmail!,
-						creatorGender: item.creatorGender,
-						creatorRelation: item.creatorRelation,
-						password: item.password,
-						profileFor: item.profileFor,
-						profileForOther: item.profileForOther,
-						nameTitle: item.nameTitle,
-						nameTitleOther: item.nameTitleOther,
-						name: item.name?.trim() || 'Pending Candidate',
-						phone: item.phone,
-						email: item.email,
-						gender: item.gender,
-						dob: item.dob,
-					});
+					const result = await this.createCreatorSignupWithInvite(
+						{
+							creatorTitle: item.creatorTitle,
+							creatorTitleOther: item.creatorTitleOther,
+							creatorName: item.creatorName!,
+							creatorPhone: item.creatorPhone!,
+							creatorEmail: item.creatorEmail!,
+							creatorGender: item.creatorGender,
+							creatorRelation: item.creatorRelation,
+							password: item.password,
+							profileFor: item.profileFor,
+							profileForOther: item.profileForOther,
+							nameTitle: item.nameTitle,
+							nameTitleOther: item.nameTitleOther,
+							name: item.name?.trim() || 'Pending Candidate',
+							phone: item.phone,
+							email: item.email,
+							gender: item.gender,
+							dob: item.dob,
+						},
+						{ enforceCandidateVerification: false },
+					);
 					results.push({
 						index,
 						status: 'created',
@@ -494,48 +499,40 @@ export class AuthService {
 		if (dto.userId) {
 			const user = await this.prisma.user.findUnique({ where: { id: dto.userId } });
 			if (!user) throw new NotFoundException('User not found');
+			if (!dto.email && !dto.phone) {
+				throw new BadRequestException('Email or phone is required to deliver the OTP');
+			}
 
 			const purpose = dto.purpose
 				|| (dto.email ? OtpPurpose.EMAIL_VERIFY : OtpPurpose.PHONE_VERIFY);
+			await this.assertOtpSendRateLimit({ userId: dto.userId, purpose });
 
-			// Only persist an OTP once we know it can actually be delivered. Creating the
-			// record before this check would leave an unusable OTP if the matching contact
-			// field is missing.
-			if (purpose === OtpPurpose.EMAIL_VERIFY && dto.email) {
-				await this.prisma.otpCode.create({
-					data: { userId: dto.userId, purpose, code, expiresAt },
-				});
-				await this.emailService.sendOtpEmail(this.normalizeEmail(dto.email), code);
-				return { success: true, message: 'OTP sent' };
-			}
+			const otpRecord = await this.prisma.otpCode.create({
+				data: { userId: dto.userId, purpose, code, expiresAt },
+			});
 
-			if (purpose === OtpPurpose.PHONE_VERIFY && dto.phone) {
-				const phone = this.normalizePhone(dto.phone);
+			try {
+				if (dto.email) {
+					await this.emailService.sendOtpEmail(this.normalizeEmail(dto.email), code);
+					return { success: true, message: 'OTP sent' };
+				}
+				const phone = this.normalizePhone(dto.phone!);
 				const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
-				await this.prisma.otpCode.create({
-					data: { userId: dto.userId, purpose, code, expiresAt },
-				});
 				const sendResult = await this.whatsAppService.sendOtp({
 					toE164: this.whatsAppService.buildE164(phoneCountryCode, phone),
 					code,
 				});
-				const response: { success: boolean; message: string; devOtp?: string } = {
+				return {
 					success: true,
 					message: sendResult.usedDevBypass
 						? 'OTP generated (WhatsApp not ready — use Dev OTP)'
 						: 'OTP sent',
+					...(sendResult.usedDevBypass ? { devOtp: code } : {}),
 				};
-				if (sendResult.usedDevBypass) {
-					response.devOtp = code;
-				}
-				return response;
+			} catch (error) {
+				await this.prisma.otpCode.deleteMany({ where: { id: otpRecord.id } });
+				throw error;
 			}
-
-			throw new BadRequestException(
-				purpose === OtpPurpose.EMAIL_VERIFY
-					? 'email is required to send this OTP'
-					: 'phone is required to send this OTP',
-			);
 		}
 
 		if (dto.email) {
@@ -544,10 +541,15 @@ export class AuthService {
 
 			await this.assertOtpSendRateLimit({ email });
 
-			await this.prisma.otpCode.create({
+			const otpRecord = await this.prisma.otpCode.create({
 				data: { email, purpose, code, expiresAt },
 			});
-			await this.emailService.sendOtpEmail(email, code);
+			try {
+				await this.emailService.sendOtpEmail(email, code);
+			} catch (error) {
+				await this.prisma.otpCode.deleteMany({ where: { id: otpRecord.id } });
+				throw error;
+			}
 
 			return { success: true, message: 'OTP sent' };
 		}
@@ -560,14 +562,20 @@ export class AuthService {
 
 			await this.assertOtpSendRateLimit({ phone, phoneCountryCode });
 
-			await this.prisma.otpCode.create({
+			const otpRecord = await this.prisma.otpCode.create({
 				data: { phone, phoneCountryCode, purpose, code, expiresAt },
 			});
 
-			const sendResult = await this.whatsAppService.sendOtp({
-				toE164,
-				code,
-			});
+			let sendResult;
+			try {
+				sendResult = await this.whatsAppService.sendOtp({
+					toE164,
+					code,
+				});
+			} catch (error) {
+				await this.prisma.otpCode.deleteMany({ where: { id: otpRecord.id } });
+				throw error;
+			}
 
 			const response: { success: boolean; message: string; devOtp?: string } = {
 				success: true,
@@ -621,7 +629,7 @@ export class AuthService {
 			whereClause = {
 				phone,
 				phoneCountryCode,
-				purpose: OtpPurpose.PHONE_VERIFY,
+				purpose,
 				code: dto.code,
 				used: false,
 				expiresAt: { gt: new Date() },
@@ -676,6 +684,14 @@ export class AuthService {
 		}
 
 		const email = this.normalizeEmail(identifier);
+		try {
+			await this.assertOtpSendRateLimit({
+				email,
+				purpose: OtpPurpose.PASSWORD_RESET,
+			});
+		} catch {
+			return { success: true, message: 'If that account exists, an OTP has been sent.' };
+		}
 
 		const user = await this.prisma.user.findFirst({
 			where: {
@@ -691,7 +707,7 @@ export class AuthService {
 		const code = this.generateOtpCode();
 		const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
-		await this.prisma.otpCode.create({
+		const otpRecord = await this.prisma.otpCode.create({
 			data: {
 				userId: user.id,
 				email,
@@ -701,7 +717,12 @@ export class AuthService {
 			},
 		});
 
-		await this.emailService.sendPasswordResetEmail(email, code);
+		try {
+			await this.emailService.sendPasswordResetEmail(email, code);
+		} catch (error) {
+			await this.prisma.otpCode.deleteMany({ where: { id: otpRecord.id } });
+			throw error;
+		}
 
 		return { success: true, message: 'If that account exists, an OTP has been sent.' };
 	}
@@ -793,27 +814,30 @@ export class AuthService {
 		};
 	}
 
-	private async createCreatorSignupWithInvite(dto: {
-		creatorTitle?: string;
-		creatorTitleOther?: string;
-		creatorName: string;
-		creatorPhone: string;
-		creatorPhoneCountryCode?: string;
-		creatorEmail: string;
-		creatorGender?: string;
-		creatorRelation?: string;
-		password: string;
-		profileFor: string;
-		profileForOther?: string;
-		nameTitle?: string;
-		nameTitleOther?: string;
-		name: string;
-		phone?: string;
-		phoneCountryCode?: string;
-		email?: string;
-		gender?: string;
-		dob?: string;
-	}) {
+	private async createCreatorSignupWithInvite(
+		dto: {
+			creatorTitle?: string;
+			creatorTitleOther?: string;
+			creatorName: string;
+			creatorPhone: string;
+			creatorPhoneCountryCode?: string;
+			creatorEmail: string;
+			creatorGender?: string;
+			creatorRelation?: string;
+			password: string;
+			profileFor: string;
+			profileForOther?: string;
+			nameTitle?: string;
+			nameTitleOther?: string;
+			name: string;
+			phone?: string;
+			phoneCountryCode?: string;
+			email?: string;
+			gender?: string;
+			dob?: string;
+		},
+		options: { enforceCandidateVerification?: boolean } = {},
+	) {
 		if (dto.profileFor === 'Self') {
 			throw new BadRequestException(
 				'Self profile should use /auth/signup/self endpoint',
@@ -837,6 +861,19 @@ export class AuthService {
 		const candidatePhoneCountryCode = dto.phone
 			? this.normalizeCountryCode(dto.phoneCountryCode)
 			: null;
+		const enforceCandidateVerification = options.enforceCandidateVerification !== false;
+		if (enforceCandidateVerification) {
+			if (!candidateEmail || !candidatePhone || !candidatePhoneCountryCode) {
+				throw new BadRequestException(
+					'Candidate email and phone are required and must be verified',
+				);
+			}
+			await this.assertPreSignupVerifications(
+				candidateEmail,
+				candidatePhone,
+				candidatePhoneCountryCode,
+			);
+		}
 		this.ensureDistinctCreatorAndCandidateIdentity({
 			creatorEmail,
 			creatorPhone,
@@ -877,6 +914,8 @@ export class AuthService {
 					candidateEmail,
 					candidatePhone,
 					candidatePhoneCountryCode,
+					candidateEmailVerified: enforceCandidateVerification,
+					candidatePhoneVerified: enforceCandidateVerification,
 					candidateGender: dto.gender,
 					candidateDateOfBirth: candidateDob,
 					isClaimed: false,
@@ -1082,6 +1121,8 @@ export class AuthService {
 		email?: string;
 		phone?: string;
 		phoneCountryCode?: string;
+		userId?: string;
+		purpose?: OtpPurpose;
 	}) {
 		const since = new Date(Date.now() - 10 * 60 * 1000);
 		const count = await this.prisma.otpCode.count({

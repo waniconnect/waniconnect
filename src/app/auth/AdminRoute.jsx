@@ -30,9 +30,5 @@ export function AdminRoute() {
     return <Navigate to="/admin/login" replace state={{ fromPath: location.pathname }} />;
   }
 
-  if (location.pathname !== '/admin') {
-    return <Navigate to="/admin" replace />;
-  }
-
   return <Outlet />;
 }

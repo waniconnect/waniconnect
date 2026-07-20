@@ -22,8 +22,9 @@ import { ChatGateway } from './chat.gateway';
 import { ChatService, UploadedChatFile } from './chat.service';
 import { FlagChatMessageDto } from './dto/flag-chat-message.dto';
 import { SendChatMessageDto } from './dto/send-chat-message.dto';
+import { VerificationAccessGuard } from '../verification/verification-access.guard';
 
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, VerificationAccessGuard)
 @Roles(Role.CANDIDATE)
 @Controller('chat')
 export class ChatController {

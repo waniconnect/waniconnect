@@ -281,13 +281,22 @@ export class SettingsService {
           email,
           emailVerified: true,
           pendingEmail: null,
+          ...(user.phoneVerified
+            ? { contactVerificationDeadline: null, verificationHeldAt: null }
+            : {}),
         },
       });
 
       if (profile) {
         await tx.profile.update({
           where: { id: profile.id },
-          data: { candidateEmail: email },
+          data: {
+            candidateEmail: email,
+            candidateEmailVerified: true,
+            ...(user.phoneVerified && profile.verificationStatus === 'ON_HOLD'
+              ? { verificationStatus: 'DOCUMENT_PENDING' }
+              : {}),
+          },
         });
       }
 
@@ -450,6 +459,9 @@ export class SettingsService {
           phoneVerified: true,
           pendingPhone: null,
           pendingPhoneCountryCode: null,
+          ...(user.emailVerified
+            ? { contactVerificationDeadline: null, verificationHeldAt: null }
+            : {}),
         },
       });
 
@@ -460,6 +472,9 @@ export class SettingsService {
             candidatePhone: phone,
             candidatePhoneCountryCode: phoneCountryCode,
             candidatePhoneVerified: true,
+            ...(user.emailVerified && profile.verificationStatus === 'ON_HOLD'
+              ? { verificationStatus: 'DOCUMENT_PENDING' }
+              : {}),
           },
         });
       }
@@ -544,10 +559,27 @@ export class SettingsService {
         data: { used: true },
       });
 
-      return tx.user.update({
+      const next = await tx.user.update({
         where: { id: user.id },
-        data: { emailVerified: true },
+        data: {
+          emailVerified: true,
+          ...(user.phoneVerified
+            ? { contactVerificationDeadline: null, verificationHeldAt: null }
+            : {}),
+        },
       });
+      if (profile) {
+        await tx.profile.update({
+          where: { id: profile.id },
+          data: {
+            candidateEmailVerified: true,
+            ...(user.phoneVerified && profile.verificationStatus === 'ON_HOLD'
+              ? { verificationStatus: 'DOCUMENT_PENDING' }
+              : {}),
+          },
+        });
+      }
+      return next;
     });
 
     return {
@@ -659,13 +691,23 @@ export class SettingsService {
 
       const next = await tx.user.update({
         where: { id: user.id },
-        data: { phoneVerified: true },
+          data: {
+            phoneVerified: true,
+            ...(user.emailVerified
+              ? { contactVerificationDeadline: null, verificationHeldAt: null }
+              : {}),
+          },
       });
 
       if (profile) {
         await tx.profile.update({
           where: { id: profile.id },
-          data: { candidatePhoneVerified: true },
+          data: {
+            candidatePhoneVerified: true,
+            ...(user.emailVerified && profile.verificationStatus === 'ON_HOLD'
+              ? { verificationStatus: 'DOCUMENT_PENDING' }
+              : {}),
+          },
         });
       }
 
@@ -830,6 +872,7 @@ export class SettingsService {
       candidatePhone: string | null;
       candidatePhoneCountryCode: string | null;
       about: string | null;
+      verificationStatus: 'DOCUMENT_PENDING' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED' | 'ON_HOLD';
     } | null = null;
 
     if (user.role === Role.CANDIDATE) {
@@ -842,6 +885,7 @@ export class SettingsService {
           candidatePhone: true,
           candidatePhoneCountryCode: true,
           about: true,
+          verificationStatus: true,
         },
       });
     } else if (user.role === Role.CREATOR) {
@@ -855,6 +899,7 @@ export class SettingsService {
           candidatePhone: true,
           candidatePhoneCountryCode: true,
           about: true,
+          verificationStatus: true,
         },
       });
     }

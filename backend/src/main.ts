@@ -47,6 +47,10 @@ function parseConfiguredOrigins(...values: Array<string | undefined>): string[] 
 async function bootstrap() {
 	validateEnv();
 	const app = await NestFactory.create(AppModule);
+	if (process.env.NODE_ENV === 'production') {
+		const trustProxyHops = Math.max(1, Number(process.env.TRUST_PROXY_HOPS || 1));
+		app.getHttpAdapter().getInstance().set('trust proxy', trustProxyHops);
+	}
 
 	// Lightweight health check — used by Docker/nginx health probes.
 	// Must be registered before any global prefix so it stays at /health.
@@ -54,8 +58,8 @@ async function bootstrap() {
 	httpAdapter.get('/health', (_req: unknown, res: { status: (code: number) => { json: (body: object) => void } }) => {
 		res.status(200).json({ status: 'ok' });
 	});
-	app.use(json({ limit: '35mb' }));
-	app.use(urlencoded({ extended: true, limit: '35mb' }));
+	app.use(json({ limit: '5mb' }));
+	app.use(urlencoded({ extended: true, limit: '5mb' }));
 	const configuredOrigins = parseConfiguredOrigins(
 		process.env.ALLOWED_ORIGINS,
 		process.env.CLIENT_URL,

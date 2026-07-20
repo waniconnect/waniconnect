@@ -99,6 +99,49 @@ export class InviteService {
 		};
 	}
 
+	/** Admin console: re-deliver pending invite email without recreating the invite. */
+	async adminResendInviteEmail(inviteId: string) {
+		const invite = await this.prisma.profileInvite.findUnique({
+			where: { id: inviteId },
+			include: {
+				sender: { select: { id: true, fullName: true } },
+				profile: { select: { candidateFullName: true } },
+			},
+		});
+		if (!invite) throw new NotFoundException('Invite not found');
+		if (invite.status !== InviteStatus.PENDING || invite.expiresAt <= new Date()) {
+			throw new BadRequestException('Invite is not active');
+		}
+		if (!invite.inviteEmail) {
+			throw new BadRequestException('Invite has no email to deliver to');
+		}
+
+		const frontendBaseUrl =
+			process.env.CLIENT_URL?.replace(/\/$/, '') ||
+			process.env.FRONTEND_URL?.replace(/\/$/, '') ||
+			'http://localhost:3000';
+		const inviteSlug = this.buildInviteSlug(
+			invite.profile?.candidateFullName,
+			invite.sender?.fullName,
+		);
+		const inviteUrl = `${frontendBaseUrl}/invite/${inviteSlug}?t=${encodeURIComponent(invite.token)}`;
+
+		await this.emailService.sendCandidateInviteEmail({
+			to: invite.inviteEmail,
+			inviteUrl,
+			candidateName: invite.profile?.candidateFullName,
+			creatorName: invite.sender?.fullName || undefined,
+			expiresAt: invite.expiresAt,
+		});
+
+		return {
+			success: true,
+			inviteEmail: invite.inviteEmail,
+			expiresAt: invite.expiresAt,
+			senderId: invite.senderId,
+		};
+	}
+
 	async sendInviteOtp(token: string) {
 		const invite = await this.prisma.profileInvite.findUnique({
 			where: { token },
@@ -115,10 +158,26 @@ export class InviteService {
 		if (invite.expiresAt <= new Date()) {
 			throw new BadRequestException('Invite has expired');
 		}
+		if (!invite.inviteEmail) {
+			throw new BadRequestException(
+				'Invite email is missing. Email OTP is required for invite verification.',
+			);
+		}
+		const recentCount = await this.prisma.inviteOtp.count({
+			where: {
+				inviteId: invite.id,
+				createdAt: { gte: new Date(Date.now() - 10 * 60 * 1000) },
+			},
+		});
+		if (recentCount >= 3) {
+			throw new BadRequestException(
+				'Too many OTP requests. Please try again in a few minutes.',
+			);
+		}
 
 		const code = this.generateOtpCode();
 
-		await this.prisma.inviteOtp.create({
+		const otpRecord = await this.prisma.inviteOtp.create({
 			data: {
 				inviteId: invite.id,
 				code,
@@ -126,13 +185,12 @@ export class InviteService {
 			},
 		});
 
-		if (!invite.inviteEmail) {
-			throw new BadRequestException(
-				'Invite email is missing. Email OTP is required for invite verification.',
-			);
+		try {
+			await this.emailService.sendInviteOtpEmail(invite.inviteEmail, code);
+		} catch (error) {
+			await this.prisma.inviteOtp.deleteMany({ where: { id: otpRecord.id } });
+			throw error;
 		}
-
-		await this.emailService.sendInviteOtpEmail(invite.inviteEmail, code);
 
 		return {
 			success: true,
@@ -267,6 +325,11 @@ export class InviteService {
 					dateOfBirth,
 					email,
 					phone,
+					emailVerified: true,
+					phoneVerified: invite.profile.candidatePhoneVerified,
+					contactVerificationDeadline: invite.profile.candidatePhoneVerified
+						? null
+						: new Date(Date.now() + 48 * 60 * 60 * 1000),
 					passwordHash,
 				},
 			});
@@ -277,6 +340,7 @@ export class InviteService {
 					candidateUserId: candidate.id,
 					isClaimed: true,
 					candidateEmail: email,
+					candidateEmailVerified: true,
 					candidatePhone: phone,
 					candidateDateOfBirth: dateOfBirth,
 					candidateFullName: dto.fullName || invite.profile.candidateFullName,

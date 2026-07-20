@@ -47,7 +47,7 @@ export class ProfileService {
 					emailVerified: true,
 					phoneVerified: true,
 					lastSeenAt: true,
-					settings: { select: { photoVisibility: true, showOnlineStatus: true, readReceipts: true } },
+					settings: { select: { profileVisible: true, photoVisibility: true, showOnlineStatus: true, readReceipts: true } },
 					referredByManager: {
 						select: { id: true, groupName: true, slug: true },
 					},
@@ -65,7 +65,7 @@ export class ProfileService {
 					emailVerified: true,
 					phoneVerified: true,
 					lastSeenAt: true,
-					settings: { select: { photoVisibility: true, showOnlineStatus: true, readReceipts: true } },
+					settings: { select: { profileVisible: true, photoVisibility: true, showOnlineStatus: true, readReceipts: true } },
 					referredByManager: {
 						select: { id: true, groupName: true, slug: true },
 					},
@@ -85,10 +85,90 @@ export class ProfileService {
 		}
 
 		if (actor && (actor.role === Role.CANDIDATE || actor.role === Role.CREATOR)) {
+			const isOwnProfile =
+				profile.createdByUserId === actor.userId
+				|| profile.candidateUserId === actor.userId;
+			if (!isOwnProfile) {
+				if (profile.verificationStatus !== 'APPROVED') {
+					throw new NotFoundException('Profile not found');
+				}
+				await this.assertProfileVisibleToActor(profile, actor);
+			}
 			await this.logProfileVisit(actor, profile.id, profile.createdByUserId, profile.candidateUserId);
 		}
 
 		return profile;
+	}
+
+	private async assertProfileVisibleToActor(
+		profile: {
+			id: string;
+			createdByUserId: string;
+			candidateUserId: string | null;
+			createdByUser: { settings: { profileVisible: boolean; photoVisibility: string } | null };
+			candidateUser: {
+				settings: { profileVisible: boolean; photoVisibility: string } | null;
+			} | null;
+			photos: unknown[];
+		},
+		actor: AuthenticatedUser,
+	) {
+		const owner = profile.candidateUser || profile.createdByUser;
+		if (owner.settings?.profileVisible === false) {
+			throw new NotFoundException('Profile not found');
+		}
+
+		const viewerProfile = await this.prisma.profile.findFirst({
+			where: actor.role === Role.CANDIDATE
+				? { candidateUserId: actor.userId }
+				: { createdByUserId: actor.userId },
+			orderBy: { createdAt: 'desc' },
+			select: { id: true },
+		});
+		const targetOwnerUserId = profile.candidateUserId || profile.createdByUserId;
+		const blocked = await this.prisma.profileBlock.findFirst({
+			where: {
+				OR: [
+					{ blockerUserId: actor.userId, blockedProfileId: profile.id },
+					...(viewerProfile
+						? [{ blockerUserId: targetOwnerUserId, blockedProfileId: viewerProfile.id }]
+						: []),
+				],
+			},
+			select: { id: true },
+		});
+		if (blocked) throw new NotFoundException('Profile not found');
+
+		const photoVisibility = owner.settings?.photoVisibility || 'MATCHES';
+		if (photoVisibility === 'NONE') {
+			profile.photos = [];
+			return;
+		}
+		if (photoVisibility === 'MATCHES') {
+			if (!viewerProfile) {
+				profile.photos = [];
+				return;
+			}
+			const [outgoing, incoming] = await Promise.all([
+				this.prisma.profileInteraction.findFirst({
+					where: {
+						actorUserId: actor.userId,
+						targetProfileId: profile.id,
+						type: 'INTEREST',
+					},
+					select: { id: true },
+				}),
+				this.prisma.profileInteraction.findFirst({
+					where: {
+						actorUserId: targetOwnerUserId,
+						targetProfileId: viewerProfile.id,
+						type: 'INTEREST',
+					},
+					select: { id: true },
+				}),
+			]);
+			if (!outgoing || !incoming) profile.photos = [];
+		}
 	}
 
 	private async logProfileVisit(

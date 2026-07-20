@@ -22,8 +22,20 @@ import { AccessDeniedScreen } from './auth/AccessDeniedScreen';
 import { AdminRoute } from './auth/AdminRoute';
 import { StaffRoute } from './auth/StaffRoute';
 import { CommunityManagerRoute } from './auth/CommunityManagerRoute';
+import { ProfileVerificationRoute } from './auth/ProfileVerificationRoute';
+import { ProfileVerificationScreen } from './profile/ProfileVerificationScreen';
+import { AdminShell } from './admin/AdminShell';
 import { AdminDashboardScreen } from './admin/AdminDashboard';
+import { AdminUsersScreen } from './admin/AdminUsers';
+import { AdminModerationScreen } from './admin/AdminModeration';
+import { AdminVerificationsScreen } from './admin/AdminVerifications';
+import { AdminStaffScreen } from './admin/AdminStaff';
 import { AdminCommunityScreen } from './admin/AdminCommunity';
+import { AdminAuditLogsScreen } from './admin/AdminAuditLogs';
+import { AdminSettingsScreen } from './admin/AdminSettings';
+import { AdminMetricsScreen } from './admin/AdminMetrics';
+import { AdminInvitesScreen } from './admin/AdminInvites';
+import { AdminRetentionScreen } from './admin/AdminRetention';
 import { StaffDashboardScreen } from './staff/StaffDashboard';
 import { CommunityLoginScreen } from './auth/CommunityLoginScreen';
 import { CommunityDashboardScreen } from './community/CommunityDashboard';
@@ -51,22 +63,42 @@ export const router = createBrowserRouter([
   {
     Component: PrivateRoute,
     children: [
-      { path: '/home',            Component: HomeScreen },
-      { path: '/search',          Component: SearchScreen },
-      { path: '/profile/view',    Component: ProfileViewScreen },
-      { path: '/profile/:slug',   Component: ProfileViewScreen },
-      { path: '/chat',            Component: ChatScreen },
-      { path: '/chat/:id',        Component: ChatScreen },
+      { path: '/profile/verification', Component: ProfileVerificationScreen },
       { path: '/notifications',   Component: NotificationsScreen },
       { path: '/settings',        Component: SettingsScreen },
       { path: '/forbidden',       Component: AccessDeniedScreen },
       { path: '/profile/me/view', Component: ViewProfileScreen },
       { path: '/profile/me/edit', Component: EditProfileScreen },
       {
+        Component: ProfileVerificationRoute,
+        children: [
+          { path: '/home',          Component: HomeScreen },
+          { path: '/search',        Component: SearchScreen },
+          { path: '/profile/view',  Component: ProfileViewScreen },
+          { path: '/profile/:slug', Component: ProfileViewScreen },
+          { path: '/chat',          Component: ChatScreen },
+          { path: '/chat/:id',      Component: ChatScreen },
+        ],
+      },
+      {
         Component: AdminRoute,
         children: [
-          { path: '/admin', Component: AdminDashboardScreen },
-          { path: '/admin/community', Component: AdminCommunityScreen },
+          {
+            Component: AdminShell,
+            children: [
+              { path: '/admin', Component: AdminDashboardScreen },
+              { path: '/admin/metrics', Component: AdminMetricsScreen },
+              { path: '/admin/users', Component: AdminUsersScreen },
+              { path: '/admin/moderation', Component: AdminModerationScreen },
+              { path: '/admin/verifications', Component: AdminVerificationsScreen },
+              { path: '/admin/retention', Component: AdminRetentionScreen },
+              { path: '/admin/invites', Component: AdminInvitesScreen },
+              { path: '/admin/staff', Component: AdminStaffScreen },
+              { path: '/admin/community', Component: AdminCommunityScreen },
+              { path: '/admin/audit', Component: AdminAuditLogsScreen },
+              { path: '/admin/settings', Component: AdminSettingsScreen },
+            ],
+          },
         ],
       },
       {

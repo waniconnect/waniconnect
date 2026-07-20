@@ -310,6 +310,7 @@ export class DashboardService {
 
     const requesterProfiles = await this.prisma.profile.findMany({
       where: {
+        verificationStatus: 'APPROVED',
         OR: [
           { candidateUserId: { in: requesterUserIds } },
           { createdByUserId: { in: requesterUserIds } },
@@ -425,7 +426,9 @@ export class DashboardService {
             : null,
           location: profile.currentCity || profile.nativePlace || 'Location not set',
           occupation: profile.occupation || 'Not specified',
-          photo: profile.photos[0]?.url || '',
+          photo: presenceUser?.settings?.photoVisibility === 'NONE'
+            ? ''
+            : profile.photos[0]?.url || '',
           acceptedAt: acceptedAt.toISOString(),
           liked: interactionTypes.has(InteractionType.LIKE),
           shortlisted: interactionTypes.has(InteractionType.SHORTLIST),
@@ -479,6 +482,7 @@ export class DashboardService {
     // Do NOT filter by profileVisible here — if they sent interest, always show them.
     const requesterProfiles = await this.prisma.profile.findMany({
       where: {
+        verificationStatus: 'APPROVED',
         OR: [
           { candidateUserId: { in: requesterUserIds } },
           { createdByUserId: { in: requesterUserIds } },
@@ -582,7 +586,9 @@ export class DashboardService {
             : null,
           location: requesterProfile.currentCity || requesterProfile.nativePlace || 'Location not set',
           occupation: requesterProfile.occupation || 'Not specified',
-          photo: requesterProfile.photos[0]?.url || '',
+          photo: presenceUser?.settings?.photoVisibility === 'ALL'
+            ? requesterProfile.photos[0]?.url || ''
+            : '',
           receivedAt: item.updatedAt.toISOString(),
           photoVisibility: presenceUser?.settings?.photoVisibility || 'MATCHES',
           lastSeenAt: presenceUser?.settings?.showOnlineStatus
@@ -818,6 +824,7 @@ export class DashboardService {
 
     const viewerProfiles = await this.prisma.profile.findMany({
       where: {
+        verificationStatus: 'APPROVED',
         OR: [
           { candidateUserId: { in: viewerIds } },
           { createdByUserId: { in: viewerIds } },
@@ -929,7 +936,10 @@ export class DashboardService {
     let targetProfileIds: string[] = [];
     if (requesterUserIds.length > 0) {
       const requesterProfiles = await this.prisma.profile.findMany({
-        where: { candidateUserId: { in: requesterUserIds } },
+        where: {
+          candidateUserId: { in: requesterUserIds },
+          verificationStatus: 'APPROVED',
+        },
         select: { id: true },
       });
       targetProfileIds = requesterProfiles.map((item) => item.id);

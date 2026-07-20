@@ -75,10 +75,9 @@ export function validateEnv(): void {
 
 	// In production, WhatsApp OTP must be fully configured (no silent Dev OTP fallback).
 	if (process.env.NODE_ENV === 'production') {
-		const forceDev = (process.env.WHATSAPP_FORCE_DEV_OTP || '').trim().toLowerCase();
-		if (forceDev === '1' || forceDev === 'true' || forceDev === 'yes') {
+		if (!process.env.S3_KYC_BUCKET_NAME?.trim()) {
 			process.stderr.write(
-				'\nSTARTUP FAILED: WHATSAPP_FORCE_DEV_OTP cannot be enabled in production.\n\n',
+				'\nSTARTUP FAILED: S3_KYC_BUCKET_NAME is required in production for private verification-document storage.\n\n',
 			);
 			process.exit(1);
 		}

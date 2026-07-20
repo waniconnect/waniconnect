@@ -36,12 +36,6 @@ export class WhatsAppService {
 		);
 	}
 
-	/** Force local OTP (toast) even if credentials exist — useful until Meta WABA is verified. */
-	private forceDevOtp(): boolean {
-		const flag = (process.env.WHATSAPP_FORCE_DEV_OTP || '').trim().toLowerCase();
-		return flag === '1' || flag === 'true' || flag === 'yes';
-	}
-
 	private isProduction(): boolean {
 		return process.env.NODE_ENV === 'production';
 	}
@@ -66,24 +60,11 @@ export class WhatsAppService {
 	}
 
 	/**
-	 * Sends through Meta whenever the production credentials and template are configured.
-	 * Dev bypass is explicit, or available locally while configuration is incomplete.
+	 * Sends through Meta whenever credentials and template are configured.
+	 * Locally, incomplete WhatsApp config falls back to logging the OTP (dev toast).
 	 * A configured Meta API failure is never converted into a successful Dev OTP response.
 	 */
 	async sendOtp({ toE164, code }: SendOtpOptions): Promise<SendOtpResult> {
-		if (this.forceDevOtp()) {
-			if (this.isProduction()) {
-				throw new InternalServerErrorException(
-					'WhatsApp Dev OTP bypass cannot be used in production.',
-				);
-			}
-
-			this.logger.warn(
-				`[DEV] WhatsApp OTP explicitly bypassed — code for +${toE164}: ${code}`,
-			);
-			return { usedDevBypass: true };
-		}
-
 		if (!this.isConfigured()) {
 			if (this.isProduction()) {
 				throw new InternalServerErrorException(

@@ -6,8 +6,11 @@ import { RolesGuard } from '../auth/roles.guard';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { SetInteractionDto } from './dto/set-interaction.dto';
 import { InteractionsService } from './interactions.service';
+import { VerificationAccessGuard } from '../verification/verification-access.guard';
+import { Throttle } from '@nestjs/throttler';
 
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, VerificationAccessGuard)
+@Throttle({ default: { limit: 60, ttl: 60 * 1000 } })
 @Controller('interactions')
 export class InteractionsController {
   constructor(private readonly interactionsService: InteractionsService) {}

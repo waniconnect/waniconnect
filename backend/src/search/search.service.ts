@@ -112,6 +112,8 @@ export class SearchService {
 			const ownerUser =
 				p.candidateUserId && p.candidateUser ? p.candidateUser : p.createdByUser;
 			const photoVisibility = ownerUser?.settings?.photoVisibility || 'MATCHES';
+			const canViewPhoto = photoVisibility === 'ALL'
+				|| (photoVisibility === 'MATCHES' && mutualAcceptedIds.has(p.id));
 			const lastSeenAt = ownerUser?.lastSeenAt || null;
 			const showLastSeen = ownerUser?.settings?.showOnlineStatus ?? false;
 			const verified = Boolean(
@@ -138,7 +140,7 @@ export class SearchService {
 				education: p.educations[0]?.degreeType || p.educations[0]?.level || '',
 				collegeName: p.educations[0]?.collegeName || p.educations[0]?.universityName || '',
 				occupation: p.occupation || p.employmentStatus || '',
-				photo: primaryPhotoUrl || fallbackPhotoUrl || '',
+				photo: canViewPhoto ? primaryPhotoUrl || fallbackPhotoUrl || '' : '',
 				compatibility,
 				height: p.height || '',
 				gotra: p.gotra || '',
@@ -329,7 +331,9 @@ export class SearchService {
 		viewerGender: string | null | undefined,
 		blockedProfileIds: string[],
 	): Prisma.ProfileWhereInput {
-		const where: Prisma.ProfileWhereInput = {};
+		const where: Prisma.ProfileWhereInput = {
+			verificationStatus: 'APPROVED',
+		};
 		const andFilters: Prisma.ProfileWhereInput[] = [];
 
 		const oppositeGender = getOppositeGender(viewerGender);

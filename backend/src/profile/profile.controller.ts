@@ -10,8 +10,11 @@ import { Step3Dto } from './dto/step3.dto';
 import { Step4Dto } from './dto/step4.dto';
 import { Step5Dto } from './dto/step5.dto';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
+import { VerificationAccessGuard } from '../verification/verification-access.guard';
+import { Throttle } from '@nestjs/throttler';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
+@Throttle({ default: { limit: 120, ttl: 60 * 1000 } })
 @Controller('profile')
 export class ProfileController {
   constructor(private readonly profileService: ProfileService) {}
@@ -26,6 +29,7 @@ export class ProfileController {
 
   // GET /profile/:id — any authenticated user
   @Get(':id')
+  @UseGuards(VerificationAccessGuard)
   getProfile(@Param('id') id: string, @Request() req: { user: AuthenticatedUser }) {
     return this.profileService.findById(id, req.user);
   }
