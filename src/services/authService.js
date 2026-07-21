@@ -15,6 +15,33 @@ export async function login(data) {
   return res.data;
 }
 
+export async function sendWhatsAppLoginOtp(phone, phoneCountryCode) {
+  const res = await api.post('/auth/login/whatsapp/send', {
+    phone,
+    phoneCountryCode,
+  });
+  return res.data;
+}
+
+export async function verifyWhatsAppLoginOtp(phone, phoneCountryCode, code) {
+  const res = await api.post('/auth/login/whatsapp/verify', {
+    phone,
+    phoneCountryCode,
+    code,
+  });
+  return res.data;
+}
+
+export async function sendEmailLoginOtp(email) {
+  const res = await api.post('/auth/login/email/send', { email });
+  return res.data;
+}
+
+export async function verifyEmailLoginOtp(email, code) {
+  const res = await api.post('/auth/login/email/verify', { email, code });
+  return res.data;
+}
+
 export async function adminLogin(data) {
   const res = await api.post('/auth/admin/login', data);
   return res.data;
@@ -34,16 +61,24 @@ export async function communityManagerLogin(data) {
  * Step 1 of forgot-password: sends a PASSWORD_RESET OTP to the given email or phone.
  * Always returns { success: true } to avoid user enumeration.
  */
-export async function forgotPassword(identifier) {
-  const res = await api.post('/auth/forgot-password', { identifier });
+export async function forgotPassword(identifier, options = {}) {
+  const res = await api.post('/auth/forgot-password', {
+    identifier,
+    ...options,
+  });
   return res.data;
 }
 
 /**
  * Step 2 of forgot-password: verifies the OTP and sets the new password atomically.
  */
-export async function resetPassword(identifier, code, newPassword) {
-  const res = await api.post('/auth/reset-password', { identifier, code, newPassword });
+export async function resetPassword(identifier, code, newPassword, options = {}) {
+  const res = await api.post('/auth/reset-password', {
+    identifier,
+    code,
+    newPassword,
+    ...options,
+  });
   return res.data;
 }
 

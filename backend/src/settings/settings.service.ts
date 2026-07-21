@@ -4,7 +4,7 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { InteractionType, OtpPurpose, PhotoVisibility, Role } from '@prisma/client';
+import { InteractionType, OtpPurpose, PhotoVisibility, Role } from '../prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { randomInt } from 'crypto';
 import { AuthenticatedUser } from '../auth/jwt.strategy';

@@ -1,28 +1,76 @@
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
-import { Resend } from 'resend';
+import { SendMailClient } from 'zeptomail';
 
 @Injectable()
 export class EmailService {
-  private readonly resend: Resend;
+  private readonly client: SendMailClient;
   private readonly logger = new Logger(EmailService.name);
   private readonly fromAddress: string;
+  private readonly fromName: string;
+  private readonly inviteFromAddress: string;
+  private readonly inviteFromName: string;
 
   constructor() {
-    const apiKey = process.env.RESEND_API_KEY;
-    if (!apiKey) {
-      throw new Error('RESEND_API_KEY environment variable is not set');
+    const token = process.env.ZEPTOMAIL_TOKEN?.trim();
+    if (!token) {
+      throw new Error('ZEPTOMAIL_TOKEN environment variable is not set');
     }
-    this.resend = new Resend(apiKey);
-    this.fromAddress = process.env.RESEND_FROM_EMAIL || 'noreply@auth.waniconnect.com';
+
+    const url = (process.env.ZEPTOMAIL_URL || 'api.zeptomail.in/').trim();
+    this.client = new SendMailClient({ url, token });
+    this.fromAddress = process.env.ZEPTOMAIL_FROM_EMAIL || 'noreply@auth.waniconnect.com';
+    this.fromName = process.env.ZEPTOMAIL_FROM_NAME || 'Wani Connect';
+    this.inviteFromAddress =
+      process.env.ZEPTOMAIL_INVITE_FROM_EMAIL || 'invite@auth.waniconnect.com';
+    this.inviteFromName =
+      process.env.ZEPTOMAIL_INVITE_FROM_NAME || 'WaniConnect';
+  }
+
+  private async sendHtmlEmail(params: {
+    to: string;
+    subject: string;
+    html: string;
+    errorMessage: string;
+    fromAddress?: string;
+    fromName?: string;
+  }): Promise<void> {
+    const {
+      to,
+      subject,
+      html,
+      errorMessage,
+      fromAddress = this.fromAddress,
+      fromName = this.fromName,
+    } = params;
+    try {
+      await this.client.sendMail({
+        from: {
+          address: fromAddress,
+          name: fromName,
+        },
+        to: [
+          {
+            email_address: {
+              address: to,
+              name: to,
+            },
+          },
+        ],
+        subject,
+        htmlbody: html,
+      });
+    } catch (err) {
+      this.logger.error(errorMessage, err);
+      throw new InternalServerErrorException(errorMessage);
+    }
   }
 
   async sendOtpEmail(to: string, code: string): Promise<void> {
-    try {
-      const { error } = await this.resend.emails.send({
-        from: `Wani Connect <${this.fromAddress}>`,
-        to,
-        subject: 'Your Wani Connect verification code',
-        html: `
+    await this.sendHtmlEmail({
+      to,
+      subject: 'Your Wani Connect verification code',
+      errorMessage: 'Failed to send OTP email',
+      html: `
           <!DOCTYPE html>
           <html lang="en">
           <head>
@@ -91,25 +139,53 @@ export class EmailService {
           </body>
           </html>
         `,
-      });
+    });
+  }
 
-      if (error) {
-        this.logger.error('Resend API error', error);
-        throw new InternalServerErrorException('Failed to send OTP email');
-      }
-    } catch (err) {
-      this.logger.error('Failed to send OTP email', err);
-      throw new InternalServerErrorException('Failed to send OTP email');
-    }
+  async sendLoginOtpEmail(to: string, code: string): Promise<void> {
+    await this.sendHtmlEmail({
+      to,
+      subject: 'Your Wani Connect sign-in code',
+      errorMessage: 'Failed to send login OTP email',
+      html: `
+        <!DOCTYPE html>
+        <html lang="en">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>Sign in to Wani Connect</title>
+          </head>
+          <body style="margin:0;padding:0;background:#F7F7F8;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+            <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="padding:48px 16px;">
+              <tr><td align="center">
+                <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:520px;background:#FFFFFF;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.06);">
+                  <tr><td style="background:linear-gradient(135deg,#6B1428,#A33A55);padding:36px 40px;text-align:center;color:#FFFFFF;">
+                    <p style="margin:0;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.75);">Wani Connect</p>
+                    <h1 style="margin:12px 0 0;font-size:26px;">Sign in to your account</h1>
+                  </td></tr>
+                  <tr><td style="padding:40px;">
+                    <p style="margin:0 0 28px;font-size:15px;line-height:1.7;color:#4B5563;">Use this one-time code to sign in. It expires in <strong>10 minutes</strong>.</p>
+                    <div style="text-align:center;margin-bottom:28px;">
+                      <span style="display:inline-block;background:#FFF7F2;border:1.5px solid #E8DDD4;border-radius:12px;padding:20px 40px;font-size:38px;font-weight:800;letter-spacing:12px;color:#6B1428;font-variant-numeric:tabular-nums;">${code}</span>
+                    </div>
+                    <p style="margin:0;font-size:13px;line-height:1.6;color:#9CA3AF;">If you did not request this code, ignore this email. Never share this code with anyone.</p>
+                  </td></tr>
+                  <tr><td style="padding:24px 40px 32px;border-top:1px solid #F3F4F6;text-align:center;color:#D1D5DB;font-size:12px;">&copy; ${new Date().getFullYear()} Wani Connect &middot; All rights reserved</td></tr>
+                </table>
+              </td></tr>
+            </table>
+          </body>
+        </html>
+      `,
+    });
   }
 
   async sendPasswordResetEmail(to: string, code: string): Promise<void> {
-    try {
-      const { error } = await this.resend.emails.send({
-        from: `Wani Connect <${this.fromAddress}>`,
-        to,
-        subject: 'Reset your Wani Connect password',
-        html: `
+    await this.sendHtmlEmail({
+      to,
+      subject: 'Reset your Wani Connect password',
+      errorMessage: 'Failed to send password reset email',
+      html: `
           <!DOCTYPE html>
           <html lang="en">
           <head>
@@ -166,25 +242,15 @@ export class EmailService {
           </body>
           </html>
         `,
-      });
-
-      if (error) {
-        this.logger.error('Resend API error (password reset)', error);
-        throw new InternalServerErrorException('Failed to send password reset email');
-      }
-    } catch (err) {
-      this.logger.error('Failed to send password reset email', err);
-      throw new InternalServerErrorException('Failed to send password reset email');
-    }
+    });
   }
 
   async sendInviteOtpEmail(to: string, code: string): Promise<void> {
-    try {
-      const { error } = await this.resend.emails.send({
-        from: `Wani Connect <${this.fromAddress}>`,
-        to,
-        subject: 'Your Wani Connect invite verification code',
-        html: `
+    await this.sendHtmlEmail({
+      to,
+      subject: 'Your Wani Connect invite verification code',
+      errorMessage: 'Failed to send invite OTP email',
+      html: `
           <!DOCTYPE html>
           <html lang="en">
           <head>
@@ -229,16 +295,7 @@ export class EmailService {
           </body>
           </html>
         `,
-      });
-
-      if (error) {
-        this.logger.error('Resend API error (invite OTP)', error);
-        throw new InternalServerErrorException('Failed to send invite OTP email');
-      }
-    } catch (err) {
-      this.logger.error('Failed to send invite OTP email', err);
-      throw new InternalServerErrorException('Failed to send invite OTP email');
-    }
+    });
   }
 
   async sendCandidateInviteEmail(params: {
@@ -253,12 +310,13 @@ export class EmailService {
       ? expiresAt.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
       : null;
 
-    try {
-      const { error } = await this.resend.emails.send({
-        from: `Wani Connect <${this.fromAddress}>`,
-        to,
-        subject: 'You have been invited to Wani Connect',
-        html: `
+    await this.sendHtmlEmail({
+      to,
+      subject: 'You have been invited to Wani Connect',
+      errorMessage: 'Failed to send candidate invite email',
+      fromAddress: this.inviteFromAddress,
+      fromName: this.inviteFromName,
+      html: `
           <!DOCTYPE html>
           <html lang="en">
           <head>
@@ -314,16 +372,6 @@ export class EmailService {
           </body>
           </html>
         `,
-      });
-
-      if (error) {
-        this.logger.error('Resend API error (candidate invite)', error);
-        throw new InternalServerErrorException('Failed to send candidate invite email');
-      }
-    } catch (err) {
-      this.logger.error('Failed to send candidate invite email', err);
-      throw new InternalServerErrorException('Failed to send candidate invite email');
-    }
+    });
   }
 }
-

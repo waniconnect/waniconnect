@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma, Profile } from '@prisma/client';
+import { Prisma, Profile } from '../prisma/client';
 import { createHash } from 'crypto';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { Role } from '../auth/roles.enum';

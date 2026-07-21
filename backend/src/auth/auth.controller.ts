@@ -11,6 +11,24 @@ import { Throttle } from '@nestjs/throttler';
 type LoginDto = {
   identifier: string;
   password: string;
+  phoneCountryCode?: string;
+};
+
+type WhatsAppLoginSendDto = {
+  phone: string;
+  phoneCountryCode?: string;
+};
+
+type WhatsAppLoginVerifyDto = WhatsAppLoginSendDto & {
+  code: string;
+};
+
+type EmailLoginSendDto = {
+  email: string;
+};
+
+type EmailLoginVerifyDto = EmailLoginSendDto & {
+  code: string;
 };
 
 type SendOtpDto = {
@@ -32,10 +50,14 @@ type VerifyOtpDto = {
 
 type ForgotPasswordDto = {
   identifier: string;
+  phoneCountryCode?: string;
+  channel?: 'email' | 'whatsapp';
 };
 
 type ResetPasswordDto = {
   identifier: string;
+  phoneCountryCode?: string;
+  channel?: 'email' | 'whatsapp';
   code: string;
   newPassword: string;
 };
@@ -74,6 +96,34 @@ export class AuthController {
     return this.authService.login(body);
   }
 
+  // POST /auth/login/whatsapp/send — public consumer login OTP
+  @Post('login/whatsapp/send')
+  @Throttle({ default: { limit: 5, ttl: 10 * 60 * 1000 } })
+  sendWhatsAppLoginOtp(@Body() body: WhatsAppLoginSendDto) {
+    return this.authService.sendWhatsAppLoginOtp(body);
+  }
+
+  // POST /auth/login/whatsapp/verify — verifies OTP and returns a login session
+  @Post('login/whatsapp/verify')
+  @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
+  verifyWhatsAppLoginOtp(@Body() body: WhatsAppLoginVerifyDto) {
+    return this.authService.verifyWhatsAppLoginOtp(body);
+  }
+
+  // POST /auth/login/email/send — public consumer login OTP
+  @Post('login/email/send')
+  @Throttle({ default: { limit: 5, ttl: 10 * 60 * 1000 } })
+  sendEmailLoginOtp(@Body() body: EmailLoginSendDto) {
+    return this.authService.sendEmailLoginOtp(body);
+  }
+
+  // POST /auth/login/email/verify — verifies OTP and returns a login session
+  @Post('login/email/verify')
+  @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
+  verifyEmailLoginOtp(@Body() body: EmailLoginVerifyDto) {
+    return this.authService.verifyEmailLoginOtp(body);
+  }
+
   // POST /auth/admin/login — public, but only accepts ADMIN credentials
   @Post('admin/login')
   @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
@@ -109,7 +159,7 @@ export class AuthController {
     return this.authService.verifyOtp(body);
   }
 
-  // POST /auth/forgot-password — public, sends PASSWORD_RESET OTP to email only
+  // POST /auth/forgot-password — public, sends PASSWORD_RESET OTP by email or WhatsApp
   @Post('forgot-password')
   @Throttle({ default: { limit: 5, ttl: 10 * 60 * 1000 } })
   forgotPassword(@Body() body: ForgotPasswordDto) {

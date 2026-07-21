@@ -75,11 +75,27 @@ export class ReferralSignupDto {
 
 	@IsOptional()
 	@IsString()
-	nativePlace?: string;
+	currentCity?: string;
 
 	@IsOptional()
 	@IsString()
-	currentCity?: string;
+	currentCityOther?: string;
+
+	@IsOptional()
+	@IsString()
+	currentState?: string;
+
+	@IsOptional()
+	@IsString()
+	currentStateOther?: string;
+
+	@IsOptional()
+	@IsString()
+	currentCountry?: string;
+
+	@IsOptional()
+	@IsString()
+	currentCountryOther?: string;
 
 	@IsOptional()
 	@IsString()

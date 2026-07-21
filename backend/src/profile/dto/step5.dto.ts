@@ -17,6 +17,7 @@ export class SiblingItemDto {
   @IsOptional() @IsString() city?: string;
   @IsOptional() @IsString() education?: string;
   @IsOptional() @IsString() mobile?: string;
+  @IsOptional() @IsBoolean() isDeceased?: boolean;
   @IsOptional() @IsBoolean() isMarried?: boolean;
   @IsOptional() @IsString() spouseTitle?: string;
   @IsOptional() @IsString() spouseName?: string;
@@ -24,11 +25,13 @@ export class SiblingItemDto {
   @IsOptional() @IsString() spouseCity?: string;
   @IsOptional() @IsString() spouseEducation?: string;
   @IsOptional() @IsString() spouseMobile?: string;
+  @IsOptional() @IsBoolean() spouseIsDeceased?: boolean;
   @IsOptional() @IsString() filTitle?: string;
   @IsOptional() @IsString() filName?: string;
   @IsOptional() @IsString() filOccupation?: string;
   @IsOptional() @IsString() filCity?: string;
   @IsOptional() @IsString() filMobile?: string;
+  @IsOptional() @IsBoolean() filIsDeceased?: boolean;
   @IsOptional() @IsInt() sortOrder?: number;
 }
 
@@ -40,6 +43,7 @@ export class RelativeItemDto {
   @IsOptional() @IsString() occupation?: string;
   @IsOptional() @IsString() city?: string;
   @IsOptional() @IsString() mobile?: string;
+  @IsOptional() @IsBoolean() isDeceased?: boolean;
   @IsOptional() @IsInt() sortOrder?: number;
 }
 
@@ -61,12 +65,14 @@ export class Step5Dto {
   @IsOptional() @IsString() fatherOccupation?: string;
   @IsOptional() @IsString() fatherMobile?: string;
   @IsOptional() @IsString() fatherCity?: string;
+  @IsOptional() @IsBoolean() fatherIsDeceased?: boolean;
 
   @IsOptional() @IsString() motherTitle?: string;
   @IsOptional() @IsString() motherName?: string;
   @IsOptional() @IsString() motherOccupation?: string;
   @IsOptional() @IsString() motherMobile?: string;
   @IsOptional() @IsString() motherCity?: string;
+  @IsOptional() @IsBoolean() motherIsDeceased?: boolean;
 
   @IsOptional() @IsString() paternalGrandTitle?: string;
   @IsOptional() @IsString() paternalGrandName?: string;

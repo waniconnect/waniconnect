@@ -1,4 +1,4 @@
-import { PhotoVisibility } from '@prisma/client';
+import { PhotoVisibility } from '../../prisma/client';
 import { IsBoolean, IsEnum, IsOptional } from 'class-validator';
 
 export class UpdateSettingsPreferencesDto {

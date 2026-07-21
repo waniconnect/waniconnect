@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { InteractionType, NotificationType, Prisma } from '@prisma/client';
+import { InteractionType, NotificationType, Prisma } from '../prisma/client';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { PrismaService } from '../prisma/prisma.service';
 import { RemovePushSubscriptionDto } from './dto/remove-push-subscription.dto';

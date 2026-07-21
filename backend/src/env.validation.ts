@@ -12,7 +12,7 @@ type EnvSpec = {
 const REQUIRED_ENV_VARS: EnvSpec[] = [
 	{ key: 'DATABASE_URL',           description: 'PostgreSQL connection string' },
 	{ key: 'JWT_SECRET',             description: 'Secret used to sign/verify JWTs — must be strong and unique' },
-	{ key: 'RESEND_API_KEY',         description: 'Resend API key for transactional email delivery' },
+	{ key: 'ZEPTOMAIL_TOKEN',        description: 'ZeptoMail Send Mail Token for transactional email delivery' },
 	{ key: 'AWS_ACCESS_KEY_ID',      description: 'AWS IAM access key for S3 operations' },
 	{ key: 'AWS_SECRET_ACCESS_KEY',  description: 'AWS IAM secret key for S3 operations' },
 	{ key: 'S3_BUCKET_NAME',         description: 'S3 bucket name for media storage' },

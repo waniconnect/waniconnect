@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const dotenv = require('dotenv');
-const { PrismaClient } = require('@prisma/client');
+const { createPrismaClient } = require('./lib/create-prisma-client');
 
 function toTimestamp() {
   const now = new Date();
@@ -70,7 +70,7 @@ async function main() {
     throw new Error(`DATABASE_URL is missing. Checked env file: ${envPath}`);
   }
 
-  const prisma = new PrismaClient();
+  const { prisma, pool } = createPrismaClient();
   const timestamp = toTimestamp();
   const snapshotDir = path.resolve(__dirname, '..', 'backups', 'db-snapshots', timestamp);
   fs.mkdirSync(snapshotDir, { recursive: true });
@@ -112,6 +112,7 @@ async function main() {
     }
   } finally {
     await prisma.$disconnect();
+    await pool.end();
   }
 }
 

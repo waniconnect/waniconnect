@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { InteractionType, Prisma } from '@prisma/client';
+import { InteractionType, Prisma } from '../prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { Role } from '../auth/roles.enum';
 import { AuthenticatedUser } from '../auth/jwt.strategy';

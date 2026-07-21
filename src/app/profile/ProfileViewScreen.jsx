@@ -1846,24 +1846,24 @@ export function ProfileViewScreen() {
                   <div className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
                     <p className='text-sm text-[#9CA3AF] mb-2'>Father</p>
                     <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                      <InfoRow label='Name' value={[cleanText(profile.fatherTitle), cleanText(profile.fatherName)].filter(Boolean).join(' ')} />
+                      <InfoRow label='Name' value={formatPersonName(profile.fatherTitle, profile.fatherName, profile.fatherIsDeceased)} />
                       <InfoRow label='Occupation' value={cleanText(profile.fatherOccupation)} />
                       <InfoRow label='City' value={cleanText(profile.fatherCity)} />
-                      <InfoRow label='Mobile' value={cleanText(profile.fatherMobile)} />
+                      {!profile.fatherIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.fatherMobile)} />}
                     </div>
                   </div>
                   <div className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
                     <p className='text-sm text-[#9CA3AF] mb-2'>Mother</p>
                     <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                      <InfoRow label='Name' value={[cleanText(profile.motherTitle), cleanText(profile.motherName)].filter(Boolean).join(' ')} />
+                      <InfoRow label='Name' value={formatPersonName(profile.motherTitle, profile.motherName, profile.motherIsDeceased)} />
                       <InfoRow label='Occupation' value={cleanText(profile.motherOccupation)} />
                       <InfoRow label='City' value={cleanText(profile.motherCity)} />
-                      <InfoRow label='Mobile' value={cleanText(profile.motherMobile)} />
+                      {!profile.motherIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.motherMobile)} />}
                     </div>
                   </div>
                 </div>
 
-                {(profile.paternalGrandName || profile.paternalGrandmotherName || profile.maternalGrandName || profile.maternalGrandmotherName) && (
+                {(profile.paternalGrandName || profile.maternalGrandName) && (
                   <>
                     <SectionHeading>Grandparents</SectionHeading>
                     <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5'>
@@ -1878,17 +1878,6 @@ export function ProfileViewScreen() {
                           </div>
                         </div>
                       )}
-                      {profile.paternalGrandmotherName && (
-                        <div className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
-                          <p className='text-sm text-[#9CA3AF] mb-2'>Paternal Grandmother</p>
-                          <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                            <InfoRow label='Name' value={formatPersonName(profile.paternalGrandmotherTitle, profile.paternalGrandmotherName, profile.paternalGrandmotherIsDeceased)} />
-                            <InfoRow label='Occupation' value={cleanText(profile.paternalGrandmotherOccupation)} />
-                            <InfoRow label='City' value={cleanText(profile.paternalGrandmotherCity)} />
-                            {!profile.paternalGrandmotherIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.paternalGrandmotherMobile)} />}
-                          </div>
-                        </div>
-                      )}
                       {profile.maternalGrandName && (
                         <div className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
                           <p className='text-sm text-[#9CA3AF] mb-2'>Maternal Grandfather</p>
@@ -1897,17 +1886,6 @@ export function ProfileViewScreen() {
                             <InfoRow label='Occupation' value={cleanText(profile.maternalGrandOccupation)} />
                             <InfoRow label='City' value={cleanText(profile.maternalGrandCity)} />
                             {!profile.maternalGrandIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.maternalGrandMobile)} />}
-                          </div>
-                        </div>
-                      )}
-                      {profile.maternalGrandmotherName && (
-                        <div className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
-                          <p className='text-sm text-[#9CA3AF] mb-2'>Maternal Grandmother</p>
-                          <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                            <InfoRow label='Name' value={formatPersonName(profile.maternalGrandmotherTitle, profile.maternalGrandmotherName, profile.maternalGrandmotherIsDeceased)} />
-                            <InfoRow label='Occupation' value={cleanText(profile.maternalGrandmotherOccupation)} />
-                            <InfoRow label='City' value={cleanText(profile.maternalGrandmotherCity)} />
-                            {!profile.maternalGrandmotherIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.maternalGrandmotherMobile)} />}
                           </div>
                         </div>
                       )}
@@ -1930,19 +1908,19 @@ export function ProfileViewScreen() {
                                 </span>
                               </div>
                               <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                                <InfoRow label='Name' value={cleanText(sib.name)} />
+                                <InfoRow label='Name' value={formatPersonName(sib.title, sib.name, sib.isDeceased)} />
                                 <InfoRow label='Occupation' value={cleanText(sib.occupation)} />
                                 <InfoRow label='City' value={cleanText(sib.city)} />
-                                <InfoRow label='Mobile' value={cleanText(sib.mobile)} />
+                                {!sib.isDeceased && <InfoRow label='Mobile' value={cleanText(sib.mobile)} />}
                               </div>
                             </div>
                             {sib.isMarried && sib.spouseName && (
                               <div className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
                                 <p className='text-sm text-[#9CA3AF] mb-2'>Spouse</p>
                                 <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                                  <InfoRow label='Name' value={cleanText(sib.spouseName)} />
+                                  <InfoRow label='Name' value={formatPersonName(sib.spouseTitle, sib.spouseName, sib.spouseIsDeceased)} />
                                   <InfoRow label='Occupation' value={cleanText(sib.spouseOccupation)} />
-                                  <InfoRow label='Mobile' value={cleanText(sib.spouseMobile)} />
+                                  {!sib.spouseIsDeceased && <InfoRow label='Mobile' value={cleanText(sib.spouseMobile)} />}
                                   <InfoRow label='City' value={cleanText(sib.spouseCity)} />
                                 </div>
                               </div>
@@ -1952,10 +1930,10 @@ export function ProfileViewScreen() {
                             <div className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
                               <p className='text-sm text-[#9CA3AF] mb-2'>Father-in-law</p>
                               <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                                <InfoRow label='Name' value={[cleanText(sib.filTitle), cleanText(sib.filName)].filter(Boolean).join(' ')} />
+                                <InfoRow label='Name' value={formatPersonName(sib.filTitle, sib.filName, sib.filIsDeceased)} />
                                 <InfoRow label='Occupation' value={cleanText(sib.filOccupation)} />
                                 <InfoRow label='City' value={cleanText(sib.filCity)} />
-                                <InfoRow label='Mobile' value={cleanText(sib.filMobile)} />
+                                {!sib.filIsDeceased && <InfoRow label='Mobile' value={cleanText(sib.filMobile)} />}
                               </div>
                             </div>
                           )}
@@ -1973,10 +1951,10 @@ export function ProfileViewScreen() {
                         <div key={`${sec.key}-${i}`} className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
                           <p className='text-sm text-[#9CA3AF] mb-2'>{sec.label}</p>
                           <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                            <InfoRow label='Name' value={[cleanText(r.title), cleanText(r.name)].filter(Boolean).join(' ')} />
+                            <InfoRow label='Name' value={formatPersonName(r.title, r.name, r.isDeceased)} />
                             <InfoRow label='Occupation' value={cleanText(r.occupation)} />
                             <InfoRow label='City' value={cleanText(r.city)} />
-                            <InfoRow label='Mobile' value={cleanText(r.mobile)} />
+                            {!r.isDeceased && <InfoRow label='Mobile' value={cleanText(r.mobile)} />}
                           </div>
                         </div>
                       )))}

@@ -3,12 +3,12 @@
 // Step 2 to 5: cultural, personal, career, family, and repeatable profile sections.
 
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 enum Role {
@@ -39,6 +39,7 @@ enum OtpPurpose {
   PHONE_VERIFY
   INVITE_ACCEPT
   PASSWORD_RESET
+  LOGIN
 }
 
 enum PhotoVisibility {
@@ -410,12 +411,14 @@ model Profile {
   fatherOccupation     String?
   fatherMobile         String?
   fatherCity           String?
+  fatherIsDeceased     Boolean @default(false)
 
   motherTitle          String?
   motherName           String?
   motherOccupation     String?
   motherMobile         String?
   motherCity           String?
+  motherIsDeceased     Boolean @default(false)
 
   paternalGrandTitle       String?
   paternalGrandName        String?
@@ -665,6 +668,7 @@ model ProfileSibling {
   city             String?
   education        String?
   mobile           String?
+  isDeceased       Boolean     @default(false)
 
   isMarried        Boolean     @default(false)
 
@@ -674,12 +678,14 @@ model ProfileSibling {
   spouseCity       String?
   spouseEducation  String?
   spouseMobile     String?
+  spouseIsDeceased Boolean     @default(false)
 
   filTitle         String?
   filName          String?
   filOccupation    String?
   filCity          String?
   filMobile        String?
+  filIsDeceased    Boolean     @default(false)
 
   sortOrder        Int         @default(0)
   createdAt        DateTime    @default(now())
@@ -702,6 +708,7 @@ model ProfileRelative {
   occupation      String?
   city            String?
   mobile          String?
+  isDeceased      Boolean          @default(false)
 
   sortOrder       Int              @default(0)
   createdAt       DateTime         @default(now())

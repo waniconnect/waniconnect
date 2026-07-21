@@ -698,10 +698,10 @@ function ProfileView({ p, onEdit, onContactUpdated }) {
             <div>
               <p className="text-xs font-semibold text-[#6B7280] dark:text-[#8b8fa8] uppercase tracking-wide mb-2">Father</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <InfoRow label="Name"       value={[p.fatherTitle, p.fatherName].filter(Boolean).join(' ')} />
+                <InfoRow label="Name"       value={formatPersonName(p.fatherTitle, p.fatherName, p.fatherIsDeceased)} />
                 <InfoRow label="Occupation" value={p.fatherOccupation} />
                 <InfoRow label="City"       value={p.fatherCity} />
-                <InfoRow label="Mobile"     value={p.fatherMobile} />
+                {!p.fatherIsDeceased && <InfoRow label="Mobile" value={p.fatherMobile} />}
               </div>
             </div>
           )}
@@ -710,58 +710,38 @@ function ProfileView({ p, onEdit, onContactUpdated }) {
             <div>
               <p className="text-xs font-semibold text-[#6B7280] dark:text-[#8b8fa8] uppercase tracking-wide mb-2">Mother</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <InfoRow label="Name"       value={[p.motherTitle, p.motherName].filter(Boolean).join(' ')} />
+                <InfoRow label="Name"       value={formatPersonName(p.motherTitle, p.motherName, p.motherIsDeceased)} />
                 <InfoRow label="Occupation" value={p.motherOccupation} />
                 <InfoRow label="City"       value={p.motherCity} />
-                <InfoRow label="Mobile"     value={p.motherMobile} />
+                {!p.motherIsDeceased && <InfoRow label="Mobile" value={p.motherMobile} />}
               </div>
             </div>
           )}
 
-          {(p.paternalGrandName || p.paternalGrandmotherName) && (
+          {p.paternalGrandName && (
             <div>
-              <p className="text-xs font-semibold text-[#6B7280] dark:text-[#8b8fa8] uppercase tracking-wide mb-2">Paternal Grandparents</p>
+              <p className="text-xs font-semibold text-[#6B7280] dark:text-[#8b8fa8] uppercase tracking-wide mb-2">Paternal Grandfather</p>
               <div className="space-y-3">
-                {p.paternalGrandName && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <InfoRow label="Grandfather" value={formatPersonName(p.paternalGrandTitle, p.paternalGrandName, p.paternalGrandIsDeceased)} />
-                    <InfoRow label="Occupation" value={p.paternalGrandOccupation} />
-                    <InfoRow label="City" value={p.paternalGrandCity} />
-                    {!p.paternalGrandIsDeceased && <InfoRow label="Mobile" value={p.paternalGrandMobile} />}
-                  </div>
-                )}
-                {p.paternalGrandmotherName && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <InfoRow label="Grandmother" value={formatPersonName(p.paternalGrandmotherTitle, p.paternalGrandmotherName, p.paternalGrandmotherIsDeceased)} />
-                    <InfoRow label="Occupation" value={p.paternalGrandmotherOccupation} />
-                    <InfoRow label="City" value={p.paternalGrandmotherCity} />
-                    {!p.paternalGrandmotherIsDeceased && <InfoRow label="Mobile" value={p.paternalGrandmotherMobile} />}
-                  </div>
-                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <InfoRow label="Grandfather" value={formatPersonName(p.paternalGrandTitle, p.paternalGrandName, p.paternalGrandIsDeceased)} />
+                  <InfoRow label="Occupation" value={p.paternalGrandOccupation} />
+                  <InfoRow label="City" value={p.paternalGrandCity} />
+                  {!p.paternalGrandIsDeceased && <InfoRow label="Mobile" value={p.paternalGrandMobile} />}
+                </div>
               </div>
             </div>
           )}
 
-          {(p.maternalGrandName || p.maternalGrandmotherName) && (
+          {p.maternalGrandName && (
             <div>
-              <p className="text-xs font-semibold text-[#6B7280] dark:text-[#8b8fa8] uppercase tracking-wide mb-2">Maternal Grandparents</p>
+              <p className="text-xs font-semibold text-[#6B7280] dark:text-[#8b8fa8] uppercase tracking-wide mb-2">Maternal Grandfather</p>
               <div className="space-y-3">
-                {p.maternalGrandName && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <InfoRow label="Grandfather" value={formatPersonName(p.maternalGrandTitle, p.maternalGrandName, p.maternalGrandIsDeceased)} />
-                    <InfoRow label="Occupation" value={p.maternalGrandOccupation} />
-                    <InfoRow label="City" value={p.maternalGrandCity} />
-                    {!p.maternalGrandIsDeceased && <InfoRow label="Mobile" value={p.maternalGrandMobile} />}
-                  </div>
-                )}
-                {p.maternalGrandmotherName && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <InfoRow label="Grandmother" value={formatPersonName(p.maternalGrandmotherTitle, p.maternalGrandmotherName, p.maternalGrandmotherIsDeceased)} />
-                    <InfoRow label="Occupation" value={p.maternalGrandmotherOccupation} />
-                    <InfoRow label="City" value={p.maternalGrandmotherCity} />
-                    {!p.maternalGrandmotherIsDeceased && <InfoRow label="Mobile" value={p.maternalGrandmotherMobile} />}
-                  </div>
-                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <InfoRow label="Grandfather" value={formatPersonName(p.maternalGrandTitle, p.maternalGrandName, p.maternalGrandIsDeceased)} />
+                  <InfoRow label="Occupation" value={p.maternalGrandOccupation} />
+                  <InfoRow label="City" value={p.maternalGrandCity} />
+                  {!p.maternalGrandIsDeceased && <InfoRow label="Mobile" value={p.maternalGrandMobile} />}
+                </div>
               </div>
             </div>
           )}
@@ -777,7 +757,7 @@ function ProfileView({ p, onEdit, onContactUpdated }) {
                 <div className="flex items-start justify-between mb-1">
                   <div>
                     <p className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">
-                      {[sib.title, sib.name].filter(Boolean).join(' ') || sib.type}
+                      {formatPersonName(sib.title, sib.name, sib.isDeceased) || sib.type}
                     </p>
                     <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8]">
                       {sib.type}{sib.occupation ? ` · ${sib.occupation}` : ''}{sib.city ? ` · ${sib.city}` : ''}
@@ -791,11 +771,11 @@ function ProfileView({ p, onEdit, onContactUpdated }) {
                 {sib.isMarried && sib.spouseName && (
                   <div className="mt-2 pt-2 border-t border-[#E5E7EB] dark:border-[#3a3d5c] space-y-0.5">
                     <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8]">
-                      Spouse: {[sib.spouseTitle, sib.spouseName].filter(Boolean).join(' ')}{sib.spouseOccupation ? ` · ${sib.spouseOccupation}` : ''}
+                      Spouse: {formatPersonName(sib.spouseTitle, sib.spouseName, sib.spouseIsDeceased)}{sib.spouseOccupation ? ` · ${sib.spouseOccupation}` : ''}
                     </p>
                     {sib.filName && (
                       <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8]">
-                        FIL: {[sib.filTitle, sib.filName].filter(Boolean).join(' ')}{sib.filOccupation ? ` · ${sib.filOccupation}` : ''}{sib.filCity ? `, ${sib.filCity}` : ''}
+                        FIL: {formatPersonName(sib.filTitle, sib.filName, sib.filIsDeceased)}{sib.filOccupation ? ` · ${sib.filOccupation}` : ''}{sib.filCity ? `, ${sib.filCity}` : ''}
                       </p>
                     )}
                   </div>
@@ -826,7 +806,7 @@ function ProfileView({ p, onEdit, onContactUpdated }) {
                       {list.map((rel, i) => (
                         <div key={i} className="p-3 bg-[#F8F9FB] dark:bg-[#252840] rounded-xl">
                           <p className="text-sm font-medium text-[#1A1A1A] dark:text-[#e8e9f3]">
-                            {[rel.title, rel.name].filter(Boolean).join(' ') || '—'}
+                            {formatPersonName(rel.title, rel.name, rel.isDeceased) || '—'}
                           </p>
                           <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8]">
                             {rel.occupation}{rel.city ? ` · ${rel.city}` : ''}

@@ -60,9 +60,8 @@ const PROFILE_FOR_META = {
 };
 
 export function getMobileMacroStep(step) {
-  if (step <= 1) return { index: 1, total: 3 };
-  if (step <= 3) return { index: 2, total: 3 };
-  return { index: 3, total: 3 };
+  const total = 5;
+  return { index: Math.min(Math.max(Number(step) || 1, 1), total), total };
 }
 
 export function getMobileStepCopy(step, profileFor, profileForOther, accountPhase = 'creator') {
@@ -133,7 +132,7 @@ function SegmentedProgress({ macroIndex, total }) {
         <div
           key={i}
           className={`h-2 flex-1 rounded-full transition-colors duration-300 ${
-            i < macroIndex ? 'bg-[#2563EB]' : 'bg-[#E5E7EB]'
+            i < macroIndex ? 'bg-[#6B1428]' : 'bg-[#E8DDD4]'
           }`}
         />
       ))}

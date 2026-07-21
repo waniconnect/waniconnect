@@ -1,17 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
-import {
-  LOCATION_OTHER,
-  getCountryNames,
-  getStateNamesForCountry,
-  getCityNamesForLocation,
-} from '../utils/locationData';
-
-const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] focus:outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10 transition-all';
-
-function Label({ children }) {
-  return <label className="block text-xs font-semibold text-[#374151] mb-1.5">{children}</label>;
-}
+import { LOCATION_OTHER, formatFullLocation } from '../utils/locationData';
+import { CityAutocomplete } from './CityAutocomplete';
 
 function SearchableSelect({
   value,
@@ -109,157 +99,48 @@ function SearchableSelect({
   );
 }
 
-function CityField({ prefix, state, city, cityOther, cityOptions, set }) {
-  if (state === LOCATION_OTHER) {
-    return (
-      <input
-        type="text"
-        value={cityOther}
-        onChange={(e) => set(`${prefix}CityOther`, e.target.value)}
-        placeholder="Enter city"
-        className={inputCls}
+export function LocationSelect({
+  prefix,
+  values,
+  onChange,
+  className = '',
+  placeholder = 'Type at least 3 characters, e.g. Pune',
+}) {
+  const fields = {
+    country: values[`${prefix}Country`] || '',
+    countryOther: values[`${prefix}CountryOther`] || '',
+    state: values[`${prefix}State`] || '',
+    stateOther: values[`${prefix}StateOther`] || '',
+    city: values[`${prefix}City`] || '',
+    cityOther: values[`${prefix}CityOther`] || '',
+  };
+  const displayValue = formatFullLocation(fields);
+
+  const clear = () => {
+    onChange(`${prefix}Country`, '');
+    onChange(`${prefix}CountryOther`, '');
+    onChange(`${prefix}State`, '');
+    onChange(`${prefix}StateOther`, '');
+    onChange(`${prefix}City`, '');
+    onChange(`${prefix}CityOther`, '');
+  };
+
+  return (
+    <div className={className}>
+      <CityAutocomplete
+        value={displayValue}
+        placeholder={placeholder}
+        ariaLabel={`Search ${prefix} location`}
+        onClear={clear}
+        onSelect={(location) => {
+          onChange(`${prefix}Country`, location.country);
+          onChange(`${prefix}CountryOther`, '');
+          onChange(`${prefix}State`, location.state);
+          onChange(`${prefix}StateOther`, '');
+          onChange(`${prefix}City`, location.city);
+          onChange(`${prefix}CityOther`, '');
+        }}
       />
-    );
-  }
-
-  if (cityOptions.length > 0) {
-    return (
-      <>
-        <SearchableSelect
-          value={city}
-          onValueChange={(next) => {
-            set(`${prefix}City`, next);
-            set(`${prefix}CityOther`, '');
-          }}
-          options={cityOptions}
-          placeholder="Select city"
-        />
-        {city === LOCATION_OTHER && (
-          <input
-            type="text"
-            value={cityOther}
-            onChange={(e) => set(`${prefix}CityOther`, e.target.value)}
-            placeholder="Enter city"
-            className={`${inputCls} mt-2`}
-          />
-        )}
-      </>
-    );
-  }
-
-  return (
-    <input
-      type="text"
-      value={cityOther || city}
-      onChange={(e) => {
-        set(`${prefix}City`, LOCATION_OTHER);
-        set(`${prefix}CityOther`, e.target.value);
-      }}
-      placeholder="Enter city"
-      className={inputCls}
-    />
-  );
-}
-
-export function LocationSelect({ prefix, values, onChange, className = '' }) {
-  const country = values[`${prefix}Country`] || '';
-  const countryOther = values[`${prefix}CountryOther`] || '';
-  const state = values[`${prefix}State`] || '';
-  const stateOther = values[`${prefix}StateOther`] || '';
-  const city = values[`${prefix}City`] || '';
-  const cityOther = values[`${prefix}CityOther`] || '';
-
-  const set = (field, value) => onChange(field, value);
-
-  const countryOptions = useMemo(() => getCountryNames(), []);
-  const stateOptions = useMemo(
-    () => (country && country !== LOCATION_OTHER ? getStateNamesForCountry(country) : []),
-    [country],
-  );
-  const cityOptions = useMemo(() => {
-    if (!country || country === LOCATION_OTHER) return [];
-    if (state && state !== LOCATION_OTHER) return getCityNamesForLocation(country, state);
-    if (stateOptions.length === 0) return getCityNamesForLocation(country, '');
-    return [];
-  }, [country, state, stateOptions.length]);
-
-  const handleCountryChange = (next) => {
-    set(`${prefix}Country`, next);
-    set(`${prefix}CountryOther`, '');
-    set(`${prefix}State`, '');
-    set(`${prefix}StateOther`, '');
-    set(`${prefix}City`, '');
-    set(`${prefix}CityOther`, '');
-  };
-
-  const handleStateChange = (next) => {
-    set(`${prefix}State`, next);
-    set(`${prefix}StateOther`, '');
-    set(`${prefix}City`, '');
-    set(`${prefix}CityOther`, '');
-  };
-
-  const showStateSelect = country && country !== LOCATION_OTHER && stateOptions.length > 0;
-  const showCitySelect = country && country !== LOCATION_OTHER && (showStateSelect ? Boolean(state) : true);
-
-  if (country === LOCATION_OTHER) {
-    return (
-      <div className={`space-y-3 ${className}`}>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="col-span-2">
-            <Label>Country</Label>
-            <SearchableSelect value={country} onValueChange={handleCountryChange} options={countryOptions} placeholder="Select country" />
-          </div>
-          <div className="col-span-2">
-            <input type="text" value={countryOther} onChange={(e) => set(`${prefix}CountryOther`, e.target.value)} placeholder="Enter country name" className={inputCls} />
-          </div>
-          <div>
-            <Label>State / Province</Label>
-            <input type="text" value={stateOther} onChange={(e) => set(`${prefix}StateOther`, e.target.value)} placeholder="State" className={inputCls} />
-          </div>
-          <div>
-            <Label>City</Label>
-            <input type="text" value={cityOther} onChange={(e) => set(`${prefix}CityOther`, e.target.value)} placeholder="City" className={inputCls} />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className={`space-y-3 ${className}`}>
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <Label>Country</Label>
-          <SearchableSelect value={country} onValueChange={handleCountryChange} options={countryOptions} placeholder="Select country" />
-        </div>
-
-        {showStateSelect ? (
-          <div>
-            <Label>State / Province</Label>
-            <SearchableSelect value={state} onValueChange={handleStateChange} options={stateOptions} placeholder="Select state" />
-            {state === LOCATION_OTHER && (
-              <input type="text" value={stateOther} onChange={(e) => set(`${prefix}StateOther`, e.target.value)} placeholder="Enter state" className={`${inputCls} mt-2`} />
-            )}
-          </div>
-        ) : showCitySelect ? (
-          <div>
-            <Label>City</Label>
-            <CityField prefix={prefix} state={state} city={city} cityOther={cityOther} cityOptions={cityOptions} set={set} />
-          </div>
-        ) : (
-          <div />
-        )}
-      </div>
-
-      {showStateSelect && showCitySelect && (
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <Label>City</Label>
-            <CityField prefix={prefix} state={state} city={city} cityOther={cityOther} cityOptions={cityOptions} set={set} />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

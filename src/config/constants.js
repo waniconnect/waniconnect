@@ -42,12 +42,6 @@ export const GENDER_OPTIONS = ['Male', 'Female'];
 
 export const COMMUNITY_OPTIONS = [
   'Ladshakhiya Wani',
-  'Lingayat Wani',
-  'Kathar Wani',
-  'Kanthahar Wani',
-  'Vaishya Wani',
-  'Mitkari Wani',
-  'Chitode Wani',
 ];
 
 export const MARITAL_STATUS_OPTIONS = [
@@ -61,7 +55,7 @@ export const MARITAL_STATUS_OPTIONS = [
 export const GOTRA_OPTIONS = ['Khaalap', 'Kaashyap', 'Gahilam', 'Gautam', 'Mandav', 'Lokaksha', 'Other'];
 
 export const MOTHER_TONGUE_OPTIONS = [
-  'Marathi', 'Hindi', 'Urdu', 'English', 'Gujarati', 'Punjabi', 'Bengali',
+  'Marathi', 'Hindi', 'English', 'Gujarati', 'Punjabi', 'Bengali',
   'Telugu', 'Tamil', 'Kannada', 'Malayalam', 'Odia', 'Other',
 ];
 
@@ -136,7 +130,7 @@ export const FAVOURITE_SPORTS_OPTIONS = [
 ];
 
 export const LANGUAGES_KNOWN_OPTIONS = [
-  'Marathi', 'Hindi', 'English', 'Urdu', 'Kashmiri', 'Gujarati', 'Punjabi',
+  'Marathi', 'Hindi', 'English', 'Kashmiri', 'Gujarati', 'Punjabi',
   'Bengali', 'Kannada', 'Tamil', 'Telugu', 'Malayalam', 'Odia', 'Sanskrit',
   'Arabic', 'German', 'French', 'Spanish', 'Other',
 ];
@@ -267,11 +261,13 @@ export function formatCityCountry(city, country) {
   return formatFullLocation({ city, country });
 }
 
-/** Prefix "Late" for deceased grandparents */
+/** Prefix "Late." for deceased relatives without duplicating an existing Late title. */
 export function formatPersonName(title, name, isDeceased) {
+  const normalizedTitle = String(title || '').trim();
+  const titleIsLate = /^late\.?$/i.test(normalizedTitle);
   const parts = [];
-  if (isDeceased) parts.push('Late');
-  if (title) parts.push(String(title).trim());
+  if (isDeceased) parts.push('Late.');
+  if (normalizedTitle && !(isDeceased && titleIsLate)) parts.push(normalizedTitle);
   if (name) parts.push(String(name).trim());
   return parts.join(' ').trim();
 }

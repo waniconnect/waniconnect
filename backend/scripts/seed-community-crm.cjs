@@ -10,11 +10,14 @@
  *   node scripts/seed-community-crm.cjs
  *   node scripts/seed-community-crm.cjs --replace
  */
+require('tsx/cjs');
 require('dotenv').config();
-const { PrismaClient, Role, ProfileFor, CrmReferralStatus } = require('@prisma/client');
+const { Role, ProfileFor, CrmReferralStatus } = require('../src/generated/prisma/client');
 const bcrypt = require('bcryptjs');
+const { createPrismaClient } = require('./lib/create-prisma-client');
 
-const prisma = new PrismaClient();
+let prisma;
+let pool;
 const REPLACE = process.argv.includes('--replace');
 const PROFILES_PER_ORG = 45;
 const CANDIDATE_PASSWORD = 'Dummy@12345';
@@ -379,6 +382,7 @@ async function seedProfilesForOrg(cm, org, passwordHash, count) {
 }
 
 async function main() {
+  ({ prisma, pool } = createPrismaClient());
   console.log('Seeding community CRM demo data...');
   const cmHash = await bcrypt.hash(CM_PASSWORD, 10);
   const staffHash = await bcrypt.hash(STAFF_PASSWORD, 10);
@@ -424,5 +428,6 @@ main()
     process.exit(1);
   })
   .finally(async () => {
-    await prisma.$disconnect();
+    if (prisma) await prisma.$disconnect();
+    if (pool) await pool.end();
   });

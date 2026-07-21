@@ -20,8 +20,9 @@ import {
   FAVOURITE_TRAVEL_OPTIONS,
   PARTNER_PREFERENCE_OPTIONS,
 } from '../../../config/constants';
+import { SignupSectionCard } from './SignupSectionCard';
 
-const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] focus:outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10 transition-all';
+const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-white focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
 
 function Label({ children }) {
   return <label className="block text-xs font-semibold text-[#374151] mb-1.5">{children}</label>;
@@ -35,10 +36,11 @@ function ButtonGroup({ options, value, onChange }) {
           key={opt}
           type="button"
           onClick={() => onChange(value === opt ? '' : opt)}
+          aria-pressed={value === opt}
           className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-all border ${
             value === opt
-              ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white'
-              : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:border-[#6C5CE7] hover:text-[#6C5CE7]'
+              ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm'
+              : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'
           }`}
         >
           {opt}
@@ -55,17 +57,31 @@ export function SignupStep3({
   showOtherHobbyInput, setShowOtherHobbyInput,
   setHobbies,
 }) {
+  const physicalComplete = Boolean(f.complexion || f.height || f.bloodGroup || f.disability);
+  const lifestyleComplete = Boolean(f.diet || f.exercise || f.smoking || f.drinking);
+  const interestsComplete = Boolean(
+    hobbies.length
+      || f.favCuisine?.length
+      || f.favMusic?.length
+      || f.favSports?.length
+      || f.languagesKnown?.length
+      || f.favMovies?.length
+      || f.favTravel?.length,
+  );
+  const preferencesComplete = Boolean(f.expectations?.length);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
 
       {/* ── Physical Attributes ── */}
-      <div>
-        <div className="flex items-center gap-2.5 mb-4 max-lg:hidden">
-          <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] flex items-center justify-center flex-shrink-0">
-            <Users className="w-3.5 h-3.5 text-[#6C5CE7]" />
-          </div>
-          <span className="text-sm font-bold text-[#1A1A1A]">Physical Attributes</span>
-        </div>
+      <SignupSectionCard
+        icon={Users}
+        title="Physical attributes"
+        description="Height, complexion, blood group and special needs"
+        summary={physicalComplete ? 'Physical details added — tap to review or edit' : undefined}
+        complete={physicalComplete}
+        defaultOpen
+      >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div><Label>Complexion</Label><ButtonGroup options={COMPLEXION_OPTIONS} value={f.complexion} onChange={(v) => set('complexion', v)} /></div>
           <div>
@@ -101,36 +117,33 @@ export function SignupStep3({
             )}
           </div>
         </div>
-      </div>
-
-      <div className="h-px bg-[#F3F4F6]" />
+      </SignupSectionCard>
 
       {/* ── Lifestyle & Habits ── */}
-      <div>
-        <div className="flex items-center gap-2.5 mb-4 max-lg:hidden">
-          <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] flex items-center justify-center flex-shrink-0">
-            <Heart className="w-3.5 h-3.5 text-[#6C5CE7]" />
-          </div>
-          <span className="text-sm font-bold text-[#1A1A1A]">Lifestyle &amp; Habits</span>
-        </div>
+      <SignupSectionCard
+        icon={Heart}
+        title="Lifestyle & habits"
+        description="Diet, fitness, smoking and drinking preferences"
+        summary={lifestyleComplete ? 'Lifestyle details added — tap to review or edit' : undefined}
+        complete={lifestyleComplete}
+        defaultOpen={!physicalComplete}
+      >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div><Label>Diet</Label><ButtonGroup options={DIET_OPTIONS} value={f.diet} onChange={(v) => set('diet', v)} /></div>
           <div><Label>Exercise / Fitness</Label><ButtonGroup options={EXERCISE_OPTIONS} value={f.exercise} onChange={(v) => set('exercise', v)} /></div>
           <div><Label>Smoking</Label><ButtonGroup options={SMOKING_OPTIONS} value={f.smoking} onChange={(v) => set('smoking', v)} /></div>
           <div><Label>Drinking</Label><ButtonGroup options={DRINKING_OPTIONS} value={f.drinking} onChange={(v) => set('drinking', v)} /></div>
         </div>
-      </div>
-
-      <div className="h-px bg-[#F3F4F6]" />
+      </SignupSectionCard>
 
       {/* ── Hobbies & Interests ── */}
-      <div>
-        <div className="flex items-center gap-2.5 mb-4 max-lg:hidden">
-          <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] flex items-center justify-center flex-shrink-0">
-            <Star className="w-3.5 h-3.5 text-[#6C5CE7]" />
-          </div>
-          <span className="text-sm font-bold text-[#1A1A1A]">Hobbies &amp; Interests</span>
-        </div>
+      <SignupSectionCard
+        icon={Star}
+        title="Hobbies & interests"
+        description="Choose what helps matches understand your personality"
+        summary={interestsComplete ? `${hobbies.length} hobbies and other interests added` : undefined}
+        complete={interestsComplete}
+      >
         <div className="space-y-4">
           <div>
             <Label>Hobbies <span className="text-[#9CA3AF] font-normal">(Select all that apply)</span></Label>
@@ -140,10 +153,11 @@ export function SignupStep3({
                   key={h}
                   type="button"
                   onClick={() => toggleHobby(h)}
+                  aria-pressed={hobbies.includes(h)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${
                     hobbies.includes(h)
-                      ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white'
-                      : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:border-[#6C5CE7] hover:text-[#6C5CE7]'
+                      ? 'bg-[#6B1428] border-[#6B1428] text-white'
+                      : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'
                   }`}
                 >
                   {h}
@@ -151,7 +165,7 @@ export function SignupStep3({
               ))}
               {/* Custom hobbies added by user */}
               {hobbies.filter((h) => !PRESET_HOBBIES.includes(h)).map((h) => (
-                <span key={h} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#6C5CE7] border border-[#6C5CE7] text-white">
+                <span key={h} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#6B1428] border border-[#6B1428] text-white">
                   {h}
                   <button type="button" onClick={() => setHobbies((prev) => prev.filter((x) => x !== h))} className="ml-0.5 leading-none hover:opacity-70">×</button>
                 </span>
@@ -160,10 +174,11 @@ export function SignupStep3({
               <button
                 type="button"
                 onClick={() => setShowOtherHobbyInput((v) => !v)}
+                aria-expanded={showOtherHobbyInput}
                 className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${
                   showOtherHobbyInput
-                    ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white'
-                    : 'bg-white border-dashed border-[#9CA3AF] text-[#6B7280] hover:border-[#6C5CE7] hover:text-[#6C5CE7]'
+                    ? 'bg-[#6B1428] border-[#6B1428] text-white'
+                    : 'bg-white border-dashed border-[#9CA3AF] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'
                 }`}
               >
                 + Other
@@ -195,7 +210,7 @@ export function SignupStep3({
                       setOtherHobbyInput('');
                     }
                   }}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#6C5CE7] hover:opacity-90 transition-opacity flex-shrink-0"
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#6B1428] hover:opacity-90 transition-opacity flex-shrink-0"
                 >
                   Add
                 </button>
@@ -301,18 +316,16 @@ export function SignupStep3({
             </div>
           </div>
         </div>
-      </div>
-
-      <div className="h-px bg-[#F3F4F6]" />
+      </SignupSectionCard>
 
       {/* ── Partner Preferences ── */}
-      <div>
-        <div className="flex items-center gap-2.5 mb-4 max-lg:hidden">
-          <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] flex items-center justify-center flex-shrink-0">
-            <BookOpen className="w-3.5 h-3.5 text-[#6C5CE7]" />
-          </div>
-          <span className="text-sm font-bold text-[#1A1A1A]">Partner Preferences</span>
-        </div>
+      <SignupSectionCard
+        icon={BookOpen}
+        title="Partner preferences"
+        description="Describe the qualities and values you are looking for"
+        summary={preferencesComplete ? `${f.expectations.length} preferences selected` : undefined}
+        complete={preferencesComplete}
+      >
         <div className="space-y-4">
           <div>
             <Label>What kind of partner are you looking for? <span className="text-[#9CA3AF] font-normal">(Select all that apply)</span></Label>
@@ -331,7 +344,7 @@ export function SignupStep3({
             />
           </div>
         </div>
-      </div>
+      </SignupSectionCard>
     </div>
   );
 }

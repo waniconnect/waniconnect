@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import {
   signupSelf,
@@ -16,7 +16,7 @@ import toast from 'react-hot-toast';
 import {
   Heart, ChevronRight, ChevronLeft, Check,
   Eye, EyeOff, User, Lock, Briefcase, Home, Users, Plus,
-  AlertTriangle, X, MapPin, BookOpen,
+  AlertTriangle, X, BookOpen,
 } from 'lucide-react';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectWithOtherInput,
@@ -24,12 +24,13 @@ import {
 import { SignupStep3 } from './PersonalDetails';
 import { SignupStep4 } from './CareerEducation';
 import { SignupStep5 } from './FamilyDetails';
+import { SignupSectionCard } from './SignupSectionCard';
 import { LocationSelect } from '../../components/LocationSelect';
 import { BirthPlaceAutocomplete } from '../../components/BirthPlaceAutocomplete';
 import { BirthTimeInput } from '../../components/BirthTimeInput';
 import { isValidNationalPhone } from '../../components/PhoneInput';
 import { EmailOtpVerifyField, PhoneOtpVerifyField } from '../../components/ContactOtpVerify';
-import { assignLocationPayload, emptyLocationFields } from '../../utils/locationData';
+import { emptyLocationFields } from '../../utils/locationData';
 import {
   MobileProfileForScreen,
   MobileSignupBrandHeader,
@@ -66,7 +67,40 @@ const brandFont = "Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe U
 const primaryBtnGradient = `linear-gradient(135deg, ${brandMaroon}, ${brandMaroonLight})`;
 const primaryBtnShadow = '0 4px 20px rgba(107,20,40,0.35)';
 const panelBgMaroon = `linear-gradient(165deg, ${brandMaroonDeep} 0%, ${brandMaroon} 45%, ${brandMaroonDark} 100%)`;
-const progressGradient = `linear-gradient(90deg, ${brandMaroon}, ${brandMaroonLight})`;
+const SIGNUP_DRAFT_KEY = 'waniconnect.signupDraft';
+const SIGNUP_DRAFT_VERSION = 1;
+
+const createUiKey = () => (
+  typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `row-${Date.now()}-${Math.random().toString(36).slice(2)}`
+);
+
+const withUiKeys = (rows = []) => rows.map((row) => ({
+  ...row,
+  _key: row?._key || createUiKey(),
+}));
+
+const withoutUiKey = (row) => Object.fromEntries(
+  Object.entries(row).filter(([key]) => key !== '_key'),
+);
+
+function readSignupDraft(authUser) {
+  if (typeof window === 'undefined') return null;
+  try {
+    const draft = JSON.parse(localStorage.getItem(SIGNUP_DRAFT_KEY) || 'null');
+    if (!draft || draft.version !== SIGNUP_DRAFT_VERSION) return null;
+    if (draft.accountProfileId) {
+      if (!authUser?.id || draft.accountOwnerId !== authUser.id) return null;
+    } else if (authUser?.id) {
+      return null;
+    }
+    return draft;
+  } catch {
+    localStorage.removeItem(SIGNUP_DRAFT_KEY);
+    return null;
+  }
+}
 
 const STEPS = [
   { id: 1, label: 'Account', icon: User, desc: 'Basic account info' },
@@ -76,8 +110,13 @@ const STEPS = [
   { id: 5, label: 'Family', icon: Home, desc: 'Family background' },
 ];
 
-function Label({ children }) {
-  return <label className="block text-xs font-semibold text-[#374151] mb-1.5">{children} <span className="text-[#EF4444]">*</span></label>;
+function Label({ children, required = false }) {
+  return (
+    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+      {children}
+      {required && <span className="text-[#EF4444]"> *</span>}
+    </label>
+  );
 }
 
 function ButtonGroup({ options, value, onChange }) {
@@ -88,10 +127,11 @@ function ButtonGroup({ options, value, onChange }) {
           key={opt}
           type="button"
           onClick={() => onChange(value === opt ? '' : opt)}
+          aria-pressed={value === opt}
           className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-all border ${
             value === opt
-              ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white'
-              : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:border-[#6C5CE7] hover:text-[#6C5CE7]'
+              ? 'bg-[#6B1428] border-[#6B1428] text-white'
+              : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'
           }`}
         >
           {opt}
@@ -116,22 +156,32 @@ function TitleSelect({ value, onChange }) {
 
 export function SignupScreen() {
   const navigate = useNavigate();
-  const { login: authLogin } = useAuthContext();
+  const { login: authLogin, user: authUser } = useAuthContext();
+  const [initialDraft] = useState(() => readSignupDraft(authUser));
   const isMobile = useIsMobileSignup();
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(() => (
+    initialDraft?.accountProfileId
+      ? Math.min(Math.max(initialDraft.step || 1, 1), STEPS.length)
+      : 1
+  ));
   const [loading, setLoading] = useState(false);
+  const [saveStatus, setSaveStatus] = useState('');
   const [, setSubmitError] = useState('');
   const [showPwd, setShowPwd] = useState(false);
   const [showCPwd, setShowCPwd] = useState(false);
-  const [showProfileForPrompt, setShowProfileForPrompt] = useState(true);
-  const [mobileAccountPhase, setMobileAccountPhase] = useState('creator');
+  const [showProfileForPrompt, setShowProfileForPrompt] = useState(() => !initialDraft?.formData?.profileFor);
+  const [mobileAccountPhase, setMobileAccountPhase] = useState(() => initialDraft?.mobileAccountPhase || 'creator');
   const [showAccessInfo, setShowAccessInfo] = useState(false);
   const [showAccessSummary, setShowAccessSummary] = useState(false);
   const [showSkipModal, setShowSkipModal] = useState(false);
-  const [photos, setPhotos] = useState([]);
+  const [photos, setPhotos] = useState(() => withUiKeys(initialDraft?.photos || []));
+  const photosRef = useRef(photos);
+  const completionRef = useRef(false);
   const [photoError, setPhotoError] = useState('');
+  const [accountProfileId, setAccountProfileId] = useState(() => initialDraft?.accountProfileId || null);
+  const [accountOwnerId, setAccountOwnerId] = useState(() => initialDraft?.accountOwnerId || null);
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState(() => ({
     nameTitle: '', name: '', email: '', phone: '', phoneCountryCode: '91', gender: '', dob: '',
     password: '', confirmPassword: '',
     profileFor: '', profileForOther: '',
@@ -154,13 +204,14 @@ export function SignupScreen() {
     favTravel: [], favTravelOther: '',
     expectations: [], expectationsOther: '', about: '',
     familyType: '',
-    fatherTitle: '', fatherName: '', fatherOccupation: '', fatherMobile: '', fatherCity: '',
-    motherTitle: '', motherName: '', motherOccupation: '', motherMobile: '', motherCity: '',
+    fatherTitle: '', fatherName: '', fatherOccupation: '', fatherMobile: '', fatherCity: '', fatherIsDeceased: false,
+    motherTitle: '', motherName: '', motherOccupation: '', motherMobile: '', motherCity: '', motherIsDeceased: false,
     paternalGrandTitle: '', paternalGrandName: '', paternalGrandOccupation: '', paternalGrandMobile: '', paternalGrandCity: '', paternalGrandIsDeceased: false,
-    paternalGrandmotherTitle: '', paternalGrandmotherName: '', paternalGrandmotherOccupation: '', paternalGrandmotherMobile: '', paternalGrandmotherCity: '', paternalGrandmotherIsDeceased: false,
     maternalGrandTitle: '', maternalGrandName: '', maternalGrandOccupation: '', maternalGrandMobile: '', maternalGrandCity: '', maternalGrandIsDeceased: false,
-    maternalGrandmotherTitle: '', maternalGrandmotherName: '', maternalGrandmotherOccupation: '', maternalGrandmotherMobile: '', maternalGrandmotherCity: '', maternalGrandmotherIsDeceased: false,
-  });
+    ...(initialDraft?.formData || {}),
+    password: '',
+    confirmPassword: '',
+  }));
 
   const [candidateEmailOtpSent, setCandidateEmailOtpSent] = useState(false);
   const [candidateEmailOtp, setCandidateEmailOtp] = useState('');
@@ -175,27 +226,27 @@ export function SignupScreen() {
   const [creatorPhoneOtp, setCreatorPhoneOtp] = useState('');
   const [creatorPhoneVerified, setCreatorPhoneVerified] = useState(false);
 
-  const [hobbies, setHobbies] = useState([]);
-  const [otherHobbyInput, setOtherHobbyInput] = useState('');
-  const [showOtherHobbyInput, setShowOtherHobbyInput] = useState(false);
+  const [hobbies, setHobbies] = useState(() => initialDraft?.hobbies || []);
+  const [otherHobbyInput, setOtherHobbyInput] = useState(() => initialDraft?.otherHobbyInput || '');
+  const [showOtherHobbyInput, setShowOtherHobbyInput] = useState(() => Boolean(initialDraft?.showOtherHobbyInput));
 
-  const [educations, setEducations] = useState([
+  const [educations, setEducations] = useState(() => withUiKeys(initialDraft?.educations || [
     { level: '', levelOther: '', degreeType: '', degreeTypeOther: '', fieldOfStudy: '', collegeName: '', universityName: '', collegeCity: '', collegeCityOther: '', collegeState: '', collegeStateOther: '', collegeCountry: '', collegeCountryOther: '', cgpa: '' },
-  ]);
-  const [employments, setEmployments] = useState([
+  ]));
+  const [employments, setEmployments] = useState(() => withUiKeys(initialDraft?.employments || [
     { designation: '', employerType: '', companyName: '', companyAddress: '', annualIncome: '', annualIncomeCurrency: 'INR', workCity: '', workCityOther: '', workState: '', workStateOther: '', workCountry: '', workCountryOther: '', isCurrent: true },
-  ]);
-  const [businesses, setBusinesses] = useState([
+  ]));
+  const [businesses, setBusinesses] = useState(() => withUiKeys(initialDraft?.businesses || [
     { businessName: '', businessType: '', businessNature: '', annualTurnover: '', annualTurnoverCurrency: 'INR', employeeCount: '', businessAddress: '', isCurrent: true },
-  ]);
-  const [incomeSources, setIncomeSources] = useState([]);
-  const [siblings, setSiblings] = useState([]);
-  const [kakas, setKakas] = useState([]);
-  const [mamas, setMamas] = useState([]);
-  const [fuvas, setFuvas] = useState([]);
-  const [mavsas, setMavsas] = useState([]);
-  const [customRelatives, setCustomRelatives] = useState([]);
-  const [addresses, setAddresses] = useState([{ label: '', line1: '', city: '', state: '', pincode: '' }]);
+  ]));
+  const [incomeSources, setIncomeSources] = useState(() => withUiKeys(initialDraft?.incomeSources || []));
+  const [siblings, setSiblings] = useState(() => withUiKeys(initialDraft?.siblings || []));
+  const [kakas, setKakas] = useState(() => withUiKeys(initialDraft?.kakas || []));
+  const [mamas, setMamas] = useState(() => withUiKeys(initialDraft?.mamas || []));
+  const [fuvas, setFuvas] = useState(() => withUiKeys(initialDraft?.fuvas || []));
+  const [mavsas, setMavsas] = useState(() => withUiKeys(initialDraft?.mavsas || []));
+  const [customRelatives, setCustomRelatives] = useState(() => withUiKeys(initialDraft?.customRelatives || []));
+  const [addresses, setAddresses] = useState(() => withUiKeys(initialDraft?.addresses || [{ label: '', line1: '', city: '', state: '', pincode: '' }]));
 
   const set = (field, value) => setFormData((prev) => ({ ...prev, [field]: value }));
 
@@ -469,6 +520,7 @@ export function SignupScreen() {
   };
 
   const validateStepOneMandatory = () => {
+    if (accountProfileId) return '';
     const data = formData;
 
     if (!data.profileFor) return 'Please select who this profile is for.';
@@ -517,282 +569,175 @@ export function SignupScreen() {
     return '';
   };
 
-  const handlePrimaryAction = () => {
-    if (step < STEPS.length) {
-      if (step === 1) {
-        if (isMobile && f.profileFor !== 'Self' && mobileAccountPhase === 'creator') {
-          const validationError = validateCreatorFields();
-          if (validationError) {
-            showValidationError(validationError);
-            return;
-          }
-          const effectiveRelation = getEffectiveCreatorRelation(f);
-          if (effectiveRelation && !f.creatorRelation) {
-            set('creatorRelation', effectiveRelation);
-          }
-          setMobileAccountPhase('candidate');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-          return;
-        }
-
-        const validationError = validateStepOneMandatory();
-        if (validationError) {
-          showValidationError(validationError);
-          return;
-        }
+  const createStep2Payload = () => {
+      const step2Payload = {
+        community: f.community || '',
+        maritalStatus: f.maritalStatus || '',
+        gotra: f.gotra || '',
+        gotraOther: f.gotraOther || '',
+        kuldevi: f.kuldevi || '',
+        motherTongue: f.motherTongue || '',
+        motherTongueOther: f.motherTongueOther || '',
+        religiousPractice: f.religiousPractice || '',
+        currentCountry: f.currentCountry || '',
+        currentCountryOther: f.currentCountryOther || '',
+        currentState: f.currentState || '',
+        currentStateOther: f.currentStateOther || '',
+        currentCity: f.currentCity || '',
+        currentCityOther: f.currentCityOther || '',
+        about: f.about || '',
+        expectations: Array.isArray(f.expectations) ? f.expectations : [],
+        expectationsOther: f.expectationsOther || '',
+        birthName: f.birthName || '',
+        birthPlace: f.birthPlace || '',
+        birthTime: f.birthTime || '',
+      };
+      if (Number.isFinite(f.birthLatitude) && Number.isFinite(f.birthLongitude)) {
+        step2Payload.birthLatitude = f.birthLatitude;
+        step2Payload.birthLongitude = f.birthLongitude;
       }
-      if (step === 2) {
-        const validationError = validateStepTwoMandatory();
-        if (validationError) {
-          showValidationError(validationError);
-          return;
-        }
-      }
-      setStep((prev) => prev + 1);
-      return;
-    }
-
-    const validationError = validateStepOneMandatory();
-    if (validationError) {
-      showValidationError(validationError);
-      return;
-    }
-
-    handleSignup();
+      return step2Payload;
   };
 
-  const handleSignup = async () => {
-    const validationError = validateStepOneMandatory();
-    if (validationError) {
-      showValidationError(validationError);
-      return;
-    }
+  const uploadPendingPhotos = async () => {
+    const currentPhotos = photosRef.current;
+    if (!currentPhotos.length) return [];
+    const uploaded = await Promise.all(currentPhotos.map(async (photo) => {
+      if (photo.storageKey && photo.url) return photo;
+      if (!photo.file) throw new Error(`Please reselect ${photo.name || 'the photo'} before continuing.`);
+      const { uploadUrl, storageKey, publicUrl } = await presignProfilePhoto(photo.file.type, photo.file.size);
+      const uploadResponse = await fetch(uploadUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': photo.file.type },
+        body: photo.file,
+      });
+      if (!uploadResponse.ok) throw new Error(`Photo upload failed with status ${uploadResponse.status}.`);
+      return {
+        ...photo,
+        url: publicUrl,
+        storageKey,
+        caption: photo.name,
+        contentType: photo.file.type,
+      };
+    }));
+    photosRef.current = uploaded;
+    setPhotos(uploaded);
+    return uploaded;
+  };
 
-    setSubmitError('');
-    setLoading(true);
-    try {
-      // ── Step 1: Create the account ──────────────────────────────────────────
-      let result;
-      if (f.profileFor === 'Self') {
-        result = await signupSelf({
-          nameTitle: f.nameTitle,
-          nameTitleOther: f.nameTitleOther,
-          name: f.name,
-          email: f.email,
-          phone: f.phone,
-          phoneCountryCode: f.phoneCountryCode,
-          gender: f.gender,
-          dob: f.dob,
-          password: f.password,
-        });
-      } else {
-        result = await signupCreator({
-          creatorTitle: f.creatorTitle,
-          creatorTitleOther: f.creatorTitleOther,
-          creatorName: f.creatorName,
-          creatorPhone: f.creatorPhone,
-          creatorPhoneCountryCode: f.creatorPhoneCountryCode,
-          creatorEmail: f.creatorEmail,
-          creatorGender: f.creatorGender,
-          creatorRelation: getEffectiveCreatorRelation(f),
-          password: f.password,
-          profileFor: f.profileFor,
-          profileForOther: f.profileForOther,
-          nameTitle: f.nameTitle,
-          nameTitleOther: f.nameTitleOther,
-          name: f.name,
-          phone: f.phone,
-          phoneCountryCode: f.phoneCountryCode,
-          email: f.email,
-          gender: f.gender,
-          dob: f.dob,
-        });
-      }
+  const createStep3Payload = (savedPhotos = photos) => {
+      const step3Payload = {
+        complexion: f.complexion || '',
+        height: f.height || '',
+        bloodGroup: f.bloodGroup || '',
+        disability: f.disability || '',
+        disabilityOther: f.disabilityOther || '',
+        diet: f.diet || '',
+        exercise: f.exercise || '',
+        smoking: f.smoking || '',
+        drinking: f.drinking || '',
+        hobbies: Array.isArray(hobbies) ? hobbies : [],
+        favCuisine: Array.isArray(f.favCuisine) ? f.favCuisine : [],
+        favCuisineOther: f.favCuisineOther || '',
+        favMusic: Array.isArray(f.favMusic) ? f.favMusic : [],
+        favMusicOther: f.favMusicOther || '',
+        favSports: Array.isArray(f.favSports) ? f.favSports : [],
+        favSportsOther: f.favSportsOther || '',
+        languagesKnown: Array.isArray(f.languagesKnown) ? f.languagesKnown : [],
+        languagesKnownOther: f.languagesKnownOther || '',
+        favMovies: Array.isArray(f.favMovies) ? f.favMovies : [],
+        favMoviesOther: f.favMoviesOther || '',
+        favTravel: Array.isArray(f.favTravel) ? f.favTravel : [],
+        favTravelOther: f.favTravelOther || '',
+        photos: savedPhotos.map((photo, i) => ({
+          url: photo.url,
+          storageKey: photo.storageKey,
+          caption: photo.caption || photo.name,
+          sortOrder: i,
+          isPrimary: i === 0,
+        })),
+      };
+      return step3Payload;
+  };
 
-      // Store credentials early so the subsequent PATCH calls include the Bearer token
-      authLogin(result.accessToken, result.user, result.profileId);
-
-      // ── Step 2: Save "About Yourself" data ──────────────────────────────────
-      const step2Payload = {};
-      if (f.community)          step2Payload.community          = f.community;
-      if (f.maritalStatus)      step2Payload.maritalStatus      = f.maritalStatus;
-      if (f.gotra)              step2Payload.gotra              = f.gotra;
-      if (f.gotraOther)         step2Payload.gotraOther         = f.gotraOther;
-      if (f.kuldevi)            step2Payload.kuldevi            = f.kuldevi;
-      if (f.motherTongue)       step2Payload.motherTongue       = f.motherTongue;
-      if (f.motherTongueOther)  step2Payload.motherTongueOther  = f.motherTongueOther;
-      if (f.religiousPractice)  step2Payload.religiousPractice  = f.religiousPractice;
-      assignLocationPayload(step2Payload, 'current', f);
-      if (f.about)              step2Payload.about              = f.about;
-      if (f.expectations?.length > 0) step2Payload.expectations = f.expectations;
-      if (f.expectationsOther)  step2Payload.expectationsOther  = f.expectationsOther;
-      // Kundali fields
-      if (f.birthName)          step2Payload.birthName          = f.birthName;
-      if (f.birthPlace)         step2Payload.birthPlace         = f.birthPlace;
-      if (Number.isFinite(f.birthLatitude)) step2Payload.birthLatitude = f.birthLatitude;
-      if (Number.isFinite(f.birthLongitude)) step2Payload.birthLongitude = f.birthLongitude;
-      if (f.birthTime)          step2Payload.birthTime          = f.birthTime;
-
-      if (Object.keys(step2Payload).length > 0) {
-        await updateStep2(result.profileId, step2Payload);
-      }
-
-      // ── Step 3: Save "Personal Details" ────────────────────────────────────────
-      const step3Payload = {};
-      if (f.complexion)             step3Payload.complexion            = f.complexion;
-      if (f.height)                 step3Payload.height                = f.height;
-      if (f.bloodGroup)             step3Payload.bloodGroup            = f.bloodGroup;
-      if (f.disability)             step3Payload.disability            = f.disability;
-      if (f.disabilityOther)        step3Payload.disabilityOther       = f.disabilityOther;
-      if (f.diet)                   step3Payload.diet                  = f.diet;
-      if (f.exercise)               step3Payload.exercise              = f.exercise;
-      if (f.smoking)                step3Payload.smoking               = f.smoking;
-      if (f.drinking)               step3Payload.drinking              = f.drinking;
-      if (hobbies.length > 0)       step3Payload.hobbies               = hobbies;
-      if (f.favCuisine?.length > 0) step3Payload.favCuisine            = f.favCuisine;
-      if (f.favCuisineOther)        step3Payload.favCuisineOther       = f.favCuisineOther;
-      if (f.favMusic?.length > 0)   step3Payload.favMusic              = f.favMusic;
-      if (f.favMusicOther)          step3Payload.favMusicOther         = f.favMusicOther;
-      if (f.favSports?.length > 0)  step3Payload.favSports             = f.favSports;
-      if (f.favSportsOther)         step3Payload.favSportsOther        = f.favSportsOther;
-      if (f.languagesKnown?.length > 0) step3Payload.languagesKnown    = f.languagesKnown;
-      if (f.languagesKnownOther)    step3Payload.languagesKnownOther   = f.languagesKnownOther;
-      if (f.favMovies?.length > 0)  step3Payload.favMovies             = f.favMovies;
-      if (f.favMoviesOther)         step3Payload.favMoviesOther        = f.favMoviesOther;
-      if (f.favTravel?.length > 0)  step3Payload.favTravel             = f.favTravel;
-      if (f.favTravelOther)         step3Payload.favTravelOther        = f.favTravelOther;
-
-      // ── Upload photos to S3 and include in step3 payload ─────────────────────
-      if (photos.length > 0) {
-        const uploadedPhotos = [];
-        for (const photo of photos) {
-          const { uploadUrl, storageKey, publicUrl } = await presignProfilePhoto(
-            photo.file.type,
-            photo.file.size,
-          );
-          const uploadResponse = await fetch(uploadUrl, {
-            method: 'PUT',
-            headers: { 'Content-Type': photo.file.type },
-            body: photo.file,
-          });
-          if (!uploadResponse.ok) {
-            throw new Error(`Photo upload failed with status ${uploadResponse.status}.`);
-          }
-          uploadedPhotos.push({ url: publicUrl, storageKey, caption: photo.name });
-        }
-        step3Payload.photos = uploadedPhotos.map((p, i) => ({
-          ...p, sortOrder: i, isPrimary: i === 0,
-        }));
-      }
-
-      if (Object.keys(step3Payload).length > 0) {
-        await updateStep3(result.profileId, step3Payload);
-      }
-
-      // ── Step 4: Save "Career & Education" ──────────────────────────────────────
-      const step4Payload = {};
-
-      // Scalar employment meta
-      if (f.employmentStatus)             step4Payload.employmentStatus   = f.employmentStatus;
-      if (f.workType)                     step4Payload.workType           = f.workType;
-      if (f.leaveDays)                    step4Payload.leaveDays          = f.leaveDays;
-      if (f.leaveDaysCustom?.length > 0)  step4Payload.leaveDaysCustom   = f.leaveDaysCustom;
-      if (f.occupation)                   step4Payload.occupation         = f.occupation;
-      if (f.annualIncome)                 step4Payload.annualIncome       = f.annualIncome;
-      if (f.annualIncomeCurrency)         step4Payload.annualIncomeCurrency = f.annualIncomeCurrency;
-      assignLocationPayload(step4Payload, 'work', f);
-      if (f.studentCourse)                step4Payload.studentCourse      = f.studentCourse;
-      if (f.expectedYear)                 step4Payload.expectedYear       = f.expectedYear;
-      if (f.notWorkingReason)             step4Payload.notWorkingReason   = f.notWorkingReason;
-
-      // Educations — filter out blank skeleton rows (no level selected)
+  const createStep4Payload = () => {
       const filledEducations = educations.filter((e) => e.level);
-      if (filledEducations.length > 0) {
-        step4Payload.educations = filledEducations.map((e, i) => ({ ...e, sortOrder: i }));
-      }
-
-      // Employments — only relevant when status is Employed
-      if (f.employmentStatus === 'Employed') {
-        const filledEmployments = employments.filter((e) => e.designation || e.companyName);
-        if (filledEmployments.length > 0) {
-          step4Payload.employments = filledEmployments.map((e, i) => ({ ...e, sortOrder: i }));
-        }
-      }
-
-      // Businesses — only relevant when status is Business Owner
-      if (f.employmentStatus === 'Business Owner') {
-        const filledBusinesses = businesses.filter((b) => b.businessName);
-        if (filledBusinesses.length > 0) {
-          step4Payload.businesses = filledBusinesses.map((b, i) => ({ ...b, sortOrder: i }));
-        }
-      }
-
-      // Income sources — include all that have a source type selected
+      const filledEmployments = f.employmentStatus === 'Employed'
+        ? employments.filter((e) => e.designation || e.companyName)
+        : [];
+      const filledBusinesses = f.employmentStatus === 'Business Owner'
+        ? businesses.filter((b) => b.businessName)
+        : [];
       const filledIncomeSources = incomeSources.filter((s) => s.source);
-      if (filledIncomeSources.length > 0) {
-        step4Payload.incomeSources = filledIncomeSources.map((s, i) => ({ ...s, sortOrder: i }));
-      }
+      return {
+        employmentStatus: f.employmentStatus || '',
+        workType: f.workType || '',
+        leaveDays: f.leaveDays || '',
+        leaveDaysCustom: Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : [],
+        occupation: f.occupation || '',
+        annualIncome: f.annualIncome || '',
+        annualIncomeCurrency: f.annualIncomeCurrency || 'INR',
+        workCountry: f.workCountry || '',
+        workCountryOther: f.workCountryOther || '',
+        workState: f.workState || '',
+        workStateOther: f.workStateOther || '',
+        workCity: f.workCity || '',
+        workCityOther: f.workCityOther || '',
+        studentCourse: f.studentCourse || '',
+        expectedYear: f.expectedYear || '',
+        notWorkingReason: f.notWorkingReason || '',
+        educations: filledEducations.map((e, i) => ({ ...withoutUiKey(e), sortOrder: i })),
+        employments: filledEmployments.map((e, i) => ({ ...withoutUiKey(e), sortOrder: i })),
+        businesses: filledBusinesses.map((e, i) => ({ ...withoutUiKey(e), sortOrder: i })),
+        incomeSources: filledIncomeSources.map((e, i) => ({ ...withoutUiKey(e), sortOrder: i })),
+      };
+  };
 
-      if (Object.keys(step4Payload).length > 0) {
-        await updateStep4(result.profileId, step4Payload);
-      }
-
-      // ── Step 5: Save "Family Background" ────────────────────────────────────────
-      const step5Payload = {};
-
-      // Family scalars
-      if (f.familyType)                   step5Payload.familyType               = f.familyType;
-      if (f.fatherTitle)                  step5Payload.fatherTitle              = f.fatherTitle;
-      if (f.fatherName)                   step5Payload.fatherName               = f.fatherName;
-      if (f.fatherOccupation)             step5Payload.fatherOccupation         = f.fatherOccupation;
-      if (f.fatherMobile)                 step5Payload.fatherMobile             = f.fatherMobile;
-      if (f.fatherCity)                   step5Payload.fatherCity               = f.fatherCity;
-      if (f.motherTitle)                  step5Payload.motherTitle              = f.motherTitle;
-      if (f.motherName)                   step5Payload.motherName               = f.motherName;
-      if (f.motherOccupation)             step5Payload.motherOccupation         = f.motherOccupation;
-      if (f.motherMobile)                 step5Payload.motherMobile             = f.motherMobile;
-      if (f.motherCity)                   step5Payload.motherCity               = f.motherCity;
-      if (f.paternalGrandTitle)           step5Payload.paternalGrandTitle       = f.paternalGrandTitle;
-      if (f.paternalGrandName)            step5Payload.paternalGrandName        = f.paternalGrandName;
-      if (f.paternalGrandOccupation)      step5Payload.paternalGrandOccupation  = f.paternalGrandOccupation;
-      if (f.paternalGrandMobile)          step5Payload.paternalGrandMobile      = f.paternalGrandMobile;
-      if (f.paternalGrandCity)            step5Payload.paternalGrandCity        = f.paternalGrandCity;
-      if (f.paternalGrandIsDeceased)      step5Payload.paternalGrandIsDeceased  = f.paternalGrandIsDeceased;
-      if (f.paternalGrandmotherTitle)           step5Payload.paternalGrandmotherTitle       = f.paternalGrandmotherTitle;
-      if (f.paternalGrandmotherName)            step5Payload.paternalGrandmotherName        = f.paternalGrandmotherName;
-      if (f.paternalGrandmotherOccupation)      step5Payload.paternalGrandmotherOccupation  = f.paternalGrandmotherOccupation;
-      if (f.paternalGrandmotherMobile)          step5Payload.paternalGrandmotherMobile      = f.paternalGrandmotherMobile;
-      if (f.paternalGrandmotherCity)            step5Payload.paternalGrandmotherCity        = f.paternalGrandmotherCity;
-      if (f.paternalGrandmotherIsDeceased)      step5Payload.paternalGrandmotherIsDeceased  = f.paternalGrandmotherIsDeceased;
-      if (f.maternalGrandTitle)           step5Payload.maternalGrandTitle       = f.maternalGrandTitle;
-      if (f.maternalGrandName)            step5Payload.maternalGrandName        = f.maternalGrandName;
-      if (f.maternalGrandOccupation)      step5Payload.maternalGrandOccupation  = f.maternalGrandOccupation;
-      if (f.maternalGrandMobile)          step5Payload.maternalGrandMobile      = f.maternalGrandMobile;
-      if (f.maternalGrandCity)            step5Payload.maternalGrandCity        = f.maternalGrandCity;
-      if (f.maternalGrandIsDeceased)      step5Payload.maternalGrandIsDeceased  = f.maternalGrandIsDeceased;
-      if (f.maternalGrandmotherTitle)           step5Payload.maternalGrandmotherTitle       = f.maternalGrandmotherTitle;
-      if (f.maternalGrandmotherName)            step5Payload.maternalGrandmotherName        = f.maternalGrandmotherName;
-      if (f.maternalGrandmotherOccupation)      step5Payload.maternalGrandmotherOccupation  = f.maternalGrandmotherOccupation;
-      if (f.maternalGrandmotherMobile)          step5Payload.maternalGrandmotherMobile      = f.maternalGrandmotherMobile;
-      if (f.maternalGrandmotherCity)            step5Payload.maternalGrandmotherCity        = f.maternalGrandmotherCity;
-      if (f.maternalGrandmotherIsDeceased)      step5Payload.maternalGrandmotherIsDeceased  = f.maternalGrandmotherIsDeceased;
+  const createStep5Payload = () => {
+      const step5Payload = {
+        familyType: f.familyType || '',
+        fatherTitle: f.fatherTitle || '',
+        fatherName: f.fatherName || '',
+        fatherOccupation: f.fatherOccupation || '',
+        fatherMobile: f.fatherMobile || '',
+        fatherCity: f.fatherCity || '',
+        fatherIsDeceased: Boolean(f.fatherIsDeceased),
+        motherTitle: f.motherTitle || '',
+        motherName: f.motherName || '',
+        motherOccupation: f.motherOccupation || '',
+        motherMobile: f.motherMobile || '',
+        motherCity: f.motherCity || '',
+        motherIsDeceased: Boolean(f.motherIsDeceased),
+        paternalGrandTitle: f.paternalGrandTitle || '',
+        paternalGrandName: f.paternalGrandName || '',
+        paternalGrandOccupation: f.paternalGrandOccupation || '',
+        paternalGrandMobile: f.paternalGrandMobile || '',
+        paternalGrandCity: f.paternalGrandCity || '',
+        paternalGrandIsDeceased: Boolean(f.paternalGrandIsDeceased),
+        maternalGrandTitle: f.maternalGrandTitle || '',
+        maternalGrandName: f.maternalGrandName || '',
+        maternalGrandOccupation: f.maternalGrandOccupation || '',
+        maternalGrandMobile: f.maternalGrandMobile || '',
+        maternalGrandCity: f.maternalGrandCity || '',
+        maternalGrandIsDeceased: Boolean(f.maternalGrandIsDeceased),
+      };
 
       // Siblings — filter blanks, convert type to SCREAMING_SNAKE as the DTO expects
       const filledSiblings = siblings
         .filter((s) => s.name)
         .map((s, i) => ({
-          ...s,
+          ...withoutUiKey(s),
           type: s.type === 'Brother' ? 'BROTHER' : 'SISTER',
           sortOrder: i,
         }));
-      if (filledSiblings.length > 0) step5Payload.siblings = filledSiblings;
+      step5Payload.siblings = filledSiblings;
 
       // Relatives — merge the 5 separate UI arrays into one with category tags
       const allRelatives = [
-        ...kakas.filter((k) => k.name).map((k, i) => ({ category: 'KAKA', ...k, sortOrder: i })),
-        ...mamas.filter((m) => m.name).map((m, i) => ({ category: 'MAMA', ...m, sortOrder: i })),
-        ...fuvas.filter((fv) => fv.name).map((fv, i) => ({ category: 'FUVA', ...fv, sortOrder: i })),
-        ...mavsas.filter((mv) => mv.name).map((mv, i) => ({ category: 'MAVSA', ...mv, sortOrder: i })),
+        ...kakas.filter((k) => k.name).map((k, i) => ({ category: 'KAKA', ...withoutUiKey(k), sortOrder: i })),
+        ...mamas.filter((m) => m.name).map((m, i) => ({ category: 'MAMA', ...withoutUiKey(m), sortOrder: i })),
+        ...fuvas.filter((fv) => fv.name).map((fv, i) => ({ category: 'FUVA', ...withoutUiKey(fv), sortOrder: i })),
+        ...mavsas.filter((mv) => mv.name).map((mv, i) => ({ category: 'MAVSA', ...withoutUiKey(mv), sortOrder: i })),
         ...customRelatives.filter((r) => r.name).map((r, i) => ({
           category: 'CUSTOM',
           customRelation: r.relation,
@@ -801,28 +746,170 @@ export function SignupScreen() {
           occupation: r.occupation,
           city: r.city,
           mobile: r.mobile,
+          isDeceased: Boolean(r.isDeceased),
           sortOrder: i,
         })),
       ];
-      if (allRelatives.length > 0) step5Payload.relatives = allRelatives;
+      step5Payload.relatives = allRelatives;
 
       // Addresses — filter out the blank skeleton row
       const filledAddresses = addresses
         .filter((a) => a.label || a.line1 || a.city)
-        .map((a, i) => ({ ...a, sortOrder: i }));
-      if (filledAddresses.length > 0) step5Payload.addresses = filledAddresses;
+        .map((a, i) => ({ ...withoutUiKey(a), sortOrder: i }));
+      step5Payload.addresses = filledAddresses;
+      return step5Payload;
+  };
 
-      if (Object.keys(step5Payload).length > 0) {
-        await updateStep5(result.profileId, step5Payload);
+  const ensureAccount = async () => {
+    if (accountProfileId) return accountProfileId;
+    let result;
+    if (f.profileFor === 'Self') {
+      result = await signupSelf({
+        nameTitle: f.nameTitle, nameTitleOther: f.nameTitleOther, name: f.name,
+        email: f.email, phone: f.phone, phoneCountryCode: f.phoneCountryCode,
+        gender: f.gender, dob: f.dob, password: f.password,
+      });
+    } else {
+      result = await signupCreator({
+        creatorTitle: f.creatorTitle, creatorTitleOther: f.creatorTitleOther,
+        creatorName: f.creatorName, creatorPhone: f.creatorPhone,
+        creatorPhoneCountryCode: f.creatorPhoneCountryCode, creatorEmail: f.creatorEmail,
+        creatorGender: f.creatorGender, creatorRelation: getEffectiveCreatorRelation(f),
+        password: f.password, profileFor: f.profileFor, profileForOther: f.profileForOther,
+        nameTitle: f.nameTitle, nameTitleOther: f.nameTitleOther, name: f.name,
+        phone: f.phone, phoneCountryCode: f.phoneCountryCode, email: f.email,
+        gender: f.gender, dob: f.dob,
+      });
+    }
+    authLogin(result.accessToken, result.user, result.profileId);
+    setAccountProfileId(result.profileId);
+    setAccountOwnerId(result.user.id);
+    try {
+      const savedDraft = JSON.parse(localStorage.getItem(SIGNUP_DRAFT_KEY) || '{}');
+      localStorage.setItem(SIGNUP_DRAFT_KEY, JSON.stringify({
+        ...savedDraft,
+        version: SIGNUP_DRAFT_VERSION,
+        savedAt: new Date().toISOString(),
+        step: Math.min(step + 1, STEPS.length),
+        accountProfileId: result.profileId,
+        accountOwnerId: result.user.id,
+      }));
+    } catch {
+      // The authenticated profile remains the source of truth if device storage is unavailable.
+    }
+    setFormData((previous) => ({ ...previous, password: '', confirmPassword: '' }));
+    return result.profileId;
+  };
+
+  const saveProfileStep = async (stepNumber, profileId) => {
+    if (stepNumber === 2) {
+      const payload = createStep2Payload();
+      if (Object.keys(payload).length) await updateStep2(profileId, payload);
+      const uploaded = await uploadPendingPhotos();
+      await updateStep3(profileId, { photos: createStep3Payload(uploaded).photos });
+    } else if (stepNumber === 3) {
+      const uploaded = await uploadPendingPhotos();
+      const payload = createStep3Payload(uploaded);
+      if (Object.keys(payload).length) await updateStep3(profileId, payload);
+    } else if (stepNumber === 4) {
+      const payload = createStep4Payload();
+      if (Object.keys(payload).length) await updateStep4(profileId, payload);
+    } else if (stepNumber === 5) {
+      const payload = createStep5Payload();
+      if (Object.keys(payload).length) await updateStep5(profileId, payload);
+    }
+  };
+
+  const completeSignup = () => {
+    completionRef.current = true;
+    localStorage.removeItem(SIGNUP_DRAFT_KEY);
+    navigate('/home');
+  };
+
+  const handlePrimaryAction = async () => {
+    if (step === 1 && isMobile && f.profileFor !== 'Self' && mobileAccountPhase === 'creator' && !accountProfileId) {
+      const validationError = validateCreatorFields();
+      if (validationError) {
+        showValidationError(validationError);
+        return;
       }
+      const effectiveRelation = getEffectiveCreatorRelation(f);
+      if (effectiveRelation && !f.creatorRelation) set('creatorRelation', effectiveRelation);
+      setMobileAccountPhase('candidate');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
 
-      navigate('/home');
+    const validationError = !accountProfileId
+      ? validateStepOneMandatory()
+      : step === 2 ? validateStepTwoMandatory() : '';
+    if (validationError) {
+      showValidationError(validationError);
+      return;
+    }
+
+    setSubmitError('');
+    setLoading(true);
+    const canSaveToProfile = Boolean(accountProfileId) || f.profileFor === 'Self';
+    setSaveStatus(
+      step === 1 && f.profileFor === 'Self'
+        ? 'Creating your account…'
+        : canSaveToProfile ? 'Saving your progress…' : 'Saving draft…',
+    );
+    try {
+      let profileId = accountProfileId;
+      if (step === 1 && f.profileFor === 'Self') {
+        profileId = await ensureAccount();
+      }
+      if (step > 1 && profileId) {
+        await saveProfileStep(step, profileId);
+      }
+      if (step === STEPS.length) {
+        if (profileId) {
+          completeSignup();
+        } else {
+          await handleSignup();
+        }
+      } else {
+        setStep((previous) => previous + 1);
+        toast.success(
+          step === 1 && profileId
+            ? 'Account created. Your progress will be saved.'
+            : profileId ? 'Progress saved.' : 'Draft saved on this device.',
+        );
+      }
     } catch (err) {
-      const message = err?.response?.data?.message || 'Signup failed. Please try again.';
+      const message = err?.response?.data?.message || err?.message || 'Could not save your progress. Please try again.';
       setSubmitError(message);
       showValidationError(message);
     } finally {
       setLoading(false);
+      setSaveStatus('');
+    }
+  };
+
+  const handleSignup = async () => {
+    const validationError = accountProfileId ? '' : validateStepOneMandatory();
+    if (validationError) {
+      showValidationError(validationError);
+      return;
+    }
+    setSubmitError('');
+    setLoading(true);
+    setSaveStatus(accountProfileId ? 'Saving profile…' : 'Creating your account…');
+    try {
+      const profileId = await ensureAccount();
+      for (let stepNumber = 2; stepNumber <= STEPS.length; stepNumber += 1) {
+        await saveProfileStep(stepNumber, profileId);
+      }
+      completeSignup();
+    } catch (err) {
+      const message = err?.response?.data?.message || err?.message || 'Could not create the profile. Please try again.';
+      setSubmitError(message);
+      showValidationError(message);
+    } finally {
+      setLoading(false);
+      setSaveStatus('');
     }
   };
   const f = formData;
@@ -845,47 +932,47 @@ export function SignupScreen() {
     }
     return updated;
   });
-  const addEducation = () => setEducations((prev) => [...prev, { level: '', levelOther: '', degreeType: '', degreeTypeOther: '', fieldOfStudy: '', collegeName: '', universityName: '', collegeCity: '', collegeCountry: '', cgpa: '' }]);
+  const addEducation = () => setEducations((prev) => [...prev, { _key: createUiKey(), level: '', levelOther: '', degreeType: '', degreeTypeOther: '', fieldOfStudy: '', collegeName: '', universityName: '', collegeCity: '', collegeCountry: '', cgpa: '' }]);
   const removeEducation = (index) => setEducations((prev) => prev.filter((_, i) => i !== index));
 
   const setEmp = (index, field, value) => setEmployments((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
-  const addEmployment = () => setEmployments((prev) => [...prev, { designation: '', employerType: '', companyName: '', companyAddress: '', annualIncome: '', annualIncomeCurrency: 'INR', workCity: '', workCityOther: '', workState: '', workStateOther: '', workCountry: '', workCountryOther: '', isCurrent: false }]);
+  const addEmployment = () => setEmployments((prev) => [...prev, { _key: createUiKey(), designation: '', employerType: '', companyName: '', companyAddress: '', annualIncome: '', annualIncomeCurrency: 'INR', workCity: '', workCityOther: '', workState: '', workStateOther: '', workCountry: '', workCountryOther: '', isCurrent: false }]);
   const removeEmployment = (index) => setEmployments((prev) => prev.filter((_, i) => i !== index));
 
   const setBiz = (index, field, value) => setBusinesses((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
-  const addBusiness = () => setBusinesses((prev) => [...prev, { businessName: '', businessType: '', businessNature: '', annualTurnover: '', annualTurnoverCurrency: 'INR', employeeCount: '', businessAddress: '', isCurrent: false }]);
+  const addBusiness = () => setBusinesses((prev) => [...prev, { _key: createUiKey(), businessName: '', businessType: '', businessNature: '', annualTurnover: '', annualTurnoverCurrency: 'INR', employeeCount: '', businessAddress: '', isCurrent: false }]);
   const removeBusiness = (index) => setBusinesses((prev) => prev.filter((_, i) => i !== index));
 
   const setIncomeSrc = (index, field, value) => setIncomeSources((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
-  const addIncomeSource = () => setIncomeSources((prev) => [...prev, { source: '', amount: '', amountCurrency: 'INR' }]);
+  const addIncomeSource = () => setIncomeSources((prev) => [...prev, { _key: createUiKey(), source: '', amount: '', amountCurrency: 'INR' }]);
   const removeIncomeSource = (index) => setIncomeSources((prev) => prev.filter((_, i) => i !== index));
 
   const setSib = (index, field, value) => setSiblings((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
-  const addSibling = () => setSiblings((prev) => [...prev, { type: 'Brother', title: '', name: '', occupation: '', city: '', education: '', mobile: '', isMarried: false, spouseTitle: '', spouseName: '', spouseOccupation: '', spouseCity: '', spouseEducation: '', spouseMobile: '', filTitle: '', filName: '', filOccupation: '', filCity: '', filMobile: '' }]);
+  const addSibling = () => setSiblings((prev) => [...prev, { _key: createUiKey(), type: 'Brother', title: '', name: '', occupation: '', city: '', education: '', mobile: '', isDeceased: false, isMarried: false, spouseTitle: '', spouseName: '', spouseOccupation: '', spouseCity: '', spouseEducation: '', spouseMobile: '', spouseIsDeceased: false, filTitle: '', filName: '', filOccupation: '', filCity: '', filMobile: '', filIsDeceased: false }]);
   const removeSibling = (index) => setSiblings((prev) => prev.filter((_, i) => i !== index));
 
   const setKaka = (index, field, value) => setKakas((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
-  const addKaka = () => setKakas((prev) => [...prev, { title: '', name: '', occupation: '', city: '', mobile: '' }]);
+  const addKaka = () => setKakas((prev) => [...prev, { _key: createUiKey(), title: '', name: '', occupation: '', city: '', mobile: '', isDeceased: false }]);
   const removeKaka = (index) => setKakas((prev) => prev.filter((_, i) => i !== index));
 
   const setMama = (index, field, value) => setMamas((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
-  const addMama = () => setMamas((prev) => [...prev, { title: '', name: '', occupation: '', city: '', mobile: '' }]);
+  const addMama = () => setMamas((prev) => [...prev, { _key: createUiKey(), title: '', name: '', occupation: '', city: '', mobile: '', isDeceased: false }]);
   const removeMama = (index) => setMamas((prev) => prev.filter((_, i) => i !== index));
 
   const setFuva = (index, field, value) => setFuvas((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
-  const addFuva = () => setFuvas((prev) => [...prev, { title: '', name: '', occupation: '', city: '', mobile: '' }]);
+  const addFuva = () => setFuvas((prev) => [...prev, { _key: createUiKey(), title: '', name: '', occupation: '', city: '', mobile: '', isDeceased: false }]);
   const removeFuva = (index) => setFuvas((prev) => prev.filter((_, i) => i !== index));
 
   const setMavsa = (index, field, value) => setMavsas((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
-  const addMavsa = () => setMavsas((prev) => [...prev, { title: '', name: '', occupation: '', city: '', mobile: '' }]);
+  const addMavsa = () => setMavsas((prev) => [...prev, { _key: createUiKey(), title: '', name: '', occupation: '', city: '', mobile: '', isDeceased: false }]);
   const removeMavsa = (index) => setMavsas((prev) => prev.filter((_, i) => i !== index));
 
   const setCustomRel = (index, field, value) => setCustomRelatives((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
-  const addCustomRelative = () => setCustomRelatives((prev) => [...prev, { relation: '', title: '', name: '', occupation: '', city: '', mobile: '' }]);
+  const addCustomRelative = () => setCustomRelatives((prev) => [...prev, { _key: createUiKey(), relation: '', title: '', name: '', occupation: '', city: '', mobile: '', isDeceased: false }]);
   const removeCustomRelative = (index) => setCustomRelatives((prev) => prev.filter((_, i) => i !== index));
 
   const setAddr = (index, field, value) => setAddresses((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
-  const addAddress = () => setAddresses((prev) => [...prev, { label: '', line1: '', city: '', state: '', pincode: '' }]);
+  const addAddress = () => setAddresses((prev) => [...prev, { _key: createUiKey(), label: '', line1: '', city: '', state: '', pincode: '' }]);
   const removeAddress = (index) => setAddresses((prev) => prev.filter((_, i) => i !== index));
   const toggleHobby = (hobby) => setHobbies((prev) => prev.includes(hobby) ? prev.filter((item) => item !== hobby) : [...prev, hobby]);
 
@@ -927,7 +1014,7 @@ export function SignupScreen() {
           URL.revokeObjectURL(url);
           return;
         }
-        setPhotos((prev) => [...prev, { file, url, name: file.name, size: file.size }]);
+        setPhotos((prev) => [...prev, { _key: createUiKey(), file, url, name: file.name, size: file.size, contentType: file.type }]);
       };
       img.onerror = () => {
         setPhotoError('Could not read the image. Please try a different file.');
@@ -940,12 +1027,72 @@ export function SignupScreen() {
   const removePhoto = (index) => {
     setPhotos((prev) => {
       if (prev[index]) {
-        URL.revokeObjectURL(prev[index].url);
+        if (prev[index].file) URL.revokeObjectURL(prev[index].url);
       }
       return prev.filter((_, i) => i !== index);
     });
     setPhotoError('');
   };
+
+  useEffect(() => {
+    photosRef.current = photos;
+  }, [photos]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (completionRef.current) return;
+      if (authUser?.id && !accountProfileId) return;
+      if (accountProfileId && (!authUser?.id || authUser.id !== accountOwnerId)) return;
+      const safeFormData = { ...formData };
+      delete safeFormData.password;
+      delete safeFormData.confirmPassword;
+      const persistedPhotos = photos
+        .filter((photo) => photo.storageKey && photo.url)
+        .map((photo) => ({
+          _key: photo._key,
+          url: photo.url,
+          storageKey: photo.storageKey,
+          caption: photo.caption || photo.name,
+          name: photo.name,
+          size: photo.size,
+          contentType: photo.contentType,
+        }));
+      try {
+        localStorage.setItem(SIGNUP_DRAFT_KEY, JSON.stringify({
+          version: SIGNUP_DRAFT_VERSION,
+          savedAt: new Date().toISOString(),
+          step,
+          mobileAccountPhase,
+          accountProfileId,
+          accountOwnerId,
+          formData: safeFormData,
+          hobbies,
+          otherHobbyInput,
+          showOtherHobbyInput,
+          educations,
+          employments,
+          businesses,
+          incomeSources,
+          siblings,
+          kakas,
+          mamas,
+          fuvas,
+          mavsas,
+          customRelatives,
+          addresses,
+          photos: persistedPhotos,
+        }));
+      } catch {
+        setSaveStatus('Draft could not be saved on this device.');
+      }
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [
+    step, mobileAccountPhase, accountProfileId, accountOwnerId, authUser?.id,
+    formData, hobbies, otherHobbyInput, showOtherHobbyInput, educations,
+    employments, businesses, incomeSources, siblings, kakas, mamas, fuvas,
+    mavsas, customRelatives, addresses, photos,
+  ]);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -990,7 +1137,7 @@ export function SignupScreen() {
   ];
 
   const totalSteps = STEPS.length;
-  const completedSteps = Math.min(Math.max(step, 1), totalSteps);
+  const completedSteps = Math.min(Math.max(step - 1, 0), totalSteps);
   const completedPct = Math.round((completedSteps / totalSteps) * 100);
   const remainingSteps = totalSteps - completedSteps;
   const remainingPct = 100 - completedPct;
@@ -1112,7 +1259,7 @@ export function SignupScreen() {
 
           {f.profileFor === 'Other' && (
             <div className="mt-4 rounded-2xl border border-[#E9D5FF] bg-white/90 p-3.5">
-              <Label>Please specify your relation to the candidate</Label>
+              <Label required>Please specify your relation to the candidate</Label>
               <div className="relative">
                 <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
                 <input
@@ -1274,7 +1421,7 @@ export function SignupScreen() {
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="sm:col-span-2">
-                    <Label>Your Full Name</Label>
+                    <Label required>Your Full Name</Label>
                     <div className="flex gap-2">
                       <TitleSelect value={f.creatorTitle} onChange={handleCreatorTitleChange} />
                       <div className="relative flex-1">
@@ -1295,7 +1442,7 @@ export function SignupScreen() {
                     )}
                   </div>
                   <div>
-                    <Label>Your Relation to Candidate</Label>
+                    <Label required>Your Relation to Candidate</Label>
                     <Select value={f.creatorRelation} onValueChange={(v) => set('creatorRelation', v)}>
                       <SelectTrigger><SelectValue placeholder="Select relation of creator with candidate" /></SelectTrigger>
                       <SelectContent>
@@ -1306,7 +1453,7 @@ export function SignupScreen() {
                     </Select>
                   </div>
                   <div>
-                    <Label>Gender</Label>
+                    <Label required>Gender</Label>
                     <ButtonGroup options={GENDER_OPTIONS} value={f.creatorGender} onChange={handleCreatorGenderChange} />
                   </div>
                   <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1356,7 +1503,7 @@ export function SignupScreen() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <Label>Your Login Password <span className="text-[#9CA3AF] font-normal">- your account only</span></Label>
+                    <Label required>Your Login Password <span className="text-[#9CA3AF] font-normal">- your account only</span></Label>
                     <div className="relative">
                       <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
                       <input
@@ -1376,7 +1523,7 @@ export function SignupScreen() {
                     )}
                   </div>
                   <div>
-                    <Label>Confirm Your Password</Label>
+                    <Label required>Confirm Your Password</Label>
                     <div className="relative">
                       <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
                       <input
@@ -1483,7 +1630,7 @@ export function SignupScreen() {
               </div>
 
               <div>
-                <Label>Full Name</Label>
+                <Label required>Full Name</Label>
                 <div className="flex gap-2">
                   <TitleSelect value={f.nameTitle} onChange={handleCandidateTitleChange} />
                   <div className="relative flex-1">
@@ -1548,11 +1695,11 @@ export function SignupScreen() {
 
               <div className="grid grid-cols-1 sm:grid-cols-[220px_280px] gap-3 sm:justify-start">
                 <div>
-                  <Label>Gender</Label>
+                  <Label required>Gender</Label>
                       <ButtonGroup options={GENDER_OPTIONS} value={f.gender} onChange={handleCandidateGenderChange} />
                 </div>
                 <div>
-                  <Label>Date of Birth</Label>
+                  <Label required>Date of Birth</Label>
                   <input type="date" value={f.dob} onChange={(e) => set('dob', e.target.value)} max={candidateDobMax} className={inputCls} />
                   <p className="mt-1 text-[11px] text-[#6B7280]">Minimum age: {f.gender === 'Female' ? '18' : '21'} years</p>
                 </div>
@@ -1562,7 +1709,7 @@ export function SignupScreen() {
             {f.profileFor === 'Self' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <Label>Password</Label>
+                  <Label required>Password</Label>
                   <div className="relative">
                     <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
                     <input
@@ -1582,7 +1729,7 @@ export function SignupScreen() {
                   )}
                 </div>
                 <div>
-                  <Label>Confirm Password</Label>
+                  <Label required>Confirm Password</Label>
                   <div className="relative">
                     <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
                     <input
@@ -1612,17 +1759,18 @@ export function SignupScreen() {
     if (step === 1) return null;
 
     if (step === 2) return (
-      <div className="space-y-4">
-        <div>
-          <div className="flex items-center gap-2.5 mb-4 max-lg:hidden">
-            <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] flex items-center justify-center flex-shrink-0">
-              <Heart className="w-3.5 h-3.5 text-[#6C5CE7]" />
-            </div>
-            <span className="text-sm font-bold text-[#1A1A1A]">Personal &amp; Cultural Details</span>
-          </div>
+      <div className="space-y-3">
+        <SignupSectionCard
+          icon={Heart}
+          title="Culture & current residence"
+          description="Community, language, traditions and where you live"
+          summary={f.currentCity || f.currentCityOther ? `${f.community} · ${f.currentCity || f.currentCityOther}` : undefined}
+          complete={Boolean(f.community && f.motherTongue && f.currentCountry && (f.currentCity || f.currentCityOther))}
+          defaultOpen
+        >
           <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-4 max-lg:gap-5">
             <div>
-              <Label>Community</Label>
+              <Label required>Community</Label>
               <Select value={f.community} onValueChange={(v) => set('community', v)}>
                 <SelectTrigger><SelectValue placeholder="Select community" /></SelectTrigger>
                 <SelectContent>
@@ -1663,7 +1811,7 @@ export function SignupScreen() {
               </Select>
             </div>
             <div>
-              <Label>Mother Tongue</Label>
+              <Label required>Mother Tongue</Label>
               <SelectWithOtherInput
                 value={f.motherTongue}
                 onValueChange={(v) => set('motherTongue', v)}
@@ -1686,7 +1834,7 @@ export function SignupScreen() {
               </Select>
             </div>
             <div className="col-span-2 max-lg:col-span-1">
-              <Label>Current Residence</Label>
+              <Label required>Current Residence</Label>
               <LocationSelect
                 prefix="current"
                 values={f}
@@ -1695,8 +1843,16 @@ export function SignupScreen() {
               />
             </div>
           </div>
+        </SignupSectionCard>
 
-          <div className="mt-6">
+        <SignupSectionCard
+          icon={User}
+          title="Profile introduction & photos"
+          description="Add a short introduction and up to four recent photos"
+          summary={f.about || photos.length ? `${f.about ? 'Introduction added' : 'No introduction'} · ${photos.length} photo${photos.length === 1 ? '' : 's'}` : undefined}
+          complete={Boolean(f.about || photos.length)}
+        >
+          <div>
             <Label>About Yourself</Label>
             <textarea
               value={f.about}
@@ -1716,7 +1872,7 @@ export function SignupScreen() {
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {photos.map((photo, index) => (
-                <div key={index} className="relative aspect-square rounded-xl overflow-hidden border-2 border-[#6C5CE7] group">
+                <div key={photo._uiKey || photo._key || index} className="relative aspect-square rounded-xl overflow-hidden border-2 border-[#6B1428] group">
                   <img src={photo.url} alt={`Photo ${index + 1}`} className="w-full h-full object-cover" />
                   {index === 0 && (
                     <span className="absolute top-1.5 left-1.5 bg-[#6C5CE7] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
@@ -1761,25 +1917,24 @@ export function SignupScreen() {
               </p>
             )}
           </div>
-        </div>
+        </SignupSectionCard>
 
-        <div className="h-px bg-[#F3F4F6]" />
-
-        <div>
-          <div className="flex items-center gap-2.5 mb-4">
-            <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] flex items-center justify-center flex-shrink-0">
-              <BookOpen className="w-3.5 h-3.5 text-[#6C5CE7]" />
-            </div>
-            <span className="text-sm font-bold text-[#1A1A1A]">Birth Details for Kundali</span>
-          </div>
+        <SignupSectionCard
+          icon={BookOpen}
+          title="Birth details for Kundali"
+          description="Exact birth details are required for astrological calculations"
+          summary={f.birthPlace && f.birthTime ? `${f.birthPlace} · ${f.birthTime}` : undefined}
+          complete={Boolean(f.birthName && f.birthPlace && f.birthTime)}
+          defaultOpen
+        >
           <div className="space-y-4">
             <div>
-              <Label>Birth Name <span className="text-[#9CA3AF] font-normal">(as per records / kundali)</span></Label>
+              <Label required>Birth Name <span className="text-[#9CA3AF] font-normal">(as per records / kundali)</span></Label>
               <input type="text" value={f.birthName || ''} onChange={(e) => set('birthName', e.target.value)} placeholder="Full birth name or birth name initial" className={inputCls} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <Label>Birth Place</Label>
+                <Label required>Birth Place</Label>
                 <BirthPlaceAutocomplete
                   value={f.birthPlace}
                   latitude={f.birthLatitude}
@@ -1795,7 +1950,7 @@ export function SignupScreen() {
                 />
               </div>
               <div>
-                <Label>Birth Time</Label>
+                <Label required>Birth Time</Label>
                 <BirthTimeInput value={f.birthTime} onChange={(value) => set('birthTime', value)} />
               </div>
             </div>
@@ -1804,7 +1959,7 @@ export function SignupScreen() {
               candidate&apos;s date, selected birth place and exact birth time.
             </p>
           </div>
-        </div>
+        </SignupSectionCard>
 
       </div>
     );
@@ -2068,9 +2223,12 @@ export function SignupScreen() {
                     className="flex items-center gap-2 text-sm font-semibold text-white px-6 py-3 rounded-xl hover:opacity-90 transition-opacity disabled:opacity-60"
                     style={{ background: primaryBtnGradient, boxShadow: primaryBtnShadow, fontFamily: brandFont }}
                   >
-                    {step < STEPS.length ? <>Continue <ChevronRight className="w-4 h-4" /></> : loading ? 'Creating…' : <>Create Profile <Check className="w-4 h-4" /></>}
+                    {loading ? saveStatus : step < STEPS.length ? <>Continue <ChevronRight className="w-4 h-4" /></> : <>Create Profile <Check className="w-4 h-4" /></>}
                   </button>
                 </div>
+                {saveStatus && !loading && (
+                  <p className="text-center text-xs text-[#6B7280]">{saveStatus}</p>
+                )}
               </div>
             </motion.div>
           </div>
@@ -2079,7 +2237,7 @@ export function SignupScreen() {
 
       {isMobile && !(step === 1 && showProfileForPrompt) && (
         <MobileSignupFooter
-          primaryLabel={step < STEPS.length ? mobileStepCopy.nextLabel : (loading ? 'Creating…' : 'Create Profile')}
+          primaryLabel={loading ? saveStatus : (step < STEPS.length ? mobileStepCopy.nextLabel : 'Create Profile')}
           onPrimary={handlePrimaryAction}
           onBack={handleMobileBack}
           showBack={step > 1 || (step === 1 && f.profileFor !== 'Self' && mobileAccountPhase === 'candidate')}
@@ -2123,7 +2281,7 @@ export function SignupScreen() {
                     className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white hover:opacity-90 transition-opacity disabled:opacity-60"
                     style={{ background: primaryBtnGradient, boxShadow: primaryBtnShadow, fontFamily: brandFont }}
                   >
-                    {loading ? 'Creating…' : 'Yes, Create Profile'}
+                    {loading ? saveStatus : 'Yes, Create Profile'}
                   </button>
                 </div>
               </div>

@@ -60,7 +60,7 @@ export function PhoneLabelWithWhatsAppOtp({
   );
 }
 
-function PhoneCodeSelect({ value, options, onChange }) {
+export function PhoneCodeSelect({ value, options, onChange }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const rootRef = useRef(null);

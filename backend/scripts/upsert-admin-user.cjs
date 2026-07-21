@@ -13,11 +13,8 @@
  * If an older local account admin@waniconnect.com exists and the target email
  * does not, that row is renamed to the new email (password updated).
  */
-const path = require('path');
-require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
-
-const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
+const { createPrismaClient } = require('./lib/create-prisma-client');
 
 const DEFAULT_EMAIL = 'superadmin@waniconnect.com';
 const LEGACY_EMAIL = 'admin@waniconnect.com';
@@ -53,7 +50,7 @@ async function main() {
     process.exit(1);
   }
 
-  const prisma = new PrismaClient();
+  const { prisma, pool } = createPrismaClient();
   try {
     const passwordHash = await bcrypt.hash(plainPassword, 12);
     const existingTarget = await prisma.user.findUnique({ where: { email } });
@@ -133,6 +130,7 @@ async function main() {
     console.log('Login at /admin/login with this email and the password you set.');
   } finally {
     await prisma.$disconnect();
+    await pool.end();
   }
 }
 

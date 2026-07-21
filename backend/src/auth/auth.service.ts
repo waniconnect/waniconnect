@@ -10,7 +10,7 @@ import {
 	ProfileFor,
 	Role,
 	User,
-} from '@prisma/client';
+} from '../prisma/client';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { randomInt } from 'crypto';
@@ -23,6 +23,24 @@ import { SignupSelfDto } from './dto/signup-self.dto';
 type LoginDto = {
 	identifier: string;
 	password: string;
+	phoneCountryCode?: string;
+};
+
+type WhatsAppLoginSendDto = {
+	phone: string;
+	phoneCountryCode?: string;
+};
+
+type WhatsAppLoginVerifyDto = WhatsAppLoginSendDto & {
+	code: string;
+};
+
+type EmailLoginSendDto = {
+	email: string;
+};
+
+type EmailLoginVerifyDto = EmailLoginSendDto & {
+	code: string;
 };
 
 type SendOtpDto = {
@@ -178,12 +196,18 @@ export class AuthService {
 			? this.normalizeEmail(identifier)
 			: null;
 		const maybePhone = this.normalizePhone(identifier);
+		const phoneCountryCode = dto.phoneCountryCode
+			? this.normalizeCountryCode(dto.phoneCountryCode)
+			: null;
 
 		const user = await this.prisma.user.findFirst({
 			where: {
 				OR: [
 					...(maybeEmail ? [{ email: maybeEmail }] : []),
-					{ phone: maybePhone },
+					{
+						phone: maybePhone,
+						...(phoneCountryCode ? { phoneCountryCode } : {}),
+					},
 				],
 			},
 		});
@@ -213,6 +237,228 @@ export class AuthService {
 
 		return {
 			user: this.safeUser(user),
+			profileId,
+			accessToken: await this.signToken(user),
+		};
+	}
+
+	async sendWhatsAppLoginOtp(dto: WhatsAppLoginSendDto) {
+		const phone = this.normalizePhone(dto.phone);
+		const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
+		const toE164 = this.whatsAppService.buildE164(phoneCountryCode, phone);
+
+		const user = await this.prisma.user.findFirst({
+			where: {
+				phone,
+				phoneCountryCode,
+				isActive: true,
+				isBanned: false,
+				role: { in: [Role.CANDIDATE, Role.CREATOR] },
+			},
+		});
+
+		// Keep this response generic so the endpoint cannot be used to enumerate accounts.
+		if (!user) {
+			return {
+				success: true,
+				message: 'If an eligible account exists, a WhatsApp OTP has been sent.',
+			};
+		}
+
+		await this.assertOtpSendRateLimit({
+			userId: user.id,
+			purpose: OtpPurpose.LOGIN,
+		});
+
+		const code = this.generateOtpCode();
+		const otpRecord = await this.prisma.otpCode.create({
+			data: {
+				userId: user.id,
+				phone,
+				phoneCountryCode,
+				purpose: OtpPurpose.LOGIN,
+				code,
+				expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+			},
+		});
+
+		try {
+			const sendResult = await this.whatsAppService.sendOtp({ toE164, code });
+			return {
+				success: true,
+				message: sendResult.usedDevBypass
+					? 'OTP generated (WhatsApp not ready — use Dev OTP)'
+					: 'WhatsApp OTP sent',
+				...(sendResult.usedDevBypass ? { devOtp: code } : {}),
+			};
+		} catch (error) {
+			await this.prisma.otpCode.deleteMany({ where: { id: otpRecord.id } });
+			throw error;
+		}
+	}
+
+	async verifyWhatsAppLoginOtp(dto: WhatsAppLoginVerifyDto) {
+		const phone = this.normalizePhone(dto.phone);
+		const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
+		const code = String(dto.code || '').replace(/\D/g, '');
+		if (code.length !== 6) {
+			throw new BadRequestException('Enter the 6-digit OTP');
+		}
+
+		const user = await this.prisma.user.findFirst({
+			where: {
+				phone,
+				phoneCountryCode,
+				isActive: true,
+				isBanned: false,
+				role: { in: [Role.CANDIDATE, Role.CREATOR] },
+			},
+		});
+		if (!user) {
+			throw new UnauthorizedException('Invalid or expired OTP');
+		}
+
+		const otp = await this.prisma.otpCode.findFirst({
+			where: {
+				userId: user.id,
+				phone,
+				phoneCountryCode,
+				purpose: OtpPurpose.LOGIN,
+				code,
+				used: false,
+				expiresAt: { gt: new Date() },
+			},
+			orderBy: { createdAt: 'desc' },
+		});
+		if (!otp) {
+			throw new UnauthorizedException('Invalid or expired OTP');
+		}
+
+		const consumed = await this.prisma.otpCode.updateMany({
+			where: { id: otp.id, used: false },
+			data: { used: true },
+		});
+		if (consumed.count !== 1) {
+			throw new UnauthorizedException('Invalid or expired OTP');
+		}
+
+		if (!user.phoneVerified) {
+			await this.prisma.user.update({
+				where: { id: user.id },
+				data: { phoneVerified: true },
+			});
+		}
+
+		const profileId = await this.findProfileIdForUser(user.id, user.role);
+		return {
+			user: this.safeUser({ ...user, phoneVerified: true }),
+			profileId,
+			accessToken: await this.signToken(user),
+		};
+	}
+
+	async sendEmailLoginOtp(dto: EmailLoginSendDto) {
+		if (!dto.email?.trim() || !dto.email.includes('@')) {
+			throw new BadRequestException('Enter a valid email address');
+		}
+		const email = this.normalizeEmail(dto.email);
+		const user = await this.prisma.user.findFirst({
+			where: {
+				email,
+				isActive: true,
+				isBanned: false,
+				role: { in: [Role.CANDIDATE, Role.CREATOR] },
+			},
+		});
+
+		// Keep this response generic so the endpoint cannot be used to enumerate accounts.
+		if (!user) {
+			return {
+				success: true,
+				message: 'If an eligible account exists, an email OTP has been sent.',
+			};
+		}
+
+		await this.assertOtpSendRateLimit({
+			userId: user.id,
+			purpose: OtpPurpose.LOGIN,
+		});
+
+		const code = this.generateOtpCode();
+		const otpRecord = await this.prisma.otpCode.create({
+			data: {
+				userId: user.id,
+				email,
+				purpose: OtpPurpose.LOGIN,
+				code,
+				expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+			},
+		});
+
+		try {
+			await this.emailService.sendLoginOtpEmail(email, code);
+			return { success: true, message: 'Email OTP sent' };
+		} catch (error) {
+			await this.prisma.otpCode.deleteMany({ where: { id: otpRecord.id } });
+			throw error;
+		}
+	}
+
+	async verifyEmailLoginOtp(dto: EmailLoginVerifyDto) {
+		if (!dto.email?.trim() || !dto.email.includes('@')) {
+			throw new BadRequestException('Enter a valid email address');
+		}
+		const email = this.normalizeEmail(dto.email);
+		const code = String(dto.code || '').replace(/\D/g, '');
+		if (code.length !== 6) {
+			throw new BadRequestException('Enter the 6-digit OTP');
+		}
+
+		const user = await this.prisma.user.findFirst({
+			where: {
+				email,
+				isActive: true,
+				isBanned: false,
+				role: { in: [Role.CANDIDATE, Role.CREATOR] },
+			},
+		});
+		if (!user) {
+			throw new UnauthorizedException('Invalid or expired OTP');
+		}
+
+		const otp = await this.prisma.otpCode.findFirst({
+			where: {
+				userId: user.id,
+				email,
+				purpose: OtpPurpose.LOGIN,
+				code,
+				used: false,
+				expiresAt: { gt: new Date() },
+			},
+			orderBy: { createdAt: 'desc' },
+		});
+		if (!otp) {
+			throw new UnauthorizedException('Invalid or expired OTP');
+		}
+
+		const consumed = await this.prisma.otpCode.updateMany({
+			where: { id: otp.id, used: false },
+			data: { used: true },
+		});
+		if (consumed.count !== 1) {
+			throw new UnauthorizedException('Invalid or expired OTP');
+		}
+
+		if (!user.emailVerified) {
+			await this.prisma.user.update({
+				where: { id: user.id },
+				data: { emailVerified: true },
+			});
+		}
+
+		const profileId = await this.findProfileIdForUser(user.id, user.role);
+		return {
+			user: this.safeUser({ ...user, emailVerified: true }),
 			profileId,
 			accessToken: await this.signToken(user),
 		};
@@ -669,88 +915,136 @@ export class AuthService {
 	}
 
 	/**
-	 * Step 1 of forgot-password flow.
-	 * Looks up a user by email, generates a PASSWORD_RESET OTP, and delivers it
-	 * via email only (no SMS in current environment).
+	 * Step 1 of forgot-password flow. Delivers a PASSWORD_RESET OTP through
+	 * email or WhatsApp while keeping account lookup responses generic.
 	 */
-	async sendPasswordResetOtp(dto: { identifier: string }) {
+	async sendPasswordResetOtp(dto: {
+		identifier: string;
+		phoneCountryCode?: string;
+		channel?: 'email' | 'whatsapp';
+	}) {
 		const identifier = dto.identifier?.trim();
 		if (!identifier) {
-			throw new BadRequestException('Email is required');
+			throw new BadRequestException('Email or phone number is required');
 		}
 
-		if (!identifier.includes('@')) {
+		const channel = dto.channel
+			|| (identifier.includes('@') ? 'email' : 'whatsapp');
+		const email = channel === 'email'
+			? this.normalizeEmail(identifier)
+			: undefined;
+		const phone = channel === 'whatsapp'
+			? this.normalizePhone(identifier)
+			: undefined;
+		const phoneCountryCode = channel === 'whatsapp'
+			? this.normalizeCountryCode(dto.phoneCountryCode)
+			: undefined;
+
+		if (channel === 'email' && (!email || !email.includes('@'))) {
 			throw new BadRequestException('Please enter a valid email address');
 		}
-
-		const email = this.normalizeEmail(identifier);
-		try {
-			await this.assertOtpSendRateLimit({
-				email,
-				purpose: OtpPurpose.PASSWORD_RESET,
-			});
-		} catch {
-			return { success: true, message: 'If that account exists, an OTP has been sent.' };
+		if (channel === 'whatsapp' && !phone) {
+			throw new BadRequestException('Please enter a valid phone number');
 		}
 
 		const user = await this.prisma.user.findFirst({
-			where: {
-				email,
-			},
+			where: channel === 'email'
+				? { email }
+				: { phone, phoneCountryCode },
 		});
+		const genericResponse = {
+			success: true,
+			message: 'If that account exists, a password reset OTP has been sent.',
+		};
 
-		// Always return success to prevent user enumeration attacks
 		if (!user || user.isBanned || !user.isActive) {
-			return { success: true, message: 'If that account exists, an OTP has been sent.' };
+			return genericResponse;
+		}
+
+		try {
+			await this.assertOtpSendRateLimit({
+				userId: user.id,
+				purpose: OtpPurpose.PASSWORD_RESET,
+			});
+		} catch {
+			return genericResponse;
 		}
 
 		const code = this.generateOtpCode();
-		const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-
 		const otpRecord = await this.prisma.otpCode.create({
 			data: {
 				userId: user.id,
 				email,
+				phone,
+				phoneCountryCode,
 				purpose: OtpPurpose.PASSWORD_RESET,
 				code,
-				expiresAt,
+				expiresAt: new Date(Date.now() + 10 * 60 * 1000),
 			},
 		});
 
 		try {
-			await this.emailService.sendPasswordResetEmail(email, code);
+			if (channel === 'email') {
+				await this.emailService.sendPasswordResetEmail(email!, code);
+				return genericResponse;
+			}
+
+			const sendResult = await this.whatsAppService.sendOtp({
+				toE164: this.whatsAppService.buildE164(phoneCountryCode!, phone!),
+				code,
+			});
+			return {
+				...genericResponse,
+				...(sendResult.usedDevBypass ? { devOtp: code } : {}),
+			};
 		} catch (error) {
 			await this.prisma.otpCode.deleteMany({ where: { id: otpRecord.id } });
 			throw error;
 		}
-
-		return { success: true, message: 'If that account exists, an OTP has been sent.' };
 	}
 
 	/**
 	 * Step 2 of forgot-password flow (atomic verify + reset).
-	 * Verifies the PASSWORD_RESET OTP and updates the password in one transaction.
 	 */
-	async resetPassword(dto: { identifier: string; code: string; newPassword: string }) {
+	async resetPassword(dto: {
+		identifier: string;
+		phoneCountryCode?: string;
+		channel?: 'email' | 'whatsapp';
+		code: string;
+		newPassword: string;
+	}) {
 		const identifier = dto.identifier?.trim();
-		if (!identifier || !dto.code || !dto.newPassword) {
-			throw new BadRequestException('identifier, code, and newPassword are required');
+		const code = String(dto.code || '').replace(/\D/g, '');
+		if (!identifier || code.length !== 6 || !dto.newPassword) {
+			throw new BadRequestException('identifier, 6-digit code, and newPassword are required');
 		}
-		if (!identifier.includes('@')) {
-			throw new BadRequestException('Please enter a valid email address');
-		}
-		if (dto.newPassword.length < 8) {
-			throw new BadRequestException('Password must be at least 8 characters');
+		if (
+			dto.newPassword.length < 8
+			|| !/[0-9]/.test(dto.newPassword)
+			|| !/[^a-zA-Z0-9]/.test(dto.newPassword)
+		) {
+			throw new BadRequestException(
+				'Password must have at least 8 characters, 1 number, and 1 special character',
+			);
 		}
 
-		const email = this.normalizeEmail(identifier);
+		const channel = dto.channel
+			|| (identifier.includes('@') ? 'email' : 'whatsapp');
+		const email = channel === 'email'
+			? this.normalizeEmail(identifier)
+			: undefined;
+		const phone = channel === 'whatsapp'
+			? this.normalizePhone(identifier)
+			: undefined;
+		const phoneCountryCode = channel === 'whatsapp'
+			? this.normalizeCountryCode(dto.phoneCountryCode)
+			: undefined;
 
 		const user = await this.prisma.user.findFirst({
-			where: {
-				email,
-			},
+			where: channel === 'email'
+				? { email }
+				: { phone, phoneCountryCode },
 		});
-
 		if (!user || user.isBanned || !user.isActive) {
 			throw new UnauthorizedException('Invalid or expired reset code');
 		}
@@ -758,31 +1052,34 @@ export class AuthService {
 		const otpRecord = await this.prisma.otpCode.findFirst({
 			where: {
 				userId: user.id,
-				email,
+				...(channel === 'email'
+					? { email }
+					: { phone, phoneCountryCode }),
 				purpose: OtpPurpose.PASSWORD_RESET,
-				code: dto.code,
+				code,
 				used: false,
 				expiresAt: { gt: new Date() },
 			},
 			orderBy: { createdAt: 'desc' },
 		});
-
 		if (!otpRecord) {
 			throw new UnauthorizedException('Invalid or expired reset code');
 		}
 
 		const passwordHash = await bcrypt.hash(dto.newPassword, 10);
-
-		await this.prisma.$transaction([
-			this.prisma.otpCode.update({
-				where: { id: otpRecord.id },
+		await this.prisma.$transaction(async (tx) => {
+			const consumed = await tx.otpCode.updateMany({
+				where: { id: otpRecord.id, used: false },
 				data: { used: true },
-			}),
-			this.prisma.user.update({
+			});
+			if (consumed.count !== 1) {
+				throw new UnauthorizedException('Invalid or expired reset code');
+			}
+			await tx.user.update({
 				where: { id: user.id },
 				data: { passwordHash },
-			}),
-		]);
+			});
+		});
 
 		return { success: true, message: 'Password reset successfully' };
 	}

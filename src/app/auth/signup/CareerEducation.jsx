@@ -18,8 +18,9 @@ import {
   EXPECTED_COMPLETION_YEAR_OPTIONS,
   NOT_WORKING_REASON_OPTIONS,
 } from '../../../config/constants';
+import { SignupSectionCard } from './SignupSectionCard';
 
-const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] focus:outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10 transition-all';
+const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-white focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
 
 function Label({ children }) {
   return <label className="block text-xs font-semibold text-[#374151] mb-1.5">{children}</label>;
@@ -33,10 +34,11 @@ function ButtonGroup({ options, value, onChange }) {
           key={opt}
           type="button"
           onClick={() => onChange(value === opt ? '' : opt)}
+          aria-pressed={value === opt}
           className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-all border ${
             value === opt
-              ? 'bg-[#6C5CE7] border-[#6C5CE7] text-white'
-              : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:border-[#6C5CE7] hover:text-[#6C5CE7]'
+              ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm'
+              : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'
           }`}
         >
           {opt}
@@ -53,11 +55,22 @@ export function SignupStep4({
   businesses, setBiz, addBusiness, removeBusiness,
   incomeSources, setIncomeSrc, addIncomeSource, removeIncomeSource,
 }) {
+  const completedEducations = educations.filter((education) => education.level).length;
+  const employmentComplete = Boolean(f.employmentStatus);
+  const incomeComplete = incomeSources.some((source) => source.source);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
 
       {/* ── Education ── */}
-      <div>
+      <SignupSectionCard
+        icon={GraduationCap}
+        title="Education"
+        description="Add qualifications from school through your highest degree"
+        summary={completedEducations ? `${completedEducations} qualification${completedEducations === 1 ? '' : 's'} added` : undefined}
+        complete={completedEducations > 0}
+        defaultOpen
+      >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] flex items-center justify-center flex-shrink-0">
@@ -76,7 +89,7 @@ export function SignupStep4({
 
         <div className="space-y-4">
           {educations.map((edu, idx) => (
-            <div key={idx} className="relative border border-[#E5E7EB] rounded-xl p-4 bg-[#FAFAFA]">
+            <div key={edu._uiKey || edu._key || idx} className="relative border border-[#E5E7EB] rounded-xl p-4 bg-white">
               {educations.length > 1 && (
                 <button
                   type="button"
@@ -196,18 +209,17 @@ export function SignupStep4({
             </div>
           ))}
         </div>
-      </div>
-
-      <div className="h-px bg-[#F3F4F6]" />
+      </SignupSectionCard>
 
       {/* ── Employment ── */}
-      <div>
-        <div className="flex items-center gap-2.5 mb-4 max-lg:hidden">
-          <div className="w-7 h-7 rounded-lg bg-[#F5F3FF] flex items-center justify-center flex-shrink-0">
-            <Briefcase className="w-3.5 h-3.5 text-[#6C5CE7]" />
-          </div>
-          <span className="text-sm font-bold text-[#1A1A1A]">Employment</span>
-        </div>
+      <SignupSectionCard
+        icon={Briefcase}
+        title="Employment"
+        description="Choose a status to see only the questions relevant to you"
+        summary={employmentComplete ? f.employmentStatus : undefined}
+        complete={employmentComplete}
+        defaultOpen={completedEducations > 0}
+      >
 
         <div className="mb-5">
           <Label>Employment Status</Label>
@@ -274,7 +286,7 @@ export function SignupStep4({
         {f.employmentStatus === 'Employed' && (
           <div className="space-y-3">
             {employments.map((emp, idx) => (
-              <div key={idx} className="relative border border-[#E5E7EB] rounded-xl p-4 bg-[#FAFAFA]">
+              <div key={emp._uiKey || emp._key || idx} className="relative border border-[#E5E7EB] rounded-xl p-4 bg-white">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md ${
@@ -348,7 +360,7 @@ export function SignupStep4({
         {f.employmentStatus === 'Business Owner' && (
           <div className="space-y-3">
             {businesses.map((biz, idx) => (
-              <div key={idx} className="relative border border-[#E5E7EB] rounded-xl p-4 bg-[#FAFAFA]">
+              <div key={biz._uiKey || biz._key || idx} className="relative border border-[#E5E7EB] rounded-xl p-4 bg-white">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md ${
@@ -485,13 +497,17 @@ export function SignupStep4({
             <p className="text-sm text-[#9CA3AF]">Select your employment status above to continue</p>
           </div>
         )}
-      </div>
+      </SignupSectionCard>
 
       {/* ── Additional Income Sources ── */}
       {f.employmentStatus !== '' && (
-        <>
-          <div className="h-px bg-[#F3F4F6]" />
-          <div>
+          <SignupSectionCard
+            icon={Briefcase}
+            title="Additional income sources"
+            description="Optional income such as rent, investments, freelance or pension"
+            summary={incomeComplete ? `${incomeSources.filter((source) => source.source).length} source${incomeSources.filter((source) => source.source).length === 1 ? '' : 's'} added` : undefined}
+            complete={incomeComplete}
+          >
             <div className="flex items-center justify-between mb-4">
               <div>
                 <p className="text-sm font-bold text-[#1A1A1A]">Additional Income Sources</p>
@@ -513,7 +529,7 @@ export function SignupStep4({
             ) : (
               <div className="space-y-3">
                 {incomeSources.map((src, idx) => (
-                  <div key={idx} className="flex gap-3 items-start border border-[#E5E7EB] rounded-xl p-3.5 bg-[#FAFAFA]">
+                  <div key={src._uiKey || src._key || idx} className="flex gap-3 items-start border border-[#E5E7EB] rounded-xl p-3.5 bg-white">
                     <div className="flex-1 grid grid-cols-2 gap-3">
                       <div>
                         <Label>Source</Label>
@@ -560,8 +576,7 @@ export function SignupStep4({
                 ))}
               </div>
             )}
-          </div>
-        </>
+          </SignupSectionCard>
       )}
     </div>
   );

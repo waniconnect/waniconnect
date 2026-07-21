@@ -6,7 +6,7 @@
 # ---------------------------------------------------------------------------
 
 # ── Stage 1: builder ───────────────────────────────────────────────────────
-FROM cgr.dev/chainguard/node:latest-dev AS builder
+FROM cgr.dev/chainguard/node:24-dev AS builder
 
 WORKDIR /app
 
@@ -25,7 +25,7 @@ RUN npm prune --omit=dev
 
 
 # ── Stage 2: runner ────────────────────────────────────────────────────────
-FROM cgr.dev/chainguard/node:latest-dev AS runner
+FROM cgr.dev/chainguard/node:24-dev AS runner
 
 WORKDIR /app
 
@@ -37,11 +37,16 @@ RUN apk upgrade --no-cache
 # Bring in production dependencies from the builder stage
 COPY --from=builder /app/node_modules ./node_modules
 
-# Prisma schema + generated client (needed at runtime)
+# Prisma schema + config (needed for migrate deploy + client)
 COPY prisma ./prisma
+COPY prisma.config.ts ./prisma.config.ts
 
 # Compiled NestJS output
 COPY --from=builder /app/dist ./dist
+
+# Ops scripts (admin upsert, seeds) + generated Prisma client for tsx scripts
+COPY --from=builder /app/scripts ./scripts
+COPY --from=builder /app/src/generated ./src/generated
 
 # Chat attachment storage directory
 RUN mkdir -p storage/chat

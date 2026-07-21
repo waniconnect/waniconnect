@@ -12,7 +12,7 @@ import {
   ChatModerationState,
   InteractionType,
   NotificationType,
-} from '@prisma/client';
+} from '../prisma/client';
 import { randomUUID } from 'crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';

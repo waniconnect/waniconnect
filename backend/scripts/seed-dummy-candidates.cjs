@@ -16,11 +16,14 @@
  *   --replace           Delete existing dummy users for this prefix, then re-seed
  *   --force             Allow seeding when dummy users already exist (without deleting)
  */
+require('tsx/cjs');
 require('dotenv').config();
-const { PrismaClient, Role, ProfileFor, SiblingType, RelativeCategory } = require('@prisma/client');
+const { Role, ProfileFor, SiblingType, RelativeCategory } = require('../src/generated/prisma/client');
 const bcrypt = require('bcryptjs');
+const { createPrismaClient } = require('./lib/create-prisma-client');
 
-const prisma = new PrismaClient();
+let prisma;
+let pool;
 
 const MALE_FIRST = [
   'Aarav', 'Vivaan', 'Aditya', 'Arjun', 'Sai', 'Reyansh', 'Krishna', 'Ishaan',
@@ -618,6 +621,7 @@ function buildRelatedCreates({ i, gender, last, loc, nativeLoc, employmentStatus
 }
 
 async function main() {
+  ({ prisma, pool } = createPrismaClient());
   const opts = parseArgs(process.argv.slice(2));
 
   if (!process.env.DATABASE_URL) {
@@ -722,5 +726,6 @@ main()
     process.exit(1);
   })
   .finally(async () => {
-    await prisma.$disconnect();
+    if (prisma) await prisma.$disconnect();
+    if (pool) await pool.end();
   });

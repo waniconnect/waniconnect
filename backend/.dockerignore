@@ -1,0 +1,10 @@
+node_modules
+dist
+backups
+storage
+.env
+.env.*
+*.md
+test
+coverage
+src/generated

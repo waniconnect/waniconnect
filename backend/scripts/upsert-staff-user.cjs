@@ -1,8 +1,10 @@
-const { PrismaClient, Role } = require('@prisma/client');
+require('tsx/cjs');
 const bcrypt = require('bcryptjs');
+const { Role } = require('../src/generated/prisma/client');
+const { createPrismaClient } = require('./lib/create-prisma-client');
 
 async function main() {
-  const prisma = new PrismaClient();
+  const { prisma, pool } = createPrismaClient();
   try {
     const email = 'staff@waniconnect.com';
     const plainPassword = 'staff';
@@ -38,6 +40,7 @@ async function main() {
     console.log('Staff user ready:', user);
   } finally {
     await prisma.$disconnect();
+    await pool.end();
   }
 }
 
