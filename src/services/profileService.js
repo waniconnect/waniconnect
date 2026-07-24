@@ -77,3 +77,58 @@ export async function deleteProfilePhoto(storageKey) {
   await api.delete('/upload/profile-photo', { data: { storageKey } });
 }
 
+export async function getBiodataImportAvailability() {
+  const res = await api.get('/biodata-imports/availability');
+  return res.data;
+}
+
+export async function createBiodataImport(profileId, file) {
+  const presign = await api.post('/biodata-imports/presign', {
+    profileId,
+    contentType: file.type,
+    fileSizeBytes: file.size,
+    originalFileName: file.name,
+  });
+  const session = presign.data;
+  const upload = await fetch(session.uploadUrl, {
+    method: 'PUT',
+    headers: session.uploadHeaders,
+    body: file,
+  });
+  if (!upload.ok) throw new Error('Biodata upload failed');
+
+  let checksumSha256;
+  if (globalThis.crypto?.subtle) {
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+    checksumSha256 = [...new Uint8Array(digest)]
+      .map((byte) => byte.toString(16).padStart(2, '0'))
+      .join('');
+  }
+
+  const completed = await api.post(
+    `/biodata-imports/${session.biodataImportId}/complete`,
+    { checksumSha256 },
+  );
+  return completed.data;
+}
+
+export async function getBiodataImport(importId) {
+  const res = await api.get(`/biodata-imports/${importId}`);
+  return res.data;
+}
+
+export async function getLatestBiodataImport(profileId) {
+  const res = await api.get(`/biodata-imports/profile/${profileId}/latest`);
+  return res.data;
+}
+
+export async function applyBiodataImport(importId, selectedPaths, values = {}, locations = {}) {
+  const res = await api.post(`/biodata-imports/${importId}/apply`, { selectedPaths, values, locations });
+  return res.data;
+}
+
+export async function cancelBiodataImport(importId) {
+  const res = await api.delete(`/biodata-imports/${importId}`);
+  return res.data;
+}
+

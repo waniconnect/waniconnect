@@ -55,6 +55,8 @@ export const ModelName = {
   SearchFilterPreset: 'SearchFilterPreset',
   UserSettings: 'UserSettings',
   Profile: 'Profile',
+  BiodataImport: 'BiodataImport',
+  BiodataImportEvent: 'BiodataImportEvent',
   VerificationDocument: 'VerificationDocument',
   ProfileVisit: 'ProfileVisit',
   ProfilePhoto: 'ProfilePhoto',
@@ -313,6 +315,48 @@ export const ProfileScalarFieldEnum = {
 export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeof ProfileScalarFieldEnum]
 
 
+export const BiodataImportScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  uploadedByUserId: 'uploadedByUserId',
+  status: 'status',
+  storageKey: 'storageKey',
+  originalFileName: 'originalFileName',
+  mimeType: 'mimeType',
+  byteSize: 'byteSize',
+  pageCount: 'pageCount',
+  checksumSha256: 'checksumSha256',
+  detectedLanguages: 'detectedLanguages',
+  proposedData: 'proposedData',
+  errorCode: 'errorCode',
+  errorMessage: 'errorMessage',
+  retryCount: 'retryCount',
+  nextRetryAt: 'nextRetryAt',
+  leaseExpiresAt: 'leaseExpiresAt',
+  uploadExpiresAt: 'uploadExpiresAt',
+  sourceDeletedAt: 'sourceDeletedAt',
+  processedAt: 'processedAt',
+  appliedAt: 'appliedAt',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BiodataImportScalarFieldEnum = (typeof BiodataImportScalarFieldEnum)[keyof typeof BiodataImportScalarFieldEnum]
+
+
+export const BiodataImportEventScalarFieldEnum = {
+  id: 'id',
+  biodataImportId: 'biodataImportId',
+  actorUserId: 'actorUserId',
+  action: 'action',
+  details: 'details',
+  createdAt: 'createdAt'
+} as const
+
+export type BiodataImportEventScalarFieldEnum = (typeof BiodataImportEventScalarFieldEnum)[keyof typeof BiodataImportEventScalarFieldEnum]
+
+
 export const VerificationDocumentScalarFieldEnum = {
   id: 'id',
   profileId: 'profileId',
@@ -418,6 +462,7 @@ export const ProfileBusinessScalarFieldEnum = {
   businessName: 'businessName',
   businessAddress: 'businessAddress',
   businessType: 'businessType',
+  businessTypeOther: 'businessTypeOther',
   businessNature: 'businessNature',
   annualTurnover: 'annualTurnover',
   annualTurnoverCurrency: 'annualTurnoverCurrency',

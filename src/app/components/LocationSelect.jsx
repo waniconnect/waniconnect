@@ -115,6 +115,21 @@ export function LocationSelect({
     cityOther: values[`${prefix}CityOther`] || '',
   };
   const displayValue = formatFullLocation(fields);
+  const [manualMode, setManualMode] = useState(
+    fields.country === LOCATION_OTHER
+      || fields.state === LOCATION_OTHER
+      || fields.city === LOCATION_OTHER,
+  );
+
+  useEffect(() => {
+    if (
+      fields.country === LOCATION_OTHER
+      || fields.state === LOCATION_OTHER
+      || fields.city === LOCATION_OTHER
+    ) {
+      setManualMode(true);
+    }
+  }, [fields.country, fields.state, fields.city]);
 
   const clear = () => {
     onChange(`${prefix}Country`, '');
@@ -125,22 +140,74 @@ export function LocationSelect({
     onChange(`${prefix}CityOther`, '');
   };
 
+  const useManualEntry = () => {
+    clear();
+    onChange(`${prefix}Country`, LOCATION_OTHER);
+    onChange(`${prefix}State`, LOCATION_OTHER);
+    onChange(`${prefix}City`, LOCATION_OTHER);
+    setManualMode(true);
+  };
+
+  const useAutocomplete = () => {
+    clear();
+    setManualMode(false);
+  };
+
   return (
     <div className={className}>
-      <CityAutocomplete
-        value={displayValue}
-        placeholder={placeholder}
-        ariaLabel={`Search ${prefix} location`}
-        onClear={clear}
-        onSelect={(location) => {
-          onChange(`${prefix}Country`, location.country);
-          onChange(`${prefix}CountryOther`, '');
-          onChange(`${prefix}State`, location.state);
-          onChange(`${prefix}StateOther`, '');
-          onChange(`${prefix}City`, location.city);
-          onChange(`${prefix}CityOther`, '');
-        }}
-      />
+      {manualMode ? (
+        <div className="space-y-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <input
+              type="text"
+              value={fields.cityOther}
+              onChange={(event) => onChange(`${prefix}CityOther`, event.target.value)}
+              placeholder="City / town"
+              aria-label={`Other ${prefix} city`}
+              className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] px-4 py-3 text-sm text-[#1A1A1A] outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10"
+            />
+            <input
+              type="text"
+              value={fields.stateOther}
+              onChange={(event) => onChange(`${prefix}StateOther`, event.target.value)}
+              placeholder="State / province"
+              aria-label={`Other ${prefix} state`}
+              className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] px-4 py-3 text-sm text-[#1A1A1A] outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10"
+            />
+            <input
+              type="text"
+              value={fields.countryOther}
+              onChange={(event) => onChange(`${prefix}CountryOther`, event.target.value)}
+              placeholder="Country"
+              aria-label={`Other ${prefix} country`}
+              className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] px-4 py-3 text-sm text-[#1A1A1A] outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10"
+            />
+          </div>
+          <button type="button" onClick={useAutocomplete} className="text-xs font-semibold text-[#6C5CE7] hover:underline">
+            Search a listed city instead
+          </button>
+        </div>
+      ) : (
+        <>
+          <CityAutocomplete
+            value={displayValue}
+            placeholder={placeholder}
+            ariaLabel={`Search ${prefix} location`}
+            onClear={clear}
+            onSelect={(location) => {
+              onChange(`${prefix}Country`, location.country);
+              onChange(`${prefix}CountryOther`, '');
+              onChange(`${prefix}State`, location.state);
+              onChange(`${prefix}StateOther`, '');
+              onChange(`${prefix}City`, location.city);
+              onChange(`${prefix}CityOther`, '');
+            }}
+          />
+          <button type="button" onClick={useManualEntry} className="mt-2 text-xs font-semibold text-[#6C5CE7] hover:underline">
+            Can&apos;t find this location? Enter it manually
+          </button>
+        </>
+      )}
     </div>
   );
 }

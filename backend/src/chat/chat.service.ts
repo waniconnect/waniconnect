@@ -931,10 +931,9 @@ export class ChatService {
   }
 
   private async touchUserLastSeen(userId: string) {
-    await this.prisma.user.update({
+    await this.prisma.user.updateMany({
       where: { id: userId },
       data: { lastSeenAt: new Date() },
-      select: { id: true },
     });
   }
 

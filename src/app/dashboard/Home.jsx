@@ -18,6 +18,7 @@ import { usePresence } from '../../context/PresenceContext';
 import { getHomeDashboard } from '../../services/dashboardService';
 import { setProfileInteraction } from '../../services/interactionsService';
 import { ProfileVerificationCard } from '../components/ProfileVerificationCard';
+import { BiodataImportButton } from '../components/biodata-import/BiodataImportDialog';
 
 const brandMaroon = '#6B1428';
 const brandMaroonDark = '#4A0D1C';
@@ -157,7 +158,7 @@ function resolveProfileId(profile) {
 export function HomeScreen() {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { user, logout } = useAuthContext();
+  const { user, logout, profileId } = useAuthContext();
   const { getOnlineStatus } = usePresence();
   const [showLogout,   setShowLogout]  = useState(false);
   const [showRevokeConfirm, setShowRevokeConfirm] = useState(false);
@@ -652,6 +653,7 @@ export function HomeScreen() {
             </p>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
+            <BiodataImportButton profileId={profileId} compact onApplied={refreshDashboard} />
             <NavbarUtils />
             <div className={`hidden sm:flex items-center pl-3 border-l ${shellBorder} relative`} ref={profileMenuRef}>
               <button

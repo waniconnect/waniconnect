@@ -1,0 +1,20 @@
+{
+  "description": "English biodata: Mob./Lt./dash-city, Maternal Grandfather, Fuashri, Mama",
+  "mustInclude": [
+    { "path": "siblings[0].name", "value": "/Atharva/i" },
+    { "path": "siblings[0].mobile", "value": "/\\+917620222434/" },
+    { "path": "maternalGrandName", "value": "/Vasant.*Badhan/i" },
+    { "path": "maternalGrandCity", "value": "/Pune/i" },
+    { "path": "/relatives\\[\\d+]\\.name/", "value": "/Vijay.*Badhan/i" },
+    { "path": "/relatives\\[\\d+]\\.city/", "value": "/Thane/i" },
+    { "path": "/relatives\\[\\d+]\\.name/", "value": "/Milind.*Kotkar/i" },
+    { "path": "/relatives\\[\\d+]\\.city/", "value": "/Nashik/i" },
+    { "path": "/relatives\\[\\d+]\\.category/", "value": "FUVA" },
+    { "path": "/relatives\\[\\d+]\\.category/", "value": "MAMA" },
+    { "path": "/relatives\\[\\d+]\\.category/", "value": "KAKA" }
+  ],
+  "mustNotInclude": [
+    { "path": "/\\.name$/", "value": "/\\bMob\\.?\\b/i" },
+    { "path": "/\\.name$/", "value": "/^Shri\\./i" }
+  ]
+}

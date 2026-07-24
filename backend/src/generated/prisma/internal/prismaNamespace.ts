@@ -388,6 +388,8 @@ export const ModelName = {
   SearchFilterPreset: 'SearchFilterPreset',
   UserSettings: 'UserSettings',
   Profile: 'Profile',
+  BiodataImport: 'BiodataImport',
+  BiodataImportEvent: 'BiodataImportEvent',
   VerificationDocument: 'VerificationDocument',
   ProfileVisit: 'ProfileVisit',
   ProfilePhoto: 'ProfilePhoto',
@@ -440,7 +442,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "searchFilterPreset" | "userSettings" | "profile" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission"
+    modelProps: "user" | "searchFilterPreset" | "userSettings" | "profile" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -737,6 +739,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ProfileCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProfileCountAggregateOutputType> | number
+        }
+      }
+    }
+    BiodataImport: {
+      payload: Prisma.$BiodataImportPayload<ExtArgs>
+      fields: Prisma.BiodataImportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BiodataImportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BiodataImportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportPayload>
+        }
+        findFirst: {
+          args: Prisma.BiodataImportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BiodataImportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportPayload>
+        }
+        findMany: {
+          args: Prisma.BiodataImportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportPayload>[]
+        }
+        create: {
+          args: Prisma.BiodataImportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportPayload>
+        }
+        createMany: {
+          args: Prisma.BiodataImportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BiodataImportCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportPayload>[]
+        }
+        delete: {
+          args: Prisma.BiodataImportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportPayload>
+        }
+        update: {
+          args: Prisma.BiodataImportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportPayload>
+        }
+        deleteMany: {
+          args: Prisma.BiodataImportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BiodataImportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BiodataImportUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportPayload>[]
+        }
+        upsert: {
+          args: Prisma.BiodataImportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportPayload>
+        }
+        aggregate: {
+          args: Prisma.BiodataImportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBiodataImport>
+        }
+        groupBy: {
+          args: Prisma.BiodataImportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BiodataImportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BiodataImportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BiodataImportCountAggregateOutputType> | number
+        }
+      }
+    }
+    BiodataImportEvent: {
+      payload: Prisma.$BiodataImportEventPayload<ExtArgs>
+      fields: Prisma.BiodataImportEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BiodataImportEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BiodataImportEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportEventPayload>
+        }
+        findFirst: {
+          args: Prisma.BiodataImportEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BiodataImportEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportEventPayload>
+        }
+        findMany: {
+          args: Prisma.BiodataImportEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportEventPayload>[]
+        }
+        create: {
+          args: Prisma.BiodataImportEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportEventPayload>
+        }
+        createMany: {
+          args: Prisma.BiodataImportEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BiodataImportEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportEventPayload>[]
+        }
+        delete: {
+          args: Prisma.BiodataImportEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportEventPayload>
+        }
+        update: {
+          args: Prisma.BiodataImportEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.BiodataImportEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BiodataImportEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BiodataImportEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.BiodataImportEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BiodataImportEventPayload>
+        }
+        aggregate: {
+          args: Prisma.BiodataImportEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBiodataImportEvent>
+        }
+        groupBy: {
+          args: Prisma.BiodataImportEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BiodataImportEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BiodataImportEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BiodataImportEventCountAggregateOutputType> | number
         }
       }
     }
@@ -3720,6 +3870,48 @@ export const ProfileScalarFieldEnum = {
 export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeof ProfileScalarFieldEnum]
 
 
+export const BiodataImportScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  uploadedByUserId: 'uploadedByUserId',
+  status: 'status',
+  storageKey: 'storageKey',
+  originalFileName: 'originalFileName',
+  mimeType: 'mimeType',
+  byteSize: 'byteSize',
+  pageCount: 'pageCount',
+  checksumSha256: 'checksumSha256',
+  detectedLanguages: 'detectedLanguages',
+  proposedData: 'proposedData',
+  errorCode: 'errorCode',
+  errorMessage: 'errorMessage',
+  retryCount: 'retryCount',
+  nextRetryAt: 'nextRetryAt',
+  leaseExpiresAt: 'leaseExpiresAt',
+  uploadExpiresAt: 'uploadExpiresAt',
+  sourceDeletedAt: 'sourceDeletedAt',
+  processedAt: 'processedAt',
+  appliedAt: 'appliedAt',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BiodataImportScalarFieldEnum = (typeof BiodataImportScalarFieldEnum)[keyof typeof BiodataImportScalarFieldEnum]
+
+
+export const BiodataImportEventScalarFieldEnum = {
+  id: 'id',
+  biodataImportId: 'biodataImportId',
+  actorUserId: 'actorUserId',
+  action: 'action',
+  details: 'details',
+  createdAt: 'createdAt'
+} as const
+
+export type BiodataImportEventScalarFieldEnum = (typeof BiodataImportEventScalarFieldEnum)[keyof typeof BiodataImportEventScalarFieldEnum]
+
+
 export const VerificationDocumentScalarFieldEnum = {
   id: 'id',
   profileId: 'profileId',
@@ -3825,6 +4017,7 @@ export const ProfileBusinessScalarFieldEnum = {
   businessName: 'businessName',
   businessAddress: 'businessAddress',
   businessType: 'businessType',
+  businessTypeOther: 'businessTypeOther',
   businessNature: 'businessNature',
   annualTurnover: 'annualTurnover',
   annualTurnoverCurrency: 'annualTurnoverCurrency',
@@ -4518,16 +4711,16 @@ export type ListEnumProfileVerificationStatusFieldRefInput<$PrismaModel> = Field
 
 
 /**
- * Reference to a field of type 'VerificationDocumentStatus'
+ * Reference to a field of type 'BiodataImportStatus'
  */
-export type EnumVerificationDocumentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationDocumentStatus'>
+export type EnumBiodataImportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BiodataImportStatus'>
     
 
 
 /**
- * Reference to a field of type 'VerificationDocumentStatus[]'
+ * Reference to a field of type 'BiodataImportStatus[]'
  */
-export type ListEnumVerificationDocumentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationDocumentStatus[]'>
+export type ListEnumBiodataImportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BiodataImportStatus[]'>
     
 
 
@@ -4542,6 +4735,20 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
  * Reference to a field of type 'Int[]'
  */
 export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
+ * Reference to a field of type 'VerificationDocumentStatus'
+ */
+export type EnumVerificationDocumentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationDocumentStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'VerificationDocumentStatus[]'
+ */
+export type ListEnumVerificationDocumentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationDocumentStatus[]'>
     
 
 
@@ -4910,6 +5117,8 @@ export type GlobalOmitConfig = {
   searchFilterPreset?: Prisma.SearchFilterPresetOmit
   userSettings?: Prisma.UserSettingsOmit
   profile?: Prisma.ProfileOmit
+  biodataImport?: Prisma.BiodataImportOmit
+  biodataImportEvent?: Prisma.BiodataImportEventOmit
   verificationDocument?: Prisma.VerificationDocumentOmit
   profileVisit?: Prisma.ProfileVisitOmit
   profilePhoto?: Prisma.ProfilePhotoOmit

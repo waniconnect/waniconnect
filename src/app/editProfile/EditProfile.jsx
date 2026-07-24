@@ -39,6 +39,17 @@ import { assignLocationPayload, emptyLocationFields } from '../utils/locationDat
 import { ContactUpdateCard } from './ContactUpdateCard';
 import { ProfileVerificationCard } from '../components/ProfileVerificationCard';
 import { getVerificationStatus } from '../../services/verificationService';
+import {
+  EMPTY_ADDRESS,
+  EMPTY_BUSINESS,
+  EMPTY_EDUCATION,
+  EMPTY_EMPLOYMENT,
+  EMPTY_INCOME_SOURCE as EMPTY_INCOME_SRC,
+  EMPTY_RELATIVE,
+  EMPTY_SIBLING,
+  hydrateProfileCollections,
+} from './profileFormMappers';
+import { BiodataImportButton } from '../components/biodata-import/BiodataImportDialog';
 
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -53,13 +64,6 @@ const STEPS = [
 
 const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] text-sm text-[#1A1A1A] dark:text-[#e8e9f3] placeholder:text-[#9CA3AF] dark:placeholder:text-[#8b8fa8] bg-[#F8F9FB] dark:bg-[#252840] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
 
-const EMPTY_EDUCATION  = { level: '', levelOther: '', degreeType: '', degreeTypeOther: '', fieldOfStudy: '', collegeName: '', universityName: '', collegeCity: '', collegeCityOther: '', collegeState: '', collegeStateOther: '', collegeCountry: '', collegeCountryOther: '', cgpa: '' };
-const EMPTY_EMPLOYMENT = { designation: '', employerType: '', companyName: '', companyAddress: '', annualIncome: '', annualIncomeCurrency: 'INR', workCity: '', workCityOther: '', workState: '', workStateOther: '', workCountry: '', workCountryOther: '', isCurrent: true };
-const EMPTY_BUSINESS   = { businessName: '', businessAddress: '', businessType: '', businessNature: '', annualTurnover: '', annualTurnoverCurrency: 'INR', employeeCount: '', isCurrent: true };
-const EMPTY_INCOME_SRC = { source: '', sourceOther: '', amount: '', amountCurrency: 'INR' };
-const EMPTY_SIBLING    = { type: 'Brother', title: '', name: '', occupation: '', city: '', education: '', mobile: '', isDeceased: false, isMarried: false, spouseTitle: '', spouseName: '', spouseOccupation: '', spouseCity: '', spouseEducation: '', spouseMobile: '', spouseIsDeceased: false, filTitle: '', filName: '', filOccupation: '', filCity: '', filMobile: '', filIsDeceased: false };
-const EMPTY_RELATIVE   = { title: '', name: '', occupation: '', city: '', mobile: '', isDeceased: false };
-const EMPTY_ADDRESS    = { label: '', line1: '', city: '', state: '', pincode: '' };
 const PHOTO_MAX = 4;
 const PHOTO_MAX_MB = 5;
 const PHOTO_MIN_DIM = 200;
@@ -577,7 +581,19 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                 <div className="grid grid-cols-2 gap-3">
                   <div><Label>Business Name</Label><input type="text" value={biz.businessName} onChange={(e) => setBiz(idx, 'businessName', e.target.value)} placeholder="e.g. Pooja Enterprises" className={inputCls} /></div>
                   <div><Label>Business Address</Label><input type="text" value={biz.businessAddress} onChange={(e) => setBiz(idx, 'businessAddress', e.target.value)} placeholder="e.g. Cuff Parade, Mumbai" className={inputCls} /></div>
-                  <div><Label>Business Type</Label><Select value={biz.businessType} onValueChange={(v) => setBiz(idx, 'businessType', v)}><SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger><SelectContent>{['Trading / Retail','Manufacturing','Services','Technology / IT','Food & Restaurant','Real Estate','Healthcare','Education','Transport / Logistics','Other'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select></div>
+                  <div>
+                    <Label>Business Type</Label>
+                    <Select value={biz.businessType} onValueChange={(v) => {
+                      setBiz(idx, 'businessType', v);
+                      if (v !== 'Other') setBiz(idx, 'businessTypeOther', '');
+                    }}>
+                      <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
+                      <SelectContent>{['Trading / Retail','Manufacturing','Services','Technology / IT','Food & Restaurant','Real Estate','Healthcare','Education','Transport / Logistics','Other'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+                    </Select>
+                    {biz.businessType === 'Other' && (
+                      <input type="text" value={biz.businessTypeOther || ''} onChange={(event) => setBiz(idx, 'businessTypeOther', event.target.value)} placeholder="Please specify business type" className={`${inputCls} mt-2`} />
+                    )}
+                  </div>
                   <div><Label>Nature of Business</Label><input type="text" value={biz.businessNature} onChange={(e) => setBiz(idx, 'businessNature', e.target.value)} placeholder="Brief description" className={inputCls} /></div>
                   <IncomeInput label="Annual Turnover" amount={biz.annualTurnover} currency={biz.annualTurnoverCurrency || 'INR'} onAmountChange={(v) => setBiz(idx, 'annualTurnover', v)} onCurrencyChange={(v) => setBiz(idx, 'annualTurnoverCurrency', v)} placeholder="e.g. 2000000" />
                   <div><Label>No. of Employees</Label><input type="text" inputMode="numeric" value={biz.employeeCount} onChange={(e) => setBiz(idx, 'employeeCount', e.target.value)} placeholder="e.g. 15" className={inputCls} /></div>
@@ -778,6 +794,7 @@ export function EditProfileScreen() {
   const displayInitials = displayName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
   const [step,            setStep]            = useState(1);
+  const [profileReloadKey, setProfileReloadKey] = useState(0);
   const [loading,         setLoading]         = useState(true);
   const [saving,          setSaving]          = useState(false);
   const [loadError,       setLoadError]       = useState(null);
@@ -1052,24 +1069,11 @@ export function EditProfileScreen() {
           maternalGrandIsDeceased: Boolean(p.maternalGrandIsDeceased),
         });
         setHobbies(p.hobbies || []);
-        setEducations(p.educations?.length > 0 ? p.educations.map((e) => ({
-          level: e.level || '', levelOther: e.levelOther || '', degreeType: e.degreeType || '', degreeTypeOther: e.degreeTypeOther || '',
-          fieldOfStudy: e.fieldOfStudy || '', collegeName: e.collegeName || '', universityName: e.universityName || '',
-          collegeCity: e.collegeCity || '', collegeCityOther: e.collegeCityOther || '',
-          collegeState: e.collegeState || '', collegeStateOther: e.collegeStateOther || '',
-          collegeCountry: e.collegeCountry || '', collegeCountryOther: e.collegeCountryOther || '',
-          cgpa: e.cgpa || '',
-        })) : [{ ...EMPTY_EDUCATION }]);
-        setEmployments(p.employments?.length > 0 ? p.employments.map((e) => ({
-          designation: e.designation || '', employerType: e.employerType || '', companyName: e.companyName || '',
-          companyAddress: e.companyAddress || '', annualIncome: e.annualIncome || '', annualIncomeCurrency: e.annualIncomeCurrency || 'INR',
-          workCity: e.workCity || '', workCityOther: e.workCityOther || '',
-          workState: e.workState || '', workStateOther: e.workStateOther || '',
-          workCountry: e.workCountry || '', workCountryOther: e.workCountryOther || '',
-          isCurrent: e.isCurrent,
-        })) : [{ ...EMPTY_EMPLOYMENT }]);
-        setBusinesses(p.businesses?.length > 0 ? p.businesses.map((b) => ({ businessName: b.businessName || '', businessAddress: b.businessAddress || '', businessType: b.businessType || '', businessNature: b.businessNature || '', annualTurnover: b.annualTurnover || '', annualTurnoverCurrency: b.annualTurnoverCurrency || 'INR', employeeCount: b.employeeCount || '', isCurrent: b.isCurrent })) : [{ ...EMPTY_BUSINESS }]);
-        setIncomeSources(p.incomeSources?.map((s) => ({ source: s.source || '', sourceOther: s.sourceOther || '', amount: s.amount || '', amountCurrency: s.amountCurrency || 'INR' })) || []);
+        const collections = hydrateProfileCollections(p);
+        setEducations(collections.educations);
+        setEmployments(collections.employments);
+        setBusinesses(collections.businesses);
+        setIncomeSources(collections.incomeSources);
         setPhotos((p.photos || []).filter((photo) => photo.url).map((photo) => ({
           id: photo.id,
           url: photo.url,
@@ -1078,34 +1082,20 @@ export function EditProfileScreen() {
           name: photo.caption || `Photo ${photo.sortOrder + 1}`,
           size: null,
         })));
-        setSiblings(p.siblings?.map((s) => ({
-          type: s.type === 'SISTER' ? 'Sister' : 'Brother',
-          title: s.title || '', name: s.name || '', occupation: s.occupation || '',
-          city: s.city || '', education: s.education || '', mobile: s.mobile || '',
-          isDeceased: Boolean(s.isDeceased),
-          isMarried: s.isMarried || false,
-          spouseTitle: s.spouseTitle || '', spouseName: s.spouseName || '',
-          spouseOccupation: s.spouseOccupation || '', spouseCity: s.spouseCity || '',
-          spouseEducation: s.spouseEducation || '', spouseMobile: s.spouseMobile || '',
-          spouseIsDeceased: Boolean(s.spouseIsDeceased),
-          filTitle: s.filTitle || '', filName: s.filName || '',
-          filOccupation: s.filOccupation || '', filCity: s.filCity || '', filMobile: s.filMobile || '',
-          filIsDeceased: Boolean(s.filIsDeceased),
-        })) || []);
-        const relsByCategory = (cat) => (p.relatives || []).filter((r) => r.category === cat).map((r) => ({ title: r.title || '', name: r.name || '', occupation: r.occupation || '', city: r.city || '', mobile: r.mobile || '', isDeceased: Boolean(r.isDeceased) }));
-        setKakas(relsByCategory('KAKA'));
-        setMamas(relsByCategory('MAMA'));
-        setFuvas(relsByCategory('FUVA'));
-        setMavsas(relsByCategory('MAVSA'));
-        setCustomRelatives(relsByCategory('CUSTOM'));
-        setAddresses(p.addresses?.map((a) => ({ label: a.label || '', line1: a.line1 || '', city: a.city || '', state: a.state || '', pincode: a.pincode || '' })) || []);
+        setSiblings(collections.siblings);
+        setKakas(collections.kakas);
+        setMamas(collections.mamas);
+        setFuvas(collections.fuvas);
+        setMavsas(collections.mavsas);
+        setCustomRelatives(collections.customRelatives);
+        setAddresses(collections.addresses);
         setLoading(false);
       } catch (err) {
         if (!cancelled) { setLoadError(err?.response?.data?.message || 'Failed to load profile'); setLoading(false); }
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [profileReloadKey]);
 
   /* ── Upload any locally-picked photos to S3, return merged photo list ── */
   const uploadPendingPhotos = async (currentPhotos) => {
@@ -1393,6 +1383,14 @@ export function EditProfileScreen() {
             <h1 className="text-[#1A1A1A] dark:text-[#e8e9f3] font-semibold text-base sm:text-xl truncate">Edit Profile</h1>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
+            <BiodataImportButton
+              profileId={profileId}
+              onApplied={(result) => {
+                const firstSection = Math.min(...(result?.affectedSections || [1]));
+                setStep(Math.min(4, Math.max(1, firstSection)));
+                setProfileReloadKey((value) => value + 1);
+              }}
+            />
             <button type="button" onClick={() => navigate('/profile/me/view')} className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#6B1428] dark:text-[#E8D5A3] px-3 sm:px-4 rounded-xl border border-[#6B1428]/40 dark:border-[#E8D5A350] hover:bg-[#FDF8F3] dark:hover:bg-[#252840] transition-colors">View Profile</button>
             <NavbarUtils />
             <div className="hidden sm:flex items-center pl-3 border-l border-[#E5E7EB] dark:border-[#2d3148] relative" ref={profileMenuRef}>

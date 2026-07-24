@@ -25,6 +25,7 @@ import { getChatConversations } from '../../services/chatService';
 import { usePresence } from '../../context/PresenceContext';
 import { KundaliMilanSection } from '../kundali/KundaliMilanSection';
 import { BloodCompatibilitySection } from '../blood/BloodCompatibilitySection';
+import { RelativeDetailsCards, SiblingDetailsCards } from '../components/FamilyDetailsDisplay';
 import { computeRhPregnancyAdvisory } from '../blood/bloodCompatibility';
 import { computeCompatibility, compatibilityBandLabel } from './compatibility';
 import { getRecommendedMatches } from '../../services/searchService';
@@ -191,6 +192,11 @@ function arrWithOther(items, other) {
 function cleanText(value) {
   if (!value) return null;
   return String(value).trim() || null;
+}
+
+function resolveEducationOption(value, otherValue) {
+  const normalized = cleanText(value);
+  return normalized === 'Other' ? cleanText(otherValue) : normalized;
 }
 
 function toTitleCaseLabel(value) {
@@ -605,7 +611,9 @@ export function ProfileViewScreen() {
     }, {});
 
     const educationPrimary = profile.educations?.[0]
-      ? `${cleanText(profile.educations[0].degreeType) || ''}${profile.educations[0].collegeName ? `, ${profile.educations[0].collegeName}` : ''}`.trim().replace(/^,\s*/, '')
+      ? `${resolveEducationOption(profile.educations[0].degreeType, profile.educations[0].degreeTypeOther)
+          || resolveEducationOption(profile.educations[0].level, profile.educations[0].levelOther)
+          || ''}${profile.educations[0].collegeName ? `, ${profile.educations[0].collegeName}` : ''}`.trim().replace(/^,\s*/, '')
       : null;
 
     const occupationPrimary = [cleanText(profile.occupation), formatFullLocation({
@@ -998,14 +1006,6 @@ export function ProfileViewScreen() {
   const healthBadge = HEALTH_BADGE_STYLES[healthCompat.level] || HEALTH_BADGE_STYLES.unknown;
 
   const lookingForItems = buildLookingForItems(profile, profile.expectations || []);
-
-  const relativesSections = [
-    { key: 'KAKA', label: 'Kaka (Paternal Uncle)' },
-    { key: 'MAMA', label: 'Mama (Maternal Uncle)' },
-    { key: 'FUVA', label: 'Fuva (Paternal Aunt\'s Husband)' },
-    { key: 'MAVSA', label: 'Mavsa (Maternal Aunt\'s Husband)' },
-    { key: 'CUSTOM', label: 'Other Relatives' },
-  ];
 
   return (
     <div className='flex h-screen bg-[#F8F9FB] dark:bg-[#141726] overflow-hidden'>
@@ -1728,7 +1728,11 @@ export function ProfileViewScreen() {
                                 {cleanText(biz.businessName) || 'Business'}
                               </p>
                               <p className='text-sm text-[#6B7280] dark:text-[#9CA3AF]'>
-                                {cleanText(biz.businessType) || cleanText(biz.businessNature) || 'Type not specified'}
+                                {(cleanText(biz.businessType) === 'Other'
+                                  ? cleanText(biz.businessTypeOther)
+                                  : cleanText(biz.businessType))
+                                  || cleanText(biz.businessNature)
+                                  || 'Type not specified'}
                               </p>
                             </div>
                             {cleanText(biz.annualTurnover) && (
@@ -1773,7 +1777,9 @@ export function ProfileViewScreen() {
                           <div className='flex items-start justify-between gap-2 mb-1.5'>
                             <div>
                               <p className='text-base font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]'>
-                                {[cleanText(edu.degreeType), cleanText(edu.fieldOfStudy)].filter(Boolean).join(' - ') || 'Education'}
+                                {[resolveEducationOption(edu.degreeType, edu.degreeTypeOther), cleanText(edu.fieldOfStudy)].filter(Boolean).join(' - ')
+                                  || resolveEducationOption(edu.level, edu.levelOther)
+                                  || 'Education'}
                               </p>
                               <p className='text-sm text-[#6B7280] dark:text-[#9CA3AF]'>
                                 {[cleanText(edu.collegeName), formatFullLocation({
@@ -1784,7 +1790,7 @@ export function ProfileViewScreen() {
                               </p>
                               {cleanText(edu.universityName) && <p className='text-sm text-[#9CA3AF]'>{edu.universityName}</p>}
                             </div>
-                            {cleanText(edu.level) && <span className='flex-shrink-0 text-sm font-medium text-[#6B1428] dark:text-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325] px-2.5 py-1 rounded-full'>{edu.level}</span>}
+                            {resolveEducationOption(edu.level, edu.levelOther) && <span className='flex-shrink-0 text-sm font-medium text-[#6B1428] dark:text-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325] px-2.5 py-1 rounded-full'>{resolveEducationOption(edu.level, edu.levelOther)}</span>}
                           </div>
                           {cleanText(edu.cgpa) && <p className='text-sm text-[#6B7280] dark:text-[#9CA3AF]'>CGPA / Score: <span className='font-medium text-[#1A1A1A] dark:text-[#e8e9f3]'>{edu.cgpa}</span></p>}
                         </div>
@@ -1896,69 +1902,14 @@ export function ProfileViewScreen() {
                 {derived.siblings.length > 0 && (
                   <>
                     <SectionHeading>Siblings</SectionHeading>
-                    <div className='flex flex-col gap-3 mb-5'>
-                      {derived.siblings.map((sib, i) => (
-                        <div key={i} className='flex flex-col gap-2'>
-                          <div className='grid grid-cols-1 sm:grid-cols-2 gap-2'>
-                            <div className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
-                              <div className='flex items-center justify-between mb-2'>
-                                <p className='text-sm text-[#9CA3AF]'>{sib.typeLabel}</p>
-                                <span className={`text-sm px-2.5 py-1 rounded-full font-medium ${sib.isMarried ? 'bg-green-50 dark:bg-[#163227] text-green-700 dark:text-[#86EFAC]' : 'bg-white dark:bg-[#1c1f2e] text-[#6B7280] dark:text-[#9CA3AF] border border-[#E5E7EB] dark:border-[#2d3148]'}`}>
-                                  {sib.isMarried ? 'Married' : 'Unmarried'}
-                                </span>
-                              </div>
-                              <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                                <InfoRow label='Name' value={formatPersonName(sib.title, sib.name, sib.isDeceased)} />
-                                <InfoRow label='Occupation' value={cleanText(sib.occupation)} />
-                                <InfoRow label='City' value={cleanText(sib.city)} />
-                                {!sib.isDeceased && <InfoRow label='Mobile' value={cleanText(sib.mobile)} />}
-                              </div>
-                            </div>
-                            {sib.isMarried && sib.spouseName && (
-                              <div className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
-                                <p className='text-sm text-[#9CA3AF] mb-2'>Spouse</p>
-                                <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                                  <InfoRow label='Name' value={formatPersonName(sib.spouseTitle, sib.spouseName, sib.spouseIsDeceased)} />
-                                  <InfoRow label='Occupation' value={cleanText(sib.spouseOccupation)} />
-                                  {!sib.spouseIsDeceased && <InfoRow label='Mobile' value={cleanText(sib.spouseMobile)} />}
-                                  <InfoRow label='City' value={cleanText(sib.spouseCity)} />
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                          {sib.isMarried && (sib.filName || sib.filOccupation || sib.filCity || sib.filMobile) && (
-                            <div className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
-                              <p className='text-sm text-[#9CA3AF] mb-2'>Father-in-law</p>
-                              <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                                <InfoRow label='Name' value={formatPersonName(sib.filTitle, sib.filName, sib.filIsDeceased)} />
-                                <InfoRow label='Occupation' value={cleanText(sib.filOccupation)} />
-                                <InfoRow label='City' value={cleanText(sib.filCity)} />
-                                {!sib.filIsDeceased && <InfoRow label='Mobile' value={cleanText(sib.filMobile)} />}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
+                    <SiblingDetailsCards siblings={derived.siblings} className='mb-5' />
                   </>
                 )}
 
-                {relativesSections.some((sec) => (derived.relativesByCategory[sec.key] || []).length > 0) && (
+                {Array.isArray(profile.relatives) && profile.relatives.length > 0 && (
                   <>
                     <SectionHeading>Extended Family</SectionHeading>
-                    <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5'>
-                      {relativesSections.map((sec) => (derived.relativesByCategory[sec.key] || []).map((r, i) => (
-                        <div key={`${sec.key}-${i}`} className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
-                          <p className='text-sm text-[#9CA3AF] mb-2'>{sec.label}</p>
-                          <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                            <InfoRow label='Name' value={formatPersonName(r.title, r.name, r.isDeceased)} />
-                            <InfoRow label='Occupation' value={cleanText(r.occupation)} />
-                            <InfoRow label='City' value={cleanText(r.city)} />
-                            {!r.isDeceased && <InfoRow label='Mobile' value={cleanText(r.mobile)} />}
-                          </div>
-                        </div>
-                      )))}
-                    </div>
+                    <RelativeDetailsCards relatives={profile.relatives} className='mb-5' />
                   </>
                 )}
 

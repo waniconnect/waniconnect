@@ -14,6 +14,7 @@ function TitleSelect({ value, onChange }) {
       </SelectTrigger>
       <SelectContent>
         {TITLES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+        <SelectItem value="Other">Other</SelectItem>
       </SelectContent>
     </Select>
   );
@@ -95,7 +96,7 @@ function relationLabelForProfile(profileFor, profileForOther) {
   if (profileFor === 'Daughter') return { label: 'Relationship to Daughter', value: 'Parent or Guardian' };
   if (profileFor === 'Brother') return { label: 'Relationship to Brother', value: 'Sibling / Guardian' };
   if (profileFor === 'Sister') return { label: 'Relationship to Sister', value: 'Sibling / Guardian' };
-  if (profileFor === 'Other') return { label: 'Your Relation', value: profileForOther || 'Well-wisher' };
+  if (profileFor === 'Other') return null;
   return null;
 }
 
@@ -142,6 +143,15 @@ function CreatorForm({
             />
           </div>
         </div>
+        {f.creatorTitle === 'Other' && (
+          <input
+            type="text"
+            value={f.creatorTitleOther}
+            onChange={(event) => set('creatorTitleOther', event.target.value)}
+            placeholder="Please specify your title"
+            className={`${mobileInputCls} mt-2`}
+          />
+        )}
       </div>
 
       <EmailOtpVerifyField
@@ -198,7 +208,10 @@ function CreatorForm({
       ) : (
         <div>
           <MobileFieldLabel>Your Relation to Candidate</MobileFieldLabel>
-          <Select value={f.creatorRelation} onValueChange={(v) => set('creatorRelation', v)}>
+          <Select value={f.creatorRelation} onValueChange={(v) => {
+            set('creatorRelation', v);
+            if (v !== 'Other') set('creatorRelationOther', '');
+          }}>
             <SelectTrigger className={`${mobileInputCls} h-[52px]`}><SelectValue placeholder="Select relation" /></SelectTrigger>
             <SelectContent>
               {filteredCreatorRelationOptions.map((o) => (
@@ -206,6 +219,15 @@ function CreatorForm({
               ))}
             </SelectContent>
           </Select>
+          {f.creatorRelation === 'Other' && (
+            <input
+              type="text"
+              value={f.creatorRelationOther}
+              onChange={(event) => set('creatorRelationOther', event.target.value)}
+              placeholder="Please specify your relation"
+              className={`${mobileInputCls} mt-2`}
+            />
+          )}
         </div>
       )}
 
@@ -273,6 +295,15 @@ function CandidateForm({
             />
           </div>
         </div>
+        {f.nameTitle === 'Other' && (
+          <input
+            type="text"
+            value={f.nameTitleOther}
+            onChange={(event) => set('nameTitleOther', event.target.value)}
+            placeholder="Please specify the title"
+            className={`${mobileInputCls} mt-2`}
+          />
+        )}
       </div>
 
       <EmailOtpVerifyField

@@ -178,6 +178,18 @@ enum ProfileVerificationStatus {
   ON_HOLD
 }
 
+enum BiodataImportStatus {
+  PENDING_UPLOAD
+  UPLOADED
+  PROCESSING
+  READY_FOR_REVIEW
+  APPLYING
+  APPLIED
+  FAILED
+  CANCELLED
+  PURGED
+}
+
 enum VerificationDocumentStatus {
   PENDING_UPLOAD
   PENDING_REVIEW
@@ -238,6 +250,7 @@ model User {
   profileVisitsGiven    ProfileVisit[] @relation("ProfileVisitViewer")
   uploadedVerificationDocuments VerificationDocument[] @relation("VerificationDocumentUploader")
   reviewedVerificationDocuments VerificationDocument[] @relation("VerificationDocumentReviewer")
+  biodataImports BiodataImport[] @relation("BiodataImportUploader")
 
   referredByManagerId String?
   referredByManager   CommunityManager? @relation("ReferredUsers", fields: [referredByManagerId], references: [id], onDelete: SetNull)
@@ -477,6 +490,7 @@ model Profile {
   kundaliGirlMatches    KundaliMatch[]       @relation("KundaliGirlProfile")
   profileVisitsReceived ProfileVisit[]
   verificationDocuments VerificationDocument[]
+  biodataImports        BiodataImport[]
 
   invite                ProfileInvite?
   editPermissions       ProfileEditPermission[]
@@ -496,6 +510,54 @@ model Profile {
   @@index([familyType])
   @@index([verificationStatus, verificationSubmittedAt])
   @@map("profiles")
+}
+
+model BiodataImport {
+  id                String               @id @default(cuid())
+  profileId         String
+  profile           Profile              @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  uploadedByUserId  String
+  uploadedByUser    User                 @relation("BiodataImportUploader", fields: [uploadedByUserId], references: [id], onDelete: Cascade)
+  status            BiodataImportStatus  @default(PENDING_UPLOAD)
+  storageKey        String?              @unique
+  originalFileName  String
+  mimeType          String
+  byteSize          Int
+  pageCount         Int?
+  checksumSha256    String?
+  detectedLanguages String[]             @default([])
+  proposedData      Json?
+  errorCode         String?
+  errorMessage      String?
+  retryCount        Int                  @default(0)
+  nextRetryAt       DateTime?
+  leaseExpiresAt    DateTime?
+  uploadExpiresAt   DateTime
+  sourceDeletedAt   DateTime?
+  processedAt       DateTime?
+  appliedAt         DateTime?
+  expiresAt         DateTime
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  events            BiodataImportEvent[]
+
+  @@index([status, nextRetryAt, createdAt])
+  @@index([profileId, createdAt])
+  @@index([expiresAt])
+  @@map("biodata_imports")
+}
+
+model BiodataImportEvent {
+  id             String         @id @default(cuid())
+  biodataImportId String
+  biodataImport  BiodataImport @relation(fields: [biodataImportId], references: [id], onDelete: Cascade)
+  actorUserId    String?
+  action         String
+  details        Json?
+  createdAt      DateTime       @default(now())
+
+  @@index([biodataImportId, createdAt])
+  @@map("biodata_import_events")
 }
 
 model VerificationDocument {
@@ -624,6 +686,7 @@ model ProfileBusiness {
   businessName    String?
   businessAddress String?
   businessType    String?
+  businessTypeOther String?
   businessNature  String?
   annualTurnover  String?
   annualTurnoverCurrency String? @default("INR")

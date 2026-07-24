@@ -13,6 +13,8 @@ import { useAuthContext } from '../../context/AuthContext';
 import { getMyProfile } from '../../services/profileService';
 import { formatFullLocation, formatPersonName, formatMoney } from '../../config/constants';
 import { formatPhoneDisplay, normalizeCountryCodeDigits, normalizePhoneDigits } from '../utils/phoneData';
+import { BiodataImportButton } from '../components/biodata-import/BiodataImportDialog';
+import { RelativeDetailsCards, SiblingDetailsCards } from '../components/FamilyDetailsDisplay';
 import { ContactUpdateCard } from './ContactUpdateCard';
 
 /* Same visual language as ProfileViewScreen (not a replica — own-profile CTAs kept). */
@@ -358,8 +360,6 @@ function ProfileView({ p, onEdit, onContactUpdated }) {
     return arr.map((v) => (v === 'Other' ? (other || v) : v));
   }
 
-  const CATEGORY_LABELS = { KAKA: 'Kaka', MAMA: 'Mama', FUVA: 'Fuva', MAVSA: 'Mavsa', CUSTOM: 'Other Relatives' };
-
   return (
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 sm:gap-6 items-start">
 
@@ -656,7 +656,7 @@ function ProfileView({ p, onEdit, onContactUpdated }) {
                   <p className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">{biz.businessName || '—'}</p>
                   {biz.businessType && (
                     <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8]">
-                      {biz.businessType}{biz.businessNature ? ` · ${biz.businessNature}` : ''}
+                      {biz.businessType === 'Other' ? (biz.businessTypeOther || 'Other') : biz.businessType}{biz.businessNature ? ` · ${biz.businessNature}` : ''}
                     </p>
                   )}
                   {biz.annualTurnover && <p className="text-xs text-[#9CA3AF]">Turnover: {formatMoney(biz.annualTurnover, biz.annualTurnoverCurrency)}</p>}
@@ -751,75 +751,14 @@ function ProfileView({ p, onEdit, onContactUpdated }) {
       {/* ── Siblings ── */}
       {p.siblings?.length > 0 && (
         <Section title="Siblings" step={4} icon={Users} onEdit={onEdit}>
-          <div className="space-y-3">
-            {p.siblings.map((sib, i) => (
-              <div key={i} className="p-4 bg-[#F8F9FB] dark:bg-[#252840] rounded-xl">
-                <div className="flex items-start justify-between mb-1">
-                  <div>
-                    <p className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">
-                      {formatPersonName(sib.title, sib.name, sib.isDeceased) || sib.type}
-                    </p>
-                    <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8]">
-                      {sib.type}{sib.occupation ? ` · ${sib.occupation}` : ''}{sib.city ? ` · ${sib.city}` : ''}
-                    </p>
-                    {sib.education && <p className="text-xs text-[#9CA3AF]">{sib.education}</p>}
-                  </div>
-                  {sib.isMarried && (
-                    <span className="text-xs px-2 py-0.5 bg-[#F0FDF4] text-[#22C55E] rounded-full font-medium flex-shrink-0">Married</span>
-                  )}
-                </div>
-                {sib.isMarried && sib.spouseName && (
-                  <div className="mt-2 pt-2 border-t border-[#E5E7EB] dark:border-[#3a3d5c] space-y-0.5">
-                    <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8]">
-                      Spouse: {formatPersonName(sib.spouseTitle, sib.spouseName, sib.spouseIsDeceased)}{sib.spouseOccupation ? ` · ${sib.spouseOccupation}` : ''}
-                    </p>
-                    {sib.filName && (
-                      <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8]">
-                        FIL: {formatPersonName(sib.filTitle, sib.filName, sib.filIsDeceased)}{sib.filOccupation ? ` · ${sib.filOccupation}` : ''}{sib.filCity ? `, ${sib.filCity}` : ''}
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+          <SiblingDetailsCards siblings={p.siblings} />
         </Section>
       )}
 
       {/* ── Relatives ── */}
       {p.relatives?.length > 0 && (
-        <Section title="Relatives" step={4} icon={Users} onEdit={onEdit}>
-          {(() => {
-            const grouped = p.relatives.reduce((acc, r) => {
-              if (!acc[r.category]) acc[r.category] = [];
-              acc[r.category].push(r);
-              return acc;
-            }, {});
-            return (
-              <div className="space-y-4">
-                {Object.entries(grouped).map(([cat, list]) => (
-                  <div key={cat}>
-                    <p className="text-xs font-semibold text-[#6B7280] dark:text-[#8b8fa8] uppercase tracking-wide mb-2">
-                      {CATEGORY_LABELS[cat] || cat}
-                    </p>
-                    <div className="space-y-1.5">
-                      {list.map((rel, i) => (
-                        <div key={i} className="p-3 bg-[#F8F9FB] dark:bg-[#252840] rounded-xl">
-                          <p className="text-sm font-medium text-[#1A1A1A] dark:text-[#e8e9f3]">
-                            {formatPersonName(rel.title, rel.name, rel.isDeceased) || '—'}
-                          </p>
-                          <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8]">
-                            {rel.occupation}{rel.city ? ` · ${rel.city}` : ''}
-                            {rel.customRelation ? ` (${rel.customRelation})` : ''}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            );
-          })()}
+        <Section title="Extended Family" step={4} icon={Users} onEdit={onEdit}>
+          <RelativeDetailsCards relatives={p.relatives} />
         </Section>
       )}
 
@@ -915,6 +854,14 @@ export function ViewProfileScreen() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <BiodataImportButton
+              profileId={profile?.id}
+              onApplied={() => {
+                getMyProfile()
+                  .then((data) => setProfile(data))
+                  .catch(() => {});
+              }}
+            />
             <button
               type="button"
               onClick={() => goToEdit()}

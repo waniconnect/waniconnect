@@ -47,6 +47,7 @@ export class BusinessItemDto {
   @IsOptional() @IsString() businessName?: string;
   @IsOptional() @IsString() businessAddress?: string;
   @IsOptional() @IsString() businessType?: string;
+  @IsOptional() @IsString() businessTypeOther?: string;
   @IsOptional() @IsString() businessNature?: string;
   @IsOptional() @IsString() annualTurnover?: string;
   @IsOptional() @IsString() annualTurnoverCurrency?: string;

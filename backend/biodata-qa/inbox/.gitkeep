@@ -1,0 +1,13 @@
+# Drop biodatas here for bulk QA
+
+Supported:
+- `.txt` / `.md` — OCR text dumps (fastest)
+- `.pdf` / `.png` / `.jpg` / `.webp` — needs Document AI env configured
+
+Then from `backend/`:
+
+```bash
+npm run biodata:qa
+```
+
+Reports appear in `../reports/`.

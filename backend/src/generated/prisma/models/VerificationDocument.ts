@@ -781,14 +781,6 @@ export type EnumVerificationDocumentStatusFieldUpdateOperationsInput = {
   set?: $Enums.VerificationDocumentStatus
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type VerificationDocumentCreateWithoutUploadedByUserInput = {
   id?: string
   status?: $Enums.VerificationDocumentStatus

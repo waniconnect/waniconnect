@@ -583,6 +583,7 @@ export class ProfileService {
 							businessName:   b.businessName,
 							businessAddress:b.businessAddress,
 							businessType:   b.businessType,
+							businessTypeOther: b.businessType === 'Other' ? b.businessTypeOther : null,
 							businessNature: b.businessNature,
 							annualTurnover: b.annualTurnover,
 							annualTurnoverCurrency: b.annualTurnoverCurrency,

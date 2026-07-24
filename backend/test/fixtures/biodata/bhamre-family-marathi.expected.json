@@ -1,0 +1,34 @@
+{
+  "description": "Bhamre-style Marathi biodata — phones, dual Kakas, titles, cities",
+  "mustInclude": [
+    { "path": "fatherTitle", "value": "/Shri/i" },
+    { "path": "fatherName", "value": "/Suhas/i" },
+    { "path": "fatherCity", "value": "/Amal/i" },
+    { "path": "fatherMobile", "value": "/\\+91[6-9]\\d{9}/" },
+    { "path": "fatherOccupation", "value": "/General|Stores|Store|Suhas|स्टोर/i" },
+    { "path": "motherTitle", "value": "/Smt|Mrs/i" },
+    { "path": "motherName", "value": "/Ratna/i" },
+    { "path": "motherOccupation", "value": "Homemaker" },
+    { "path": "motherMobile", "value": "+919130318692" },
+    { "path": "paternalGrandTitle", "value": "/Shri/i" },
+    { "path": "paternalGrandName", "value": "/Dattatraya|Datta/i" },
+    { "path": "paternalGrandMobile", "value": "+919421639053" },
+    { "path": "paternalGrandOccupation", "value": "/Vice|Principal|College|Pratap|Retired|Nivrtta|Upapracharya|Nirvtta|Pracharya|निवृत्त|उपप्राचार्य|कॉलेज/i" },
+    { "path": "maternalGrandName", "value": "/Ramesh|Nerkar|Vasant|Pakhale/i" }
+  ],
+  "mustIncludeAll": [
+    {
+      "path": "/^relatives\\[\\d+]\\.category$/",
+      "value": "KAKA",
+      "count": 2
+    },
+    {
+      "path": "/^relatives\\[\\d+]\\.name$/",
+      "amongValues": ["/Sanjay/i", "/Sunil/i"]
+    }
+  ],
+  "mustNotInclude": [
+    { "path": "/City$|\\.city$/", "value": "/E\\s*&\\s*TC|Rathache|रथाचे/i" },
+    { "path": "/Name$|\\.name$/", "value": "/[\\u0900-\\u097F]/" }
+  ]
+}

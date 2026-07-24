@@ -391,12 +391,24 @@ export function SignupStep4({
                   </div>
                   <div>
                     <Label>Business Type</Label>
-                    <Select value={biz.businessType} onValueChange={(v) => setBiz(idx, 'businessType', v)}>
+                    <Select value={biz.businessType} onValueChange={(v) => {
+                      setBiz(idx, 'businessType', v);
+                      if (v !== 'Other') setBiz(idx, 'businessTypeOther', '');
+                    }}>
                       <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
                       <SelectContent>
                         {BUSINESS_TYPE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
                       </SelectContent>
                     </Select>
+                    {biz.businessType === 'Other' && (
+                      <input
+                        type="text"
+                        value={biz.businessTypeOther || ''}
+                        onChange={(event) => setBiz(idx, 'businessTypeOther', event.target.value)}
+                        placeholder="Please specify business type"
+                        className={`${inputCls} mt-2`}
+                      />
+                    )}
                   </div>
                   <div>
                     <Label>Nature of Business</Label>

@@ -1,0 +1,11 @@
+{
+  "description": "Ashwin two-column family — education must not become city",
+  "mustInclude": [
+    { "path": "/^siblings\\[\\d+]\\.education$/", "value": "/M\\.?\\s*E|E\\s*&\\s*TC/i" },
+    { "path": "/^siblings\\[\\d+]\\.spouseEducation$/", "value": "/M\\.?\\s*Tech|Civil/i" },
+    { "path": "motherTitle", "value": "/Smt|Mrs/i" }
+  ],
+  "mustNotInclude": [
+    { "path": "/City$|\\.city$/", "value": "/E\\s*&\\s*TC/i" }
+  ]
+}

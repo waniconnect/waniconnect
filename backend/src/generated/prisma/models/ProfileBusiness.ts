@@ -40,6 +40,7 @@ export type ProfileBusinessMinAggregateOutputType = {
   businessName: string | null
   businessAddress: string | null
   businessType: string | null
+  businessTypeOther: string | null
   businessNature: string | null
   annualTurnover: string | null
   annualTurnoverCurrency: string | null
@@ -56,6 +57,7 @@ export type ProfileBusinessMaxAggregateOutputType = {
   businessName: string | null
   businessAddress: string | null
   businessType: string | null
+  businessTypeOther: string | null
   businessNature: string | null
   annualTurnover: string | null
   annualTurnoverCurrency: string | null
@@ -72,6 +74,7 @@ export type ProfileBusinessCountAggregateOutputType = {
   businessName: number
   businessAddress: number
   businessType: number
+  businessTypeOther: number
   businessNature: number
   annualTurnover: number
   annualTurnoverCurrency: number
@@ -98,6 +101,7 @@ export type ProfileBusinessMinAggregateInputType = {
   businessName?: true
   businessAddress?: true
   businessType?: true
+  businessTypeOther?: true
   businessNature?: true
   annualTurnover?: true
   annualTurnoverCurrency?: true
@@ -114,6 +118,7 @@ export type ProfileBusinessMaxAggregateInputType = {
   businessName?: true
   businessAddress?: true
   businessType?: true
+  businessTypeOther?: true
   businessNature?: true
   annualTurnover?: true
   annualTurnoverCurrency?: true
@@ -130,6 +135,7 @@ export type ProfileBusinessCountAggregateInputType = {
   businessName?: true
   businessAddress?: true
   businessType?: true
+  businessTypeOther?: true
   businessNature?: true
   annualTurnover?: true
   annualTurnoverCurrency?: true
@@ -233,6 +239,7 @@ export type ProfileBusinessGroupByOutputType = {
   businessName: string | null
   businessAddress: string | null
   businessType: string | null
+  businessTypeOther: string | null
   businessNature: string | null
   annualTurnover: string | null
   annualTurnoverCurrency: string | null
@@ -272,6 +279,7 @@ export type ProfileBusinessWhereInput = {
   businessName?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
   businessAddress?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
   businessType?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
+  businessTypeOther?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
   businessNature?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
   annualTurnover?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
   annualTurnoverCurrency?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
@@ -289,6 +297,7 @@ export type ProfileBusinessOrderByWithRelationInput = {
   businessName?: Prisma.SortOrderInput | Prisma.SortOrder
   businessAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   businessType?: Prisma.SortOrderInput | Prisma.SortOrder
+  businessTypeOther?: Prisma.SortOrderInput | Prisma.SortOrder
   businessNature?: Prisma.SortOrderInput | Prisma.SortOrder
   annualTurnover?: Prisma.SortOrderInput | Prisma.SortOrder
   annualTurnoverCurrency?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -309,6 +318,7 @@ export type ProfileBusinessWhereUniqueInput = Prisma.AtLeast<{
   businessName?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
   businessAddress?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
   businessType?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
+  businessTypeOther?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
   businessNature?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
   annualTurnover?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
   annualTurnoverCurrency?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
@@ -326,6 +336,7 @@ export type ProfileBusinessOrderByWithAggregationInput = {
   businessName?: Prisma.SortOrderInput | Prisma.SortOrder
   businessAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   businessType?: Prisma.SortOrderInput | Prisma.SortOrder
+  businessTypeOther?: Prisma.SortOrderInput | Prisma.SortOrder
   businessNature?: Prisma.SortOrderInput | Prisma.SortOrder
   annualTurnover?: Prisma.SortOrderInput | Prisma.SortOrder
   annualTurnoverCurrency?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -350,6 +361,7 @@ export type ProfileBusinessScalarWhereWithAggregatesInput = {
   businessName?: Prisma.StringNullableWithAggregatesFilter<"ProfileBusiness"> | string | null
   businessAddress?: Prisma.StringNullableWithAggregatesFilter<"ProfileBusiness"> | string | null
   businessType?: Prisma.StringNullableWithAggregatesFilter<"ProfileBusiness"> | string | null
+  businessTypeOther?: Prisma.StringNullableWithAggregatesFilter<"ProfileBusiness"> | string | null
   businessNature?: Prisma.StringNullableWithAggregatesFilter<"ProfileBusiness"> | string | null
   annualTurnover?: Prisma.StringNullableWithAggregatesFilter<"ProfileBusiness"> | string | null
   annualTurnoverCurrency?: Prisma.StringNullableWithAggregatesFilter<"ProfileBusiness"> | string | null
@@ -365,6 +377,7 @@ export type ProfileBusinessCreateInput = {
   businessName?: string | null
   businessAddress?: string | null
   businessType?: string | null
+  businessTypeOther?: string | null
   businessNature?: string | null
   annualTurnover?: string | null
   annualTurnoverCurrency?: string | null
@@ -382,6 +395,7 @@ export type ProfileBusinessUncheckedCreateInput = {
   businessName?: string | null
   businessAddress?: string | null
   businessType?: string | null
+  businessTypeOther?: string | null
   businessNature?: string | null
   annualTurnover?: string | null
   annualTurnoverCurrency?: string | null
@@ -397,6 +411,7 @@ export type ProfileBusinessUpdateInput = {
   businessName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessTypeOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessNature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualTurnover?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualTurnoverCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -414,6 +429,7 @@ export type ProfileBusinessUncheckedUpdateInput = {
   businessName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessTypeOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessNature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualTurnover?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualTurnoverCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -430,6 +446,7 @@ export type ProfileBusinessCreateManyInput = {
   businessName?: string | null
   businessAddress?: string | null
   businessType?: string | null
+  businessTypeOther?: string | null
   businessNature?: string | null
   annualTurnover?: string | null
   annualTurnoverCurrency?: string | null
@@ -445,6 +462,7 @@ export type ProfileBusinessUpdateManyMutationInput = {
   businessName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessTypeOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessNature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualTurnover?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualTurnoverCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -461,6 +479,7 @@ export type ProfileBusinessUncheckedUpdateManyInput = {
   businessName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessTypeOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessNature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualTurnover?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualTurnoverCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -487,6 +506,7 @@ export type ProfileBusinessCountOrderByAggregateInput = {
   businessName?: Prisma.SortOrder
   businessAddress?: Prisma.SortOrder
   businessType?: Prisma.SortOrder
+  businessTypeOther?: Prisma.SortOrder
   businessNature?: Prisma.SortOrder
   annualTurnover?: Prisma.SortOrder
   annualTurnoverCurrency?: Prisma.SortOrder
@@ -507,6 +527,7 @@ export type ProfileBusinessMaxOrderByAggregateInput = {
   businessName?: Prisma.SortOrder
   businessAddress?: Prisma.SortOrder
   businessType?: Prisma.SortOrder
+  businessTypeOther?: Prisma.SortOrder
   businessNature?: Prisma.SortOrder
   annualTurnover?: Prisma.SortOrder
   annualTurnoverCurrency?: Prisma.SortOrder
@@ -523,6 +544,7 @@ export type ProfileBusinessMinOrderByAggregateInput = {
   businessName?: Prisma.SortOrder
   businessAddress?: Prisma.SortOrder
   businessType?: Prisma.SortOrder
+  businessTypeOther?: Prisma.SortOrder
   businessNature?: Prisma.SortOrder
   annualTurnover?: Prisma.SortOrder
   annualTurnoverCurrency?: Prisma.SortOrder
@@ -584,6 +606,7 @@ export type ProfileBusinessCreateWithoutProfileInput = {
   businessName?: string | null
   businessAddress?: string | null
   businessType?: string | null
+  businessTypeOther?: string | null
   businessNature?: string | null
   annualTurnover?: string | null
   annualTurnoverCurrency?: string | null
@@ -599,6 +622,7 @@ export type ProfileBusinessUncheckedCreateWithoutProfileInput = {
   businessName?: string | null
   businessAddress?: string | null
   businessType?: string | null
+  businessTypeOther?: string | null
   businessNature?: string | null
   annualTurnover?: string | null
   annualTurnoverCurrency?: string | null
@@ -644,6 +668,7 @@ export type ProfileBusinessScalarWhereInput = {
   businessName?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
   businessAddress?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
   businessType?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
+  businessTypeOther?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
   businessNature?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
   annualTurnover?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
   annualTurnoverCurrency?: Prisma.StringNullableFilter<"ProfileBusiness"> | string | null
@@ -659,6 +684,7 @@ export type ProfileBusinessCreateManyProfileInput = {
   businessName?: string | null
   businessAddress?: string | null
   businessType?: string | null
+  businessTypeOther?: string | null
   businessNature?: string | null
   annualTurnover?: string | null
   annualTurnoverCurrency?: string | null
@@ -674,6 +700,7 @@ export type ProfileBusinessUpdateWithoutProfileInput = {
   businessName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessTypeOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessNature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualTurnover?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualTurnoverCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -689,6 +716,7 @@ export type ProfileBusinessUncheckedUpdateWithoutProfileInput = {
   businessName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessTypeOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessNature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualTurnover?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualTurnoverCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -704,6 +732,7 @@ export type ProfileBusinessUncheckedUpdateManyWithoutProfileInput = {
   businessName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessTypeOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   businessNature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualTurnover?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualTurnoverCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -722,6 +751,7 @@ export type ProfileBusinessSelect<ExtArgs extends runtime.Types.Extensions.Inter
   businessName?: boolean
   businessAddress?: boolean
   businessType?: boolean
+  businessTypeOther?: boolean
   businessNature?: boolean
   annualTurnover?: boolean
   annualTurnoverCurrency?: boolean
@@ -739,6 +769,7 @@ export type ProfileBusinessSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   businessName?: boolean
   businessAddress?: boolean
   businessType?: boolean
+  businessTypeOther?: boolean
   businessNature?: boolean
   annualTurnover?: boolean
   annualTurnoverCurrency?: boolean
@@ -756,6 +787,7 @@ export type ProfileBusinessSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   businessName?: boolean
   businessAddress?: boolean
   businessType?: boolean
+  businessTypeOther?: boolean
   businessNature?: boolean
   annualTurnover?: boolean
   annualTurnoverCurrency?: boolean
@@ -773,6 +805,7 @@ export type ProfileBusinessSelectScalar = {
   businessName?: boolean
   businessAddress?: boolean
   businessType?: boolean
+  businessTypeOther?: boolean
   businessNature?: boolean
   annualTurnover?: boolean
   annualTurnoverCurrency?: boolean
@@ -783,7 +816,7 @@ export type ProfileBusinessSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProfileBusinessOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "businessName" | "businessAddress" | "businessType" | "businessNature" | "annualTurnover" | "annualTurnoverCurrency" | "employeeCount" | "isCurrent" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["profileBusiness"]>
+export type ProfileBusinessOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "businessName" | "businessAddress" | "businessType" | "businessTypeOther" | "businessNature" | "annualTurnover" | "annualTurnoverCurrency" | "employeeCount" | "isCurrent" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["profileBusiness"]>
 export type ProfileBusinessInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }
@@ -805,6 +838,7 @@ export type $ProfileBusinessPayload<ExtArgs extends runtime.Types.Extensions.Int
     businessName: string | null
     businessAddress: string | null
     businessType: string | null
+    businessTypeOther: string | null
     businessNature: string | null
     annualTurnover: string | null
     annualTurnoverCurrency: string | null
@@ -1242,6 +1276,7 @@ export interface ProfileBusinessFieldRefs {
   readonly businessName: Prisma.FieldRef<"ProfileBusiness", 'String'>
   readonly businessAddress: Prisma.FieldRef<"ProfileBusiness", 'String'>
   readonly businessType: Prisma.FieldRef<"ProfileBusiness", 'String'>
+  readonly businessTypeOther: Prisma.FieldRef<"ProfileBusiness", 'String'>
   readonly businessNature: Prisma.FieldRef<"ProfileBusiness", 'String'>
   readonly annualTurnover: Prisma.FieldRef<"ProfileBusiness", 'String'>
   readonly annualTurnoverCurrency: Prisma.FieldRef<"ProfileBusiness", 'String'>

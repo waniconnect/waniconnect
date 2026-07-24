@@ -38,6 +38,16 @@ export type UserSettings = Prisma.UserSettingsModel
  */
 export type Profile = Prisma.ProfileModel
 /**
+ * Model BiodataImport
+ * 
+ */
+export type BiodataImport = Prisma.BiodataImportModel
+/**
+ * Model BiodataImportEvent
+ * 
+ */
+export type BiodataImportEvent = Prisma.BiodataImportEventModel
+/**
  * Model VerificationDocument
  * 
  */

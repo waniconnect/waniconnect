@@ -73,6 +73,25 @@ export function validateEnv(): void {
 		process.exit(1);
 	}
 
+	if (process.env.BIODATA_IMPORT_ENABLED === 'true') {
+		const biodataRequired = [
+			'S3_KYC_BUCKET_NAME',
+			'GOOGLE_CLOUD_PROJECT',
+			'GOOGLE_DOCUMENT_AI_LOCATION',
+			'GOOGLE_DOCUMENT_AI_PROCESSOR_ID',
+			'GOOGLE_VERTEX_LOCATION',
+		];
+		if (process.env.NODE_ENV === 'production') biodataRequired.push('BIODATA_CLAMAV_HOST');
+		const missingBiodata = biodataRequired.filter((key) => !process.env[key]?.trim());
+		if (missingBiodata.length > 0) {
+			process.stderr.write(
+				'\nSTARTUP FAILED: Biodata import is enabled but not fully configured.\n' +
+				`Missing: ${missingBiodata.join(', ')}\n\n`,
+			);
+			process.exit(1);
+		}
+	}
+
 	// In production, WhatsApp OTP must be fully configured (no silent Dev OTP fallback).
 	if (process.env.NODE_ENV === 'production') {
 		if (!process.env.S3_KYC_BUCKET_NAME?.trim()) {

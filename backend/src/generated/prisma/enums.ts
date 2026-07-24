@@ -241,6 +241,21 @@ export const ProfileVerificationStatus = {
 export type ProfileVerificationStatus = (typeof ProfileVerificationStatus)[keyof typeof ProfileVerificationStatus]
 
 
+export const BiodataImportStatus = {
+  PENDING_UPLOAD: 'PENDING_UPLOAD',
+  UPLOADED: 'UPLOADED',
+  PROCESSING: 'PROCESSING',
+  READY_FOR_REVIEW: 'READY_FOR_REVIEW',
+  APPLYING: 'APPLYING',
+  APPLIED: 'APPLIED',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED',
+  PURGED: 'PURGED'
+} as const
+
+export type BiodataImportStatus = (typeof BiodataImportStatus)[keyof typeof BiodataImportStatus]
+
+
 export const VerificationDocumentStatus = {
   PENDING_UPLOAD: 'PENDING_UPLOAD',
   PENDING_REVIEW: 'PENDING_REVIEW',

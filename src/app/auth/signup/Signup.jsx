@@ -41,6 +41,7 @@ import {
   useIsMobileSignup,
 } from './SignupMobile';
 import { MobileAccountStep } from './SignupMobileAccount';
+import { getEffectiveCreatorRelation, getPartnerPreferencesPayload } from './signupFieldUtils';
 import {
   TITLES,
   inputCls,
@@ -149,6 +150,7 @@ function TitleSelect({ value, onChange }) {
       </SelectTrigger>
       <SelectContent>
         {TITLES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+        <SelectItem value="Other">Other</SelectItem>
       </SelectContent>
     </Select>
   );
@@ -185,7 +187,7 @@ export function SignupScreen() {
     nameTitle: '', name: '', email: '', phone: '', phoneCountryCode: '91', gender: '', dob: '',
     password: '', confirmPassword: '',
     profileFor: '', profileForOther: '',
-    nameTitleOther: '', creatorTitle: '', creatorTitleOther: '', creatorName: '', creatorRelation: '', creatorPhone: '', creatorPhoneCountryCode: '91', creatorEmail: '', creatorGender: '',
+    nameTitleOther: '', creatorTitle: '', creatorTitleOther: '', creatorName: '', creatorRelation: '', creatorRelationOther: '', creatorPhone: '', creatorPhoneCountryCode: '91', creatorEmail: '', creatorGender: '',
     maritalStatus: '', height: '', community: 'Ladshakhiya Wani', gotra: '', gotraOther: '', kuldevi: '', motherTongue: 'Marathi', motherTongueOther: '',
     complexion: '', bloodGroup: '', disability: '', disabilityOther: '',
     diet: '', exercise: '', smoking: '', drinking: '',
@@ -237,7 +239,7 @@ export function SignupScreen() {
     { designation: '', employerType: '', companyName: '', companyAddress: '', annualIncome: '', annualIncomeCurrency: 'INR', workCity: '', workCityOther: '', workState: '', workStateOther: '', workCountry: '', workCountryOther: '', isCurrent: true },
   ]));
   const [businesses, setBusinesses] = useState(() => withUiKeys(initialDraft?.businesses || [
-    { businessName: '', businessType: '', businessNature: '', annualTurnover: '', annualTurnoverCurrency: 'INR', employeeCount: '', businessAddress: '', isCurrent: true },
+    { businessName: '', businessType: '', businessTypeOther: '', businessNature: '', annualTurnover: '', annualTurnoverCurrency: 'INR', employeeCount: '', businessAddress: '', isCurrent: true },
   ]));
   const [incomeSources, setIncomeSources] = useState(() => withUiKeys(initialDraft?.incomeSources || []));
   const [siblings, setSiblings] = useState(() => withUiKeys(initialDraft?.siblings || []));
@@ -262,6 +264,7 @@ export function SignupScreen() {
 
   const handleCreatorTitleChange = (value) => {
     set('creatorTitle', value);
+    if (value !== 'Other') set('creatorTitleOther', '');
     const inferredGender = getGenderFromTitle(value);
     if (inferredGender) {
       set('creatorGender', inferredGender);
@@ -270,6 +273,7 @@ export function SignupScreen() {
 
   const handleCandidateTitleChange = (value) => {
     set('nameTitle', value);
+    if (value !== 'Other') set('nameTitleOther', '');
     const inferredGender = getGenderFromTitle(value);
     if (inferredGender) {
       set('gender', inferredGender);
@@ -443,17 +447,6 @@ export function SignupScreen() {
     toast.error(message, { position: 'top-center' });
   };
 
-  const getEffectiveCreatorRelation = (data) => {
-    if (data.creatorRelation) return data.creatorRelation;
-    if (data.profileFor === 'Son' || data.profileFor === 'Daughter') {
-      if (data.creatorGender === 'Male') return 'Father';
-      if (data.creatorGender === 'Female') return 'Mother';
-      return 'Guardian';
-    }
-    if (data.profileFor === 'Brother' || data.profileFor === 'Sister') return 'Guardian';
-    return '';
-  };
-
   const validateCreatorFields = () => {
     const data = formData;
 
@@ -464,6 +457,9 @@ export function SignupScreen() {
     if (!String(data.creatorName || '').trim()) return 'Please enter creator full name.';
     if (data.profileFor === 'Other' && !getEffectiveCreatorRelation(data)) {
       return 'Please select creator relation to candidate.';
+    }
+    if (data.creatorRelation === 'Other' && !String(data.creatorRelationOther || '').trim()) {
+      return 'Please specify your relation to the candidate.';
     }
     if (!data.creatorGender) return 'Please select creator gender.';
     if (!String(data.creatorPhone || '').trim()) return 'Please enter creator phone number.';
@@ -551,8 +547,13 @@ export function SignupScreen() {
     const data = formData;
     if (!data.community) return 'Please select community.';
     if (!data.motherTongue) return 'Please select mother tongue.';
-    if (!data.currentCountry) return 'Please select current country.';
-    if (!data.currentCity && !String(data.currentCityOther || '').trim()) {
+    if (!data.currentCountry || (data.currentCountry === 'Other' && !String(data.currentCountryOther || '').trim())) {
+      return 'Please select or enter current country.';
+    }
+    if (
+      !data.currentCity
+      || (data.currentCity === 'Other' && !String(data.currentCityOther || '').trim())
+    ) {
       return 'Please select current city.';
     }
     if (!String(data.birthName || '').trim()) return 'Please enter the candidate birth name.';
@@ -811,6 +812,7 @@ export function SignupScreen() {
       const uploaded = await uploadPendingPhotos();
       const payload = createStep3Payload(uploaded);
       if (Object.keys(payload).length) await updateStep3(profileId, payload);
+      await updateStep2(profileId, getPartnerPreferencesPayload(f));
     } else if (stepNumber === 4) {
       const payload = createStep4Payload();
       if (Object.keys(payload).length) await updateStep4(profileId, payload);
@@ -940,7 +942,7 @@ export function SignupScreen() {
   const removeEmployment = (index) => setEmployments((prev) => prev.filter((_, i) => i !== index));
 
   const setBiz = (index, field, value) => setBusinesses((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
-  const addBusiness = () => setBusinesses((prev) => [...prev, { _key: createUiKey(), businessName: '', businessType: '', businessNature: '', annualTurnover: '', annualTurnoverCurrency: 'INR', employeeCount: '', businessAddress: '', isCurrent: false }]);
+  const addBusiness = () => setBusinesses((prev) => [...prev, { _key: createUiKey(), businessName: '', businessType: '', businessTypeOther: '', businessNature: '', annualTurnover: '', annualTurnoverCurrency: 'INR', employeeCount: '', businessAddress: '', isCurrent: false }]);
   const removeBusiness = (index) => setBusinesses((prev) => prev.filter((_, i) => i !== index));
 
   const setIncomeSrc = (index, field, value) => setIncomeSources((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
@@ -1443,7 +1445,10 @@ export function SignupScreen() {
                   </div>
                   <div>
                     <Label required>Your Relation to Candidate</Label>
-                    <Select value={f.creatorRelation} onValueChange={(v) => set('creatorRelation', v)}>
+                    <Select value={f.creatorRelation} onValueChange={(v) => {
+                      set('creatorRelation', v);
+                      if (v !== 'Other') set('creatorRelationOther', '');
+                    }}>
                       <SelectTrigger><SelectValue placeholder="Select relation of creator with candidate" /></SelectTrigger>
                       <SelectContent>
                         {filteredCreatorRelationOptions.map((o) => (
@@ -1451,6 +1456,15 @@ export function SignupScreen() {
                         ))}
                       </SelectContent>
                     </Select>
+                    {f.creatorRelation === 'Other' && (
+                      <input
+                        type="text"
+                        value={f.creatorRelationOther}
+                        onChange={(event) => set('creatorRelationOther', event.target.value)}
+                        placeholder="Please specify your relation"
+                        className={`${inputCls} mt-2`}
+                      />
+                    )}
                   </div>
                   <div>
                     <Label required>Gender</Label>

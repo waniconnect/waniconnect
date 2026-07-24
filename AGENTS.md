@@ -253,6 +253,8 @@ npm test                     # React test runner (interactive)
 | Deploy: Check health | `curl http://localhost/health` |
 | Tests: Backend | `cd backend && npm test` |
 | Tests: Frontend | `npm test` |
+| Biodata: bulk QA | `cd backend && npm run biodata:qa` |
+| Biodata: fixture regression | `cd backend && npm run test:biodata-fixtures` |
 
 ## Adding New Features: Checklist
 

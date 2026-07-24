@@ -1,0 +1,33 @@
+{
+  "ocrText": "मुलाचे नाव : कु. आदित्य देशमुख\nजन्म तारीख : 12/08/1996\nशिक्षण : B.E. Civil\nनोकरी : Senior Software Engineer, Pune\nवडिलांचे नाव : श्री. सुरेश देशमुख\nअपेक्षा : सुशिक्षित, अनुरूप",
+  "modelProposals": [
+    {
+      "path": "educations[0].degreeType",
+      "value": "B.E.",
+      "confidence": 0.9,
+      "sourceText": "B.E. Civil",
+      "warning": null
+    },
+    {
+      "path": "educations[0].fieldOfStudy",
+      "value": "Civil Engineering",
+      "confidence": 0.9,
+      "sourceText": "B.E. Civil",
+      "warning": null
+    },
+    {
+      "path": "fatherName",
+      "value": "Suresh Deshmukh",
+      "confidence": 0.91,
+      "sourceText": "श्री. सुरेश देशमुख",
+      "warning": null
+    },
+    {
+      "path": "expectations",
+      "value": "Well-educated, Compatible",
+      "confidence": 0.78,
+      "sourceText": "सुशिक्षित, अनुरूप",
+      "warning": null
+    }
+  ]
+}

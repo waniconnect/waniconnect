@@ -23,6 +23,7 @@ import { ShareProfileModule } from './share-profile/ShareProfile.module';
 import { UploadModule } from './upload/upload.module';
 import { CommunityManagerModule } from './community-manager/community-manager.module';
 import { VerificationModule } from './verification/verification.module';
+import { BiodataImportModule } from './biodata-import/biodata-import.module';
 
 @Module({
 	imports: [
@@ -55,6 +56,7 @@ import { VerificationModule } from './verification/verification.module';
 		UploadModule,
 		CommunityManagerModule,
 		VerificationModule,
+		BiodataImportModule,
 	],
 	providers: [
 		{

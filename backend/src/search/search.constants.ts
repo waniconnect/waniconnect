@@ -49,7 +49,7 @@ export const KULDEVI_VALUES = [
 ] as const;
 
 export const MOTHER_TONGUE_VALUES = [
-	'Marathi', 'Hindi', 'Urdu', 'English', 'Gujarati', 'Punjabi', 'Bengali',
+	'Marathi', 'Hindi', 'English', 'Gujarati', 'Punjabi', 'Bengali',
 	'Telugu', 'Tamil', 'Kannada', 'Malayalam', 'Odia', 'Other',
 ] as const;
 

@@ -68,6 +68,19 @@ Expected: HTTP 200 on `/health`, `/api` reachable, landing page HTML from `/`.
 | web      | 3000          | via nginx `/` |
 | backend  | 4000          | via nginx `/api`, `/socket.io`, `/health` |
 | postgres | 5432          | `POSTGRES_PORT` (default 5432) |
+| clamav   | 3310          | private network only |
+
+## Optional biodata OCR import
+
+The biodata importer is disabled by default. To enable it:
+
+1. Create a Google Document AI Enterprise OCR processor in a region that supports Marathi, such as `asia-south1`.
+2. Grant the backend service account Document AI API User and Vertex AI User access.
+3. Set `BIODATA_IMPORT_ENABLED=true` and complete the `GOOGLE_*` and `BIODATA_CLAMAV_*` values in `infra/.env`.
+4. On Google-hosted workloads, use Application Default Credentials. On a VPS, base64-encode the service-account JSON into `GOOGLE_SERVICE_ACCOUNT_JSON_BASE64`; never commit the JSON or encoded value.
+5. Rebuild the backend. The UI action appears only after `/api/biodata-imports/availability` confirms OCR, private S3, and malware scanning are configured.
+
+Uploaded PDF/JPG/PNG files are encrypted in the private KYC bucket, scanned by ClamAV, processed asynchronously, and deleted after extraction. Review drafts expire after 24 hours.
 
 ## Fresh database reset (empty VPS)
 

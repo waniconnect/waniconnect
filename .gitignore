@@ -10,6 +10,14 @@ backend/dist/
 backend/backups/
 backend/storage/
 
+# Biodata QA local drop folders (may contain personal biodatas)
+backend/biodata-qa/inbox/**
+backend/biodata-qa/ocr/**
+backend/biodata-qa/reports/**
+!backend/biodata-qa/inbox/.gitkeep
+!backend/biodata-qa/ocr/.gitkeep
+!backend/biodata-qa/reports/.gitkeep
+
 # Environment variables
 .env
 .env.local
