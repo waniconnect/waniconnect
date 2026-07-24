@@ -117,6 +117,12 @@ export async function getBiodataImport(importId) {
   return res.data;
 }
 
+/** Stage-1 Gemini OCR JSON only (lines/personal/family/contact). */
+export async function getBiodataGeminiDocument(importId) {
+  const res = await api.get(`/biodata-imports/${importId}/gemini-document`);
+  return res.data;
+}
+
 export async function getLatestBiodataImport(profileId) {
   const res = await api.get(`/biodata-imports/profile/${profileId}/latest`);
   return res.data;

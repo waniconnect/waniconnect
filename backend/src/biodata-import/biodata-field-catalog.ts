@@ -216,6 +216,8 @@ export type ExtractedProposal = {
 export type BiodataExtractionDraft = {
   detectedLanguages: string[];
   proposals: ExtractedProposal[];
+  /** Stage-1 human OCR JSON from Gemini (lines/personal/family/contact). Mapping is separate. */
+  geminiDocument?: unknown;
 };
 
 export function resolveBiodataField(path: string): BiodataFieldDescriptor | undefined {

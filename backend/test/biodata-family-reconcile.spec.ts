@@ -27,6 +27,31 @@ describe('sticky Marathi family reconciliation', () => {
     expect(inferHonorificTitle('आईचे नांव : सौ. रत्ना सुहास भामरे')).toBe('Smt. ');
   });
 
+  it('maps Brother-in-law as a spouse heading, not a Brother sibling heading', () => {
+    const ocr = [
+      'Sister (Married)',
+      'Dr. Vrushali Badhan Bagad (MBBS, MD Medicine, DNB Medicine)',
+      'Brother-in-law',
+      'Dr. Aniket Anil Bagad (MBBS, DNB Orthopaedics)',
+    ].join('\n');
+    const sections = parseStickyFamilySections(ocr);
+    expect(sections.some((section) => section.kind === 'BROTHER_IN_LAW')).toBe(true);
+    expect(sections.some((section) => section.kind === 'BROTHER')).toBe(false);
+
+    const proposals = proposalsFromStickyFamilySections([
+      'बहिण :',
+      'सौ. वृषाली बाधान बगाड',
+      'Brother-in-law',
+      'Dr. Aniket Anil Bagad (MBBS, DNB Orthopaedics)',
+    ].join('\n'));
+    expect(proposals).toEqual(expect.arrayContaining([
+      expect.objectContaining({ path: 'siblings[0].type', value: 'SISTER' }),
+      expect.objectContaining({ path: 'siblings[0].isMarried', value: 'true' }),
+      expect.objectContaining({ path: 'siblings[0].spouseName', value: expect.stringMatching(/Aniket/i) }),
+    ]));
+    expect(proposals.some((item) => item.path === 'siblings[1].type' && item.value === 'BROTHER')).toBe(false);
+  });
+
   it('splits two Kakas joined on one OCR line into two people', () => {
     const ocr = [
       'काकाश्री',
@@ -271,5 +296,53 @@ describe('sticky Marathi family reconciliation', () => {
       expect.objectContaining({ path: 'relatives[0].name', value: 'प्रभाकर लक्ष्मण शिरुडे' }),
     ]));
     expect(merged.some((item) => /रक्त|उंची|B\.Tech|AMCOR|Analyst|वेतन/.test(item.value))).toBe(false);
+  });
+
+  it('does not leak Late Kaka Dilip into motherIsDeceased/motherCity when Gemini mother is Shobha', () => {
+    // Two-column / OCR order quirk: Dilip lands first under Mother heading.
+    const ocrText = [
+      'वडिलांचे नांव :',
+      'श्री. संजय यशवंत वाणी',
+      'आईचे नांव :',
+      'कै. दिलीप यशवंत वाणी, छ. संभाजीनगर',
+      'सौ. शोभा संजय वाणी, (गृहिणी) मो. : ९०२८५३१७५८',
+      'काकाश्री :',
+      'श्री. विवेक यशवंत वाणी, छ. संभाजीनगर मो. : ९९२३१७६४६३',
+      'भाऊ:',
+      'चि. अथर्व संजय वाणी मो. : ७६२०२२४३४१',
+    ].join('\n');
+
+    const gemini = [
+      { path: 'fatherName', value: 'Sanjay Yashwant Wani', confidence: 0.9, sourceText: 'श्री. संजय यशवंत वाणी' },
+      { path: 'motherTitle', value: 'Smt.', confidence: 0.9, sourceText: 'सौ. शोभा संजय वाणी' },
+      { path: 'motherName', value: 'Shobha Sanjay Wani', confidence: 0.9, sourceText: 'सौ. शोभा संजय वाणी' },
+      { path: 'motherOccupation', value: 'Homemaker', confidence: 0.9, sourceText: 'सौ. शोभा संजय वाणी, (गृहिणी)' },
+      { path: 'motherMobile', value: '9028531758', confidence: 0.9, sourceText: 'सौ. शोभा संजय वाणी' },
+      { path: 'relatives[0].category', value: 'KAKA', confidence: 0.9, sourceText: 'काकाश्री' },
+      { path: 'relatives[0].name', value: 'Dilip Yashwant Wani', confidence: 0.9, sourceText: 'कै. दिलीप यशवंत वाणी' },
+      { path: 'relatives[0].isDeceased', value: 'true', confidence: 0.9, sourceText: 'कै. दिलीप यशवंत वाणी' },
+      { path: 'siblings[0].type', value: 'BROTHER', confidence: 0.9, sourceText: 'भाऊ' },
+      { path: 'siblings[0].name', value: 'Atharva Sanjay Wani', confidence: 0.9, sourceText: 'चि. अथर्व संजय वाणी' },
+    ];
+
+    // Sticky alone would wrongly treat Dilip as mother (first person under heading).
+    const stickyOnly = proposalsFromStickyFamilySections(ocrText);
+    expect(stickyOnly.find((item) => item.path === 'motherName')?.value).toMatch(/Dilip|दिलीप/i);
+    expect(stickyOnly.some((item) => item.path === 'motherIsDeceased' && item.value === 'true')).toBe(true);
+
+    const normalized = normalizeBiodataDraft(
+      { detectedLanguages: ['mr', 'en'], proposals: gemini },
+      { ocrText },
+    );
+
+    expect(normalized.proposals.find((item) => item.path === 'motherName')?.value).toMatch(/Shobha/i);
+    expect(normalized.proposals.some((item) => item.path === 'motherIsDeceased' && item.value === 'true')).toBe(false);
+    expect(
+      normalized.proposals.some((item) => (
+        item.path === 'motherCity'
+        && /Dilip|दिलीप|Sanbhajinagara|Sambhajinagar/i.test(`${item.value} ${item.sourceText}`)
+      )),
+    ).toBe(false);
+    expect(normalized.proposals.find((item) => item.path === 'motherMobile')?.value).toMatch(/9028531758/);
   });
 });

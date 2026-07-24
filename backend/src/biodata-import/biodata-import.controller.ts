@@ -67,6 +67,15 @@ export class BiodataImportController {
     return this.imports.getStatus(req.user, id);
   }
 
+  /** Stage-1 only: Gemini human-section JSON (lines/personal/family/contact). No proposals. */
+  @Get(':id/gemini-document')
+  getGeminiDocument(
+    @Request() req: { user: AuthenticatedUser },
+    @Param('id') id: string,
+  ) {
+    return this.imports.getGeminiDocument(req.user, id);
+  }
+
   @Post(':id/apply')
   @Throttle({ default: { limit: 10, ttl: 60 * 60 * 1000 } })
   apply(

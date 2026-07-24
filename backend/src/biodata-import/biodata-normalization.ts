@@ -5,8 +5,14 @@ import {
   resolveBiodataField,
 } from './biodata-field-catalog';
 import { inferHonorificTitle, mergeStickyFamilyProposals } from './biodata-family-reconcile';
-import { dedupeParentheticalText, isEducationCue, isPlausibleCity } from './biodata-person-cues';
-import { transliterateIndicToEnglish } from './biodata-transliterate';
+import {
+  dedupeParentheticalText,
+  extractOccupationFromPersonText,
+  isEducationCue,
+  isPlausibleCity,
+  peelTrailingCityFromName,
+} from './biodata-person-cues';
+import { buildTranslationLexicon, TranslationLexicon, toEnglishText } from './biodata-translation';
 
 const key = (value: string) =>
   value.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '');
@@ -270,14 +276,86 @@ function remapMisclassifiedRelativeRows(proposals: ExtractedProposal[]): Extract
   return remapped;
 }
 
+function cityPathForName(namePath: string): string | null {
+  if (/^(father|mother|paternalGrand|maternalGrand)Name$/.test(namePath)) {
+    return namePath.replace(/Name$/, 'City');
+  }
+  if (/\.spouseName$/i.test(namePath)) return namePath.replace(/\.spouseName$/i, '.spouseCity');
+  if (/\.name$/i.test(namePath)) return namePath.replace(/\.name$/i, '.city');
+  return null;
+}
+
+function peelCitiesStuckInNames(proposals: ExtractedProposal[]): ExtractedProposal[] {
+  const output: ExtractedProposal[] = [];
+  const existingPaths = new Set(proposals.map((item) => item.path));
+
+  for (const proposal of proposals) {
+    if (!/(?:Name|\.name)$/i.test(proposal.path) && !/\.spouseName$/i.test(proposal.path)) {
+      output.push(proposal);
+      continue;
+    }
+    const peeled = peelTrailingCityFromName(proposal.value);
+    if (!peeled.city || peeled.name === proposal.value) {
+      output.push(proposal);
+      continue;
+    }
+    output.push({ ...proposal, value: peeled.name });
+    const cityPath = cityPathForName(proposal.path);
+    if (cityPath && !existingPaths.has(cityPath)) {
+      existingPaths.add(cityPath);
+      output.push({
+        ...proposal,
+        path: cityPath,
+        value: peeled.city,
+        warning: proposal.warning || 'Moved from name parenthetical — confirm city',
+      });
+    }
+  }
+  return output;
+}
+
+/** Also repairs already-created review drafts where sibling occupation was omitted. */
+export function fillMissingSiblingOccupations(
+  proposals: ExtractedProposal[],
+): ExtractedProposal[] {
+  const output = [...proposals];
+  const siblingIndexes = new Set(
+    proposals.flatMap((item) => {
+      const match = item.path.match(/^siblings\[(\d+)]\./);
+      return match ? [match[1]] : [];
+    }),
+  );
+
+  for (const index of siblingIndexes) {
+    const prefix = `siblings[${index}].`;
+    if (proposals.some((item) => item.path === `${prefix}occupation` && item.value.trim())) continue;
+    const evidence = proposals.filter((item) => item.path.startsWith(prefix));
+    const sourceText = [...new Set(evidence.map((item) => item.sourceText).filter(Boolean))].join('\n');
+    const occupation = extractOccupationFromPersonText(sourceText);
+    if (!occupation) continue;
+    const source = evidence.find((item) => item.sourceText)?.sourceText;
+    const template = evidence.find((item) => item.path === `${prefix}education`)
+      || evidence.find((item) => item.path === `${prefix}name`);
+    if (!template || !source) continue;
+    output.push({
+      ...template,
+      path: `${prefix}occupation`,
+      value: occupation,
+      sourceText: source,
+      warning: null,
+    });
+  }
+  return output;
+}
+
 function withValue(proposal: ExtractedProposal, value: string): ExtractedProposal {
   return { ...proposal, value };
 }
 
-function toEnglishValue(path: string, value: string): string {
-  // Keep option enums / booleans / phones untouched; transliterate descriptive text and names.
+function toEnglishValue(path: string, value: string, lexicon?: TranslationLexicon): string {
+  // Keep option enums / booleans / phones untouched; translate descriptive text and names.
   if (/Mobile$|\.mobile$/i.test(path)) return value;
-  return transliterateIndicToEnglish(value, { titleCase: true });
+  return toEnglishText(value, lexicon, { titleCase: true });
 }
 
 /**
@@ -291,11 +369,14 @@ export function normalizeBiodataDraft(
   const output: ExtractedProposal[] = [];
   const seen = new Set<string>();
   const contextByPerson = new Map<string, string>();
-  const sourceProposals = remapMisclassifiedRelativeRows(
-    mergeStickyFamilyProposals(draft.proposals, options.ocrText),
-  ).map((proposal) => ({
+  const lexicon = buildTranslationLexicon(draft.proposals);
+  const sourceProposals = fillMissingSiblingOccupations(peelCitiesStuckInNames(
+    remapMisclassifiedRelativeRows(
+      mergeStickyFamilyProposals(draft.proposals, options.ocrText),
+    ),
+  )).map((proposal) => ({
     ...proposal,
-    value: toEnglishValue(proposal.path, proposal.value),
+    value: toEnglishValue(proposal.path, proposal.value, lexicon),
   }));
 
   for (const proposal of sourceProposals) {

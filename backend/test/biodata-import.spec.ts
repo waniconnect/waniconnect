@@ -31,6 +31,16 @@ describe('Biodata import safeguards', () => {
       .toThrow(BadRequestException);
   });
 
+  test('accepts common relative title spellings against catalog options', () => {
+    const relativeTitle = resolveBiodataField('relatives[0].title');
+    expect((service as any).parseValue('Shri.', relativeTitle)).toBe('Shri. ');
+    expect((service as any).parseValue('Smt.', relativeTitle)).toBe('Smt. ');
+    expect((service as any).parseValue('Late', relativeTitle)).toBe('Late.');
+    expect((service as any).parseValue('Chi.', relativeTitle)).toBe('Chi.');
+    expect(() => (service as any).parseValue('Captain', relativeTitle))
+      .toThrow(/supported value for Relative title/i);
+  });
+
   test('enforces the PDF page limit', async () => {
     const pdf = await PDFDocument.create();
     for (let index = 0; index < 6; index += 1) pdf.addPage();

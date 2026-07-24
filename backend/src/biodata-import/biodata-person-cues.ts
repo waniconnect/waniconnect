@@ -48,6 +48,17 @@ export function isOccupationCue(value: string): boolean {
   return false;
 }
 
+/** Recover a job title + employer from a person's continuation lines. */
+export function extractOccupationFromPersonText(value: string): string | undefined {
+  const text = String(value || '').replace(/\r/g, '').trim();
+  if (!text) return undefined;
+  const software = text.match(
+    /\b((?:(?:Senior|Lead|Junior)\s+)?Software\s+Engineer)\b(?:\s+(?:at\s+)?([A-Z][A-Za-z0-9&.'-]*(?:\s+[A-Z][A-Za-z0-9&.'-]*){0,3}))?(?=\s*(?:,|\n|$))/i,
+  );
+  if (!software) return undefined;
+  return [software[1], software[2]].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+}
+
 /** True when text looks like a place name, not a job/education blob. */
 export function isPlausibleCity(value: string): boolean {
   let trimmed = String(value || '').replace(/\s+/g, ' ').trim();
@@ -205,10 +216,17 @@ export function relationFromKinshipHeading(
   if (/मामा|mama|maternal\s*uncle/i.test(heading)) return 'MAMA';
   if (/फुआ|फुवा|fuva|fuashri|phua|fua\s*shri/i.test(heading)) return 'FUVA';
   if (/मावसा|mavsa|mavasa/i.test(heading)) return 'MAVSA';
-  if (/^(?:\s*)(?:भाऊ|बंधु|brother)/i.test(heading) || /(?:^|[\s:])(?:भाऊ|brother)\s*$/i.test(heading)) {
+  // Brother-in-law is the sister's husband → spouse slot, never a BROTHER sibling.
+  if (/brother[\s-]*in[\s-]*law|बहीणीचा\s*(?:नवरा|पती)|जावई/i.test(heading)) {
+    return 'OTHER';
+  }
+  if (
+    (/^(?:\s*)(?:भाऊ|बंधु|brother)/i.test(heading) || /(?:^|[\s:])(?:भाऊ|brother)\s*$/i.test(heading))
+    && !/in[\s-]*law/i.test(heading)
+  ) {
     return 'BROTHER';
   }
-  if (/बहिण|बहीण|sister/i.test(heading)) return 'SISTER';
+  if (/बहिण|बहीण|sister/i.test(heading) && !/in[\s-]*law/i.test(heading)) return 'SISTER';
   if (/पत्ता|address|संपर्क/i.test(heading)) return 'ADDRESS';
   if (/अपेक्षा|expectation/i.test(heading)) return 'OTHER';
   return fallback;
@@ -226,6 +244,30 @@ export type HardenablePerson = {
   isMarried?: boolean;
 };
 
+/**
+ * Move a trailing "(City)" off the name into city — e.g.
+ * "Yashwant Taniram Wani (Samnerkar)" → name without paren, city "Samnerkar".
+ * Place demonyms ending in कर/kar count as cities.
+ */
+export function peelTrailingCityFromName(
+  name: string,
+  existingCity?: string,
+): { name: string; city?: string } {
+  const trimmed = String(name || '').replace(/\s+/g, ' ').trim();
+  const match = trimmed.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+  if (!match?.[1]?.trim()) {
+    return { name: trimmed, city: sanitizeCityValue(existingCity) };
+  }
+  const innerCity = sanitizeCityValue(match[2]);
+  if (!innerCity) {
+    return { name: trimmed, city: sanitizeCityValue(existingCity) };
+  }
+  return {
+    name: match[1].trim(),
+    city: sanitizeCityValue(existingCity) || innerCity,
+  };
+}
+
 /** Fill / correct person fields using original line cues (layout-agnostic). */
 export function hardenFamilyPerson(person: HardenablePerson): HardenablePerson {
   const original = person.original || person.nameEnglish;
@@ -234,6 +276,7 @@ export function hardenFamilyPerson(person: HardenablePerson): HardenablePerson {
     || undefined;
   let city = sanitizeCityValue(person.cityEnglish);
   if (!city) city = extractCityFromPersonLine(original);
+  if (!city) city = extractCityFromPersonLine(person.nameEnglish);
 
   // If model put education in city, move it.
   if (person.cityEnglish && isEducationCue(person.cityEnglish)) {
@@ -245,12 +288,14 @@ export function hardenFamilyPerson(person: HardenablePerson): HardenablePerson {
   }
   // If model put job blurb in city, drop city.
   if (person.cityEnglish && !sanitizeCityValue(person.cityEnglish)) {
-    city = extractCityFromPersonLine(original);
+    city = extractCityFromPersonLine(original) || extractCityFromPersonLine(person.nameEnglish);
   }
 
-  let occupation = person.occupationEnglish
+  const occupationFromContext = extractOccupationFromPersonText(original);
+  let occupation = occupationFromContext
+    || (person.occupationEnglish
     ? dedupeParentheticalText(person.occupationEnglish)
-    : undefined;
+    : undefined);
   if (occupation && isEducationCue(occupation) && !education) {
     return hardenFamilyPerson({
       ...person,
@@ -263,9 +308,20 @@ export function hardenFamilyPerson(person: HardenablePerson): HardenablePerson {
     .concat(extractPhonesFromText(original));
   const mobile = phones[0] || person.mobile;
 
+  // Peel "(Samnerkar)" from the English name first so Latin spelling wins over
+  // the Devanagari paren still sitting on the original line.
+  const peeled = peelTrailingCityFromName(
+    repairNameEnglish(person.nameEnglish, original),
+  );
+  city = sanitizeCityValue(person.cityEnglish)
+    || peeled.city
+    || city
+    || extractCityFromPersonLine(original)
+    || extractCityFromPersonLine(person.nameEnglish);
+
   return {
     ...person,
-    nameEnglish: repairNameEnglish(person.nameEnglish, original),
+    nameEnglish: peeled.name,
     cityEnglish: city,
     mobile: mobile || undefined,
     occupationEnglish: occupation,

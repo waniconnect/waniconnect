@@ -1,6 +1,7 @@
 import { ExtractedProposal } from './biodata-field-catalog';
 import { isEducationCue, isLikelyPersonName, isOccupationCue, isPlausibleCity, sanitizeCityValue } from './biodata-person-cues';
 import { transliterateIndicToEnglish } from './biodata-transliterate';
+import { buildTranslationLexicon, TranslationLexicon, toEnglishText } from './biodata-translation';
 
 const DEVANAGARI_DIGITS: Record<string, string> = {
   '०': '0', '१': '1', '२': '2', '३': '3', '४': '4',
@@ -19,6 +20,7 @@ type StickyKind =
   | 'MAVSA'
   | 'BROTHER'
   | 'SISTER'
+  | 'BROTHER_IN_LAW'
   | 'BHAVACHE_SASARE'
   | 'INVITATION_ADDRESS'
   | 'BUSINESS';
@@ -54,9 +56,11 @@ const HEADER_RULES: Array<{ kind: StickyKind; pattern: RegExp }> = [
   { kind: 'MAVSA', pattern: /मावसांचे\s*नाव|मावसाश्री|(?:^|\s)मावसा(?:\s|:|-|$)|mavsa(?:\s*shri)?|mavasa|mawsa|maternal\s*aunt'?s?\s*husband|mother'?s\s*sister'?s?\s*husband/i },
   { kind: 'FATHER', pattern: /वडिलांचे\s*नां?व|वडीलांचे\s*नां?व|father'?s?\s*name/i },
   { kind: 'MOTHER', pattern: /आईचे\s*नां?व|mother'?s?\s*name/i },
+  // Must come before BROTHER — "Brother-in-law" otherwise matches the brother dash pattern.
+  { kind: 'BROTHER_IN_LAW', pattern: /brother[\s-]*in[\s-]*law|बहीणीचा\s*(?:नवरा|पती)|जावई/i },
   // Bare "भाऊ" is a real two-column label; bare "बंधु" alone is often OCR noise — require a delimiter.
   { kind: 'BROTHER', pattern: /^(?:भाऊ)\s*(?::|-|:-)?\s*$|^(?:भाऊ|बंधु|बंधू)\s*(?::|-|:-)\s*$|^(?:भाऊ|बंधु|बंधू)\s+(?=(?:श्री|सौ|चि|कै|डॉ|कु)\.?)|(?:^|\s)(?:भाऊ|बंधु|बंधू)\s*(?::|-|:-)\s+|^(?:brother|brothers)\s*(?::|-|:-)?\s*$|(?:^|\s)(?:brother|brothers)\s*(?::|-|:-)\s+/i },
-  { kind: 'SISTER', pattern: /^(?:बहिण|बहीण|भगिनी)\s*(?::|-|:-)?\s*$|^(?:बहिण|बहीण|भगिनी)\s+(?=(?:श्री|सौ|चि|कै|डॉ|कु)\.?)|(?:^|\s)(?:बहिण|बहीण|भगिनी)\s*(?::|-|:-)\s+|^(?:sister|sisters)\s*(?::|-|:-)?\s*$|(?:^|\s)(?:sister|sisters)\s*(?::|-|:-)\s+/i },
+  { kind: 'SISTER', pattern: /^(?:बहिण|बहीण|भगिनी)\s*(?::|-|:-)?\s*$|^(?:बहिण|बहीण|भगिनी)\s+(?=(?:श्री|सौ|चि|कै|डॉ|कु)\.?)|(?:^|\s)(?:बहिण|बहीण|भगिनी)\s*(?::|-|:-)\s+|^(?:sister|sisters)(?![\s-]*in[\s-]*law)\s*(?::|-|:-)?\s*$|(?:^|\s)(?:sister|sisters)(?![\s-]*in[\s-]*law)\s*(?::|-|:-)\s+/i },
   { kind: 'INVITATION_ADDRESS', pattern: /निमंत्रण\s*प(?:त्ता|तं)|आमंत्रण\s*प(?:त्ता|तं)|invitation\s*address|contact\s*address/i },
   // Prefer Marathi व्यवसाय headers; English "business" only when it starts the line.
   { kind: 'BUSINESS', pattern: /^(?:व्यवसाय|वडिलांचा\s*व्यवसाय)\s*(?::|-|:-|$)|^business\s*(?::|-|:-|$)|^(?:occupation)\s*(?::|-|:-|$)/i },
@@ -718,6 +722,49 @@ function firstNameOf(fullName: string): string {
   return (fullName.trim().split(/\s+/).filter(Boolean)[0] || '').toLowerCase();
 }
 
+/** Compare parent identities so sticky cannot attach a Kaka Late flag/city onto Mother. */
+function namesLikelySamePerson(left: string, right: string): boolean {
+  const normalize = (value: string) => transliterateIndicToEnglish(value)
+    .replace(/\b(late|lt|shri|smt|sou|chi|ku|dr|er|prof)\b\.?/gi, ' ')
+    .replace(/[^a-z0-9\s]/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+  const a = normalize(left);
+  const b = normalize(right);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const aFirst = firstNameOf(a);
+  const bFirst = firstNameOf(b);
+  const aLast = surnameOf(a);
+  const bLast = surnameOf(b);
+  if (aFirst && bFirst && aFirst === bFirst && aLast && bLast && aLast === bLast) return true;
+  // Soft: one contains the other (nickname / missing middle name).
+  if (a.length >= 6 && b.length >= 6 && (a.includes(b) || b.includes(a))) return true;
+  return false;
+}
+
+/**
+ * When Gemini already owns a confident parent name, sticky parent attributes
+ * (city / deceased / mobile / …) may fill gaps only if sticky names the same person.
+ * This stops Late Kaka Dilip from leaking into motherIsDeceased / motherCity.
+ */
+function stickyMayFillParentField(
+  parent: 'father' | 'mother',
+  sticky: ExtractedProposal[],
+  gemini: ExtractedProposal[],
+): boolean {
+  const geminiName = gemini.find((item) => item.path === `${parent}Name`);
+  if (!geminiName || !isLikelyPersonName(geminiName.value, geminiName.sourceText)) {
+    return true;
+  }
+  const stickyName = sticky.find((item) => item.path === `${parent}Name`);
+  if (!stickyName || !isLikelyPersonName(stickyName.value, stickyName.sourceText)) {
+    return false;
+  }
+  return namesLikelySamePerson(geminiName.value, stickyName.value);
+}
+
 function isRealBrother(personName: string, fatherName?: string, candidateName?: string): boolean {
   // Under an explicit भाऊ/Brother heading, keep as sibling unless surnames clearly conflict.
   if (!fatherName?.trim()) return true;
@@ -803,7 +850,13 @@ function parseInvitationAddress(text: string): ExtractedProposal[] {
  */
 export function proposalsFromStickyFamilySections(
   ocrText: string,
-  context: { fatherName?: string; motherName?: string; candidateName?: string } = {},
+  context: {
+    fatherName?: string;
+    motherName?: string;
+    candidateName?: string;
+    /** Gemini's own Devanagari→English wording; the transliterator only fills its gaps. */
+    lexicon?: TranslationLexicon;
+  } = {},
 ): ExtractedProposal[] {
   const sections = parseStickyFamilySections(ocrText);
   if (!sections.length) return [];
@@ -1022,6 +1075,32 @@ export function proposalsFromStickyFamilySections(
       }
     }
 
+    if (section.kind === 'BROTHER_IN_LAW' && section.people[0]) {
+      let target = -1;
+      let marriedTarget = -1;
+      for (let index = siblingIndex - 1; index >= 0; index -= 1) {
+        const type = output.find((item) => item.path === `siblings[${index}].type`)?.value;
+        if (type !== 'SISTER') continue;
+        if (target < 0) target = index;
+        if (output.find((item) => item.path === `siblings[${index}].isMarried`)?.value === 'true') {
+          marriedTarget = index;
+          break;
+        }
+      }
+      if (marriedTarget >= 0) target = marriedTarget;
+      if (target >= 0) {
+        const person = section.people[0];
+        const prefix = `siblings[${target}].`;
+        output.push(proposal(`${prefix}isMarried`, 'true', person.sourceText));
+        if (person.title) output.push(proposal(`${prefix}spouseTitle`, person.title, person.sourceText));
+        output.push(proposal(`${prefix}spouseName`, person.name, person.sourceText));
+        if (person.education) output.push(proposal(`${prefix}spouseEducation`, person.education, person.sourceText));
+        if (person.occupation) output.push(proposal(`${prefix}spouseOccupation`, person.occupation, person.sourceText));
+        if (person.city) output.push(proposal(`${prefix}spouseCity`, person.city, person.sourceText));
+        if (person.mobile) output.push(proposal(`${prefix}spouseMobile`, person.mobile, person.sourceText));
+      }
+    }
+
     if (section.kind === 'BHAVACHE_SASARE' && section.people[0]) {
       let target = -1;
       for (let index = siblingIndex - 1; index >= 0; index -= 1) {
@@ -1054,7 +1133,7 @@ export function proposalsFromStickyFamilySections(
   return output.map((item) => (
     /Mobile$|\.mobile$|\.pincode$/i.test(item.path)
       ? item
-      : { ...item, value: transliterateIndicToEnglish(item.value) }
+      : { ...item, value: toEnglishText(item.value, context.lexicon) }
   ));
 }
 
@@ -1069,7 +1148,9 @@ export function mergeStickyFamilyProposals(
   if (!ocrText?.trim()) return geminiProposals;
   // Let sticky discover father from OCR itself. Passing Gemini fatherName (often English while
   // sticky people are still Indic, or a company string) makes real brothers look like cousins.
-  const sticky = proposalsFromStickyFamilySections(ocrText);
+  const sticky = proposalsFromStickyFamilySections(ocrText, {
+    lexicon: buildTranslationLexicon(geminiProposals),
+  });
   if (!sticky.length) return geminiProposals;
 
   const stickyNameRows = sticky.filter((item) => /(?:\.name|Name)$/.test(item.path) || /(?:father|mother|paternalGrand|maternalGrand)Name$/.test(item.path));
@@ -1176,6 +1257,11 @@ export function mergeStickyFamilyProposals(
         return false;
       }
       if (/^(father|mother)/.test(item.path)) {
+        const parent = item.path.startsWith('father') ? 'father' : 'mother';
+        // Gemini already named this parent → sticky attrs only if same person.
+        if (!stickyMayFillParentField(parent, sticky, geminiProposalsClean)) {
+          return false;
+        }
         // Sticky parent wins when Gemini parent name is missing/weak.
         if (!geminiProposalsClean.some((g) => g.path === item.path)) return true;
         if (item.path.endsWith('Name') || item.path === 'fatherName' || item.path === 'motherName') {
@@ -1200,13 +1286,24 @@ export function mergeStickyFamilyProposals(
     if (item.path.startsWith('paternalGrand')) return !stickyHasPaternal;
     if (item.path.startsWith('maternalGrand')) return !stickyHasMaternal;
     if (/^(father|mother)/.test(item.path)) {
+      const parent = item.path.startsWith('father') ? 'father' : 'mother';
+      // Keep Gemini parent fields when sticky is naming a different person.
+      if (!stickyMayFillParentField(parent, sticky, geminiProposalsClean)) {
+        return true;
+      }
       return !sticky.some((stickyItem) => stickyItem.path === item.path);
     }
     return true;
   });
 
+  const stickyForMerge = sticky.filter((item) => {
+    if (!/^(father|mother)/.test(item.path)) return true;
+    const parent = item.path.startsWith('father') ? 'father' : 'mother';
+    return stickyMayFillParentField(parent, sticky, geminiProposalsClean);
+  });
+
   const byPath = new Map<string, ExtractedProposal>();
-  for (const item of [...filteredGemini, ...sticky]) {
+  for (const item of [...filteredGemini, ...stickyForMerge]) {
     byPath.set(item.path, item);
   }
   return [...byPath.values()];

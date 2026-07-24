@@ -32,7 +32,10 @@ import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { GoogleDocumentAiService } from './google-document-ai.service';
 import { GeminiBiodataService } from './gemini-biodata.service';
 import { BiodataMalwareScannerService } from './biodata-malware-scanner.service';
-import { normalizeBiodataDraft } from './biodata-normalization';
+import {
+  fillMissingSiblingOccupations,
+  normalizeBiodataDraft,
+} from './biodata-normalization';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_PDF_PAGES = 5;
@@ -299,6 +302,24 @@ export class BiodataImportService {
           )
         : {},
       expiresAt: record.expiresAt,
+    };
+  }
+
+  /**
+   * Returns only Gemini stage-1 human OCR JSON (lines/personal/family/contact).
+   * Mapping proposals live on GET /biodata-imports/:id — keep them separate.
+   */
+  async getGeminiDocument(actor: AuthenticatedUser, importId: string) {
+    const record = await this.getOwnedImport(actor, importId);
+    const draft = this.asDraft(record.proposedData);
+    const document = draft?.geminiDocument ?? null;
+    return {
+      id: record.id,
+      profileId: record.profileId,
+      status: record.status,
+      originalFileName: record.originalFileName,
+      available: Boolean(document),
+      geminiDocument: document,
     };
   }
 
@@ -925,7 +946,59 @@ export class BiodataImportService {
     if (!value || typeof value !== 'object') return null;
     const draft = value as BiodataExtractionDraft;
     if (!Array.isArray(draft.proposals)) return null;
-    return draft;
+    return {
+      ...draft,
+      proposals: fillMissingSiblingOccupations(draft.proposals),
+    };
+  }
+
+  /**
+   * Catalog titles use trailing spaces on some options ("Shri. ", "Smt. ").
+   * Gemini/OCR often return "Shri." / "Late" / "Sau." — coerce to the catalog form
+   * so Apply does not reject otherwise-correct relative titles.
+   */
+  private canonicalizeOptionValue(
+    value: string,
+    options: readonly string[],
+    optionSet?: BiodataFieldDescriptor['optionSet'],
+  ): string | null {
+    const clean = value.trim();
+    if (!clean) return null;
+    if (options.includes(clean)) return clean;
+    if (options.includes(value)) return value;
+
+    const byTrim = options.find((option) => option.trim() === clean);
+    if (byTrim) return byTrim;
+
+    if (optionSet === 'title') {
+      const key = clean.replace(/\s+/g, '').toLowerCase().replace(/\.+$/, '');
+      const aliases: Record<string, string> = {
+        mr: 'Mr.',
+        ms: 'Ms.',
+        mrs: 'Mrs.',
+        chi: 'Chi.',
+        ku: 'Ku.',
+        shri: 'Shri. ',
+        smt: 'Smt. ',
+        sau: 'Smt. ',
+        dr: 'Dr.',
+        er: 'Er.',
+        eng: 'Er.',
+        ar: 'Ar.',
+        prof: 'Prof.',
+        late: 'Late.',
+        lt: 'Late.',
+        dec: 'Late.',
+        decd: 'Late.',
+      };
+      const mapped = aliases[key];
+      if (mapped && options.includes(mapped)) return mapped;
+    }
+
+    const byInsensitive = options.find(
+      (option) => option.trim().toLowerCase() === clean.toLowerCase(),
+    );
+    return byInsensitive || null;
   }
 
   private parseValue(value: string, descriptor: BiodataFieldDescriptor): unknown {
@@ -957,13 +1030,25 @@ export class BiodataImportService {
     }
     if (descriptor.type === 'list') {
       const values = [...new Set(clean.split(/[,;|]/).map((item) => item.trim()).filter(Boolean))];
-      if (descriptor.options?.length && values.some((item) => !descriptor.options!.includes(item))) {
-        throw new BadRequestException(`Choose supported values for ${descriptor.label}`);
+      if (descriptor.options?.length) {
+        const canonical = values.map((item) => this.canonicalizeOptionValue(
+          item,
+          descriptor.options!,
+          descriptor.optionSet,
+        ));
+        if (canonical.some((item) => !item)) {
+          throw new BadRequestException(`Choose supported values for ${descriptor.label}`);
+        }
+        return [...new Set(canonical as string[])];
       }
       return values;
     }
-    if (descriptor.options?.length && !descriptor.options.includes(clean)) {
-      throw new BadRequestException(`Choose a supported value for ${descriptor.label}`);
+    if (descriptor.options?.length) {
+      const canonical = this.canonicalizeOptionValue(clean, descriptor.options, descriptor.optionSet);
+      if (!canonical) {
+        throw new BadRequestException(`Choose a supported value for ${descriptor.label}`);
+      }
+      return canonical;
     }
     return clean.slice(0, 1_000);
   }

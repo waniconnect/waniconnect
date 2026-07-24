@@ -29,14 +29,55 @@ export class GeminiBiodataService {
     );
   }
 
+  /**
+   * Stage 1 only: human-section JSON (lines/personal/family/contact). No profile mapping.
+   */
+  async extractDocument(
+    ocrText: string,
+    detectedLanguages: string[] = [],
+  ): Promise<{ raw: unknown; document: GeminiBiodataDocument; model: string }> {
+    const prompt = this.buildDocumentPrompt(
+      `Detected OCR languages: ${detectedLanguages.join(', ') || 'unknown'}\n\nOCR TEXT:\n${ocrText.slice(0, MAX_OCR_CHARACTERS)}`,
+    );
+    return this.generateDocument(prompt);
+  }
+
+  /**
+   * Stage 1 only from image (+ optional OCR evidence). Returns Gemini raw JSON, not proposals.
+   */
+  async extractDocumentFromImage(
+    image: Buffer,
+    mimeType: 'image/jpeg' | 'image/png',
+    ocrText = '',
+    detectedLanguages: string[] = [],
+  ): Promise<{ raw: unknown; document: GeminiBiodataDocument; model: string }> {
+    const prompt = this.buildDocumentPrompt(
+      [
+        'Read the attached biodata image directly.',
+        ocrText.trim()
+          ? 'Use the OCR text below as a second source of evidence for exact Marathi characters and phone digits when legible. The image remains authoritative for layout and ownership.'
+          : 'The image is the sole authority. Do not invent missing OCR.',
+        `Detected OCR languages: ${detectedLanguages.join(', ') || 'unknown'}`,
+        ocrText.trim() ? `OCR TEXT:\n${ocrText.slice(0, MAX_OCR_CHARACTERS)}` : '',
+      ].filter(Boolean).join('\n\n'),
+    );
+    return this.generateDocument([
+      {
+        role: 'user',
+        parts: [
+          { inlineData: { mimeType, data: image.toString('base64') } },
+          { text: prompt },
+        ],
+      },
+    ]);
+  }
+
   async extractProfileDraft(
     ocrText: string,
     detectedLanguages: string[],
   ): Promise<BiodataExtractionDraft> {
-    const prompt = this.buildDocumentPrompt(
-      `Detected OCR languages: ${detectedLanguages.join(', ') || 'unknown'}\n\nOCR TEXT:\n${ocrText.slice(0, MAX_OCR_CHARACTERS)}`,
-    );
-    return this.generateDraft(prompt, detectedLanguages, ocrText);
+    const { raw, document } = await this.extractDocument(ocrText, detectedLanguages);
+    return this.mapDocumentToDraft(document, detectedLanguages, ocrText, raw);
   }
 
   async extractProfileDraftFromImage(
@@ -45,23 +86,13 @@ export class GeminiBiodataService {
     ocrText = '',
     detectedLanguages: string[] = [],
   ): Promise<BiodataExtractionDraft> {
-    const prompt = this.buildDocumentPrompt(
-      [
-        'Read the attached biodata image directly and use the OCR text below as a second source of evidence.',
-        'The image is authoritative for layout and who owns each line. The OCR text is authoritative for exact Marathi characters and phone digits when legible.',
-        `Detected OCR languages: ${detectedLanguages.join(', ') || 'unknown'}`,
-        `OCR TEXT:\n${ocrText.slice(0, MAX_OCR_CHARACTERS)}`,
-      ].join('\n\n'),
+    const { raw, document } = await this.extractDocumentFromImage(
+      image,
+      mimeType,
+      ocrText,
+      detectedLanguages,
     );
-    return this.generateDraft([
-      {
-        role: 'user',
-        parts: [
-          { inlineData: { mimeType, data: image.toString('base64') } },
-          { text: prompt },
-        ],
-      },
-    ], detectedLanguages, ocrText);
+    return this.mapDocumentToDraft(document, detectedLanguages, ocrText, raw);
   }
 
   /**
@@ -70,22 +101,29 @@ export class GeminiBiodataService {
    */
   private buildDocumentPrompt(input: string): string {
     return [
-      'You are reading an Indian matrimonial biodata the way a careful human would.',
-      'Do NOT invent WaniConnect profile field paths. Do NOT invent facts.',
+      'You are a meticulous Indian matrimonial biodata transcriber and extractor.',
+      'Your output must match what a careful bilingual human reads from the document.',
+      'Do NOT invent WaniConnect profile field paths. Do NOT map to application fields. Do NOT invent facts.',
+      'Do not use outside knowledge to complete a missing person, city, phone, relationship, or status.',
       '',
-      'Read the page + OCR evidence, then segment by MEANING into:',
+      'Before returning JSON, silently complete these passes in order:',
+      'PASS 1 — TRANSCRIBE: inspect the image in natural reading order and identify every meaningful row, label, heading, person, continuation row, phone, and address.',
+      'PASS 2 — OWNERSHIP: attach each value to the label/person/kinship heading that visually owns it. A continuation row stays with its person until a new person or heading begins.',
+      'PASS 3 — AUDIT: compare the structured result to the image and OCR. Every visible family person and every legible phone must appear exactly once under the correct owner. Correct omissions or shifted ownership before answering.',
+      '',
+      'Segment by MEANING into:',
       '  HEADER  — invocations, “परिचय पत्र”, decorative titles (not profile facts)',
       '  PERSONAL — candidate’s own details only (name, birth, height, education, job, income, weekly off, expectations)',
       '  FAMILY   — parents, grandparents, siblings, kaka/mama/fuva/mavsa and similar kinship',
       '  CONTACT  — address and contact mobiles',
       '',
-      'Return JSON with:',
-      '1) lines[] — meaningful rows in reading order.',
+      'Return ONLY the JSON required by the response schema, in this exact human-section shape:',
+      '1) lines[] — ALL meaningful source rows in reading order, including headings and continuation rows.',
       '   original, english, section (HEADER|PERSONAL|FAMILY|CONTACT|OTHER)',
       '2) personal{} — candidate facts only (English values; transliterate names/places).',
       '   fullNameEnglish, title, birthDate, birthTime, birthPlaceEnglish, birthNameEnglish,',
       '   gotraEnglish, heightEnglish, bloodGroup, educationEnglish, occupationEnglish,',
-      '   employerEnglish, annualIncomeEnglish, otherIncomeEnglish, weeklyOffEnglish, expectationsEnglish',
+      '   employerEnglish, annualIncomeEnglish, otherIncomeEnglish, otherInfoEnglish, weeklyOffEnglish, expectationsEnglish',
       '3) family[] — kinship blocks ONLY (not expectations, not candidate job).',
       '   headingOriginal, headingEnglish, relation, people[]',
       '   relation enum: FATHER, MOTHER, AJOBBA, AAJOL, KAKA, MAMA, FUVA, MAVSA, BROTHER, SISTER, COUSIN, ADDRESS, OTHER',
@@ -96,36 +134,75 @@ export class GeminiBiodataService {
       'Relation glossary:',
       'FATHER=वडिलांचे नाव/Father; MOTHER=आईचे नाव/Mother; AJOBBA=आजोबा; AAJOL=आजोळ;',
       'KAKA=काका/काकाश्री; MAMA=मामा/मामाश्री; FUVA=फुआ/फुवाश्री; MAVSA=मावसा;',
-      'BROTHER=भाऊ; SISTER=बहिण; ADDRESS=पत्ता/संपर्क',
+      'BROTHER=भाऊ/बंधू; SISTER=बहिण/भगिनी; COUSIN=आतेभाऊ/आतेबहीण/मामेभाऊ/मामेबहीण/चुलत भाऊ/चुलत बहीण;',
+      'ADDRESS=पत्ता/संपर्क',
       '',
-      'Human reading rules (critical):',
+      'Ownership rules (critical):',
       '- Segment by meaning even if the PDF is 1-column, 2-column, photo-side, English-only, or mixed.',
-      '- A kinship heading owns every person beneath it until the next kinship heading.',
-      '- Split multi-person blocks into separate people[] entries (two काकाश्री = two people).',
+      '- Use visual layout from the image to resolve columns, boxes, and row ownership. OCR order may be flattened or interleaved.',
+      '- A kinship heading owns every person beneath/beside it until the next kinship heading. Keep one family[] block per visible heading.',
+      '- Split every multi-person block into separate people[] entries. Never stop after the first one; preserve the source order and count.',
+      '- FATHER and MOTHER may contain only a person explicitly labelled as father or mother. Never fill a missing parent using a KAKA, MAMA, FUVA, MAVSA, grandparent, or contact person.',
+      '- आतेभाऊ is a male COUSIN, not a brother and never a sister. मावसा is MAVSA, not mother. मामा is MAMA, not mother.',
+      '- A person’s title, deceased status, city, phone, occupation, and education belong only to that same person. Never copy them to a parent or neighbouring person.',
+      '- कै./Late status applies only to the person whose own name has that marker. A Late KAKA must never make MOTHER or anyone else deceased.',
+      '- A phone belongs to the nearest explicitly labelled person/candidate/contact row. Do not assign one phone to two people.',
+      '- Candidate phone remains candidate/contact evidence; it must not replace or invalidate a sibling/relative phone.',
+      '- Keep original as the complete source evidence for that person, including attached continuation text when it supplies city, phone, occupation, or education.',
+      '',
+      'Value rules:',
       '- Put city ONLY in cityEnglish (place names). NEVER put job/education text in cityEnglish.',
       '- Put degrees / “1st Year B-Tech…” in educationEnglish, NEVER cityEnglish.',
       '- Put job/business descriptions in occupationEnglish (father business line belongs on FATHER person or father occupation, not city).',
       '- (City, phone) parentheses → cityEnglish + mobile separately.',
+      '- A trailing parenthetical place/demonym such as “(सामनेरकर)” / “(Samnerkar)” belongs in cityEnglish, NOT inside nameEnglish. nameEnglish = given name only; cityEnglish = Samnerkar.',
       '- कै./Late./Lt./Dec. => isDeceased=true, title=Late. Keep the given name intact.',
       '- श्री./Shri. => title; do NOT strip श्री that is part of the given name (श्रीकृष्ण → Shrikrishna, not Krishna).',
       '- सौ./Smt./Mrs. => Smt.; चि./Chi. => Chi.; डॉ./Dr. => Dr.',
       '- Never put title or Mob./मो. into nameEnglish. Convert Devanagari digits in mobile to ASCII.',
       '- Candidate’s own name/phone/dob stay in personal{} and lines[]; NEVER as BROTHER/SISTER in family[].',
       '- अपेक्षा / expectations belong in personal.expectationsEnglish, NOT family[].',
+      '- इतर माहिती / Other information belongs in personal.otherInfoEnglish. Property/flat ownership is not income unless the document explicitly calls it income or rent.',
+      '- Preserve decimal values and qualifiers exactly: “14.35 LPA + Incentive” must not become “14” or “14 LPA”.',
       '- personal.employerEnglish / occupationEnglish are CANDIDATE job only — NEVER create a FATHER/MOTHER/relative person from a company name (Draeger, Pvt Ltd, Enterprises).',
       '- family[].relation MUST match the kinship heading text (काकाश्री→KAKA, आजोबा→AJOBBA, भाऊ→BROTHER). Do not shift people under the wrong heading.',
       '- वडिलांचा व्यवसाय is father occupation text on the FATHER person — not a separate relative and not the father name.',
-      '- Prefer short lines. Do not dump the whole page into one line.',
+      '- If a value is absent or unreadable, omit that optional property. Never borrow a value from another row to make the object complete.',
+      '- Prefer one source row per lines[] item. Do not dump the whole page into one line.',
+      '',
+      'Personal field formatting (must match structured extraction, not free prose):',
+      '- birthDate = ISO YYYY-MM-DD only (example 1998-04-30). Never include weekday in birthDate; weekday stays only in lines[].',
+      '- birthTime = 24-hour HH:mm only (example 09:27). Do not append AM/PM/मि.',
+      '- bloodGroup normalize “B+ve”/“B positive” → “B+”.',
+      '- birthNameEnglish: Devanagari क in “(क)” → “(Ka)”, not “(K)”.',
+      '- weeklyOffEnglish = comma-separated English day names: “Saturday, Sunday”.',
+      '- expectationsEnglish: अनुरूप/अनुरुप → “Compatible”; नोकरीस प्राधान्य → “preference for working partner”.',
+      '- otherInfoEnglish holds flat/property notes; do not put them in otherIncomeEnglish unless labelled as income/rent.',
+      '',
+      'Transliteration (Marathi → English names):',
+      '- Keep common surname endings exact: पुरे→pure (Mahalpure), शिरोरे→Shirore, येवले→Yeole, बघान/बधान→Badhan, कोतकर→Kotkar.',
+      '- Place names: अभोणा→Abhona; गोंदेगांव→Gondegaon; छ. संभाजीनगर→Chh. Sambhajinagar.',
+      '- Titles exactly: “Shri.”, “Smt.”, “Chi.”, “Dr.”, “Late.” (include the period).',
+      '- When ह.मु. / currently-resident city is given, prefer that cityEnglish (e.g. नांदगांव (ह.मु., पुणे) → cityEnglish “Pune”).',
+      '- Set isDeceased true/false explicitly when status is clear from the line.',
+      '',
+      'Contact mobiles[]: include candidate mobile plus clearly labelled parent mobiles when present on the page.',
+      '',
+      'Final audit checklist (perform silently before emitting JSON):',
+      '- Count visible people under each kinship heading; family[].people count must match.',
+      '- Verify mother title/name/mobile/status only against the explicit mother row.',
+      '- Verify COUSIN and MAVSA headings were not converted to siblings or parents.',
+      '- Verify every mobile digit against image/OCR and preserve all 10 digits.',
+      '- Verify no person, phone, or deceased marker was duplicated across owners.',
+      '- Verify birthDate is YYYY-MM-DD and birthTime is HH:mm.',
       '',
       input,
     ].join('\n');
   }
 
-  private async generateDraft(
+  private async generateDocument(
     contents: unknown,
-    fallbackLanguages: string[],
-    evidenceText?: string,
-  ): Promise<BiodataExtractionDraft> {
+  ): Promise<{ raw: unknown; document: GeminiBiodataDocument; model: string }> {
     if (!this.isConfigured()) {
       throw new ServiceUnavailableException('Biodata import is not configured');
     }
@@ -145,6 +222,10 @@ export class GeminiBiodataService {
           contents: contents as never,
           config: {
             temperature: 0,
+            maxOutputTokens: model.includes('2.0') ? 8_192 : 32_768,
+            ...(model.includes('2.5')
+              ? { thinkingConfig: { thinkingBudget: 8_192 } }
+              : {}),
             responseMimeType: 'application/json',
             responseJsonSchema: this.documentSchema(),
           },
@@ -154,18 +235,7 @@ export class GeminiBiodataService {
         const rawJson = JSON.parse(rawText);
         const parsed = parseGeminiBiodataDocument(rawJson);
         this.logGeminiDocumentDebug(model, rawJson, parsed);
-
-        // Sticky must read Document AI OCR (layout truth), NOT a Gemini-rebuilt
-        // family dump — rebuilt text re-encodes Gemini's wrong kinship slots.
-        const stickyOcr = (evidenceText || '').trim() || documentToOcrText(parsed, '');
-        const structuredProposals = proposalsFromGeminiDocument(parsed);
-        const normalized = normalizeBiodataDraft({
-          detectedLanguages: this.cleanLanguages(parsed.detectedLanguages, fallbackLanguages),
-          proposals: structuredProposals,
-        }, { ocrText: stickyOcr });
-        this.logGeminiFamilyProposalsDebug(structuredProposals, normalized.proposals);
-
-        return normalized;
+        return { raw: rawJson, document: parsed, model };
       } catch (error) {
         lastError = error;
         const message = error instanceof Error ? error.message : String(error);
@@ -177,6 +247,29 @@ export class GeminiBiodataService {
     }
 
     throw lastError instanceof Error ? lastError : new Error('GEMINI_PROVIDER_ERROR');
+  }
+
+  /** Stage 2: map human-section Gemini document → review proposals (+ sticky/normalize). */
+  private mapDocumentToDraft(
+    document: GeminiBiodataDocument,
+    fallbackLanguages: string[],
+    evidenceText: string | undefined,
+    raw: unknown,
+  ): BiodataExtractionDraft {
+    // Sticky must read Document AI OCR (layout truth), NOT a Gemini-rebuilt
+    // family dump — rebuilt text re-encodes Gemini's wrong kinship slots.
+    const stickyOcr = (evidenceText || '').trim() || documentToOcrText(document, '');
+    const structuredProposals = proposalsFromGeminiDocument(document);
+    const normalized = normalizeBiodataDraft({
+      detectedLanguages: this.cleanLanguages(document.detectedLanguages, fallbackLanguages),
+      proposals: structuredProposals,
+    }, { ocrText: stickyOcr });
+    this.logGeminiFamilyProposalsDebug(structuredProposals, normalized.proposals);
+
+    return {
+      ...normalized,
+      geminiDocument: raw,
+    };
   }
 
   private documentSchema() {
@@ -215,6 +308,10 @@ export class GeminiBiodataService {
         employerEnglish: { type: 'string' },
         annualIncomeEnglish: { type: 'string' },
         otherIncomeEnglish: { type: 'string' },
+        otherInfoEnglish: {
+          type: 'string',
+          description: 'Non-income other information, such as owned property or general notes.',
+        },
         weeklyOffEnglish: { type: 'string' },
         expectationsEnglish: { type: 'string' },
       },
@@ -269,6 +366,7 @@ export class GeminiBiodataService {
               headingEnglish: { type: 'string' },
               relation: {
                 type: 'string',
+                description: 'Must be determined from this block’s visible kinship heading, never from a neighbouring block.',
                 enum: [
                   'FATHER', 'MOTHER', 'AJOBBA', 'AAJOL', 'KAKA', 'MAMA', 'FUVA', 'MAVSA',
                   'BROTHER', 'SISTER', 'COUSIN', 'ADDRESS', 'OTHER',
@@ -276,6 +374,7 @@ export class GeminiBiodataService {
               },
               people: {
                 type: 'array',
+                description: 'Every person owned by this heading, in source order; do not omit later people.',
                 items: personSchema,
               },
             },

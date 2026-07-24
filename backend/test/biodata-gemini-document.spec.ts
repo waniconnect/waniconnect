@@ -11,8 +11,78 @@ import {
   isPlausibleCity,
   repairNameEnglish,
 } from '../src/biodata-import/biodata-person-cues';
+import { GeminiBiodataService } from '../src/biodata-import/gemini-biodata.service';
 
 describe('gemini biodata document mapper', () => {
+  test('asks Gemini for audited human-section extraction before mapping', () => {
+    const service = new GeminiBiodataService();
+    const prompt = (service as unknown as {
+      buildDocumentPrompt(input: string): string;
+    }).buildDocumentPrompt('OCR');
+
+    expect(prompt).toContain('PASS 1 — TRANSCRIBE');
+    expect(prompt).toContain('PASS 2 — OWNERSHIP');
+    expect(prompt).toContain('PASS 3 — AUDIT');
+    expect(prompt).toContain('आतेभाऊ is a male COUSIN');
+    expect(prompt).toContain('मावसा is MAVSA, not mother');
+    expect(prompt).toContain('A Late KAKA must never make MOTHER');
+    expect(prompt).toContain('Every visible family person and every legible phone must appear exactly once');
+    expect(prompt).toContain('birthDate = ISO YYYY-MM-DD only');
+    expect(prompt).toContain('पुरे→pure (Mahalpure)');
+  });
+
+  test('maps Brother-in-law onto the married sister spouse fields, not as a Brother', () => {
+    const draft = {
+      detectedLanguages: ['en'],
+      proposals: proposalsFromGeminiDocument(parseGeminiBiodataDocument({
+        detectedLanguages: ['en'],
+        personal: {},
+        contact: {},
+        lines: [],
+        family: [
+          {
+            headingOriginal: 'Sister (Married)',
+            headingEnglish: 'Sister (Married)',
+            relation: 'SISTER',
+            people: [{
+              original: 'Dr. Vrushali Badhan Bagad (MBBS, MD Medicine, DNB Medicine)',
+              title: 'Dr.',
+              nameEnglish: 'Vrushali Badhan Bagad',
+              educationEnglish: 'MBBS, MD Medicine, DNB Medicine',
+              occupationEnglish: 'Saishree VitaLife Hospital, Pune',
+              cityEnglish: 'Pune',
+              isMarried: true,
+            }],
+          },
+          {
+            headingOriginal: 'Brother-in-law',
+            headingEnglish: 'Brother-in-law',
+            // Models often mis-label this as BROTHER; heading must win.
+            relation: 'BROTHER',
+            people: [{
+              original: 'Dr. Aniket Anil Bagad (MBBS, DNB Orthopaedics)',
+              title: 'Dr.',
+              nameEnglish: 'Aniket Anil Bagad',
+              educationEnglish: 'MBBS, DNB Orthopaedics',
+              occupationEnglish: 'Saishree VitaLife Hospital, Pune',
+              cityEnglish: 'Pune',
+            }],
+          },
+        ],
+      })),
+    };
+    const normalized = normalizeBiodataDraft(draft);
+
+    expect(normalized.proposals.filter((p) => p.path === 'siblings[0].type' && p.value === 'SISTER')).toHaveLength(1);
+    expect(normalized.proposals.find((p) => p.path === 'siblings[0].name')?.value).toMatch(/Vrushali/i);
+    expect(normalized.proposals.find((p) => p.path === 'siblings[0].isMarried')?.value).toBe('true');
+    expect(normalized.proposals.find((p) => p.path === 'siblings[0].spouseName')?.value).toMatch(/Aniket/i);
+    expect(normalized.proposals.find((p) => p.path === 'siblings[0].spouseTitle')?.value).toMatch(/Dr\.?/i);
+    expect(normalized.proposals.find((p) => p.path === 'siblings[0].spouseOccupation')?.value).toMatch(/Saishree/i);
+    expect(normalized.proposals.some((p) => p.path === 'siblings[1].type' && p.value === 'BROTHER')).toBe(false);
+    expect(normalized.proposals.some((p) => /Aniket/i.test(p.value) && /\.name$/.test(p.path) && !/spouseName$/.test(p.path))).toBe(false);
+  });
+
   test('maps Mama/Fuva/Lt/dash-city style structured people through normalize', () => {
     const doc = parseGeminiBiodataDocument({
       detectedLanguages: ['mr', 'en'],
@@ -90,6 +160,7 @@ describe('gemini biodata document mapper', () => {
         employerEnglish: 'Draeger India Pvt Ltd (Pune)',
         occupationEnglish: 'Service Engineer',
         annualIncomeEnglish: 'Rs. 1143000',
+        otherInfoEnglish: 'Own flat in Pune',
         weeklyOffEnglish: 'Saturday, Sunday',
       },
       contact: {
@@ -174,6 +245,7 @@ describe('gemini biodata document mapper', () => {
     expect(draft.proposals.find((p) => p.path === 'birthPlace')?.value).toMatch(/Kopargaon/i);
     expect(draft.proposals.find((p) => p.path === 'addresses[0].line1')?.value).toMatch(/Kamal Paradise/i);
     expect(draft.proposals.find((p) => p.path === 'addresses[0].pincode')?.value).toBe('411046');
+    expect(doc.personal.otherInfoEnglish).toBe('Own flat in Pune');
   });
   test('rejects Draeger-as-father and remaps kinship from headings when Gemini shifts slots', () => {
     const doc = parseGeminiBiodataDocument({
@@ -282,6 +354,29 @@ describe('biodata person cues', () => {
       title: 'Chi.',
     });
     expect(person.educationEnglish).toMatch(/B-Tech/i);
+  });
+
+  test('moves trailing (Samnerkar) from name into city', () => {
+    const person = hardenFamilyPerson({
+      original: 'कै. यशवंत तानीराम वाणी (सामनेरकर)',
+      nameEnglish: 'Yashwant Taniram Wani (Samnerkar)',
+      title: 'Late',
+      isDeceased: true,
+    });
+    expect(person.nameEnglish).toBe('Yashwant Taniram Wani');
+    expect(person.cityEnglish).toBe('Samnerkar');
+  });
+
+  test('keeps sibling education separate and recovers Software Engineer employer as occupation', () => {
+    const person = hardenFamilyPerson({
+      original: 'चि. अथर्व संजय वाणी मो. ७६२०२२४३४१\nB.E. (AI & DS) Software Engineer\nSupply Wisdom, Bengaluru',
+      nameEnglish: 'Atharva Sanjay Wani',
+      educationEnglish: 'B.E. (AI & DS)',
+      cityEnglish: 'Bengaluru',
+      mobile: '7620224341',
+    });
+    expect(person.educationEnglish).toBe('B.E. (AI & DS)');
+    expect(person.occupationEnglish).toBe('Software Engineer Supply Wisdom');
   });
 
   test('rejects company names as people', () => {

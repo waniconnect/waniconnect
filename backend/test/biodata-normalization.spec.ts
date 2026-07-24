@@ -247,4 +247,27 @@ describe('biodata field registry and normalization', () => {
       }),
     ]));
   });
+
+  it('fills a missing sibling occupation from its continuation-line context', () => {
+    const sourceText = [
+      'चि. अथर्व संजय वाणी मो. ७६२०२२४३४१',
+      'B.E. (AI & DS) Software Engineer',
+      'Supply Wisdom, Bengaluru',
+    ].join('\n');
+    const normalized = normalizeBiodataDraft({
+      detectedLanguages: ['mr', 'en'],
+      proposals: [
+        { path: 'siblings[0].type', value: 'BROTHER', confidence: 0.9, sourceText },
+        { path: 'siblings[0].name', value: 'Atharva Sanjay Wani', confidence: 0.9, sourceText },
+        { path: 'siblings[0].education', value: 'B.E. (AI & DS)', confidence: 0.9, sourceText },
+      ],
+    });
+
+    expect(normalized.proposals).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        path: 'siblings[0].occupation',
+        value: 'Software Engineer Supply Wisdom',
+      }),
+    ]));
+  });
 });

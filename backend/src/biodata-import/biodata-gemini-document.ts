@@ -70,6 +70,7 @@ export type GeminiPersonalFacts = {
   employerEnglish?: string;
   annualIncomeEnglish?: string;
   otherIncomeEnglish?: string;
+  otherInfoEnglish?: string;
   weeklyOffEnglish?: string;
   expectationsEnglish?: string;
 };
@@ -124,8 +125,9 @@ function normalizeRelation(value: unknown): GeminiFamilyRelation {
   if (/MATERNAL.?UNCLE|MAMA/.test(text)) return 'MAMA';
   if (/FUVA|FUA|PHUA/.test(text)) return 'FUVA';
   if (/MAVSA|MAVASA/.test(text)) return 'MAVSA';
-  if (/BROTHER|BHAU/.test(text)) return 'BROTHER';
-  if (/SISTER|BAHIN/.test(text)) return 'SISTER';
+  if (/BROTHER.?IN.?LAW|SISTER.?S?.?HUSBAND/.test(text)) return 'OTHER';
+  if (/BROTHER|BHAU/.test(text) && !/IN.?LAW/.test(text)) return 'BROTHER';
+  if (/SISTER|BAHIN/.test(text) && !/IN.?LAW/.test(text)) return 'SISTER';
   if (/COUSIN|ATE/.test(text)) return 'COUSIN';
   if (/ADDRESS|CONTACT/.test(text)) return 'ADDRESS';
   if (/FATHER/.test(text)) return 'FATHER';
@@ -159,6 +161,7 @@ function parsePersonal(raw: unknown): GeminiPersonalFacts {
     employerEnglish: asString(row.employerEnglish ?? row.employer) || undefined,
     annualIncomeEnglish: asString(row.annualIncomeEnglish ?? row.annualIncome ?? row.income) || undefined,
     otherIncomeEnglish: asString(row.otherIncomeEnglish ?? row.otherIncome) || undefined,
+    otherInfoEnglish: asString(row.otherInfoEnglish ?? row.otherInfo) || undefined,
     weeklyOffEnglish: asString(row.weeklyOffEnglish ?? row.weeklyOff) || undefined,
     expectationsEnglish: asString(row.expectationsEnglish ?? row.expectations) || undefined,
   };
@@ -397,6 +400,49 @@ function proposalsFromPersonal(personal: GeminiPersonalFacts): ExtractedProposal
   return output;
 }
 
+function isBrotherInLawHeading(headingOriginal: string, headingEnglish: string): boolean {
+  return /brother[\s-]*in[\s-]*law|बहीणीचा\s*(?:नवरा|पती)|जावई/i.test(
+    `${headingOriginal} ${headingEnglish}`,
+  );
+}
+
+/** Attach brother-in-law onto the latest married sister's spouse* fields. */
+function attachBrotherInLawAsSpouse(
+  output: ExtractedProposal[],
+  person: GeminiFamilyPerson,
+): boolean {
+  let lastSister = -1;
+  let lastMarriedSister = -1;
+  for (let index = 0; ; index += 1) {
+    const type = output.find((item) => item.path === `siblings[${index}].type`)?.value;
+    if (!type) break;
+    if (String(type).toUpperCase() !== 'SISTER') continue;
+    lastSister = index;
+    if (output.find((item) => item.path === `siblings[${index}].isMarried`)?.value === 'true') {
+      lastMarriedSister = index;
+    }
+  }
+  const target = lastMarriedSister >= 0 ? lastMarriedSister : lastSister;
+  if (target < 0) return false;
+
+  const prefix = `siblings[${target}].`;
+  const source = person.original || person.nameEnglish;
+  output.push(proposal(`${prefix}isMarried`, 'true', source));
+  if (person.title) output.push(proposal(`${prefix}spouseTitle`, person.title, source));
+  output.push(proposal(`${prefix}spouseName`, person.nameEnglish, source));
+  if (person.occupationEnglish) {
+    output.push(proposal(`${prefix}spouseOccupation`, dedupeParentheticalText(person.occupationEnglish), source));
+  }
+  if (person.educationEnglish) {
+    output.push(proposal(`${prefix}spouseEducation`, person.educationEnglish, source));
+  }
+  const city = sanitizeCityValue(person.cityEnglish);
+  if (city) output.push(proposal(`${prefix}spouseCity`, city, source));
+  if (person.mobile) output.push(proposal(`${prefix}spouseMobile`, person.mobile, source));
+  if (person.isDeceased) output.push(proposal(`${prefix}spouseIsDeceased`, 'true', source));
+  return true;
+}
+
 function proposalsFromContact(contact: GeminiContactFacts): ExtractedProposal[] {
   const output: ExtractedProposal[] = [];
   const address = contact.addressEnglish || contact.addressOriginal;
@@ -445,6 +491,12 @@ export function proposalsFromGeminiDocument(doc: GeminiBiodataDocument): Extract
 
     for (const [index, person] of block.people.entries()) {
       const hardened = hardenFamilyPerson(person);
+
+      // Brother-in-law = sister's husband → existing spouse* fields, never a Brother sibling.
+      if (isBrotherInLawHeading(block.headingOriginal, block.headingEnglish)) {
+        attachBrotherInLawAsSpouse(output, hardened);
+        continue;
+      }
 
       if (block.relation === 'FATHER' && index === 0) {
         addPersonFields(output, 'father', hardened);
