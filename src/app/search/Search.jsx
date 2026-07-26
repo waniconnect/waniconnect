@@ -18,12 +18,20 @@ import { searchProfiles } from '../../services/searchService';
 import { createFilterPreset } from '../../services/searchFilterPresetsService';
 import { SearchableSelect } from '../components/LocationSelect';
 import { getCountryNames } from '../utils/locationData';
+import { canShowProfilePhotos } from '../profile/profileViewModel';
+import { buildProfilePath } from '../profile/profileNavPath';
+import { buildProfileNavState } from '../profile/profileMatchQueue';
+import { useIsCompact } from '../components/ui/use-mobile';
+import { ProfileSwipeDeck } from './ProfileSwipeDeck';
+import { MatchCelebration } from './MatchCelebration';
+import { LayoutGrid, Layers } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import {
   KuldeviOptions,
   MANGLIK_OPTIONS,
   MARITAL_STATUS_OPTIONS,
   GOTRA_OPTIONS,
-  MOTHER_TONGUE_OPTIONS,
   COMPLEXION_OPTIONS,
   BLOOD_GROUP_OPTIONS,
   EDUCATION_LEVEL_OPTIONS,
@@ -67,7 +75,6 @@ const indianCities            = SEARCH_CITY_OPTIONS;
 const allCountries            = getCountryNames();
 const gotraOptions            = GOTRA_OPTIONS.filter((option) => option !== 'Other');
 const kuldeviOptions          = KuldeviOptions;
-const motherTongueOptions     = MOTHER_TONGUE_OPTIONS;
 const complexionOptions       = COMPLEXION_OPTIONS;
 const bloodGroupOptions       = BLOOD_GROUP_OPTIONS;
 const educationLevels         = EDUCATION_LEVEL_OPTIONS;
@@ -108,16 +115,6 @@ const tabIconMap = {
 
 function getTabIcon(tab) {
   return tabIconMap[tab] || Users;
-}
-
-function toProfileSlug(name) {
-  if (!name) return 'profile';
-  return String(name)
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-') || 'profile';
 }
 
 function formatLastSeen(value) {
@@ -186,7 +183,6 @@ function buildActiveFilterEntries(appliedFilters, searchText) {
     ['marital', 'Marital'],
     ['gotra', 'Gotra'],
     ['kuldevi', 'Kuldevi'],
-    ['motherTongue', 'Mother tongue'],
     ['complexion', 'Complexion'],
     ['bloodGroup', 'Blood'],
     ['education', 'Education'],
@@ -255,6 +251,9 @@ export function SearchScreen() {
   const [openCardMenuId,      setOpenCardMenuId]      = useState(null);
   const [interestArm,         setInterestArm]         = useState(null); // { id, nextActive }
   const [expandedFilterKeys,  setExpandedFilterKeys]  = useState({});
+  const [mobileView,          setMobileView]          = useState('deck'); // 'deck' | 'grid' (compact only)
+  const [matchedProfile,      setMatchedProfile]      = useState(null);
+  const isCompact = useIsCompact();
   const cardMenuRef = useRef(null);
   const interestArmTimerRef = useRef(null);
   const commitInterestRef = useRef(null);
@@ -287,15 +286,85 @@ export function SearchScreen() {
     if (interestArmTimerRef.current) clearTimeout(interestArmTimerRef.current);
   }, []);
 
-  const openProfile = (profileId, profileName) => {
+  const openProfile = (profileId, profileName, queueList = null) => {
     if (!profileId) return;
-    const profileSlug = toProfileSlug(profileName);
-    navigate(`/profile/${profileSlug}`, { state: { profileId } });
+    navigate(buildProfilePath(profileName, profileId), {
+      state: buildProfileNavState({
+        profileId,
+        matchQueue: queueList,
+        matchQueueSource: 'search',
+      }),
+    });
   };
 
   const displayName = user?.fullName || user?.name || 'User';
   const displayEmail = user?.email || '';
   const displayInitials = displayName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+
+  /* --- Swipe deck (compact / PWA) interactions ---------------------------- */
+  const applyDeckResult = (profileId, result, fallback = {}) => {
+    setMatchInteractionState(profileId, {
+      liked: result?.liked == null ? Boolean(fallback.liked) : Boolean(result.liked),
+      shortlisted: result?.shortlisted == null ? Boolean(fallback.shortlisted) : Boolean(result.shortlisted),
+      skipped: result?.skipped == null ? Boolean(fallback.skipped) : Boolean(result.skipped),
+      interestSent: result?.interestSent == null ? Boolean(fallback.interestSent) : Boolean(result.interestSent),
+    });
+  };
+
+  const deckSendInterest = async (match) => {
+    setActionError('');
+    try {
+      const result = await setProfileInteraction(match.id, 'INTEREST', true);
+      applyDeckResult(match.id, result, { interestSent: true });
+      if (!(result?.interestSent && result?.interestReceived)) {
+        toast.success(`Interest sent to ${String(match.name || '').split(' ')[0] || 'them'}`);
+      }
+      return result;
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not send interest. Try again.');
+      throw err;
+    }
+  };
+
+  const deckPass = async (match) => {
+    setActionError('');
+    try {
+      await setProfileInteraction(match.id, 'SKIP', true);
+      setMatchInteractionState(match.id, { liked: false, shortlisted: false, skipped: true, interestSent: false });
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not skip. Try again.');
+      throw err;
+    }
+  };
+
+  const deckShortlist = async (match) => {
+    setActionError('');
+    try {
+      const result = await setProfileInteraction(match.id, 'SHORTLIST', true);
+      applyDeckResult(match.id, result, { shortlisted: true });
+      toast.success('Added to shortlist');
+      return result;
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not shortlist. Try again.');
+      throw err;
+    }
+  };
+
+  const deckUndo = async (match, action) => {
+    const type = action === 'pass' ? 'SKIP' : action === 'shortlist' ? 'SHORTLIST' : 'INTEREST';
+    try {
+      const result = await setProfileInteraction(match.id, type, false);
+      applyDeckResult(match.id, result, {
+        skipped: action === 'pass' ? false : undefined,
+        shortlisted: action === 'shortlist' ? false : undefined,
+        interestSent: action === 'interest' ? false : undefined,
+      });
+      toast('Undone', { icon: '↩️' });
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not undo. Try again.');
+    }
+  };
+
 
   const [filterDraft, setFilterDraft] = useState(DEFAULT_FILTER_DRAFT);
   const [appliedFilters, setAppliedFilters] = useState(EMPTY_FILTERS);
@@ -308,7 +377,6 @@ export function SearchScreen() {
     maritalOptions,
     gotraOptions,
     kuldeviOptions,
-    motherTongueOptions,
     manglikOptions,
     complexionOptions,
     bloodGroupOptions,
@@ -377,7 +445,6 @@ export function SearchScreen() {
           marital: appliedFilters.marital,
           gotra: appliedFilters.gotra,
           kuldevi: appliedFilters.kuldevi,
-          motherTongue: appliedFilters.motherTongue,
           manglik: appliedFilters.manglik || undefined,
           complexion: appliedFilters.complexion,
           bloodGroup: appliedFilters.bloodGroup,
@@ -414,6 +481,12 @@ export function SearchScreen() {
         setServerTotal(res?.total ?? items.length);
       } catch (err) {
         if (cancelled) return;
+        if (handleMatchingFieldsRequiredError(err, navigate)) {
+          setLoadError('Finish your profile essentials to unlock search.');
+          setServerMatches([]);
+          setServerTotal(0);
+          return;
+        }
         setLoadError(err?.response?.data?.message || 'Failed to load search results.');
         setServerMatches([]);
         setServerTotal(0);
@@ -672,7 +745,7 @@ export function SearchScreen() {
 
   const activeFilterCount = [
     appliedFilters.locations.length, appliedFilters.countries.length, appliedFilters.marital.length, appliedFilters.gotra.length,
-    appliedFilters.kuldevi.length, appliedFilters.motherTongue.length, appliedFilters.manglik ? 1 : 0,
+    appliedFilters.kuldevi.length, appliedFilters.manglik ? 1 : 0,
     appliedFilters.complexion.length, appliedFilters.bloodGroup.length, appliedFilters.education.length,
     appliedFilters.occupation.length, appliedFilters.empStatus.length, appliedFilters.income ? 1 : 0,
     appliedFilters.diet.length, appliedFilters.smoking ? 1 : 0, appliedFilters.drinking ? 1 : 0,
@@ -723,6 +796,14 @@ export function SearchScreen() {
     () => buildActiveFilterEntries(appliedFilters, search),
     [appliedFilters, search],
   );
+
+  // Swipe deck resets whenever the underlying query changes.
+  const deckResetKey = useMemo(
+    () => JSON.stringify([activeTab, search, sortBy, appliedFilters]),
+    [activeTab, search, sortBy, appliedFilters],
+  );
+
+  const deckActive = isCompact && activeTab === 'All Matches' && mobileView === 'deck';
 
   const toggleFilterGroupExpanded = (key) => {
     setExpandedFilterKeys((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -854,6 +935,43 @@ export function SearchScreen() {
               </button>
             ))}
           </div>
+
+          {/* Compact-only: Deck / List toggle (Bumble-style browse) */}
+          {isCompact && activeTab === 'All Matches' && (
+            <div className="lg:hidden flex items-center justify-between gap-2">
+              <p className={`${textBody} text-xs`}>
+                {mobileView === 'deck' ? 'Swipe to browse' : 'Browsing as list'}
+              </p>
+              <div className={`flex items-center gap-1 ${innerWell} rounded-xl p-1`}>
+                <button
+                  type="button"
+                  onClick={() => setMobileView('deck')}
+                  aria-pressed={mobileView === 'deck'}
+                  className={`flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg text-sm font-medium transition-colors ${
+                    mobileView === 'deck'
+                      ? 'bg-white dark:bg-[#1c1f2e] text-[#6B1428] dark:text-[#E8D5A3] shadow-sm'
+                      : `${textBody}`
+                  }`}
+                >
+                  <Layers className="w-4 h-4" />
+                  Deck
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileView('grid')}
+                  aria-pressed={mobileView === 'grid'}
+                  className={`flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg text-sm font-medium transition-colors ${
+                    mobileView === 'grid'
+                      ? 'bg-white dark:bg-[#1c1f2e] text-[#6B1428] dark:text-[#E8D5A3] shadow-sm'
+                      : `${textBody}`
+                  }`}
+                >
+                  <LayoutGrid className="w-4 h-4" />
+                  List
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Row 2: Search + Filter + Sort */}
           <div className="flex items-center gap-2">
@@ -1064,6 +1182,26 @@ export function SearchScreen() {
               <p className="text-[#EF4444] font-medium mb-2">{loadError}</p>
               <button onClick={() => setRetryTick((x) => x + 1)} className={`${textBrand} text-sm underline`}>Retry</button>
             </div>
+          ) : deckActive ? (
+            <div className="h-full flex flex-col min-h-0">
+              {actionError && (
+                <div className="mb-2 rounded-2xl border border-[#FCA5A5] dark:border-[#7f1d1d] bg-[#FEF2F2] dark:bg-[#3a1f1f] px-4 py-2.5 text-sm text-[#B91C1C] dark:text-[#fca5a5]">
+                  {actionError}
+                </div>
+              )}
+              <ProfileSwipeDeck
+                matches={displayedMatches}
+                resetKey={deckResetKey}
+                getOnlineStatus={getOnlineStatus}
+                onOpenProfile={(id, name) => openProfile(id, name, displayedMatches)}
+                onInterest={deckSendInterest}
+                onPass={deckPass}
+                onShortlist={deckShortlist}
+                onUndo={deckUndo}
+                onMatched={(m) => setMatchedProfile(m)}
+                onSwitchToList={() => setMobileView('grid')}
+              />
+            </div>
           ) : displayedMatches.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-64 text-center">
               <div className="w-16 h-16 bg-[#6B142812] dark:bg-[#E8D5A325] rounded-full flex items-center justify-center mb-4">
@@ -1087,9 +1225,12 @@ export function SearchScreen() {
                   const skipPending = Boolean(pendingInteractions[`${match.id}:SKIP`]);
                   const matchUserId = match?.candidateUserId || match?.createdByUserId || match?.userId || null;
                   const profileOnline = matchUserId ? getOnlineStatus(matchUserId) : null;
-                  const canShowPhoto = match.photoVisibility === 'ALL'
-                    || (match.photoVisibility === 'MATCHES' && (match.liked || match.shortlisted || match.interestSent))
-                    || match.photoVisibility === undefined;
+                  const canShowPhoto = canShowProfilePhotos({
+                    photoVisibility: match.photoVisibility,
+                    liked: match.liked,
+                    shortlisted: match.shortlisted,
+                    interestSent: match.interestSent,
+                  });
                   const activityLabel = formatActivityLabel(profileOnline === true, match.showLastSeen ? match.lastSeenAt : null);
                   const educationLine = [match.education, match.collegeName].filter(Boolean).join(' | ');
                   const menuOpen = openCardMenuId === match.id;
@@ -1110,15 +1251,15 @@ export function SearchScreen() {
                               src={match.photo}
                               alt={match.name}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 cursor-pointer"
-                              onClick={() => openProfile(match.id, match.name)}
+                              onClick={() => openProfile(match.id, match.name, displayedMatches)}
                             />
                           ) : (
-                            <button type="button" className="w-full h-full cursor-pointer" onClick={() => openProfile(match.id, match.name)}>
+                            <button type="button" className="w-full h-full cursor-pointer" onClick={() => openProfile(match.id, match.name, displayedMatches)}>
                               <NoPhotoPlaceholder className="w-full h-full" />
                             </button>
                           )
                         ) : (
-                          <div className="w-full h-full bg-[#FEF3C7] dark:bg-[#3d3420] flex flex-col items-center justify-center cursor-pointer" onClick={() => openProfile(match.id, match.name)}>
+                          <div className="w-full h-full bg-[#FEF3C7] dark:bg-[#3d3420] flex flex-col items-center justify-center cursor-pointer" onClick={() => openProfile(match.id, match.name, displayedMatches)}>
                             <Lock className="w-5 h-5 text-[#92400E] dark:text-[#E8D5A3] mb-1" />
                             <p className="text-xs font-medium text-[#92400E] dark:text-[#E8D5A3] text-center px-2">Photos locked</p>
                           </div>
@@ -1156,7 +1297,7 @@ export function SearchScreen() {
                         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent pointer-events-none" />
                         <div
                           className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 text-white cursor-pointer"
-                          onClick={() => openProfile(match.id, match.name)}
+                          onClick={() => openProfile(match.id, match.name, displayedMatches)}
                         >
                           <div className="flex items-end justify-between gap-2">
                             <div className="min-w-0 flex-1">
@@ -1482,6 +1623,24 @@ export function SearchScreen() {
           </div>
         )}
       </AnimatePresence>
+
+      <MatchCelebration
+        open={Boolean(matchedProfile)}
+        otherName={matchedProfile?.name}
+        otherPhoto={canShowProfilePhotos({
+          photoVisibility: matchedProfile?.photoVisibility,
+          liked: matchedProfile?.liked,
+          shortlisted: matchedProfile?.shortlisted,
+          interestSent: true,
+        }) ? matchedProfile?.photo : null}
+        myInitials={displayInitials}
+        onMessage={() => {
+          const target = matchedProfile;
+          setMatchedProfile(null);
+          if (target?.id) navigate(`/chat/${target.id}`);
+        }}
+        onClose={() => setMatchedProfile(null)}
+      />
     </div>
   );
 }

@@ -1244,7 +1244,7 @@ export function SettingsScreen() {
                 <p className={`text-sm ${textMuted} mb-1`}>Who can see your photos</p>
                 {[
                   { val: 'ALL', label: 'Everyone', sub: 'All users can view your photos' },
-                  { val: 'MATCHES', label: 'Matches Only', sub: "Only people you've matched with" },
+                  { val: 'MATCHES', label: 'Matches Only', sub: 'People you’ve liked, shortlisted, or sent interest to' },
                   { val: 'NONE', label: 'No One', sub: 'Photos hidden from all users' },
                 ].map((opt) => {
                   const active = preferences.photoVisibility === opt.val;

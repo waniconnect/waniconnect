@@ -146,6 +146,7 @@ type ViewerProfile = Prisma.ProfileGetPayload<{
     siblings: true;
     relatives: true;
     addresses: true;
+    invite: true;
   };
 }>;
 
@@ -241,6 +242,8 @@ export class DashboardService {
     ]);
     const matchQuality = this.buildMatchQuality(dashboardMatches);
     const pendingActions = await this.buildPendingActions(actor, viewerProfile, completeness, interestRequests.length);
+    const matchingGaps = this.getMatchingFieldGaps(viewerProfile);
+    const creatorInvite = this.buildCreatorInviteSummary(actor, viewerProfile);
     const statSignals = this.buildStatSignals({
       profileViewsProxy,
       profileCount,
@@ -273,6 +276,8 @@ export class DashboardService {
       matchQuality,
       statSignals,
       pendingActions,
+      matchingGaps,
+      creatorInvite,
       topCompatibilityToday,
       interestRequests,
       acceptedRequests,
@@ -703,6 +708,84 @@ export class DashboardService {
       siblings: true,
       relatives: true,
       addresses: true,
+      invite: true,
+    };
+  }
+
+  private getMatchingFieldGaps(profile: ViewerProfile | null): string[] {
+    if (!profile) return [];
+    const missing: string[] = [];
+    if (!profile.community) missing.push('community');
+    if (
+      !profile.currentCountry
+      || (profile.currentCountry === 'Other' && !String(profile.currentCountryOther || '').trim())
+    ) {
+      missing.push('currentResidence');
+    } else if (
+      !profile.currentCity
+      || (profile.currentCity === 'Other' && !String(profile.currentCityOther || '').trim())
+    ) {
+      missing.push('currentResidence');
+    }
+    if (!String(profile.birthName || '').trim()) missing.push('birthName');
+    if (
+      !String(profile.birthPlace || '').trim()
+      || profile.birthLatitude == null
+      || profile.birthLongitude == null
+      || !Number.isFinite(Number(profile.birthLatitude))
+      || !Number.isFinite(Number(profile.birthLongitude))
+    ) {
+      missing.push('birthPlace');
+    }
+    if (!/^(0[1-9]|1[0-2]):[0-5]\d (AM|PM)$/.test(String(profile.birthTime || ''))) {
+      missing.push('birthTime');
+    }
+    if (!Array.isArray(profile.photos) || profile.photos.length === 0) {
+      missing.push('photo');
+    }
+    return missing;
+  }
+
+  private buildCreatorInviteSummary(
+    actor: AuthenticatedUser,
+    profile: ViewerProfile | null,
+  ): {
+    profileId: string;
+    candidateName: string;
+    inviteEmail: string | null;
+    status: string;
+    expiresAt: string | null;
+    lastSentAt: string | null;
+    isClaimed: boolean;
+  } | null {
+    if (actor.role !== Role.CREATOR || !profile) return null;
+
+    // Only surface invite UI while the candidate has not claimed yet.
+    // Once claimed (live candidateUserId), Home stays quiet — no "has joined" strip.
+    const effectivelyClaimed = Boolean(profile.isClaimed && profile.candidateUserId);
+    if (effectivelyClaimed) {
+      return null;
+    }
+
+    const invite = profile.invite;
+    let status = invite?.status || 'PENDING';
+    if (status === InviteStatus.ACCEPTED) {
+      status = 'PENDING';
+    }
+    if (invite?.expiresAt && invite.expiresAt <= new Date() && status === InviteStatus.PENDING) {
+      status = 'EXPIRED';
+    }
+
+    return {
+      profileId: profile.id,
+      candidateName: profile.candidateFullName || 'Candidate',
+      inviteEmail: invite?.inviteEmail || profile.candidateEmail || null,
+      status,
+      expiresAt: invite?.expiresAt ? this.toIsoString(invite.expiresAt) : null,
+      lastSentAt: invite?.lastSentAt
+        ? this.toIsoString(invite.lastSentAt)
+        : (invite?.createdAt ? this.toIsoString(invite.createdAt) : null),
+      isClaimed: false,
     };
   }
 

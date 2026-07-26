@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   AlertTriangle,
   Check,
+  ChevronRight,
   FileText,
   Languages,
-  Loader2,
   Sparkles,
   Upload,
   X,
@@ -22,6 +22,7 @@ import {
 } from '../../../services/profileService';
 import {
   getDefaultBiodataSelections,
+  hydrateBiodataLocations,
   hydrateFamilyTitlesFromNames,
   toggleBiodataSelection,
 } from './biodataImportUtils';
@@ -32,10 +33,92 @@ import {
 
 const ACCEPTED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 const MAX_BYTES = 10 * 1024 * 1024;
+const PROCESSING_STAGES = [
+  'Opening your biodata…',
+  'Finding names and places…',
+  'Noticing education and work…',
+  'Meeting the family…',
+  'Putting it into clear English for you…',
+];
+
+function MatchmakersDesk({ activeStep }) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <div className="flex min-h-[420px] flex-col items-center justify-center px-2 py-8 text-center sm:px-6">
+      <div className="relative h-56 w-full max-w-sm" aria-hidden>
+        <div className="absolute inset-x-4 bottom-2 h-36 rounded-[2rem] bg-[#E9D7C8] shadow-inner sm:inset-x-0" />
+        <motion.div
+          className="absolute left-1/2 top-2 h-48 w-36 -translate-x-1/2 rounded-xl border border-[#E8DDD4] bg-white p-4 text-left shadow-[0_18px_45px_rgba(74,14,28,0.18)]"
+          animate={reduceMotion ? undefined : { y: [0, -4, 0], rotate: [-1, 0.5, -1] }}
+          transition={reduceMotion ? undefined : { duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <div className="mx-auto mb-4 flex size-9 items-center justify-center rounded-full bg-[#F8ECEF] text-[#6B1428]">
+            <FileText className="size-4" />
+          </div>
+          {[0, 1, 2, 3, 4].map((line) => (
+            <motion.span
+              key={line}
+              className="mb-2 block h-2 rounded-full bg-[#EADFD7]"
+              style={{ width: `${92 - (line % 3) * 13}%` }}
+              animate={{
+                backgroundColor: line <= activeStep ? '#B96B7D' : '#EADFD7',
+                opacity: line <= activeStep ? 0.85 : 0.7,
+              }}
+            />
+          ))}
+        </motion.div>
+        <motion.div
+          className="absolute right-[18%] top-14 size-9 rounded-full border-2 border-[#8B2540]/35"
+          animate={reduceMotion ? undefined : { scale: [0.85, 1.15, 0.85], opacity: [0.35, 0.8, 0.35] }}
+          transition={reduceMotion ? undefined : { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+        />
+        <Sparkles className="absolute left-[18%] top-20 size-7 text-[#8B2540]/55" />
+      </div>
+
+      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8B2540]">
+        Matchmaker&apos;s desk
+      </p>
+      <AnimatePresence mode="wait">
+        <motion.h3
+          key={activeStep}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          className="mt-2 min-h-8 text-xl font-bold text-[#1A1A1A] sm:text-2xl"
+          aria-live="polite"
+        >
+          {PROCESSING_STAGES[activeStep]}
+        </motion.h3>
+      </AnimatePresence>
+      <p className="mt-3 max-w-md text-sm leading-6 text-[#6B5344] sm:text-base">
+        We are arranging the details into a profile you can review. Nothing is saved without your approval.
+      </p>
+      <div className="mt-6 flex items-center gap-2" aria-label={`Reading stage ${activeStep + 1} of ${PROCESSING_STAGES.length}`}>
+        {PROCESSING_STAGES.map((_, index) => (
+          <span
+            key={index}
+            className={`h-2 rounded-full transition-all duration-500 ${
+              index === activeStep ? 'w-8 bg-[#6B1428]' : index < activeStep ? 'w-2 bg-[#B96B7D]' : 'w-2 bg-[#E1D3C8]'
+            }`}
+          />
+        ))}
+      </div>
+      <p className="mt-5 rounded-full bg-[#F8ECEF] px-4 py-2 text-xs font-semibold text-[#6B1428]">
+        Please stay here — your review will open automatically
+      </p>
+    </div>
+  );
+}
+
 function errorMessage(error, fallback) {
   const message = error?.response?.data?.message || error?.message;
   if (message && typeof message === 'object') return message.message || fallback;
-  return Array.isArray(message) ? message.join(', ') : message || fallback;
+  const text = Array.isArray(message) ? message.join(', ') : message;
+  if (!text) return fallback;
+  if (/failed to fetch|network error|err_connection|econnrefused/i.test(String(text))) {
+    return 'Could not reach the server from this phone. Use the same Wi‑Fi as your computer, open the LAN URL shown by start-lan, and make sure the backend is running on port 4000.';
+  }
+  return text;
 }
 
 export function BiodataImportDialog({
@@ -43,6 +126,7 @@ export function BiodataImportDialog({
   onOpenChange,
   profileId,
   onApplied,
+  initialFile = null,
 }) {
   const fileInputRef = useRef(null);
   const [stage, setStage] = useState('upload');
@@ -53,6 +137,7 @@ export function BiodataImportDialog({
   const [values, setValues] = useState({});
   const [locations, setLocations] = useState({});
   const [reviewStep, setReviewStep] = useState(1);
+  const [processingStep, setProcessingStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -62,14 +147,15 @@ export function BiodataImportDialog({
     setDraft(record);
     if (record.status === 'READY_FOR_REVIEW') {
       const baseValues = Object.fromEntries(record.proposals.map((proposal) => [proposal.path, proposal.value]));
-      const hydrated = hydrateFamilyTitlesFromNames(
+      const titled = hydrateFamilyTitlesFromNames(
         record.proposals,
         baseValues,
         getDefaultBiodataSelections(record.proposals),
       );
-      setSelected(hydrated.selected);
-      setValues(hydrated.values);
-      setLocations({});
+      const located = hydrateBiodataLocations(record.proposals, titled.values, titled.selected);
+      setSelected(located.selected);
+      setValues(located.values);
+      setLocations(located.locations);
       setReviewStep(1);
       setStage('review');
     } else if (record.status === 'FAILED') {
@@ -110,10 +196,33 @@ export function BiodataImportDialog({
     };
   }, [open, stage, importId]);
 
+  useEffect(() => {
+    if (stage !== 'processing') {
+      setProcessingStep(0);
+      return undefined;
+    }
+    const timer = window.setInterval(() => {
+      setProcessingStep((current) => Math.min(current + 1, PROCESSING_STAGES.length - 1));
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, [stage]);
+
+  const requestClose = () => {
+    if (stage === 'processing') {
+      toast('Hang on — we’re still reading. Your review will open automatically.');
+      return;
+    }
+    onOpenChange(false);
+  };
+
   const chooseFile = (candidate) => {
     setError('');
     if (!candidate) return;
-    if (!ACCEPTED_TYPES.includes(candidate.type)) {
+    const name = String(candidate.name || '').toLowerCase();
+    const typeOk = ACCEPTED_TYPES.includes(candidate.type)
+      || candidate.type === 'image/jpg'
+      || /\.(pdf|png|jpe?g)$/i.test(name);
+    if (!typeOk) {
       setError('Choose a PDF, JPG, or PNG biodata.');
       return;
     }
@@ -123,6 +232,13 @@ export function BiodataImportDialog({
     }
     setFile(candidate);
   };
+
+  useEffect(() => {
+    if (open && initialFile && !importId) {
+      setError('');
+      setFile(initialFile);
+    }
+  }, [open, initialFile, importId]);
 
   const upload = async () => {
     if (!file || !profileId || busy) return;
@@ -156,7 +272,7 @@ export function BiodataImportDialog({
       onApplied?.({ ...result, profile: refreshedProfile });
     } catch (applyError) {
       const invalidSection = Number(applyError?.response?.data?.section);
-      if (invalidSection >= 1 && invalidSection <= 4) setReviewStep(invalidSection);
+      if (invalidSection >= 1 && invalidSection <= 3) setReviewStep(invalidSection);
       setError(errorMessage(applyError, 'Could not apply the selected fields.'));
     } finally {
       setBusy(false);
@@ -250,11 +366,13 @@ export function BiodataImportDialog({
     });
   };
 
+  const showBrandPanel = stage === 'upload' || stage === 'processing';
+
   return (
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-3 sm:p-6"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#FDF8F3] lg:bg-black/55 lg:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -266,31 +384,73 @@ export function BiodataImportDialog({
             initial={{ opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
-            className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-[#E8DDD4] bg-white shadow-2xl dark:border-[#2d3148] dark:bg-[#1c1f2e]"
+            className={`flex h-[100dvh] w-full flex-col overflow-hidden bg-[#FDF8F3] lg:h-[min(92vh,900px)] lg:rounded-3xl lg:border lg:border-[#E8DDD4] lg:shadow-2xl ${
+              showBrandPanel ? 'lg:max-w-7xl lg:flex-row' : 'lg:max-w-5xl'
+            }`}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#EEE5DE] px-5 py-4 dark:border-[#2d3148] sm:px-6">
-              <div>
-                <div className="flex items-center gap-2 text-[#6B1428] dark:text-[#E8D5A3]">
-                  <Sparkles className="size-5" />
-                  <h2 id="biodata-import-title" className="text-lg font-bold">Import existing biodata</h2>
-                </div>
-                <p className="mt-1 text-sm text-[#6B7280] dark:text-[#9CA3AF]">
-                  Marathi and English are supported. You approve every value before it is saved.
-                </p>
+            {showBrandPanel && (
+            <aside className="relative hidden w-[34%] shrink-0 overflow-hidden bg-gradient-to-br from-[#6B1428] via-[#541020] to-[#320913] p-10 text-white lg:flex lg:flex-col">
+              <div className="absolute -right-24 -top-24 size-72 rounded-full bg-white/5" aria-hidden />
+              <div className="relative flex items-center gap-2 text-sm font-bold">
+                <Sparkles className="size-5" />
+                वाणी Connect
               </div>
-              <button
-                type="button"
-                onClick={() => onOpenChange(false)}
-                className="flex size-10 shrink-0 items-center justify-center rounded-xl text-[#6B7280] hover:bg-[#F8F1ED] dark:hover:bg-[#252840]"
-                aria-label="Close biodata import"
-              >
-                <X className="size-5" />
-              </button>
-            </div>
+              <div className="relative mt-auto">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/55">Import biodata</p>
+                <h2 className="mt-3 text-4xl font-bold leading-tight">
+                  From biodata to profile, without the typing.
+                </h2>
+                <p className="mt-4 max-w-sm text-base leading-7 text-white/70">
+                  We read Marathi or English and organise the details. You remain in control of every field.
+                </p>
+                <div className="mt-9 space-y-3">
+                  {['Choose a PDF or image', 'We read and organise it', 'You review before saving'].map((label, index) => {
+                    const stageIndex = stage === 'upload' ? 0 : stage === 'processing' ? 1 : 2;
+                    return (
+                      <div key={label} className={`flex items-center gap-3 text-sm ${index <= stageIndex ? 'text-white' : 'text-white/40'}`}>
+                        <span className={`flex size-7 items-center justify-center rounded-full border ${index < stageIndex ? 'border-white bg-white text-[#6B1428]' : 'border-white/35'}`}>
+                          {index < stageIndex ? <Check className="size-4" /> : index + 1}
+                        </span>
+                        {label}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </aside>
+            )}
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+            <div className="flex min-h-0 flex-1 flex-col bg-[#FDF8F3]">
+              <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#EEE5DE] px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-7 lg:pt-6">
+                <div>
+                  <div className="flex items-center gap-2 text-[#6B1428]">
+                    <Sparkles className="size-5" />
+                    <h2 id="biodata-import-title" className="text-lg font-bold sm:text-xl">Import existing biodata</h2>
+                  </div>
+                  <p className="mt-1 text-sm text-[#6B5344]">
+                    {stage === 'processing'
+                      ? 'We are reading your file now.'
+                      : stage === 'upload'
+                        ? 'Upload a biodata PDF or photo of the page.'
+                        : 'You approve every value before it is saved.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={requestClose}
+                  className={`flex size-11 shrink-0 items-center justify-center rounded-full transition-colors ${
+                    stage === 'processing' ? 'cursor-not-allowed bg-[#F2E8E1] text-[#B8A79B]' : 'text-[#6B5344] hover:bg-[#F3E8E2]'
+                  }`}
+                  aria-label={stage === 'processing' ? 'Please wait while biodata is being read' : 'Close biodata import'}
+                  aria-disabled={stage === 'processing'}
+                >
+                  <X className="size-5" />
+                </button>
+              </div>
+
+              <div className={`min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-7 ${stage === 'upload' ? 'flex' : ''}`}>
               {stage === 'upload' && (
-                <div className="mx-auto max-w-2xl">
+                <div className="m-auto flex w-full max-w-xl flex-col items-center justify-center py-6">
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
@@ -299,16 +459,16 @@ export function BiodataImportDialog({
                       chooseFile(event.dataTransfer.files?.[0]);
                     }}
                     onDragOver={(event) => event.preventDefault()}
-                    className="flex min-h-64 w-full flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#D7C6BA] bg-[#FFFCFA] px-6 text-center transition-colors hover:border-[#6B1428] dark:border-[#3a3d5c] dark:bg-[#181b27]"
+                    className="flex min-h-64 w-full flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#D7C6BA] bg-white px-6 text-center transition-colors hover:border-[#6B1428] active:scale-[0.995]"
                   >
-                    <span className="flex size-14 items-center justify-center rounded-2xl bg-[#F8ECEF] text-[#6B1428] dark:bg-[#2a1d26] dark:text-[#E8D5A3]">
+                    <span className="flex size-16 items-center justify-center rounded-2xl bg-[#F8ECEF] text-[#6B1428]">
                       <Upload className="size-6" />
                     </span>
-                    <span className="mt-4 text-base font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">
-                      {file ? file.name : 'Choose or drop your biodata'}
+                    <span className="mt-4 break-all text-lg font-bold text-[#1A1A1A]">
+                      {file ? file.name : 'Choose your biodata file'}
                     </span>
-                    <span className="mt-1 text-sm text-[#6B7280] dark:text-[#9CA3AF]">
-                      PDF up to 5 pages, JPG or PNG · maximum 10 MB
+                    <span className="mt-2 text-sm leading-6 text-[#6B5344]">
+                      Upload a PDF, JPG or PNG · maximum 10 MB
                     </span>
                   </button>
                   <input
@@ -319,30 +479,22 @@ export function BiodataImportDialog({
                     onChange={(event) => chooseFile(event.target.files?.[0])}
                   />
 
-                  <div className="mt-4 flex gap-3 rounded-2xl bg-[#F7F4FF] p-4 text-sm text-[#5B4B7A] dark:bg-[#232238] dark:text-[#c8cade]">
+                  <div className="mt-4 flex w-full gap-3 rounded-2xl bg-[#F4EDE8] p-4 text-left text-sm leading-6 text-[#6B5344]">
                     <Languages className="mt-0.5 size-5 shrink-0" />
                     <p>
-                      Marathi names and places are transliterated into English. Descriptions are translated.
-                      The original file is permanently deleted after processing.
+                      Marathi and English are supported. We read the page, then you check every detail before saving.
                     </p>
                   </div>
                 </div>
               )}
 
               {stage === 'processing' && (
-                <div className="flex min-h-80 flex-col items-center justify-center text-center">
-                  <Loader2 className="size-11 animate-spin text-[#6B1428] dark:text-[#E8D5A3]" />
-                  <h3 className="mt-5 text-xl font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">Reading your biodata</h3>
-                  <p className="mt-2 max-w-md text-sm leading-6 text-[#6B7280] dark:text-[#9CA3AF]">
-                    Detecting Marathi or English, translating where needed, and matching understandable details to profile fields.
-                  </p>
-                  <p className="mt-4 text-xs text-[#9CA3AF]">You may close this window and return later.</p>
-                </div>
+                <MatchmakersDesk activeStep={processingStep} />
               )}
 
               {stage === 'review' && (
                 <div>
-                  {reviewStep <= 4 ? (
+                  {reviewStep <= 3 ? (
                     <BiodataReviewWizard
                       proposals={draft?.proposals || []}
                       existingRows={draft?.existingRows || {}}
@@ -389,13 +541,14 @@ export function BiodataImportDialog({
               )}
 
               {error && !['failed'].includes(stage) && (
-                <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:bg-red-950/30 dark:text-red-300" role="alert">
+                <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700" role="alert">
                   {error}
                 </p>
               )}
-            </div>
+              </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EEE5DE] bg-[#FFFCFA] px-5 py-4 dark:border-[#2d3148] dark:bg-[#181b27] sm:px-6">
+              {stage !== 'processing' && (
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[#EEE5DE] bg-white px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-7">
               <div>
                 {importId && !['done'].includes(stage) && (
                   <button
@@ -411,8 +564,8 @@ export function BiodataImportDialog({
               <div className="flex gap-2">
                 <button
                   type="button"
-                  onClick={() => onOpenChange(false)}
-                  className="min-h-11 rounded-xl border border-[#D7C6BA] px-4 text-sm font-semibold text-[#6B7280] dark:border-[#3a3d5c]"
+                  onClick={requestClose}
+                  className="min-h-12 rounded-xl border border-[#D7C6BA] px-4 text-sm font-semibold text-[#6B5344]"
                 >
                   {stage === 'done' ? 'Close' : 'Not now'}
                 </button>
@@ -421,9 +574,10 @@ export function BiodataImportDialog({
                     type="button"
                     onClick={upload}
                     disabled={!file || busy}
-                    className="min-h-11 rounded-xl bg-[#6B1428] px-5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-12 rounded-xl bg-[#6B1428] px-5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {busy ? 'Uploading…' : 'Upload and read'}
+                    {busy ? 'Uploading…' : 'Read my biodata'}
+                    {!busy && <ChevronRight className="ml-1 inline size-4" />}
                   </button>
                 )}
                 {stage === 'review' && (
@@ -438,13 +592,13 @@ export function BiodataImportDialog({
                         Back
                       </button>
                     )}
-                    {reviewStep <= 4 ? (
+                    {reviewStep <= 3 ? (
                       <button
                         type="button"
                         onClick={() => setReviewStep((current) => current + 1)}
                         className="min-h-11 rounded-xl bg-[#6B1428] px-5 text-sm font-bold text-white"
                       >
-                        {reviewStep === 4 ? 'Review all changes' : 'Confirm and continue'}
+                        {reviewStep === 3 ? 'Review all changes' : 'Confirm and continue'}
                       </button>
                     ) : (
                       <button
@@ -469,6 +623,8 @@ export function BiodataImportDialog({
                   </button>
                 )}
               </div>
+              </div>
+              )}
             </div>
           </motion.div>
         </motion.div>
@@ -477,11 +633,18 @@ export function BiodataImportDialog({
   );
 }
 
+const IMPORT_BUTTON_VARIANTS = {
+  outline: 'border border-[#6B1428]/35 text-[#6B1428] hover:bg-[#FDF8F3] dark:border-[#E8D5A350] dark:text-[#E8D5A3] dark:hover:bg-[#252840]',
+  primary: 'border border-transparent bg-[#6B1428] text-white hover:opacity-90 dark:bg-[#E8D5A3] dark:text-[#4A0D1C]',
+};
+
 export function BiodataImportButton({
   profileId,
   onApplied,
   compact = false,
   className = '',
+  variant = 'outline',
+  label = 'Import Biodata',
 }) {
   const [open, setOpen] = useState(false);
   const [available, setAvailable] = useState(false);
@@ -502,11 +665,11 @@ export function BiodataImportButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`min-h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-[#6B1428]/35 px-3 text-sm font-semibold text-[#6B1428] transition-colors hover:bg-[#FDF8F3] dark:border-[#E8D5A350] dark:text-[#E8D5A3] dark:hover:bg-[#252840] ${className}`}
+        className={`min-h-11 inline-flex items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition-colors ${IMPORT_BUTTON_VARIANTS[variant] || IMPORT_BUTTON_VARIANTS.outline} ${className}`}
         title="Import existing biodata"
       >
         <FileText className="size-4" />
-        {!compact && <span className="hidden sm:inline">Import Biodata</span>}
+        {!compact && <span className={variant === 'primary' ? '' : 'hidden sm:inline'}>{label}</span>}
       </button>
       <BiodataImportDialog
         open={open}

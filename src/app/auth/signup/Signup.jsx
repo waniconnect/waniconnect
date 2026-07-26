@@ -7,69 +7,64 @@ import {
   verifyEmailOtp,
   sendPhoneOtp,
   verifyPhoneOtp,
+  sendSignupContactOtps,
+  checkSignupContactAvailability,
 } from '../../../services/authService';
 import { updateStep2, updateStep3, updateStep4, updateStep5, presignProfilePhoto } from '../../../services/profileService';
 import { useAuthContext } from '../../../context/AuthContext';
-import { motion, AnimatePresence } from 'motion/react';
-import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import {
-  Heart, ChevronRight, ChevronLeft, Check,
-  Eye, EyeOff, User, Lock, Briefcase, Home, Users, Plus,
-  AlertTriangle, X, BookOpen,
+  Heart, Check,
+  User, Lock, Plus,
+  BookOpen, Camera,
 } from 'lucide-react';
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectWithOtherInput,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectWithOtherInput, MultiSelectWithOtherInput,
 } from '../../components/ui/select';
 import { SignupStep3 } from './PersonalDetails';
 import { SignupStep4 } from './CareerEducation';
 import { SignupStep5 } from './FamilyDetails';
-import { SignupSectionCard } from './SignupSectionCard';
 import { LocationSelect } from '../../components/LocationSelect';
 import { BirthPlaceAutocomplete } from '../../components/BirthPlaceAutocomplete';
 import { BirthTimeInput } from '../../components/BirthTimeInput';
 import { isValidNationalPhone } from '../../components/PhoneInput';
-import { EmailOtpVerifyField, PhoneOtpVerifyField } from '../../components/ContactOtpVerify';
 import { emptyLocationFields } from '../../utils/locationData';
 import {
-  MobileProfileForScreen,
-  MobileSignupBrandHeader,
-  MobileSignupFooter,
-  MobileStepHeading,
-  getMobileStepCopy,
-  mobileStepFormClass,
-  useIsMobileSignup,
+  ProfileForScreen,
 } from './SignupMobile';
-import { MobileAccountStep } from './SignupMobileAccount';
+import { AccountScreenFields } from './SignupAccountFields';
+import { FlowScreen, getAccountScreenCopy, getAccountScreens, getCreatorRelationQuickOptions, genderFromProfileFor, genderFromCreatorRelation } from './SignupFlowShell';
+import { SignupBiodataGate } from './SignupBiodataGate';
 import { getEffectiveCreatorRelation, getPartnerPreferencesPayload } from './signupFieldUtils';
+import { formatWhatsAppOtpError } from '../../utils/whatsappOtpErrors';
+import { trackSignupEvent } from '../../../services/signupAnalytics';
+import { useTurnstileCaptcha } from '../TurnstileWidget';
+import { getSignupStageMeta } from './signupProgress';
 import {
-  TITLES,
   inputCls,
   KuldeviOptions,
   PROFILE_FOR_OPTIONS,
-  CREATOR_RELATION_OPTIONS,
   GENDER_OPTIONS,
   COMMUNITY_OPTIONS,
   MARITAL_STATUS_OPTIONS,
   GOTRA_OPTIONS,
-  MOTHER_TONGUE_OPTIONS,
-  RELIGIOUS_PRACTICE_OPTIONS,
+  PARTNER_PREFERENCE_OPTIONS,
 } from '../../../config/constants';
 
-const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
 const brandMaroon = '#6B1428';
-const brandMaroonDark = '#4A0D1C';
-const brandMaroonDeep = '#3D0F1A';
 const brandMaroonLight = '#8B2540';
-const brandGold = '#C4A052';
-const brandGoldLight = '#E8D5A3';
 const brandCream = '#FDF8F3';
 const brandFont = "Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 const primaryBtnGradient = `linear-gradient(135deg, ${brandMaroon}, ${brandMaroonLight})`;
 const primaryBtnShadow = '0 4px 20px rgba(107,20,40,0.35)';
-const panelBgMaroon = `linear-gradient(165deg, ${brandMaroonDeep} 0%, ${brandMaroon} 45%, ${brandMaroonDark} 100%)`;
 const SIGNUP_DRAFT_KEY = 'waniconnect.signupDraft';
-const SIGNUP_DRAFT_VERSION = 1;
+/** Local draft is for pre-account Step 1 only. After login, resume via Home / Edit Profile. */
+const SIGNUP_DRAFT_VERSION = 2;
+/** Keep in sync with backend assertPreSignupVerifications window (45 min). */
+const OTP_PROOF_WINDOW_MS = 45 * 60 * 1000;
+const OTP_PROOF_WARN_MS = 40 * 60 * 1000;
+/** Keep in sync with shared/validators PASSWORD_REGEX and signup DTOs. */
+const passwordRegex = /^(?=(?:.*[A-Za-z]){6,})(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
 const createUiKey = () => (
   typeof crypto !== 'undefined' && crypto.randomUUID
@@ -103,12 +98,15 @@ function readSignupDraft(authUser) {
   }
 }
 
+/**
+ * Signup collects account identity in Step 1, then a biodata gate in Step 2
+ * (required import with manual escape hatch, optional Aadhaar, short confirm).
+ * Personal / career / family forms live in Edit Profile and biodata review.
+ * Legacy step 3–5 accordion UI is quarantined (not rendered).
+ */
 const STEPS = [
   { id: 1, label: 'Account', icon: User, desc: 'Basic account info' },
-  { id: 2, label: 'About', icon: Heart, desc: 'About yourself' },
-  { id: 3, label: 'Personal', icon: Users, desc: 'Personal details' },
-  { id: 4, label: 'Career', icon: Briefcase, desc: 'Education & career' },
-  { id: 5, label: 'Family', icon: Home, desc: 'Family background' },
+  { id: 2, label: 'Biodata', icon: Heart, desc: 'Upload biodata & verify' },
 ];
 
 function Label({ children, required = false }) {
@@ -142,25 +140,11 @@ function ButtonGroup({ options, value, onChange }) {
   );
 }
 
-function TitleSelect({ value, onChange }) {
-  return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className="w-[90px] flex-shrink-0">
-        <SelectValue placeholder="Title" />
-      </SelectTrigger>
-      <SelectContent>
-        {TITLES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-        <SelectItem value="Other">Other</SelectItem>
-      </SelectContent>
-    </Select>
-  );
-}
-
 export function SignupScreen() {
   const navigate = useNavigate();
   const { login: authLogin, user: authUser } = useAuthContext();
+  const captcha = useTurnstileCaptcha();
   const [initialDraft] = useState(() => readSignupDraft(authUser));
-  const isMobile = useIsMobileSignup();
   const [step, setStep] = useState(() => (
     initialDraft?.accountProfileId
       ? Math.min(Math.max(initialDraft.step || 1, 1), STEPS.length)
@@ -173,9 +157,9 @@ export function SignupScreen() {
   const [showCPwd, setShowCPwd] = useState(false);
   const [showProfileForPrompt, setShowProfileForPrompt] = useState(() => !initialDraft?.formData?.profileFor);
   const [mobileAccountPhase, setMobileAccountPhase] = useState(() => initialDraft?.mobileAccountPhase || 'creator');
+  const [accountScreen, setAccountScreen] = useState(() => Math.max(0, Number(initialDraft?.accountScreen) || 0));
   const [showAccessInfo, setShowAccessInfo] = useState(false);
   const [showAccessSummary, setShowAccessSummary] = useState(false);
-  const [showSkipModal, setShowSkipModal] = useState(false);
   const [photos, setPhotos] = useState(() => withUiKeys(initialDraft?.photos || []));
   const photosRef = useRef(photos);
   const completionRef = useRef(false);
@@ -188,10 +172,9 @@ export function SignupScreen() {
     password: '', confirmPassword: '',
     profileFor: '', profileForOther: '',
     nameTitleOther: '', creatorTitle: '', creatorTitleOther: '', creatorName: '', creatorRelation: '', creatorRelationOther: '', creatorPhone: '', creatorPhoneCountryCode: '91', creatorEmail: '', creatorGender: '',
-    maritalStatus: '', height: '', community: 'Ladshakhiya Wani', gotra: '', gotraOther: '', kuldevi: '', motherTongue: 'Marathi', motherTongueOther: '',
+    maritalStatus: '', height: '', community: 'Ladshakhiya Wani', gotra: '', gotraOther: '', kuldevi: '',
     complexion: '', bloodGroup: '', disability: '', disabilityOther: '',
     diet: '', exercise: '', smoking: '', drinking: '',
-    religiousPractice: '',
     ...emptyLocationFields('current'),
     birthName: '', birthPlace: '', birthLatitude: null, birthLongitude: null, birthTime: '',
     employmentStatus: '', workType: '', occupation: '', annualIncome: '', annualIncomeCurrency: 'INR',
@@ -215,18 +198,27 @@ export function SignupScreen() {
     confirmPassword: '',
   }));
 
-  const [candidateEmailOtpSent, setCandidateEmailOtpSent] = useState(false);
+  const [candidateEmailOtpSent, setCandidateEmailOtpSent] = useState(() => Boolean(initialDraft?.verification?.candidateEmailOtpSent));
   const [candidateEmailOtp, setCandidateEmailOtp] = useState('');
-  const [candidateEmailVerified, setCandidateEmailVerified] = useState(false);
-  const [candidatePhoneOtpSent, setCandidatePhoneOtpSent] = useState(false);
+  const [candidateEmailVerified, setCandidateEmailVerified] = useState(() => Boolean(initialDraft?.verification?.candidateEmailVerified));
+  const [candidatePhoneOtpSent, setCandidatePhoneOtpSent] = useState(() => Boolean(initialDraft?.verification?.candidatePhoneOtpSent));
   const [candidatePhoneOtp, setCandidatePhoneOtp] = useState('');
-  const [candidatePhoneVerified, setCandidatePhoneVerified] = useState(false);
-  const [creatorEmailOtpSent, setCreatorEmailOtpSent] = useState(false);
+  const [candidatePhoneVerified, setCandidatePhoneVerified] = useState(() => Boolean(initialDraft?.verification?.candidatePhoneVerified));
+  const [creatorEmailOtpSent, setCreatorEmailOtpSent] = useState(() => Boolean(initialDraft?.verification?.creatorEmailOtpSent));
   const [creatorEmailOtp, setCreatorEmailOtp] = useState('');
-  const [creatorEmailVerified, setCreatorEmailVerified] = useState(false);
-  const [creatorPhoneOtpSent, setCreatorPhoneOtpSent] = useState(false);
+  const [creatorEmailVerified, setCreatorEmailVerified] = useState(() => Boolean(initialDraft?.verification?.creatorEmailVerified));
+  const [creatorPhoneOtpSent, setCreatorPhoneOtpSent] = useState(() => Boolean(initialDraft?.verification?.creatorPhoneOtpSent));
   const [creatorPhoneOtp, setCreatorPhoneOtp] = useState('');
-  const [creatorPhoneVerified, setCreatorPhoneVerified] = useState(false);
+  const [creatorPhoneVerified, setCreatorPhoneVerified] = useState(() => Boolean(initialDraft?.verification?.creatorPhoneVerified));
+  const [creatorEmailVerifiedAt, setCreatorEmailVerifiedAt] = useState(() => initialDraft?.verification?.creatorEmailVerifiedAt || null);
+  const [creatorPhoneVerifiedAt, setCreatorPhoneVerifiedAt] = useState(() => initialDraft?.verification?.creatorPhoneVerifiedAt || null);
+  const [candidateEmailVerifiedAt, setCandidateEmailVerifiedAt] = useState(() => initialDraft?.verification?.candidateEmailVerifiedAt || null);
+  const [candidatePhoneVerifiedAt, setCandidatePhoneVerifiedAt] = useState(() => initialDraft?.verification?.candidatePhoneVerifiedAt || null);
+  const [creatorEmailProof, setCreatorEmailProof] = useState(() => initialDraft?.verification?.creatorEmailProof || '');
+  const [creatorPhoneProof, setCreatorPhoneProof] = useState(() => initialDraft?.verification?.creatorPhoneProof || '');
+  const [candidateEmailProof, setCandidateEmailProof] = useState(() => initialDraft?.verification?.candidateEmailProof || '');
+  const [candidatePhoneProof, setCandidatePhoneProof] = useState(() => initialDraft?.verification?.candidatePhoneProof || '');
+  const [whatsappSendError, setWhatsappSendError] = useState('');
 
   const [hobbies, setHobbies] = useState(() => initialDraft?.hobbies || []);
   const [otherHobbyInput, setOtherHobbyInput] = useState(() => initialDraft?.otherHobbyInput || '');
@@ -280,41 +272,51 @@ export function SignupScreen() {
     }
   };
 
-  const creatorRelationOptionsByGender = {
-    Male: ['Father', 'Brother', 'Uncle (Kaka)', 'Uncle (Mama)', 'Guardian', 'Friend', 'Other'],
-    Female: ['Mother', 'Sister', 'Aunt (Kaki)', 'Aunt (Mami)', 'Guardian', 'Friend', 'Other'],
-  };
-
-  const creatorTitleGender = getGenderFromTitle(formData?.creatorTitle);
   const candidateTitleGender = getGenderFromTitle(formData?.nameTitle);
-  const filteredCreatorRelationOptions = creatorTitleGender
-    ? creatorRelationOptionsByGender[creatorTitleGender]
-    : CREATOR_RELATION_OPTIONS;
 
   const handleCandidateGenderChange = (value) => {
     if (candidateTitleGender && value !== candidateTitleGender) {
-      showValidationError(`Gender is locked to ${candidateTitleGender} based on selected title.`);
-      return;
+      set('nameTitle', '');
+      set('nameTitleOther', '');
+      toast('Title cleared — pick one that matches the new gender.', {
+        position: 'top-center',
+        icon: '✏️',
+      });
     }
     set('gender', value);
   };
 
-  const handleCreatorGenderChange = (value) => {
-    if (creatorTitleGender && value !== creatorTitleGender) {
-      showValidationError(`Gender is locked to ${creatorTitleGender} based on selected title.`);
-      return;
+  const handleCreatorRelationQuickPick = (relation) => {
+    set('creatorRelation', relation);
+    set('creatorRelationOther', '');
+    const implied = genderFromCreatorRelation(relation);
+    if (implied) set('creatorGender', implied);
+  };
+
+  const requireCaptchaToken = () => {
+    const check = captcha.takeTokenOrError();
+    if (!check.ok) {
+      setSubmitError(check.message);
+      showValidationError(check.message);
+      return null;
     }
-    set('creatorGender', value);
+    return check.token;
   };
 
   const handleCandidateOtpSend = async () => {
     if (!isValidEmail(f.email)) return;
+    const captchaToken = requireCaptchaToken();
+    if (captcha.enabled && captchaToken == null) return;
     try {
-      await sendEmailOtp(f.email);
+      await sendEmailOtp(f.email, captchaToken);
+      captcha.reset();
       setCandidateEmailOtpSent(true);
       setCandidateEmailVerified(false);
+      setCandidateEmailVerifiedAt(null);
       setCandidateEmailOtp('');
+      toast.success('Email OTP sent.');
     } catch (err) {
+      captcha.reset();
       const message = err?.response?.data?.message || 'Failed to send OTP.';
       setSubmitError(message);
       showValidationError(message);
@@ -324,8 +326,11 @@ export function SignupScreen() {
   const handleCandidateOtpVerify = async () => {
     if (candidateEmailOtp.length !== 6) return;
     try {
-      await verifyEmailOtp(f.email, candidateEmailOtp);
+      const result = await verifyEmailOtp(f.email, candidateEmailOtp);
       setCandidateEmailVerified(true);
+      setCandidateEmailVerifiedAt(new Date().toISOString());
+      setCandidateEmailProof(result?.signupProof || '');
+      toast.success('Email verified.');
     } catch (err) {
       const message = err?.response?.data?.message || 'OTP verification failed.';
       setSubmitError(message);
@@ -335,12 +340,18 @@ export function SignupScreen() {
 
   const handleCreatorOtpSend = async () => {
     if (!isValidEmail(f.creatorEmail)) return;
+    const captchaToken = requireCaptchaToken();
+    if (captcha.enabled && captchaToken == null) return;
     try {
-      await sendEmailOtp(f.creatorEmail);
+      await sendEmailOtp(f.creatorEmail, captchaToken);
+      captcha.reset();
       setCreatorEmailOtpSent(true);
       setCreatorEmailVerified(false);
+      setCreatorEmailVerifiedAt(null);
       setCreatorEmailOtp('');
+      toast.success('Email OTP sent.');
     } catch (err) {
+      captcha.reset();
       const message = err?.response?.data?.message || 'Failed to send OTP.';
       setSubmitError(message);
       showValidationError(message);
@@ -350,8 +361,11 @@ export function SignupScreen() {
   const handleCreatorOtpVerify = async () => {
     if (creatorEmailOtp.length !== 6) return;
     try {
-      await verifyEmailOtp(f.creatorEmail, creatorEmailOtp);
+      const result = await verifyEmailOtp(f.creatorEmail, creatorEmailOtp);
       setCreatorEmailVerified(true);
+      setCreatorEmailVerifiedAt(new Date().toISOString());
+      setCreatorEmailProof(result?.signupProof || '');
+      toast.success('Email verified.');
     } catch (err) {
       const message = err?.response?.data?.message || 'OTP verification failed.';
       setSubmitError(message);
@@ -361,10 +375,14 @@ export function SignupScreen() {
 
   const handleCreatorPhoneOtpSend = async () => {
     if (!isValidNationalPhone(f.creatorPhone, f.creatorPhoneCountryCode)) return;
+    const captchaToken = requireCaptchaToken();
+    if (captcha.enabled && captchaToken == null) return;
     try {
-      const res = await sendPhoneOtp(f.creatorPhone, f.creatorPhoneCountryCode);
+      const res = await sendPhoneOtp(f.creatorPhone, f.creatorPhoneCountryCode, captchaToken);
+      captcha.reset();
       setCreatorPhoneOtpSent(true);
       setCreatorPhoneVerified(false);
+      setCreatorPhoneVerifiedAt(null);
       setCreatorPhoneOtp('');
       if (res?.devOtp) {
         toast(`Dev OTP (WhatsApp not enabled): ${res.devOtp}`, {
@@ -375,8 +393,11 @@ export function SignupScreen() {
       } else {
         toast.success('WhatsApp OTP sent.');
       }
+      setWhatsappSendError('');
     } catch (err) {
-      const message = err?.response?.data?.message || 'Failed to send WhatsApp OTP.';
+      captcha.reset();
+      const message = formatWhatsAppOtpError(err, 'Failed to send WhatsApp OTP.');
+      setWhatsappSendError(message);
       setSubmitError(message);
       showValidationError(message);
     }
@@ -385,8 +406,10 @@ export function SignupScreen() {
   const handleCreatorPhoneOtpVerify = async () => {
     if (creatorPhoneOtp.length !== 6) return;
     try {
-      await verifyPhoneOtp(f.creatorPhone, f.creatorPhoneCountryCode, creatorPhoneOtp);
+      const result = await verifyPhoneOtp(f.creatorPhone, f.creatorPhoneCountryCode, creatorPhoneOtp);
       setCreatorPhoneVerified(true);
+      setCreatorPhoneVerifiedAt(new Date().toISOString());
+      setCreatorPhoneProof(result?.signupProof || '');
       toast.success('WhatsApp number verified.');
     } catch (err) {
       const message = err?.response?.data?.message || 'WhatsApp OTP verification failed.';
@@ -397,10 +420,14 @@ export function SignupScreen() {
 
   const handleCandidatePhoneOtpSend = async () => {
     if (!isValidNationalPhone(f.phone, f.phoneCountryCode)) return;
+    const captchaToken = requireCaptchaToken();
+    if (captcha.enabled && captchaToken == null) return;
     try {
-      const res = await sendPhoneOtp(f.phone, f.phoneCountryCode);
+      const res = await sendPhoneOtp(f.phone, f.phoneCountryCode, captchaToken);
+      captcha.reset();
       setCandidatePhoneOtpSent(true);
       setCandidatePhoneVerified(false);
+      setCandidatePhoneVerifiedAt(null);
       setCandidatePhoneOtp('');
       if (res?.devOtp) {
         toast(`Dev OTP (WhatsApp not enabled): ${res.devOtp}`, {
@@ -411,8 +438,11 @@ export function SignupScreen() {
       } else {
         toast.success('WhatsApp OTP sent.');
       }
+      setWhatsappSendError('');
     } catch (err) {
-      const message = err?.response?.data?.message || 'Failed to send WhatsApp OTP.';
+      captcha.reset();
+      const message = formatWhatsAppOtpError(err, 'Failed to send WhatsApp OTP.');
+      setWhatsappSendError(message);
       setSubmitError(message);
       showValidationError(message);
     }
@@ -421,8 +451,10 @@ export function SignupScreen() {
   const handleCandidatePhoneOtpVerify = async () => {
     if (candidatePhoneOtp.length !== 6) return;
     try {
-      await verifyPhoneOtp(f.phone, f.phoneCountryCode, candidatePhoneOtp);
+      const result = await verifyPhoneOtp(f.phone, f.phoneCountryCode, candidatePhoneOtp);
       setCandidatePhoneVerified(true);
+      setCandidatePhoneVerifiedAt(new Date().toISOString());
+      setCandidatePhoneProof(result?.signupProof || '');
       toast.success('WhatsApp number verified.');
     } catch (err) {
       const message = err?.response?.data?.message || 'WhatsApp OTP verification failed.';
@@ -433,12 +465,16 @@ export function SignupScreen() {
 
   const resetCreatorPhoneVerification = () => {
     setCreatorPhoneVerified(false);
+    setCreatorPhoneVerifiedAt(null);
+    setCreatorPhoneProof('');
     setCreatorPhoneOtp('');
     setCreatorPhoneOtpSent(false);
   };
 
   const resetCandidatePhoneVerification = () => {
     setCandidatePhoneVerified(false);
+    setCandidatePhoneVerifiedAt(null);
+    setCandidatePhoneProof('');
     setCandidatePhoneOtp('');
     setCandidatePhoneOtpSent(false);
   };
@@ -461,7 +497,10 @@ export function SignupScreen() {
     if (data.creatorRelation === 'Other' && !String(data.creatorRelationOther || '').trim()) {
       return 'Please specify your relation to the candidate.';
     }
-    if (!data.creatorGender) return 'Please select creator gender.';
+    const impliedCreatorGender = genderFromCreatorRelation(
+      data.creatorRelation || getEffectiveCreatorRelation(data),
+    ) || getGenderFromTitle(data.creatorTitle);
+    if (!data.creatorGender && !impliedCreatorGender) return 'Please select a title that indicates your gender.';
     if (!String(data.creatorPhone || '').trim()) return 'Please enter creator phone number.';
     if (!isValidNationalPhone(data.creatorPhone, data.creatorPhoneCountryCode)) return 'Please enter a valid creator phone number.';
     if (!String(data.creatorEmail || '').trim()) return 'Please enter creator email address.';
@@ -489,15 +528,14 @@ export function SignupScreen() {
     if (!data.gender) return 'Please select candidate gender.';
     if (!data.dob) return 'Please select candidate date of birth.';
 
-    if (!candidateEmailVerified) {
-      return data.profileFor === 'Self'
-        ? 'Please verify your email OTP before continuing.'
-        : 'Please verify the candidate email OTP before continuing.';
+    // A Self signup owns these credentials and must verify them now.
+    // For creator-owned profiles, the candidate verifies independently through
+    // the invite flow and can finish phone verification from Edit Profile.
+    if (data.profileFor === 'Self' && !candidateEmailVerified) {
+      return 'Please verify your email OTP before continuing.';
     }
-    if (!candidatePhoneVerified) {
-      return data.profileFor === 'Self'
-        ? 'Please verify your WhatsApp OTP before continuing.'
-        : 'Please verify the candidate WhatsApp OTP before continuing.';
+    if (data.profileFor === 'Self' && !candidatePhoneVerified) {
+      return 'Please verify your WhatsApp OTP before continuing.';
     }
 
     if (data.profileFor !== 'Self') {
@@ -543,10 +581,107 @@ export function SignupScreen() {
     return '';
   };
 
+  /**
+   * Gate for a single mobile Step 1 sub-screen. Reuses the same predicates as
+   * validateCreatorFields / validateCandidateFields, which still run when the
+   * phase completes — so this only changes when an error surfaces, never what passes.
+   */
+  const validateAccountScreen = (screen) => {
+    const data = formData;
+    const isSelf = data.profileFor === 'Self';
+    const isCreator = !isSelf && mobileAccountPhase === 'creator';
+
+    if (screen === 'identity') {
+      if (isSelf) {
+        if (!data.nameTitle) return 'Please select your title.';
+        if (data.nameTitle === 'Other' && !String(data.nameTitleOther || '').trim()) return 'Please specify your title.';
+        if (!String(data.name || '').trim()) return 'Please enter your full name.';
+        return '';
+      }
+
+      // Non-Self paired names: relation (when offered) + both people.
+      const quickOptions = getCreatorRelationQuickOptions(data.profileFor);
+      if (quickOptions?.length && !data.creatorRelation) {
+        return 'Please select how you are related.';
+      }
+      if (!data.creatorTitle) return 'Please select your title.';
+      if (data.creatorTitle === 'Other' && !String(data.creatorTitleOther || '').trim()) return 'Please specify your title.';
+      if (!String(data.creatorName || '').trim()) return 'Please enter your full name.';
+      if (!data.nameTitle) return 'Please select candidate title.';
+      if (data.nameTitle === 'Other' && !String(data.nameTitleOther || '').trim()) return 'Please specify candidate title.';
+      if (!String(data.name || '').trim()) return 'Please enter candidate full name.';
+      return '';
+    }
+
+    if (screen === 'contact') {
+      if (isCreator) {
+        if (!String(data.creatorEmail || '').trim()) return 'Please enter creator email address.';
+        if (!isValidEmail(data.creatorEmail)) return 'Please enter a valid creator email address.';
+        if (!String(data.creatorPhone || '').trim()) return 'Please enter creator phone number.';
+        if (!isValidNationalPhone(data.creatorPhone, data.creatorPhoneCountryCode)) return 'Please enter a valid creator phone number.';
+        return '';
+      }
+      if (!String(data.email || '').trim()) return 'Please enter candidate email address.';
+      if (!isValidEmail(data.email)) return 'Please enter a valid candidate email address.';
+      if (!String(data.phone || '').trim()) return 'Please enter candidate phone number.';
+      if (!isValidNationalPhone(data.phone, data.phoneCountryCode)) return 'Please enter a valid candidate phone number.';
+      if (!isSelf) {
+        if (String(data.creatorEmail || '').trim().toLowerCase() === String(data.email || '').trim().toLowerCase()) {
+          return 'Creator and candidate email addresses must be different.';
+        }
+        if (
+          phoneDigits(data.creatorPhone) === phoneDigits(data.phone)
+          && String(data.creatorPhoneCountryCode || '91') === String(data.phoneCountryCode || '91')
+        ) {
+          return 'Creator and candidate phone numbers must be different.';
+        }
+      }
+      return '';
+    }
+
+    if (screen === 'verify') {
+      if (isCreator) {
+        if (!creatorEmailVerified) return 'Please enter the code sent to your email address.';
+        if (!creatorPhoneVerified) return 'Please enter the code sent to your WhatsApp number.';
+        return '';
+      }
+      if (!candidateEmailVerified) {
+        return isSelf ? 'Please enter the code sent to your email address.' : 'Please enter the code sent to the candidate email address.';
+      }
+      if (!candidatePhoneVerified) {
+        return isSelf ? 'Please enter the code sent to your WhatsApp number.' : 'Please enter the code sent to the candidate WhatsApp number.';
+      }
+      return '';
+    }
+
+    if (screen === 'gender') {
+      if (!data.gender) return isSelf ? 'Please select your gender.' : 'Please select candidate gender.';
+      return '';
+    }
+
+    if (screen === 'dob') {
+      if (!data.dob) return isSelf ? 'Please enter your date of birth.' : 'Please enter candidate date of birth.';
+      if (data.dob > dobMaxForGender(data.gender || 'Male')) {
+        const minAge = (data.gender || 'Male') === 'Female' ? 18 : 21;
+        return `Minimum age is ${minAge} years.`;
+      }
+      return '';
+    }
+
+    if (screen === 'password') {
+      if (!String(data.password || '').trim()) return 'Please enter password.';
+      if (!passwordRegex.test(data.password)) return 'Password must include at least 6 letters, 1 number, and 1 special character.';
+      if (!String(data.confirmPassword || '').trim()) return 'Please confirm password.';
+      if (data.password !== data.confirmPassword) return 'Passwords do not match.';
+      return '';
+    }
+
+    return '';
+  };
+
   const validateStepTwoMandatory = () => {
     const data = formData;
     if (!data.community) return 'Please select community.';
-    if (!data.motherTongue) return 'Please select mother tongue.';
     if (!data.currentCountry || (data.currentCountry === 'Other' && !String(data.currentCountryOther || '').trim())) {
       return 'Please select or enter current country.';
     }
@@ -577,9 +712,6 @@ export function SignupScreen() {
         gotra: f.gotra || '',
         gotraOther: f.gotraOther || '',
         kuldevi: f.kuldevi || '',
-        motherTongue: f.motherTongue || '',
-        motherTongueOther: f.motherTongueOther || '',
-        religiousPractice: f.religiousPractice || '',
         currentCountry: f.currentCountry || '',
         currentCountryOther: f.currentCountryOther || '',
         currentState: f.currentState || '',
@@ -763,28 +895,86 @@ export function SignupScreen() {
 
   const ensureAccount = async () => {
     if (accountProfileId) return accountProfileId;
+
+    const proofTimestamps = f.profileFor === 'Self'
+      ? [candidateEmailVerifiedAt, candidatePhoneVerifiedAt]
+      : [creatorEmailVerifiedAt, creatorPhoneVerifiedAt];
+    const proofAges = proofTimestamps
+      .map((value) => (value ? Date.now() - new Date(value).getTime() : Number.POSITIVE_INFINITY));
+    const oldestProofAge = Math.max(...proofAges);
+    if (!Number.isFinite(oldestProofAge) || oldestProofAge > OTP_PROOF_WINDOW_MS) {
+      showValidationError('Your email/WhatsApp verification expired. Please verify again before creating the account.');
+      if (f.profileFor === 'Self') {
+        setCandidateEmailVerified(false);
+        setCandidatePhoneVerified(false);
+        setCandidateEmailVerifiedAt(null);
+        setCandidatePhoneVerifiedAt(null);
+        setCandidateEmailProof('');
+        setCandidatePhoneProof('');
+      } else {
+        setCreatorEmailVerified(false);
+        setCreatorPhoneVerified(false);
+        setCreatorEmailVerifiedAt(null);
+        setCreatorPhoneVerifiedAt(null);
+        setCreatorEmailProof('');
+        setCreatorPhoneProof('');
+      }
+      const screens = getAccountScreens(f.profileFor, f.profileFor === 'Self' ? 'creator' : 'creator');
+      const verifyIndex = screens.indexOf('verify');
+      if (verifyIndex >= 0) {
+        setMobileAccountPhase('creator');
+        setAccountScreen(verifyIndex);
+      }
+      throw new Error('OTP verification expired');
+    }
+    if (oldestProofAge > OTP_PROOF_WARN_MS) {
+      toast('Verification is almost expired — finish creating the account now.', {
+        position: 'top-center',
+        icon: '⏱️',
+      });
+    }
+
     let result;
     if (f.profileFor === 'Self') {
+      if (!candidateEmailProof || !candidatePhoneProof) {
+        showValidationError('Please verify your email and WhatsApp codes before creating the account.');
+        throw new Error('Missing signup proofs');
+      }
       result = await signupSelf({
         nameTitle: f.nameTitle, nameTitleOther: f.nameTitleOther, name: f.name,
         email: f.email, phone: f.phone, phoneCountryCode: f.phoneCountryCode,
         gender: f.gender, dob: f.dob, password: f.password,
+        emailProof: candidateEmailProof,
+        phoneProof: candidatePhoneProof,
       });
     } else {
+      if (!creatorEmailProof || !creatorPhoneProof) {
+        showValidationError('Please verify your email and WhatsApp codes before creating the account.');
+        throw new Error('Missing signup proofs');
+      }
       result = await signupCreator({
         creatorTitle: f.creatorTitle, creatorTitleOther: f.creatorTitleOther,
         creatorName: f.creatorName, creatorPhone: f.creatorPhone,
         creatorPhoneCountryCode: f.creatorPhoneCountryCode, creatorEmail: f.creatorEmail,
-        creatorGender: f.creatorGender, creatorRelation: getEffectiveCreatorRelation(f),
+        creatorGender: f.creatorGender
+          || genderFromCreatorRelation(getEffectiveCreatorRelation(f))
+          || getGenderFromTitle(f.creatorTitle),
+        creatorRelation: getEffectiveCreatorRelation(f),
         password: f.password, profileFor: f.profileFor, profileForOther: f.profileForOther,
         nameTitle: f.nameTitle, nameTitleOther: f.nameTitleOther, name: f.name,
         phone: f.phone, phoneCountryCode: f.phoneCountryCode, email: f.email,
         gender: f.gender, dob: f.dob,
+        emailProof: creatorEmailProof,
+        phoneProof: creatorPhoneProof,
       });
     }
     authLogin(result.accessToken, result.user, result.profileId);
     setAccountProfileId(result.profileId);
     setAccountOwnerId(result.user.id);
+    trackSignupEvent('signup_account_created', {
+      signupType: f.profileFor === 'Self' ? 'self' : 'creator',
+      profileFor: f.profileFor || undefined,
+    });
     try {
       const savedDraft = JSON.parse(localStorage.getItem(SIGNUP_DRAFT_KEY) || '{}');
       localStorage.setItem(SIGNUP_DRAFT_KEY, JSON.stringify({
@@ -825,11 +1015,32 @@ export function SignupScreen() {
   const completeSignup = () => {
     completionRef.current = true;
     localStorage.removeItem(SIGNUP_DRAFT_KEY);
+    trackSignupEvent('signup_completed', {
+      signupType: f.profileFor === 'Self' ? 'self' : 'creator',
+      profileFor: f.profileFor || undefined,
+    });
+    if (f.profileFor && f.profileFor !== 'Self') {
+      trackSignupEvent('invite_sent', {
+        signupType: 'creator',
+        profileFor: f.profileFor || undefined,
+      });
+    }
+    // One-time Home toast for creators who just sent a candidate invite.
+    if (f.profileFor && f.profileFor !== 'Self' && f.email) {
+      try {
+        sessionStorage.setItem('waniconnect.postSignupInviteToast', JSON.stringify({
+          email: String(f.email).trim().toLowerCase(),
+          name: f.name || 'the candidate',
+        }));
+      } catch {
+        // ignore storage failures
+      }
+    }
     navigate('/home');
   };
 
   const handlePrimaryAction = async () => {
-    if (step === 1 && isMobile && f.profileFor !== 'Self' && mobileAccountPhase === 'creator' && !accountProfileId) {
+    if (step === 1 && f.profileFor !== 'Self' && mobileAccountPhase === 'creator' && !accountProfileId) {
       const validationError = validateCreatorFields();
       if (validationError) {
         showValidationError(validationError);
@@ -837,14 +1048,18 @@ export function SignupScreen() {
       }
       const effectiveRelation = getEffectiveCreatorRelation(f);
       if (effectiveRelation && !f.creatorRelation) set('creatorRelation', effectiveRelation);
+      const impliedGender = genderFromProfileFor(f.profileFor);
+      if (impliedGender) set('gender', impliedGender);
       setMobileAccountPhase('candidate');
+      setAccountScreen(0);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
-    const validationError = !accountProfileId
-      ? validateStepOneMandatory()
-      : step === 2 ? validateStepTwoMandatory() : '';
+    // Step 2 is owned by SignupBiodataGate — Continue there finishes signup.
+    if (step === 2) return;
+
+    const validationError = !accountProfileId ? validateStepOneMandatory() : '';
     if (validationError) {
       showValidationError(validationError);
       return;
@@ -852,38 +1067,90 @@ export function SignupScreen() {
 
     setSubmitError('');
     setLoading(true);
-    const canSaveToProfile = Boolean(accountProfileId) || f.profileFor === 'Self';
-    setSaveStatus(
-      step === 1 && f.profileFor === 'Self'
-        ? 'Creating your account…'
-        : canSaveToProfile ? 'Saving your progress…' : 'Saving draft…',
-    );
+    setSaveStatus('Creating your account…');
     try {
-      let profileId = accountProfileId;
-      if (step === 1 && f.profileFor === 'Self') {
-        profileId = await ensureAccount();
-      }
-      if (step > 1 && profileId) {
-        await saveProfileStep(step, profileId);
-      }
-      if (step === STEPS.length) {
-        if (profileId) {
-          completeSignup();
-        } else {
-          await handleSignup();
-        }
-      } else {
-        setStep((previous) => previous + 1);
-        toast.success(
-          step === 1 && profileId
-            ? 'Account created. Your progress will be saved.'
-            : profileId ? 'Progress saved.' : 'Draft saved on this device.',
-        );
-      }
+      // Both Self and Creator need a profileId before the biodata gate can upload.
+      await ensureAccount();
+      setStep(2);
+      toast.success('Account created. Upload your biodata next.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
-      const message = err?.response?.data?.message || err?.message || 'Could not save your progress. Please try again.';
+      const message = err?.response?.data?.message || err?.message || 'Could not create your account. Please try again.';
       setSubmitError(message);
       showValidationError(message);
+    } finally {
+      setLoading(false);
+      setSaveStatus('');
+    }
+  };
+
+  const finishBiodataGate = async (override = {}, options = {}) => {
+    const { deferHome = false, alreadySaved = false } = options;
+    if (alreadySaved && !deferHome) {
+      completeSignup();
+      return;
+    }
+
+    const profileId = accountProfileId || await ensureAccount();
+    const data = { ...formData, ...override };
+    const validationError = (() => {
+      if (!data.community) return 'Please select community.';
+      if (!data.currentCountry || (data.currentCountry === 'Other' && !String(data.currentCountryOther || '').trim())) {
+        return 'Please select or enter current country.';
+      }
+      if (!data.currentCity || (data.currentCity === 'Other' && !String(data.currentCityOther || '').trim())) {
+        return 'Please select current city.';
+      }
+      if (!String(data.birthName || '').trim()) return 'Please enter the candidate birth name.';
+      if (
+        !String(data.birthPlace || '').trim()
+        || !Number.isFinite(data.birthLatitude)
+        || !Number.isFinite(data.birthLongitude)
+      ) {
+        return 'Please select a birth city from the suggestions.';
+      }
+      if (!/^(0[1-9]|1[0-2]):[0-5]\d (AM|PM)$/.test(String(data.birthTime || ''))) {
+        return 'Please select the exact birth time with AM or PM.';
+      }
+      return '';
+    })();
+    if (validationError) {
+      showValidationError(validationError);
+      throw new Error(validationError);
+    }
+
+    Object.entries(override).forEach(([key, value]) => {
+      if (value != null && value !== '') set(key, value);
+    });
+
+    setLoading(true);
+    setSaveStatus('Saving your profile…');
+    try {
+      const step2Payload = {
+        community: data.community || '',
+        maritalStatus: data.maritalStatus || '',
+        gotra: data.gotra || '',
+        gotraOther: data.gotraOther || '',
+        kuldevi: data.kuldevi || '',
+        currentCountry: data.currentCountry || '',
+        currentCountryOther: data.currentCountryOther || '',
+        currentState: data.currentState || '',
+        currentStateOther: data.currentStateOther || '',
+        currentCity: data.currentCity || '',
+        currentCityOther: data.currentCityOther || '',
+        about: data.about || '',
+        expectations: Array.isArray(data.expectations) ? data.expectations : [],
+        expectationsOther: data.expectationsOther || '',
+        birthName: data.birthName || '',
+        birthPlace: data.birthPlace || '',
+        birthTime: data.birthTime || '',
+      };
+      if (Number.isFinite(data.birthLatitude) && Number.isFinite(data.birthLongitude)) {
+        step2Payload.birthLatitude = data.birthLatitude;
+        step2Payload.birthLongitude = data.birthLongitude;
+      }
+      await updateStep2(profileId, step2Payload);
+      if (!deferHome) completeSignup();
     } finally {
       setLoading(false);
       setSaveStatus('');
@@ -1065,8 +1332,27 @@ export function SignupScreen() {
           savedAt: new Date().toISOString(),
           step,
           mobileAccountPhase,
+          accountScreen,
           accountProfileId,
           accountOwnerId,
+          verification: {
+            candidateEmailOtpSent,
+            candidateEmailVerified,
+            candidateEmailVerifiedAt,
+            candidateEmailProof,
+            candidatePhoneOtpSent,
+            candidatePhoneVerified,
+            candidatePhoneVerifiedAt,
+            candidatePhoneProof,
+            creatorEmailOtpSent,
+            creatorEmailVerified,
+            creatorEmailVerifiedAt,
+            creatorEmailProof,
+            creatorPhoneOtpSent,
+            creatorPhoneVerified,
+            creatorPhoneVerifiedAt,
+            creatorPhoneProof,
+          },
           formData: safeFormData,
           hobbies,
           otherHobbyInput,
@@ -1090,10 +1376,14 @@ export function SignupScreen() {
     }, 300);
     return () => window.clearTimeout(timer);
   }, [
-    step, mobileAccountPhase, accountProfileId, accountOwnerId, authUser?.id,
+    step, mobileAccountPhase, accountScreen, accountProfileId, accountOwnerId, authUser?.id,
     formData, hobbies, otherHobbyInput, showOtherHobbyInput, educations,
     employments, businesses, incomeSources, siblings, kakas, mamas, fuvas,
     mavsas, customRelatives, addresses, photos,
+    candidateEmailOtpSent, candidateEmailVerified, candidateEmailVerifiedAt, candidateEmailProof,
+    candidatePhoneOtpSent, candidatePhoneVerified, candidatePhoneVerifiedAt, candidatePhoneProof,
+    creatorEmailOtpSent, creatorEmailVerified, creatorEmailVerifiedAt, creatorEmailProof,
+    creatorPhoneOtpSent, creatorPhoneVerified, creatorPhoneVerifiedAt, creatorPhoneProof,
   ]);
 
   useEffect(() => {
@@ -1111,31 +1401,50 @@ export function SignupScreen() {
   }, []);
 
   useEffect(() => {
+    trackSignupEvent('signup_started');
+  }, []);
+
+  useEffect(() => {
     if (step !== 1) {
       setShowProfileForPrompt(false);
     }
   }, [step]);
 
   useEffect(() => {
-    if (f.creatorRelation && !filteredCreatorRelationOptions.includes(f.creatorRelation)) {
-      set('creatorRelation', '');
+    if (showProfileForPrompt) {
+      trackSignupEvent('signup_screen_viewed', { screen: 'profileFor', phase: 'start' });
+      return;
     }
-  }, [f.creatorRelation, filteredCreatorRelationOptions]);
+    if (step === 1 && f.profileFor) {
+      const screens = getAccountScreens(f.profileFor, mobileAccountPhase);
+      const screen = screens[Math.min(accountScreen, Math.max(screens.length - 1, 0))];
+      if (screen) {
+        trackSignupEvent('signup_screen_viewed', {
+          screen,
+          phase: mobileAccountPhase,
+          signupType: f.profileFor === 'Self' ? 'self' : 'creator',
+          profileFor: f.profileFor,
+        });
+      }
+    }
+    if (step === 2) {
+      trackSignupEvent('signup_screen_viewed', {
+        screen: 'biodata_gate',
+        phase: 'essentials',
+        signupType: f.profileFor === 'Self' ? 'self' : 'creator',
+        profileFor: f.profileFor || undefined,
+      });
+    }
+  }, [showProfileForPrompt, step, accountScreen, mobileAccountPhase, f.profileFor]);
 
   const stepTitles = [
     'Set Up Your Account',
     'Tell Us About Yourself',
-    'Personal Details',
-    'Career & Education',
-    'Family Background',
   ];
 
   const stepDescs = [
     'Create your account',
-    'Help matches understand who you are',
-    'Share your lifestyle and physical attributes',
-    'Share your professional background',
-    'Tell us about your family',
+    'Community, birth details and photos — the rest comes from your biodata',
   ];
 
   const totalSteps = STEPS.length;
@@ -1166,7 +1475,6 @@ export function SignupScreen() {
   const phoneDigits = (value) => (value || '').replace(/\D/g, '');
   const isValidPhone = (value) => phoneDigits(value).length === 10;
   const isValidEmail = (value) => emailRegex.test((value || '').trim());
-  const passwordRegex = /^(?=(?:.*[A-Za-z]){6,})(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
   const dobMaxForGender = (gender) => {
     const minAge = gender === 'Female' ? 18 : 21;
     const now = new Date();
@@ -1178,805 +1486,301 @@ export function SignupScreen() {
   };
 
   const candidateDobMax = dobMaxForGender(f.gender || 'Male');
-  const mobileStepCopy = getMobileStepCopy(step, f.profileFor, f.profileForOther, mobileAccountPhase);
 
-  const handleMobileBack = () => {
-    if (step === 1 && f.profileFor !== 'Self' && mobileAccountPhase === 'candidate') {
-      setMobileAccountPhase('creator');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  const accountScreens = getAccountScreens(f.profileFor, mobileAccountPhase);
+  const currentAccountScreen = accountScreens[Math.min(accountScreen, accountScreens.length - 1)];
+  const accountScreenCopy = getAccountScreenCopy(currentAccountScreen, {
+    profileFor: f.profileFor,
+    profileForOther: f.profileForOther,
+    phase: mobileAccountPhase,
+  });
+
+  // Step 1 owns the first half of the rail; each sub-screen advances it evenly.
+  const accountFlowTotal = f.profileFor === 'Self'
+    ? 1 + getAccountScreens('Self', 'creator').length
+    : 1 + getAccountScreens(f.profileFor, 'creator').length + getAccountScreens(f.profileFor, 'candidate').length;
+  const accountFlowPosition = f.profileFor !== 'Self' && mobileAccountPhase === 'candidate'
+    ? 1 + getAccountScreens(f.profileFor, 'creator').length + accountScreen
+    : 1 + accountScreen;
+  const stepShare = 100 / STEPS.length;
+  const accountFlowProgress = ((accountFlowPosition + 1) / (accountFlowTotal + 1)) * stepShare;
+  const profileForProgress = (1 / (accountFlowTotal + 1)) * stepShare;
+
+  const isCreatorPhase = f.profileFor !== 'Self' && mobileAccountPhase === 'creator';
+
+  /**
+   * Contact and verification are separate screens, so the codes go out the
+   * moment the user leaves the contact screen — they arrive while the next
+   * screen is still rendering. Already-verified channels are left alone.
+   * Email + phone share one captcha token (single Turnstile response).
+   */
+  const sendPendingOtps = async () => {
+    const needEmail = isCreatorPhase
+      ? !creatorEmailVerified
+      : (f.profileFor === 'Self' && !candidateEmailVerified);
+    const needPhone = isCreatorPhase
+      ? !creatorPhoneVerified
+      : (f.profileFor === 'Self' && !candidatePhoneVerified);
+    if (!needEmail && !needPhone) return true;
+
+    const captchaToken = requireCaptchaToken();
+    if (captcha.enabled && captchaToken == null) return false;
+
+    const email = isCreatorPhase ? f.creatorEmail : f.email;
+    const phone = isCreatorPhase ? f.creatorPhone : f.phone;
+    const phoneCountryCode = isCreatorPhase ? f.creatorPhoneCountryCode : f.phoneCountryCode;
+
+    try {
+      if (needEmail && needPhone) {
+        const res = await sendSignupContactOtps({
+          email,
+          phone,
+          phoneCountryCode,
+          captchaToken,
+        });
+        captcha.reset();
+        if (isCreatorPhase) {
+          setCreatorEmailOtpSent(true);
+          setCreatorEmailVerified(false);
+          setCreatorEmailVerifiedAt(null);
+          setCreatorEmailOtp('');
+          setCreatorPhoneOtpSent(true);
+          setCreatorPhoneVerified(false);
+          setCreatorPhoneVerifiedAt(null);
+          setCreatorPhoneOtp('');
+        } else {
+          setCandidateEmailOtpSent(true);
+          setCandidateEmailVerified(false);
+          setCandidateEmailVerifiedAt(null);
+          setCandidateEmailOtp('');
+          setCandidatePhoneOtpSent(true);
+          setCandidatePhoneVerified(false);
+          setCandidatePhoneVerifiedAt(null);
+          setCandidatePhoneOtp('');
+        }
+        if (res?.devOtp || res?.phoneDevOtp) {
+          toast(`Dev OTP (WhatsApp): ${res.devOtp || res.phoneDevOtp}`, {
+            position: 'top-center',
+            icon: '📱',
+            duration: 12000,
+          });
+        } else {
+          toast.success('Verification codes sent.');
+        }
+        setWhatsappSendError('');
+        return true;
+      }
+
+      if (needEmail) {
+        await sendEmailOtp(email, captchaToken);
+        captcha.reset();
+        if (isCreatorPhase) {
+          setCreatorEmailOtpSent(true);
+          setCreatorEmailVerified(false);
+          setCreatorEmailVerifiedAt(null);
+          setCreatorEmailOtp('');
+        } else {
+          setCandidateEmailOtpSent(true);
+          setCandidateEmailVerified(false);
+          setCandidateEmailVerifiedAt(null);
+          setCandidateEmailOtp('');
+        }
+        toast.success('Email OTP sent.');
+        return true;
+      }
+
+      const res = await sendPhoneOtp(phone, phoneCountryCode, captchaToken);
+      captcha.reset();
+      if (isCreatorPhase) {
+        setCreatorPhoneOtpSent(true);
+        setCreatorPhoneVerified(false);
+        setCreatorPhoneVerifiedAt(null);
+        setCreatorPhoneOtp('');
+      } else {
+        setCandidatePhoneOtpSent(true);
+        setCandidatePhoneVerified(false);
+        setCandidatePhoneVerifiedAt(null);
+        setCandidatePhoneOtp('');
+      }
+      if (res?.devOtp) {
+        toast(`Dev OTP (WhatsApp not enabled): ${res.devOtp}`, {
+          position: 'top-center',
+          icon: '📱',
+          duration: 12000,
+        });
+      } else {
+        toast.success('WhatsApp OTP sent.');
+      }
+      setWhatsappSendError('');
+      return true;
+    } catch (err) {
+      captcha.reset();
+      const message = needPhone && !needEmail
+        ? formatWhatsAppOtpError(err, 'Failed to send WhatsApp OTP.')
+        : (err?.response?.data?.message || 'Failed to send verification codes.');
+      if (needPhone) setWhatsappSendError(message);
+      setSubmitError(message);
+      showValidationError(message);
+      return false;
+    }
+  };
+
+  const accountOtpsVerified = isCreatorPhase
+    ? Boolean(creatorEmailVerified && creatorPhoneVerified)
+    : Boolean(candidateEmailVerified && candidatePhoneVerified);
+
+  const handleAccountNext = async () => {
+    const validationError = validateAccountScreen(currentAccountScreen);
+    if (validationError) {
+      showValidationError(validationError);
       return;
     }
-    if (step > 1) setStep((prev) => prev - 1);
+
+    // Early duplicate-contact check when leaving the contact screen.
+    if (currentAccountScreen === 'contact') {
+      const email = isCreatorPhase ? f.creatorEmail : f.email;
+      const phone = isCreatorPhase ? f.creatorPhone : f.phone;
+      const phoneCountryCode = isCreatorPhase ? f.creatorPhoneCountryCode : f.phoneCountryCode;
+      try {
+        const result = await checkSignupContactAvailability({
+          email,
+          phone,
+          phoneCountryCode,
+        });
+        if (result && result.available === false) {
+          const message = result.message
+            || 'This email or WhatsApp number already belongs to an account. Ask them to sign in, or use different contact details.';
+          trackSignupEvent('signup_duplicate_contact_blocked', {
+            signupType: f.profileFor === 'Self' ? 'self' : 'creator',
+            phase: mobileAccountPhase,
+            screen: 'contact',
+          });
+          setSubmitError(message);
+          showValidationError(message);
+          return;
+        }
+      } catch (err) {
+        // Non-blocking if the check endpoint fails — final signup still enforces uniqueness.
+        const message = err?.response?.data?.message;
+        if (typeof message === 'string' && message.toLowerCase().includes('already')) {
+          showValidationError(message);
+          return;
+        }
+      }
+    }
+
+    if (accountScreen < accountScreens.length - 1) {
+      if (currentAccountScreen === 'contact') {
+        const sent = await sendPendingOtps();
+        if (!sent) return;
+      }
+      // After OTPs are already verified, skip re-showing contact/verify when
+      // the user only went back to fix name / gender / DOB.
+      if (
+        accountOtpsVerified
+        && (currentAccountScreen === 'identity'
+          || currentAccountScreen === 'gender'
+          || currentAccountScreen === 'dob')
+      ) {
+        const passwordIdx = accountScreens.indexOf('password');
+        const verifyIdx = accountScreens.indexOf('verify');
+        const target = passwordIdx >= 0 ? passwordIdx : verifyIdx;
+        if (target > accountScreen) {
+          trackSignupEvent('signup_screen_completed', {
+            screen: currentAccountScreen,
+            phase: mobileAccountPhase,
+            signupType: f.profileFor === 'Self' ? 'self' : 'creator',
+          });
+          setAccountScreen(target);
+          return;
+        }
+      }
+      if (currentAccountScreen === 'identity' && f.profileFor !== 'Self') {
+        const implied = genderFromCreatorRelation(f.creatorRelation || getEffectiveCreatorRelation(f))
+          || getGenderFromTitle(f.creatorTitle);
+        if (implied && f.creatorGender !== implied) set('creatorGender', implied);
+      }
+      trackSignupEvent('signup_screen_completed', {
+        screen: currentAccountScreen,
+        phase: mobileAccountPhase,
+        signupType: f.profileFor === 'Self' ? 'self' : 'creator',
+      });
+      setAccountScreen((index) => index + 1);
+      return;
+    }
+    handlePrimaryAction();
+  };
+
+  const handleAccountBack = () => {
+    // After both codes are verified, skip the contact screen on the way back so
+    // name / gender / DOB can still be fixed without invalidating OTPs.
+    // Contact changes go through "Edit" on the verify screen (re-verify required).
+    if (accountOtpsVerified && currentAccountScreen === 'verify') {
+      const contactIdx = accountScreens.indexOf('contact');
+      if (contactIdx > 0) {
+        setAccountScreen(contactIdx - 1);
+        return;
+      }
+      return;
+    }
+    if (accountOtpsVerified && currentAccountScreen === 'contact') {
+      // Should be rare; treat like verify — jump to the screen before contact.
+      const contactIdx = accountScreens.indexOf('contact');
+      if (contactIdx > 0) {
+        setAccountScreen(contactIdx - 1);
+        return;
+      }
+    }
+    if (accountScreen > 0) {
+      setAccountScreen((index) => index - 1);
+      return;
+    }
+    if (f.profileFor !== 'Self' && mobileAccountPhase === 'candidate') {
+      setMobileAccountPhase('creator');
+      setAccountScreen(getAccountScreens(f.profileFor, 'creator').length - 1);
+      return;
+    }
+    setShowProfileForPrompt(true);
   };
 
   const handleProfileForSelect = (value) => {
     setMobileAccountPhase('creator');
-    set('profileFor', value);
+    setAccountScreen(0);
+    set('profileFor', value || '');
+    set('creatorRelation', '');
+    set('creatorRelationOther', '');
     if (value !== 'Other') {
       set('profileForOther', '');
     }
 
-    const genderByRelation = {
-      Son: 'Male',
-      Brother: 'Male',
-      Daughter: 'Female',
-      Sister: 'Female',
-    };
-    if (genderByRelation[value]) {
-      set('gender', genderByRelation[value]);
+    const impliedGender = genderFromProfileFor(value);
+    if (impliedGender) {
+      set('gender', impliedGender);
+    } else if (value === 'Other') {
+      // Friend / relative — gender is chosen on the dedicated candidate screen.
+      set('gender', '');
     }
   };
 
   const confirmProfileForSelection = () => {
     if (!f.profileFor) return;
     if (f.profileFor === 'Other' && !f.profileForOther.trim()) return;
+    const impliedGender = genderFromProfileFor(f.profileFor);
+    if (impliedGender && f.gender !== impliedGender) {
+      set('gender', impliedGender);
+    }
     setMobileAccountPhase('creator');
+    setAccountScreen(0);
+    trackSignupEvent('signup_profile_type_selected', {
+      signupType: f.profileFor === 'Self' ? 'self' : 'creator',
+      profileFor: f.profileFor,
+    });
     setShowProfileForPrompt(false);
   };
 
-  const renderProfileForPromptModal = () => {
-    if (typeof document === 'undefined') return null;
-
-    return createPortal(
-      <motion.div
-        initial={{ opacity: 0, y: 24, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 16, scale: 0.98 }}
-        transition={{ duration: 0.2 }}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1A2E]/45 backdrop-blur-sm px-4"
-      >
-        <div className="w-full max-w-2xl rounded-[32px] border border-[#DDD6FE] bg-[linear-gradient(145deg,#FFFFFF_0%,#F7F3FF_100%)] p-6 shadow-[0_30px_80px_rgba(45,27,105,0.24)]">
-          <div className="flex items-start gap-3">
-            <div className="flex size-11 items-center justify-center rounded-2xl bg-[#6C5CE7] text-white shadow-[0_8px_20px_rgba(108,92,231,0.25)]">
-              <User className="w-4 h-4" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8B5CF6]">Start Here</p>
-              <h3 className="text-xl font-bold text-[#1A1A1A] mt-1">Who is this profile being created for?</h3>
-              <p className="text-sm text-[#6B7280] mt-1.5 leading-relaxed">
-                Choose this first so we can personalize the signup flow before showing any account details.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5">
-            {PROFILE_FOR_OPTIONS.map((opt) => (
-              <button
-                key={opt}
-                type="button"
-                onClick={() => handleProfileForSelect(opt)}
-                className={`rounded-2xl border px-4 py-3 text-left transition-all ${
-                  f.profileFor === opt
-                    ? 'border-[#6C5CE7] bg-[#6C5CE7] text-white shadow-[0_10px_24px_rgba(108,92,231,0.22)]'
-                    : 'border-[#E5E7EB] bg-white text-[#374151] hover:border-[#6C5CE7] hover:bg-[#FAF7FF]'
-                }`}
-              >
-                <span className="block text-sm font-semibold">{opt}</span>
-                <span className={`mt-1 block text-[11px] ${f.profileFor === opt ? 'text-white/80' : 'text-[#9CA3AF]'}`}>
-                  {opt === 'Self' ? 'This account is for you' : `You are creating it for your ${opt.toLowerCase()}`}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          {f.profileFor === 'Other' && (
-            <div className="mt-4 rounded-2xl border border-[#E9D5FF] bg-white/90 p-3.5">
-              <Label required>Please specify your relation to the candidate</Label>
-              <div className="relative">
-                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
-                <input
-                  type="text"
-                  value={f.profileForOther}
-                  onChange={(e) => set('profileForOther', e.target.value)}
-                  placeholder="e.g. Cousin, Neighbour, Well-wisher"
-                  className={`${inputCls} pl-10`}
-                />
-              </div>
-            </div>
-          )}
-
-          {f.profileFor && (
-            <div className="mt-4 rounded-2xl border border-[#DDD6FE] bg-white/90 px-4 py-3">
-              <p className="text-xs font-semibold text-[#5B21B6]">
-                Selected flow: <span className="font-bold">{selectedProfileForLabel}</span>
-              </p>
-              <p className="mt-1 text-[11px] leading-relaxed text-[#6B7280]">
-                {f.profileFor === 'Self'
-                  ? 'We will show your personal account details next.'
-                  : 'We will first collect your creator details, then candidate details separately.'}
-              </p>
-            </div>
-          )}
-
-          <div className="mt-5 flex items-center justify-end gap-3">
-            <button
-              type="button"
-              onClick={confirmProfileForSelection}
-              disabled={!f.profileFor || (f.profileFor === 'Other' && !f.profileForOther.trim())}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#6C5CE7] px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(108,92,231,0.24)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Continue <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      </motion.div>,
-      document.body,
-    );
-  };
-
   const renderStep = () => {
-    if (step === 1) return (
-      <>
-        {isMobile && !showProfileForPrompt && (
-          <MobileAccountStep
-            phase={mobileAccountPhase}
-            f={f}
-            set={set}
-            profileForLabel={selectedProfileForLabel}
-            filteredCreatorRelationOptions={filteredCreatorRelationOptions}
-            handleCreatorTitleChange={handleCreatorTitleChange}
-            handleCreatorGenderChange={handleCreatorGenderChange}
-            handleCandidateTitleChange={handleCandidateTitleChange}
-            handleCandidateGenderChange={handleCandidateGenderChange}
-            isValidEmail={isValidEmail}
-            isValidNationalPhone={isValidNationalPhone}
-            passwordRegex={passwordRegex}
-            candidateDobMax={candidateDobMax}
-            showPwd={showPwd}
-            showCPwd={showCPwd}
-            setShowPwd={setShowPwd}
-            setShowCPwd={setShowCPwd}
-            creatorEmailOtpSent={creatorEmailOtpSent}
-            creatorEmailOtp={creatorEmailOtp}
-            creatorEmailVerified={creatorEmailVerified}
-            handleCreatorOtpSend={handleCreatorOtpSend}
-            handleCreatorOtpVerify={handleCreatorOtpVerify}
-            setCreatorEmailOtp={setCreatorEmailOtp}
-            setCreatorEmailVerified={setCreatorEmailVerified}
-            setCreatorEmailOtpSent={setCreatorEmailOtpSent}
-            candidateEmailOtpSent={candidateEmailOtpSent}
-            candidateEmailOtp={candidateEmailOtp}
-            candidateEmailVerified={candidateEmailVerified}
-            handleCandidateOtpSend={handleCandidateOtpSend}
-            handleCandidateOtpVerify={handleCandidateOtpVerify}
-            setCandidateEmailOtp={setCandidateEmailOtp}
-            setCandidateEmailVerified={setCandidateEmailVerified}
-            setCandidateEmailOtpSent={setCandidateEmailOtpSent}
-            candidatePhoneOtpSent={candidatePhoneOtpSent}
-            candidatePhoneOtp={candidatePhoneOtp}
-            candidatePhoneVerified={candidatePhoneVerified}
-            handleCandidatePhoneOtpSend={handleCandidatePhoneOtpSend}
-            handleCandidatePhoneOtpVerify={handleCandidatePhoneOtpVerify}
-            setCandidatePhoneOtp={setCandidatePhoneOtp}
-            setCandidatePhoneVerified={setCandidatePhoneVerified}
-            setCandidatePhoneOtpSent={setCandidatePhoneOtpSent}
-            creatorPhoneOtpSent={creatorPhoneOtpSent}
-            creatorPhoneOtp={creatorPhoneOtp}
-            creatorPhoneVerified={creatorPhoneVerified}
-            handleCreatorPhoneOtpSend={handleCreatorPhoneOtpSend}
-            handleCreatorPhoneOtpVerify={handleCreatorPhoneOtpVerify}
-            setCreatorPhoneOtp={setCreatorPhoneOtp}
-            setCreatorPhoneVerified={setCreatorPhoneVerified}
-            setCreatorPhoneOtpSent={setCreatorPhoneOtpSent}
-            onChangeProfileFor={() => {
-              setMobileAccountPhase('creator');
-              setShowProfileForPrompt(true);
-            }}
-          />
-        )}
-
-        <div className={isMobile ? 'hidden' : 'space-y-4'}>
-        {!showProfileForPrompt && (
-          <>
-            <div className="rounded-[28px] border border-[#DDD6FE] bg-[linear-gradient(135deg,#FCFBFF_0%,#F5F3FF_100%)] p-5 shadow-[0_10px_30px_rgba(108,92,231,0.08)] space-y-4">
-              <div className="flex items-start gap-3">
-                <div className="flex size-10 items-center justify-center rounded-2xl bg-[#6C5CE7] text-white shadow-[0_8px_20px_rgba(108,92,231,0.25)]">
-                  <User className="w-4 h-4" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8B5CF6]">Signup Flow</p>
-                  <h3 className="text-lg font-bold text-[#1A1A1A] mt-1">Profile is being created for {selectedProfileForLabel}</h3>
-                  <p className="text-sm text-[#6B7280] mt-1 leading-relaxed">
-                    This selection shapes the signup path and what details we ask first.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowProfileForPrompt(true)}
-                  className="rounded-xl border border-[#D8CCFF] bg-white px-3 py-2 text-xs font-semibold text-[#6C5CE7] transition-colors hover:bg-[#F5F3FF]"
-                >
-                  Change
-                </button>
-              </div>
-
-              {f.profileFor === 'Self' ? (
-                <div className="flex items-start gap-2.5 rounded-2xl border border-[#BBF7D0] bg-[#F0FDF4] px-3.5 py-3">
-                  <span className="text-[#16A34A] text-sm mt-0.5">✓</span>
-                  <p className="text-xs text-[#15803D] leading-relaxed">
-                    This will continue as a self-signup. Your personal details below will also become your login credentials.
-                  </p>
-                </div>
-              ) : (
-                <div className="rounded-2xl border border-[#DDD6FE] bg-white/85 px-4 py-3">
-                  <p className="text-xs font-semibold text-[#5B21B6]">
-                    Profile selected: <span className="font-bold">{selectedProfileForLabel}</span>
-                  </p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[#6B7280]">
-                    We will collect your creator details first, then the candidate details for profile and invite setup.
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {f.profileFor !== 'Self' && (
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-4 space-y-4">
-                <div className="flex items-center gap-2">
-                  <div className="flex-1 h-px bg-[#E5E7EB]" />
-                  <span className="rounded-full bg-[#EDE9FE] px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-[#5B21B6] whitespace-nowrap">Profile Creator's Details</span>
-                  <div className="flex-1 h-px bg-[#E5E7EB]" />
-                </div>
-                <p className="text-[11px] text-[#6B7280]">
-                  Since you are creating this profile for your <span className="font-semibold text-[#6C5CE7]">{selectedProfileForLabel}</span>, please provide your own details below.
-                </p>
-                <p className="text-[11px] font-semibold text-[#7C2D12] bg-[#FFF7ED] border border-[#FED7AA] rounded-lg px-3 py-2">
-                  Enter only your own (creator) information in this section. {selectedProfileForLabel ? `${selectedProfileForLabel}'s` : 'The candidate\'s'} details should be filled in the Candidate Details section below.
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="sm:col-span-2">
-                    <Label required>Your Full Name</Label>
-                    <div className="flex gap-2">
-                      <TitleSelect value={f.creatorTitle} onChange={handleCreatorTitleChange} />
-                      <div className="relative flex-1">
-                        <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
-                        <input type="text" value={f.creatorName} onChange={(e) => set('creatorName', e.target.value)} placeholder="Enter creator's first name and last name" className={`${inputCls} pl-10`} />
-                      </div>
-                    </div>
-                    {f.creatorTitle === 'Other' && (
-                      <div className="mt-2">
-                        <input
-                          type="text"
-                          value={f.creatorTitleOther}
-                          onChange={(e) => set('creatorTitleOther', e.target.value)}
-                          placeholder="Please specify title"
-                          className={inputCls}
-                        />
-                      </div>
-                    )}
-                  </div>
-                  <div>
-                    <Label required>Your Relation to Candidate</Label>
-                    <Select value={f.creatorRelation} onValueChange={(v) => {
-                      set('creatorRelation', v);
-                      if (v !== 'Other') set('creatorRelationOther', '');
-                    }}>
-                      <SelectTrigger><SelectValue placeholder="Select relation of creator with candidate" /></SelectTrigger>
-                      <SelectContent>
-                        {filteredCreatorRelationOptions.map((o) => (
-                          <SelectItem key={o} value={o}>{o}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {f.creatorRelation === 'Other' && (
-                      <input
-                        type="text"
-                        value={f.creatorRelationOther}
-                        onChange={(event) => set('creatorRelationOther', event.target.value)}
-                        placeholder="Please specify your relation"
-                        className={`${inputCls} mt-2`}
-                      />
-                    )}
-                  </div>
-                  <div>
-                    <Label required>Gender</Label>
-                    <ButtonGroup options={GENDER_OPTIONS} value={f.creatorGender} onChange={handleCreatorGenderChange} />
-                  </div>
-                  <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <PhoneOtpVerifyField
-                      label="Your Phone Number"
-                      countryCode={f.creatorPhoneCountryCode}
-                      nationalNumber={f.creatorPhone}
-                      onCountryCodeChange={(v) => {
-                        set('creatorPhoneCountryCode', v);
-                        resetCreatorPhoneVerification();
-                      }}
-                      onNationalNumberChange={(v) => {
-                        set('creatorPhone', v);
-                        resetCreatorPhoneVerification();
-                      }}
-                      isValidNationalPhone={isValidNationalPhone}
-                      otpSent={creatorPhoneOtpSent}
-                      otp={creatorPhoneOtp}
-                      onOtpChange={(e) => setCreatorPhoneOtp(e.target.value.replace(/\D/g, ''))}
-                      verified={creatorPhoneVerified}
-                      onSend={handleCreatorPhoneOtpSend}
-                      onVerify={handleCreatorPhoneOtpVerify}
-                      inputCls={inputCls}
-                    />
-                    <EmailOtpVerifyField
-                      label="Your Email ID"
-                      email={f.creatorEmail}
-                      onEmailChange={(e) => {
-                        set('creatorEmail', e.target.value);
-                        if (creatorEmailVerified) {
-                          setCreatorEmailVerified(false);
-                          setCreatorEmailOtp('');
-                          setCreatorEmailOtpSent(false);
-                        }
-                      }}
-                      isValidEmail={isValidEmail}
-                      otpSent={creatorEmailOtpSent}
-                      otp={creatorEmailOtp}
-                      onOtpChange={(e) => setCreatorEmailOtp(e.target.value.replace(/\D/g, ''))}
-                      verified={creatorEmailVerified}
-                      onSend={handleCreatorOtpSend}
-                      onVerify={handleCreatorOtpVerify}
-                      inputCls={inputCls}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <Label required>Your Login Password <span className="text-[#9CA3AF] font-normal">- your account only</span></Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
-                      <input
-                        type={showPwd ? 'text' : 'password'}
-                        value={f.password}
-                        onChange={(e) => set('password', e.target.value)}
-                        placeholder="Create a strong password"
-                        className={`${inputCls} pl-10 pr-10`}
-                      />
-                      <button type="button" onClick={() => setShowPwd((prev) => !prev)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#6B7280]">
-                        {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                    <p className="mt-1 text-[11px] text-[#6B7280]">Use at least 6 letters, 1 number, and 1 special character.</p>
-                    {f.password && !passwordRegex.test(f.password) && (
-                      <p className="mt-1 text-xs text-[#EF4444]">Password must include at least 6 letters, 1 number, and 1 special character.</p>
-                    )}
-                  </div>
-                  <div>
-                    <Label required>Confirm Your Password</Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
-                      <input
-                        type={showCPwd ? 'text' : 'password'}
-                        value={f.confirmPassword}
-                        onChange={(e) => set('confirmPassword', e.target.value)}
-                        placeholder="Re-enter your password"
-                        className={`${inputCls} pl-10 pr-10`}
-                      />
-                      <button type="button" onClick={() => setShowCPwd((prev) => !prev)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#6B7280]">
-                        {showCPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                    {f.confirmPassword && f.password !== f.confirmPassword && (
-                      <p className="mt-1 text-xs text-[#EF4444]">Passwords do not match.</p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={() => setShowAccessInfo((prev) => !prev)}
-                    className="w-full flex items-center justify-between px-3.5 py-2.5 text-left"
-                  >
-                    <p className="text-xs font-bold text-[#1D4ED8]">How access works — two independent identities</p>
-                    <span className={`text-[#1D4ED8] text-xs font-semibold transition-transform duration-200 ${showAccessInfo ? 'rotate-180' : ''}`}>▾</span>
-                  </button>
-                  {showAccessInfo && (
-                    <div className="px-3.5 pb-3 space-y-1.5 border-t border-[#BFDBFE]">
-                      <p className="text-[11px] text-[#1E40AF] leading-relaxed pt-2.5">
-                        You and the candidate are <span className="font-semibold">separate users</span> with completely <span className="font-semibold">independent logins</span>. No credentials are ever shared.
-                      </p>
-                      <div className="space-y-1.5">
-                        <div className="flex items-start gap-2">
-                          <span className="text-[#1D4ED8] font-bold text-xs flex-shrink-0 mt-0.5">①</span>
-                          <p className="text-[11px] text-[#1E40AF]"><span className="font-semibold">You (creator)</span> register now using your own credentials. The password above is yours alone.</p>
-                        </div>
-                        <div className="flex items-start gap-2">
-                          <span className="text-[#1D4ED8] font-bold text-xs flex-shrink-0 mt-0.5">②</span>
-                          <p className="text-[11px] text-[#1E40AF]"><span className="font-semibold">The candidate</span> receives an invite on email after you submit. They verify via email OTP and set up their own login independently.</p>
-                        </div>
-                        <div className="flex items-start gap-2">
-                          <span className="text-[#1D4ED8] font-bold text-xs flex-shrink-0 mt-0.5">③</span>
-                          <p className="text-[11px] text-[#1E40AF]">Chats and private communications belong <span className="font-semibold">only to the candidate</span>. You will not have access to their conversations.</p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="rounded-xl border border-[#DDD6FE] bg-[#F5F3FF] overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={() => setShowAccessSummary((prev) => !prev)}
-                    className="w-full flex items-center justify-between px-4 py-3 text-left"
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="w-5 h-5 rounded-md bg-[#6C5CE7] flex items-center justify-center flex-shrink-0">
-                        <Lock className="w-3 h-3 text-white" />
-                      </div>
-                      <p className="text-xs font-bold text-[#4C1D95]">Security &amp; access summary</p>
-                    </div>
-                    <span className={`text-[#6C5CE7] text-xs font-semibold transition-transform duration-200 ${showAccessSummary ? 'rotate-180' : ''}`}>▾</span>
-                  </button>
-                  {showAccessSummary && (
-                    <div className="px-4 pb-3.5 space-y-2.5 border-t border-[#DDD6FE]">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-3">
-                        <div className="bg-white border border-[#DDD6FE] rounded-lg px-3 py-2.5 space-y-1.5">
-                          <p className="text-[10px] font-bold text-[#6C5CE7] uppercase tracking-wide mb-0.5">You — Creator (registers now)</p>
-                          <p className="text-[11px] text-[#374151]">• Own independent login</p>
-                          <p className="text-[11px] text-[#374151]">• Full profile management access</p>
-                          <p className="text-[11px] font-medium text-[#DC2626]">✗ No access to candidate's chats</p>
-                        </div>
-                        <div className="bg-white border border-[#DDD6FE] rounded-lg px-3 py-2.5 space-y-1.5">
-                          <p className="text-[10px] font-bold text-[#6C5CE7] uppercase tracking-wide mb-0.5">Candidate — {f.profileFor} (invited after)</p>
-                          <p className="text-[11px] text-[#374151]">• Receives invite via email</p>
-                          <p className="text-[11px] text-[#374151]">• Sets own login via email OTP verification</p>
-                          <p className="text-[11px] text-[#374151]">• Full profile management access</p>
-                          <p className="text-[11px] font-medium text-[#16A34A]">✓ Exclusive access to their chats</p>
-                        </div>
-                      </div>
-                      <p className="text-[10px] text-[#7C3AED] font-medium">✓ No shared credentials. Each person authenticates independently. Chats are user-level, not profile-level.</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            <div className="rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] p-4 space-y-4">
-              <div>
-                <p className="inline-flex rounded-full bg-[#DBEAFE] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#1D4ED8]">{f.profileFor === 'Self' ? 'Your Details' : 'Candidate Details'}</p>
-                <p className="text-sm font-semibold text-[#1A1A1A] mt-1">
-                  {f.profileFor === 'Self' ? 'Set up your primary account information' : `Enter ${f.profileFor === 'Other' ? 'the candidate' : `your ${f.profileFor.toLowerCase()}`}'s details for profile creation and invite.`}
-                </p>
-                {f.profileFor !== 'Self' && (
-                  <>
-                    <p className="mt-1 text-[11px] text-[#6B7280]">The candidate must verify both email and WhatsApp before this profile can be created. Their email is also used for the independent account invite.</p>
-                    <p className="mt-1 text-[11px] font-semibold text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg px-3 py-2">
-                      (This is candidate details section. Do not enter profile creator details here.)
-                    </p>
-                  </>
-                )}
-              </div>
-
-              <div>
-                <Label required>Full Name</Label>
-                <div className="flex gap-2">
-                  <TitleSelect value={f.nameTitle} onChange={handleCandidateTitleChange} />
-                  <div className="relative flex-1">
-                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
-                    <input type="text" value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="Enter candidate's first name and last name" className={`${inputCls} pl-10`} />
-                  </div>
-                </div>
-                {f.nameTitle === 'Other' && (
-                  <div className="mt-2">
-                    <input
-                      type="text"
-                      value={f.nameTitleOther}
-                      onChange={(e) => set('nameTitleOther', e.target.value)}
-                      placeholder="Please specify title"
-                      className={inputCls}
-                    />
-                  </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <EmailOtpVerifyField
-                  label={f.profileFor === 'Self' ? 'Email Address' : 'Candidate Email Address'}
-                  email={f.email}
-                  onEmailChange={(e) => {
-                    set('email', e.target.value);
-                    setCandidateEmailVerified(false);
-                    setCandidateEmailOtp('');
-                    setCandidateEmailOtpSent(false);
-                  }}
-                  isValidEmail={isValidEmail}
-                  otpSent={candidateEmailOtpSent}
-                  otp={candidateEmailOtp}
-                  onOtpChange={(e) => setCandidateEmailOtp(e.target.value.replace(/\D/g, ''))}
-                  verified={candidateEmailVerified}
-                  onSend={handleCandidateOtpSend}
-                  onVerify={handleCandidateOtpVerify}
-                  inputCls={inputCls}
-                />
-                <PhoneOtpVerifyField
-                  label={f.profileFor === 'Self' ? 'Phone Number' : 'Candidate Phone Number'}
-                  countryCode={f.phoneCountryCode}
-                  nationalNumber={f.phone}
-                  onCountryCodeChange={(v) => {
-                    set('phoneCountryCode', v);
-                    resetCandidatePhoneVerification();
-                  }}
-                  onNationalNumberChange={(v) => {
-                    set('phone', v);
-                    resetCandidatePhoneVerification();
-                  }}
-                  isValidNationalPhone={isValidNationalPhone}
-                  otpSent={candidatePhoneOtpSent}
-                  otp={candidatePhoneOtp}
-                  onOtpChange={(e) => setCandidatePhoneOtp(e.target.value.replace(/\D/g, ''))}
-                  verified={candidatePhoneVerified}
-                  onSend={handleCandidatePhoneOtpSend}
-                  onVerify={handleCandidatePhoneOtpVerify}
-                  inputCls={inputCls}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-[220px_280px] gap-3 sm:justify-start">
-                <div>
-                  <Label required>Gender</Label>
-                      <ButtonGroup options={GENDER_OPTIONS} value={f.gender} onChange={handleCandidateGenderChange} />
-                </div>
-                <div>
-                  <Label required>Date of Birth</Label>
-                  <input type="date" value={f.dob} onChange={(e) => set('dob', e.target.value)} max={candidateDobMax} className={inputCls} />
-                  <p className="mt-1 text-[11px] text-[#6B7280]">Minimum age: {f.gender === 'Female' ? '18' : '21'} years</p>
-                </div>
-              </div>
-            </div>
-
-            {f.profileFor === 'Self' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <Label required>Password</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
-                    <input
-                      type={showPwd ? 'text' : 'password'}
-                      value={f.password}
-                      onChange={(e) => set('password', e.target.value)}
-                      placeholder="Create a strong password"
-                      className={`${inputCls} pl-10 pr-10`}
-                    />
-                    <button type="button" onClick={() => setShowPwd((prev) => !prev)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#6B7280]">
-                      {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                  <p className="mt-1 text-[11px] text-[#6B7280]">Use at least 6 letters, 1 number, and 1 special character.</p>
-                  {f.password && !passwordRegex.test(f.password) && (
-                    <p className="mt-1 text-xs text-[#EF4444]">Password must include at least 6 letters, 1 number, and 1 special character.</p>
-                  )}
-                </div>
-                <div>
-                  <Label required>Confirm Password</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
-                    <input
-                      type={showCPwd ? 'text' : 'password'}
-                      value={f.confirmPassword}
-                      onChange={(e) => set('confirmPassword', e.target.value)}
-                      placeholder="Re-enter your password"
-                      className={`${inputCls} pl-10 pr-10`}
-                    />
-                    <button type="button" onClick={() => setShowCPwd((prev) => !prev)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#6B7280]">
-                      {showCPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                  {f.confirmPassword && f.password !== f.confirmPassword && (
-                    <p className="mt-1 text-xs text-[#EF4444]">Passwords do not match.</p>
-                  )}
-                </div>
-              </div>
-            )}
-
-          </>
-        )}
-        </div>
-      </>
-    );
-
-    if (step === 1) return null;
-
-    if (step === 2) return (
-      <div className="space-y-3">
-        <SignupSectionCard
-          icon={Heart}
-          title="Culture & current residence"
-          description="Community, language, traditions and where you live"
-          summary={f.currentCity || f.currentCityOther ? `${f.community} · ${f.currentCity || f.currentCityOther}` : undefined}
-          complete={Boolean(f.community && f.motherTongue && f.currentCountry && (f.currentCity || f.currentCityOther))}
-          defaultOpen
-        >
-          <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-4 max-lg:gap-5">
-            <div>
-              <Label required>Community</Label>
-              <Select value={f.community} onValueChange={(v) => set('community', v)}>
-                <SelectTrigger><SelectValue placeholder="Select community" /></SelectTrigger>
-                <SelectContent>
-                  {COMMUNITY_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label>Marital Status</Label>
-              <Select value={f.maritalStatus} onValueChange={(v) => set('maritalStatus', v)}>
-                <SelectTrigger><SelectValue placeholder="Select status" /></SelectTrigger>
-                <SelectContent>
-                  {MARITAL_STATUS_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label>Gotra</Label>
-              <SelectWithOtherInput
-                value={f.gotra}
-                onValueChange={(v) => set('gotra', v)}
-                options={GOTRA_OPTIONS}
-                selectPlaceholder="Select Gotra"
-                otherValue="Other"
-                otherInputValue={f.gotraOther}
-                onOtherInputChange={(v) => set('gotraOther', v)}
-                otherInputPlaceholder="Enter your gotra"
-                clearOtherOnChange
-              />
-            </div>
-            <div>
-              <Label>Kuldevi</Label>
-              <Select value={f.kuldevi} onValueChange={(v) => set('kuldevi', v)}>
-                <SelectTrigger><SelectValue placeholder="Select Kuldevi" /></SelectTrigger>
-                <SelectContent>
-                  {KuldeviOptions.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label required>Mother Tongue</Label>
-              <SelectWithOtherInput
-                value={f.motherTongue}
-                onValueChange={(v) => set('motherTongue', v)}
-                options={MOTHER_TONGUE_OPTIONS}
-                selectPlaceholder="Select mother tongue"
-                otherValue="Other"
-                otherInputValue={f.motherTongueOther || ''}
-                onOtherInputChange={(v) => set('motherTongueOther', v)}
-                otherInputPlaceholder="Enter your mother tongue"
-                clearOtherOnChange
-              />
-            </div>
-            <div>
-              <Label>Religious Practice</Label>
-              <Select value={f.religiousPractice} onValueChange={(v) => set('religiousPractice', v)}>
-                <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-                <SelectContent>
-                  {RELIGIOUS_PRACTICE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="col-span-2 max-lg:col-span-1">
-              <Label required>Current Residence</Label>
-              <LocationSelect
-                prefix="current"
-                values={f}
-                onChange={(field, value) => set(field, value)}
-                className="mt-1"
-              />
-            </div>
-          </div>
-        </SignupSectionCard>
-
-        <SignupSectionCard
-          icon={User}
-          title="Profile introduction & photos"
-          description="Add a short introduction and up to four recent photos"
-          summary={f.about || photos.length ? `${f.about ? 'Introduction added' : 'No introduction'} · ${photos.length} photo${photos.length === 1 ? '' : 's'}` : undefined}
-          complete={Boolean(f.about || photos.length)}
-        >
-          <div>
-            <Label>About Yourself</Label>
-            <textarea
-              value={f.about}
-              onChange={(e) => set('about', e.target.value)}
-              rows={4}
-              placeholder="Tell potential matches about yourself, your interests and what you are looking for..."
-              className={`${inputCls} resize-none`}
-            />
-          </div>
-
-          <div className="mt-6">
-            <label className="block text-xs font-semibold text-[#374151] mb-1.5">
-              Your Photos <span className="text-[#9CA3AF] font-normal">(up to 4)</span>
-            </label>
-            <p className="text-xs text-[#6B7280] mb-3">
-              Add clear, recent photos. The first photo will be your profile picture.
-            </p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {photos.map((photo, index) => (
-                <div key={photo._uiKey || photo._key || index} className="relative aspect-square rounded-xl overflow-hidden border-2 border-[#6B1428] group">
-                  <img src={photo.url} alt={`Photo ${index + 1}`} className="w-full h-full object-cover" />
-                  {index === 0 && (
-                    <span className="absolute top-1.5 left-1.5 bg-[#6C5CE7] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
-                      Main
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => removePhoto(index)}
-                    className="absolute top-1.5 right-1.5 w-6 h-6 bg-[#EF4444] text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ))}
-              {photos.length < PHOTO_MAX && (
-                <label className="aspect-square rounded-xl border-2 border-dashed border-[#D1D5DB] hover:border-[#6C5CE7] hover:bg-[#F5F3FF] transition-colors cursor-pointer flex flex-col items-center justify-center gap-1.5">
-                  <input
-                    type="file"
-                    accept=".jpg,.jpeg,.png"
-                    multiple
-                    className="hidden"
-                    onChange={(e) => { handlePhotoAdd(e.target.files); e.target.value = ''; }}
-                  />
-                  <div className="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center">
-                    <Plus className="w-4 h-4 text-[#9CA3AF]" />
-                  </div>
-                  <span className="text-xs text-[#9CA3AF]">Add Photo</span>
-                  <span className="text-[10px] text-[#C4C9D4]">{photos.length}/{PHOTO_MAX}</span>
-                </label>
-              )}
-            </div>
-            <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
-              <span className="text-[11px] text-[#9CA3AF]">• JPG or PNG only</span>
-              <span className="text-[11px] text-[#9CA3AF]">• Max 5MB per photo</span>
-              <span className="text-[11px] text-[#9CA3AF]">• Min 200×200px</span>
-              <span className="text-[11px] text-[#9CA3AF]">• Up to 4 photos</span>
-            </div>
-            {photoError && (
-              <p className="mt-2 text-xs text-[#EF4444] flex items-center gap-1.5">
-                <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" /> {photoError}
-              </p>
-            )}
-          </div>
-        </SignupSectionCard>
-
-        <SignupSectionCard
-          icon={BookOpen}
-          title="Birth details for Kundali"
-          description="Exact birth details are required for astrological calculations"
-          summary={f.birthPlace && f.birthTime ? `${f.birthPlace} · ${f.birthTime}` : undefined}
-          complete={Boolean(f.birthName && f.birthPlace && f.birthTime)}
-          defaultOpen
-        >
-          <div className="space-y-4">
-            <div>
-              <Label required>Birth Name <span className="text-[#9CA3AF] font-normal">(as per records / kundali)</span></Label>
-              <input type="text" value={f.birthName || ''} onChange={(e) => set('birthName', e.target.value)} placeholder="Full birth name or birth name initial" className={inputCls} />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <Label required>Birth Place</Label>
-                <BirthPlaceAutocomplete
-                  value={f.birthPlace}
-                  latitude={f.birthLatitude}
-                  longitude={f.birthLongitude}
-                  onChange={({ birthPlace, birthLatitude, birthLongitude }) => {
-                    setFormData((previous) => ({
-                      ...previous,
-                      birthPlace,
-                      birthLatitude,
-                      birthLongitude,
-                    }));
-                  }}
-                />
-              </div>
-              <div>
-                <Label required>Birth Time</Label>
-                <BirthTimeInput value={f.birthTime} onChange={(value) => set('birthTime', value)} />
-              </div>
-            </div>
-            <p className="text-xs leading-relaxed text-[#6B7280]">
-              Rashi, Nakshatra and Manglik status will be calculated automatically from the
-              candidate&apos;s date, selected birth place and exact birth time.
-            </p>
-          </div>
-        </SignupSectionCard>
-
-      </div>
-    );
+    // Step 1 and Step 2 use full-bleed FlowScreen gates; legacy accordion UI is unused.
+    if (step === 1 || step === 2) return null;
 
     if (step === 3) {
       return (
@@ -2059,250 +1863,198 @@ export function SignupScreen() {
     return null;
   };
 
+  // Editing a contact value invalidates the code that was already sent to it.
+  const emailBinding = isCreatorPhase
+    ? {
+      value: f.creatorEmail,
+      onChange: (value) => {
+        set('creatorEmail', value);
+        setCreatorEmailVerified(false);
+        setCreatorEmailVerifiedAt(null);
+        setCreatorEmailProof('');
+        setCreatorEmailOtp('');
+        setCreatorEmailOtpSent(false);
+      },
+      otp: creatorEmailOtp,
+      onOtpChange: setCreatorEmailOtp,
+      otpSent: creatorEmailOtpSent,
+      verified: creatorEmailVerified,
+      onSend: handleCreatorOtpSend,
+      onVerify: handleCreatorOtpVerify,
+    }
+    : {
+      value: f.email,
+      onChange: (value) => {
+        set('email', value);
+        setCandidateEmailVerified(false);
+        setCandidateEmailVerifiedAt(null);
+        setCandidateEmailProof('');
+        setCandidateEmailOtp('');
+        setCandidateEmailOtpSent(false);
+      },
+      otp: candidateEmailOtp,
+      onOtpChange: setCandidateEmailOtp,
+      otpSent: candidateEmailOtpSent,
+      verified: candidateEmailVerified,
+      onSend: handleCandidateOtpSend,
+      onVerify: handleCandidateOtpVerify,
+    };
+
+  const phoneBinding = isCreatorPhase
+    ? {
+      countryCode: f.creatorPhoneCountryCode,
+      national: f.creatorPhone,
+      onCountryCodeChange: (value) => { set('creatorPhoneCountryCode', value); resetCreatorPhoneVerification(); },
+      onNationalChange: (value) => { set('creatorPhone', value); resetCreatorPhoneVerification(); },
+      otp: creatorPhoneOtp,
+      onOtpChange: setCreatorPhoneOtp,
+      otpSent: creatorPhoneOtpSent,
+      verified: creatorPhoneVerified,
+      onSend: handleCreatorPhoneOtpSend,
+      onVerify: handleCreatorPhoneOtpVerify,
+    }
+    : {
+      countryCode: f.phoneCountryCode,
+      national: f.phone,
+      onCountryCodeChange: (value) => { set('phoneCountryCode', value); resetCandidatePhoneVerification(); },
+      onNationalChange: (value) => { set('phone', value); resetCandidatePhoneVerification(); },
+      otp: candidatePhoneOtp,
+      onOtpChange: setCandidatePhoneOtp,
+      otpSent: candidatePhoneOtpSent,
+      verified: candidatePhoneVerified,
+      onSend: handleCandidatePhoneOtpSend,
+      onVerify: handleCandidatePhoneOtpVerify,
+    };
+
+  const accountStageMeta = getSignupStageMeta({
+    showProfileForPrompt: false,
+    step: 1,
+    profileFor: f.profileFor,
+    mobileAccountPhase,
+    accountScreenIndex: accountScreen,
+    accountScreenCount: accountScreens.length,
+  });
+
+  /** Step 1 on both PWA and desktop: one focused question per screen. */
+  const renderAccountFlow = () => (
+    <FlowScreen
+      progress={accountFlowProgress}
+      stepLabel={accountStageMeta.stepLabel}
+      titleEyebrow={accountStageMeta.eyebrow}
+      title={accountScreenCopy.title}
+      subtitle={accountScreenCopy.subtitle}
+      footnote={
+        [
+          accountScreenCopy.footnote,
+          accountScreen === 0
+            ? 'Saved on this device until you create the account. After that, sign in to continue.'
+            : '',
+        ].filter(Boolean).join(' ')
+      }
+      bodyKey={`${mobileAccountPhase}-${currentAccountScreen}`}
+      onNext={handleAccountNext}
+      nextLoading={loading}
+      onBack={handleAccountBack}
+    >
+      <AccountScreenFields
+        screen={currentAccountScreen}
+        phase={mobileAccountPhase}
+        f={f}
+        set={set}
+        handleCreatorTitleChange={handleCreatorTitleChange}
+        handleCandidateTitleChange={handleCandidateTitleChange}
+        handleCandidateGenderChange={handleCandidateGenderChange}
+        handleCreatorRelationQuickPick={handleCreatorRelationQuickPick}
+        passwordRegex={passwordRegex}
+        showPwd={showPwd}
+        showCPwd={showCPwd}
+        setShowPwd={setShowPwd}
+        setShowCPwd={setShowCPwd}
+        email={emailBinding}
+        phone={phoneBinding}
+        onEditContact={() => {
+          // Changing contact after OTP must re-verify — clear proofs when they leave to edit.
+          if (isCreatorPhase) {
+            setCreatorEmailVerified(false);
+            setCreatorEmailVerifiedAt(null);
+            setCreatorEmailProof('');
+            setCreatorEmailOtp('');
+            setCreatorEmailOtpSent(false);
+            resetCreatorPhoneVerification();
+          } else {
+            setCandidateEmailVerified(false);
+            setCandidateEmailVerifiedAt(null);
+            setCandidateEmailProof('');
+            setCandidateEmailOtp('');
+            setCandidateEmailOtpSent(false);
+            resetCandidatePhoneVerification();
+          }
+          setAccountScreen(accountScreens.indexOf('contact'));
+        }}
+        candidateTitleGender={candidateTitleGender}
+        whatsappSendError={whatsappSendError}
+        onRetryWhatsApp={() => {
+          setWhatsappSendError('');
+          if (isCreatorPhase) handleCreatorPhoneOtpSend();
+          else handleCandidatePhoneOtpSend();
+        }}
+        onChangeWhatsAppNumber={() => {
+          setWhatsappSendError('');
+          setAccountScreen(accountScreens.indexOf('contact'));
+        }}
+      />
+      {captcha.enabled
+        && (currentAccountScreen === 'contact' || currentAccountScreen === 'verify')
+        && captcha.widget}
+    </FlowScreen>
+  );
+
   return (
     <div className="h-screen flex overflow-hidden" style={{ colorScheme: 'light' }}>
-      {isMobile && step === 1 && showProfileForPrompt && (
-        <MobileProfileForScreen
+      {step === 1 && (showProfileForPrompt ? (
+        <ProfileForScreen
           profileFor={f.profileFor}
           profileForOther={f.profileForOther}
           onSelect={handleProfileForSelect}
           onOtherChange={(v) => set('profileForOther', v)}
           onConfirm={confirmProfileForSelection}
           canConfirm={Boolean(f.profileFor) && (f.profileFor !== 'Other' || Boolean(f.profileForOther.trim()))}
-          inputCls={`${inputCls} text-base py-3.5`}
-          Label={Label}
+          onSignIn={() => navigate('/login')}
+          progress={profileForProgress}
         />
-      )}
+      ) : renderAccountFlow())}
 
-      {!isMobile && step === 1 && showProfileForPrompt && renderProfileForPromptModal()}
-
-      <div
-        className="hidden lg:flex lg:w-72 xl:w-80 flex-col justify-between p-10 relative overflow-hidden flex-shrink-0 h-screen sticky top-0"
-        style={{ background: panelBgMaroon }}
-      >
-        <div
-          className="absolute inset-0 opacity-[0.04] pointer-events-none"
-          style={{
-            backgroundImage: 'linear-gradient(rgba(196,160,82,1) 1px,transparent 1px),linear-gradient(90deg,rgba(196,160,82,1) 1px,transparent 1px)',
-            backgroundSize: '48px 48px',
+      {step === 2 && accountProfileId && (
+        <SignupBiodataGate
+          profileId={accountProfileId}
+          formData={f}
+          setFormField={set}
+          progressBase={55}
+          onBack={() => setStep(1)}
+          onComplete={finishBiodataGate}
+          onContinueLater={() => {
+            toast.success('Your account is ready. Continue your profile anytime from Home.');
+            completeSignup();
           }}
         />
-        <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full pointer-events-none" style={{ background: `radial-gradient(circle, ${brandGold}35 0%, transparent 70%)` }} />
-        <div className="flex items-center gap-2.5 sm:gap-3 relative z-10 min-w-0">
-          <img
-            src={brandLogoMark}
-            alt=""
-            role="presentation"
-            className="h-14 w-14 sm:h-16 sm:w-16 xl:h-[4.5rem] xl:w-[4.5rem] object-contain shrink-0"
-            decoding="async"
-          />
-          <div className="min-w-0">
-            <span className="font-bold text-white text-lg xl:text-xl block leading-tight" style={{ fontFamily: brandFont }}>
-              <span style={{ fontFamily: "'Noto Serif Devanagari', serif", color: brandGoldLight }}>वाणी</span>{' '}
-              Connect
-            </span>
-            <span className="text-[10px] uppercase tracking-[0.18em] text-white/45">Where traditions meet connections</span>
-          </div>
-        </div>
-
-        <div className="relative z-10">
-          {STEPS.map((stepItem, index) => {
-            const done = step > stepItem.id;
-            const active = step === stepItem.id;
-            const Icon = stepItem.icon;
-            return (
-              <div key={stepItem.id} className="flex gap-4">
-                <div className="flex flex-col items-center">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 ${done ? 'bg-[#22C55E]' : active ? 'bg-[#6B1428]' : 'bg-white/10'}`}>
-                    {done ? <Check className="w-5 h-5 text-white" /> : <Icon className={`w-4 h-4 ${active ? 'text-white' : 'text-white/35'}`} />}
-                  </div>
-                  {index < STEPS.length - 1 && <div className={`w-px h-8 my-1.5 transition-colors duration-300 ${done ? 'bg-[#22C55E]/60' : 'bg-white/12'}`} />}
-                </div>
-                <div className="pb-6">
-                  <div className={`text-sm font-semibold transition-colors ${active ? 'text-white' : done ? 'text-white/60' : 'text-white/25'}`}>{stepItem.label}</div>
-                  <div className={`text-xs mt-0.5 transition-colors ${active ? 'text-white/55' : 'text-white/18'}`}>{stepItem.desc}</div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <p className="text-xs text-white/25 leading-relaxed relative z-10">
-          Your information is encrypted and never shared without your consent.
-        </p>
-      </div>
-
-      <div
-        className={`flex-1 flex flex-col overflow-y-auto max-lg:pb-36 ${isMobile && step === 1 && showProfileForPrompt ? 'max-lg:hidden' : ''}`}
-        style={{ backgroundColor: brandCream }}
-      >
-        <MobileSignupBrandHeader
-          step={step}
-          profileForPromptOpen={false}
-        />
-
-        <div className="flex-1 p-5 sm:p-8 lg:p-10 max-lg:px-4 max-lg:py-5">
-          <div className="w-full max-lg:max-w-lg max-lg:mx-auto">
-            <motion.div key={step} initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.28 }}>
-              <MobileStepHeading copy={mobileStepCopy} />
-
-              <div className="hidden lg:block mb-6">
-                <div className="flex items-center justify-between gap-4 mb-0">
-                  <h2 className="text-2xl font-bold text-[#1A1A1A]">{stepTitles[step - 1]}</h2>
-                  <div className="flex-shrink-0 flex items-center gap-2.5 bg-white border px-3.5 py-2 rounded-2xl shadow-sm" style={{ borderColor: `${brandGold}40` }}>
-                    <div className="relative w-10 h-10">
-                      <svg viewBox="0 0 40 40" className="w-full h-full -rotate-90">
-                        <circle cx="20" cy="20" r="15" fill="none" stroke="#E8DDD4" strokeWidth="3.5" />
-                        <circle
-                          cx="20" cy="20" r="15" fill="none" stroke="url(#stepGrad)" strokeWidth="3.5" strokeLinecap="round"
-                          strokeDasharray={`${2 * Math.PI * 15}`}
-                          strokeDashoffset={`${2 * Math.PI * 15 * (1 - completedPct / 100)}`}
-                          style={{ transition: 'stroke-dashoffset 0.4s ease' }}
-                        />
-                        <defs>
-                          <linearGradient id="stepGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stopColor={brandMaroon} />
-                            <stop offset="100%" stopColor={brandMaroonLight} />
-                          </linearGradient>
-                        </defs>
-                      </svg>
-                      <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-                        <span className="text-[11px] font-black" style={{ color: brandMaroon }}>{remainingSteps}</span>
-                        <span className="text-[8px] font-semibold" style={{ color: brandMaroonLight }}>left</span>
-                      </div>
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-sm font-black leading-tight" style={{ color: brandMaroon }}>{remainingPct}%</span>
-                      <span className="text-[10px] font-medium leading-tight" style={{ color: brandMaroonLight }}>left</span>
-                    </div>
-                  </div>
-                </div>
-                <p className="text-[#6B7280] text-sm">{stepDescs[step - 1]}</p>
-              </div>
-
-              <div className={`bg-white rounded-2xl p-6 sm:p-8 max-lg:p-0 max-lg:bg-transparent max-lg:shadow-none shadow-[0_4px_24px_rgba(0,0,0,0.06)] mb-6 w-full ${mobileStepFormClass}`}>
-                {renderStep()}
-              </div>
-
-              <div className="flex flex-col gap-3 max-lg:gap-4">
-                {step >= 1 && step <= 4 && (
-                  <div className="hidden lg:flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3.5 rounded-xl border border-dashed" style={{ borderColor: `${brandGold}55`, backgroundColor: brandCream }}>
-                    <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${brandMaroon}12` }}>
-                      <Check className="w-4 h-4" style={{ color: brandMaroon }} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold" style={{ color: brandMaroon }}>In a hurry? Create your profile now</p>
-                      <p className="text-[11px] text-[#6B5344] leading-snug">
-                        {f.profileFor === 'Self'
-                          ? 'Minimum required: your name, phone, and password. You can fill in the remaining details from your profile page later.'
-                          : 'Minimum required: creator name, creator phone, candidate name, and candidate invite email. You can fill in the remaining details later.'}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowSkipModal(true)}
-                      className="flex-shrink-0 flex items-center justify-center gap-1.5 text-sm max-lg:text-base font-semibold text-white hover:opacity-90 transition-opacity px-3.5 py-2.5 max-lg:py-3.5 rounded-xl whitespace-nowrap w-full sm:w-auto"
-                      style={{ background: primaryBtnGradient, boxShadow: primaryBtnShadow }}
-                    >
-                      Create Profile <Check className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
-
-                {step === 1 && (
-                  <p className="lg:hidden text-center text-sm text-[#6B7280]">
-                    Have an account?{' '}
-                    <button type="button" onClick={() => navigate('/login')} className="font-semibold" style={{ color: brandMaroon }}>
-                      Sign In
-                    </button>
-                  </p>
-                )}
-
-                <div className="hidden lg:flex items-center justify-between">
-                  <div>
-                    {step > 1 ? (
-                      <button onClick={() => setStep((prev) => prev - 1)} className="flex items-center gap-2 text-sm font-medium text-[#6B7280] hover:text-[#1A1A1A] border border-[#E5E7EB] bg-white hover:border-[#D1D5DB] px-4 py-3 rounded-xl transition-colors">
-                        <ChevronLeft className="w-4 h-4" /> Back
-                      </button>
-                    ) : (
-                      <button onClick={() => navigate('/login')} className="text-sm text-[#6B7280] hover:text-[#1A1A1A]">
-                        Have an account? <span className="font-semibold" style={{ color: brandMaroon }}>Sign In</span>
-                      </button>
-                    )}
-                  </div>
-
-                  <button
-                    onClick={handlePrimaryAction}
-                    disabled={loading}
-                    className="flex items-center gap-2 text-sm font-semibold text-white px-6 py-3 rounded-xl hover:opacity-90 transition-opacity disabled:opacity-60"
-                    style={{ background: primaryBtnGradient, boxShadow: primaryBtnShadow, fontFamily: brandFont }}
-                  >
-                    {loading ? saveStatus : step < STEPS.length ? <>Continue <ChevronRight className="w-4 h-4" /></> : <>Create Profile <Check className="w-4 h-4" /></>}
-                  </button>
-                </div>
-                {saveStatus && !loading && (
-                  <p className="text-center text-xs text-[#6B7280]">{saveStatus}</p>
-                )}
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </div>
-
-      {isMobile && !(step === 1 && showProfileForPrompt) && (
-        <MobileSignupFooter
-          primaryLabel={loading ? saveStatus : (step < STEPS.length ? mobileStepCopy.nextLabel : 'Create Profile')}
-          onPrimary={handlePrimaryAction}
-          onBack={handleMobileBack}
-          showBack={step > 1 || (step === 1 && f.profileFor !== 'Self' && mobileAccountPhase === 'candidate')}
-          loading={loading}
-        />
       )}
 
-      <AnimatePresence>
-        {showSkipModal && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm px-4 pb-4 sm:pb-0">
-            <motion.div
-              initial={{ opacity: 0, y: 40, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 40, scale: 0.97 }}
-              transition={{ duration: 0.2 }}
-              className="bg-white rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.2)] w-full max-w-md overflow-hidden"
-            >
-              <div className="relative px-6 pt-6 pb-5 border-b border-[#F3F4F6]">
-                <button onClick={() => setShowSkipModal(false)} className="absolute right-4 top-4 text-[#9CA3AF] hover:text-[#1A1A1A] transition-colors">
-                  <X className="w-5 h-5" />
-                </button>
-                <div className="flex items-start gap-3.5">
-                  <div className="w-11 h-11 rounded-xl bg-[#FEF3C7] flex items-center justify-center flex-shrink-0">
-                    <AlertTriangle className="w-5 h-5 text-[#F59E0B]" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-bold text-[#1A1A1A] leading-snug">Create profile with incomplete info?</h3>
-                    <p className="text-xs text-[#6B7280] mt-1">You can always fill in the rest from your profile settings later.</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="px-6 py-5">
-                <div className="flex gap-3">
-                  <button onClick={() => setShowSkipModal(false)} className="flex-1 py-2.5 border border-[#E5E7EB] rounded-xl text-sm font-medium text-[#6B7280] hover:bg-[#F8F9FB] transition-colors">
-                    Keep Filling
-                  </button>
-                  <button
-                    onClick={() => { setShowSkipModal(false); handleSignup(); }}
-                    disabled={loading}
-                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white hover:opacity-90 transition-opacity disabled:opacity-60"
-                    style={{ background: primaryBtnGradient, boxShadow: primaryBtnShadow, fontFamily: brandFont }}
-                  >
-                    {loading ? saveStatus : 'Yes, Create Profile'}
-                  </button>
-                </div>
-              </div>
-            </motion.div>
+      {step === 2 && !accountProfileId && (
+        <FlowScreen
+          progress={55}
+          stepLabel="Step 2 of 2"
+          title="Finish creating your account"
+          subtitle="Your account was not created yet. Go back to complete Step 1, then continue with biodata."
+          onNext={() => setStep(1)}
+          nextLabel="Back to account"
+          showBack={false}
+          bodyKey="gate-missing-profile"
+        >
+          <div className="rounded-2xl border border-[#F5D0C8] bg-[#FFF7F5] px-4 py-5 text-[14px] text-[#9A3412]">
+            We could not find a profile for this signup session. Return to account details and create the account again.
           </div>
-        )}
-      </AnimatePresence>
+        </FlowScreen>
+      )}
     </div>
   );
 }

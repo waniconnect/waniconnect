@@ -46,7 +46,7 @@ function fmt(val, other) {
 function computeMyProfileCompletion(profile) {
   if (!profile) return 0;
   const aboutDone = Boolean(
-    profile.about || profile.maritalStatus || profile.community || profile.motherTongue || profile.nativePlace || profile.currentCity,
+    profile.about || profile.maritalStatus || profile.community || profile.gotra || profile.currentCity,
   );
   const photoDone = Array.isArray(profile.photos) && profile.photos.some((ph) => ph?.url);
   const personalDone = Boolean(
@@ -159,7 +159,7 @@ function PhotoColumn({ p, age, onEditPhotos }) {
     city: p.currentCity, cityOther: p.currentCityOther,
     state: p.currentState, stateOther: p.currentStateOther,
     country: p.currentCountry, countryOther: p.currentCountryOther,
-  }) || p.nativePlace || '';
+  }) || '';
 
   return (
     <div className={`${surfaceCard} rounded-2xl overflow-hidden shadow-[0px_2px_12px_rgba(0,0,0,0.05)]`}>
@@ -405,7 +405,7 @@ function ProfileView({ p, onEdit, onContactUpdated }) {
                   {p.height ? ` • ${p.height}` : ''}
                   {p.candidateGender ? ` • ${p.candidateGender}` : ''}
                 </span>
-                {(p.currentCity || p.nativePlace) && (
+                {p.currentCity && (
                   <>
                     <span className="text-[#D1D5DB]">•</span>
                     <div className="flex items-center gap-1">
@@ -414,7 +414,7 @@ function ProfileView({ p, onEdit, onContactUpdated }) {
                         city: p.currentCity, cityOther: p.currentCityOther,
                         state: p.currentState, stateOther: p.currentStateOther,
                         country: p.currentCountry, countryOther: p.currentCountryOther,
-                      }) || p.nativePlace}
+                      })}
                     </div>
                   </>
                 )}
@@ -469,7 +469,7 @@ function ProfileView({ p, onEdit, onContactUpdated }) {
         step={1}
         icon={Heart}
         onEdit={onEdit}
-        empty={!p.about && !p.maritalStatus && !p.gotra && !p.kuldevi && !p.motherTongue && !p.community && !p.nativePlace}
+        empty={!p.about && !p.maritalStatus && !p.gotra && !p.kuldevi && !p.community && !p.currentCity}
       >
         <div className="space-y-4">
           {p.about && (
@@ -477,12 +477,9 @@ function ProfileView({ p, onEdit, onContactUpdated }) {
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <InfoRow label="Marital Status"       value={p.maritalStatus} />
-            <InfoRow label="Mother Tongue"        value={fmt(p.motherTongue, p.motherTongueOther)} />
             <InfoRow label="Community"            value={p.community} />
-            <InfoRow label="Religious Practice"   value={p.religiousPractice} />
             <InfoRow label="Gotra"                value={fmt(p.gotra, p.gotraOther)} />
             <InfoRow label="Kuldevi"              value={p.kuldevi} />
-            <InfoRow label="Native Place"         value={p.nativePlace} />
             <InfoRow label="Current Residence" value={formatFullLocation({
               city: p.currentCity, cityOther: p.currentCityOther,
               state: p.currentState, stateOther: p.currentStateOther,
@@ -526,7 +523,14 @@ function ProfileView({ p, onEdit, onContactUpdated }) {
         step={2}
         icon={Activity}
         onEdit={onEdit}
-        empty={!p.height && !p.complexion && !p.bloodGroup && !p.diet && !p.exercise && !p.hobbies?.length}
+        empty={
+          !p.height && !p.complexion && !p.bloodGroup && !p.diet && !p.exercise
+          && !p.smoking && !p.drinking && !p.disability
+          && !p.hobbies?.length
+          && !p.languagesKnown?.length
+          && !p.favCuisine?.length && !p.favMusic?.length
+          && !p.favSports?.length && !p.favMovies?.length && !p.favTravel?.length
+        }
       >
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

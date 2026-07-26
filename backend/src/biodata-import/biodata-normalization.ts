@@ -29,6 +29,8 @@ const OPTION_ALIASES: Record<string, string> = {
   master: "Master's (Completed)",
   masters: "Master's (Completed)",
   postgraduate: "Master's (Completed)",
+  bpharmacy: 'B.Pharmacy',
+  bpharm: 'B.Pharmacy',
   ssc: '10th (SSC)',
   tenth: '10th (SSC)',
   hsc: '12th (HSC)',
@@ -38,6 +40,12 @@ const OPTION_ALIASES: Record<string, string> = {
   govt: 'Government / PSU',
   remote: 'Work from Home / Remote',
   wfh: 'Work from Home / Remote',
+  agriculturalincome: 'Agricultural Income',
+  agriculturalland: 'Agricultural Land',
+  investmentdividends: 'Investment / Dividends',
+  pensionprovidentfund: 'Pension / Provident Fund',
+  familybusinessprofit: 'Family Business Profit',
+  familybusiness: 'Family Business',
   nonvegetarian: 'Non-Veg',
   nonveg: 'Non-Veg',
   vegetarian: 'Vegetarian',
@@ -55,7 +63,7 @@ const OPTION_ALIASES: Record<string, string> = {
 
 function splitList(value: string): string[] {
   return value
-    .split(/\s*(?:,|;|\||\/|\band\b)\s*/i)
+    .split(/\s*(?:,|;|\||\/|&|\+|\band\b|\bव\b|\bआणि\b)\s*/i)
     .map((item) => item.trim())
     .filter(Boolean);
 }
@@ -101,7 +109,7 @@ function normalizeIncome(value: string): string | null {
   if (!Number.isFinite(number)) return null;
   const multiplier = /\bcrore|cr\b/.test(lower)
     ? 10_000_000
-    : /\blakh|lac\b/.test(lower)
+    : /\blakh|lac|lacs|lakhs|lpa\b/.test(lower)
       ? 100_000
       : 1;
   return String(Math.round(number * multiplier));
@@ -138,7 +146,12 @@ function inferEducationLevel(degree: string): string | null {
     return 'Professional (CA / CS / MBBS / LLB / B.Ed)';
   }
   if (normalized.startsWith('m') || ['mba', 'mca'].includes(normalized)) return "Master's (Completed)";
-  if (normalized.startsWith('b') || ['be', 'btech'].includes(normalized)) return "Bachelor's (Completed)";
+  if (
+    normalized.startsWith('b')
+    || ['be', 'btech', 'bpharmacy', 'bpharm', 'diploma'].includes(normalized)
+  ) {
+    return "Bachelor's (Completed)";
+  }
   return null;
 }
 
@@ -630,6 +643,53 @@ export function normalizeBiodataDraft(
     }
   }
 
+  // Also infer level when only degreeTypeOther was proposed (legacy / free-text path).
+  for (const otherProposal of output.filter((proposal) => /educations\[\d+]\.degreeTypeOther$/.test(proposal.path))) {
+    const levelPath = otherProposal.path.replace(/degreeTypeOther$/, 'level');
+    const degreePath = otherProposal.path.replace(/degreeTypeOther$/, 'degreeType');
+    if (output.some((proposal) => proposal.path === levelPath)) continue;
+    if (output.some((proposal) => proposal.path === degreePath)) continue;
+    const level = inferEducationLevel(otherProposal.value);
+    if (level) {
+      add({
+        ...otherProposal,
+        path: levelPath,
+        value: level,
+        warning: otherProposal.warning || 'Qualification level inferred from the degree; please confirm',
+      });
+    }
+  }
+
+  // Employed rows should always carry employmentStatus so Edit Profile / Profile View match.
+  if (
+    output.some((proposal) => /^employments\[\d+]\./.test(proposal.path))
+    && !output.some((proposal) => proposal.path === 'employmentStatus')
+  ) {
+    const seed = output.find((proposal) => /^employments\[\d+]\./.test(proposal.path))!;
+    add({
+      ...seed,
+      path: 'employmentStatus',
+      value: 'Employed',
+      confidence: Math.max(seed.confidence, 0.85),
+      warning: null,
+    });
+  }
+
+  // Specific weekly-off days imply Custom in Edit Profile.
+  if (
+    output.some((proposal) => proposal.path === 'leaveDaysCustom')
+    && !output.some((proposal) => proposal.path === 'leaveDays')
+  ) {
+    const seed = output.find((proposal) => proposal.path === 'leaveDaysCustom')!;
+    add({
+      ...seed,
+      path: 'leaveDays',
+      value: 'Custom',
+      confidence: Math.max(seed.confidence, 0.9),
+      warning: null,
+    });
+  }
+
   // Degrees/branches like "E & TC" must never stay in city — move them to education.
   const educationCityPattern = /\b(?:M\.?\s*E\.?|M\.?\s*Tech\.?|B\.?\s*Tech\.?|B\.?\s*E\.?|B\.?\s*H\.?\s*M\.?\s*S\.?|B\.?\s*Sc\.?|M\.?\s*Sc\.?|M\.?\s*D\.?|MBA|DMLT|E\s*&\s*TC|E\s*&\s*C|Civil\s*Engg|Electronics|Telecommunication)\b/i;
   for (let index = output.length - 1; index >= 0; index -= 1) {
@@ -701,5 +761,8 @@ export function normalizeBiodataDraft(
     }
   }
 
-  return { ...draft, proposals: output };
+  return {
+    ...draft,
+    proposals: output.filter((proposal) => Boolean(resolveBiodataField(proposal.path))),
+  };
 }

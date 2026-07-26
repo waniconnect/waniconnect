@@ -8,6 +8,7 @@ import {
   normalizePhoneDigits,
   parseStoredPhone,
 } from '../utils/phoneData';
+import { formatWhatsAppOtpError } from '../utils/whatsappOtpErrors';
 import {
   confirmEmailChange,
   confirmEmailVerify,
@@ -71,7 +72,7 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
         const national = normalizePhoneDigits(phoneNational);
         const cc = normalizeCountryCodeDigits(phoneCountryCode);
         if (!isValidNationalPhone(national, cc)) {
-          toast.error('Enter a valid phone number');
+          toast.error('Enter a valid WhatsApp number for the selected country');
           return;
         }
         const res = await requestPhoneChange(national, cc);
@@ -88,7 +89,11 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
         }
       }
     } catch (err) {
-      toast.error(err?.response?.data?.message || err?.message || 'Could not send OTP');
+      toast.error(
+        channel === 'email'
+          ? (err?.response?.data?.message || err?.message || 'Could not send OTP')
+          : formatWhatsAppOtpError(err, 'Could not send WhatsApp OTP'),
+      );
     } finally {
       setLoading(false);
     }
@@ -266,7 +271,11 @@ function ContactVerifyModal({
         }
       }
     } catch (err) {
-      toast.error(err?.response?.data?.message || err?.message || 'Could not send OTP');
+      toast.error(
+        channel === 'email'
+          ? (err?.response?.data?.message || err?.message || 'Could not send OTP')
+          : formatWhatsAppOtpError(err, 'Could not send WhatsApp OTP'),
+      );
     } finally {
       setLoading(false);
     }

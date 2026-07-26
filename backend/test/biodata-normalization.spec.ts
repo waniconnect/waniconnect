@@ -87,7 +87,7 @@ describe('biodata field registry and normalization', () => {
     ]);
   });
 
-  it('normalizes time, height and Indian income into DTO-friendly values', () => {
+  it('normalizes height and Indian income into DTO-friendly values', () => {
     const normalized = normalizeBiodataDraft({
       detectedLanguages: ['en'],
       proposals: [
@@ -96,11 +96,23 @@ describe('biodata field registry and normalization', () => {
         { path: 'annualIncome', value: '₹ 12 lakh', confidence: 0.9, sourceText: 'Income ₹ 12 lakh' },
       ],
     });
+    expect(normalized.proposals.find((p) => p.path === 'birthTime')).toBeUndefined();
     expect(normalized.proposals).toEqual(expect.arrayContaining([
-      expect.objectContaining({ path: 'birthTime', value: '19:35' }),
       expect.objectContaining({ path: 'height', value: `5'9"` }),
       expect.objectContaining({ path: 'annualIncome', value: '1200000' }),
       expect.objectContaining({ path: 'annualIncomeCurrency', value: 'INR' }),
+    ]));
+  });
+
+  it('normalizes LPA income phrases into absolute rupees', () => {
+    const normalized = normalizeBiodataDraft({
+      detectedLanguages: ['en'],
+      proposals: [
+        { path: 'annualIncome', value: '14 LPA', confidence: 0.9, sourceText: 'Income 14 LPA' },
+      ],
+    });
+    expect(normalized.proposals).toEqual(expect.arrayContaining([
+      expect.objectContaining({ path: 'annualIncome', value: '1400000' }),
     ]));
   });
 

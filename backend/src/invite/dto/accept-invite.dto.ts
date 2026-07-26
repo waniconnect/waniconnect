@@ -4,9 +4,10 @@ export class AcceptInviteDto {
   @IsString()
   token!: string;
 
+  @IsOptional()
   @IsString()
   @Matches(/^\d{6}$/)
-  otpCode!: string;
+  otpCode?: string;
 
   @MinLength(8)
   password!: string;

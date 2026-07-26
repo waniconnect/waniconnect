@@ -7,6 +7,8 @@ export function getEffectiveCreatorRelation(data = {}) {
     return 'Guardian';
   }
   if (data.profileFor === 'Brother' || data.profileFor === 'Sister') return 'Guardian';
+  // Other (friend/relative): relation was never a dedicated screen — default Friend.
+  if (data.profileFor === 'Other') return 'Friend';
   return '';
 }
 

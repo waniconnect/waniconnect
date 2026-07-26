@@ -27,6 +27,7 @@ export type AggregateInviteOtp = {
 export type InviteOtpMinAggregateOutputType = {
   id: string | null
   inviteId: string | null
+  channel: $Enums.InviteOtpChannel | null
   code: string | null
   expiresAt: Date | null
   used: boolean | null
@@ -36,6 +37,7 @@ export type InviteOtpMinAggregateOutputType = {
 export type InviteOtpMaxAggregateOutputType = {
   id: string | null
   inviteId: string | null
+  channel: $Enums.InviteOtpChannel | null
   code: string | null
   expiresAt: Date | null
   used: boolean | null
@@ -45,6 +47,7 @@ export type InviteOtpMaxAggregateOutputType = {
 export type InviteOtpCountAggregateOutputType = {
   id: number
   inviteId: number
+  channel: number
   code: number
   expiresAt: number
   used: number
@@ -56,6 +59,7 @@ export type InviteOtpCountAggregateOutputType = {
 export type InviteOtpMinAggregateInputType = {
   id?: true
   inviteId?: true
+  channel?: true
   code?: true
   expiresAt?: true
   used?: true
@@ -65,6 +69,7 @@ export type InviteOtpMinAggregateInputType = {
 export type InviteOtpMaxAggregateInputType = {
   id?: true
   inviteId?: true
+  channel?: true
   code?: true
   expiresAt?: true
   used?: true
@@ -74,6 +79,7 @@ export type InviteOtpMaxAggregateInputType = {
 export type InviteOtpCountAggregateInputType = {
   id?: true
   inviteId?: true
+  channel?: true
   code?: true
   expiresAt?: true
   used?: true
@@ -156,6 +162,7 @@ export type InviteOtpGroupByArgs<ExtArgs extends runtime.Types.Extensions.Intern
 export type InviteOtpGroupByOutputType = {
   id: string
   inviteId: string
+  channel: $Enums.InviteOtpChannel
   code: string
   expiresAt: Date
   used: boolean
@@ -186,6 +193,7 @@ export type InviteOtpWhereInput = {
   NOT?: Prisma.InviteOtpWhereInput | Prisma.InviteOtpWhereInput[]
   id?: Prisma.StringFilter<"InviteOtp"> | string
   inviteId?: Prisma.StringFilter<"InviteOtp"> | string
+  channel?: Prisma.EnumInviteOtpChannelFilter<"InviteOtp"> | $Enums.InviteOtpChannel
   code?: Prisma.StringFilter<"InviteOtp"> | string
   expiresAt?: Prisma.DateTimeFilter<"InviteOtp"> | Date | string
   used?: Prisma.BoolFilter<"InviteOtp"> | boolean
@@ -196,6 +204,7 @@ export type InviteOtpWhereInput = {
 export type InviteOtpOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   inviteId?: Prisma.SortOrder
+  channel?: Prisma.SortOrder
   code?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   used?: Prisma.SortOrder
@@ -209,6 +218,7 @@ export type InviteOtpWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.InviteOtpWhereInput[]
   NOT?: Prisma.InviteOtpWhereInput | Prisma.InviteOtpWhereInput[]
   inviteId?: Prisma.StringFilter<"InviteOtp"> | string
+  channel?: Prisma.EnumInviteOtpChannelFilter<"InviteOtp"> | $Enums.InviteOtpChannel
   code?: Prisma.StringFilter<"InviteOtp"> | string
   expiresAt?: Prisma.DateTimeFilter<"InviteOtp"> | Date | string
   used?: Prisma.BoolFilter<"InviteOtp"> | boolean
@@ -219,6 +229,7 @@ export type InviteOtpWhereUniqueInput = Prisma.AtLeast<{
 export type InviteOtpOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   inviteId?: Prisma.SortOrder
+  channel?: Prisma.SortOrder
   code?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   used?: Prisma.SortOrder
@@ -234,6 +245,7 @@ export type InviteOtpScalarWhereWithAggregatesInput = {
   NOT?: Prisma.InviteOtpScalarWhereWithAggregatesInput | Prisma.InviteOtpScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"InviteOtp"> | string
   inviteId?: Prisma.StringWithAggregatesFilter<"InviteOtp"> | string
+  channel?: Prisma.EnumInviteOtpChannelWithAggregatesFilter<"InviteOtp"> | $Enums.InviteOtpChannel
   code?: Prisma.StringWithAggregatesFilter<"InviteOtp"> | string
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"InviteOtp"> | Date | string
   used?: Prisma.BoolWithAggregatesFilter<"InviteOtp"> | boolean
@@ -242,6 +254,7 @@ export type InviteOtpScalarWhereWithAggregatesInput = {
 
 export type InviteOtpCreateInput = {
   id?: string
+  channel?: $Enums.InviteOtpChannel
   code: string
   expiresAt: Date | string
   used?: boolean
@@ -252,6 +265,7 @@ export type InviteOtpCreateInput = {
 export type InviteOtpUncheckedCreateInput = {
   id?: string
   inviteId: string
+  channel?: $Enums.InviteOtpChannel
   code: string
   expiresAt: Date | string
   used?: boolean
@@ -260,6 +274,7 @@ export type InviteOtpUncheckedCreateInput = {
 
 export type InviteOtpUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumInviteOtpChannelFieldUpdateOperationsInput | $Enums.InviteOtpChannel
   code?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   used?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -270,6 +285,7 @@ export type InviteOtpUpdateInput = {
 export type InviteOtpUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   inviteId?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumInviteOtpChannelFieldUpdateOperationsInput | $Enums.InviteOtpChannel
   code?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   used?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -279,6 +295,7 @@ export type InviteOtpUncheckedUpdateInput = {
 export type InviteOtpCreateManyInput = {
   id?: string
   inviteId: string
+  channel?: $Enums.InviteOtpChannel
   code: string
   expiresAt: Date | string
   used?: boolean
@@ -287,6 +304,7 @@ export type InviteOtpCreateManyInput = {
 
 export type InviteOtpUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumInviteOtpChannelFieldUpdateOperationsInput | $Enums.InviteOtpChannel
   code?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   used?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -296,6 +314,7 @@ export type InviteOtpUpdateManyMutationInput = {
 export type InviteOtpUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   inviteId?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumInviteOtpChannelFieldUpdateOperationsInput | $Enums.InviteOtpChannel
   code?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   used?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -315,6 +334,7 @@ export type InviteOtpOrderByRelationAggregateInput = {
 export type InviteOtpCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   inviteId?: Prisma.SortOrder
+  channel?: Prisma.SortOrder
   code?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   used?: Prisma.SortOrder
@@ -324,6 +344,7 @@ export type InviteOtpCountOrderByAggregateInput = {
 export type InviteOtpMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   inviteId?: Prisma.SortOrder
+  channel?: Prisma.SortOrder
   code?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   used?: Prisma.SortOrder
@@ -333,6 +354,7 @@ export type InviteOtpMaxOrderByAggregateInput = {
 export type InviteOtpMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   inviteId?: Prisma.SortOrder
+  channel?: Prisma.SortOrder
   code?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   used?: Prisma.SortOrder
@@ -381,8 +403,13 @@ export type InviteOtpUncheckedUpdateManyWithoutInviteNestedInput = {
   deleteMany?: Prisma.InviteOtpScalarWhereInput | Prisma.InviteOtpScalarWhereInput[]
 }
 
+export type EnumInviteOtpChannelFieldUpdateOperationsInput = {
+  set?: $Enums.InviteOtpChannel
+}
+
 export type InviteOtpCreateWithoutInviteInput = {
   id?: string
+  channel?: $Enums.InviteOtpChannel
   code: string
   expiresAt: Date | string
   used?: boolean
@@ -391,6 +418,7 @@ export type InviteOtpCreateWithoutInviteInput = {
 
 export type InviteOtpUncheckedCreateWithoutInviteInput = {
   id?: string
+  channel?: $Enums.InviteOtpChannel
   code: string
   expiresAt: Date | string
   used?: boolean
@@ -429,6 +457,7 @@ export type InviteOtpScalarWhereInput = {
   NOT?: Prisma.InviteOtpScalarWhereInput | Prisma.InviteOtpScalarWhereInput[]
   id?: Prisma.StringFilter<"InviteOtp"> | string
   inviteId?: Prisma.StringFilter<"InviteOtp"> | string
+  channel?: Prisma.EnumInviteOtpChannelFilter<"InviteOtp"> | $Enums.InviteOtpChannel
   code?: Prisma.StringFilter<"InviteOtp"> | string
   expiresAt?: Prisma.DateTimeFilter<"InviteOtp"> | Date | string
   used?: Prisma.BoolFilter<"InviteOtp"> | boolean
@@ -437,6 +466,7 @@ export type InviteOtpScalarWhereInput = {
 
 export type InviteOtpCreateManyInviteInput = {
   id?: string
+  channel?: $Enums.InviteOtpChannel
   code: string
   expiresAt: Date | string
   used?: boolean
@@ -445,6 +475,7 @@ export type InviteOtpCreateManyInviteInput = {
 
 export type InviteOtpUpdateWithoutInviteInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumInviteOtpChannelFieldUpdateOperationsInput | $Enums.InviteOtpChannel
   code?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   used?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -453,6 +484,7 @@ export type InviteOtpUpdateWithoutInviteInput = {
 
 export type InviteOtpUncheckedUpdateWithoutInviteInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumInviteOtpChannelFieldUpdateOperationsInput | $Enums.InviteOtpChannel
   code?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   used?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -461,6 +493,7 @@ export type InviteOtpUncheckedUpdateWithoutInviteInput = {
 
 export type InviteOtpUncheckedUpdateManyWithoutInviteInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumInviteOtpChannelFieldUpdateOperationsInput | $Enums.InviteOtpChannel
   code?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   used?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -472,6 +505,7 @@ export type InviteOtpUncheckedUpdateManyWithoutInviteInput = {
 export type InviteOtpSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   inviteId?: boolean
+  channel?: boolean
   code?: boolean
   expiresAt?: boolean
   used?: boolean
@@ -482,6 +516,7 @@ export type InviteOtpSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type InviteOtpSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   inviteId?: boolean
+  channel?: boolean
   code?: boolean
   expiresAt?: boolean
   used?: boolean
@@ -492,6 +527,7 @@ export type InviteOtpSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
 export type InviteOtpSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   inviteId?: boolean
+  channel?: boolean
   code?: boolean
   expiresAt?: boolean
   used?: boolean
@@ -502,13 +538,14 @@ export type InviteOtpSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
 export type InviteOtpSelectScalar = {
   id?: boolean
   inviteId?: boolean
+  channel?: boolean
   code?: boolean
   expiresAt?: boolean
   used?: boolean
   createdAt?: boolean
 }
 
-export type InviteOtpOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "inviteId" | "code" | "expiresAt" | "used" | "createdAt", ExtArgs["result"]["inviteOtp"]>
+export type InviteOtpOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "inviteId" | "channel" | "code" | "expiresAt" | "used" | "createdAt", ExtArgs["result"]["inviteOtp"]>
 export type InviteOtpInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   invite?: boolean | Prisma.ProfileInviteDefaultArgs<ExtArgs>
 }
@@ -527,6 +564,7 @@ export type $InviteOtpPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     inviteId: string
+    channel: $Enums.InviteOtpChannel
     code: string
     expiresAt: Date
     used: boolean
@@ -957,6 +995,7 @@ export interface Prisma__InviteOtpClient<T, Null = never, ExtArgs extends runtim
 export interface InviteOtpFieldRefs {
   readonly id: Prisma.FieldRef<"InviteOtp", 'String'>
   readonly inviteId: Prisma.FieldRef<"InviteOtp", 'String'>
+  readonly channel: Prisma.FieldRef<"InviteOtp", 'InviteOtpChannel'>
   readonly code: Prisma.FieldRef<"InviteOtp", 'String'>
   readonly expiresAt: Prisma.FieldRef<"InviteOtp", 'DateTime'>
   readonly used: Prisma.FieldRef<"InviteOtp", 'Boolean'>

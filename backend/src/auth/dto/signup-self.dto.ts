@@ -31,6 +31,19 @@ export class SignupSelfDto {
 	@IsString()
 	dob?: string;
 
-	@MinLength(8)
+	@Matches(/^(?=(?:.*[A-Za-z]){6,})(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/, {
+		message:
+			'Password must be at least 8 characters and include 6 letters, 1 number, and 1 special character.',
+	})
 	password!: string;
+
+	/** One-time proof from POST /auth/otp/verify (email). */
+	@IsString()
+	@MinLength(20)
+	emailProof!: string;
+
+	/** One-time proof from POST /auth/otp/verify (WhatsApp). */
+	@IsString()
+	@MinLength(20)
+	phoneProof!: string;
 }

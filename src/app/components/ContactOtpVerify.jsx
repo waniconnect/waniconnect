@@ -1,12 +1,12 @@
 import { Mail } from 'lucide-react';
 import { PhoneInput } from './PhoneInput';
 
-const verifyBtnCls = 'rounded-lg bg-[#6C5CE7] px-3 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity';
+const verifyBtnCls = 'rounded-lg bg-[#6B1428] px-3 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity';
 const verifiedCls = 'text-xs font-semibold text-[#16A34A]';
 
 const sendBtnByAccent = {
-  email: 'rounded-lg border border-[#6C5CE7] bg-[#6C5CE7] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity',
-  emailMobile: 'rounded-lg border border-[#2563EB] bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity',
+  email: 'rounded-lg border border-[#6B1428] bg-[#6B1428] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity',
+  emailMobile: 'rounded-lg border border-[#6B1428] bg-[#6B1428] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity',
   whatsapp: 'rounded-lg border border-[#25D366] bg-[#25D366] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#128C7E] hover:border-[#128C7E] disabled:opacity-40 disabled:cursor-not-allowed transition-colors',
 };
 
@@ -38,8 +38,8 @@ function OtpActionRow({
     ? sendBtnByAccent.whatsapp
     : (compact ? sendBtnByAccent.emailMobile : sendBtnByAccent.email);
   const otpCls = compact
-    ? 'flex-1 min-w-0 py-3.5 px-4 rounded-xl border border-[#E5E7EB] text-base bg-[#F8F9FB] focus:outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10'
-    : 'h-10 flex-1 min-w-0 rounded-lg border border-[#E5E7EB] px-3 text-sm bg-[#F8F9FB] focus:outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10';
+    ? 'flex-1 min-w-0 py-3.5 px-4 rounded-2xl border border-[#E8DDD4] text-base bg-white focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/12'
+    : 'h-10 flex-1 min-w-0 rounded-lg border border-[#E5E7EB] px-3 text-sm bg-[#F8F9FB] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10';
 
   if (!otpSent) {
     return (

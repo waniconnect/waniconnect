@@ -1,0 +1,927 @@
+/**
+ * Phase 0 — Profile View field inventory (no-drop contract).
+ *
+ * RULE: Redesign may rearrange, restyle, progressive-disclose, or duplicate for
+ * glance vs detail — but MUST NOT remove any field currently rendered here.
+ *
+ * Coverage test: `profileViewFieldInventory.test.js` scans listed source files
+ * for each item's `tokens`. If a redesign moves a field, update `tokens` /
+ * `files` to match the new location — never delete the inventory entry.
+ */
+
+export const PROFILE_VIEW_NO_DROP_RULE =
+  'Do not remove any field listed in PROFILE_VIEW_FIELD_INVENTORY. Presentation may change; presence may not.';
+
+/** Source files that together render the Profile View dossier. */
+export const PROFILE_VIEW_INVENTORY_FILES = [
+  'ProfileViewScreen.jsx',
+  'ProfilePhotoHero.jsx',
+  'ProfileBottomSheet.jsx',
+  'ProfilePwaStoryChrome.jsx',
+  'ProfileStoryPrompts.jsx',
+  'ProfileGlanceStrip.jsx',
+  'ProfileCareerTimeline.jsx',
+  'ProfileInsightCards.jsx',
+  'ProfileTrustShare.jsx',
+  'ProfileNextMatchBar.jsx',
+  'profileViewLayout.js',
+  'profileMatchQueue.js',
+  'profileViewPwaQa.js',
+  '../components/FamilyDetailsDisplay.jsx',
+  '../kundali/KundaliMilanSection.jsx',
+  '../blood/BloodCompatibilitySection.jsx',
+  'compatibility.js',
+];
+
+/**
+ * @typedef {'identity'|'stats'|'badges'|'compatibility'|'kundaliMilan'|'health'|'about'|'career'|'kundali'|'lifestyle'|'family'|'preferences'|'similar'|'actions'} InventorySection
+ *
+ * @typedef {{
+ *   id: string,
+ *   section: InventorySection,
+ *   label: string,
+ *   notes?: string,
+ *   sources?: string[],
+ *   tokens: string[],
+ *   files?: string[],
+ * }} InventoryField
+ */
+
+/** @type {InventoryField[]} */
+export const PROFILE_VIEW_FIELD_INVENTORY = [
+  // ── Identity / hero ─────────────────────────────────────────────────────
+  {
+    id: 'identity.title',
+    section: 'identity',
+    label: 'Candidate title',
+    sources: ['candidateTitle'],
+    tokens: ['candidateTitle', 'derived.title'],
+  },
+  {
+    id: 'identity.fullName',
+    section: 'identity',
+    label: 'Full name',
+    sources: ['candidateFullName'],
+    tokens: ['candidateFullName', 'derived.fullName'],
+  },
+  {
+    id: 'identity.age',
+    section: 'identity',
+    label: 'Age (from DOB)',
+    sources: ['candidateDateOfBirth'],
+    tokens: ['candidateDateOfBirth', 'derived.age'],
+  },
+  {
+    id: 'identity.gender',
+    section: 'identity',
+    label: 'Gender',
+    sources: ['candidateGender'],
+    tokens: ['candidateGender'],
+  },
+  {
+    id: 'identity.location',
+    section: 'identity',
+    label: 'Current location',
+    sources: [
+      'currentCity', 'currentCityOther',
+      'currentState', 'currentStateOther',
+      'currentCountry', 'currentCountryOther',
+    ],
+    tokens: ['currentCity', 'derived.location'],
+  },
+  {
+    id: 'identity.photos',
+    section: 'identity',
+    label: 'Photos gallery',
+    sources: ['photos[].url'],
+    tokens: ['ProfilePhotoHero', 'derived.photos', 'photoIndex'],
+  },
+  {
+    id: 'identity.photoVisibility',
+    section: 'identity',
+    label: 'Photo visibility gate',
+    sources: ['candidateUser.settings.photoVisibility', 'createdByUser.settings.photoVisibility'],
+    tokens: ['photoVisibility', 'canShowPhotos', 'PhotoVisibilityPlaceholder', 'canShowProfilePhotos'],
+    files: ['ProfileViewScreen.jsx', 'ProfilePhotoHero.jsx'],
+  },
+
+  {
+    id: 'shell.mobileBack',
+    section: 'identity',
+    label: 'Mobile back chevron',
+    tokens: ["profileView.goBack", 'safe-area-inset-top'],
+  },
+  {
+    id: 'shell.bottomSheet',
+    section: 'identity',
+    label: 'Profile bottom sheet host',
+    tokens: ['ProfileBottomSheet'],
+  },
+  {
+    id: 'shell.expandAll',
+    section: 'identity',
+    label: 'Section deep-link / jump helpers (glance cells)',
+    tokens: ['jumpToSection', 'sectionDomId', 'normalizeSectionHash'],
+    files: ['ProfileViewScreen.jsx', 'profileViewLayout.js'],
+  },
+  {
+    id: 'shell.nextMatch',
+    section: 'identity',
+    label: 'PWA end-of-scroll next profile pull-up',
+    tokens: ['ProfileNextMatchBar', 'matchQueue', 'resolveNextMatch', 'Pull up for', 'onRewind', 'RotateCcw'],
+    files: ['ProfileViewScreen.jsx', 'ProfileNextMatchBar.jsx', 'ProfilePhotoHero.jsx', 'profileMatchQueue.js'],
+  },
+  {
+    id: 'shell.chips',
+    section: 'identity',
+    label: 'Unified ProfileChip system',
+    tokens: ['ProfileChip', 'ProfileChipRow'],
+  },
+  {
+    id: 'shell.trustCallouts',
+    section: 'identity',
+    label: 'Trust callouts (fields still shown)',
+    tokens: ['ProfileTrustCallout', 'profileView.insightsTitle', 'TRUST_FAMILY_CONTACT_PLAIN', 'TRUST_INCOME_PLAIN'],
+  },
+  {
+    id: 'shell.familyManagerBanner',
+    section: 'identity',
+    label: 'Family manager viewing banner',
+    tokens: ['Viewing as family manager', 'showFamilyManagerBanner'],
+  },
+  {
+    id: 'shell.ownPreview',
+    section: 'identity',
+    label: 'Own-profile preview banner',
+    tokens: ['profileView.ownPreview', 'profileView.ownPreviewHint', 'isOwnProfile'],
+  },
+  {
+    id: 'shell.interestArm',
+    section: 'identity',
+    label: 'Interest arm confirm/cancel copy',
+    tokens: ['profileView.armConfirmSend', 'profileView.armCancel', 'profileView.armHintSend', 'interestArm'],
+  },
+  {
+    id: 'shell.moreMenu',
+    section: 'identity',
+    label: 'Labeled More menu (block/report)',
+    tokens: ['profileView.more', 'profileView.blockProfile', 'profileView.reportProfile'],
+  },
+  {
+    id: 'shell.reducedMotion',
+    section: 'identity',
+    label: 'Prefers-reduced-motion for expands/arm/scroll',
+    tokens: ['usePrefersReducedMotion', 'reducedMotion'],
+    files: ['ProfileViewScreen.jsx', 'ProfileBottomSheet.jsx', 'usePrefersReducedMotion.js'],
+  },
+  {
+    id: 'shell.photoTransitions',
+    section: 'identity',
+    label: 'Photo hero crossfade transitions',
+    tokens: ['AnimatePresence', 'usePrefersReducedMotion', 'PhotoVisibilityPlaceholder'],
+    files: ['ProfilePhotoHero.jsx'],
+  },
+  {
+    id: 'shell.likeFeedback',
+    section: 'identity',
+    label: 'Like spring feedback + undo toast',
+    tokens: ['likeBurst', 'profileView.liked', 'profileView.undo', 'notifyWithUndo'],
+  },
+  {
+    id: 'shell.themeColor',
+    section: 'identity',
+    label: 'PWA theme-color while on Profile View',
+    tokens: ['THEME_COLOR_LIGHT', 'theme-color'],
+  },
+  {
+    id: 'shell.deepLinks',
+    section: 'identity',
+    label: 'Refresh-safe profile deep links',
+    tokens: ['buildProfilePath', 'extractProfileIdFromSlugParam'],
+    files: ['ProfileViewScreen.jsx', 'profileNavPath.js'],
+  },
+  {
+    id: 'shell.datingCard',
+    section: 'identity',
+    label: 'Tal-style full-bleed photo + sheet (compact/PWA)',
+    tokens: ['datingCard', 'photo-hero', 'Things you can bond over', 'useIsCompact'],
+    files: ['ProfileViewScreen.jsx', 'ProfilePhotoHero.jsx'],
+  },
+  {
+    id: 'shell.compactFabBar',
+    section: 'identity',
+    label: 'Circular floating action bar (compact)',
+    tokens: ['compactMoreRef', 'armInterestConfirm', 'Handshake'],
+    files: ['ProfileViewScreen.jsx', 'ProfilePwaStoryChrome.jsx'],
+  },
+  {
+    id: 'shell.pwaStoryChrome',
+    section: 'identity',
+    label: 'PWA story shell chrome (Phase 1) — sticky after scroll',
+    tokens: ['ProfilePwaStickyHeader', 'ProfilePwaFabBar', 'stickyHeaderVisible', 'data-profile-story-shell'],
+    files: ['ProfileViewScreen.jsx', 'ProfilePwaStoryChrome.jsx'],
+  },
+  {
+    id: 'shell.storyPrompts',
+    section: 'identity',
+    label: 'PWA About + Looking-for story prompts (Phase 2)',
+    tokens: ['ProfileStoryPromptStack', 'data-story-prompt', "I'm looking for"],
+    files: ['ProfileViewScreen.jsx', 'ProfileStoryPrompts.jsx'],
+  },
+  {
+    id: 'shell.glanceStrip',
+    section: 'stats',
+    label: 'Glance strip (Phase 3)',
+    tokens: ['ProfileGlanceStrip', 'data-profile-story-shell="glance"'],
+    files: ['ProfileViewScreen.jsx', 'ProfileGlanceStrip.jsx'],
+  },
+  {
+    id: 'shell.careerTimeline',
+    section: 'career',
+    label: 'Employment timeline (Phase 3)',
+    tokens: ['ProfileCareerTimeline', 'data-career-timeline', 'Show'],
+    files: ['ProfileViewScreen.jsx', 'ProfileCareerTimeline.jsx'],
+  },
+  {
+    id: 'shell.insightCards',
+    section: 'compatibility',
+    label: 'Compact insight cards (Phase 4)',
+    tokens: ['ProfileInsightCardRow', 'data-profile-story-shell="insight-cards"'],
+    files: ['ProfileViewScreen.jsx', 'ProfileInsightCards.jsx'],
+  },
+  {
+    id: 'shell.trustSeal',
+    section: 'badges',
+    label: 'WaniConnect trust seal (Phase 4)',
+    tokens: ['ProfileTrustSeal', 'Verified on WaniConnect', 'TRUST_SEAL'],
+    files: ['ProfileViewScreen.jsx', 'ProfileTrustShare.jsx'],
+  },
+  {
+    id: 'shell.shareEntry',
+    section: 'identity',
+    label: 'Share via on-photo + scrolled sticky only',
+    tokens: ['onShare', 'handleShareProfile', 'Share profile'],
+    files: ['ProfileViewScreen.jsx', 'ProfilePhotoHero.jsx', 'ProfilePwaStoryChrome.jsx'],
+  },
+  {
+    id: 'shell.pwaQaGate',
+    section: 'identity',
+    label: 'PWA QA scroll map + checklist (Phase 7)',
+    tokens: ['PROFILE_PWA_SCROLL_MAP', 'PROFILE_PWA_QA_CHECKLIST', 'qa.no-field-missing'],
+    files: ['profileViewPwaQa.js'],
+  },
+  {
+    id: 'stats.age',
+    section: 'stats',
+    label: 'Age (stats strip)',
+    sources: ['candidateDateOfBirth'],
+    tokens: [">Age</p>", 'derived.age'],
+    files: ['ProfileViewScreen.jsx', 'ProfileGlanceStrip.jsx'],
+  },
+  {
+    id: 'stats.height',
+    section: 'stats',
+    label: 'Height',
+    sources: ['height'],
+    tokens: [">Height</p>", 'profile.height'],
+    files: ['ProfileViewScreen.jsx', 'ProfileGlanceStrip.jsx'],
+  },
+  {
+    id: 'stats.diet',
+    section: 'stats',
+    label: 'Diet',
+    sources: ['diet'],
+    tokens: [">Diet</p>", 'profile.diet'],
+    files: ['ProfileViewScreen.jsx', 'ProfileGlanceStrip.jsx'],
+  },
+  {
+    id: 'stats.complexion',
+    section: 'stats',
+    label: 'Complexion',
+    sources: ['complexion'],
+    tokens: [">Complexion</p>", 'profile.complexion'],
+    files: ['ProfileViewScreen.jsx', 'ProfileGlanceStrip.jsx'],
+  },
+  {
+    id: 'stats.bloodGroup',
+    section: 'stats',
+    label: 'Blood group',
+    sources: ['bloodGroup'],
+    tokens: [">Blood Group</p>", 'profile.bloodGroup'],
+    files: ['ProfileViewScreen.jsx', 'ProfileGlanceStrip.jsx'],
+  },
+
+  // ── Badges / meta ───────────────────────────────────────────────────────
+  {
+    id: 'badges.verified',
+    section: 'badges',
+    label: 'Verified / Not Verified',
+    sources: ['phoneVerified', 'emailVerified', 'profileCompletion'],
+    tokens: ['derived?.verified', 'Verified', 'Verification pending', 'unmetVerificationChecks', 'verificationMeaning'],
+  },
+  {
+    id: 'badges.profileManagement',
+    section: 'badges',
+    label: 'Self-managed / Managed by relation',
+    sources: ['profileFor', 'creatorRelation', 'createdByUser'],
+    tokens: ['profileManagement', 'Managed by'],
+  },
+  {
+    id: 'badges.managedByCommunity',
+    section: 'badges',
+    label: 'Managed by community group',
+    sources: ['referredByManager.groupName'],
+    tokens: ['managedByCommunity', 'Managed by'],
+  },
+  {
+    id: 'badges.presence',
+    section: 'badges',
+    label: 'Live Now / Last seen',
+    sources: ['showOnlineStatus', 'lastSeenAt'],
+    tokens: ['canRenderPresenceBadge', 'formatPresenceLabel', 'presenceLabel'],
+  },
+  {
+    id: 'badges.quickFact.education',
+    section: 'badges',
+    label: 'Quick fact: primary education',
+    sources: ['educations[0]'],
+    tokens: ['educationPrimary', 'GraduationCap'],
+  },
+  {
+    id: 'badges.quickFact.occupation',
+    section: 'badges',
+    label: 'Quick fact: occupation / designation',
+    sources: ['occupation', 'workCity*', 'designation'],
+    tokens: ['occupationPrimary', 'profile.designation', 'Briefcase'],
+  },
+  {
+    id: 'badges.quickFact.maritalStatus',
+    section: 'badges',
+    label: 'Quick fact: marital status',
+    sources: ['maritalStatus'],
+    tokens: ['profile.maritalStatus'],
+  },
+
+  // ── Match Compatibility ─────────────────────────────────────────────────
+  {
+    id: 'compatibility.overall',
+    section: 'compatibility',
+    label: 'Overall match %',
+    tokens: ['computeCompatibility', 'Match Compatibility'],
+    files: ['ProfileViewScreen.jsx', 'compatibility.js'],
+  },
+  {
+    id: 'compatibility.dimensions.preferences',
+    section: 'compatibility',
+    label: 'Dimension: Partner Preferences',
+    tokens: ["label: 'Partner Preferences'"],
+    files: ['compatibility.js'],
+  },
+  {
+    id: 'compatibility.dimensions.lifestyle',
+    section: 'compatibility',
+    label: 'Dimension: Lifestyle & Habits',
+    tokens: ["label: 'Lifestyle & Habits'"],
+    files: ['compatibility.js'],
+  },
+  {
+    id: 'compatibility.dimensions.cultural',
+    section: 'compatibility',
+    label: 'Dimension: Cultural Background',
+    tokens: ["label: 'Cultural Background'"],
+    files: ['compatibility.js'],
+  },
+  {
+    id: 'compatibility.dimensions.education',
+    section: 'compatibility',
+    label: 'Dimension: Education',
+    tokens: ["key: 'education', label: 'Education'"],
+    files: ['compatibility.js'],
+  },
+  {
+    id: 'compatibility.dimensions.age',
+    section: 'compatibility',
+    label: 'Dimension: Age',
+    tokens: ["key: 'age', label: 'Age'"],
+    files: ['compatibility.js'],
+  },
+  {
+    id: 'compatibility.dimensions.location',
+    section: 'compatibility',
+    label: 'Dimension: Location',
+    tokens: ["key: 'location', label: 'Location'"],
+    files: ['compatibility.js'],
+  },
+  {
+    id: 'compatibility.dimensions.family',
+    section: 'compatibility',
+    label: 'Dimension: Family Setup',
+    tokens: ["label: 'Family Setup'"],
+    files: ['compatibility.js'],
+  },
+  {
+    id: 'compatibility.dimensions.marital',
+    section: 'compatibility',
+    label: 'Dimension: Marital Status',
+    tokens: ["label: 'Marital Status'"],
+    files: ['compatibility.js'],
+  },
+  {
+    id: 'compatibility.disclaimer',
+    section: 'compatibility',
+    label: 'Indicative-only disclaimer',
+    tokens: ['Indicative only'],
+  },
+
+  // ── Kundali Milan (embedded) ────────────────────────────────────────────
+  {
+    id: 'kundaliMilan.persons',
+    section: 'kundaliMilan',
+    label: 'Boy / Girl birth cards',
+    tokens: ["label='Boy'", "label='Girl'", 'firstName', 'dateOfBirth', 'timeOfBirth', 'placeOfBirth'],
+    files: ['../kundali/KundaliMilanSection.jsx'],
+  },
+  {
+    id: 'kundaliMilan.gunaRows',
+    section: 'kundaliMilan',
+    label: 'Guna Milan table rows',
+    tokens: ['gunaMilanRows', 'Obtained Point', 'Maximum Point', 'Area Of Life'],
+    files: ['../kundali/KundaliMilanSection.jsx'],
+  },
+  {
+    id: 'kundaliMilan.total',
+    section: 'kundaliMilan',
+    label: 'Total Guna Milan score',
+    tokens: ['Total Guna Milan Score', 'kundali?.total'],
+    files: ['../kundali/KundaliMilanSection.jsx', 'ProfileViewScreen.jsx'],
+  },
+  {
+    id: 'kundaliMilan.mangal',
+    section: 'kundaliMilan',
+    label: 'Mangal Dosha (boy/girl)',
+    tokens: ['Mangal Dosha', 'hasMangalDosha', 'housesTriggered'],
+    files: ['../kundali/KundaliMilanSection.jsx'],
+  },
+  {
+    id: 'kundaliMilan.metadata',
+    section: 'kundaliMilan',
+    label: 'Computed-at / cache badge',
+    tokens: ['Computed on', 'fromCache'],
+    files: ['../kundali/KundaliMilanSection.jsx'],
+  },
+
+  // ── Rh health ───────────────────────────────────────────────────────────
+  {
+    id: 'health.rhAdvisory',
+    section: 'health',
+    label: 'Rh Blood Group Advisory',
+    tokens: ['Rh Blood Group Advisory', 'BloodCompatibilitySection', 'computeRhPregnancyAdvisory'],
+    files: ['ProfileViewScreen.jsx', '../blood/BloodCompatibilitySection.jsx'],
+  },
+  {
+    id: 'health.bloodChips',
+    section: 'health',
+    label: 'You / Them blood group chips',
+    tokens: ["label='You'", "label='Them'", 'myBloodGroup', 'theirBloodGroup'],
+    files: ['../blood/BloodCompatibilitySection.jsx'],
+  },
+  {
+    id: 'health.disclaimer',
+    section: 'health',
+    label: 'Medical disclaimer',
+    tokens: ['Informational only', 'laboratory testing'],
+    files: ['../blood/BloodCompatibilitySection.jsx'],
+  },
+
+  // ── About ───────────────────────────────────────────────────────────────
+  {
+    id: 'about.bio',
+    section: 'about',
+    label: 'About Me',
+    sources: ['about'],
+    tokens: ['About Me', 'profile.about'],
+    files: ['ProfileViewScreen.jsx', 'ProfileStoryPrompts.jsx'],
+  },
+  {
+    id: 'about.hobbies',
+    section: 'about',
+    label: 'Interests and Hobbies',
+    sources: ['hobbies'],
+    tokens: ['Interests and Hobbies', 'derived.hobbies'],
+  },
+  {
+    id: 'about.languagesKnown',
+    section: 'about',
+    label: 'Languages Known',
+    sources: ['languagesKnown', 'languagesKnownOther'],
+    tokens: ['Languages Known', 'derived.languagesKnown'],
+  },
+  {
+    id: 'about.familyType',
+    section: 'about',
+    label: 'Family Type',
+    sources: ['familyType'],
+    tokens: ['Family Type', 'profile.familyType'],
+  },
+
+  // ── Career & Education ──────────────────────────────────────────────────
+  {
+    id: 'career.employmentStatus',
+    section: 'career',
+    label: 'Employment Status',
+    sources: ['employmentStatus'],
+    tokens: ["label='Employment Status'", 'profile.employmentStatus'],
+  },
+  {
+    id: 'career.employerType',
+    section: 'career',
+    label: 'Employer Type',
+    sources: ['employerType'],
+    tokens: ["label='Employer Type'", 'profile.employerType'],
+  },
+  {
+    id: 'career.annualIncome',
+    section: 'career',
+    label: 'Annual Income',
+    sources: ['annualIncome', 'annualIncomeCurrency'],
+    tokens: ["label='Annual Income'", 'profile.annualIncome', 'annualIncomeCurrency'],
+  },
+  {
+    id: 'career.workLocation',
+    section: 'career',
+    label: 'Work Location',
+    sources: ['workCity*', 'workState*', 'workCountry*'],
+    tokens: ["label='Work Location'", 'workCity'],
+  },
+  {
+    id: 'career.workType',
+    section: 'career',
+    label: 'Work Type',
+    sources: ['workType'],
+    tokens: ["label='Work Type'", 'profile.workType'],
+  },
+  {
+    id: 'career.weeklyOff',
+    section: 'career',
+    label: 'Weekly Off',
+    sources: ['leaveDays', 'leaveDaysCustom'],
+    tokens: ["label='Weekly Off'", 'leaveDays'],
+  },
+  {
+    id: 'career.employments',
+    section: 'career',
+    label: 'Employment History entries',
+    sources: [
+      'employments[].designation',
+      'employments[].companyName',
+      'employments[].employerType',
+      'employments[].workCity*',
+      'employments[].annualIncome',
+      'employments[].annualIncomeCurrency',
+      'employments[].isCurrent',
+    ],
+    tokens: [
+      'Employment History',
+      'profile.employments',
+      'emp.designation',
+      'emp.companyName',
+      'emp.employerType',
+      'emp.annualIncome',
+      'emp.isCurrent',
+    ],
+  },
+  {
+    id: 'career.businesses',
+    section: 'career',
+    label: 'Business entries',
+    sources: [
+      'businesses[].businessName',
+      'businesses[].businessType',
+      'businesses[].businessTypeOther',
+      'businesses[].businessNature',
+      'businesses[].annualTurnover',
+      'businesses[].isCurrent',
+    ],
+    tokens: [
+      'SectionHeading>Business',
+      'profile.businesses',
+      'biz.businessName',
+      'biz.businessType',
+      'biz.annualTurnover',
+      'biz.isCurrent',
+    ],
+  },
+  {
+    id: 'career.incomeSources',
+    section: 'career',
+    label: 'Income Sources',
+    sources: ['incomeSources[].source', 'incomeSources[].sourceOther', 'incomeSources[].amount'],
+    tokens: ['Income Sources', 'profile.incomeSources', 'src.source', 'src.amount'],
+  },
+  {
+    id: 'career.educations',
+    section: 'career',
+    label: 'Education History entries',
+    sources: [
+      'educations[].degreeType',
+      'educations[].degreeTypeOther',
+      'educations[].fieldOfStudy',
+      'educations[].level',
+      'educations[].levelOther',
+      'educations[].collegeName',
+      'educations[].collegeCity*',
+      'educations[].universityName',
+      'educations[].cgpa',
+    ],
+    tokens: [
+      'Education History',
+      'profile.educations',
+      'edu.degreeType',
+      'edu.fieldOfStudy',
+      'edu.collegeName',
+      'edu.universityName',
+      'edu.cgpa',
+    ],
+  },
+
+  // ── Kundali & Astrology (profile fields) ────────────────────────────────
+  {
+    id: 'kundali.dob',
+    section: 'kundali',
+    label: 'Date of Birth',
+    sources: ['candidateDateOfBirth'],
+    tokens: ["label='Date of Birth'", 'candidateDateOfBirth'],
+  },
+  {
+    id: 'kundali.birthName',
+    section: 'kundali',
+    label: 'Birth Name',
+    sources: ['birthName'],
+    tokens: ["label='Birth Name'", 'profile.birthName'],
+  },
+  {
+    id: 'kundali.birthPlace',
+    section: 'kundali',
+    label: 'Birth Place',
+    sources: ['birthPlace'],
+    tokens: ["label='Birth Place'", 'profile.birthPlace'],
+  },
+  {
+    id: 'kundali.birthTime',
+    section: 'kundali',
+    label: 'Birth Time',
+    sources: ['birthTime'],
+    tokens: ["label='Birth Time'", 'profile.birthTime'],
+  },
+  {
+    id: 'kundali.gotra',
+    section: 'kundali',
+    label: 'Gotra',
+    sources: ['gotra', 'gotraOther'],
+    tokens: ["label='Gotra'", 'profile.gotra'],
+  },
+  {
+    id: 'kundali.kuldevi',
+    section: 'kundali',
+    label: 'Kuldevi',
+    sources: ['kuldevi'],
+    tokens: ["label='Kuldevi'", 'profile.kuldevi'],
+  },
+  {
+    id: 'kundali.manglik',
+    section: 'kundali',
+    label: 'Manglik',
+    sources: ['manglik'],
+    tokens: ["label='Manglik'", 'profile.manglik'],
+  },
+  {
+    id: 'kundali.kundaliAvailable',
+    section: 'kundali',
+    label: 'Kundali Available',
+    sources: ['kundaliAvailable'],
+    tokens: ["label='Kundali Available'", 'profile.kundaliAvailable'],
+  },
+  {
+    id: 'kundali.rashi',
+    section: 'kundali',
+    label: 'Rashi',
+    sources: ['rashi'],
+    tokens: ["label='Rashi'", 'profile.rashi'],
+  },
+  {
+    id: 'kundali.nakshatra',
+    section: 'kundali',
+    label: 'Nakshatra',
+    sources: ['nakshatra'],
+    tokens: ["label='Nakshatra'", 'profile.nakshatra'],
+  },
+
+  // ── Lifestyle ───────────────────────────────────────────────────────────
+  {
+    id: 'lifestyle.exercise',
+    section: 'lifestyle',
+    label: 'Exercise',
+    sources: ['exercise'],
+    tokens: ["label='Exercise'", 'profile.exercise'],
+  },
+  {
+    id: 'lifestyle.smoking',
+    section: 'lifestyle',
+    label: 'Smoking',
+    sources: ['smoking'],
+    tokens: ["label='Smoking'", 'profile.smoking'],
+  },
+  {
+    id: 'lifestyle.drinking',
+    section: 'lifestyle',
+    label: 'Drinking',
+    sources: ['drinking'],
+    tokens: ["label='Drinking'", 'profile.drinking'],
+  },
+  {
+    id: 'lifestyle.favCuisine',
+    section: 'lifestyle',
+    label: 'Favourite Cuisine',
+    sources: ['favCuisine', 'favCuisineOther'],
+    tokens: ["label='Favourite Cuisine'", 'derived.favCuisine'],
+  },
+  {
+    id: 'lifestyle.favMusic',
+    section: 'lifestyle',
+    label: 'Favourite Music',
+    sources: ['favMusic', 'favMusicOther'],
+    tokens: ["label='Favourite Music'", 'derived.favMusic'],
+  },
+  {
+    id: 'lifestyle.favSports',
+    section: 'lifestyle',
+    label: 'Favourite Sports',
+    sources: ['favSports', 'favSportsOther'],
+    tokens: ["label='Favourite Sports'", 'derived.favSports'],
+  },
+  {
+    id: 'lifestyle.favMovies',
+    section: 'lifestyle',
+    label: 'Favourite Movies',
+    sources: ['favMovies', 'favMoviesOther'],
+    tokens: ["label='Favourite Movies'", 'derived.favMovies'],
+  },
+  {
+    id: 'lifestyle.favTravel',
+    section: 'lifestyle',
+    label: 'Travel Preferences',
+    sources: ['favTravel', 'favTravelOther'],
+    tokens: ["label='Travel Preferences'", 'derived.favTravel'],
+  },
+
+  // ── Family ──────────────────────────────────────────────────────────────
+  {
+    id: 'family.father',
+    section: 'family',
+    label: 'Father (name, occupation, city, mobile)',
+    sources: ['fatherTitle', 'fatherName', 'fatherIsDeceased', 'fatherOccupation', 'fatherCity', 'fatherMobile'],
+    tokens: [
+      'Father',
+      'fatherTitle',
+      'fatherName',
+      'fatherIsDeceased',
+      'fatherOccupation',
+      'fatherCity',
+      'fatherMobile',
+    ],
+  },
+  {
+    id: 'family.mother',
+    section: 'family',
+    label: 'Mother (name, occupation, city, mobile)',
+    sources: ['motherTitle', 'motherName', 'motherIsDeceased', 'motherOccupation', 'motherCity', 'motherMobile'],
+    tokens: [
+      'Mother',
+      'motherTitle',
+      'motherName',
+      'motherIsDeceased',
+      'motherOccupation',
+      'motherCity',
+      'motherMobile',
+    ],
+  },
+  {
+    id: 'family.paternalGrand',
+    section: 'family',
+    label: 'Paternal Grandfather',
+    sources: [
+      'paternalGrandTitle', 'paternalGrandName', 'paternalGrandIsDeceased',
+      'paternalGrandOccupation', 'paternalGrandCity', 'paternalGrandMobile',
+    ],
+    tokens: [
+      'Paternal Grandfather',
+      'paternalGrandTitle',
+      'paternalGrandName',
+      'paternalGrandOccupation',
+      'paternalGrandCity',
+      'paternalGrandMobile',
+    ],
+  },
+  {
+    id: 'family.maternalGrand',
+    section: 'family',
+    label: 'Maternal Grandfather',
+    sources: [
+      'maternalGrandTitle', 'maternalGrandName', 'maternalGrandIsDeceased',
+      'maternalGrandOccupation', 'maternalGrandCity', 'maternalGrandMobile',
+    ],
+    tokens: [
+      'Maternal Grandfather',
+      'maternalGrandTitle',
+      'maternalGrandName',
+      'maternalGrandOccupation',
+      'maternalGrandCity',
+      'maternalGrandMobile',
+    ],
+  },
+  {
+    id: 'family.siblings',
+    section: 'family',
+    label: 'Siblings (+ spouse + father-in-law)',
+    sources: [
+      'siblings[].type', 'siblings[].title', 'siblings[].name', 'siblings[].isDeceased',
+      'siblings[].occupation', 'siblings[].city', 'siblings[].mobile', 'siblings[].education',
+      'siblings[].isMarried',
+      'siblings[].spouse*', 'siblings[].fil*',
+    ],
+    tokens: ['Siblings', 'SiblingDetailsCards', 'derived.siblings'],
+    files: ['ProfileViewScreen.jsx', '../components/FamilyDetailsDisplay.jsx'],
+  },
+  {
+    id: 'family.siblings.personFields',
+    section: 'family',
+    label: 'Sibling card fields (Name/Occupation/City/Mobile/Education)',
+    tokens: [
+      'label="Name"',
+      'label="Occupation"',
+      'label="City"',
+      'label="Education"',
+      'spouseTitle',
+      'filTitle',
+      'Married',
+      'Unmarried',
+    ],
+    files: ['../components/FamilyDetailsDisplay.jsx'],
+  },
+  {
+    id: 'family.relatives',
+    section: 'family',
+    label: 'Extended Family (Kaka/Mama/Fuva/Mavsa/Custom)',
+    sources: [
+      'relatives[].category', 'relatives[].customRelation',
+      'relatives[].title', 'relatives[].name', 'relatives[].isDeceased',
+      'relatives[].occupation', 'relatives[].city', 'relatives[].mobile',
+    ],
+    tokens: ['Extended Family', 'RelativeDetailsCards', 'profile.relatives', 'KAKA', 'MAMA', 'FUVA', 'MAVSA'],
+    files: ['ProfileViewScreen.jsx', '../components/FamilyDetailsDisplay.jsx'],
+  },
+  {
+    id: 'family.addresses',
+    section: 'family',
+    label: 'Addresses',
+    sources: ['addresses[].label', 'addresses[].line1', 'addresses[].city', 'addresses[].state', 'addresses[].pincode'],
+    tokens: ['Addresses', 'profile.addresses', 'addr.label', 'addr.line1', 'addr.city', 'addr.pincode'],
+  },
+
+  // ── Partner preferences ─────────────────────────────────────────────────
+  {
+    id: 'preferences.lookingFor',
+    section: 'preferences',
+    label: 'Looking For / expectations',
+    sources: ['expectations', 'expectationsOther'],
+    tokens: ['Looking For', 'buildLookingForItems', 'expectationsOther', 'profile.expectations'],
+    files: ['ProfileViewScreen.jsx', 'ProfileStoryPrompts.jsx'],
+  },
+];
+
+/**
+ * Fields present on the profile model / completion helpers but NOT rendered
+ * as dedicated UI rows today. Tracked so Phase 3+ does not confuse "schema
+ * exists" with "must keep on screen". Adding them to the UI later is fine;
+ * inventing that they were already shown is not.
+ */
+export const PROFILE_VIEW_NOT_CURRENTLY_RENDERED = [
+  { id: 'schema.community', note: 'Used in completion scoring only; no dedicated About/stats row.' },
+  { id: 'schema.otherInfo', note: 'Not shown on ProfileViewScreen.' },
+  { id: 'schema.property', note: 'Not shown on ProfileViewScreen.' },
+  { id: 'schema.religiosity', note: 'Used by compatibility engine internals; no dedicated Lifestyle row.' },
+  { id: 'shell.similarRail', note: 'Similar profiles rail removed from PWA story; queue still uses similar for next-match fallback.' },
+  { id: 'shell.dossierNav', note: 'Jump to / Expand all chips removed from PWA story; section hash deep-links remain.' },
+];
+
+export function listInventoryBySection() {
+  return PROFILE_VIEW_FIELD_INVENTORY.reduce((acc, field) => {
+    if (!acc[field.section]) acc[field.section] = [];
+    acc[field.section].push(field);
+    return acc;
+  }, {});
+}
+
+export function inventoryFieldCount() {
+  return PROFILE_VIEW_FIELD_INVENTORY.length;
+}

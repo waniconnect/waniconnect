@@ -6,8 +6,11 @@ import {
   Param,
   Post,
   Request,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -47,6 +50,22 @@ export class BiodataImportController {
     @Body() dto: PresignBiodataImportDto,
   ) {
     return this.imports.presign(req.user, dto);
+  }
+
+  @Post(':id/upload')
+  @Throttle({ default: { limit: 10, ttl: 60 * 60 * 1000 } })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 10 * 1024 * 1024 },
+    }),
+  )
+  upload(
+    @Request() req: { user: AuthenticatedUser },
+    @Param('id') id: string,
+    @UploadedFile()
+    file: { buffer: Buffer; mimetype?: string; size?: number; originalname?: string },
+  ) {
+    return this.imports.uploadViaServer(req.user, id, file);
   }
 
   @Post(':id/complete')

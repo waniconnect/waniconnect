@@ -18,17 +18,21 @@ import {
   presignProfilePhoto, deleteProfilePhoto,
 } from '../../services/profileService';
 import {
-  TITLES,
   HEIGHTS,
   KuldeviOptions,
   PRESET_HOBBIES,
   GOTRA_OPTIONS,
   MARITAL_STATUS_OPTIONS,
-  MOTHER_TONGUE_OPTIONS,
-  RELIGIOUS_PRACTICE_OPTIONS,
   COMMUNITY_OPTIONS,
+  EDUCATION_LEVEL_OPTIONS,
+  DEGREE_TYPE_OPTIONS,
+  EMPLOYMENT_STATUS_OPTIONS,
+  WORK_TYPE_OPTIONS,
+  EMPLOYER_TYPE_OPTIONS,
+  INCOME_SOURCE_OPTIONS,
 } from '../../config/constants';
 import { GrandparentBlock } from '../components/GrandparentBlock';
+import { TitleSelect } from '../components/TitleSelect';
 import { LocationSelect } from '../components/LocationSelect';
 import { BirthPlaceAutocomplete } from '../components/BirthPlaceAutocomplete';
 import { BirthTimeInput } from '../components/BirthTimeInput';
@@ -50,6 +54,10 @@ import {
   hydrateProfileCollections,
 } from './profileFormMappers';
 import { BiodataImportButton } from '../components/biodata-import/BiodataImportDialog';
+import {
+  getMissingSignupConfirmFields,
+  MATCHING_FIELD_LABELS,
+} from '../profile/matchingRequiredFields';
 
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -62,7 +70,9 @@ const STEPS = [
   { id: 4, label: 'Family',   icon: Home,      desc: 'Family background' },
 ];
 
-const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] text-sm text-[#1A1A1A] dark:text-[#e8e9f3] placeholder:text-[#9CA3AF] dark:placeholder:text-[#8b8fa8] bg-[#F8F9FB] dark:bg-[#252840] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
+const inputCls = 'w-full h-[46px] box-border py-0 px-4 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] text-sm text-[#1A1A1A] dark:text-[#e8e9f3] placeholder:text-[#9CA3AF] dark:placeholder:text-[#8b8fa8] bg-[#F8F9FB] dark:bg-[#252840] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
+
+const titleSelectDarkCls = 'dark:border-[#2d3148] dark:bg-[#252840] dark:text-[#e8e9f3] dark:hover:border-[#E8D5A3] dark:focus-visible:border-[#E8D5A3] dark:focus-visible:ring-[#E8D5A3]/20 dark:data-[placeholder]:text-[#8b8fa8]';
 
 const PHOTO_MAX = 4;
 const PHOTO_MAX_MB = 5;
@@ -99,7 +109,7 @@ function ButtonGroup({ options, value, onChange }) {
 }
 
 function estimateEditCompletion({ f, photos, hobbies, educations, siblings, contactInfo }) {
-  const aboutDone = Boolean(f.about || f.maritalStatus || f.community || f.motherTongue);
+  const aboutDone = Boolean(f.about || f.maritalStatus || f.community || f.gotra);
   const photoDone = Array.isArray(photos) && photos.length > 0;
   const personalDone = Boolean(f.height || f.diet || f.complexion || (Array.isArray(hobbies) && hobbies.length > 0));
   const careerDone = Boolean(
@@ -112,15 +122,6 @@ function estimateEditCompletion({ f, photos, hobbies, educations, siblings, cont
   );
   const done = [aboutDone, photoDone, personalDone, careerDone, familyDone].filter(Boolean).length;
   return Math.round((done / 5) * 100);
-}
-
-function TitleSelect({ value, onChange, disabled = false }) {
-  return (
-    <Select value={value} onValueChange={onChange} disabled={disabled}>
-      <SelectTrigger className="w-[90px] flex-shrink-0 disabled:cursor-not-allowed disabled:opacity-70"><SelectValue placeholder="Title" /></SelectTrigger>
-      <SelectContent>{TITLES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
-    </Select>
-  );
 }
 
 function Divider() { return <div className="h-px bg-[#F3F4F6] dark:bg-[#2d3148]" />; }
@@ -145,7 +146,7 @@ function FamilyParentBlock({ f, set, prefix, title }) {
         <DeceasedToggle checked={isDeceased} onChange={(checked) => setDeceasedWithLateTitle(set, `${prefix}Title`, `${prefix}IsDeceased`, checked)} />
       </div>
       <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
-        <div><Label>Title</Label><TitleSelect value={f[`${prefix}Title`]} onChange={(v) => set(`${prefix}Title`, v)} disabled={isDeceased} /></div>
+        <div><Label>Title</Label><TitleSelect value={f[`${prefix}Title`]} onChange={(v) => set(`${prefix}Title`, v)} disabled={isDeceased} className={titleSelectDarkCls} /></div>
         <div><Label>Full Name</Label><input type="text" value={f[`${prefix}Name`]} onChange={(e) => set(`${prefix}Name`, e.target.value)} placeholder="Full name" className={inputCls} /></div>
         <div><Label>Occupation</Label><input type="text" value={f[`${prefix}Occupation`]} onChange={(e) => set(`${prefix}Occupation`, e.target.value)} placeholder="e.g. Business" className={inputCls} /></div>
         {!isDeceased && <div className="col-span-2"><StoredPhoneInput label="Mobile Number" value={f[`${prefix}Mobile`]} onChange={(v) => set(`${prefix}Mobile`, v)} placeholder="Phone number" /></div>}
@@ -176,7 +177,7 @@ function FamilyRelativeSection({ label, items, setItem, addItem, removeItem }) {
                 </div>
               </div>
               <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
-                <div><Label>Title</Label><TitleSelect value={r.title} onChange={(v) => setItem(idx, 'title', v)} disabled={r.isDeceased} /></div>
+                <div><Label>Title</Label><TitleSelect value={r.title} onChange={(v) => setItem(idx, 'title', v)} disabled={r.isDeceased} className={titleSelectDarkCls} /></div>
                 <div><Label>Full Name</Label><input type="text" value={r.name} onChange={(e) => setItem(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} /></div>
                 <div><Label>Occupation</Label><input type="text" value={r.occupation} onChange={(e) => setItem(idx, 'occupation', e.target.value)} placeholder="e.g. Retired Farmer" className={inputCls} /></div>
                 {!r.isDeceased && <div className="col-span-2"><StoredPhoneInput label="Mobile Number" value={r.mobile} onChange={(v) => setItem(idx, 'mobile', v)} placeholder="Phone number" /></div>}
@@ -195,7 +196,6 @@ function FamilyRelativeSection({ label, items, setItem, addItem, removeItem }) {
 ───────────────────────────────────────────────────────────────────────────── */
 function Step1Form({ f, set }) {
   const MARITAL_OPTIONS = MARITAL_STATUS_OPTIONS;
-  const RELIGIOUS_OPTIONS = RELIGIOUS_PRACTICE_OPTIONS;
 
   return (
     <div className="space-y-6">
@@ -234,21 +234,6 @@ function Step1Form({ f, set }) {
               </SelectContent>
             </Select>
             {f.kuldevi === 'Other' && <input type="text" value={f.kuldeviOther} onChange={(e) => set('kuldeviOther', e.target.value)} placeholder="Enter your kuldevi" className={`${inputCls} mt-2`} />}
-          </div>
-          <div>
-            <Label>Mother Tongue</Label>
-            <Select value={f.motherTongue} onValueChange={(v) => set('motherTongue', v)}>
-              <SelectTrigger><SelectValue placeholder="Select mother tongue" /></SelectTrigger>
-              <SelectContent>{MOTHER_TONGUE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-            </Select>
-            {f.motherTongue === 'Other' && <input type="text" value={f.motherTongueOther} onChange={(e) => set('motherTongueOther', e.target.value)} placeholder="Enter mother tongue" className={`${inputCls} mt-2`} />}
-          </div>
-          <div>
-            <Label>Religious Practice</Label>
-            <Select value={f.religiousPractice} onValueChange={(v) => set('religiousPractice', v)}>
-              <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-              <SelectContent>{RELIGIOUS_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-            </Select>
           </div>
           <div className="sm:col-span-2">
             <Label>Current Residence</Label>
@@ -476,7 +461,7 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                   <Label>Qualification Level</Label>
                   <Select value={edu.level} onValueChange={(v) => setEdu(idx, 'level', v)}>
                     <SelectTrigger><SelectValue placeholder="Select level" /></SelectTrigger>
-                    <SelectContent>{['10th (SSC)','12th (HSC)','Diploma',"Bachelor's (Pursuing)","Bachelor's (Completed)","Master's (Pursuing)","Master's (Completed)",'PhD (Pursuing)','PhD (Completed)','Professional (CA / CS / MBBS / LLB / B.Ed)','Other'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+                    <SelectContent>{EDUCATION_LEVEL_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
                   </Select>
                   {edu.level === 'Other' && <input type="text" value={edu.levelOther} onChange={(e) => setEdu(idx, 'levelOther', e.target.value)} placeholder="Enter your qualification" className={`${inputCls} mt-2`} />}
                 </div>
@@ -486,7 +471,7 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                       <Label>Degree Name</Label>
                       <Select value={edu.degreeType} onValueChange={(v) => setEdu(idx, 'degreeType', v)}>
                         <SelectTrigger><SelectValue placeholder="e.g. B.E., B.Tech" /></SelectTrigger>
-                        <SelectContent>{['B.E.','B.Tech','B.Sc','B.Com','B.A.','BBA','BCA','M.E.','M.Tech','M.Sc','M.Com','M.A.','MBA','MCA','MBBS','BDS','MD','MS (Medical)','LLB','LLM','CA','CS','CMA','B.Ed','M.Ed','PhD','Other'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+                        <SelectContent>{DEGREE_TYPE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
                       </Select>
                       {edu.degreeType === 'Other' && <input type="text" value={edu.degreeTypeOther} onChange={(e) => setEdu(idx, 'degreeTypeOther', e.target.value)} placeholder="Enter degree name" className={`${inputCls} mt-2`} />}
                     </div>
@@ -514,11 +499,11 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
         <SectionHeader icon={Briefcase} title="Employment" />
         <div className="mb-5">
           <Label>Employment Status</Label>
-          <ButtonGroup options={['Employed','Business Owner','Self-Employed','Student','Not Working']} value={f.employmentStatus} onChange={(v) => set('employmentStatus', v)} />
+          <ButtonGroup options={[...EMPLOYMENT_STATUS_OPTIONS]} value={f.employmentStatus} onChange={(v) => set('employmentStatus', v)} />
         </div>
         {(f.employmentStatus === 'Employed' || f.employmentStatus === 'Business Owner' || f.employmentStatus === 'Self-Employed') && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
-            <div><Label>Work Type</Label><ButtonGroup options={['Work from Office','Hybrid','Work from Home / Remote']} value={f.workType} onChange={(v) => set('workType', v)} /></div>
+            <div><Label>Work Type</Label><ButtonGroup options={[...WORK_TYPE_OPTIONS]} value={f.workType} onChange={(v) => set('workType', v)} /></div>
             <div>
               <Label>Weekly Off Days</Label>
               <div className="flex flex-wrap gap-2 mt-1">
@@ -556,7 +541,7 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div><Label>Designation</Label><input type="text" value={emp.designation} onChange={(e) => setEmp(idx, 'designation', e.target.value)} placeholder="e.g. Software Engineer" className={inputCls} /></div>
-                  <div><Label>Employer Type</Label><Select value={emp.employerType} onValueChange={(v) => setEmp(idx, 'employerType', v)}><SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger><SelectContent>{['Private Sector','Government / PSU','MNC','Defence / Paramilitary','NGO / Non-Profit'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select></div>
+                  <div><Label>Employer Type</Label><Select value={emp.employerType} onValueChange={(v) => setEmp(idx, 'employerType', v)}><SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger><SelectContent>{EMPLOYER_TYPE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select></div>
                   <div><Label>Company Name</Label><input type="text" value={emp.companyName} onChange={(e) => setEmp(idx, 'companyName', e.target.value)} placeholder="e.g. Amazon" className={inputCls} /></div>
                   <div><Label>Company Address</Label><input type="text" value={emp.companyAddress} onChange={(e) => setEmp(idx, 'companyAddress', e.target.value)} placeholder="e.g. Electronic City" className={inputCls} /></div>
                   <IncomeInput label="Annual Income" amount={emp.annualIncome} currency={emp.annualIncomeCurrency || 'INR'} onAmountChange={(v) => setEmp(idx, 'annualIncome', v)} onCurrencyChange={(v) => setEmp(idx, 'annualIncomeCurrency', v)} />
@@ -630,7 +615,7 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                   <div key={idx} className="relative border border-[#E5E7EB] dark:border-[#2d3148] rounded-xl p-4 bg-[#FAFAFA] dark:bg-[#1c1f2e]">
                     <button type="button" onClick={() => setIncomeSources((p) => p.filter((_, j) => j !== idx))} className="absolute top-3 right-3 w-6 h-6 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
                     <div className="grid grid-cols-2 gap-3">
-                      <div><Label>Source Type</Label><Select value={src.source} onValueChange={(v) => setSrc(idx, 'source', v)}><SelectTrigger><SelectValue placeholder="Select source" /></SelectTrigger><SelectContent>{['Rental Income','Agricultural Income','Freelance / Consulting','Investment / Dividends','Pension','Family Business Profit','Other'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select>{src.source === 'Other' && <input type="text" value={src.sourceOther} onChange={(e) => setSrc(idx, 'sourceOther', e.target.value)} placeholder="Specify source" className={`${inputCls} mt-2`} />}</div>
+                      <div><Label>Source Type</Label><Select value={src.source} onValueChange={(v) => setSrc(idx, 'source', v)}><SelectTrigger><SelectValue placeholder="Select source" /></SelectTrigger><SelectContent>{INCOME_SOURCE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select>{src.source === 'Other' && <input type="text" value={src.sourceOther} onChange={(e) => setSrc(idx, 'sourceOther', e.target.value)} placeholder="Specify source" className={`${inputCls} mt-2`} />}</div>
                       <IncomeInput label="Amount (per year)" amount={src.amount} currency={src.amountCurrency || 'INR'} onAmountChange={(v) => setSrc(idx, 'amount', v)} onCurrencyChange={(v) => setSrc(idx, 'amountCurrency', v)} placeholder="e.g. 120000" />
                     </div>
                   </div>
@@ -697,7 +682,7 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
                   </div>
                 </div>
                 <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
-                  <div><Label>Title</Label><TitleSelect value={sib.title} onChange={(v) => setSib(idx, 'title', v)} disabled={sib.isDeceased} /></div>
+                  <div><Label>Title</Label><TitleSelect value={sib.title} onChange={(v) => setSib(idx, 'title', v)} disabled={sib.isDeceased} className={titleSelectDarkCls} /></div>
                   <div><Label>Full Name</Label><input type="text" value={sib.name} onChange={(e) => setSib(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} /></div>
                   <div><Label>Occupation</Label><input type="text" value={sib.occupation} onChange={(e) => setSib(idx, 'occupation', e.target.value)} placeholder="e.g. Engineer at TCS" className={inputCls} /></div>
                   {!sib.isDeceased && <div className="col-span-2"><StoredPhoneInput label="Mobile Number" value={sib.mobile} onChange={(v) => setSib(idx, 'mobile', v)} placeholder="Phone number" /></div>}
@@ -718,7 +703,7 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
                       <DeceasedToggle compact checked={Boolean(sib.spouseIsDeceased)} onChange={(checked) => setDeceasedWithLateTitle((field, value) => setSib(idx, field, value), 'spouseTitle', 'spouseIsDeceased', checked)} />
                     </div>
                     <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
-                      <div><Label>Title</Label><TitleSelect value={sib.spouseTitle} onChange={(v) => setSib(idx, 'spouseTitle', v)} disabled={sib.spouseIsDeceased} /></div>
+                      <div><Label>Title</Label><TitleSelect value={sib.spouseTitle} onChange={(v) => setSib(idx, 'spouseTitle', v)} disabled={sib.spouseIsDeceased} className={titleSelectDarkCls} /></div>
                       <div><Label>Spouse Name</Label><input type="text" value={sib.spouseName} onChange={(e) => setSib(idx, 'spouseName', e.target.value)} placeholder="Full name" className={inputCls} /></div>
                       <div><Label>Occupation</Label><input type="text" value={sib.spouseOccupation} onChange={(e) => setSib(idx, 'spouseOccupation', e.target.value)} placeholder="e.g. Doctor" className={inputCls} /></div>
                       {!sib.spouseIsDeceased && <div className="col-span-2"><StoredPhoneInput label="Spouse Mobile" value={sib.spouseMobile} onChange={(v) => setSib(idx, 'spouseMobile', v)} placeholder="Phone number" /></div>}
@@ -730,7 +715,7 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
                       <DeceasedToggle compact checked={Boolean(sib.filIsDeceased)} onChange={(checked) => setDeceasedWithLateTitle((field, value) => setSib(idx, field, value), 'filTitle', 'filIsDeceased', checked)} />
                     </div>
                     <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
-                      <div><Label>Title</Label><TitleSelect value={sib.filTitle} onChange={(v) => setSib(idx, 'filTitle', v)} disabled={sib.filIsDeceased} /></div>
+                      <div><Label>Title</Label><TitleSelect value={sib.filTitle} onChange={(v) => setSib(idx, 'filTitle', v)} disabled={sib.filIsDeceased} className={titleSelectDarkCls} /></div>
                       <div><Label>Full Name</Label><input type="text" value={sib.filName} onChange={(e) => setSib(idx, 'filName', e.target.value)} placeholder="Full name" className={inputCls} /></div>
                       <div><Label>Occupation</Label><input type="text" value={sib.filOccupation} onChange={(e) => setSib(idx, 'filOccupation', e.target.value)} placeholder="e.g. Retired Government Officer" className={inputCls} /></div>
                       {!sib.filIsDeceased && <div className="col-span-2"><StoredPhoneInput label="Mobile Number" value={sib.filMobile} onChange={(v) => setSib(idx, 'filMobile', v)} placeholder="Phone number" /></div>}
@@ -822,7 +807,6 @@ export function EditProfileScreen() {
   /* ── Form state (flat scalars) ── */
   const [f, setF] = useState({
     maritalStatus: '', community: '', gotra: '', gotraOther: '', kuldevi: '', kuldeviOther: '',
-    motherTongue: '', motherTongueOther: '', religiousPractice: '',
     ...emptyLocationFields('current'),
     about: '', expectations: [], expectationsOther: '',
     birthName: '', birthPlace: '', birthLatitude: null, birthLongitude: null, birthTime: '',
@@ -972,13 +956,17 @@ export function EditProfileScreen() {
         if (cancelled) return;
         setProfileId(p.id);
         {
-          const owner = p.candidateUser || p.createdByUser || null;
+          const me = (
+            (p.candidateUser?.id === user?.id && p.candidateUser)
+            || (p.createdByUser?.id === user?.id && p.createdByUser)
+            || null
+          );
           setContactInfo({
-            email: owner?.email || p.candidateEmail || user?.email || '',
-            phone: owner?.phone || p.candidatePhone || user?.phone || '',
-            phoneCountryCode: owner?.phoneCountryCode || p.candidatePhoneCountryCode || '91',
-            emailVerified: Boolean(owner?.emailVerified),
-            phoneVerified: Boolean(owner?.phoneVerified || p.candidatePhoneVerified),
+            email: me?.email || user?.email || '',
+            phone: me?.phone || user?.phone || '',
+            phoneCountryCode: me?.phoneCountryCode || user?.phoneCountryCode || '91',
+            emailVerified: Boolean(me?.emailVerified ?? user?.emailVerified),
+            phoneVerified: Boolean(me?.phoneVerified ?? user?.phoneVerified),
           });
         }
         setF({
@@ -988,9 +976,6 @@ export function EditProfileScreen() {
           gotraOther:          p.gotraOther          || '',
           kuldevi:             p.kuldevi             || '',
           kuldeviOther:        '',
-          motherTongue:        p.motherTongue        || '',
-          motherTongueOther:   p.motherTongueOther   || '',
-          religiousPractice:   p.religiousPractice   || '',
           currentCity:         p.currentCity         || '',
           currentCityOther:    p.currentCityOther    || '',
           currentState:        p.currentState        || '',
@@ -1142,9 +1127,6 @@ export function EditProfileScreen() {
           gotra:             f.gotra             || undefined,
           gotraOther:        f.gotraOther        || undefined,
           kuldevi:           f.kuldevi           || undefined,
-          motherTongue:      f.motherTongue      || undefined,
-          motherTongueOther: f.motherTongueOther || undefined,
-          religiousPractice: f.religiousPractice || undefined,
           about:             f.about             || undefined,
           expectations:      f.expectations?.length > 0 ? f.expectations : undefined,
           expectationsOther: f.expectationsOther || undefined,
@@ -1298,6 +1280,10 @@ export function EditProfileScreen() {
   const stepTitles = ['Tell Us About Yourself', 'Personal Details', 'Career & Education', 'Family Background'];
   const stepDescs  = ['Cultural identity, kundali, bio & partner preferences', 'Physical, lifestyle, hobbies & interests', 'Education, employment & income', 'Parents, grandparents, siblings & relatives'];
   const completionPct = estimateEditCompletion({ f, photos, hobbies, educations, siblings, contactInfo });
+  const matchingGaps = getMissingSignupConfirmFields(f);
+  const matchingGapLabels = matchingGaps
+    .map((key) => MATCHING_FIELD_LABELS[key] || key)
+    .join(', ');
   const needsEmailVerify = Boolean(contactInfo.email) && !contactInfo.emailVerified;
   const needsPhoneVerify = Boolean(contactInfo.phone) && !contactInfo.phoneVerified;
   const aadhaarNeedsUpload = ['DOCUMENT_PENDING', 'REJECTED', 'ON_HOLD'].includes(verificationStatus);
@@ -1448,6 +1434,23 @@ export function EditProfileScreen() {
 
             {/* Form column */}
             <div className="flex-1 min-w-0 space-y-4">
+              {matchingGaps.length > 0 && (
+                <div className="bg-[#FFF7ED] dark:bg-[#2a2218] rounded-2xl p-4 sm:p-5 border border-[#FDBA74]/60 dark:border-[#7c4a1e]">
+                  <p className="text-sm font-semibold text-[#9A3412] dark:text-[#fdba74]">Finish your profile</p>
+                  <p className="mt-1 text-sm text-[#B45309] dark:text-[#fcd9a8]">
+                    Add {matchingGapLabels} so matching and kundali can work. Step 1 (About) covers these fields.
+                  </p>
+                  {step !== 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setStep(1)}
+                      className="mt-3 min-h-[40px] px-3.5 rounded-xl text-sm font-semibold text-white bg-[#6B1428]"
+                    >
+                      Continue setup
+                    </button>
+                  )}
+                </div>
+              )}
               {/* Completion / verify banner */}
               <div className="bg-white dark:bg-[#1c1f2e] rounded-2xl p-4 sm:p-5 shadow-[0_4px_24px_rgba(0,0,0,0.06)] border border-transparent dark:border-[#2d3148]">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">

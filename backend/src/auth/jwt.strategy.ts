@@ -7,6 +7,8 @@ import { PrismaService } from '../prisma/prisma.service';
 export interface JwtPayload {
   sub: string;   // userId
   role: Role;
+  /** Session stamp — must match User.tokenVersion */
+  tv?: number;
 }
 
 export interface AuthenticatedUser {
@@ -37,11 +39,17 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         role: true,
         isActive: true,
         isBanned: true,
+        tokenVersion: true,
       },
     });
 
     if (!user || user.isBanned || !user.isActive) {
       throw new UnauthorizedException('Session invalid. Please sign in again.');
+    }
+
+    const tokenVersion = Number(payload.tv ?? 0);
+    if (tokenVersion !== user.tokenVersion) {
+      throw new UnauthorizedException('Session expired. Please sign in again.');
     }
 
     return { userId: user.id, role: user.role as Role };

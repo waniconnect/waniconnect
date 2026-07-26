@@ -1,0 +1,196 @@
+import {
+  getAccountScreenCopy,
+  getAccountScreens,
+  getCreatorRelationQuickOptions,
+  getPairedNameLabels,
+  genderFromProfileFor,
+  genderFromCreatorRelation,
+  partsToIso,
+} from './SignupFlowShell';
+
+describe('getAccountScreens', () => {
+  it('gives Self name → gender → birthday → contact → codes → password', () => {
+    expect(getAccountScreens('Self', 'creator')).toEqual([
+      'identity', 'gender', 'dob', 'contact', 'verify', 'password',
+    ]);
+  });
+
+  it('collects both names on the creator pass and skips identity on the candidate pass', () => {
+    expect(getAccountScreens('Son', 'creator')).toEqual(['identity', 'contact', 'verify', 'password']);
+    expect(getAccountScreens('Son', 'candidate')).toEqual(['contact', 'dob']);
+  });
+
+  it('skips candidate gender when Son/Daughter/Brother/Sister already implies it', () => {
+    for (const profileFor of ['Son', 'Daughter', 'Brother', 'Sister']) {
+      expect(getAccountScreens(profileFor, 'candidate')).not.toContain('gender');
+    }
+  });
+
+  it('asks candidate gender only for Other (friend / relative)', () => {
+    expect(getAccountScreens('Other', 'candidate')).toEqual(['contact', 'gender', 'dob']);
+  });
+
+  it('never asks the invited candidate for verification, password, or a second name screen', () => {
+    for (const profileFor of ['Son', 'Daughter', 'Brother', 'Sister', 'Other']) {
+      const screens = getAccountScreens(profileFor, 'candidate');
+      expect(screens).not.toContain('verify');
+      expect(screens).not.toContain('password');
+      expect(screens).not.toContain('identity');
+    }
+  });
+
+  it('does not use a separate creatorAbout screen — relation is on identity', () => {
+    for (const profileFor of ['Son', 'Daughter', 'Brother', 'Sister', 'Other']) {
+      expect(getAccountScreens(profileFor, 'creator')).not.toContain('creatorAbout');
+    }
+    expect(getAccountScreens('Self', 'creator')).not.toContain('creatorAbout');
+  });
+
+  it('collects contact details before verification for the account being created', () => {
+    for (const [profileFor, phase] of [['Self', 'creator'], ['Son', 'creator']]) {
+      const screens = getAccountScreens(profileFor, phase);
+      expect(screens.indexOf('contact')).toBeLessThan(screens.indexOf('verify'));
+    }
+  });
+});
+
+describe('genderFromProfileFor', () => {
+  it('infers Male/Female from Son/Daughter/Brother/Sister', () => {
+    expect(genderFromProfileFor('Son')).toBe('Male');
+    expect(genderFromProfileFor('Brother')).toBe('Male');
+    expect(genderFromProfileFor('Daughter')).toBe('Female');
+    expect(genderFromProfileFor('Sister')).toBe('Female');
+  });
+
+  it('returns empty for Self and Other so the UI can ask', () => {
+    expect(genderFromProfileFor('Self')).toBe('');
+    expect(genderFromProfileFor('Other')).toBe('');
+  });
+});
+
+describe('getPairedNameLabels', () => {
+  it('uses Father and Daughter when the creator relation is known', () => {
+    expect(getPairedNameLabels('Daughter', '', 'Father')).toEqual({
+      creator: "Father's name",
+      candidate: "Daughter's name",
+    });
+  });
+
+  it('uses Mother and Son when the creator relation is known', () => {
+    expect(getPairedNameLabels('Son', '', 'Mother')).toEqual({
+      creator: "Mother's name",
+      candidate: "Son's name",
+    });
+  });
+
+  it('falls back to Your name until a relation is chosen', () => {
+    expect(getPairedNameLabels('Daughter', '', '')).toEqual({
+      creator: 'Your name',
+      candidate: "Daughter's name",
+    });
+  });
+
+  it('uses the custom Other label for the candidate field', () => {
+    expect(getPairedNameLabels('Other', 'Cousin', 'Guardian')).toEqual({
+      creator: 'Your name',
+      candidate: "Cousin's name",
+    });
+  });
+});
+
+describe('getCreatorRelationQuickOptions', () => {
+  it('offers parent options for Son and Daughter', () => {
+    expect(getCreatorRelationQuickOptions('Daughter')).toEqual(['Father', 'Mother', 'Guardian']);
+    expect(getCreatorRelationQuickOptions('Son')).toEqual(['Father', 'Mother', 'Guardian']);
+  });
+
+  it('offers sibling options for Brother and Sister', () => {
+    expect(getCreatorRelationQuickOptions('Brother')).toEqual(['Brother', 'Sister', 'Guardian']);
+  });
+
+  it('returns null for Self and Other so the full picker stays elsewhere', () => {
+    expect(getCreatorRelationQuickOptions('Self')).toBeNull();
+    expect(getCreatorRelationQuickOptions('Other')).toBeNull();
+  });
+});
+
+describe('genderFromCreatorRelation', () => {
+  it('implies Female for Mother, Sister, and Aunt', () => {
+    expect(genderFromCreatorRelation('Mother')).toBe('Female');
+    expect(genderFromCreatorRelation('Sister')).toBe('Female');
+    expect(genderFromCreatorRelation('Aunt (Kaki)')).toBe('Female');
+    expect(genderFromCreatorRelation('Aunt (Mami)')).toBe('Female');
+  });
+
+  it('implies Male for Father, Brother, and Uncle', () => {
+    expect(genderFromCreatorRelation('Father')).toBe('Male');
+    expect(genderFromCreatorRelation('Brother')).toBe('Male');
+    expect(genderFromCreatorRelation('Uncle (Kaka)')).toBe('Male');
+    expect(genderFromCreatorRelation('Uncle (Mama)')).toBe('Male');
+  });
+
+  it('leaves gender open for Guardian, Friend, and Other', () => {
+    expect(genderFromCreatorRelation('Guardian')).toBe('');
+    expect(genderFromCreatorRelation('Friend')).toBe('');
+    expect(genderFromCreatorRelation('Other')).toBe('');
+    expect(genderFromCreatorRelation('')).toBe('');
+  });
+});
+
+describe('getAccountScreenCopy', () => {
+  it('titles the paired Non-Self identity screen with both people', () => {
+    const copy = getAccountScreenCopy('identity', { profileFor: 'Daughter', phase: 'creator' });
+    expect(copy.title).toBe("Your name and your daughter's");
+  });
+
+  it('keeps Self identity in first person', () => {
+    const copy = getAccountScreenCopy('identity', { profileFor: 'Self', phase: 'creator' });
+    expect(copy.title).toBe("What's your name?");
+  });
+
+  it('uses the custom relation label for Other contact', () => {
+    const copy = getAccountScreenCopy('contact', {
+      profileFor: 'Other',
+      profileForOther: 'Cousin',
+      phase: 'candidate',
+    });
+    expect(copy.title).toBe('How can we reach Cousin?');
+  });
+
+  it('falls back to a neutral noun when Other has no label yet', () => {
+    const copy = getAccountScreenCopy('contact', { profileFor: 'Other', phase: 'candidate' });
+    expect(copy.title).toBe('How can we reach the candidate?');
+  });
+
+  it('addresses Self in first person on every screen', () => {
+    for (const screen of getAccountScreens('Self', 'creator')) {
+      const copy = getAccountScreenCopy(screen, { profileFor: 'Self', phase: 'creator' });
+      expect(copy.title).not.toMatch(/candidate/i);
+      expect(copy.title.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('always returns a title for an unknown screen rather than throwing', () => {
+    expect(getAccountScreenCopy('unknown', { profileFor: 'Self', phase: 'creator' }).title).toBeTruthy();
+  });
+});
+
+describe('partsToIso', () => {
+  it('builds an ISO date from padded and unpadded parts', () => {
+    expect(partsToIso({ day: '7', month: '3', year: '1995' })).toBe('1995-03-07');
+    expect(partsToIso({ day: '07', month: '03', year: '1995' })).toBe('1995-03-07');
+  });
+
+  it('returns empty until all three parts are present', () => {
+    expect(partsToIso({ day: '07', month: '03', year: '' })).toBe('');
+    expect(partsToIso({ day: '07', month: '03', year: '199' })).toBe('');
+    expect(partsToIso({ day: '', month: '03', year: '1995' })).toBe('');
+  });
+
+  it('rejects dates that do not exist on the calendar', () => {
+    expect(partsToIso({ day: '31', month: '02', year: '1995' })).toBe('');
+    expect(partsToIso({ day: '29', month: '02', year: '1995' })).toBe('');
+    expect(partsToIso({ day: '29', month: '02', year: '1996' })).toBe('1996-02-29');
+    expect(partsToIso({ day: '01', month: '13', year: '1995' })).toBe('');
+  });
+});

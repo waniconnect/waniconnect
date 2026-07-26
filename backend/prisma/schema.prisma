@@ -34,6 +34,11 @@ enum InviteStatus {
   EXPIRED
 }
 
+enum InviteOtpChannel {
+  EMAIL
+  WHATSAPP
+}
+
 enum OtpPurpose {
   EMAIL_VERIFY
   PHONE_VERIFY
@@ -214,6 +219,8 @@ model User {
   phoneCountryCode String? @default("91")
   phoneVerified Boolean  @default(false)
   emailVerified Boolean  @default(false)
+  /// Bumped on password reset/change so existing JWTs stop validating.
+  tokenVersion  Int      @default(0)
   /// Unverified accounts remain login-capable but matching access is held after this deadline.
   contactVerificationDeadline DateTime?
   verificationHeldAt DateTime?
@@ -801,19 +808,23 @@ model ProfileAddress {
 }
 
 model ProfileInvite {
-  id            String       @id @default(cuid())
-  senderId      String
-  sender        User         @relation("InviteSender", fields: [senderId], references: [id])
-  profileId     String       @unique
-  profile       Profile      @relation(fields: [profileId], references: [id])
-  token         String       @unique @default(cuid())
-  status        InviteStatus @default(PENDING)
-  invitePhone   String?
-  inviteEmail   String?
-  otpVerifiedAt DateTime?
-  expiresAt     DateTime
-  acceptedAt    DateTime?
-  createdAt     DateTime     @default(now())
+  id                  String       @id @default(cuid())
+  senderId            String
+  sender              User         @relation("InviteSender", fields: [senderId], references: [id])
+  profileId           String       @unique
+  profile             Profile      @relation(fields: [profileId], references: [id])
+  token               String       @unique @default(cuid())
+  status              InviteStatus @default(PENDING)
+  invitePhone         String?
+  inviteEmail         String?
+  otpVerifiedAt       DateTime?
+  emailOtpVerifiedAt  DateTime?
+  phoneOtpVerifiedAt  DateTime?
+  expiresAt           DateTime
+  acceptedAt          DateTime?
+  lastSentAt          DateTime?
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
 
   inviteOtps    InviteOtp[]
 
@@ -1110,30 +1121,39 @@ model KundaliMatch {
 }
 
 model InviteOtp {
-  id        String        @id @default(cuid())
+  id        String           @id @default(cuid())
   inviteId  String
-  invite    ProfileInvite @relation(fields: [inviteId], references: [id])
+  invite    ProfileInvite    @relation(fields: [inviteId], references: [id])
+  channel   InviteOtpChannel @default(EMAIL)
   code      String
   expiresAt DateTime
-  used      Boolean       @default(false)
-  createdAt DateTime      @default(now())
+  used      Boolean          @default(false)
+  createdAt DateTime         @default(now())
 
+  @@index([inviteId, channel, createdAt])
   @@map("invite_otps")
 }
 
 model OtpCode {
-  id        String     @id @default(cuid())
-  userId    String?
-  user      User?      @relation(fields: [userId], references: [id])
-  phone     String?    // for pre-signup phone verification (no userId yet)
+  id           String     @id @default(cuid())
+  userId       String?
+  user         User?      @relation(fields: [userId], references: [id])
+  phone        String?    // for pre-signup phone verification (no userId yet)
   phoneCountryCode String?
-  email     String?    // for pre-signup email verification
-  purpose   OtpPurpose
-  code      String
-  expiresAt DateTime
-  used      Boolean    @default(false)
-  createdAt DateTime   @default(now())
+  email        String?    // for pre-signup email verification
+  purpose      OtpPurpose
+  /// SHA-256 hex of the OTP (never store plaintext).
+  code         String
+  attemptCount Int        @default(0)
+  expiresAt    DateTime
+  used         Boolean    @default(false)
+  /// Set when a signup proof token consumes this verified OTP.
+  consumedAt   DateTime?
+  createdAt    DateTime   @default(now())
 
+  @@index([email, purpose, createdAt])
+  @@index([phone, phoneCountryCode, purpose, createdAt])
+  @@index([userId, purpose, createdAt])
   @@map("otp_codes")
 }
 

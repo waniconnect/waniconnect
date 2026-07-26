@@ -1,14 +1,12 @@
 import { Bell, MessageCircle, Star, UserPlus, UserX } from 'lucide-react';
+import { buildProfilePath, slugifyProfileName } from '../profile/profileNavPath';
 
+/** @deprecated Prefer buildProfilePath for in-app navigation */
 export function toProfileSlug(name) {
-  if (!name) return 'profile';
-  return String(name)
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-') || 'profile';
+  return slugifyProfileName(name);
 }
+
+export { buildProfilePath };
 
 function isDeniedInterestNotification(notificationOrType, titleOverride = '', messageOverride = '') {
   if (notificationOrType && typeof notificationOrType === 'object') {

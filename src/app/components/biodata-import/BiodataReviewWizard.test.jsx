@@ -7,22 +7,22 @@ import {
 
 const proposals = [
   {
-    path: 'community',
-    label: 'Community',
+    path: 'height',
+    label: 'Height',
     section: 1,
-    group: 'Culture and residence',
+    group: 'Physical attributes',
     control: 'select',
     valueType: 'string',
-    options: ['Ladshakhiya Wani'],
-    value: 'Ladshakhiya Wani',
+    options: ["5'6\"", "5'8\""],
+    value: "5'6\"",
     currentValue: '',
     confidence: 0.98,
-    sourceText: 'Community: Ladshakhiya Wani',
+    sourceText: 'Height: 5\'6"',
   },
   {
     path: 'educations[0].degreeType',
     label: 'Degree name',
-    section: 3,
+    section: 2,
     group: 'Education',
     control: 'select',
     valueType: 'string',
@@ -59,8 +59,8 @@ describe('BiodataReviewWizard', () => {
       <BiodataReviewWizard
         proposals={proposals}
         existingRows={{}}
-        selected={new Set(['community'])}
-        values={{ community: 'Ladshakhiya Wani' }}
+        selected={new Set(['height'])}
+        values={{ height: "5'6\"" }}
         step={1}
         onStepChange={jest.fn()}
         onToggle={jest.fn()}
@@ -68,14 +68,14 @@ describe('BiodataReviewWizard', () => {
       />,
     );
 
-    expect(text('Culture & Birth')).toBe(true);
+    expect(text('Personal')).toBe(true);
     expect(text('Degree name')).toBe(false);
-    const select = container.querySelector('select[aria-label="Community"]');
+    const select = container.querySelector('select[aria-label="Height"]');
     act(() => {
       select.value = '';
       select.dispatchEvent(new Event('change', { bubbles: true }));
     });
-    expect(onChange).toHaveBeenCalledWith('community', '');
+    expect(onChange).toHaveBeenCalledWith('height', '');
   });
 
   it('renders repeatable education as a coherent card with existing rows', () => {
@@ -85,7 +85,7 @@ describe('BiodataReviewWizard', () => {
         existingRows={{ educations: [{ id: 'edu-1', degreeType: 'B.Com', collegeName: 'Pune University' }] }}
         selected={new Set(['educations[0].degreeType'])}
         values={{ 'educations[0].degreeType': 'MBA' }}
-        step={3}
+        step={2}
         onStepChange={jest.fn()}
         onToggle={jest.fn()}
         onChange={jest.fn()}
@@ -101,7 +101,7 @@ describe('BiodataReviewWizard', () => {
       {
         path: 'relatives[0].category',
         label: 'Relationship category',
-        section: 4,
+        section: 3,
         group: 'Extended family',
         control: 'select',
         valueType: 'string',
@@ -114,7 +114,7 @@ describe('BiodataReviewWizard', () => {
       {
         path: 'relatives[0].customRelation',
         label: 'Other relationship',
-        section: 4,
+        section: 3,
         group: 'Extended family',
         control: 'text',
         valueType: 'string',
@@ -125,7 +125,7 @@ describe('BiodataReviewWizard', () => {
       {
         path: 'relatives[0].name',
         label: 'Relative name',
-        section: 4,
+        section: 3,
         group: 'Extended family',
         control: 'text',
         valueType: 'string',
@@ -144,7 +144,7 @@ describe('BiodataReviewWizard', () => {
           'relatives[0].customRelation': '',
           'relatives[0].name': 'Rajesh Patil',
         }}
-        step={4}
+        step={3}
         onStepChange={jest.fn()}
         onToggle={jest.fn()}
         onChange={jest.fn()}
@@ -162,7 +162,7 @@ describe('BiodataReviewWizard', () => {
       {
         path: 'fatherName',
         label: 'Father name',
-        section: 4,
+        section: 3,
         group: 'Parents',
         control: 'text',
         valueType: 'string',
@@ -172,7 +172,7 @@ describe('BiodataReviewWizard', () => {
       {
         path: 'paternalGrandName',
         label: 'Paternal grandfather name',
-        section: 4,
+        section: 3,
         group: 'Grandfathers',
         control: 'text',
         valueType: 'string',
@@ -182,7 +182,7 @@ describe('BiodataReviewWizard', () => {
       {
         path: 'relatives[0].category',
         label: 'Relationship category',
-        section: 4,
+        section: 3,
         group: 'Extended family',
         control: 'select',
         valueType: 'string',
@@ -193,7 +193,7 @@ describe('BiodataReviewWizard', () => {
       {
         path: 'relatives[0].name',
         label: 'Relative name',
-        section: 4,
+        section: 3,
         group: 'Extended family',
         control: 'text',
         valueType: 'string',
@@ -203,7 +203,7 @@ describe('BiodataReviewWizard', () => {
       {
         path: 'relatives[1].category',
         label: 'Relationship category',
-        section: 4,
+        section: 3,
         group: 'Extended family',
         control: 'select',
         valueType: 'string',
@@ -214,7 +214,7 @@ describe('BiodataReviewWizard', () => {
       {
         path: 'relatives[1].name',
         label: 'Relative name',
-        section: 4,
+        section: 3,
         group: 'Extended family',
         control: 'text',
         valueType: 'string',
@@ -228,7 +228,7 @@ describe('BiodataReviewWizard', () => {
         existingRows={{}}
         selected={new Set(family.map((item) => item.path))}
         values={Object.fromEntries(family.map((item) => [item.path, item.value]))}
-        step={4}
+        step={3}
         onStepChange={jest.fn()}
         onToggle={jest.fn()}
         onChange={jest.fn()}
@@ -257,7 +257,7 @@ describe('BiodataReviewWizard', () => {
       {
         path: 'motherName',
         label: 'Mother name',
-        section: 4,
+        section: 3,
         group: 'Parents',
         control: 'text',
         valueType: 'string',
@@ -267,7 +267,7 @@ describe('BiodataReviewWizard', () => {
       {
         path: 'motherOccupation',
         label: 'Mother occupation',
-        section: 4,
+        section: 3,
         group: 'Parents',
         control: 'text',
         valueType: 'string',
@@ -277,7 +277,7 @@ describe('BiodataReviewWizard', () => {
       {
         path: 'siblings[0].type',
         label: 'Sibling type',
-        section: 4,
+        section: 3,
         group: 'Siblings',
         control: 'button-group',
         valueType: 'string',
@@ -288,7 +288,7 @@ describe('BiodataReviewWizard', () => {
       {
         path: 'siblings[0].name',
         label: 'Sibling name',
-        section: 4,
+        section: 3,
         group: 'Siblings',
         control: 'text',
         valueType: 'string',
@@ -299,7 +299,7 @@ describe('BiodataReviewWizard', () => {
       {
         path: 'siblings[0].city',
         label: 'Sibling city',
-        section: 4,
+        section: 3,
         group: 'Siblings',
         control: 'text',
         valueType: 'string',
@@ -310,7 +310,7 @@ describe('BiodataReviewWizard', () => {
       {
         path: 'siblings[0].isMarried',
         label: 'Sibling is married',
-        section: 4,
+        section: 3,
         group: 'Siblings',
         control: 'toggle',
         valueType: 'boolean',
@@ -324,7 +324,7 @@ describe('BiodataReviewWizard', () => {
         existingRows={{}}
         selected={new Set(['motherName', 'siblings[0].name'])}
         values={Object.fromEntries(family.map((item) => [item.path, item.value]))}
-        step={4}
+        step={3}
         onStepChange={jest.fn()}
         onToggle={jest.fn()}
         onChange={jest.fn()}
@@ -351,12 +351,12 @@ describe('BiodataReviewWizard', () => {
     render(
       <BiodataReviewSummary
         proposals={proposals}
-        selected={new Set(['community'])}
-        values={{ community: 'Ladshakhiya Wani' }}
+        selected={new Set(['height'])}
+        values={{ height: "5'6\"" }}
       />,
     );
     expect(text('Ready to update your profile')).toBe(true);
-    expect(container.textContent).toContain('Community: Ladshakhiya Wani');
-    expect((container.textContent.match(/0 confirmed details/g) || [])).toHaveLength(3);
+    expect(container.textContent).toContain("Height: 5'6\"");
+    expect((container.textContent.match(/0 confirmed details/g) || [])).toHaveLength(2);
   });
 });

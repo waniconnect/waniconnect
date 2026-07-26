@@ -1,5 +1,11 @@
 import { Country } from 'country-state-city';
-import { parsePhoneNumberFromString } from 'libphonenumber-js/max';
+import {
+  getCountries,
+  getCountryCallingCode,
+  getExampleNumber,
+  parsePhoneNumberFromString,
+} from 'libphonenumber-js/max';
+import examples from 'libphonenumber-js/mobile/examples';
 
 let phoneCodesCache = null;
 
@@ -64,6 +70,31 @@ export function parseInternationalPhone(countryCode, nationalNumber) {
 
 export function isValidInternationalPhone(countryCode, nationalNumber) {
   return Boolean(parseInternationalPhone(countryCode, nationalNumber));
+}
+
+/**
+ * Short national-number hint for the selected calling code (WhatsApp / OTP fields).
+ */
+export function getWhatsAppFormatHint(countryCode) {
+  const code = normalizeCountryCodeDigits(countryCode);
+  if (!code) return 'Enter a valid WhatsApp number for this country.';
+
+  try {
+    const iso = getCountries().find((country) => getCountryCallingCode(country) === code);
+    if (!iso) {
+      return 'Enter the national WhatsApp number for this country code.';
+    }
+    const example = getExampleNumber(iso, examples);
+    if (!example) {
+      return 'Enter a valid WhatsApp number for this country.';
+    }
+    const digits = String(example.nationalNumber || '').length;
+    return digits
+      ? `WhatsApp · usually ${digits} digits (e.g. ${example.formatNational()})`
+      : `WhatsApp · e.g. ${example.formatNational()}`;
+  } catch {
+    return 'Enter a valid WhatsApp number for this country.';
+  }
 }
 
 export function combinePhoneParts(countryCode, nationalNumber) {

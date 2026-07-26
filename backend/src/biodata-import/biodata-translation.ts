@@ -3,9 +3,8 @@
  *
  * Gemini already returns human-quality English for everything it reads (nameEnglish,
  * cityEnglish, occupationEnglish...). Sticky-OCR proposals are still raw Devanagari, so
- * running them through the mechanical transliterator yields spellings like "Samanerakara"
- * where Gemini said "Samnerkar". We therefore harvest Gemini's own wording into a lexicon
- * and use `transliterateIndicToEnglish` only for words Gemini never produced English for.
+ * we harvest Gemini's own wording into a lexicon and apply it word/phrase-wise.
+ * Uncovered Devanagari is left unchanged — there is no mechanical transliterator fallback.
  */
 
 import { ExtractedProposal } from './biodata-field-catalog';
@@ -40,8 +39,8 @@ function meaningfulTokens(text: string): string[] {
 }
 
 /**
- * Vowel-free spelling skeleton so transliterator output and Gemini spelling of the same
- * word compare equal: "Samanerakara" and "Samnerkar" both reduce to "smnrkr".
+ * Vowel-free spelling skeleton so Gemini spelling of the same word can match
+ * during lexicon alignment (internal scoring only — not used as output).
  */
 function consonantSkeleton(word: string): string {
   return String(word || '')
@@ -56,6 +55,7 @@ function consonantSkeleton(word: string): string {
 }
 
 function tokenSimilarity(indicToken: string, englishToken: string): number {
+  // Internal alignment aid only — never used to invent English for profile values.
   const left = consonantSkeleton(transliterateIndicToEnglish(indicToken, { titleCase: false }));
   const right = consonantSkeleton(englishToken);
   if (!left || !right) return left === right ? 1 : 0;
@@ -125,13 +125,13 @@ export function buildTranslationLexicon(proposals: ExtractedProposal[] = []): Tr
 }
 
 /**
- * Renders a value in English, preferring Gemini's own spelling per word and falling back to
- * mechanical transliteration only for words the lexicon does not cover.
+ * Renders a value in English using only Gemini's harvested lexicon.
+ * Words/phrases Gemini never translated stay as-is (no mechanical transliteration).
  */
 export function toEnglishText(
   value: string,
   lexicon?: TranslationLexicon,
-  options: { titleCase?: boolean } = {},
+  _options: { titleCase?: boolean } = {},
 ): string {
   const text = String(value ?? '');
   if (!containsDevanagari(text)) return text;
@@ -141,16 +141,17 @@ export function toEnglishText(
     if (phrase) return phrase;
   }
 
-  const rendered = text.replace(/\S+/g, (token) => {
+  return text.replace(/\S+/g, (token) => {
     if (!containsDevanagari(token)) return token;
     const core = stripEdgePunctuation(token);
-    const english = core ? lexicon?.get(lexiconKey(core)) : undefined;
+    const english = (core ? lexicon?.get(lexiconKey(core)) : undefined)
+      || lexicon?.get(lexiconKey(token));
     if (!english) return token;
-    const start = token.indexOf(core);
-    const prefix = token.slice(0, start);
-    const suffix = token.slice(start + core.length);
+    const start = token.indexOf(core || token);
+    const prefix = start >= 0 ? token.slice(0, start) : '';
+    const suffix = start >= 0 ? token.slice(start + (core || token).length) : '';
+    // Drop leftover Devanagari matras/punctuation once Gemini English is applied.
+    if (!/[A-Za-z0-9]/.test(`${prefix}${suffix}`)) return english;
     return `${prefix}${english}${suffix}`;
   });
-
-  return transliterateIndicToEnglish(rendered, options);
 }

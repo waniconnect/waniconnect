@@ -17,6 +17,7 @@ export function ProfileVerificationRoute() {
       };
     }
 
+    setState((previous) => ({ ...previous, loading: true }));
     getVerificationStatus()
       .then((result) => {
         if (active) {
@@ -32,7 +33,7 @@ export function ProfileVerificationRoute() {
     return () => {
       active = false;
     };
-  }, [user?.role]);
+  }, [user?.role, location.pathname]);
 
   if (state.loading) {
     return (

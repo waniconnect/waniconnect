@@ -10,6 +10,7 @@ import {
   compareProfiles,
   createIntro,
 } from '../../services/communityService';
+import { formatMoney } from '../../config/constants';
 
 const BRAND = '#6B1428';
 
@@ -189,7 +190,7 @@ export function CommunityMatchScreen() {
             <FieldRow label="Manglik" a={compare.a.manglik} b={compare.b.manglik} />
             <FieldRow label="Gotra" a={compare.a.gotra} b={compare.b.gotra} />
             <FieldRow label="Occupation" a={compare.a.occupation} b={compare.b.occupation} />
-            <FieldRow label="Income" a={compare.a.annualIncome} b={compare.b.annualIncome} />
+            <FieldRow label="Income" a={formatMoney(compare.a.annualIncome, compare.a.annualIncomeCurrency)} b={formatMoney(compare.b.annualIncome, compare.b.annualIncomeCurrency)} />
             <FieldRow label="Completion" a={`${compare.a.completion}%`} b={`${compare.b.completion}%`} />
             <FieldRow label="Brought by" a={compare.a.originManager?.groupName} b={compare.b.originManager?.groupName} />
 

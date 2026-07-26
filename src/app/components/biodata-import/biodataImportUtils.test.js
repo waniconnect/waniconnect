@@ -7,18 +7,18 @@ import {
 
 describe('biodata import review helpers', () => {
   const proposals = [
-    { path: 'fatherName', section: 5, selectedByDefault: false },
-    { path: 'candidateFullName', section: 1, selectedByDefault: true },
-    { path: 'occupation', section: 4, selectedByDefault: true },
+    { path: 'fatherName', section: 3, selectedByDefault: false },
+    { path: 'height', section: 1, selectedByDefault: true },
+    { path: 'occupation', section: 2, selectedByDefault: true },
   ];
 
   test('groups proposals in profile step order', () => {
-    expect(groupBiodataProposals(proposals).map(([section]) => section)).toEqual([1, 4, 5]);
+    expect(groupBiodataProposals(proposals).map(([section]) => section)).toEqual([1, 2, 3]);
   });
 
   test('selects only provider-approved defaults', () => {
     expect([...getDefaultBiodataSelections(proposals)]).toEqual([
-      'candidateFullName',
+      'height',
       'occupation',
     ]);
   });

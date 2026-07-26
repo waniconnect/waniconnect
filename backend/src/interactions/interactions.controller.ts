@@ -7,9 +7,10 @@ import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { SetInteractionDto } from './dto/set-interaction.dto';
 import { InteractionsService } from './interactions.service';
 import { VerificationAccessGuard } from '../verification/verification-access.guard';
+import { MatchingEssentialsGuard } from '../verification/matching-essentials.guard';
 import { Throttle } from '@nestjs/throttler';
 
-@UseGuards(JwtAuthGuard, RolesGuard, VerificationAccessGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, VerificationAccessGuard, MatchingEssentialsGuard)
 @Throttle({ default: { limit: 60, ttl: 60 * 1000 } })
 @Controller('interactions')
 export class InteractionsController {

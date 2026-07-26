@@ -101,7 +101,24 @@ docker compose restart backend
 
 ## TLS (production)
 
-Terminate TLS at your cloud load balancer, or add a certbot sidecar / Caddy in front of this stack. Update `CLIENT_URL` / `ALLOWED_ORIGINS` to `https://…`.
+Terminate TLS at Cloudflare (recommended) or your cloud load balancer / certbot.
+
+### Cloudflare + bot protection (recommended)
+
+Rate limits alone cannot stop a volumetric DDoS. For production:
+
+1. Point the domain at Cloudflare and set the DNS record to **proxied** (orange cloud).
+2. Enable Cloudflare WAF / Bot Fight Mode (or Super Bot Fight Mode on paid plans).
+3. Create a **Turnstile** widget (or reuse existing) and set in backend / `infra/.env`:
+   - `TURNSTILE_SITE_KEY` (public; e.g. WaniConnect Auth `0x4AAAAAAD-e_LgunEuWcI6x`)
+   - `TURNSTILE_SECRET` (private; Spin name — `TURNSTILE_SECRET_KEY` still works as alias)
+   - Optionally `TURNSTILE_REQUIRED=true` so the API refuses to boot without Turnstile
+4. Keep origin IP private (firewall so only Cloudflare can reach the VPS).
+
+Nginx restores the visitor IP from `CF-Connecting-IP` using `infra/nginx/cloudflare-ips.conf`
+so per-IP rate limits stay accurate behind Cloudflare.
+
+Update `CLIENT_URL` / `ALLOWED_ORIGINS` to `https://…`.
 
 ## Local development (without Docker)
 

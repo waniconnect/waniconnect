@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown, Phone, Search } from 'lucide-react';
 import {
   getPhoneCountryCodes,
@@ -7,6 +8,7 @@ import {
   isValidInternationalPhone,
   parseStoredPhone,
   combinePhoneParts,
+  getWhatsAppFormatHint,
 } from '../utils/phoneData';
 
 const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] focus:outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10 transition-all';
@@ -60,10 +62,19 @@ export function PhoneLabelWithWhatsAppOtp({
   );
 }
 
-export function PhoneCodeSelect({ value, options, onChange }) {
+export function PhoneCodeSelect({
+  value,
+  options,
+  onChange,
+  wrapperClassName = 'relative w-[68px] flex-shrink-0',
+  triggerClassName = triggerCls,
+}) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
   const rootRef = useRef(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -76,8 +87,25 @@ export function PhoneCodeSelect({ value, options, onChange }) {
   }, [open]);
 
   useEffect(() => {
+    if (!open || !triggerRef.current) return undefined;
+    const updatePos = () => {
+      const rect = triggerRef.current.getBoundingClientRect();
+      setMenuPos({ top: rect.bottom + 4, left: rect.left });
+    };
+    updatePos();
+    window.addEventListener('resize', updatePos);
+    window.addEventListener('scroll', updatePos, true);
+    return () => {
+      window.removeEventListener('resize', updatePos);
+      window.removeEventListener('scroll', updatePos, true);
+    };
+  }, [open]);
+
+  useEffect(() => {
     const onDocClick = (e) => {
-      if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false);
+      const inTrigger = rootRef.current?.contains(e.target);
+      const inMenu = menuRef.current?.contains(e.target);
+      if (!inTrigger && !inMenu) setOpen(false);
     };
     document.addEventListener('mousedown', onDocClick);
     return () => document.removeEventListener('mousedown', onDocClick);
@@ -86,56 +114,65 @@ export function PhoneCodeSelect({ value, options, onChange }) {
   const selected = options.find((o) => o.code === value);
   const display = selected?.label || '+91';
 
-  return (
-    <div ref={rootRef} className="relative w-[68px] flex-shrink-0">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className={triggerCls}
-        aria-label="Country code"
+  const menu = open && typeof document !== 'undefined'
+    ? createPortal(
+      <div
+        ref={menuRef}
+        className="fixed z-[200] w-[220px] bg-white border border-[#E5E7EB] rounded-xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] overflow-hidden"
+        style={{ top: menuPos.top, left: menuPos.left }}
       >
-        <span className="text-sm font-medium tabular-nums">{display}</span>
-        <ChevronDown className={`w-3 h-3 text-[#9CA3AF] flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
-      </button>
-
-      {open && (
-        <div className="absolute z-50 mt-1 left-0 w-[220px] bg-white border border-[#E5E7EB] rounded-xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] overflow-hidden">
-          <div className="p-2 border-b border-[#F3F4F6]">
-            <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#9CA3AF]" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Code or country"
-                className="w-full pl-8 pr-3 py-1.5 text-sm rounded-lg border border-[#E5E7EB] bg-[#F8F9FB] focus:outline-none focus:border-[#6C5CE7]"
-                autoFocus
-              />
-            </div>
-          </div>
-          <div className="max-h-48 overflow-y-auto py-1">
-            {filtered.length === 0 ? (
-              <p className="px-3 py-2 text-xs text-[#9CA3AF]">No matches found</p>
-            ) : (
-              filtered.map((opt) => (
-                <button
-                  key={opt.code}
-                  type="button"
-                  onClick={() => {
-                    onChange(opt.code);
-                    setOpen(false);
-                  }}
-                  className={`w-full text-left px-3 py-1.5 text-sm tabular-nums hover:bg-[#F5F3FF] transition-colors ${
-                    value === opt.code ? 'text-[#6C5CE7] font-medium bg-[#F5F3FF]' : 'text-[#374151]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))
-            )}
+        <div className="p-2 border-b border-[#F3F4F6]">
+          <div className="relative">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#9CA3AF]" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Code or country"
+              className="w-full pl-8 pr-3 py-1.5 text-sm rounded-lg border border-[#E5E7EB] bg-[#F8F9FB] focus:outline-none focus:border-[#6B1428]"
+              autoFocus
+            />
           </div>
         </div>
-      )}
+        <div className="max-h-48 overflow-y-auto py-1">
+          {filtered.length === 0 ? (
+            <p className="px-3 py-2 text-xs text-[#9CA3AF]">No matches found</p>
+          ) : (
+            filtered.map((opt) => (
+              <button
+                key={opt.code}
+                type="button"
+                onClick={() => {
+                  onChange(opt.code);
+                  setOpen(false);
+                }}
+                className={`w-full text-left px-3 py-1.5 text-sm tabular-nums hover:bg-[#FDF8F3] transition-colors ${
+                  value === opt.code ? 'text-[#6B1428] font-medium bg-[#FDF8F3]' : 'text-[#374151]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))
+          )}
+        </div>
+      </div>,
+      document.body,
+    )
+    : null;
+
+  return (
+    <div ref={rootRef} className={wrapperClassName}>
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className={triggerClassName}
+        aria-label="Country code"
+      >
+        <span className="font-medium tabular-nums">{display}</span>
+        <ChevronDown className={`w-3 h-3 text-[#9CA3AF] flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {menu}
     </div>
   );
 }
@@ -152,6 +189,7 @@ export function PhoneInput({
   const codes = useMemo(() => getPhoneCountryCodes(), []);
   const normalizedCode = normalizeCountryCodeDigits(countryCode);
   const maxDigits = getMaxNationalDigits(normalizedCode);
+  const formatHint = useMemo(() => getWhatsAppFormatHint(normalizedCode), [normalizedCode]);
 
   useEffect(() => {
     const digits = normalizePhoneDigits(nationalNumber || '');
@@ -183,6 +221,7 @@ export function PhoneInput({
           />
         </div>
       </div>
+      <p className="mt-1.5 text-[12px] text-[#6B7280]">{formatHint}</p>
     </div>
   );
 }

@@ -1,14 +1,12 @@
 ﻿import { Home, Users, User, Plus, Trash2 } from 'lucide-react';
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from '../../components/ui/select';
 import { GrandparentBlock } from '../../components/GrandparentBlock';
 import { StoredPhoneInput } from '../../components/PhoneInput';
+import { TitleSelect } from '../../components/TitleSelect';
 import { DeceasedToggle, setDeceasedWithLateTitle } from '../../components/DeceasedToggle';
-import { TITLES, FAMILY_TYPE_OPTIONS, SIBLING_TYPE_OPTIONS } from '../../../config/constants';
+import { FAMILY_TYPE_OPTIONS, SIBLING_TYPE_OPTIONS } from '../../../config/constants';
 import { SignupSectionCard } from './SignupSectionCard';
 
-const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-white focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
+const inputCls = 'w-full h-[46px] box-border py-0 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-white focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
 
 function Label({ children }) {
   return <label className="block text-xs font-semibold text-[#374151] mb-1.5">{children}</label>;
@@ -33,19 +31,6 @@ function ButtonGroup({ options, value, onChange }) {
         </button>
       ))}
     </div>
-  );
-}
-
-function TitleSelect({ value, onChange, disabled = false }) {
-  return (
-    <Select value={value} onValueChange={onChange} disabled={disabled}>
-      <SelectTrigger className="w-[90px] flex-shrink-0 disabled:cursor-not-allowed disabled:opacity-70">
-        <SelectValue placeholder="Title" />
-      </SelectTrigger>
-      <SelectContent>
-        {TITLES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-      </SelectContent>
-    </Select>
   );
 }
 

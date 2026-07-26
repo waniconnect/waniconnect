@@ -29,13 +29,9 @@ import {
   resolveBiodataField,
 } from './biodata-field-catalog';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
-import { GoogleDocumentAiService } from './google-document-ai.service';
-import { GeminiBiodataService } from './gemini-biodata.service';
+import { GeminiBiodataService, BiodataVisionMimeType } from './gemini-biodata.service';
 import { BiodataMalwareScannerService } from './biodata-malware-scanner.service';
-import {
-  fillMissingSiblingOccupations,
-  normalizeBiodataDraft,
-} from './biodata-normalization';
+import { fillMissingSiblingOccupations } from './biodata-normalization';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_PDF_PAGES = 5;
@@ -66,7 +62,6 @@ export class BiodataImportService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly documentAi: GoogleDocumentAiService,
     private readonly gemini: GeminiBiodataService,
     private readonly malwareScanner: BiodataMalwareScannerService,
   ) {
@@ -84,7 +79,6 @@ export class BiodataImportService {
         process.env.BIODATA_IMPORT_ENABLED === 'true'
         && this.bucket
         && (process.env.NODE_ENV !== 'production' || process.env.BIODATA_CLAMAV_HOST?.trim())
-        && this.documentAi.isConfigured()
         && this.gemini.isConfigured(),
       ),
       acceptedTypes: Object.keys(EXTENSIONS),
@@ -157,6 +151,81 @@ export class BiodataImportService {
           ? { 'x-amz-server-side-encryption-aws-kms-key-id': process.env.S3_KYC_KMS_KEY_ID }
           : {}),
       },
+    };
+  }
+
+  /**
+   * Phone / PWA-safe path: browser sends the file to Nest, Nest writes to S3.
+   * Avoids browser→S3 CORS failures that show up as "Failed to fetch" on LAN.
+   */
+  async uploadViaServer(
+    actor: AuthenticatedUser,
+    importId: string,
+    file: { buffer: Buffer; mimetype?: string; size?: number; originalname?: string },
+  ) {
+    this.assertConfigured();
+    const record = await this.getOwnedImport(actor, importId);
+    if (
+      record.status !== 'PENDING_UPLOAD'
+      || record.uploadExpiresAt <= new Date()
+      || !record.storageKey
+    ) {
+      throw new BadRequestException('This biodata upload session has expired.');
+    }
+
+    const buffer = file?.buffer;
+    if (!buffer?.length) {
+      throw new BadRequestException('Upload a PDF, JPG, or PNG file under 10 MB.');
+    }
+    if (buffer.length > MAX_BYTES) {
+      throw new BadRequestException('Upload a PDF, JPG, or PNG file under 10 MB.');
+    }
+
+    const mime = String(file.mimetype || record.mimeType || '').toLowerCase();
+    if (!EXTENSIONS[mime]) {
+      throw new BadRequestException('Upload a PDF, JPG, or PNG file under 10 MB.');
+    }
+    if (mime !== record.mimeType) {
+      await this.prisma.biodataImport.update({
+        where: { id: record.id },
+        data: {
+          mimeType: mime,
+          byteSize: buffer.length,
+          originalFileName: this.sanitizeFileName(
+            file.originalname || record.originalFileName,
+            EXTENSIONS[mime],
+          ),
+        },
+      });
+    } else if (buffer.length !== record.byteSize) {
+      await this.prisma.biodataImport.update({
+        where: { id: record.id },
+        data: { byteSize: buffer.length },
+      });
+    }
+
+    try {
+      await this.s3.send(new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: record.storageKey,
+        Body: buffer,
+        ContentType: mime,
+        ServerSideEncryption: process.env.S3_KYC_KMS_KEY_ID ? 'aws:kms' : 'AES256',
+        ...(process.env.S3_KYC_KMS_KEY_ID
+          ? { SSEKMSKeyId: process.env.S3_KYC_KMS_KEY_ID }
+          : {}),
+      }));
+    } catch (error) {
+      throw new ServiceUnavailableException(
+        error instanceof Error ? error.message : 'Could not store biodata file.',
+      );
+    }
+
+    return {
+      id: record.id,
+      status: 'PENDING_UPLOAD',
+      byteSize: buffer.length,
+      mimeType: mime,
     };
   }
 
@@ -237,35 +306,38 @@ export class BiodataImportService {
           include: this.profileCollectionsInclude(),
         })
       : null;
-    const proposals = draft?.proposals.map((proposal) => {
-      const descriptor = resolveBiodataField(proposal.path)!;
-      const candidateDigits = String(currentProfile?.candidatePhone || '').replace(/\D/g, '').slice(-10);
-      const proposedDigits = descriptor.type === 'phone'
-        ? String(proposal.value || '').replace(/\D/g, '').slice(-10)
-        : '';
-      const warning = candidateDigits.length === 10 && proposedDigits === candidateDigits
-        ? 'This matches the candidate mobile number and cannot be assigned to a family member.'
-        : proposal.warning || (proposal.path === 'birthPlace'
-          ? 'Select the detected place from suggestions to confirm its coordinates.'
-          : null);
-      return {
-        ...proposal,
-        warning,
-        label: descriptor.label,
-        section: descriptor.section,
-        group: descriptor.group,
-        control: descriptor.control,
-        valueType: descriptor.type,
-        options: descriptor.options || [],
-        otherPath: descriptor.otherPath || null,
-        currentValue: currentProfile
-          ? this.readPathValue(currentProfile as unknown as Record<string, unknown>, proposal.path)
-          : null,
-        selectedByDefault: proposal.path !== 'birthPlace'
-          && proposal.confidence >= 0.8
-          && !warning,
-      };
-    }) || [];
+    const proposals = (draft?.proposals || [])
+      .map((proposal) => {
+        const descriptor = resolveBiodataField(proposal.path);
+        if (!descriptor) return null;
+        const candidateDigits = String(currentProfile?.candidatePhone || '').replace(/\D/g, '').slice(-10);
+        const proposedDigits = descriptor.type === 'phone'
+          ? String(proposal.value || '').replace(/\D/g, '').slice(-10)
+          : '';
+        const warning = candidateDigits.length === 10 && proposedDigits === candidateDigits
+          ? 'This matches the candidate mobile number and cannot be assigned to a family member.'
+          : proposal.warning || (proposal.path === 'birthPlace'
+            ? 'Select the detected place from suggestions to confirm its coordinates.'
+            : null);
+        return {
+          ...proposal,
+          warning,
+          label: descriptor.label,
+          section: descriptor.section,
+          group: descriptor.group,
+          control: descriptor.control,
+          valueType: descriptor.type,
+          options: descriptor.options || [],
+          otherPath: descriptor.otherPath || null,
+          currentValue: currentProfile
+            ? this.readPathValue(currentProfile as unknown as Record<string, unknown>, proposal.path)
+            : null,
+          selectedByDefault: proposal.path !== 'birthPlace'
+            && proposal.confidence >= 0.8
+            && !warning,
+        };
+      })
+      .filter((proposal): proposal is NonNullable<typeof proposal> => proposal != null);
 
     return {
       id: record.id,
@@ -278,10 +350,9 @@ export class BiodataImportService {
         : null,
       proposals,
       reviewSections: [
-        { id: 1, key: 'cultureBirth', label: 'Culture & Birth' },
-        { id: 2, key: 'personalPreferences', label: 'Personal & Preferences' },
-        { id: 3, key: 'careerEducation', label: 'Career & Education' },
-        { id: 4, key: 'family', label: 'Family' },
+        { id: 1, key: 'personal', label: 'Personal' },
+        { id: 2, key: 'careerEducation', label: 'Career & Education' },
+        { id: 3, key: 'family', label: 'Family' },
       ].map((section) => ({
         ...section,
         groups: Object.entries(
@@ -306,8 +377,10 @@ export class BiodataImportService {
   }
 
   /**
-   * Returns only Gemini stage-1 human OCR JSON (lines/personal/family/contact).
+   * Returns Gemini stage-1 bilingual vision JSON only (chat-style mr/en tree).
    * Mapping proposals live on GET /biodata-imports/:id — keep them separate.
+   * Requires Authorization: Bearer <token>. In local CRA, use
+   * http://localhost:3000/api/... (proxied) or http://localhost:4000/api/...
    */
   async getGeminiDocument(actor: AuthenticatedUser, importId: string) {
     const record = await this.getOwnedImport(actor, importId);
@@ -339,8 +412,14 @@ export class BiodataImportService {
 
   async cancel(actor: AuthenticatedUser, importId: string) {
     const record = await this.getOwnedImport(actor, importId);
+    if (record.status === 'CANCELLED') {
+      return { status: 'CANCELLED' };
+    }
     if (['APPLIED', 'PURGED'].includes(record.status)) {
       throw new BadRequestException('This import can no longer be cancelled.');
+    }
+    if (record.status === 'APPLYING') {
+      throw new BadRequestException('This import is currently being applied and cannot be discarded.');
     }
     if (record.storageKey) await this.deleteSource(record.storageKey);
     const cancelled = await this.prisma.biodataImport.updateMany({
@@ -358,7 +437,19 @@ export class BiodataImportService {
       },
     });
     if (cancelled.count !== 1) {
-      throw new BadRequestException('This import is already being applied.');
+      // DELETE is idempotent. A second request can arrive before the UI's
+      // disabled state renders, so treat an already-cancelled record as success.
+      const current = await this.prisma.biodataImport.findUnique({
+        where: { id: record.id },
+        select: { status: true },
+      });
+      if (current?.status === 'CANCELLED') {
+        return { status: 'CANCELLED' };
+      }
+      if (current?.status === 'APPLYING') {
+        throw new BadRequestException('This import is currently being applied and cannot be discarded.');
+      }
+      throw new BadRequestException('This import can no longer be cancelled.');
     }
     await this.prisma.biodataImportEvent.create({
       data: {
@@ -478,9 +569,20 @@ export class BiodataImportService {
         const location = dto.locations?.birthPlace as Record<string, unknown> | undefined;
         const latitude = Number(location?.latitude);
         const longitude = Number(location?.longitude);
+        const placeValue = profileData.birthPlace.trim().toLowerCase();
+        const locationCity = String(location?.city || '').trim().toLowerCase();
+        const locationLabel = String(location?.label || '').trim().toLowerCase();
+        const placeMatchesLocation = Boolean(
+          location
+          && (
+            placeValue === locationCity
+            || placeValue === locationLabel
+            || (locationLabel && locationLabel.startsWith(`${placeValue},`))
+          ),
+        );
         if (
           !location
-          || String(location.city || '').trim().toLowerCase() !== profileData.birthPlace.trim().toLowerCase()
+          || !placeMatchesLocation
           || !Number.isFinite(latitude)
           || !Number.isFinite(longitude)
           || latitude < -90
@@ -555,50 +657,19 @@ export class BiodataImportService {
     if (claimed.count !== 1) return true;
 
     const processingStartedAt = Date.now();
-    let strategy = 'DOCUMENT_AI_GEMINI';
+    const strategy = 'GEMINI_VISION';
     try {
       const buffer = await this.download(candidate.storageKey);
       await this.malwareScanner.assertClean(buffer);
-      let draft: BiodataExtractionDraft;
-      if (candidate.mimeType === 'image/jpeg' || candidate.mimeType === 'image/png') {
-        let imageOcr: Awaited<ReturnType<GoogleDocumentAiService['extract']>> | null = null;
-        try {
-          imageOcr = await this.documentAi.extract(buffer, candidate.mimeType);
-        } catch {
-          imageOcr = null;
-        }
-        if (imageOcr) {
-          strategy = 'DOCUMENT_AI_GEMINI_VISION';
-          try {
-            draft = await this.gemini.extractProfileDraftFromImage(
-              buffer,
-              candidate.mimeType,
-              imageOcr.text,
-              imageOcr.detectedLanguages,
-            );
-          } catch {
-            strategy = 'DOCUMENT_AI_STICKY_FALLBACK';
-            draft = normalizeBiodataDraft(
-              { detectedLanguages: imageOcr.detectedLanguages, proposals: [] },
-              { ocrText: imageOcr.text },
-            );
-          }
-        } else {
-          strategy = 'GEMINI_VISION_FALLBACK';
-          draft = await this.gemini.extractProfileDraftFromImage(buffer, candidate.mimeType);
-        }
-      } else {
-        const ocr = await this.documentAi.extract(buffer, candidate.mimeType);
-        try {
-          draft = await this.gemini.extractProfileDraft(ocr.text, ocr.detectedLanguages);
-        } catch {
-          strategy = 'DOCUMENT_AI_STICKY_FALLBACK';
-          draft = normalizeBiodataDraft(
-            { detectedLanguages: ocr.detectedLanguages, proposals: [] },
-            { ocrText: ocr.text },
-          );
-        }
+      const mimeType = candidate.mimeType as BiodataVisionMimeType;
+      if (
+        mimeType !== 'image/jpeg'
+        && mimeType !== 'image/png'
+        && mimeType !== 'application/pdf'
+      ) {
+        throw new Error('UNSUPPORTED_MIME');
       }
+      const draft = await this.gemini.extractProfileDraftFromImage(buffer, mimeType);
       if (draft.proposals.length === 0) throw new Error('NO_SUPPORTED_FIELDS');
       const processingMs = Date.now() - processingStartedAt;
 

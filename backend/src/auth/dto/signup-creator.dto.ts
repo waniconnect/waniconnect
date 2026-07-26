@@ -32,7 +32,10 @@ export class SignupCreatorDto {
 	@IsString()
 	creatorRelation?: string;
 
-	@MinLength(8)
+	@Matches(/^(?=(?:.*[A-Za-z]){6,})(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/, {
+		message:
+			'Password must be at least 8 characters and include 6 letters, 1 number, and 1 special character.',
+	})
 	password!: string;
 
 	// Candidate profile fields in Step 1
@@ -72,4 +75,14 @@ export class SignupCreatorDto {
 	@IsOptional()
 	@IsString()
 	dob?: string;
+
+	/** One-time proof from POST /auth/otp/verify for the creator email. */
+	@IsString()
+	@MinLength(20)
+	emailProof!: string;
+
+	/** One-time proof from POST /auth/otp/verify for the creator WhatsApp. */
+	@IsString()
+	@MinLength(20)
+	phoneProof!: string;
 }

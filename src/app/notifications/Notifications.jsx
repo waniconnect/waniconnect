@@ -24,10 +24,10 @@ import {
   markNotificationRead,
 } from '../../services/notificationsService';
 import {
+  buildProfilePath,
   formatRelativeTime,
   getNotificationVisual,
   groupNotificationsByDate,
-  toProfileSlug,
 } from './notificationUtils';
 
 export function NotificationsScreen() {
@@ -129,8 +129,9 @@ export function NotificationsScreen() {
     }
 
     if (notification.action?.kind === 'profile' && notification.action.profileId) {
-      const profileSlug = toProfileSlug(notification.action.profileName);
-      navigate(`/profile/${profileSlug}`, { state: { profileId: notification.action.profileId } });
+      navigate(buildProfilePath(notification.action.profileName, notification.action.profileId), {
+        state: { profileId: notification.action.profileId },
+      });
       return;
     }
 

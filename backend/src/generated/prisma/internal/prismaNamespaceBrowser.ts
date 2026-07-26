@@ -125,6 +125,7 @@ export const UserScalarFieldEnum = {
   phoneCountryCode: 'phoneCountryCode',
   phoneVerified: 'phoneVerified',
   emailVerified: 'emailVerified',
+  tokenVersion: 'tokenVersion',
   contactVerificationDeadline: 'contactVerificationDeadline',
   verificationHeldAt: 'verificationHeldAt',
   pendingEmail: 'pendingEmail',
@@ -568,9 +569,13 @@ export const ProfileInviteScalarFieldEnum = {
   invitePhone: 'invitePhone',
   inviteEmail: 'inviteEmail',
   otpVerifiedAt: 'otpVerifiedAt',
+  emailOtpVerifiedAt: 'emailOtpVerifiedAt',
+  phoneOtpVerifiedAt: 'phoneOtpVerifiedAt',
   expiresAt: 'expiresAt',
   acceptedAt: 'acceptedAt',
-  createdAt: 'createdAt'
+  lastSentAt: 'lastSentAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type ProfileInviteScalarFieldEnum = (typeof ProfileInviteScalarFieldEnum)[keyof typeof ProfileInviteScalarFieldEnum]
@@ -808,6 +813,7 @@ export type KundaliMatchScalarFieldEnum = (typeof KundaliMatchScalarFieldEnum)[k
 export const InviteOtpScalarFieldEnum = {
   id: 'id',
   inviteId: 'inviteId',
+  channel: 'channel',
   code: 'code',
   expiresAt: 'expiresAt',
   used: 'used',
@@ -825,8 +831,10 @@ export const OtpCodeScalarFieldEnum = {
   email: 'email',
   purpose: 'purpose',
   code: 'code',
+  attemptCount: 'attemptCount',
   expiresAt: 'expiresAt',
   used: 'used',
+  consumedAt: 'consumedAt',
   createdAt: 'createdAt'
 } as const
 

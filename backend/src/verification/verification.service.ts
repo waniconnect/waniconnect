@@ -199,10 +199,11 @@ export class VerificationService {
       },
     });
 
-    const contactVerified = actor.role === Role.CREATOR
-      ? profile.candidateEmailVerified && profile.candidatePhoneVerified
-      : profile.candidateUser?.emailVerified === true
-        && profile.candidateUser?.phoneVerified === true;
+    const actorUser = await this.prisma.user.findUnique({
+      where: { id: actor.userId },
+      select: { emailVerified: true, phoneVerified: true },
+    });
+    const contactVerified = Boolean(actorUser?.emailVerified && actorUser?.phoneVerified);
 
     return {
       profileId: profile.id,

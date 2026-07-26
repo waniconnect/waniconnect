@@ -19,6 +19,13 @@ import { getHomeDashboard } from '../../services/dashboardService';
 import { setProfileInteraction } from '../../services/interactionsService';
 import { ProfileVerificationCard } from '../components/ProfileVerificationCard';
 import { BiodataImportButton } from '../components/biodata-import/BiodataImportDialog';
+import { canShowProfilePhotos } from '../profile/profileViewModel';
+import { buildProfilePath } from '../profile/profileNavPath';
+import { buildProfileNavState } from '../profile/profileMatchQueue';
+import { MATCHING_FIELD_LABELS } from '../profile/matchingRequiredFields';
+import { resendMyInvite } from '../../services/inviteService';
+import toast from 'react-hot-toast';
+import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 
 const brandMaroon = '#6B1428';
 const brandMaroonDark = '#4A0D1C';
@@ -53,16 +60,6 @@ const statsMeta = [
   { key: 'interestsSent', icon: Star, color: brandGoldDark, bg: '#C4A05218', labelKey: 'home.stats.interestsSent', hintKey: 'home.stats.interestsSentHint' },
   { key: 'profileScore', icon: TrendingUp, color: brandMaroonLight, bg: '#8B254015', labelKey: 'home.stats.profileScore', hintKey: 'home.stats.profileScoreHint' },
 ];
-
-function toProfileSlug(name) {
-  if (!name) return 'profile';
-  return String(name)
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-') || 'profile';
-}
 
 function formatLastSeen(value) {
   if (!value) return 'Last seen recently';
@@ -151,6 +148,34 @@ function formatRequestActivity(request, isOnline) {
   return '';
 }
 
+function formatInviteRelativeTime(iso, t) {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const diffMs = Date.now() - date.getTime();
+  const mins = Math.floor(diffMs / (1000 * 60));
+  if (mins < 1) return t('home.creatorInvite.timeJustNow', { defaultValue: 'just now' });
+  if (mins < 60) {
+    return t('home.creatorInvite.timeMinutesAgo', { count: mins, defaultValue: `${mins}m ago` });
+  }
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) {
+    return t('home.creatorInvite.timeHoursAgo', { count: hours, defaultValue: `${hours}h ago` });
+  }
+  const days = Math.floor(hours / 24);
+  if (days < 7) {
+    return t('home.creatorInvite.timeDaysAgo', { count: days, defaultValue: `${days}d ago` });
+  }
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function formatInviteExpiryDate(iso) {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
 function resolveProfileId(profile) {
   return profile?.profileId || profile?.id || '';
 }
@@ -170,20 +195,29 @@ export function HomeScreen() {
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [resendingInvite, setResendingInvite] = useState(false);
 
-  const openProfile = (profileId, profileName) => {
+  const openProfile = (profileId, profileName, queueList = null, source = 'home') => {
     if (!profileId) return;
-    const profileSlug = toProfileSlug(profileName);
-    navigate(`/profile/${profileSlug}`, { state: { profileId } });
+    navigate(
+      buildProfilePath(profileName, profileId),
+      {
+        state: buildProfileNavState({
+          profileId,
+          matchQueue: queueList,
+          matchQueueSource: source,
+        }),
+      },
+    );
   };
 
-  // Determine if photos can be shown based on visibility setting
-  const canShowPhoto = (photoVisibility = 'MATCHES', hasInteraction = false) => {
-    if (photoVisibility === 'ALL') return true;
-    if (photoVisibility === 'MATCHES' && hasInteraction) return true;
-    if (photoVisibility === 'NONE') return false;
-    return true; // default to showing if MATCHES but no interaction yet
-  };
+  // Shared photo visibility (Settings ALL / MATCHES / NONE) — same rule as Profile & Search
+  const canShowPhoto = (photoVisibility = 'MATCHES', hasInteraction = false) => (
+    canShowProfilePhotos({
+      photoVisibility,
+      isMatch: Boolean(hasInteraction),
+    })
+  );
 
   const [pendingLikeId, setPendingLikeId] = useState('');
   const [pendingInterestId, setPendingInterestId] = useState('');
@@ -222,10 +256,8 @@ export function HomeScreen() {
       profile?.location,
       profile?.city,
       profile?.currentCity,
-      profile?.nativePlace,
       profile?.profile?.location,
       profile?.profile?.currentCity,
-      profile?.profile?.nativePlace,
     )),
     occupation: cleanMetaValue(pickFirst(
       profile?.occupation,
@@ -283,6 +315,27 @@ export function HomeScreen() {
       mounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem('waniconnect.postSignupInviteToast');
+      if (!raw) return;
+      sessionStorage.removeItem('waniconnect.postSignupInviteToast');
+      const payload = JSON.parse(raw);
+      const email = payload?.email;
+      if (!email) return;
+      toast.success(
+        t('home.creatorInvite.justSent', {
+          email,
+          name: payload?.name || 'the candidate',
+          defaultValue: `Invitation sent to ${email}. After they join, both of you can access the same profile.`,
+        }),
+        { duration: 6000 },
+      );
+    } catch {
+      // ignore
+    }
+  }, [t]);
 
   const stats = statsMeta.map((s) => ({
     ...s,
@@ -366,9 +419,25 @@ export function HomeScreen() {
         { key: 'family', step: 4, done: false },
       ];
 
+  // Sections signup no longer collects — a biodata import fills all of them at once.
+  const biodataBackedSections = completeness.filter(
+    (item) => ['personal', 'career', 'family'].includes(item.key) && !item.done,
+  );
+  const pendingBiodataSections = biodataBackedSections
+    .map((item) => t(`home.completeness.${item.key}`))
+    .join(', ');
+
   const profileScore = Number(dashboard?.stats?.profileScore ?? 0);
-  // Interest / accepted live in Smart Daily Suggestions tabs — banner only for incomplete profile.
-  const showNeedsAttention = profileScore < 100;
+  const matchingGaps = Array.isArray(dashboard?.matchingGaps) ? dashboard.matchingGaps : [];
+  const showFinishMatching = matchingGaps.length > 0;
+  const matchingGapLabels = matchingGaps
+    .map((key) => t(`home.finishProfile.fields.${key}`, { defaultValue: MATCHING_FIELD_LABELS[key] || key }))
+    .join(', ');
+  const creatorInvite = dashboard?.creatorInvite || null;
+  const showCreatorInviteBanner = role === 'CREATOR' && creatorInvite && !creatorInvite.isClaimed;
+  // Priority stack: finish matching → biodata → generic score (one primary CTA).
+  const showBiodataPrompt = biodataBackedSections.length > 0 && !showFinishMatching;
+  const showNeedsAttention = profileScore < 100 && !showFinishMatching && !showBiodataPrompt;
   const totalMatchesCount = Number(dashboard?.stats?.totalMatches ?? 0);
   const guidedLine = interestRequests.length > 0
     ? t(interestRequests.length === 1 ? 'home.guidedSummary' : 'home.guidedSummaryPlural', {
@@ -433,6 +502,21 @@ export function HomeScreen() {
     setDashboard(data);
   };
 
+  const handleResendInvite = async () => {
+    if (!creatorInvite?.profileId || resendingInvite) return;
+    setResendingInvite(true);
+    try {
+      await resendMyInvite(creatorInvite.profileId);
+      toast.success(t('home.creatorInvite.resent'));
+      await refreshDashboard();
+    } catch (e) {
+      const msg = e?.response?.data?.message || e?.message || t('home.creatorInvite.resendFailed');
+      toast.error(typeof msg === 'string' ? msg : t('home.creatorInvite.resendFailed'));
+    } finally {
+      setResendingInvite(false);
+    }
+  };
+
   const toggleRecentMatchLike = async (event, match) => {
     event.stopPropagation();
     const targetProfileId = match?.profileId;
@@ -444,6 +528,7 @@ export function HomeScreen() {
       await setProfileInteraction(targetProfileId, 'LIKE', !match.liked);
       await refreshDashboard();
     } catch (e) {
+      if (handleMatchingFieldsRequiredError(e, navigate)) return;
       const msg = e?.response?.data?.message || e?.message || t('home.errors.loadFailed');
       setError(typeof msg === 'string' ? msg : t('home.errors.loadFailed'));
     } finally {
@@ -461,6 +546,13 @@ export function HomeScreen() {
 
   const commitInterestChange = async (profileId, nextActive) => {
     if (!profileId || interestCommitInFlightRef.current.has(profileId)) return;
+    if (showFinishMatching) {
+      handleMatchingFieldsRequiredError(
+        { response: { data: { code: 'MATCHING_FIELDS_REQUIRED' } } },
+        navigate,
+      );
+      return;
+    }
     interestCommitInFlightRef.current.add(profileId);
 
     if (interestArmTimerRef.current) {
@@ -474,6 +566,7 @@ export function HomeScreen() {
       await setProfileInteraction(profileId, 'INTEREST', nextActive);
       await refreshDashboard();
     } catch (e) {
+      if (handleMatchingFieldsRequiredError(e, navigate)) return;
       const msg = e?.response?.data?.message || e?.message || t('home.errors.loadFailed');
       setError(typeof msg === 'string' ? msg : t('home.errors.loadFailed'));
     } finally {
@@ -719,6 +812,88 @@ export function HomeScreen() {
         <main className="flex-1 overflow-y-auto bg-[#F8F9FB] dark:bg-[#141726] px-3 pt-3 sm:px-6 sm:pt-6 pb-20 lg:pb-6 flex flex-col">
           <div className="max-w-[1420px] mx-auto w-full flex-1 flex flex-col">
           <ProfileVerificationCard className="mb-4 sm:mb-5" />
+
+          {showCreatorInviteBanner && (
+            <div className={`${boxCard} p-4 sm:p-5 mb-4 sm:mb-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4`}>
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className={`text-base font-semibold ${textHeading}`}>{t('home.creatorInvite.title')}</p>
+                  <span className={`text-[11px] font-bold uppercase tracking-wide px-2 py-1 rounded-lg ${innerWell} ${textAccent}`}>
+                    {t(`home.creatorInvite.status.${String(creatorInvite.status || 'PENDING').toLowerCase()}`, {
+                      defaultValue: creatorInvite.status || 'PENDING',
+                    })}
+                  </span>
+                </div>
+                <p className={`mt-1 text-sm ${textBody}`}>
+                  {t('home.creatorInvite.description', {
+                    name: creatorInvite.candidateName || 'the candidate',
+                    email: creatorInvite.inviteEmail || t('home.creatorInvite.theirEmail'),
+                  })}
+                </p>
+                <p className={`mt-1 text-xs ${textBody}`}>
+                  {t('home.creatorInvite.manageNote', {
+                    defaultValue: 'After they join, both of you can access and update the same profile.',
+                  })}
+                </p>
+				<p className={`mt-1 text-xs ${textBody}`}>
+                  {t('home.creatorInvite.chatNote')}
+                </p>
+                {(creatorInvite.lastSentAt || creatorInvite.expiresAt) && (
+                  <p className={`mt-2 text-xs ${textBody}`}>
+                    {creatorInvite.lastSentAt
+                      ? t('home.creatorInvite.lastSent', {
+                          time: formatInviteRelativeTime(creatorInvite.lastSentAt, t),
+                          defaultValue: `Last sent ${formatInviteRelativeTime(creatorInvite.lastSentAt, t)}`,
+                        })
+                      : null}
+                    {creatorInvite.lastSentAt && creatorInvite.expiresAt ? ' · ' : null}
+                    {creatorInvite.expiresAt
+                      ? t('home.creatorInvite.expires', {
+                          date: formatInviteExpiryDate(creatorInvite.expiresAt),
+                          defaultValue: `Expires ${formatInviteExpiryDate(creatorInvite.expiresAt)}`,
+                        })
+                      : null}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={handleResendInvite}
+                disabled={resendingInvite || !creatorInvite.inviteEmail}
+                className="min-h-[44px] px-4 rounded-xl text-sm font-semibold text-white shrink-0 disabled:opacity-60"
+                style={{ background: primaryBtnGradient }}
+              >
+                {resendingInvite
+                  ? t('home.creatorInvite.resending')
+                  : String(creatorInvite.status).toUpperCase() === 'EXPIRED'
+                    ? t('home.creatorInvite.sendNew')
+                    : t('home.creatorInvite.resend')}
+              </button>
+            </div>
+          )}
+
+          {showFinishMatching && (
+            <div className={`${boxCard} p-4 sm:p-5 mb-4 sm:mb-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 border-[#F5D0C8]`}>
+              <div className="flex-1 min-w-0">
+                <p className={`text-base font-semibold ${textHeading}`}>{t('home.finishProfile.title')}</p>
+                <p className={`mt-1 text-sm ${textBody}`}>
+                  {t('home.finishProfile.description', { fields: matchingGapLabels })}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const onlyPhoto = matchingGaps.length === 1 && matchingGaps[0] === 'photo';
+                  navigate(onlyPhoto ? '/profile/me/edit?step=2' : '/profile/me/edit?step=1');
+                }}
+                className="min-h-[44px] px-4 rounded-xl text-sm font-semibold text-white shrink-0"
+                style={{ background: primaryBtnGradient }}
+              >
+                {t('home.finishProfile.cta')}
+              </button>
+            </div>
+          )}
+
           {loading && (
             <div className={`${surfaceCard} rounded-2xl p-6 mb-4 text-sm ${textBody} flex items-center gap-3`}>
               <Sparkles className={`w-4 h-4 animate-pulse ${textBrand}`} />
@@ -729,6 +904,33 @@ export function HomeScreen() {
           {error && (
             <div className="bg-[#FEF2F2] dark:bg-[#2a1d26] border border-[#FCA5A5] dark:border-[#7f1d1d] text-[#B91C1C] dark:text-[#fca5a5] rounded-2xl p-4 mb-4 text-sm">
               {error}
+            </div>
+          )}
+
+          {/* Signup stops after account + essentials — biodata import is the completion path */}
+          {showBiodataPrompt && (
+            <div className={`${boxCard} p-4 sm:p-5 mb-4 sm:mb-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4`}>
+              <div className="flex-1 min-w-0">
+                <p className={`text-base font-semibold ${textHeading}`}>{t('home.biodataPrompt.title')}</p>
+                <p className={`mt-1 text-sm ${textBody}`}>
+                  {t('home.biodataPrompt.description', { sections: pendingBiodataSections })}
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 shrink-0">
+                <BiodataImportButton
+                  profileId={profileId}
+                  variant="primary"
+                  label={t('home.biodataPrompt.upload')}
+                  onApplied={refreshDashboard}
+                />
+                <button
+                  type="button"
+                  onClick={() => navigate('/profile/me/edit')}
+                  className={`min-h-11 px-3 rounded-xl text-sm font-medium transition-colors ${textAccent}`}
+                >
+                  {t('home.biodataPrompt.manual')}
+                </button>
+              </div>
             </div>
           )}
 
@@ -864,7 +1066,7 @@ export function HomeScreen() {
                       const hasPresenceIdentity = Boolean(matchUserId);
                       const canUseLivePresence = profileOnline === true || (!hasPresenceIdentity && profileOnline !== false && hasActiveNowSignal);
                       const matchActivity = formatMatchActivity(match, canUseLivePresence);
-                      const showPhoto = canShowPhoto(match.photoVisibility, match.liked || match.interestSent);
+                      const showPhoto = canShowPhoto(match.photoVisibility, match.liked || match.shortlisted || match.interestSent);
 
                       return (
                     <motion.div
@@ -876,13 +1078,13 @@ export function HomeScreen() {
                     >
                       <div
                         className={`relative aspect-[4/5] w-full overflow-hidden cursor-pointer ${innerWell}`}
-                        onClick={() => openProfile(match.profileId, match.name)}
+                        onClick={() => openProfile(match.profileId, match.name, activeSuggestions, 'home-suggestions')}
                         role="button"
                         tabIndex={0}
                         onKeyDown={(event) => {
                           if (event.key === 'Enter' || event.key === ' ') {
                             event.preventDefault();
-                            openProfile(match.profileId, match.name);
+                            openProfile(match.profileId, match.name, activeSuggestions, 'home-suggestions');
                           }
                         }}
                       >
@@ -1080,13 +1282,13 @@ export function HomeScreen() {
                           >
                             <div
                               className={`relative aspect-[4/5] w-full overflow-hidden cursor-pointer ${innerWell}`}
-                              onClick={() => openProfile(request.profileId, request.name)}
+                              onClick={() => openProfile(request.profileId, request.name, interestRequests, 'home-interests')}
                               role="button"
                               tabIndex={0}
                               onKeyDown={(event) => {
                                 if (event.key === 'Enter' || event.key === ' ') {
                                   event.preventDefault();
-                                  openProfile(request.profileId, request.name);
+                                  openProfile(request.profileId, request.name, interestRequests, 'home-interests');
                                 }
                               }}
                             >
@@ -1216,13 +1418,13 @@ export function HomeScreen() {
                           >
                             <div
                               className={`relative aspect-[4/5] w-full overflow-hidden cursor-pointer ${innerWell}`}
-                              onClick={() => openProfile(request.profileId, request.name)}
+                              onClick={() => openProfile(request.profileId, request.name, acceptedRequests, 'home-accepted')}
                               role="button"
                               tabIndex={0}
                               onKeyDown={(event) => {
                                 if (event.key === 'Enter' || event.key === ' ') {
                                   event.preventDefault();
-                                  openProfile(request.profileId, request.name);
+                                  openProfile(request.profileId, request.name, acceptedRequests, 'home-accepted');
                                 }
                               }}
                             >
@@ -1418,7 +1620,7 @@ export function HomeScreen() {
                 ) : (
                   <div className="flex flex-col gap-2">
                     {profileVisitorsPreview.map((visitor) => {
-                      const visitorPhotoVisible = canShowPhoto(visitor.photoVisibility, visitor.liked || visitor.interestSent);
+                      const visitorPhotoVisible = canShowPhoto(visitor.photoVisibility, visitor.liked || visitor.shortlisted || visitor.interestSent);
                       return (
                         <div
                           key={`${visitor.profileId}-${visitor.viewedAt}`}
@@ -1442,7 +1644,7 @@ export function HomeScreen() {
                           </div>
                           <button
                             type="button"
-                            onClick={() => openProfile(visitor.profileId, visitor.name)}
+                            onClick={() => openProfile(visitor.profileId, visitor.name, profileVisitors, 'home-visitors')}
                             className="min-h-[40px] px-3 rounded-xl text-sm font-semibold text-white shrink-0"
                             style={{ background: primaryBtnGradient }}
                           >
@@ -1619,10 +1821,10 @@ export function HomeScreen() {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.05 + i * 0.04 }}
                     className="flex items-start sm:items-center gap-3 px-4 sm:px-6 py-3.5 hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f] transition-colors cursor-pointer"
-                    onClick={() => openProfile(match.profileId, match.name)}
+                    onClick={() => openProfile(match.profileId, match.name, activeSuggestions, 'home-suggestions')}
                   >
                     <div className="relative flex-shrink-0">
-                      {canShowPhoto(match.photoVisibility, match.liked) ? (
+                      {canShowPhoto(match.photoVisibility, match.liked || match.shortlisted || match.interestSent) ? (
                         <ImageWithFallback
                           src={match.photo}
                           alt={match.name}
@@ -1674,7 +1876,7 @@ export function HomeScreen() {
                   <div
                     key={`modal-${request.profileId}-${request.receivedAt}`}
                     className="flex items-center gap-4 px-6 py-4 hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f] transition-colors cursor-pointer"
-                    onClick={() => openProfile(request.profileId, request.name)}
+                    onClick={() => openProfile(request.profileId, request.name, interestRequests, 'home-interests')}
                   >
                     <ImageWithFallback
                       src={request.photo}
@@ -1739,7 +1941,7 @@ export function HomeScreen() {
                     <div
                       key={`modal-${request.profileId}-${request.acceptedAt}`}
                       className="flex items-center gap-3 px-6 py-4 hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f] transition-colors cursor-pointer"
-                      onClick={() => openProfile(request.profileId, request.name)}
+                      onClick={() => openProfile(request.profileId, request.name, acceptedRequests, 'home-accepted')}
                     >
                       <ImageWithFallback
                         src={request.photo}
@@ -1831,7 +2033,7 @@ export function HomeScreen() {
                   <button
                     key={`modal-visitor-${visitor.profileId}-${visitor.viewedAt}`}
                     type="button"
-                    onClick={() => openProfile(visitor.profileId, visitor.name)}
+                    onClick={() => openProfile(visitor.profileId, visitor.name, profileVisitors, 'home-visitors')}
                     className="w-full text-left flex items-center gap-3 px-6 py-4 hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f] transition-colors"
                   >
                     <ImageWithFallback

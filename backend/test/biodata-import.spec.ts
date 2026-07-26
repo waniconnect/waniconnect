@@ -10,13 +10,15 @@ describe('Biodata import safeguards', () => {
   const service = new BiodataImportService(
     {} as never,
     { isConfigured: () => true } as never,
-    { isConfigured: () => true } as never,
     { assertClean: async () => undefined } as never,
   );
 
   test('allows supported indexed fields but excludes verified contacts', () => {
-    expect(resolveBiodataField('educations[0].degreeType')?.section).toBe(3);
-    expect(resolveBiodataField('siblings[2].spouseName')?.section).toBe(4);
+    expect(resolveBiodataField('educations[0].degreeType')?.section).toBe(2);
+    expect(resolveBiodataField('siblings[2].spouseName')?.section).toBe(3);
+    expect(resolveBiodataField('birthPlace')?.section).toBe(1);
+    expect(resolveBiodataField('community')?.section).toBe(1);
+    expect(resolveBiodataField('gotra')).toBeUndefined();
     expect(resolveBiodataField('candidateFullName')).toBeUndefined();
     expect(resolveBiodataField('candidateDateOfBirth')).toBeUndefined();
     expect(resolveBiodataField('candidateEmail')).toBeUndefined();
@@ -204,7 +206,6 @@ describe('Biodata import safeguards', () => {
     const ownedService = new BiodataImportService(
       prisma as never,
       { isConfigured: () => true } as never,
-      { isConfigured: () => true } as never,
       { assertClean: async () => undefined } as never,
     );
     await expect(ownedService.getStatus(
@@ -244,7 +245,6 @@ describe('Biodata import safeguards', () => {
     };
     const applyService = new BiodataImportService(
       prisma as never,
-      { isConfigured: () => true } as never,
       { isConfigured: () => true } as never,
       { assertClean: async () => undefined } as never,
     );
@@ -289,7 +289,6 @@ describe('Biodata import safeguards', () => {
     };
     const purgeService = new BiodataImportService(
       prisma as never,
-      { isConfigured: () => true } as never,
       { isConfigured: () => true } as never,
       { assertClean: async () => undefined } as never,
     );

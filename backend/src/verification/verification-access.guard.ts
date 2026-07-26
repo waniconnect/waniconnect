@@ -52,12 +52,10 @@ export class VerificationAccessGuard implements CanActivate {
     const profile = actor.role === Role.CANDIDATE
       ? user.candidateProfile
       : user.createdProfiles[0];
-    const contactsVerified = actor.role === Role.CANDIDATE
-      ? user.emailVerified && user.phoneVerified
-      : Boolean(
-          user.createdProfiles[0]?.candidateEmailVerified
-          && user.createdProfiles[0]?.candidatePhoneVerified,
-        );
+    // Unlock is based on the signed-in account's own contacts.
+    // Creators must not wait for the invited candidate to verify — that happens
+    // later via invite / candidate login (chat stays candidate-only).
+    const contactsVerified = Boolean(user.emailVerified && user.phoneVerified);
 
     const deadlinePassed = Boolean(
       user.contactVerificationDeadline

@@ -41,6 +41,14 @@ export const InviteStatus = {
 export type InviteStatus = (typeof InviteStatus)[keyof typeof InviteStatus]
 
 
+export const InviteOtpChannel = {
+  EMAIL: 'EMAIL',
+  WHATSAPP: 'WHATSAPP'
+} as const
+
+export type InviteOtpChannel = (typeof InviteOtpChannel)[keyof typeof InviteOtpChannel]
+
+
 export const OtpPurpose = {
   EMAIL_VERIFY: 'EMAIL_VERIFY',
   PHONE_VERIFY: 'PHONE_VERIFY',

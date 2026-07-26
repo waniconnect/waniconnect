@@ -262,9 +262,6 @@ function buildPreviewSections(filters, options) {
   pushIf(heritage, filters.kuldevi?.length
     ? <PreviewChipField key="kuldevi" label="Kuldevi" selected={filters.kuldevi} />
     : null);
-  pushIf(heritage, filters.motherTongue?.length
-    ? <PreviewChipField key="tongue" label="Mother Tongue" selected={filters.motherTongue} />
-    : null);
   pushIf(heritage, filters.manglik
     ? <PreviewSingleValue key="manglik" label="Manglik" value={filters.manglik} />
     : null);
@@ -318,7 +315,7 @@ function buildSections(filters, options, editable, handlers = {}) {
   const {
     ageOptions, heightOptions, indianCities, allCountries, maritalOptions,
     educationLevels, occupations, employmentStatusOptions, incomeRanges,
-    gotraOptions, kuldeviOptions, motherTongueOptions, manglikOptions,
+    gotraOptions, kuldeviOptions, manglikOptions,
     complexionOptions, bloodGroupOptions, dietOptions, smokingOptions,
     drinkingOptions, exerciseOptions, hobbiesOptions, familyTypeOptions,
   } = options;
@@ -413,11 +410,6 @@ function buildSections(filters, options, editable, handlers = {}) {
             <SectionLabel>Kuldevi</SectionLabel>
             <ChipGroup options={kuldeviOptions} selected={filters.kuldevi} editable={editable}
               onToggle={(o) => handlers.onToggleChip?.('kuldevi', o)} />
-          </div>
-          <div>
-            <SectionLabel>Mother Tongue</SectionLabel>
-            <ChipGroup options={motherTongueOptions} selected={filters.motherTongue} editable={editable}
-              onToggle={(o) => handlers.onToggleChip?.('motherTongue', o)} />
           </div>
           <div>
             <SectionLabel>Manglik</SectionLabel>

@@ -1,5 +1,5 @@
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
-import { Prisma } from '../prisma/client';
+import { InviteStatus, Prisma } from '../prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   BulkDecideVerificationDocumentsDto,
@@ -456,6 +456,13 @@ export class AdminService {
     await this.verificationService.deleteDocumentsForProfiles(profileIds);
 
     await this.prisma.$transaction(async (tx) => {
+      // Profiles where this user was the claimed candidate (creator-owned profiles).
+      const candidateProfiles = await tx.profile.findMany({
+        where: { candidateUserId: id },
+        select: { id: true },
+      });
+      const candidateProfileIds = candidateProfiles.map((p) => p.id);
+
       // Remove invites linked to this user (as sender) or to profiles being deleted.
       const invites = await tx.profileInvite.findMany({
         where: {
@@ -482,11 +489,41 @@ export class AdminService {
         });
       }
 
-      // This relation is optional but restrictive; clear ownership before user delete.
-      await tx.profile.updateMany({
-        where: { candidateUserId: id },
-        data: { candidateUserId: null },
-      });
+      // Candidate deleted, but creator's shared profile remains: un-claim and
+      // reopen invite so Home shows "send invite" again.
+      if (candidateProfileIds.length) {
+        await tx.profile.updateMany({
+          where: { id: { in: candidateProfileIds } },
+          data: {
+            candidateUserId: null,
+            isClaimed: false,
+            candidateEmailVerified: false,
+            candidatePhoneVerified: false,
+          },
+        });
+
+        const reopenInvites = await tx.profileInvite.findMany({
+          where: { profileId: { in: candidateProfileIds } },
+          select: { id: true },
+        });
+        const reopenInviteIds = reopenInvites.map((i) => i.id);
+        if (reopenInviteIds.length) {
+          await tx.inviteOtp.deleteMany({
+            where: { inviteId: { in: reopenInviteIds } },
+          });
+          await tx.profileInvite.updateMany({
+            where: { id: { in: reopenInviteIds } },
+            data: {
+              status: InviteStatus.PENDING,
+              acceptedAt: null,
+              otpVerifiedAt: null,
+              emailOtpVerifiedAt: null,
+              phoneOtpVerifiedAt: null,
+              expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+            },
+          });
+        }
+      }
 
       if (profileIds.length) {
         await tx.profile.deleteMany({

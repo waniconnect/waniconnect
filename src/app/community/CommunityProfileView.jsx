@@ -416,10 +416,7 @@ export function CommunityProfileViewScreen() {
             <Field label="Community" value={p.community} />
             <Field label="Gotra" value={p.gotra} />
             <Field label="Marital Status" value={p.maritalStatus} />
-            <Field label="Native Place" value={p.nativePlace} />
             <Field label="Date of Birth" value={(p.dob || p.candidateDateOfBirth) ? new Date(p.dob || p.candidateDateOfBirth).toLocaleDateString('en-IN') : null} />
-            <Field label="Religion" value={p.religion} />
-            <Field label="Mother Tongue" value={p.motherTongue} />
             <Field label="Manglik" value={p.manglik || p.manglikStatus} />
             <Field label="Blood Group" value={p.bloodGroup} />
             {!meta.contactHidden && (

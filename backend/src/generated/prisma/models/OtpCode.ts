@@ -20,8 +20,18 @@ export type OtpCodeModel = runtime.Types.Result.DefaultSelection<Prisma.$OtpCode
 
 export type AggregateOtpCode = {
   _count: OtpCodeCountAggregateOutputType | null
+  _avg: OtpCodeAvgAggregateOutputType | null
+  _sum: OtpCodeSumAggregateOutputType | null
   _min: OtpCodeMinAggregateOutputType | null
   _max: OtpCodeMaxAggregateOutputType | null
+}
+
+export type OtpCodeAvgAggregateOutputType = {
+  attemptCount: number | null
+}
+
+export type OtpCodeSumAggregateOutputType = {
+  attemptCount: number | null
 }
 
 export type OtpCodeMinAggregateOutputType = {
@@ -32,8 +42,10 @@ export type OtpCodeMinAggregateOutputType = {
   email: string | null
   purpose: $Enums.OtpPurpose | null
   code: string | null
+  attemptCount: number | null
   expiresAt: Date | null
   used: boolean | null
+  consumedAt: Date | null
   createdAt: Date | null
 }
 
@@ -45,8 +57,10 @@ export type OtpCodeMaxAggregateOutputType = {
   email: string | null
   purpose: $Enums.OtpPurpose | null
   code: string | null
+  attemptCount: number | null
   expiresAt: Date | null
   used: boolean | null
+  consumedAt: Date | null
   createdAt: Date | null
 }
 
@@ -58,12 +72,22 @@ export type OtpCodeCountAggregateOutputType = {
   email: number
   purpose: number
   code: number
+  attemptCount: number
   expiresAt: number
   used: number
+  consumedAt: number
   createdAt: number
   _all: number
 }
 
+
+export type OtpCodeAvgAggregateInputType = {
+  attemptCount?: true
+}
+
+export type OtpCodeSumAggregateInputType = {
+  attemptCount?: true
+}
 
 export type OtpCodeMinAggregateInputType = {
   id?: true
@@ -73,8 +97,10 @@ export type OtpCodeMinAggregateInputType = {
   email?: true
   purpose?: true
   code?: true
+  attemptCount?: true
   expiresAt?: true
   used?: true
+  consumedAt?: true
   createdAt?: true
 }
 
@@ -86,8 +112,10 @@ export type OtpCodeMaxAggregateInputType = {
   email?: true
   purpose?: true
   code?: true
+  attemptCount?: true
   expiresAt?: true
   used?: true
+  consumedAt?: true
   createdAt?: true
 }
 
@@ -99,8 +127,10 @@ export type OtpCodeCountAggregateInputType = {
   email?: true
   purpose?: true
   code?: true
+  attemptCount?: true
   expiresAt?: true
   used?: true
+  consumedAt?: true
   createdAt?: true
   _all?: true
 }
@@ -143,6 +173,18 @@ export type OtpCodeAggregateArgs<ExtArgs extends runtime.Types.Extensions.Intern
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: OtpCodeAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: OtpCodeSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: OtpCodeMinAggregateInputType
@@ -173,6 +215,8 @@ export type OtpCodeGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   _count?: OtpCodeCountAggregateInputType | true
+  _avg?: OtpCodeAvgAggregateInputType
+  _sum?: OtpCodeSumAggregateInputType
   _min?: OtpCodeMinAggregateInputType
   _max?: OtpCodeMaxAggregateInputType
 }
@@ -185,10 +229,14 @@ export type OtpCodeGroupByOutputType = {
   email: string | null
   purpose: $Enums.OtpPurpose
   code: string
+  attemptCount: number
   expiresAt: Date
   used: boolean
+  consumedAt: Date | null
   createdAt: Date
   _count: OtpCodeCountAggregateOutputType | null
+  _avg: OtpCodeAvgAggregateOutputType | null
+  _sum: OtpCodeSumAggregateOutputType | null
   _min: OtpCodeMinAggregateOutputType | null
   _max: OtpCodeMaxAggregateOutputType | null
 }
@@ -219,8 +267,10 @@ export type OtpCodeWhereInput = {
   email?: Prisma.StringNullableFilter<"OtpCode"> | string | null
   purpose?: Prisma.EnumOtpPurposeFilter<"OtpCode"> | $Enums.OtpPurpose
   code?: Prisma.StringFilter<"OtpCode"> | string
+  attemptCount?: Prisma.IntFilter<"OtpCode"> | number
   expiresAt?: Prisma.DateTimeFilter<"OtpCode"> | Date | string
   used?: Prisma.BoolFilter<"OtpCode"> | boolean
+  consumedAt?: Prisma.DateTimeNullableFilter<"OtpCode"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"OtpCode"> | Date | string
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
@@ -233,8 +283,10 @@ export type OtpCodeOrderByWithRelationInput = {
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   purpose?: Prisma.SortOrder
   code?: Prisma.SortOrder
+  attemptCount?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   used?: Prisma.SortOrder
+  consumedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
 }
@@ -250,8 +302,10 @@ export type OtpCodeWhereUniqueInput = Prisma.AtLeast<{
   email?: Prisma.StringNullableFilter<"OtpCode"> | string | null
   purpose?: Prisma.EnumOtpPurposeFilter<"OtpCode"> | $Enums.OtpPurpose
   code?: Prisma.StringFilter<"OtpCode"> | string
+  attemptCount?: Prisma.IntFilter<"OtpCode"> | number
   expiresAt?: Prisma.DateTimeFilter<"OtpCode"> | Date | string
   used?: Prisma.BoolFilter<"OtpCode"> | boolean
+  consumedAt?: Prisma.DateTimeNullableFilter<"OtpCode"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"OtpCode"> | Date | string
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
@@ -264,12 +318,16 @@ export type OtpCodeOrderByWithAggregationInput = {
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   purpose?: Prisma.SortOrder
   code?: Prisma.SortOrder
+  attemptCount?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   used?: Prisma.SortOrder
+  consumedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.OtpCodeCountOrderByAggregateInput
+  _avg?: Prisma.OtpCodeAvgOrderByAggregateInput
   _max?: Prisma.OtpCodeMaxOrderByAggregateInput
   _min?: Prisma.OtpCodeMinOrderByAggregateInput
+  _sum?: Prisma.OtpCodeSumOrderByAggregateInput
 }
 
 export type OtpCodeScalarWhereWithAggregatesInput = {
@@ -283,8 +341,10 @@ export type OtpCodeScalarWhereWithAggregatesInput = {
   email?: Prisma.StringNullableWithAggregatesFilter<"OtpCode"> | string | null
   purpose?: Prisma.EnumOtpPurposeWithAggregatesFilter<"OtpCode"> | $Enums.OtpPurpose
   code?: Prisma.StringWithAggregatesFilter<"OtpCode"> | string
+  attemptCount?: Prisma.IntWithAggregatesFilter<"OtpCode"> | number
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"OtpCode"> | Date | string
   used?: Prisma.BoolWithAggregatesFilter<"OtpCode"> | boolean
+  consumedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OtpCode"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"OtpCode"> | Date | string
 }
 
@@ -295,8 +355,10 @@ export type OtpCodeCreateInput = {
   email?: string | null
   purpose: $Enums.OtpPurpose
   code: string
+  attemptCount?: number
   expiresAt: Date | string
   used?: boolean
+  consumedAt?: Date | string | null
   createdAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutOtpCodesInput
 }
@@ -309,8 +371,10 @@ export type OtpCodeUncheckedCreateInput = {
   email?: string | null
   purpose: $Enums.OtpPurpose
   code: string
+  attemptCount?: number
   expiresAt: Date | string
   used?: boolean
+  consumedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -321,8 +385,10 @@ export type OtpCodeUpdateInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purpose?: Prisma.EnumOtpPurposeFieldUpdateOperationsInput | $Enums.OtpPurpose
   code?: Prisma.StringFieldUpdateOperationsInput | string
+  attemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   used?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutOtpCodesNestedInput
 }
@@ -335,8 +401,10 @@ export type OtpCodeUncheckedUpdateInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purpose?: Prisma.EnumOtpPurposeFieldUpdateOperationsInput | $Enums.OtpPurpose
   code?: Prisma.StringFieldUpdateOperationsInput | string
+  attemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   used?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -348,8 +416,10 @@ export type OtpCodeCreateManyInput = {
   email?: string | null
   purpose: $Enums.OtpPurpose
   code: string
+  attemptCount?: number
   expiresAt: Date | string
   used?: boolean
+  consumedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -360,8 +430,10 @@ export type OtpCodeUpdateManyMutationInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purpose?: Prisma.EnumOtpPurposeFieldUpdateOperationsInput | $Enums.OtpPurpose
   code?: Prisma.StringFieldUpdateOperationsInput | string
+  attemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   used?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -373,8 +445,10 @@ export type OtpCodeUncheckedUpdateManyInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purpose?: Prisma.EnumOtpPurposeFieldUpdateOperationsInput | $Enums.OtpPurpose
   code?: Prisma.StringFieldUpdateOperationsInput | string
+  attemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   used?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -396,9 +470,15 @@ export type OtpCodeCountOrderByAggregateInput = {
   email?: Prisma.SortOrder
   purpose?: Prisma.SortOrder
   code?: Prisma.SortOrder
+  attemptCount?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   used?: Prisma.SortOrder
+  consumedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type OtpCodeAvgOrderByAggregateInput = {
+  attemptCount?: Prisma.SortOrder
 }
 
 export type OtpCodeMaxOrderByAggregateInput = {
@@ -409,8 +489,10 @@ export type OtpCodeMaxOrderByAggregateInput = {
   email?: Prisma.SortOrder
   purpose?: Prisma.SortOrder
   code?: Prisma.SortOrder
+  attemptCount?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   used?: Prisma.SortOrder
+  consumedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -422,9 +504,15 @@ export type OtpCodeMinOrderByAggregateInput = {
   email?: Prisma.SortOrder
   purpose?: Prisma.SortOrder
   code?: Prisma.SortOrder
+  attemptCount?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   used?: Prisma.SortOrder
+  consumedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type OtpCodeSumOrderByAggregateInput = {
+  attemptCount?: Prisma.SortOrder
 }
 
 export type OtpCodeCreateNestedManyWithoutUserInput = {
@@ -480,8 +568,10 @@ export type OtpCodeCreateWithoutUserInput = {
   email?: string | null
   purpose: $Enums.OtpPurpose
   code: string
+  attemptCount?: number
   expiresAt: Date | string
   used?: boolean
+  consumedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -492,8 +582,10 @@ export type OtpCodeUncheckedCreateWithoutUserInput = {
   email?: string | null
   purpose: $Enums.OtpPurpose
   code: string
+  attemptCount?: number
   expiresAt: Date | string
   used?: boolean
+  consumedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -534,8 +626,10 @@ export type OtpCodeScalarWhereInput = {
   email?: Prisma.StringNullableFilter<"OtpCode"> | string | null
   purpose?: Prisma.EnumOtpPurposeFilter<"OtpCode"> | $Enums.OtpPurpose
   code?: Prisma.StringFilter<"OtpCode"> | string
+  attemptCount?: Prisma.IntFilter<"OtpCode"> | number
   expiresAt?: Prisma.DateTimeFilter<"OtpCode"> | Date | string
   used?: Prisma.BoolFilter<"OtpCode"> | boolean
+  consumedAt?: Prisma.DateTimeNullableFilter<"OtpCode"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"OtpCode"> | Date | string
 }
 
@@ -546,8 +640,10 @@ export type OtpCodeCreateManyUserInput = {
   email?: string | null
   purpose: $Enums.OtpPurpose
   code: string
+  attemptCount?: number
   expiresAt: Date | string
   used?: boolean
+  consumedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -558,8 +654,10 @@ export type OtpCodeUpdateWithoutUserInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purpose?: Prisma.EnumOtpPurposeFieldUpdateOperationsInput | $Enums.OtpPurpose
   code?: Prisma.StringFieldUpdateOperationsInput | string
+  attemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   used?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -570,8 +668,10 @@ export type OtpCodeUncheckedUpdateWithoutUserInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purpose?: Prisma.EnumOtpPurposeFieldUpdateOperationsInput | $Enums.OtpPurpose
   code?: Prisma.StringFieldUpdateOperationsInput | string
+  attemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   used?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -582,8 +682,10 @@ export type OtpCodeUncheckedUpdateManyWithoutUserInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   purpose?: Prisma.EnumOtpPurposeFieldUpdateOperationsInput | $Enums.OtpPurpose
   code?: Prisma.StringFieldUpdateOperationsInput | string
+  attemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   used?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  consumedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -597,8 +699,10 @@ export type OtpCodeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   email?: boolean
   purpose?: boolean
   code?: boolean
+  attemptCount?: boolean
   expiresAt?: boolean
   used?: boolean
+  consumedAt?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.OtpCode$userArgs<ExtArgs>
 }, ExtArgs["result"]["otpCode"]>
@@ -611,8 +715,10 @@ export type OtpCodeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   email?: boolean
   purpose?: boolean
   code?: boolean
+  attemptCount?: boolean
   expiresAt?: boolean
   used?: boolean
+  consumedAt?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.OtpCode$userArgs<ExtArgs>
 }, ExtArgs["result"]["otpCode"]>
@@ -625,8 +731,10 @@ export type OtpCodeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   email?: boolean
   purpose?: boolean
   code?: boolean
+  attemptCount?: boolean
   expiresAt?: boolean
   used?: boolean
+  consumedAt?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.OtpCode$userArgs<ExtArgs>
 }, ExtArgs["result"]["otpCode"]>
@@ -639,12 +747,14 @@ export type OtpCodeSelectScalar = {
   email?: boolean
   purpose?: boolean
   code?: boolean
+  attemptCount?: boolean
   expiresAt?: boolean
   used?: boolean
+  consumedAt?: boolean
   createdAt?: boolean
 }
 
-export type OtpCodeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "phone" | "phoneCountryCode" | "email" | "purpose" | "code" | "expiresAt" | "used" | "createdAt", ExtArgs["result"]["otpCode"]>
+export type OtpCodeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "phone" | "phoneCountryCode" | "email" | "purpose" | "code" | "attemptCount" | "expiresAt" | "used" | "consumedAt" | "createdAt", ExtArgs["result"]["otpCode"]>
 export type OtpCodeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.OtpCode$userArgs<ExtArgs>
 }
@@ -667,9 +777,17 @@ export type $OtpCodePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     phoneCountryCode: string | null
     email: string | null
     purpose: $Enums.OtpPurpose
+    /**
+     * SHA-256 hex of the OTP (never store plaintext).
+     */
     code: string
+    attemptCount: number
     expiresAt: Date
     used: boolean
+    /**
+     * Set when a signup proof token consumes this verified OTP.
+     */
+    consumedAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["otpCode"]>
   composites: {}
@@ -1102,8 +1220,10 @@ export interface OtpCodeFieldRefs {
   readonly email: Prisma.FieldRef<"OtpCode", 'String'>
   readonly purpose: Prisma.FieldRef<"OtpCode", 'OtpPurpose'>
   readonly code: Prisma.FieldRef<"OtpCode", 'String'>
+  readonly attemptCount: Prisma.FieldRef<"OtpCode", 'Int'>
   readonly expiresAt: Prisma.FieldRef<"OtpCode", 'DateTime'>
   readonly used: Prisma.FieldRef<"OtpCode", 'Boolean'>
+  readonly consumedAt: Prisma.FieldRef<"OtpCode", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"OtpCode", 'DateTime'>
 }
     

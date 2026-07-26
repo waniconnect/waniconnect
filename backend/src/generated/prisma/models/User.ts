@@ -20,8 +20,18 @@ export type UserModel = runtime.Types.Result.DefaultSelection<Prisma.$UserPayloa
 
 export type AggregateUser = {
   _count: UserCountAggregateOutputType | null
+  _avg: UserAvgAggregateOutputType | null
+  _sum: UserSumAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
+}
+
+export type UserAvgAggregateOutputType = {
+  tokenVersion: number | null
+}
+
+export type UserSumAggregateOutputType = {
+  tokenVersion: number | null
 }
 
 export type UserMinAggregateOutputType = {
@@ -37,6 +47,7 @@ export type UserMinAggregateOutputType = {
   phoneCountryCode: string | null
   phoneVerified: boolean | null
   emailVerified: boolean | null
+  tokenVersion: number | null
   contactVerificationDeadline: Date | null
   verificationHeldAt: Date | null
   pendingEmail: string | null
@@ -65,6 +76,7 @@ export type UserMaxAggregateOutputType = {
   phoneCountryCode: string | null
   phoneVerified: boolean | null
   emailVerified: boolean | null
+  tokenVersion: number | null
   contactVerificationDeadline: Date | null
   verificationHeldAt: Date | null
   pendingEmail: string | null
@@ -93,6 +105,7 @@ export type UserCountAggregateOutputType = {
   phoneCountryCode: number
   phoneVerified: number
   emailVerified: number
+  tokenVersion: number
   contactVerificationDeadline: number
   verificationHeldAt: number
   pendingEmail: number
@@ -110,6 +123,14 @@ export type UserCountAggregateOutputType = {
 }
 
 
+export type UserAvgAggregateInputType = {
+  tokenVersion?: true
+}
+
+export type UserSumAggregateInputType = {
+  tokenVersion?: true
+}
+
 export type UserMinAggregateInputType = {
   id?: true
   role?: true
@@ -123,6 +144,7 @@ export type UserMinAggregateInputType = {
   phoneCountryCode?: true
   phoneVerified?: true
   emailVerified?: true
+  tokenVersion?: true
   contactVerificationDeadline?: true
   verificationHeldAt?: true
   pendingEmail?: true
@@ -151,6 +173,7 @@ export type UserMaxAggregateInputType = {
   phoneCountryCode?: true
   phoneVerified?: true
   emailVerified?: true
+  tokenVersion?: true
   contactVerificationDeadline?: true
   verificationHeldAt?: true
   pendingEmail?: true
@@ -179,6 +202,7 @@ export type UserCountAggregateInputType = {
   phoneCountryCode?: true
   phoneVerified?: true
   emailVerified?: true
+  tokenVersion?: true
   contactVerificationDeadline?: true
   verificationHeldAt?: true
   pendingEmail?: true
@@ -233,6 +257,18 @@ export type UserAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: UserAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: UserSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: UserMinAggregateInputType
@@ -263,6 +299,8 @@ export type UserGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: UserCountAggregateInputType | true
+  _avg?: UserAvgAggregateInputType
+  _sum?: UserSumAggregateInputType
   _min?: UserMinAggregateInputType
   _max?: UserMaxAggregateInputType
 }
@@ -280,6 +318,7 @@ export type UserGroupByOutputType = {
   phoneCountryCode: string | null
   phoneVerified: boolean
   emailVerified: boolean
+  tokenVersion: number
   contactVerificationDeadline: Date | null
   verificationHeldAt: Date | null
   pendingEmail: string | null
@@ -294,6 +333,8 @@ export type UserGroupByOutputType = {
   referredByManagerId: string | null
   crmStatus: $Enums.CrmReferralStatus
   _count: UserCountAggregateOutputType | null
+  _avg: UserAvgAggregateOutputType | null
+  _sum: UserSumAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
 }
@@ -329,6 +370,7 @@ export type UserWhereInput = {
   phoneCountryCode?: Prisma.StringNullableFilter<"User"> | string | null
   phoneVerified?: Prisma.BoolFilter<"User"> | boolean
   emailVerified?: Prisma.BoolFilter<"User"> | boolean
+  tokenVersion?: Prisma.IntFilter<"User"> | number
   contactVerificationDeadline?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   verificationHeldAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   pendingEmail?: Prisma.StringNullableFilter<"User"> | string | null
@@ -384,6 +426,7 @@ export type UserOrderByWithRelationInput = {
   phoneCountryCode?: Prisma.SortOrderInput | Prisma.SortOrder
   phoneVerified?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   contactVerificationDeadline?: Prisma.SortOrderInput | Prisma.SortOrder
   verificationHeldAt?: Prisma.SortOrderInput | Prisma.SortOrder
   pendingEmail?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -442,6 +485,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   phoneCountryCode?: Prisma.StringNullableFilter<"User"> | string | null
   phoneVerified?: Prisma.BoolFilter<"User"> | boolean
   emailVerified?: Prisma.BoolFilter<"User"> | boolean
+  tokenVersion?: Prisma.IntFilter<"User"> | number
   contactVerificationDeadline?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   verificationHeldAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   pendingEmail?: Prisma.StringNullableFilter<"User"> | string | null
@@ -497,6 +541,7 @@ export type UserOrderByWithAggregationInput = {
   phoneCountryCode?: Prisma.SortOrderInput | Prisma.SortOrder
   phoneVerified?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   contactVerificationDeadline?: Prisma.SortOrderInput | Prisma.SortOrder
   verificationHeldAt?: Prisma.SortOrderInput | Prisma.SortOrder
   pendingEmail?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -511,8 +556,10 @@ export type UserOrderByWithAggregationInput = {
   referredByManagerId?: Prisma.SortOrderInput | Prisma.SortOrder
   crmStatus?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
+  _avg?: Prisma.UserAvgOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
+  _sum?: Prisma.UserSumOrderByAggregateInput
 }
 
 export type UserScalarWhereWithAggregatesInput = {
@@ -531,6 +578,7 @@ export type UserScalarWhereWithAggregatesInput = {
   phoneCountryCode?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   phoneVerified?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   emailVerified?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  tokenVersion?: Prisma.IntWithAggregatesFilter<"User"> | number
   contactVerificationDeadline?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   verificationHeldAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   pendingEmail?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
@@ -559,6 +607,7 @@ export type UserCreateInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -613,6 +662,7 @@ export type UserUncheckedCreateInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -667,6 +717,7 @@ export type UserUpdateInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -721,6 +772,7 @@ export type UserUncheckedUpdateInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -775,6 +827,7 @@ export type UserCreateManyInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -803,6 +856,7 @@ export type UserUpdateManyMutationInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -830,6 +884,7 @@ export type UserUncheckedUpdateManyInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -858,6 +913,7 @@ export type UserCountOrderByAggregateInput = {
   phoneCountryCode?: Prisma.SortOrder
   phoneVerified?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   contactVerificationDeadline?: Prisma.SortOrder
   verificationHeldAt?: Prisma.SortOrder
   pendingEmail?: Prisma.SortOrder
@@ -873,6 +929,10 @@ export type UserCountOrderByAggregateInput = {
   crmStatus?: Prisma.SortOrder
 }
 
+export type UserAvgOrderByAggregateInput = {
+  tokenVersion?: Prisma.SortOrder
+}
+
 export type UserMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   role?: Prisma.SortOrder
@@ -886,6 +946,7 @@ export type UserMaxOrderByAggregateInput = {
   phoneCountryCode?: Prisma.SortOrder
   phoneVerified?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   contactVerificationDeadline?: Prisma.SortOrder
   verificationHeldAt?: Prisma.SortOrder
   pendingEmail?: Prisma.SortOrder
@@ -914,6 +975,7 @@ export type UserMinOrderByAggregateInput = {
   phoneCountryCode?: Prisma.SortOrder
   phoneVerified?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   contactVerificationDeadline?: Prisma.SortOrder
   verificationHeldAt?: Prisma.SortOrder
   pendingEmail?: Prisma.SortOrder
@@ -927,6 +989,10 @@ export type UserMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   referredByManagerId?: Prisma.SortOrder
   crmStatus?: Prisma.SortOrder
+}
+
+export type UserSumOrderByAggregateInput = {
+  tokenVersion?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
@@ -967,6 +1033,14 @@ export type NullableDateTimeFieldUpdateOperationsInput = {
 
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
+}
+
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -1406,6 +1480,7 @@ export type UserCreateWithoutSearchFilterPresetsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -1459,6 +1534,7 @@ export type UserUncheckedCreateWithoutSearchFilterPresetsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -1528,6 +1604,7 @@ export type UserUpdateWithoutSearchFilterPresetsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1581,6 +1658,7 @@ export type UserUncheckedUpdateWithoutSearchFilterPresetsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1634,6 +1712,7 @@ export type UserCreateWithoutSettingsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -1687,6 +1766,7 @@ export type UserUncheckedCreateWithoutSettingsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -1756,6 +1836,7 @@ export type UserUpdateWithoutSettingsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1809,6 +1890,7 @@ export type UserUncheckedUpdateWithoutSettingsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1862,6 +1944,7 @@ export type UserCreateWithoutCreatedProfilesInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -1915,6 +1998,7 @@ export type UserUncheckedCreateWithoutCreatedProfilesInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -1973,6 +2057,7 @@ export type UserCreateWithoutCandidateProfileInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -2026,6 +2111,7 @@ export type UserUncheckedCreateWithoutCandidateProfileInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -2095,6 +2181,7 @@ export type UserUpdateWithoutCreatedProfilesInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2148,6 +2235,7 @@ export type UserUncheckedUpdateWithoutCreatedProfilesInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2212,6 +2300,7 @@ export type UserUpdateWithoutCandidateProfileInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2265,6 +2354,7 @@ export type UserUncheckedUpdateWithoutCandidateProfileInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2318,6 +2408,7 @@ export type UserCreateWithoutBiodataImportsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -2371,6 +2462,7 @@ export type UserUncheckedCreateWithoutBiodataImportsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -2440,6 +2532,7 @@ export type UserUpdateWithoutBiodataImportsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2493,6 +2586,7 @@ export type UserUncheckedUpdateWithoutBiodataImportsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2546,6 +2640,7 @@ export type UserCreateWithoutUploadedVerificationDocumentsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -2599,6 +2694,7 @@ export type UserUncheckedCreateWithoutUploadedVerificationDocumentsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -2657,6 +2753,7 @@ export type UserCreateWithoutReviewedVerificationDocumentsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -2710,6 +2807,7 @@ export type UserUncheckedCreateWithoutReviewedVerificationDocumentsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -2779,6 +2877,7 @@ export type UserUpdateWithoutUploadedVerificationDocumentsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2832,6 +2931,7 @@ export type UserUncheckedUpdateWithoutUploadedVerificationDocumentsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2896,6 +2996,7 @@ export type UserUpdateWithoutReviewedVerificationDocumentsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2949,6 +3050,7 @@ export type UserUncheckedUpdateWithoutReviewedVerificationDocumentsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3002,6 +3104,7 @@ export type UserCreateWithoutProfileVisitsGivenInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -3055,6 +3158,7 @@ export type UserUncheckedCreateWithoutProfileVisitsGivenInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -3124,6 +3228,7 @@ export type UserUpdateWithoutProfileVisitsGivenInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3177,6 +3282,7 @@ export type UserUncheckedUpdateWithoutProfileVisitsGivenInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3230,6 +3336,7 @@ export type UserCreateWithoutSentInvitesInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -3283,6 +3390,7 @@ export type UserUncheckedCreateWithoutSentInvitesInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -3352,6 +3460,7 @@ export type UserUpdateWithoutSentInvitesInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3405,6 +3514,7 @@ export type UserUncheckedUpdateWithoutSentInvitesInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3458,6 +3568,7 @@ export type UserCreateWithoutProfileInteractionsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -3511,6 +3622,7 @@ export type UserUncheckedCreateWithoutProfileInteractionsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -3580,6 +3692,7 @@ export type UserUpdateWithoutProfileInteractionsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3633,6 +3746,7 @@ export type UserUncheckedUpdateWithoutProfileInteractionsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3686,6 +3800,7 @@ export type UserCreateWithoutNotificationsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -3739,6 +3854,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -3808,6 +3924,7 @@ export type UserUpdateWithoutNotificationsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3861,6 +3978,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3914,6 +4032,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -3967,6 +4086,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -4036,6 +4156,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4089,6 +4210,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4142,6 +4264,7 @@ export type UserCreateWithoutChatConversationsAInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -4195,6 +4318,7 @@ export type UserUncheckedCreateWithoutChatConversationsAInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -4253,6 +4377,7 @@ export type UserCreateWithoutChatConversationsBInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -4306,6 +4431,7 @@ export type UserUncheckedCreateWithoutChatConversationsBInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -4375,6 +4501,7 @@ export type UserUpdateWithoutChatConversationsAInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4428,6 +4555,7 @@ export type UserUncheckedUpdateWithoutChatConversationsAInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4492,6 +4620,7 @@ export type UserUpdateWithoutChatConversationsBInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4545,6 +4674,7 @@ export type UserUncheckedUpdateWithoutChatConversationsBInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4598,6 +4728,7 @@ export type UserCreateWithoutChatParticipantStatesInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -4651,6 +4782,7 @@ export type UserUncheckedCreateWithoutChatParticipantStatesInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -4720,6 +4852,7 @@ export type UserUpdateWithoutChatParticipantStatesInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4773,6 +4906,7 @@ export type UserUncheckedUpdateWithoutChatParticipantStatesInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4826,6 +4960,7 @@ export type UserCreateWithoutSentChatMessagesInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -4879,6 +5014,7 @@ export type UserUncheckedCreateWithoutSentChatMessagesInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -4948,6 +5084,7 @@ export type UserUpdateWithoutSentChatMessagesInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5001,6 +5138,7 @@ export type UserUncheckedUpdateWithoutSentChatMessagesInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5054,6 +5192,7 @@ export type UserCreateWithoutChatAbuseSignalsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -5107,6 +5246,7 @@ export type UserUncheckedCreateWithoutChatAbuseSignalsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -5176,6 +5316,7 @@ export type UserUpdateWithoutChatAbuseSignalsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5229,6 +5370,7 @@ export type UserUncheckedUpdateWithoutChatAbuseSignalsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5282,6 +5424,7 @@ export type UserCreateWithoutAdminAuditLogsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -5335,6 +5478,7 @@ export type UserUncheckedCreateWithoutAdminAuditLogsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -5404,6 +5548,7 @@ export type UserUpdateWithoutAdminAuditLogsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5457,6 +5602,7 @@ export type UserUncheckedUpdateWithoutAdminAuditLogsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5510,6 +5656,7 @@ export type UserCreateWithoutProfileReportsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -5563,6 +5710,7 @@ export type UserUncheckedCreateWithoutProfileReportsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -5621,6 +5769,7 @@ export type UserCreateWithoutAssignedProfileReportsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -5674,6 +5823,7 @@ export type UserUncheckedCreateWithoutAssignedProfileReportsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -5743,6 +5893,7 @@ export type UserUpdateWithoutProfileReportsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5796,6 +5947,7 @@ export type UserUncheckedUpdateWithoutProfileReportsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5860,6 +6012,7 @@ export type UserUpdateWithoutAssignedProfileReportsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5913,6 +6066,7 @@ export type UserUncheckedUpdateWithoutAssignedProfileReportsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5966,6 +6120,7 @@ export type UserCreateWithoutProfileBlocksInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -6019,6 +6174,7 @@ export type UserUncheckedCreateWithoutProfileBlocksInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -6088,6 +6244,7 @@ export type UserUpdateWithoutProfileBlocksInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6141,6 +6298,7 @@ export type UserUncheckedUpdateWithoutProfileBlocksInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6194,6 +6352,7 @@ export type UserCreateWithoutOtpCodesInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -6247,6 +6406,7 @@ export type UserUncheckedCreateWithoutOtpCodesInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -6316,6 +6476,7 @@ export type UserUpdateWithoutOtpCodesInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6369,6 +6530,7 @@ export type UserUncheckedUpdateWithoutOtpCodesInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6422,6 +6584,7 @@ export type UserCreateWithoutCommunityManagerInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -6475,6 +6638,7 @@ export type UserUncheckedCreateWithoutCommunityManagerInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -6533,6 +6697,7 @@ export type UserCreateWithoutReferredByManagerInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -6586,6 +6751,7 @@ export type UserUncheckedCreateWithoutReferredByManagerInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -6660,6 +6826,7 @@ export type UserUpdateWithoutCommunityManagerInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6713,6 +6880,7 @@ export type UserUncheckedUpdateWithoutCommunityManagerInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6785,6 +6953,7 @@ export type UserScalarWhereInput = {
   phoneCountryCode?: Prisma.StringNullableFilter<"User"> | string | null
   phoneVerified?: Prisma.BoolFilter<"User"> | boolean
   emailVerified?: Prisma.BoolFilter<"User"> | boolean
+  tokenVersion?: Prisma.IntFilter<"User"> | number
   contactVerificationDeadline?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   verificationHeldAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   pendingEmail?: Prisma.StringNullableFilter<"User"> | string | null
@@ -6813,6 +6982,7 @@ export type UserCreateWithoutCommunityOrgMembershipsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -6866,6 +7036,7 @@ export type UserUncheckedCreateWithoutCommunityOrgMembershipsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -6935,6 +7106,7 @@ export type UserUpdateWithoutCommunityOrgMembershipsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6988,6 +7160,7 @@ export type UserUncheckedUpdateWithoutCommunityOrgMembershipsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7041,6 +7214,7 @@ export type UserCreateWithoutCommunityAssignmentsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -7094,6 +7268,7 @@ export type UserUncheckedCreateWithoutCommunityAssignmentsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -7163,6 +7338,7 @@ export type UserUpdateWithoutCommunityAssignmentsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7216,6 +7392,7 @@ export type UserUncheckedUpdateWithoutCommunityAssignmentsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7269,6 +7446,7 @@ export type UserCreateWithoutCommunityAuditLogsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -7322,6 +7500,7 @@ export type UserUncheckedCreateWithoutCommunityAuditLogsInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -7391,6 +7570,7 @@ export type UserUpdateWithoutCommunityAuditLogsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7444,6 +7624,7 @@ export type UserUncheckedUpdateWithoutCommunityAuditLogsInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7497,6 +7678,7 @@ export type UserCreateManyReferredByManagerInput = {
   phoneCountryCode?: string | null
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: number
   contactVerificationDeadline?: Date | string | null
   verificationHeldAt?: Date | string | null
   pendingEmail?: string | null
@@ -7524,6 +7706,7 @@ export type UserUpdateWithoutReferredByManagerInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7577,6 +7760,7 @@ export type UserUncheckedUpdateWithoutReferredByManagerInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7630,6 +7814,7 @@ export type UserUncheckedUpdateManyWithoutReferredByManagerInput = {
   phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7886,6 +8071,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   phoneCountryCode?: boolean
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: boolean
   contactVerificationDeadline?: boolean
   verificationHeldAt?: boolean
   pendingEmail?: boolean
@@ -7942,6 +8128,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   phoneCountryCode?: boolean
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: boolean
   contactVerificationDeadline?: boolean
   verificationHeldAt?: boolean
   pendingEmail?: boolean
@@ -7971,6 +8158,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   phoneCountryCode?: boolean
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: boolean
   contactVerificationDeadline?: boolean
   verificationHeldAt?: boolean
   pendingEmail?: boolean
@@ -8000,6 +8188,7 @@ export type UserSelectScalar = {
   phoneCountryCode?: boolean
   phoneVerified?: boolean
   emailVerified?: boolean
+  tokenVersion?: boolean
   contactVerificationDeadline?: boolean
   verificationHeldAt?: boolean
   pendingEmail?: boolean
@@ -8015,7 +8204,7 @@ export type UserSelectScalar = {
   crmStatus?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "role" | "title" | "titleOther" | "fullName" | "gender" | "dateOfBirth" | "email" | "phone" | "phoneCountryCode" | "phoneVerified" | "emailVerified" | "contactVerificationDeadline" | "verificationHeldAt" | "pendingEmail" | "pendingPhone" | "pendingPhoneCountryCode" | "passwordHash" | "isActive" | "isBanned" | "lastSeenAt" | "createdAt" | "updatedAt" | "referredByManagerId" | "crmStatus", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "role" | "title" | "titleOther" | "fullName" | "gender" | "dateOfBirth" | "email" | "phone" | "phoneCountryCode" | "phoneVerified" | "emailVerified" | "tokenVersion" | "contactVerificationDeadline" | "verificationHeldAt" | "pendingEmail" | "pendingPhone" | "pendingPhoneCountryCode" | "passwordHash" | "isActive" | "isBanned" | "lastSeenAt" | "createdAt" | "updatedAt" | "referredByManagerId" | "crmStatus", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdProfiles?: boolean | Prisma.User$createdProfilesArgs<ExtArgs>
   candidateProfile?: boolean | Prisma.User$candidateProfileArgs<ExtArgs>
@@ -8097,6 +8286,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     phoneCountryCode: string | null
     phoneVerified: boolean
     emailVerified: boolean
+    /**
+     * Bumped on password reset/change so existing JWTs stop validating.
+     */
+    tokenVersion: number
     /**
      * Unverified accounts remain login-capable but matching access is held after this deadline.
      */
@@ -8581,6 +8774,7 @@ export interface UserFieldRefs {
   readonly phoneCountryCode: Prisma.FieldRef<"User", 'String'>
   readonly phoneVerified: Prisma.FieldRef<"User", 'Boolean'>
   readonly emailVerified: Prisma.FieldRef<"User", 'Boolean'>
+  readonly tokenVersion: Prisma.FieldRef<"User", 'Int'>
   readonly contactVerificationDeadline: Prisma.FieldRef<"User", 'DateTime'>
   readonly verificationHeldAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly pendingEmail: Prisma.FieldRef<"User", 'String'>

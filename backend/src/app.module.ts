@@ -24,6 +24,7 @@ import { UploadModule } from './upload/upload.module';
 import { CommunityManagerModule } from './community-manager/community-manager.module';
 import { VerificationModule } from './verification/verification.module';
 import { BiodataImportModule } from './biodata-import/biodata-import.module';
+import { SecurityModule } from './security/security.module';
 
 @Module({
 	imports: [
@@ -36,6 +37,7 @@ import { BiodataImportModule } from './biodata-import/biodata-import.module';
 			},
 		]),
 		PrismaModule,
+		SecurityModule,
 		EmailModule,
 		WhatsAppModule,
 		AuthModule,

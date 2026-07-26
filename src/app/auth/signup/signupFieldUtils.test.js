@@ -18,6 +18,7 @@ describe('signup field helpers', () => {
       creatorGender: 'Female',
     })).toBe('Mother');
     expect(getEffectiveCreatorRelation({ profileFor: 'Brother' })).toBe('Guardian');
+    expect(getEffectiveCreatorRelation({ profileFor: 'Other' })).toBe('Friend');
   });
 
   it('builds the partner-preference patch saved after visual Step 3', () => {

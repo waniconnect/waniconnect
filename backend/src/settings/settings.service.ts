@@ -8,6 +8,7 @@ import { InteractionType, OtpPurpose, PhotoVisibility, Role } from '../prisma/cl
 import * as bcrypt from 'bcryptjs';
 import { randomInt } from 'crypto';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
+import { hashOtpCode, otpCodesMatch, OTP_MAX_ATTEMPTS } from '../auth/otp-security';
 import { EmailService } from '../email/email.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { WhatsAppService } from '../whatsapp/whatsapp.service';
@@ -222,7 +223,7 @@ export class SettingsService {
           userId: user.id,
           email,
           purpose: OtpPurpose.EMAIL_VERIFY,
-          code,
+          code: hashOtpCode(code),
           expiresAt,
         },
       }),
@@ -245,21 +246,12 @@ export class SettingsService {
       throw new BadRequestException('No pending email change for this address. Request a new OTP.');
     }
 
-    const otp = await this.prisma.otpCode.findFirst({
-      where: {
-        userId: user.id,
-        email,
-        purpose: OtpPurpose.EMAIL_VERIFY,
-        code: dto.code.trim(),
-        used: false,
-        expiresAt: { gt: new Date() },
-      },
-      orderBy: { createdAt: 'desc' },
+    const otp = await this.consumeHashedOtp({
+      userId: user.id,
+      email,
+      purpose: OtpPurpose.EMAIL_VERIFY,
+      code: dto.code.trim(),
     });
-
-    if (!otp) {
-      throw new BadRequestException('Invalid or expired OTP');
-    }
 
     const conflict = await this.prisma.user.findFirst({
       where: { email, NOT: { id: user.id } },
@@ -270,11 +262,6 @@ export class SettingsService {
     }
 
     const updatedUser = await this.prisma.$transaction(async (tx) => {
-      await tx.otpCode.update({
-        where: { id: otp.id },
-        data: { used: true },
-      });
-
       const next = await tx.user.update({
         where: { id: user.id },
         data: {
@@ -351,7 +338,7 @@ export class SettingsService {
           phone,
           phoneCountryCode,
           purpose: OtpPurpose.PHONE_VERIFY,
-          code,
+          code: hashOtpCode(code),
           expiresAt,
         },
       }),
@@ -420,22 +407,13 @@ export class SettingsService {
       throw new BadRequestException('No pending phone change for this number. Request a new OTP.');
     }
 
-    const otp = await this.prisma.otpCode.findFirst({
-      where: {
-        userId: user.id,
-        phone,
-        phoneCountryCode,
-        purpose: OtpPurpose.PHONE_VERIFY,
-        code: dto.code.trim(),
-        used: false,
-        expiresAt: { gt: new Date() },
-      },
-      orderBy: { createdAt: 'desc' },
+    const otp = await this.consumeHashedOtp({
+      userId: user.id,
+      phone,
+      phoneCountryCode,
+      purpose: OtpPurpose.PHONE_VERIFY,
+      code: dto.code.trim(),
     });
-
-    if (!otp) {
-      throw new BadRequestException('Invalid or expired OTP');
-    }
 
     const conflict = await this.prisma.user.findFirst({
       where: { phone, NOT: { id: user.id } },
@@ -446,11 +424,6 @@ export class SettingsService {
     }
 
     const updatedUser = await this.prisma.$transaction(async (tx) => {
-      await tx.otpCode.update({
-        where: { id: otp.id },
-        data: { used: true },
-      });
-
       const next = await tx.user.update({
         where: { id: user.id },
         data: {
@@ -512,7 +485,7 @@ export class SettingsService {
         userId: user.id,
         email,
         purpose: OtpPurpose.EMAIL_VERIFY,
-        code,
+        code: hashOtpCode(code),
         expiresAt,
       },
     });
@@ -537,28 +510,14 @@ export class SettingsService {
       throw new BadRequestException('Email is already verified');
     }
 
-    const otp = await this.prisma.otpCode.findFirst({
-      where: {
-        userId: user.id,
-        email,
-        purpose: OtpPurpose.EMAIL_VERIFY,
-        code: dto.code.trim(),
-        used: false,
-        expiresAt: { gt: new Date() },
-      },
-      orderBy: { createdAt: 'desc' },
+    await this.consumeHashedOtp({
+      userId: user.id,
+      email,
+      purpose: OtpPurpose.EMAIL_VERIFY,
+      code: dto.code.trim(),
     });
 
-    if (!otp) {
-      throw new BadRequestException('Invalid or expired OTP');
-    }
-
     const updatedUser = await this.prisma.$transaction(async (tx) => {
-      await tx.otpCode.update({
-        where: { id: otp.id },
-        data: { used: true },
-      });
-
       const next = await tx.user.update({
         where: { id: user.id },
         data: {
@@ -615,7 +574,7 @@ export class SettingsService {
         phone,
         phoneCountryCode,
         purpose: OtpPurpose.PHONE_VERIFY,
-        code,
+        code: hashOtpCode(code),
         expiresAt,
       },
     });
@@ -666,29 +625,15 @@ export class SettingsService {
       throw new BadRequestException('Phone is already verified');
     }
 
-    const otp = await this.prisma.otpCode.findFirst({
-      where: {
-        userId: user.id,
-        phone,
-        phoneCountryCode,
-        purpose: OtpPurpose.PHONE_VERIFY,
-        code: dto.code.trim(),
-        used: false,
-        expiresAt: { gt: new Date() },
-      },
-      orderBy: { createdAt: 'desc' },
+    await this.consumeHashedOtp({
+      userId: user.id,
+      phone,
+      phoneCountryCode,
+      purpose: OtpPurpose.PHONE_VERIFY,
+      code: dto.code.trim(),
     });
 
-    if (!otp) {
-      throw new BadRequestException('Invalid or expired OTP');
-    }
-
     const updatedUser = await this.prisma.$transaction(async (tx) => {
-      await tx.otpCode.update({
-        where: { id: otp.id },
-        data: { used: true },
-      });
-
       const next = await tx.user.update({
         where: { id: user.id },
           data: {
@@ -724,6 +669,55 @@ export class SettingsService {
 
   private generateOtpCode(): string {
     return String(randomInt(100000, 1000000));
+  }
+
+  private async consumeHashedOtp(args: {
+    userId: string;
+    purpose: OtpPurpose;
+    code: string;
+    email?: string;
+    phone?: string;
+    phoneCountryCode?: string;
+  }) {
+    const otp = await this.prisma.otpCode.findFirst({
+      where: {
+        userId: args.userId,
+        purpose: args.purpose,
+        used: false,
+        expiresAt: { gt: new Date() },
+        ...(args.email ? { email: args.email } : {}),
+        ...(args.phone
+          ? { phone: args.phone, phoneCountryCode: args.phoneCountryCode }
+          : {}),
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!otp) {
+      throw new BadRequestException('Invalid or expired OTP');
+    }
+    if (otp.attemptCount >= OTP_MAX_ATTEMPTS) {
+      await this.prisma.otpCode.update({
+        where: { id: otp.id },
+        data: { used: true },
+      });
+      throw new BadRequestException('Invalid or expired OTP');
+    }
+    if (!otpCodesMatch(args.code, otp.code)) {
+      const nextAttempts = otp.attemptCount + 1;
+      await this.prisma.otpCode.update({
+        where: { id: otp.id },
+        data: {
+          attemptCount: nextAttempts,
+          ...(nextAttempts >= OTP_MAX_ATTEMPTS ? { used: true } : {}),
+        },
+      });
+      throw new BadRequestException('Invalid or expired OTP');
+    }
+    await this.prisma.otpCode.update({
+      where: { id: otp.id },
+      data: { used: true },
+    });
+    return otp;
   }
 
   private normalizeCountryCode(value?: string | null): string {
@@ -813,7 +807,10 @@ export class SettingsService {
     const passwordHash = await bcrypt.hash(dto.newPassword, 10);
     await this.prisma.user.update({
       where: { id: user.id },
-      data: { passwordHash },
+      data: {
+        passwordHash,
+        tokenVersion: { increment: 1 },
+      },
     });
 
     return { success: true, message: 'Password changed successfully' };

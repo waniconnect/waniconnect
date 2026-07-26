@@ -20,7 +20,6 @@ import {
   EDUCATION_LEVEL_OPTIONS,
   DIET_OPTIONS,
   EMPLOYMENT_STATUS_OPTIONS,
-  MOTHER_TONGUE_OPTIONS,
   MANGLIK_OPTIONS,
   COMPLEXION_OPTIONS,
   BLOOD_GROUP_OPTIONS,
@@ -123,7 +122,6 @@ export function JoinForm() {
     community: '',
     gotra: '',
     gotraOther: '',
-    nativePlace: '',
     currentCity: '',
     height: '',
     educationLevel: '',
@@ -131,7 +129,6 @@ export function JoinForm() {
     employmentStatus: '',
     diet: '',
     annualIncome: '',
-    motherTongue: '',
     manglik: '',
     complexion: '',
     bloodGroup: '',
@@ -273,7 +270,6 @@ export function JoinForm() {
       if (form.community) payload.community = form.community;
       const gotraValue = form.gotra === 'Other' ? (form.gotraOther.trim() || 'Other') : form.gotra;
       if (gotraValue) payload.gotra = gotraValue;
-      if (form.nativePlace.trim()) payload.nativePlace = form.nativePlace.trim();
       if (form.currentCity.trim()) payload.currentCity = form.currentCity.trim();
       if (form.height) payload.height = form.height;
       if (form.educationLevel) payload.educationLevel = form.educationLevel;
@@ -281,7 +277,6 @@ export function JoinForm() {
       if (form.employmentStatus) payload.employmentStatus = form.employmentStatus;
       if (form.diet) payload.diet = form.diet;
       if (form.annualIncome) payload.annualIncome = form.annualIncome;
-      if (form.motherTongue) payload.motherTongue = form.motherTongue;
       if (form.manglik) payload.manglik = form.manglik;
       if (form.complexion) payload.complexion = form.complexion;
       if (form.bloodGroup) payload.bloodGroup = form.bloodGroup;
@@ -602,16 +597,6 @@ export function JoinForm() {
                       />
                     </FieldWrapper>
 
-                    <FieldWrapper label="Native Place">
-                      <input
-                        type="text"
-                        value={form.nativePlace}
-                        onChange={setField('nativePlace')}
-                        placeholder="Village or town"
-                        className={inputCls}
-                      />
-                    </FieldWrapper>
-
                     <FieldWrapper label="Current City">
                       <input
                         type="text"
@@ -692,19 +677,6 @@ export function JoinForm() {
                         <SelectContent>
                           {INCOME_OPTIONS.map((i) => (
                             <SelectItem key={i} value={i}>{i}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </FieldWrapper>
-
-                    <FieldWrapper label="Mother Tongue">
-                      <Select value={form.motherTongue} onValueChange={(v) => updateField('motherTongue', v)}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select mother tongue" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {MOTHER_TONGUE_OPTIONS.map((t) => (
-                            <SelectItem key={t} value={t}>{t}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>

@@ -51,7 +51,7 @@ export class WhatsAppService {
 			|| parsed.countryCallingCode !== cc
 		) {
 			throw new BadRequestException(
-				'Enter a valid phone number for the selected country code.',
+				'Enter a valid WhatsApp number for the selected country code.',
 			);
 		}
 
@@ -132,7 +132,7 @@ export class WhatsAppService {
 			const errorText = await response.text();
 			this.logger.error(`WhatsApp API error (${response.status}): ${errorText}`);
 			throw new InternalServerErrorException(
-				'Failed to send WhatsApp OTP. Check token, phone number ID, template name/language, and Meta template approval status.',
+				"We couldn't reach this number on WhatsApp. Confirm it has WhatsApp, then try again.",
 			);
 		}
 	}

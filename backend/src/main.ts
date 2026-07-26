@@ -47,8 +47,10 @@ function parseConfiguredOrigins(...values: Array<string | undefined>): string[] 
 async function bootstrap() {
 	validateEnv();
 	const app = await NestFactory.create(AppModule);
-	if (process.env.NODE_ENV === 'production') {
-		const trustProxyHops = Math.max(1, Number(process.env.TRUST_PROXY_HOPS || 1));
+	// Trust X-Forwarded-For from nginx/load balancers so ThrottlerGuard keys by client IP.
+	const trustProxyEnv = process.env.TRUST_PROXY_HOPS;
+	if (process.env.NODE_ENV === 'production' || trustProxyEnv) {
+		const trustProxyHops = Math.max(1, Number(trustProxyEnv || 1));
 		app.getHttpAdapter().getInstance().set('trust proxy', trustProxyHops);
 	}
 

@@ -2,7 +2,6 @@ import { ExtractedProposal } from '../src/biodata-import/biodata-field-catalog';
 import { mergeStickyFamilyProposals } from '../src/biodata-import/biodata-family-reconcile';
 import { normalizeBiodataDraft } from '../src/biodata-import/biodata-normalization';
 import { isPlausibleCity } from '../src/biodata-import/biodata-person-cues';
-import { transliterateIndicToEnglish } from '../src/biodata-import/biodata-transliterate';
 import {
   buildTranslationLexicon,
   toEnglishText,
@@ -17,7 +16,7 @@ const proposal = (path: string, value: string, sourceText: string): ExtractedPro
 });
 
 describe('Gemini-first translation lexicon', () => {
-  it('prefers Gemini spelling over mechanical transliteration', () => {
+  it('prefers Gemini spelling from the harvested lexicon', () => {
     const lexicon = buildTranslationLexicon([
       proposal(
         'paternalGrandName',
@@ -26,7 +25,6 @@ describe('Gemini-first translation lexicon', () => {
       ),
     ]);
 
-    expect(transliterateIndicToEnglish('सामनेरकर')).not.toBe('Samnerkar');
     expect(toEnglishText('सामनेरकर', lexicon)).toBe('Samnerkar');
     expect(toEnglishText('यशवंत वाणी', lexicon)).toBe('Yashwant Wani');
   });
@@ -39,15 +37,13 @@ describe('Gemini-first translation lexicon', () => {
     expect(toEnglishText('छ. संभाजीनगर', lexicon)).toBe('Chhatrapati Sambhajinagar');
   });
 
-  it('falls back to the transliterator word by word for terms Gemini never translated', () => {
+  it('leaves uncovered Devanagari unchanged (no mechanical transliteration fallback)', () => {
     const lexicon = buildTranslationLexicon([
       proposal('fatherName', 'Dilip Wani', 'कै. दिलीप वाणी'),
     ]);
 
-    expect(toEnglishText('दिलीप जळगाव', lexicon)).toBe(
-      `Dilip ${transliterateIndicToEnglish('जळगाव')}`,
-    );
-    expect(toEnglishText('जळगाव', lexicon)).toBe(transliterateIndicToEnglish('जळगाव'));
+    expect(toEnglishText('दिलीप जळगाव', lexicon)).toBe('Dilip जळगाव');
+    expect(toEnglishText('जळगाव', lexicon)).toBe('जळगाव');
   });
 
   it('leaves already-English values untouched', () => {

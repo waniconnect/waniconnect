@@ -1,16 +1,19 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Check, ChevronRight, Eye, Sparkles, Users } from 'lucide-react';
+import {
+  AlertTriangle, Check, ChevronDown, ChevronRight, Eye, Sparkles, Users,
+} from 'lucide-react';
 import { CityAutocomplete } from '../CityAutocomplete';
+import { locationCompanions } from './biodataImportUtils';
 import { hydrateProfileCollections } from '../../editProfile/profileFormMappers';
 
 export const BIODATA_REVIEW_STEPS = [
-  { id: 1, label: 'Culture & Birth', short: 'Culture' },
-  { id: 2, label: 'Personal & Preferences', short: 'Personal' },
-  { id: 3, label: 'Career & Education', short: 'Career' },
-  { id: 4, label: 'Family', short: 'Family' },
+  { id: 1, label: 'Personal', short: 'Personal' },
+  { id: 2, label: 'Career & Education', short: 'Career' },
+  { id: 3, label: 'Family', short: 'Family' },
 ];
 
-const inputCls = 'w-full rounded-lg border border-[#E5E7EB] bg-[#F8F9FB] px-2.5 py-1.5 text-sm text-[#1A1A1A] outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 dark:border-[#3a3d5c] dark:bg-[#202334] dark:text-[#e8e9f3]';
+const inputCls = 'min-h-11 w-full rounded-xl border border-[#DCCFC5] bg-white px-3 py-2.5 text-[15px] text-[#1A1A1A] outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 dark:border-[#3a3d5c] dark:bg-[#202334] dark:text-[#e8e9f3]';
+const inputDenseCls = 'min-h-10 w-full rounded-lg border border-[#DCCFC5] bg-white px-2.5 py-2 text-[15px] text-[#1A1A1A] outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 dark:border-[#3a3d5c] dark:bg-[#202334] dark:text-[#e8e9f3]';
 
 const RELATIVE_SECTION_META = [
   { category: 'KAKA', title: 'Kaka (Paternal Uncle)', short: 'Kaka' },
@@ -338,13 +341,38 @@ function compactFieldLabel(proposal) {
 }
 
 function denseFieldClass(path) {
-  if (/Title$|\.title$|\.type$|IsDeceased|\.isDeceased|\.isMarried|\.category$/.test(path)) {
-    return 'sm:col-span-3 col-span-6';
+  if (/IsDeceased|\.isDeceased|\.isMarried/.test(path)) {
+    return 'col-span-12 sm:col-span-6';
   }
-  if (/education|Education|Mobile|City|Occupation|pincode|state/.test(path)) {
-    return 'col-span-6';
+  if (/Title$|\.title$|\.type$|\.category$/.test(path)) {
+    return 'col-span-12 sm:col-span-4';
   }
-  return 'col-span-6 sm:col-span-6';
+  if (/Name$|\.name$|occupation|Occupation|about|expectations/.test(path)) {
+    return 'col-span-12 sm:col-span-8';
+  }
+  return 'col-span-12 sm:col-span-6';
+}
+
+/** Sliding switch — clearer than a radio-looking Yes/No pill. */
+function ToggleSwitch({ enabled, onToggle, label }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={enabled}
+      aria-label={label}
+      onClick={onToggle}
+      className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+        enabled ? 'bg-[#6B1428]' : 'bg-[#D1D5DB] dark:bg-[#3a3d5c]'
+      }`}
+    >
+      <span
+        className={`size-6 rounded-full bg-white shadow transition-transform ${
+          enabled ? 'translate-x-5' : 'translate-x-0'
+        }`}
+      />
+    </button>
+  );
 }
 
 function personCardTitle(fields, values, fallback) {
@@ -358,23 +386,11 @@ function personCardTitle(fields, values, fallback) {
   return fallback;
 }
 
-function locationCompanions(path) {
-  if (path === 'currentCity') return { state: 'currentState', country: 'currentCountry' };
-  if (path === 'workCity') return { state: 'workState', country: 'workCountry' };
-  if (path === 'birthPlace') return {};
-  if (path.endsWith('.collegeCity')) {
-    return { state: path.replace(/collegeCity$/, 'collegeState'), country: path.replace(/collegeCity$/, 'collegeCountry') };
-  }
-  if (path.endsWith('.workCity')) {
-    return { state: path.replace(/workCity$/, 'workState'), country: path.replace(/workCity$/, 'workCountry') };
-  }
-  return {};
-}
-
-function FieldControl({ proposal, value, onChange, onLocationChange }) {
+function FieldControl({ proposal, value, onChange, onLocationChange, compact = false }) {
   const options = proposal.options || [];
   const type = proposal.valueType;
   const [chipInput, setChipInput] = useState('');
+  const fieldClass = compact ? inputDenseCls : inputCls;
 
   if (proposal.control === 'location') {
     return (
@@ -396,32 +412,28 @@ function FieldControl({ proposal, value, onChange, onLocationChange }) {
   if (type === 'boolean' || proposal.control === 'toggle') {
     const enabled = String(value) === 'true';
     return (
-      <button
-        type="button"
-        role="switch"
-        aria-checked={enabled}
-        onClick={() => onChange(proposal.path, enabled ? 'false' : 'true')}
-        className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3 text-sm font-semibold ${
-          enabled
-            ? 'border-[#6B1428] bg-[#F8ECEF] text-[#6B1428] dark:text-[#E8D5A3]'
-            : 'border-[#D1D5DB] text-[#6B7280] dark:border-[#3a3d5c]'
-        }`}
-      >
-        <span className={`size-4 rounded-full border ${enabled ? 'border-[#6B1428] bg-[#6B1428]' : 'border-[#9CA3AF]'}`} />
-        {enabled ? 'Yes' : 'No'}
-      </button>
+      <div className="flex items-center gap-2.5">
+        <ToggleSwitch
+          enabled={enabled}
+          label={proposal.label}
+          onToggle={() => onChange(proposal.path, enabled ? 'false' : 'true')}
+        />
+        <span className={`text-sm font-semibold ${enabled ? 'text-[#6B1428]' : 'text-[#6B7280]'}`}>
+          {enabled ? 'Yes' : 'No'}
+        </span>
+      </div>
     );
   }
 
   if (proposal.control === 'button-group' && options.length) {
     return (
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {options.map((option) => (
           <button
             key={option}
             type="button"
             onClick={() => onChange(proposal.path, option)}
-            className={`min-h-10 rounded-xl border px-3 text-sm font-semibold ${
+            className={`min-h-10 rounded-lg border px-3 text-sm font-semibold ${
               value === option
                 ? 'border-[#6B1428] bg-[#F8ECEF] text-[#6B1428] dark:text-[#E8D5A3]'
                 : 'border-[#D1D5DB] text-[#6B7280] dark:border-[#3a3d5c]'
@@ -444,13 +456,13 @@ function FieldControl({ proposal, value, onChange, onLocationChange }) {
     };
     return (
       <div>
-        <div className="mb-2 flex flex-wrap gap-2">
+        <div className="mb-1.5 flex flex-wrap gap-1.5">
           {chips.map((chip) => (
             <button
               key={chip}
               type="button"
               onClick={() => onChange(proposal.path, chips.filter((item) => item !== chip).join(', '))}
-              className="rounded-full bg-[#F8ECEF] px-3 py-1.5 text-xs font-semibold text-[#6B1428] dark:bg-[#2a1d26] dark:text-[#E8D5A3]"
+              className="rounded-full bg-[#F8ECEF] px-2.5 py-1 text-xs font-semibold text-[#6B1428] dark:bg-[#2a1d26] dark:text-[#E8D5A3]"
               title={`Remove ${chip}`}
             >
               {chip} ×
@@ -458,7 +470,7 @@ function FieldControl({ proposal, value, onChange, onLocationChange }) {
           ))}
         </div>
         <input
-          className={inputCls}
+          className={fieldClass}
           aria-label={`Add ${proposal.label}`}
           value={chipInput}
           placeholder="Type a value and press Enter"
@@ -478,7 +490,7 @@ function FieldControl({ proposal, value, onChange, onLocationChange }) {
   if ((proposal.control === 'multi-select' || proposal.control === 'chips') && options.length) {
     const selectedOptions = new Set(parseList(value));
     return (
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {options.map((option) => (
           <button
             key={option}
@@ -504,7 +516,7 @@ function FieldControl({ proposal, value, onChange, onLocationChange }) {
 
   if (proposal.control === 'select' && options.length) {
     return (
-      <select aria-label={proposal.label} className={inputCls} value={value || ''} onChange={(event) => onChange(proposal.path, event.target.value)}>
+      <select aria-label={proposal.label} className={fieldClass} value={value || ''} onChange={(event) => onChange(proposal.path, event.target.value)}>
         <option value="">Select</option>
         {options.map((option) => <option key={option} value={option}>{optionLabel(option)}</option>)}
       </select>
@@ -512,12 +524,12 @@ function FieldControl({ proposal, value, onChange, onLocationChange }) {
   }
 
   if (proposal.control === 'textarea') {
-    return <textarea aria-label={proposal.label} className={`${inputCls} min-h-24 resize-y`} value={value || ''} onChange={(event) => onChange(proposal.path, event.target.value)} />;
+    return <textarea aria-label={proposal.label} className={`${fieldClass} min-h-20 resize-y`} value={value || ''} onChange={(event) => onChange(proposal.path, event.target.value)} />;
   }
 
   return (
     <input
-      className={inputCls}
+      className={fieldClass}
       aria-label={proposal.label}
       type={proposal.control === 'phone' ? 'tel' : proposal.control === 'time' ? 'time' : 'text'}
       value={value || ''}
@@ -545,52 +557,84 @@ function DetectedField({ proposal, selected, value, onToggle, onChange, onLocati
     && String(proposal.currentValue ?? '') !== String(display ?? '')
     && String(display ?? '').trim() !== '';
   const label = compactLabel ? compactFieldLabel(proposal) : proposal.label;
+  const isBoolean = proposal.valueType === 'boolean' || proposal.control === 'toggle';
+
+  const keepControl = (
+    <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[#6B5344]" title={selected ? 'Keep this field' : 'Skip this field'}>
+      <input
+        type="checkbox"
+        checked={selected}
+        onChange={() => syncSelectionToggle({
+          selected,
+          display,
+          path: proposal.path,
+          onChange,
+          onToggle,
+        })}
+        className="size-4 accent-[#6B1428]"
+        aria-label={`Keep ${label}`}
+      />
+      <span className="hidden sm:inline">Keep</span>
+    </label>
+  );
+
+  const sourceBlock = (proposal.sourceText || proposal.warning) ? (
+    <details className="text-[10px] text-[#6B7280]">
+      <summary className="flex cursor-pointer list-none items-center gap-1 font-semibold">
+        <Eye className="size-3" />
+        <span className="sr-only sm:not-sr-only">Source</span>
+      </summary>
+      {proposal.sourceText && (
+        <p className="mt-1 leading-snug">“{proposal.sourceText}” · {Math.round(proposal.confidence * 100)}%</p>
+      )}
+      {proposal.warning && (
+        <p className="mt-1 flex gap-1 text-amber-700 dark:text-amber-300">
+          <AlertTriangle className="size-3 shrink-0" />
+          {proposal.warning}
+        </p>
+      )}
+    </details>
+  ) : null;
+
   if (dense) {
-    return (
-      <div className={`rounded-xl border px-3 py-2 ${selected ? 'border-[#6B1428]/35 bg-white dark:border-[#E8D5A340] dark:bg-[#1c1f2e]' : 'border-[#E5E7EB] bg-[#F8F9FB] opacity-70 dark:border-[#2d3148] dark:bg-[#181b27]'} ${denseFieldClass(proposal.path)}`}>
-        <div className="mb-1.5 flex items-center justify-between gap-2">
-          <div className="min-w-0 flex flex-wrap items-center gap-1.5">
-            <label className="truncate text-xs font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">{label}</label>
-            {changed && (
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-[#F8ECEF] px-1.5 py-0.5 text-[9px] font-bold text-[#8B2540] dark:bg-[#2a1d26] dark:text-[#E8D5A3]">
-                <Sparkles className="size-2.5" /> Detected
-              </span>
-            )}
+    if (isBoolean) {
+      return (
+        <div className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 ${selected ? 'border-[#6B1428]/30 bg-white' : 'border-[#E8DDD4] bg-[#FAF7F4]'} ${denseFieldClass(proposal.path)}`}>
+          <div className="flex min-w-0 items-center gap-2">
+            {keepControl}
+            <span className="truncate text-sm font-semibold text-[#1A1A1A]">{label}</span>
+            {changed && <Sparkles className="size-3 shrink-0 text-[#8B2540]" aria-label="Detected" />}
           </div>
-          <label className="flex shrink-0 items-center gap-1.5 text-[11px] font-semibold text-[#6B7280]">
-            <input
-              type="checkbox"
-              checked={selected}
-              onChange={() => syncSelectionToggle({
-                selected,
-                display,
-                path: proposal.path,
-                onChange,
-                onToggle,
-              })}
-              className="size-3.5 accent-[#6B1428]"
-            />
-            Use
-          </label>
+          <FieldControl proposal={proposal} value={value} onChange={onChange} onLocationChange={onLocationChange} compact />
+        </div>
+      );
+    }
+
+    return (
+      <div className={`rounded-xl border px-3 py-2 ${selected ? 'border-[#6B1428]/30 bg-white' : 'border-[#E8DDD4] bg-[#FAF7F4]'} ${denseFieldClass(proposal.path)}`}>
+        <div className="mb-1.5 flex items-center gap-2">
+          {keepControl}
+          <span className="min-w-0 truncate text-sm font-semibold text-[#1A1A1A]">{label}</span>
+          {changed && (
+            <span className="inline-flex items-center gap-0.5 rounded-full bg-[#F8ECEF] px-1.5 py-0.5 text-[9px] font-bold text-[#8B2540]">
+              <Sparkles className="size-2.5" />
+              <span className="hidden xs:inline sm:inline">Detected</span>
+            </span>
+          )}
+          <div className="ml-auto">{sourceBlock}</div>
         </div>
         {proposal.currentValue != null && proposal.currentValue !== '' && (
-          <p className="mb-1 truncate text-[10px] text-[#6B7280]">Current: {Array.isArray(proposal.currentValue) ? proposal.currentValue.join(', ') : String(proposal.currentValue)}</p>
+          <p className="mb-1 truncate text-[10px] text-[#6B7280]">
+            Current: {Array.isArray(proposal.currentValue) ? proposal.currentValue.join(', ') : String(proposal.currentValue)}
+          </p>
         )}
-        <div className={selected ? '' : 'pointer-events-none'}>
-          <FieldControl proposal={proposal} value={value} onChange={onChange} onLocationChange={onLocationChange} />
-        </div>
-        {(proposal.sourceText || proposal.warning) && (
-          <details className="mt-1.5 text-[10px] text-[#6B7280]">
-            <summary className="flex cursor-pointer list-none items-center gap-1 font-semibold"><Eye className="size-3" /> Source</summary>
-            {proposal.sourceText && <p className="mt-1">“{proposal.sourceText}” · {Math.round(proposal.confidence * 100)}%</p>}
-            {proposal.warning && <p className="mt-1 flex gap-1 text-amber-700 dark:text-amber-300"><AlertTriangle className="size-3 shrink-0" />{proposal.warning}</p>}
-          </details>
-        )}
+        <FieldControl proposal={proposal} value={value} onChange={onChange} onLocationChange={onLocationChange} compact />
       </div>
     );
   }
+
   return (
-    <div className={`rounded-2xl border p-4 ${selected ? 'border-[#6B1428]/35 bg-white dark:border-[#E8D5A340] dark:bg-[#1c1f2e]' : 'border-[#E5E7EB] bg-[#F8F9FB] opacity-70 dark:border-[#2d3148] dark:bg-[#181b27]'}`}>
+    <div className={`rounded-2xl border p-4 ${selected ? 'border-[#6B1428]/35 bg-white dark:border-[#E8D5A340] dark:bg-[#1c1f2e]' : 'border-[#E5E7EB] bg-[#FAF7F4] dark:border-[#2d3148] dark:bg-[#181b27]'}`}>
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -605,7 +649,7 @@ function DetectedField({ proposal, selected, value, onToggle, onChange, onLocati
             <p className="mt-1 text-xs text-[#6B7280]">Current: {Array.isArray(proposal.currentValue) ? proposal.currentValue.join(', ') : String(proposal.currentValue)}</p>
           )}
         </div>
-        <label className="flex shrink-0 items-center gap-2 text-xs font-semibold text-[#6B7280]">
+        <label className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full px-2 text-sm font-semibold text-[#6B5344]">
           <input
             type="checkbox"
             checked={selected}
@@ -616,12 +660,12 @@ function DetectedField({ proposal, selected, value, onToggle, onChange, onLocati
               onChange,
               onToggle,
             })}
-            className="size-4 accent-[#6B1428]"
+            className="size-5 accent-[#6B1428]"
           />
-          Use
+          Keep
         </label>
       </div>
-      <div className={selected ? '' : 'pointer-events-none'}>
+      <div>
         <FieldControl proposal={proposal} value={value} onChange={onChange} onLocationChange={onLocationChange} />
       </div>
       {(proposal.sourceText || proposal.warning) && (
@@ -926,9 +970,14 @@ function PersonBundle({
   const coreFields = visibleFields.filter((proposal) => !/\.(spouse|fil)/i.test(proposal.path));
   const spouseFields = visibleFields.filter((proposal) => /\.spouse/i.test(proposal.path));
   const filFields = visibleFields.filter((proposal) => /\.fil/i.test(proposal.path));
+  const marriageField = coreFields.find((proposal) => proposal.path.endsWith('.isMarried'));
+  const isMarried = marriageField
+    ? String(fieldDisplayValue(marriageField, values)) === 'true'
+    : spouseFields.some((proposal) => Boolean(String(fieldDisplayValue(proposal, values) || '').trim()));
+  const [expanded, setExpanded] = useState(unresolved);
 
   const renderDenseGrid = (fields) => (
-    <div className="grid grid-cols-12 gap-2">
+    <div className="grid grid-cols-12 gap-1.5">
       {fields.map((proposal) => (
         <DetectedField
           key={proposal.path}
@@ -946,13 +995,21 @@ function PersonBundle({
   );
 
   return (
-    <article className="rounded-2xl border border-[#E8DDD4] bg-[#FFFCFA] p-3 dark:border-[#2d3148] dark:bg-[#181b27]">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="text-sm font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">{person.title}</p>
-          <p className="text-[11px] text-[#6B7280]">{selectedCount}/{visibleFields.length} selected</p>
-        </div>
-        <label className="flex items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#6B7280] dark:border-[#3a3d5c] dark:bg-[#202334]">
+    <article className="rounded-2xl border border-[#E8DDD4] bg-white p-2.5 dark:border-[#2d3148] dark:bg-[#181b27]">
+      <div className={`flex flex-wrap items-center justify-between gap-2 ${expanded ? 'mb-2' : ''}`}>
+        <button
+          type="button"
+          onClick={() => setExpanded((current) => !current)}
+          className="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-xl px-1.5 text-left hover:bg-[#F8F1ED]"
+          aria-expanded={expanded}
+        >
+          <ChevronDown className={`size-4 shrink-0 text-[#6B1428] transition-transform ${expanded ? 'rotate-180' : ''}`} />
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">{person.title}</span>
+            <span className="block text-[11px] text-[#6B7280]">{selectedCount}/{visibleFields.length} kept · {expanded ? 'Hide' : 'Review'}</span>
+          </span>
+        </button>
+        <label className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FAF7F4] px-2.5 text-[11px] font-semibold text-[#6B5344] dark:border-[#3a3d5c] dark:bg-[#202334]">
           <input
             type="checkbox"
             checked={allUsableSelected}
@@ -984,11 +1041,12 @@ function PersonBundle({
                 }
               });
             }}
-            className="size-3.5 accent-[#6B1428]"
+            className="size-4 accent-[#6B1428]"
           />
-          Use all
+          Keep all
         </label>
       </div>
+      <div className={expanded ? '' : 'hidden'} aria-hidden={!expanded}>
       {unresolved && (
         <div className="mb-2 flex gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-200">
           <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
@@ -996,18 +1054,19 @@ function PersonBundle({
         </div>
       )}
       {renderDenseGrid(coreFields)}
-      {spouseFields.length > 0 && (
-        <div className="mt-3 border-t border-[#F0E7E0] pt-2 dark:border-[#2d3148]">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF]">Spouse</p>
+      {isMarried && spouseFields.length > 0 && (
+        <div className="mt-2 border-t border-[#F0E7E0] pt-2 dark:border-[#2d3148]">
+          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF]">Spouse</p>
           {renderDenseGrid(spouseFields)}
         </div>
       )}
-      {filFields.length > 0 && (
-        <div className="mt-3 border-t border-[#F0E7E0] pt-2 dark:border-[#2d3148]">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF]">Father-in-law</p>
+      {isMarried && filFields.length > 0 && (
+        <div className="mt-2 border-t border-[#F0E7E0] pt-2 dark:border-[#2d3148]">
+          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF]">Father-in-law</p>
           {renderDenseGrid(filFields)}
         </div>
       )}
+      </div>
     </article>
   );
 }
@@ -1025,11 +1084,11 @@ export function BiodataReviewWizard({
 }) {
   const active = proposals.filter((proposal) => proposal.section === step);
   const familySections = useMemo(
-    () => (step === 4 ? groupFamilyProposals(active, values) : []),
+    () => (step === 3 ? groupFamilyProposals(active, values) : []),
     [active, step, values],
   );
   const grouped = useMemo(
-    () => (step === 4 ? [] : groupDefaultProposals(active)),
+    () => (step === 3 ? [] : groupDefaultProposals(active)),
     [active, step],
   );
 
@@ -1041,13 +1100,13 @@ export function BiodataReviewWizard({
 
   return (
     <div>
-      <nav className="mb-6 grid grid-cols-4 gap-1 rounded-2xl bg-[#F8F1ED] p-1.5 dark:bg-[#252840]" aria-label="Biodata review steps">
+      <nav className="mb-4 grid grid-cols-3 gap-1 rounded-2xl bg-[#F8F1ED] p-1 dark:bg-[#252840]" aria-label="Biodata review steps">
         {BIODATA_REVIEW_STEPS.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => onStepChange(item.id)}
-            className={`min-h-12 rounded-xl px-2 text-xs font-bold transition-colors sm:text-sm ${
+            className={`min-h-10 rounded-xl px-2 text-xs font-bold transition-colors sm:text-sm ${
               step === item.id ? 'bg-white text-[#6B1428] shadow-sm dark:bg-[#1c1f2e] dark:text-[#E8D5A3]' : 'text-[#6B7280]'
             }`}
           >
@@ -1056,30 +1115,25 @@ export function BiodataReviewWizard({
         ))}
       </nav>
 
-      <div className="mb-5 flex items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#8B2540] dark:text-[#E8D5A3]">Step {step} of 4</p>
-          <h3 className="mt-1 text-xl font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">{BIODATA_REVIEW_STEPS[step - 1].label}</h3>
-          <p className="mt-1 text-sm text-[#6B7280]">
-            {step === 4
-              ? 'Review in the same order as Edit Profile: parents, grandparents, siblings, then relatives.'
-              : 'Review detected details in the same shape used by your profile.'}
-          </p>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#8B2540] dark:text-[#E8D5A3]">Step {step} of {BIODATA_REVIEW_STEPS.length}</p>
+          <h3 className="mt-0.5 text-lg font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">{BIODATA_REVIEW_STEPS[step - 1].label}</h3>
         </div>
-        <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-bold text-green-700 dark:bg-green-950/30 dark:text-green-300">{selectedInStep} confirmed</span>
+        <span className="shrink-0 rounded-full bg-green-50 px-2.5 py-1 text-[11px] font-bold text-green-700 dark:bg-green-950/30 dark:text-green-300">{selectedInStep} kept</span>
       </div>
 
-      {step === 4 ? (
+      {step === 3 ? (
         familySections.length ? (
-          <div className="space-y-8">
+          <div className="space-y-5">
             {familySections.map((section) => (
               <section key={section.id}>
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#F0E7E0] pb-2 dark:border-[#2d3148]">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Users className="size-4 text-[#6B1428] dark:text-[#E8D5A3]" />
-                    <h4 className="text-base font-bold text-[#6B1428] dark:text-[#E8D5A3]">{section.title}</h4>
+                    <h4 className="text-sm font-bold text-[#6B1428] dark:text-[#E8D5A3]">{section.title}</h4>
                     {section.type === 'relatives' && (
-                      <span className="rounded-full bg-[#F8ECEF] px-2.5 py-0.5 text-[11px] font-bold text-[#8B2540] dark:bg-[#2a1d26] dark:text-[#E8D5A3]">
+                      <span className="rounded-full bg-[#F8ECEF] px-2 py-0.5 text-[10px] font-bold text-[#8B2540] dark:bg-[#2a1d26] dark:text-[#E8D5A3]">
                         {section.people.length} {section.people.length === 1 ? 'person' : 'people'}
                       </span>
                     )}
@@ -1104,7 +1158,7 @@ export function BiodataReviewWizard({
                 )}
 
                 {section.type === 'scalar' && (
-                  <div className="grid grid-cols-12 gap-2">
+                  <div className="grid grid-cols-12 gap-1.5">
                     {section.fields.filter((proposal) => !shouldHideFamilyField(proposal, values, {
                       fieldValue: (path) => {
                         const match = section.fields.find((item) => item.path === path);
@@ -1127,7 +1181,7 @@ export function BiodataReviewWizard({
                 )}
 
                 {(section.type === 'people' || section.type === 'relatives') && (
-                  <div className="space-y-4">
+                  <div className="space-y-2.5">
                     {section.people.map((person) => (
                       <PersonBundle
                         key={person.key}
@@ -1168,7 +1222,7 @@ export function BiodataReviewWizard({
                   label={group.root}
                 />
               )}
-              <div className="grid gap-3 lg:grid-cols-2">
+              <div className="grid grid-cols-12 gap-1.5">
                 {group.fields.map((proposal) => (
                   <DetectedField
                     key={proposal.path}
@@ -1178,6 +1232,7 @@ export function BiodataReviewWizard({
                     onToggle={onToggle}
                     onChange={onChange}
                     onLocationChange={onLocationChange}
+                    dense
                   />
                 ))}
               </div>

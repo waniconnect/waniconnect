@@ -6,7 +6,6 @@ const ARRAY_KEYS = [
   'marital',
   'gotra',
   'kuldevi',
-  'motherTongue',
   'complexion',
   'bloodGroup',
   'education',

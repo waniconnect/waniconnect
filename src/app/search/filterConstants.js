@@ -9,7 +9,6 @@ export const EMPTY_FILTERS = {
   marital: [],
   gotra: [],
   kuldevi: [],
-  motherTongue: [],
   manglik: '',
   complexion: [],
   bloodGroup: [],

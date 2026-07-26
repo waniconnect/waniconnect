@@ -4,12 +4,14 @@ import toast from 'react-hot-toast';
 import { ShieldCheck, Lock, Mail } from 'lucide-react';
 import { useAuthContext } from '../../context/AuthContext';
 import { adminLogin } from '../../services/authService';
+import { useTurnstileCaptcha } from './TurnstileWidget';
 
 const FORCED_LOGOUT_MESSAGE_KEY = 'forcedLogoutMessage';
 
 export function AdminLoginScreen() {
   const navigate = useNavigate();
   const { login: authLogin } = useAuthContext();
+  const captcha = useTurnstileCaptcha();
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -34,14 +36,26 @@ export function AdminLoginScreen() {
       showAuthError(message);
       return;
     }
+    const captchaCheck = captcha.takeTokenOrError();
+    if (!captchaCheck.ok) {
+      setError(captchaCheck.message);
+      showAuthError(captchaCheck.message);
+      return;
+    }
 
     setError('');
     setLoading(true);
     try {
-      const result = await adminLogin({ identifier: identifier.trim(), password });
+      const result = await adminLogin({
+        identifier: identifier.trim(),
+        password,
+        ...(captchaCheck.token ? { captchaToken: captchaCheck.token } : {}),
+      });
+      captcha.reset();
       authLogin(result.accessToken, result.user, result.profileId ?? null, { persist: 'session' });
       navigate('/admin', { replace: true });
     } catch (err) {
+      captcha.reset();
       if (!err?.response) {
         const message = 'Unable to reach server. Please ensure backend is running.';
         setError(message);
@@ -98,9 +112,11 @@ export function AdminLoginScreen() {
             </div>
           </div>
 
+          {captcha.widget}
+
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || captcha.loading || (captcha.enabled && !captcha.token)}
             className="w-full h-11 rounded-xl bg-[#6C5CE7] hover:bg-[#5b4bd6] text-white font-medium disabled:opacity-60"
           >
             {loading ? 'Signing in...' : 'Sign in as Admin'}

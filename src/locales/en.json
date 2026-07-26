@@ -17,6 +17,51 @@
       "viewAccepted": "View accepted",
       "improveProfile": "Complete your profile"
     },
+    "biodataPrompt": {
+      "title": "Complete your profile from your biodata",
+      "description": "Upload your biodata once and we will fill {{sections}} for you to review — no retyping.",
+      "upload": "Upload biodata",
+      "manual": "Fill manually"
+    },
+    "finishProfile": {
+      "title": "Finish your profile",
+      "description": "Add {{fields}} so matching and kundali can work. You can also upload biodata.",
+      "cta": "Continue setup",
+      "fields": {
+        "community": "community",
+        "currentResidence": "current residence",
+        "birthName": "birth name",
+        "birthPlace": "birth place",
+        "birthTime": "birth time",
+        "photo": "profile photo"
+      }
+    },
+    "creatorInvite": {
+      "title": "Invitation sent",
+      "description": "You created a shared profile for {{name}}. We emailed an invitation to {{email}} so they can create their login.",
+      "manageNote": "After they join, both of you can access and update the same profile.",
+      "chatNote": "Only the candidate can chat with matches.",
+      "justSent": "Invitation sent to {{email}} for {{name}}. After they join, both of you can access the same profile.",
+      "claimedTitle": "{{name}} has joined",
+      "claimedDescription": "They have their own login. Both of you can access and update this shared profile. Only they can chat with matches.",
+      "theirEmail": "their email",
+      "resend": "Resend invite",
+      "sendNew": "Send new invite",
+      "resending": "Sending…",
+      "resent": "Invite email sent again.",
+      "resendFailed": "Could not resend the invite.",
+      "lastSent": "Last sent {{time}}",
+      "expires": "Expires {{date}}",
+      "timeJustNow": "just now",
+      "timeMinutesAgo": "{{count}}m ago",
+      "timeHoursAgo": "{{count}}h ago",
+      "timeDaysAgo": "{{count}}d ago",
+      "status": {
+        "pending": "Sent",
+        "accepted": "Accepted",
+        "expired": "Expired"
+      }
+    },
     "stats": {
       "profileViews": "Profile Views",
       "profileViewsHint": "People looked at your profile",
@@ -204,5 +249,49 @@
   },
   "lang": {
     "toggle": "मराठी"
+  },
+  "profileView": {
+    "goBack": "Go back",
+    "editProfile": "Edit Profile",
+    "browseDossier": "Browse dossier",
+    "browseHint": "Essentials stay open. Details are one tap away — every field remains available.",
+    "expandAll": "Expand all",
+    "essentialsOnly": "Essentials only",
+    "profileDetails": "Profile details",
+    "atAGlance": "At a glance",
+    "glanceHint": "Glance values — tap a cell to jump to the full section. Nothing is hidden.",
+    "insightsTitle": "Compatibility insights",
+    "more": "More",
+    "shareProfile": "Share Profile",
+    "blockProfile": "Block Profile",
+    "unblockProfile": "Unblock Profile",
+    "reportProfile": "Report Profile",
+    "armHintSend": "Confirm to send interest, or Cancel. It also sends automatically in a few seconds.",
+    "armHintRevoke": "Confirm to remove interest, or Cancel. It also removes automatically in a few seconds.",
+    "armConfirmSend": "Confirm send",
+    "armConfirmRevoke": "Confirm remove",
+    "armSending": "Sending…",
+    "armRemoving": "Removing…",
+    "armCancel": "Cancel",
+    "ownPreview": "This is your profile preview",
+    "ownPreviewHint": "This is how others see your biodata. Use Edit Profile to make changes.",
+    "actionFailed": "Something went wrong. Please try again.",
+    "retry": "Retry",
+    "notFound": "Profile not found",
+    "offlineHint": "Check your connection and try again. Your place in the app is saved.",
+    "similarTitle": "Similar profiles you may like",
+    "similarHint": "Tap a profile to view details",
+    "viewProfile": "View profile",
+    "emptyBio": "Bio not added yet — the rest of this dossier still has their details.",
+    "emptyValue": "Not added yet",
+    "likeLabel": "Like",
+    "likedLabel": "Liked",
+    "liked": "Added to likes",
+    "unliked": "Removed from likes",
+    "shortlisted": "Shortlisted",
+    "unshortlisted": "Removed from shortlist",
+    "hidden": "Profile hidden",
+    "unhidden": "Profile unhidden",
+    "undo": "Undo"
   }
 }

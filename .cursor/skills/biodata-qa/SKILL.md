@@ -64,5 +64,5 @@ description: >-
 
 ## Notes
 - Do **not** change Signup/Edit Profile form layouts unless asked
-- PDF/image OCR needs Document AI env; if skipped, ask user for a `.txt` OCR dump or enable Google Document AI
-- New OCR text is auto-copied into `backend/test/fixtures/biodata/` when missing, growing the regression suite
+- PDF/image extraction uses Gemini vision (Vertex). If skipped, ask for a `.txt` dump or set `GOOGLE_CLOUD_PROJECT`, `GOOGLE_VERTEX_LOCATION`, and `GOOGLE_SERVICE_ACCOUNT_JSON_BASE64`
+- New source text is auto-copied into `backend/test/fixtures/biodata/` when missing, growing the regression suite

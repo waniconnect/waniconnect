@@ -1,0 +1,10 @@
+---
+description: Bulk biodata QA when user uploads biodatas or asks to find import mapping mistakes
+globs:
+  - backend/biodata-qa/**
+  - backend/src/biodata-import/**
+  - backend/test/fixtures/biodata/**
+alwaysApply: false
+---
+
+When the user uploads biodata files or asks to detect/map/find mistakes in biodata import, follow the project skill `.cursor/skills/biodata-qa/SKILL.md`: save files to `backend/biodata-qa/inbox/`, run `npm run biodata:qa`, fix errors from the summary report, re-run until clean.

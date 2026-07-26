@@ -167,7 +167,7 @@ export const EDUCATION_LEVEL_OPTIONS = [
 export const BASIC_EDUCATION_LEVEL_OPTIONS = ['10th (SSC)', '12th (HSC)', 'Diploma'];
 
 export const DEGREE_TYPE_OPTIONS = [
-  'B.E.', 'B.Tech', 'B.Sc', 'B.Com', 'B.A.', 'BBA', 'BCA',
+  'B.E.', 'B.Tech', 'B.Sc', 'B.Com', 'B.A.', 'BBA', 'BCA', 'B.Pharmacy',
   'M.E.', 'M.Tech', 'M.Sc', 'M.Com', 'M.A.', 'MBA', 'MCA',
   'MBBS', 'BDS', 'MD', 'MS (Medical)', 'LLB', 'LLM',
   'CA', 'CS', 'CMA', 'B.Ed', 'M.Ed', 'PhD', 'Other',
@@ -182,6 +182,16 @@ export const WEEKLY_OFF_OPTIONS = ['Rotating / Variable', 'No Fixed Off'];
 export const WEEKDAY_OPTIONS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 export const EMPLOYER_TYPE_OPTIONS = ['Private Sector', 'Government / PSU', 'MNC', 'Defence / Paramilitary', 'NGO / Non-Profit'];
+
+export const INCOME_SOURCE_OPTIONS = [
+  'Rental Income',
+  'Agricultural Income',
+  'Freelance / Consulting',
+  'Investment / Dividends',
+  'Pension',
+  'Family Business Profit',
+  'Other',
+];
 
 export const BUSINESS_TYPE_OPTIONS = [
   'Trading / Retail', 'Manufacturing', 'Services', 'Technology / IT', 'Food & Restaurant',
@@ -251,9 +261,28 @@ export const CURRENCY_OPTIONS = [
 ];
 
 export function formatMoney(amount, currency = 'INR') {
-  if (!amount) return '';
+  if (amount === null || amount === undefined || amount === '') return '';
+  const raw = String(amount).trim();
+  if (!raw) return '';
+
   const entry = CURRENCY_OPTIONS.find((c) => c.code === currency) || CURRENCY_OPTIONS[0];
-  return `${entry.symbol} ${amount}`.trim();
+  const lower = raw.toLowerCase().replace(/,/g, '');
+  const numeric = Number(lower.match(/-?\d+(?:\.\d+)?/)?.[0]);
+  if (!Number.isFinite(numeric)) {
+    return `${entry.symbol} ${raw}`.trim();
+  }
+
+  const isInr = (currency || 'INR') === 'INR' || /₹|\binr\b|\brs\.?\b/i.test(raw);
+  if (!isInr) {
+    return `${entry.symbol} ${numeric.toLocaleString('en-IN')}`.trim();
+  }
+
+  // Stored values may be absolute rupees (1455000) or already LPA (14 / "14 LPA").
+  const markedAsLpa = /\blpa\b|\blakh\b|\blac\b|\blacs\b|\blakhs\b/i.test(lower);
+  const absoluteRupees = !markedAsLpa && Math.abs(numeric) >= 1000;
+  const lpa = absoluteRupees ? numeric / 100_000 : numeric;
+  const display = Number(lpa.toFixed(2));
+  return `₹ ${display} LPA`;
 }
 
 /** @deprecated Prefer formatFullLocation with city/state/country + Other fields */

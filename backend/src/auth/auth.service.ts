@@ -1,7 +1,6 @@
 import {
 	BadRequestException,
 	Injectable,
-	NotFoundException,
 	UnauthorizedException,
 } from '@nestjs/common';
 import {
@@ -19,6 +18,19 @@ import { EmailService } from '../email/email.service';
 import { WhatsAppService } from '../whatsapp/whatsapp.service';
 import { SignupCreatorDto } from './dto/signup-creator.dto';
 import { SignupSelfDto } from './dto/signup-self.dto';
+import {
+	hashOtpCode,
+	LOGIN_TIMING_DUMMY_HASH,
+	OTP_MAX_ATTEMPTS,
+	otpCodesMatch,
+	SIGNUP_PROOF_TTL,
+	SIGNUP_PROOF_TTL_MS,
+	SignupProofPayload,
+} from './otp-security';
+
+const GENERIC_LOGIN_OTP_MESSAGE =
+	'If an eligible account exists, a one-time code has been sent.';
+const GENERIC_INVALID_CREDENTIALS = 'Invalid credentials';
 
 type LoginDto = {
 	identifier: string;
@@ -47,17 +59,15 @@ type SendOtpDto = {
 	phone?: string;
 	phoneCountryCode?: string;
 	email?: string;
-	userId?: string;
-	purpose?: OtpPurpose;
+	purpose?: 'EMAIL_VERIFY' | 'PHONE_VERIFY' | 'SIGNUP_VERIFY' | OtpPurpose;
 };
 
 type VerifyOtpDto = {
 	phone?: string;
 	phoneCountryCode?: string;
 	email?: string;
-	userId?: string;
 	code: string;
-	purpose?: OtpPurpose;
+	purpose?: 'EMAIL_VERIFY' | 'PHONE_VERIFY' | OtpPurpose;
 };
 
 type CreateStaffDto = {
@@ -116,12 +126,16 @@ export class AuthService {
 		private readonly whatsAppService: WhatsAppService,
 	) {}
 
-	async signupSelf(dto: SignupSelfDto) {
+	async signupSelf(dto: SignupSelfDto, options: { requireProofs?: boolean } = {}) {
 		const email = this.normalizeEmail(dto.email);
 		const phone = this.normalizePhone(dto.phone);
 		const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
 
-		await this.assertPreSignupVerifications(email, phone, phoneCountryCode);
+		await this.assertPreSignupVerifications(email, phone, phoneCountryCode, {
+			emailProof: dto.emailProof,
+			phoneProof: dto.phoneProof,
+			requireProofs: options.requireProofs !== false,
+		});
 
 		await this.ensureUniqueUserIdentity(email, phone);
 
@@ -176,7 +190,13 @@ export class AuthService {
 	}
 
 	async signupCreator(dto: SignupCreatorDto) {
-		const result = await this.createCreatorSignupWithInvite(dto);
+		// The creator verifies only their own account during signup. Candidate
+		// ownership and email verification happen later through the invite flow;
+		// phone verification can then be completed from the candidate profile.
+		const result = await this.createCreatorSignupWithInvite(dto, {
+			enforceCandidateVerification: false,
+			sendInviteEmail: false,
+		});
 
 		return {
 			user: this.safeUser(result.creator),
@@ -212,33 +232,26 @@ export class AuthService {
 			},
 		});
 
-		if (!user || user.isBanned || !user.isActive) {
-			throw new UnauthorizedException('Invalid credentials');
+		const eligible =
+			Boolean(user)
+			&& !user!.isBanned
+			&& user!.isActive
+			&& (user!.role === Role.CANDIDATE || user!.role === Role.CREATOR);
+
+		const ok = await bcrypt.compare(
+			dto.password,
+			eligible && user ? user.passwordHash : LOGIN_TIMING_DUMMY_HASH,
+		);
+		if (!eligible || !ok) {
+			throw new UnauthorizedException(GENERIC_INVALID_CREDENTIALS);
 		}
 
-		const ok = await bcrypt.compare(dto.password, user.passwordHash);
-		if (!ok) {
-			throw new UnauthorizedException('Invalid credentials');
-		}
-
-		if (user.role === Role.ADMIN) {
-			throw new UnauthorizedException('Use admin login at /auth/admin/login');
-		}
-
-	if (user.role === Role.STAFF) {
-		throw new UnauthorizedException('Use staff login at /auth/staff/login');
-	}
-
-	if (user.role === Role.COMMUNITY_MANAGER) {
-		throw new UnauthorizedException('Use community manager login at /auth/community/login');
-	}
-
-	const profileId = await this.findProfileIdForUser(user.id, user.role);
+		const profileId = await this.findProfileIdForUser(user!.id, user!.role);
 
 		return {
-			user: this.safeUser(user),
+			user: this.safeUser(user!),
 			profileId,
-			accessToken: await this.signToken(user),
+			accessToken: await this.signToken(user!),
 		};
 	}
 
@@ -261,14 +274,21 @@ export class AuthService {
 		if (!user) {
 			return {
 				success: true,
-				message: 'If an eligible account exists, a WhatsApp OTP has been sent.',
+				message: GENERIC_LOGIN_OTP_MESSAGE,
 			};
 		}
 
-		await this.assertOtpSendRateLimit({
-			userId: user.id,
-			purpose: OtpPurpose.LOGIN,
-		});
+		try {
+			await this.assertOtpSendRateLimit({
+				userId: user.id,
+				purpose: OtpPurpose.LOGIN,
+			});
+		} catch {
+			return {
+				success: true,
+				message: GENERIC_LOGIN_OTP_MESSAGE,
+			};
+		}
 
 		const code = this.generateOtpCode();
 		const otpRecord = await this.prisma.otpCode.create({
@@ -277,7 +297,7 @@ export class AuthService {
 				phone,
 				phoneCountryCode,
 				purpose: OtpPurpose.LOGIN,
-				code,
+				code: hashOtpCode(code),
 				expiresAt: new Date(Date.now() + 10 * 60 * 1000),
 			},
 		});
@@ -286,9 +306,7 @@ export class AuthService {
 			const sendResult = await this.whatsAppService.sendOtp({ toE164, code });
 			return {
 				success: true,
-				message: sendResult.usedDevBypass
-					? 'OTP generated (WhatsApp not ready — use Dev OTP)'
-					: 'WhatsApp OTP sent',
+				message: GENERIC_LOGIN_OTP_MESSAGE,
 				...(sendResult.usedDevBypass ? { devOtp: code } : {}),
 			};
 		} catch (error) {
@@ -318,29 +336,17 @@ export class AuthService {
 			throw new UnauthorizedException('Invalid or expired OTP');
 		}
 
-		const otp = await this.prisma.otpCode.findFirst({
-			where: {
+		await this.consumeOtpOrThrow({
+			lookup: {
 				userId: user.id,
 				phone,
 				phoneCountryCode,
 				purpose: OtpPurpose.LOGIN,
-				code,
-				used: false,
-				expiresAt: { gt: new Date() },
 			},
-			orderBy: { createdAt: 'desc' },
+			code,
+			invalidMessage: 'Invalid or expired OTP',
+			asUnauthorized: true,
 		});
-		if (!otp) {
-			throw new UnauthorizedException('Invalid or expired OTP');
-		}
-
-		const consumed = await this.prisma.otpCode.updateMany({
-			where: { id: otp.id, used: false },
-			data: { used: true },
-		});
-		if (consumed.count !== 1) {
-			throw new UnauthorizedException('Invalid or expired OTP');
-		}
 
 		if (!user.phoneVerified) {
 			await this.prisma.user.update({
@@ -375,14 +381,21 @@ export class AuthService {
 		if (!user) {
 			return {
 				success: true,
-				message: 'If an eligible account exists, an email OTP has been sent.',
+				message: GENERIC_LOGIN_OTP_MESSAGE,
 			};
 		}
 
-		await this.assertOtpSendRateLimit({
-			userId: user.id,
-			purpose: OtpPurpose.LOGIN,
-		});
+		try {
+			await this.assertOtpSendRateLimit({
+				userId: user.id,
+				purpose: OtpPurpose.LOGIN,
+			});
+		} catch {
+			return {
+				success: true,
+				message: GENERIC_LOGIN_OTP_MESSAGE,
+			};
+		}
 
 		const code = this.generateOtpCode();
 		const otpRecord = await this.prisma.otpCode.create({
@@ -390,14 +403,14 @@ export class AuthService {
 				userId: user.id,
 				email,
 				purpose: OtpPurpose.LOGIN,
-				code,
+				code: hashOtpCode(code),
 				expiresAt: new Date(Date.now() + 10 * 60 * 1000),
 			},
 		});
 
 		try {
 			await this.emailService.sendLoginOtpEmail(email, code);
-			return { success: true, message: 'Email OTP sent' };
+			return { success: true, message: GENERIC_LOGIN_OTP_MESSAGE };
 		} catch (error) {
 			await this.prisma.otpCode.deleteMany({ where: { id: otpRecord.id } });
 			throw error;
@@ -426,28 +439,16 @@ export class AuthService {
 			throw new UnauthorizedException('Invalid or expired OTP');
 		}
 
-		const otp = await this.prisma.otpCode.findFirst({
-			where: {
+		await this.consumeOtpOrThrow({
+			lookup: {
 				userId: user.id,
 				email,
 				purpose: OtpPurpose.LOGIN,
-				code,
-				used: false,
-				expiresAt: { gt: new Date() },
 			},
-			orderBy: { createdAt: 'desc' },
+			code,
+			invalidMessage: 'Invalid or expired OTP',
+			asUnauthorized: true,
 		});
-		if (!otp) {
-			throw new UnauthorizedException('Invalid or expired OTP');
-		}
-
-		const consumed = await this.prisma.otpCode.updateMany({
-			where: { id: otp.id, used: false },
-			data: { used: true },
-		});
-		if (consumed.count !== 1) {
-			throw new UnauthorizedException('Invalid or expired OTP');
-		}
 
 		if (!user.emailVerified) {
 			await this.prisma.user.update({
@@ -465,87 +466,11 @@ export class AuthService {
 	}
 
 	async adminLogin(dto: LoginDto) {
-		const identifier = dto.identifier?.trim();
-		if (!identifier || !dto.password) {
-			throw new BadRequestException('Identifier and password are required');
-		}
-
-		const maybeEmail = identifier.includes('@')
-			? this.normalizeEmail(identifier)
-			: null;
-		const maybePhone = this.normalizePhone(identifier);
-
-		const user = await this.prisma.user.findFirst({
-			where: {
-				OR: [
-					...(maybeEmail ? [{ email: maybeEmail }] : []),
-					{ phone: maybePhone },
-				],
-			},
-		});
-
-		if (!user || user.isBanned || !user.isActive) {
-			throw new UnauthorizedException('Invalid credentials');
-		}
-
-		const ok = await bcrypt.compare(dto.password, user.passwordHash);
-		if (!ok) {
-			throw new UnauthorizedException('Invalid credentials');
-		}
-
-		if (user.role !== Role.ADMIN) {
-			throw new UnauthorizedException('Admin access required');
-		}
-
-		const profileId = await this.findProfileIdForUser(user.id, user.role);
-
-		return {
-			user: this.safeUser(user),
-			profileId,
-			accessToken: await this.signToken(user),
-		};
+		return this.loginWithExpectedRole(dto, Role.ADMIN);
 	}
 
 	async staffLogin(dto: LoginDto) {
-		const identifier = dto.identifier?.trim();
-		if (!identifier || !dto.password) {
-			throw new BadRequestException('Identifier and password are required');
-		}
-
-		const maybeEmail = identifier.includes('@')
-			? this.normalizeEmail(identifier)
-			: null;
-		const maybePhone = this.normalizePhone(identifier);
-
-		const user = await this.prisma.user.findFirst({
-			where: {
-				OR: [
-					...(maybeEmail ? [{ email: maybeEmail }] : []),
-					{ phone: maybePhone },
-				],
-			},
-		});
-
-		if (!user || user.isBanned || !user.isActive) {
-			throw new UnauthorizedException('Invalid credentials');
-		}
-
-		const ok = await bcrypt.compare(dto.password, user.passwordHash);
-		if (!ok) {
-			throw new UnauthorizedException('Invalid credentials');
-		}
-
-		if (user.role !== Role.STAFF) {
-			throw new UnauthorizedException('Staff access required');
-		}
-
-		const profileId = await this.findProfileIdForUser(user.id, user.role);
-
-		return {
-			user: this.safeUser(user),
-			profileId,
-			accessToken: await this.signToken(user),
-		};
+		return this.loginWithExpectedRole(dto, Role.STAFF);
 	}
 
 	async communityManagerLogin(dto: LoginDto) {
@@ -568,17 +493,17 @@ export class AuthService {
 			},
 		});
 
-		if (!user || user.isBanned || !user.isActive) {
-			throw new UnauthorizedException('Invalid credentials');
-		}
+		const roleOk = Boolean(user)
+			&& !user!.isBanned
+			&& user!.isActive
+			&& user!.role === Role.COMMUNITY_MANAGER;
 
-		const ok = await bcrypt.compare(dto.password, user.passwordHash);
-		if (!ok) {
-			throw new UnauthorizedException('Invalid credentials');
-		}
-
-		if (user.role !== Role.COMMUNITY_MANAGER) {
-			throw new UnauthorizedException('Community manager access required');
+		const ok = await bcrypt.compare(
+			dto.password,
+			roleOk && user ? user.passwordHash : LOGIN_TIMING_DUMMY_HASH,
+		);
+		if (!roleOk || !ok || !user) {
+			throw new UnauthorizedException(GENERIC_INVALID_CREDENTIALS);
 		}
 
 		const ownsOrg = await this.prisma.communityManager.findUnique({
@@ -592,15 +517,57 @@ export class AuthService {
 					select: { id: true },
 				});
 		if (!ownsOrg && !membership) {
-			throw new UnauthorizedException('No community organization linked to this account');
+			throw new UnauthorizedException(GENERIC_INVALID_CREDENTIALS);
 		}
 		if (ownsOrg && !ownsOrg.isActive) {
-			throw new UnauthorizedException('Community organization is deactivated');
+			throw new UnauthorizedException(GENERIC_INVALID_CREDENTIALS);
 		}
 
 		return {
 			user: this.safeUser(user),
 			profileId: null,
+			accessToken: await this.signToken(user),
+		};
+	}
+
+	private async loginWithExpectedRole(dto: LoginDto, expectedRole: Role) {
+		const identifier = dto.identifier?.trim();
+		if (!identifier || !dto.password) {
+			throw new BadRequestException('Identifier and password are required');
+		}
+
+		const maybeEmail = identifier.includes('@')
+			? this.normalizeEmail(identifier)
+			: null;
+		const maybePhone = this.normalizePhone(identifier);
+
+		const user = await this.prisma.user.findFirst({
+			where: {
+				OR: [
+					...(maybeEmail ? [{ email: maybeEmail }] : []),
+					{ phone: maybePhone },
+				],
+			},
+		});
+
+		const eligible =
+			Boolean(user)
+			&& !user!.isBanned
+			&& user!.isActive
+			&& user!.role === expectedRole;
+
+		const ok = await bcrypt.compare(
+			dto.password,
+			eligible && user ? user.passwordHash : LOGIN_TIMING_DUMMY_HASH,
+		);
+		if (!eligible || !ok || !user) {
+			throw new UnauthorizedException(GENERIC_INVALID_CREDENTIALS);
+		}
+
+		const profileId = await this.findProfileIdForUser(user.id, user.role);
+		return {
+			user: this.safeUser(user),
+			profileId,
 			accessToken: await this.signToken(user),
 		};
 	}
@@ -637,7 +604,9 @@ export class AuthService {
 						gender: item.gender,
 						dob: item.dob,
 						password: item.password,
-					});
+						emailProof: 'staff-bulk',
+						phoneProof: 'staff-bulk',
+					}, { requireProofs: false });
 					results.push({
 						index,
 						status: 'created',
@@ -666,8 +635,14 @@ export class AuthService {
 							email: item.email,
 							gender: item.gender,
 							dob: item.dob,
+							emailProof: 'staff-bulk',
+							phoneProof: 'staff-bulk',
 						},
-						{ enforceCandidateVerification: false },
+						{
+							enforceCandidateVerification: false,
+							requireProofs: false,
+							sendInviteEmail: false,
+						},
 					);
 					results.push({
 						index,
@@ -730,65 +705,69 @@ export class AuthService {
 		return null;
 	}
 
-	async sendOtp(dto: SendOtpDto) {
-		if (!dto.userId && !dto.phone && !dto.email) {
-			throw new BadRequestException('phone, email, or userId is required');
+	async sendOtp(dto: SendOtpDto): Promise<{
+		success: true;
+		message: string;
+		devOtp?: string;
+		emailDevOtp?: string;
+		phoneDevOtp?: string;
+	}> {
+		if (!dto.phone && !dto.email) {
+			throw new BadRequestException('phone or email is required');
 		}
 
+		// Dual-channel signup: one request (and one captcha) sends both OTPs.
 		if (dto.phone && dto.email) {
-			throw new BadRequestException('Send email or phone OTP separately');
+			const emailResult = await this.sendSingleChannelOtp({
+				email: dto.email,
+				purpose: 'EMAIL_VERIFY',
+			});
+			const phoneResult = await this.sendSingleChannelOtp({
+				phone: dto.phone,
+				phoneCountryCode: dto.phoneCountryCode,
+				purpose: 'PHONE_VERIFY',
+			});
+			return {
+				success: true,
+				message: 'OTP sent',
+				...(phoneResult.devOtp ? { phoneDevOtp: phoneResult.devOtp, devOtp: phoneResult.devOtp } : {}),
+				...(emailResult.devOtp ? { emailDevOtp: emailResult.devOtp } : {}),
+			};
 		}
+
+		return this.sendSingleChannelOtp(dto);
+	}
+
+	private async sendSingleChannelOtp(dto: SendOtpDto): Promise<{
+		success: true;
+		message: string;
+		devOtp?: string;
+	}> {
+		const purposeRaw = dto.purpose || (dto.email ? 'EMAIL_VERIFY' : 'PHONE_VERIFY');
+		if (
+			purposeRaw !== 'EMAIL_VERIFY'
+			&& purposeRaw !== 'PHONE_VERIFY'
+			&& purposeRaw !== 'SIGNUP_VERIFY'
+		) {
+			throw new BadRequestException('Unsupported OTP purpose');
+		}
+		const purpose = dto.email
+			? OtpPurpose.EMAIL_VERIFY
+			: OtpPurpose.PHONE_VERIFY;
 
 		const code = this.generateOtpCode();
 		const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-
-		if (dto.userId) {
-			const user = await this.prisma.user.findUnique({ where: { id: dto.userId } });
-			if (!user) throw new NotFoundException('User not found');
-			if (!dto.email && !dto.phone) {
-				throw new BadRequestException('Email or phone is required to deliver the OTP');
-			}
-
-			const purpose = dto.purpose
-				|| (dto.email ? OtpPurpose.EMAIL_VERIFY : OtpPurpose.PHONE_VERIFY);
-			await this.assertOtpSendRateLimit({ userId: dto.userId, purpose });
-
-			const otpRecord = await this.prisma.otpCode.create({
-				data: { userId: dto.userId, purpose, code, expiresAt },
-			});
-
-			try {
-				if (dto.email) {
-					await this.emailService.sendOtpEmail(this.normalizeEmail(dto.email), code);
-					return { success: true, message: 'OTP sent' };
-				}
-				const phone = this.normalizePhone(dto.phone!);
-				const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
-				const sendResult = await this.whatsAppService.sendOtp({
-					toE164: this.whatsAppService.buildE164(phoneCountryCode, phone),
-					code,
-				});
-				return {
-					success: true,
-					message: sendResult.usedDevBypass
-						? 'OTP generated (WhatsApp not ready — use Dev OTP)'
-						: 'OTP sent',
-					...(sendResult.usedDevBypass ? { devOtp: code } : {}),
-				};
-			} catch (error) {
-				await this.prisma.otpCode.deleteMany({ where: { id: otpRecord.id } });
-				throw error;
-			}
-		}
+		const codeHash = hashOtpCode(code);
 
 		if (dto.email) {
 			const email = this.normalizeEmail(dto.email);
-			const purpose = dto.purpose || OtpPurpose.EMAIL_VERIFY;
-
-			await this.assertOtpSendRateLimit({ email });
+			if (purpose !== OtpPurpose.EMAIL_VERIFY) {
+				throw new BadRequestException('Email OTP requires EMAIL_VERIFY purpose');
+			}
+			await this.assertOtpSendRateLimit({ email, purpose });
 
 			const otpRecord = await this.prisma.otpCode.create({
-				data: { email, purpose, code, expiresAt },
+				data: { email, purpose, code: codeHash, expiresAt },
 			});
 			try {
 				await this.emailService.sendOtpEmail(email, code);
@@ -796,53 +775,43 @@ export class AuthService {
 				await this.prisma.otpCode.deleteMany({ where: { id: otpRecord.id } });
 				throw error;
 			}
-
 			return { success: true, message: 'OTP sent' };
 		}
 
-		if (dto.phone) {
-			const phone = this.normalizePhone(dto.phone);
-			const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
-			const purpose = dto.purpose || OtpPurpose.PHONE_VERIFY;
-			const toE164 = this.whatsAppService.buildE164(phoneCountryCode, phone);
+		if (!dto.phone) {
+			throw new BadRequestException('phone or email is required');
+		}
 
-			await this.assertOtpSendRateLimit({ phone, phoneCountryCode });
+		const phone = this.normalizePhone(dto.phone);
+		const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
+		if (purpose !== OtpPurpose.PHONE_VERIFY) {
+			throw new BadRequestException('Phone OTP requires PHONE_VERIFY purpose');
+		}
+		const toE164 = this.whatsAppService.buildE164(phoneCountryCode, phone);
+		await this.assertOtpSendRateLimit({ phone, phoneCountryCode, purpose });
 
-			const otpRecord = await this.prisma.otpCode.create({
-				data: { phone, phoneCountryCode, purpose, code, expiresAt },
-			});
+		const otpRecord = await this.prisma.otpCode.create({
+			data: { phone, phoneCountryCode, purpose, code: codeHash, expiresAt },
+		});
 
-			let sendResult;
-			try {
-				sendResult = await this.whatsAppService.sendOtp({
-					toE164,
-					code,
-				});
-			} catch (error) {
-				await this.prisma.otpCode.deleteMany({ where: { id: otpRecord.id } });
-				throw error;
-			}
-
-			const response: { success: boolean; message: string; devOtp?: string } = {
+		try {
+			const sendResult = await this.whatsAppService.sendOtp({ toE164, code });
+			return {
 				success: true,
 				message: sendResult.usedDevBypass
 					? 'OTP generated (WhatsApp not ready — use Dev OTP)'
 					: 'OTP sent via WhatsApp',
+				...(sendResult.usedDevBypass ? { devOtp: code } : {}),
 			};
-
-			if (sendResult.usedDevBypass) {
-				response.devOtp = code;
-			}
-
-			return response;
+		} catch (error) {
+			await this.prisma.otpCode.deleteMany({ where: { id: otpRecord.id } });
+			throw error;
 		}
-
-		throw new BadRequestException('Email or phone is required for OTP verification');
 	}
 
 	async verifyOtp(dto: VerifyOtpDto) {
-		if (!dto.userId && !dto.phone && !dto.email) {
-			throw new BadRequestException('phone, email, or userId is required');
+		if (!dto.phone && !dto.email) {
+			throw new BadRequestException('phone or email is required');
 		}
 
 		const phone = dto.phone ? this.normalizePhone(dto.phone) : undefined;
@@ -851,67 +820,35 @@ export class AuthService {
 			: undefined;
 		const email = dto.email ? this.normalizeEmail(dto.email) : undefined;
 
-		const purpose = dto.purpose
-			|| (email ? OtpPurpose.EMAIL_VERIFY : OtpPurpose.PHONE_VERIFY);
-
-		let whereClause: object;
-		if (dto.userId) {
-			whereClause = {
-				userId: dto.userId,
-				purpose,
-				code: dto.code,
-				used: false,
-				expiresAt: { gt: new Date() },
-			};
-		} else if (email) {
-			whereClause = {
-				email,
-				purpose,
-				code: dto.code,
-				used: false,
-				expiresAt: { gt: new Date() },
-			};
-		} else {
-			whereClause = {
-				phone,
-				phoneCountryCode,
-				purpose,
-				code: dto.code,
-				used: false,
-				expiresAt: { gt: new Date() },
-			};
+		const purposeRaw = dto.purpose || (email ? 'EMAIL_VERIFY' : 'PHONE_VERIFY');
+		if (purposeRaw !== 'EMAIL_VERIFY' && purposeRaw !== 'PHONE_VERIFY') {
+			throw new BadRequestException('Unsupported OTP purpose');
 		}
+		const purpose = purposeRaw === 'EMAIL_VERIFY'
+			? OtpPurpose.EMAIL_VERIFY
+			: OtpPurpose.PHONE_VERIFY;
 
-		const otp = await this.prisma.otpCode.findFirst({
-			where: whereClause,
-			orderBy: { createdAt: 'desc' },
+		const otp = await this.consumeOtpOrThrow({
+			lookup: email
+				? { email, purpose }
+				: { phone, phoneCountryCode, purpose },
+			code: dto.code,
+			invalidMessage: 'Invalid or expired OTP',
 		});
 
-		if (!otp) {
-			throw new BadRequestException('Invalid or expired OTP');
-		}
-
-		await this.prisma.otpCode.update({
-			where: { id: otp.id },
-			data: { used: true },
+		const signupProof = await this.issueSignupProof({
+			typ: email ? 'signup_email' : 'signup_phone',
+			otpId: otp.id,
+			email,
+			phone,
+			phoneCountryCode,
 		});
 
-		if (dto.userId) {
-			if (purpose === OtpPurpose.PHONE_VERIFY) {
-				await this.prisma.user.update({
-					where: { id: dto.userId },
-					data: { phoneVerified: true },
-				});
-			}
-			if (purpose === OtpPurpose.EMAIL_VERIFY) {
-				await this.prisma.user.update({
-					where: { id: dto.userId },
-					data: { emailVerified: true },
-				});
-			}
-		}
-
-		return { success: true, message: 'OTP verified' };
+		return {
+			success: true,
+			message: 'OTP verified',
+			signupProof,
+		};
 	}
 
 	/**
@@ -978,7 +915,7 @@ export class AuthService {
 				phone,
 				phoneCountryCode,
 				purpose: OtpPurpose.PASSWORD_RESET,
-				code,
+				code: hashOtpCode(code),
 				expiresAt: new Date(Date.now() + 10 * 60 * 1000),
 			},
 		});
@@ -1020,11 +957,12 @@ export class AuthService {
 		}
 		if (
 			dto.newPassword.length < 8
+			|| !/(?=(?:.*[A-Za-z]){6,})/.test(dto.newPassword)
 			|| !/[0-9]/.test(dto.newPassword)
 			|| !/[^a-zA-Z0-9]/.test(dto.newPassword)
 		) {
 			throw new BadRequestException(
-				'Password must have at least 8 characters, 1 number, and 1 special character',
+				'Password must be at least 8 characters and include 6 letters, 1 number, and 1 special character.',
 			);
 		}
 
@@ -1049,36 +987,26 @@ export class AuthService {
 			throw new UnauthorizedException('Invalid or expired reset code');
 		}
 
-		const otpRecord = await this.prisma.otpCode.findFirst({
-			where: {
+		await this.consumeOtpOrThrow({
+			lookup: {
 				userId: user.id,
 				...(channel === 'email'
 					? { email }
 					: { phone, phoneCountryCode }),
 				purpose: OtpPurpose.PASSWORD_RESET,
-				code,
-				used: false,
-				expiresAt: { gt: new Date() },
 			},
-			orderBy: { createdAt: 'desc' },
+			code,
+			invalidMessage: 'Invalid or expired reset code',
+			asUnauthorized: true,
 		});
-		if (!otpRecord) {
-			throw new UnauthorizedException('Invalid or expired reset code');
-		}
 
 		const passwordHash = await bcrypt.hash(dto.newPassword, 10);
-		await this.prisma.$transaction(async (tx) => {
-			const consumed = await tx.otpCode.updateMany({
-				where: { id: otpRecord.id, used: false },
-				data: { used: true },
-			});
-			if (consumed.count !== 1) {
-				throw new UnauthorizedException('Invalid or expired reset code');
-			}
-			await tx.user.update({
-				where: { id: user.id },
-				data: { passwordHash },
-			});
+		await this.prisma.user.update({
+			where: { id: user.id },
+			data: {
+				passwordHash,
+				tokenVersion: { increment: 1 },
+			},
 		});
 
 		return { success: true, message: 'Password reset successfully' };
@@ -1132,8 +1060,14 @@ export class AuthService {
 			email?: string;
 			gender?: string;
 			dob?: string;
+			emailProof?: string;
+			phoneProof?: string;
 		},
-		options: { enforceCandidateVerification?: boolean } = {},
+		options: {
+			enforceCandidateVerification?: boolean;
+			requireProofs?: boolean;
+			sendInviteEmail?: boolean;
+		} = {},
 	) {
 		if (dto.profileFor === 'Self') {
 			throw new BadRequestException(
@@ -1149,6 +1083,11 @@ export class AuthService {
 			creatorEmail,
 			creatorPhone,
 			creatorPhoneCountryCode,
+			{
+				emailProof: dto.emailProof,
+				phoneProof: dto.phoneProof,
+				requireProofs: options.requireProofs !== false,
+			},
 		);
 
 		await this.ensureUniqueUserIdentity(creatorEmail, creatorPhone);
@@ -1158,6 +1097,24 @@ export class AuthService {
 		const candidatePhoneCountryCode = dto.phone
 			? this.normalizeCountryCode(dto.phoneCountryCode)
 			: null;
+
+		// Block inviting a candidate contact that already belongs to a login user.
+		if (candidateEmail || candidatePhone) {
+			const existingCandidate = await this.prisma.user.findFirst({
+				where: {
+					OR: [
+						...(candidateEmail ? [{ email: candidateEmail }] : []),
+						...(candidatePhone ? [{ phone: candidatePhone }] : []),
+					],
+				},
+			});
+			if (existingCandidate) {
+				throw new BadRequestException(
+					'This email or WhatsApp number already has an account. Ask them to sign in, or use different contact details for the invite.',
+				);
+			}
+		}
+
 		const enforceCandidateVerification = options.enforceCandidateVerification !== false;
 		if (enforceCandidateVerification) {
 			if (!candidateEmail || !candidatePhone || !candidatePhoneCountryCode) {
@@ -1227,13 +1184,15 @@ export class AuthService {
 					invitePhone: candidatePhone,
 					inviteEmail: candidateEmail,
 					expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+					// Invite is created but not auto-emailed — creator sends from Home.
+					lastSentAt: null,
 				},
 			});
 
 			return { creator, profile, invite };
 		});
 
-		if (result.invite.inviteEmail) {
+		if (options.sendInviteEmail !== false && result.invite.inviteEmail) {
 			const frontendBaseUrl =
 				process.env.FRONTEND_BASE_URL ||
 				process.env.FRONTEND_URL ||
@@ -1251,6 +1210,10 @@ export class AuthService {
 				creatorName: result.creator.fullName,
 				expiresAt: result.invite.expiresAt,
 			});
+			await this.prisma.profileInvite.update({
+				where: { id: result.invite.id },
+				data: { lastSentAt: new Date() },
+			});
 		}
 
 		return result;
@@ -1266,8 +1229,10 @@ export class AuthService {
 		if (!item.phone?.trim()) {
 			throw new BadRequestException('Candidate phone is required for Self flow');
 		}
-		if (!item.password || item.password.length < 8) {
-			throw new BadRequestException('Password must be at least 8 characters');
+		if (!item.password || !/^(?=(?:.*[A-Za-z]){6,})(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(item.password)) {
+			throw new BadRequestException(
+				'Password must be at least 8 characters and include 6 letters, 1 number, and 1 special character.',
+			);
 		}
 	}
 
@@ -1293,13 +1258,19 @@ export class AuthService {
 		if (item.profileFor === 'Other' && !item.profileForOther?.trim()) {
 			throw new BadRequestException('Profile relation details are required for Other');
 		}
-		if (!item.password || item.password.length < 8) {
-			throw new BadRequestException('Password must be at least 8 characters');
+		if (!item.password || !/^(?=(?:.*[A-Za-z]){6,})(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(item.password)) {
+			throw new BadRequestException(
+				'Password must be at least 8 characters and include 6 letters, 1 number, and 1 special character.',
+			);
 		}
 	}
 
 	private async signToken(user: User): Promise<string> {
-		return this.jwtService.signAsync({ sub: user.id, role: user.role });
+		return this.jwtService.signAsync({
+			sub: user.id,
+			role: user.role,
+			tv: user.tokenVersion ?? 0,
+		});
 	}
 
 	private async ensureUniqueUserIdentity(
@@ -1322,6 +1293,63 @@ export class AuthService {
 		if (exists) {
 			throw new BadRequestException('User with email/phone already exists');
 		}
+	}
+
+	/**
+	 * Availability check only after the requester proved ownership of the contact
+	 * via signup OTP proof — otherwise always returns available:true (no oracle).
+	 */
+	async checkSignupContactAvailability(dto: {
+		email?: string;
+		phone?: string;
+		phoneCountryCode?: string;
+		emailProof?: string;
+		phoneProof?: string;
+	}) {
+		const email = this.normalizeOptionalEmail(dto.email);
+		const phone = dto.phone ? String(dto.phone).replace(/\D/g, '') : '';
+		if (!email && !phone) {
+			throw new BadRequestException('Email or WhatsApp number is required.');
+		}
+
+		const phoneCountryCode = phone
+			? this.normalizeCountryCode(dto.phoneCountryCode)
+			: undefined;
+
+		let mayReveal = false;
+		if (email && dto.emailProof) {
+			mayReveal = await this.isValidUnconsumedSignupProof(dto.emailProof, {
+				typ: 'signup_email',
+				email,
+			});
+		} else if (phone && dto.phoneProof) {
+			mayReveal = await this.isValidUnconsumedSignupProof(dto.phoneProof, {
+				typ: 'signup_phone',
+				phone,
+				phoneCountryCode,
+			});
+		}
+
+		if (!mayReveal) {
+			return { available: true };
+		}
+
+		const exists = await this.prisma.user.findFirst({
+			where: {
+				OR: [
+					...(email ? [{ email }] : []),
+					...(phone ? [{ phone }] : []),
+				],
+			},
+			select: { id: true },
+		});
+
+		return {
+			available: !exists,
+			message: exists
+				? 'This email or WhatsApp number already belongs to an account. Ask them to sign in, or use different contact details.'
+				: undefined,
+		};
 	}
 
 	private ensureDistinctCreatorAndCandidateIdentity(args: {
@@ -1440,41 +1468,202 @@ export class AuthService {
 		email: string,
 		phone: string,
 		phoneCountryCode: string,
+		options: {
+			emailProof?: string;
+			phoneProof?: string;
+			requireProofs?: boolean;
+		} = {},
 	) {
-		const since = new Date(Date.now() - 15 * 60 * 1000);
+		if (options.requireProofs === false) {
+			return;
+		}
 
-		const emailProof = await this.prisma.otpCode.findFirst({
+		if (!options.emailProof || !options.phoneProof) {
+			throw new BadRequestException(
+				'Please verify your email and WhatsApp OTP before creating an account.',
+			);
+		}
+
+		await this.consumeSignupProof(options.emailProof, {
+			typ: 'signup_email',
+			email,
+		});
+		await this.consumeSignupProof(options.phoneProof, {
+			typ: 'signup_phone',
+			phone,
+			phoneCountryCode,
+		});
+	}
+
+	private async issueSignupProof(payload: SignupProofPayload): Promise<string> {
+		return this.jwtService.signAsync(
+			{
+				typ: payload.typ,
+				otpId: payload.otpId,
+				email: payload.email,
+				phone: payload.phone,
+				phoneCountryCode: payload.phoneCountryCode,
+			},
+			{ expiresIn: SIGNUP_PROOF_TTL },
+		);
+	}
+
+	private async isValidUnconsumedSignupProof(
+		token: string,
+		expected: {
+			typ: 'signup_email' | 'signup_phone';
+			email?: string;
+			phone?: string;
+			phoneCountryCode?: string;
+		},
+	): Promise<boolean> {
+		try {
+			const payload = await this.jwtService.verifyAsync<SignupProofPayload>(token);
+			if (payload.typ !== expected.typ) return false;
+			if (expected.email && payload.email !== expected.email) return false;
+			if (expected.phone && payload.phone !== expected.phone) return false;
+			if (
+				expected.phoneCountryCode
+				&& payload.phoneCountryCode !== expected.phoneCountryCode
+			) {
+				return false;
+			}
+			const otp = await this.prisma.otpCode.findUnique({
+				where: { id: payload.otpId },
+				select: { used: true, consumedAt: true, createdAt: true },
+			});
+			if (!otp?.used || otp.consumedAt) return false;
+			if (Date.now() - otp.createdAt.getTime() > SIGNUP_PROOF_TTL_MS) return false;
+			return true;
+		} catch {
+			return false;
+		}
+	}
+
+	private async consumeSignupProof(
+		token: string,
+		expected: {
+			typ: 'signup_email' | 'signup_phone';
+			email?: string;
+			phone?: string;
+			phoneCountryCode?: string;
+		},
+	): Promise<void> {
+		let payload: SignupProofPayload;
+		try {
+			payload = await this.jwtService.verifyAsync<SignupProofPayload>(token);
+		} catch {
+			throw new BadRequestException(
+				'Verification expired. Please request and enter the OTP codes again.',
+			);
+		}
+
+		if (payload.typ !== expected.typ) {
+			throw new BadRequestException('Invalid verification proof.');
+		}
+		if (expected.email && payload.email !== expected.email) {
+			throw new BadRequestException('Email verification does not match.');
+		}
+		if (expected.phone && payload.phone !== expected.phone) {
+			throw new BadRequestException('WhatsApp verification does not match.');
+		}
+		if (
+			expected.phoneCountryCode
+			&& payload.phoneCountryCode !== expected.phoneCountryCode
+		) {
+			throw new BadRequestException('WhatsApp verification does not match.');
+		}
+
+		const consumed = await this.prisma.otpCode.updateMany({
 			where: {
-				email,
-				purpose: OtpPurpose.EMAIL_VERIFY,
+				id: payload.otpId,
 				used: true,
-				createdAt: { gte: since },
+				consumedAt: null,
+				createdAt: { gte: new Date(Date.now() - SIGNUP_PROOF_TTL_MS) },
+				...(expected.typ === 'signup_email'
+					? { email: expected.email, purpose: OtpPurpose.EMAIL_VERIFY }
+					: {
+						phone: expected.phone,
+						phoneCountryCode: expected.phoneCountryCode,
+						purpose: OtpPurpose.PHONE_VERIFY,
+					}),
+			},
+			data: { consumedAt: new Date() },
+		});
+
+		if (consumed.count !== 1) {
+			throw new BadRequestException(
+				'Verification already used or expired. Please verify again.',
+			);
+		}
+	}
+
+	/**
+	 * Find latest unused OTP for the lookup keys, enforce attempt limits,
+	 * compare hashed codes, and mark used on success.
+	 */
+	private async consumeOtpOrThrow(args: {
+		lookup: {
+			userId?: string;
+			email?: string;
+			phone?: string;
+			phoneCountryCode?: string;
+			purpose: OtpPurpose;
+		};
+		code: string;
+		invalidMessage: string;
+		asUnauthorized?: boolean;
+	}) {
+		const fail = (message: string): never => {
+			if (args.asUnauthorized) {
+				throw new UnauthorizedException(message);
+			}
+			throw new BadRequestException(message);
+		};
+
+		const otp = await this.prisma.otpCode.findFirst({
+			where: {
+				...args.lookup,
+				used: false,
+				expiresAt: { gt: new Date() },
 			},
 			orderBy: { createdAt: 'desc' },
 		});
 
-		if (!emailProof) {
-			throw new BadRequestException(
-				'Please verify your email OTP before creating an account.',
-			);
+		if (!otp) {
+			fail(args.invalidMessage);
+		}
+		const record = otp!;
+
+		if (record.attemptCount >= OTP_MAX_ATTEMPTS) {
+			await this.prisma.otpCode.update({
+				where: { id: record.id },
+				data: { used: true },
+			});
+			fail(args.invalidMessage);
 		}
 
-		const phoneProof = await this.prisma.otpCode.findFirst({
-			where: {
-				phone,
-				phoneCountryCode,
-				purpose: OtpPurpose.PHONE_VERIFY,
-				used: true,
-				createdAt: { gte: since },
-			},
-			orderBy: { createdAt: 'desc' },
+		if (!otpCodesMatch(args.code, record.code)) {
+			const nextAttempts = record.attemptCount + 1;
+			await this.prisma.otpCode.update({
+				where: { id: record.id },
+				data: {
+					attemptCount: nextAttempts,
+					...(nextAttempts >= OTP_MAX_ATTEMPTS ? { used: true } : {}),
+				},
+			});
+			fail(args.invalidMessage);
+		}
+
+		const consumed = await this.prisma.otpCode.updateMany({
+			where: { id: record.id, used: false },
+			data: { used: true },
 		});
-
-		if (!phoneProof) {
-			throw new BadRequestException(
-				'Please verify your WhatsApp OTP before creating an account.',
-			);
+		if (consumed.count !== 1) {
+			fail(args.invalidMessage);
 		}
+
+		return record;
 	}
 
 	private safeUser(user: User) {

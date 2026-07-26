@@ -23,11 +23,12 @@ describe('gemini biodata document mapper', () => {
     expect(prompt).toContain('PASS 1 — TRANSCRIBE');
     expect(prompt).toContain('PASS 2 — OWNERSHIP');
     expect(prompt).toContain('PASS 3 — AUDIT');
+    expect(prompt).toContain('chat-style bilingual tree');
     expect(prompt).toContain('आतेभाऊ is a male COUSIN');
     expect(prompt).toContain('मावसा is MAVSA, not mother');
     expect(prompt).toContain('A Late KAKA must never make MOTHER');
     expect(prompt).toContain('Every visible family person and every legible phone must appear exactly once');
-    expect(prompt).toContain('birthDate = ISO YYYY-MM-DD only');
+    expect(prompt).toContain('dateOfBirth.iso = YYYY-MM-DD');
     expect(prompt).toContain('पुरे→pure (Mahalpure)');
   });
 
@@ -243,6 +244,7 @@ describe('gemini biodata document mapper', () => {
       .toMatch(/Shrikrishna/i);
 
     expect(draft.proposals.find((p) => p.path === 'birthPlace')?.value).toMatch(/Kopargaon/i);
+    expect(draft.proposals.find((p) => p.path === 'gotra')).toBeUndefined();
     expect(draft.proposals.find((p) => p.path === 'addresses[0].line1')?.value).toMatch(/Kamal Paradise/i);
     expect(draft.proposals.find((p) => p.path === 'addresses[0].pincode')?.value).toBe('411046');
     expect(doc.personal.otherInfoEnglish).toBe('Own flat in Pune');
@@ -280,6 +282,17 @@ describe('gemini biodata document mapper', () => {
             title: 'Shri.',
             nameEnglish: 'Vijay Pandurang Songire',
             mobile: '9850335606',
+          }],
+        },
+        {
+          headingOriginal: 'आईचे नाव',
+          headingEnglish: "Mother's name",
+          relation: 'MOTHER',
+          people: [{
+            original: 'सौ. मनिषा विजय सोनगिरे (9921024008)',
+            title: 'Smt.',
+            nameEnglish: 'Manisha Vijay Songire',
+            mobile: '9921024008',
           }],
         },
         {
@@ -383,5 +396,150 @@ describe('biodata person cues', () => {
     expect(isLikelyPersonName('Draeger India Pvt Ltd', 'Draeger India Pvt Ltd (Pune)')).toBe(false);
     expect(isLikelyPersonName('aeger India Pvt Ltd', 'Draeger India Pvt Ltd (Pune)')).toBe(false);
     expect(isLikelyPersonName('Vijay Pandurang Songire', 'श्री. विजय पांडुरंग सोनगिरे')).toBe(true);
+  });
+
+  test('maps chat-style bilingual vision tree into profile proposals', () => {
+    const doc = parseGeminiBiodataDocument({
+      documentType: 'परिचय पत्र / biodata',
+      language: ['mr', 'en'],
+      invocations: ['॥ श्री गणेशाय नमः ॥'],
+      career: {
+        education: { mr: 'B.Pharmacy (Dhule)', en: 'B.Pharmacy (Dhule)' },
+        job: { mr: 'HR, Roverpath', en: 'HR, Roverpath' },
+        annualIncome: { mr: '4 LPA', en: '4 LPA', amountLpa: 4 },
+      },
+      personal: {
+        name: {
+          mr: 'कु. समिक्षा सचिन शेंडे',
+          en: 'Ku. Samiksha Sachin Shende',
+          title: 'Ku.',
+          fullName: 'Samiksha Sachin Shende',
+        },
+        dateOfBirth: { mr: 'दि. १३/०९/२०००', en: '13/09/2000', iso: '2000-09-13' },
+        timeOfBirth: { mr: 'सायंकाळी ७.४६ मि.', en: '7:46 PM', time24h: '19:46' },
+        placeOfBirth: { mr: 'अमळनेर', en: 'Amalner' },
+        bloodGroup: { mr: 'एबी पॉझिटिव्ह', en: 'AB Positive', code: 'AB+' },
+      },
+      family: {
+        father: {
+          name: { mr: 'श्री. सचिन छगन शेंडे', en: 'Shri Sachin Chhagan Shende', title: 'Shri.', fullName: 'Sachin Chhagan Shende' },
+          occupation: { mr: 'श्री गारमेंटस', en: 'Shri Garments' },
+          mobile: { mr: '८६६८७४०९०१', en: '8668740901', e164Hint: '+918668740901' },
+        },
+        mother: {
+          name: { mr: 'सौ. रत्ना सचिन शेंडे', en: 'Smt. Ratna Sachin Shende', title: 'Smt.', fullName: 'Ratna Sachin Shende' },
+          mobile: { mr: '९०२८३०५८३९', en: '9028305839' },
+        },
+        residence: { mr: 'चाळीसगांव', en: 'Chalisgaon' },
+        brother: [{
+          name: { mr: 'चि. जयेश सचिन शेंडे', en: 'Chi. Jayesh Sachin Shende', title: 'Chi.', fullName: 'Jayesh Sachin Shende' },
+          note: { mr: 'CA Final', en: 'CA Final' },
+        }],
+        fuva: [
+          { name: { mr: 'श्री. रमेश एकनाथ येवले', en: 'Shri Ramesh Eknath Yewale', fullName: 'Ramesh Eknath Yewale' }, place: { mr: 'चाळीसगांव', en: 'Chalisgaon' } },
+          { name: { mr: 'श्री. प्रकाश उमाकांत येवले', en: 'Shri Prakash Umakant Yewale', fullName: 'Prakash Umakant Yewale' }, place: { mr: 'जळगांव', en: 'Jalgaon' } },
+        ],
+      },
+      expectations: { mr: 'पदवीधर', en: 'Graduate' },
+    });
+
+    expect(doc.detectedLanguages).toEqual(['mr', 'en']);
+    expect(doc.personal.birthDate).toBe('2000-09-13');
+    expect(doc.personal.birthTime).toBe('19:46');
+    expect(doc.personal.bloodGroup).toBe('AB+');
+
+    const proposals = proposalsFromGeminiDocument(doc);
+    expect(proposals.find((p) => p.path === 'fatherName')?.value).toMatch(/Sachin/i);
+    expect(proposals.find((p) => p.path === 'motherName')?.value).toMatch(/Ratna/i);
+    expect(proposals.find((p) => p.path === 'fatherMobile')?.value).toMatch(/8668740901/);
+    expect(proposals.find((p) => p.path === 'siblings[0].type')?.value).toBe('BROTHER');
+    expect(proposals.filter((p) => p.path.endsWith('.category') && p.value === 'FUVA')).toHaveLength(2);
+    expect(proposals.find((p) => p.path === 'bloodGroup')?.value).toBe('AB+');
+    expect(proposals.find((p) => p.path === 'employmentStatus')?.value).toBe('Employed');
+    expect(proposals.find((p) => p.path === 'employments[0].designation')?.value).toMatch(/HR/i);
+    expect(proposals.find((p) => p.path === 'employments[0].companyName')?.value).toMatch(/Roverpath/i);
+    expect(proposals.find((p) => p.path === 'occupation')).toBeUndefined();
+    expect(proposals.find((p) => p.path === 'employments[0].annualIncome')?.value).toMatch(/4\s*LPA/i);
+    expect(proposals.find((p) => p.path === 'educations[0].degreeType')?.value).toMatch(/B\.?Pharmacy/i);
+    expect(proposals.find((p) => p.path === 'leaveDays')?.value).toBeUndefined();
+  });
+
+  test('splits employment blobs and education into Edit Profile shaped fields', () => {
+    const doc = parseGeminiBiodataDocument({
+      detectedLanguages: ['en'],
+      personal: {
+        educationEnglish: 'B.E. Mechanical Engineering',
+        employerEnglish: 'Draeger India Pvt Ltd',
+        occupationEnglish: 'Service Engineer',
+        annualIncomeEnglish: '14 LPA',
+        weeklyOffEnglish: 'Saturday',
+        workCityEnglish: 'Pune',
+      },
+      contact: {},
+      lines: [],
+      family: [],
+    });
+    const draft = normalizeBiodataDraft({
+      detectedLanguages: ['en'],
+      proposals: proposalsFromGeminiDocument(doc),
+    });
+
+    expect(draft.proposals.find((p) => p.path === 'employmentStatus')?.value).toBe('Employed');
+    expect(draft.proposals.find((p) => p.path === 'employments[0].designation')?.value).toBe('Service Engineer');
+    expect(draft.proposals.find((p) => p.path === 'employments[0].companyName')?.value).toMatch(/Draeger/i);
+    expect(draft.proposals.find((p) => p.path === 'occupation')).toBeUndefined();
+    expect(draft.proposals.find((p) => p.path === 'employments[0].annualIncome')?.value).toBe('1400000');
+    expect(draft.proposals.find((p) => p.path === 'educations[0].degreeType')?.value).toBe('B.E.');
+    expect(draft.proposals.find((p) => p.path === 'educations[0].fieldOfStudy')?.value).toMatch(/Mechanical/i);
+    expect(draft.proposals.find((p) => p.path === 'educations[0].level')?.value).toBe("Bachelor's (Completed)");
+    expect(draft.proposals.find((p) => p.path === 'leaveDays')?.value).toBe('Custom');
+    expect(draft.proposals.find((p) => p.path === 'leaveDaysCustom')?.value).toMatch(/Saturday/i);
+  });
+
+  test('splits multi-degree education latest-first and marks appearing as Pursuing', () => {
+    const doc = parseGeminiBiodataDocument({
+      detectedLanguages: ['mr', 'en'],
+      personal: {
+        educationEnglish: 'B.COM, D.T.L, MBA, Finance (Mumbai), ACCA Appearing',
+        employerEnglish: 'PwC Price Water House Cooper Services LLP',
+        occupationEnglish: 'Sr. Internal & Forensic Auditor',
+        companyAddressEnglish: 'Dadar (W) Mumbai-400028',
+        workCityEnglish: 'Mumbai',
+        annualIncomeEnglish: '14.35 LPA',
+        weeklyOffEnglish: 'Saturday & Sunday',
+      },
+      contact: {},
+      lines: [],
+      family: [],
+    });
+    const draft = normalizeBiodataDraft({
+      detectedLanguages: ['mr', 'en'],
+      proposals: proposalsFromGeminiDocument(doc),
+    });
+    const val = (path: string) => draft.proposals.find((p) => p.path === path)?.value;
+
+    // Latest / highest qualification comes first.
+    expect(val('educations[0].degreeType')).toBe('MBA');
+    expect(val('educations[0].fieldOfStudy')).toMatch(/Finance/i);
+    expect(val('educations[0].collegeName')).toMatch(/Mumbai/i);
+    expect(val('educations[0].level')).toBe("Master's (Completed)");
+
+    // ACCA is not a catalog option -> Other + Pursuing (appearing).
+    const other = draft.proposals.filter((p) => /educations\[\d+]\.degreeTypeOther$/.test(p.path));
+    expect(other.some((p) => /ACCA/i.test(p.value))).toBe(true);
+    const accaIdx = other.find((p) => /ACCA/i.test(p.value))!.path.match(/educations\[(\d+)]/)![1];
+    expect(val(`educations[${accaIdx}].degreeType`)).toBe('Other');
+
+    // B.Com and D.T.L both survive as their own records (not lumped into one Other).
+    const degreeTypes = draft.proposals
+      .filter((p) => /educations\[\d+]\.degreeType$/.test(p.path))
+      .map((p) => p.value);
+    expect(degreeTypes).toContain('B.Com');
+
+    // "Saturday & Sunday" -> both days selected.
+    const off = val('leaveDaysCustom') || '';
+    expect(off).toMatch(/Saturday/i);
+    expect(off).toMatch(/Sunday/i);
+    expect(val('leaveDays')).toBe('Custom');
   });
 });

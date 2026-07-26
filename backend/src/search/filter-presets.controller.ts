@@ -18,8 +18,9 @@ import { CreateFilterPresetDto } from './dto/create-filter-preset.dto';
 import { UpdateFilterPresetDto } from './dto/update-filter-preset.dto';
 import { FilterPresetsService } from './filter-presets.service';
 import { VerificationAccessGuard } from '../verification/verification-access.guard';
+import { MatchingEssentialsGuard } from '../verification/matching-essentials.guard';
 
-@UseGuards(JwtAuthGuard, RolesGuard, VerificationAccessGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, VerificationAccessGuard, MatchingEssentialsGuard)
 @Controller('search/filter-presets')
 export class FilterPresetsController {
   constructor(private readonly filterPresetsService: FilterPresetsService) {}

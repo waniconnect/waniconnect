@@ -104,7 +104,7 @@ export function AppNavbar() {
   return (
     <>
       {/* Mobile: bottom nav with utility buttons */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-[#1c1f2e] border-t border-[#E5E7EB] dark:border-[#2d3148]">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-[#1c1f2e] border-t border-[#E5E7EB] dark:border-[#2d3148] pb-[env(safe-area-inset-bottom)]">
         <div className="flex items-center">
       {navItems.map((item) => {
         const isChat = item.path.startsWith('/chat');

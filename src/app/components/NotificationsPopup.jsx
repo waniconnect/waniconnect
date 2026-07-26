@@ -21,10 +21,10 @@ import {
 import { getMySettings, updateSettingsPreferences } from '../../services/settingsService';
 import { useRealtimeNotifications } from '../../hooks/useRealtimeNotifications';
 import {
+  buildProfilePath,
   formatRelativeTime,
   getNotificationVisual,
   groupNotificationsByDate,
-  toProfileSlug,
 } from '../notifications/notificationUtils';
 
 const settingsList = [
@@ -201,8 +201,7 @@ export function NotificationsPopup() {
     }
 
     if (notification.action?.kind === 'profile' && notification.action.profileId) {
-      const profileSlug = toProfileSlug(notification.action.profileName);
-      navigate(`/profile/${profileSlug}`, {
+      navigate(buildProfilePath(notification.action.profileName, notification.action.profileId), {
         state: { profileId: notification.action.profileId },
       });
       return;

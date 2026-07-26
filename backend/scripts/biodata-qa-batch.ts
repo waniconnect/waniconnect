@@ -5,20 +5,26 @@
  *   npm run biodata:qa
  *   npm run biodata:qa -- --file path/to/one.pdf
  *
- * Supports: .txt/.md (OCR text), .pdf/.png/.jpg/.jpeg/.webp (Document AI when configured)
+ * Supports: .txt/.md (text dumps), .pdf/.png/.jpg/.jpeg (Gemini vision when configured)
  */
 import { createHash } from 'crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'fs';
 import { basename, extname, join, resolve } from 'path';
 import { config as loadEnv } from 'dotenv';
-import { v1 as documentai } from '@google-cloud/documentai';
 import { normalizeBiodataDraft } from '../src/biodata-import/biodata-normalization';
 import {
   parseStickyFamilySections,
   proposalsFromStickyFamilySections,
 } from '../src/biodata-import/biodata-family-reconcile';
 import { ExtractedProposal } from '../src/biodata-import/biodata-field-catalog';
-import { getGoogleCredentials } from '../src/biodata-import/google-credentials';
+import {
+  documentToOcrText,
+  parseGeminiBiodataDocument,
+} from '../src/biodata-import/biodata-gemini-document';
+import {
+  BiodataVisionMimeType,
+  GeminiBiodataService,
+} from '../src/biodata-import/gemini-biodata.service';
 
 loadEnv({ path: resolve(__dirname, '../.env') });
 
@@ -29,7 +35,7 @@ const REPORTS = join(ROOT, 'reports');
 const FIXTURES = resolve(__dirname, '../test/fixtures/biodata');
 
 const TEXT_EXT = new Set(['.txt', '.md']);
-const OCR_EXT = new Set(['.pdf', '.png', '.jpg', '.jpeg', '.webp', '.tif', '.tiff']);
+const VISION_EXT = new Set(['.pdf', '.png', '.jpg', '.jpeg']);
 
 type Issue = {
   severity: 'error' | 'warning';
@@ -62,49 +68,21 @@ function slug(name: string) {
     .slice(0, 80) || 'biodata';
 }
 
-function mimeFor(ext: string): string {
+function mimeFor(ext: string): BiodataVisionMimeType | null {
   return ({
     '.pdf': 'application/pdf',
     '.png': 'image/png',
     '.jpg': 'image/jpeg',
     '.jpeg': 'image/jpeg',
-    '.webp': 'image/webp',
-    '.tif': 'image/tiff',
-    '.tiff': 'image/tiff',
-  } as Record<string, string>)[ext] || 'application/octet-stream';
+  } as Record<string, BiodataVisionMimeType>)[ext] || null;
 }
 
-function documentAiConfigured(): boolean {
+function geminiConfigured(): boolean {
   return Boolean(
     process.env.GOOGLE_CLOUD_PROJECT?.trim()
-    && process.env.GOOGLE_DOCUMENT_AI_LOCATION?.trim()
-    && process.env.GOOGLE_DOCUMENT_AI_PROCESSOR_ID?.trim()
+    && process.env.GOOGLE_VERTEX_LOCATION?.trim()
     && process.env.GOOGLE_SERVICE_ACCOUNT_JSON_BASE64?.trim(),
   );
-}
-
-async function runDocumentAi(buffer: Buffer, mimeType: string): Promise<string> {
-  const project = process.env.GOOGLE_CLOUD_PROJECT!.trim();
-  const location = process.env.GOOGLE_DOCUMENT_AI_LOCATION!.trim();
-  const processorId = process.env.GOOGLE_DOCUMENT_AI_PROCESSOR_ID!.trim();
-  const name = `projects/${project}/locations/${location}/processors/${processorId}`;
-  const client = new documentai.DocumentProcessorServiceClient({
-    apiEndpoint: `${location}-documentai.googleapis.com`,
-    credentials: getGoogleCredentials(),
-  });
-  const [result] = await client.processDocument({
-    name,
-    rawDocument: { content: buffer.toString('base64'), mimeType },
-    processOptions: {
-      ocrConfig: {
-        hints: { languageHints: ['mr', 'en'] },
-        enableNativePdfParsing: true,
-      },
-    },
-  });
-  const text = String(result.document?.text || '').trim();
-  if (!text) throw new Error('OCR returned empty text');
-  return text;
 }
 
 function runPipeline(ocrText: string): ExtractedProposal[] {
@@ -303,10 +281,12 @@ async function processOne(filePath: string): Promise<FileReport> {
 
   try {
     let ocrText = '';
+    let proposals: ExtractedProposal[] = [];
     if (TEXT_EXT.has(ext)) {
       ocrText = readFileSync(filePath, 'utf8');
-    } else if (OCR_EXT.has(ext)) {
-      if (!documentAiConfigured()) {
+      proposals = runPipeline(ocrText);
+    } else if (VISION_EXT.has(ext)) {
+      if (!geminiConfigured()) {
         return {
           file,
           status: 'skipped',
@@ -314,13 +294,32 @@ async function processOne(filePath: string): Promise<FileReport> {
           proposalCount: 0,
           issues: [{
             severity: 'warning',
-            code: 'OCR_NOT_CONFIGURED',
-            message: 'PDF/image needs Document AI. Provide a .txt OCR dump, or set GOOGLE_* biodata env vars.',
+            code: 'VISION_NOT_CONFIGURED',
+            message: 'PDF/image needs Gemini vision. Provide a .txt dump, or set GOOGLE_CLOUD_PROJECT, GOOGLE_VERTEX_LOCATION, and GOOGLE_SERVICE_ACCOUNT_JSON_BASE64.',
           }],
           highlights: [],
         };
       }
-      ocrText = await runDocumentAi(readFileSync(filePath), mimeFor(ext));
+      const mime = mimeFor(ext);
+      if (!mime) {
+        return {
+          file,
+          status: 'skipped',
+          ocrChars: 0,
+          proposalCount: 0,
+          issues: [{ severity: 'warning', code: 'UNSUPPORTED_TYPE', message: `Unsupported extension ${ext}` }],
+          highlights: [],
+        };
+      }
+      const gemini = new GeminiBiodataService();
+      const draft = await gemini.extractProfileDraftFromImage(readFileSync(filePath), mime);
+      proposals = draft.proposals;
+      try {
+        const document = parseGeminiBiodataDocument(draft.geminiDocument);
+        ocrText = documentToOcrText(document, '');
+      } catch {
+        ocrText = proposals.map((p) => `${p.path}: ${p.value}`).join('\n');
+      }
     } else {
       return {
         file,
@@ -333,7 +332,6 @@ async function processOne(filePath: string): Promise<FileReport> {
     }
 
     writeFileSync(join(OCR_DIR, `${id}.txt`), ocrText, 'utf8');
-    const proposals = runPipeline(ocrText);
     const issues = findIssues(ocrText, proposals);
     const report: FileReport = {
       file,
@@ -373,7 +371,7 @@ function listInboxFiles(explicit?: string[]): string[] {
   return readdirSync(INBOX)
     .filter((name) => !name.startsWith('.'))
     .map((name) => join(INBOX, name))
-    .filter((path) => TEXT_EXT.has(extname(path).toLowerCase()) || OCR_EXT.has(extname(path).toLowerCase()));
+    .filter((path) => TEXT_EXT.has(extname(path).toLowerCase()) || VISION_EXT.has(extname(path).toLowerCase()));
 }
 
 async function main() {

@@ -83,26 +83,39 @@ export async function getBiodataImportAvailability() {
 }
 
 export async function createBiodataImport(profileId, file) {
+  const contentType = resolveBiodataContentType(file);
+  if (!contentType) {
+    throw new Error('Choose a PDF, JPG, or PNG biodata.');
+  }
+
   const presign = await api.post('/biodata-imports/presign', {
     profileId,
-    contentType: file.type,
+    contentType,
     fileSizeBytes: file.size,
-    originalFileName: file.name,
+    originalFileName: file.name || defaultBiodataFileName(contentType),
   });
   const session = presign.data;
-  const upload = await fetch(session.uploadUrl, {
-    method: 'PUT',
-    headers: session.uploadHeaders,
-    body: file,
+
+  // Upload via Nest (not browser→S3). Phone/LAN PWAs otherwise hit S3 CORS
+  // and surface a useless "Failed to fetch".
+  const form = new FormData();
+  form.append('file', file, file.name || defaultBiodataFileName(contentType));
+  await api.post(`/biodata-imports/${session.biodataImportId}/upload`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    maxBodyLength: Infinity,
+    maxContentLength: Infinity,
   });
-  if (!upload.ok) throw new Error('Biodata upload failed');
 
   let checksumSha256;
   if (globalThis.crypto?.subtle) {
-    const digest = await globalThis.crypto.subtle.digest('SHA-256', await file.arrayBuffer());
-    checksumSha256 = [...new Uint8Array(digest)]
-      .map((byte) => byte.toString(16).padStart(2, '0'))
-      .join('');
+    try {
+      const digest = await globalThis.crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+      checksumSha256 = [...new Uint8Array(digest)]
+        .map((byte) => byte.toString(16).padStart(2, '0'))
+        .join('');
+    } catch {
+      // Non-secure contexts (http://LAN-IP) may lack subtle crypto — optional.
+    }
   }
 
   const completed = await api.post(
@@ -112,12 +125,29 @@ export async function createBiodataImport(profileId, file) {
   return completed.data;
 }
 
+function resolveBiodataContentType(file) {
+  const raw = String(file?.type || '').toLowerCase();
+  if (raw === 'image/jpg') return 'image/jpeg';
+  if (['application/pdf', 'image/jpeg', 'image/png'].includes(raw)) return raw;
+  const name = String(file?.name || '').toLowerCase();
+  if (name.endsWith('.pdf')) return 'application/pdf';
+  if (name.endsWith('.png')) return 'image/png';
+  if (name.endsWith('.jpg') || name.endsWith('.jpeg')) return 'image/jpeg';
+  return '';
+}
+
+function defaultBiodataFileName(contentType) {
+  if (contentType === 'application/pdf') return 'biodata.pdf';
+  if (contentType === 'image/png') return 'biodata.png';
+  return 'biodata.jpg';
+}
+
 export async function getBiodataImport(importId) {
   const res = await api.get(`/biodata-imports/${importId}`);
   return res.data;
 }
 
-/** Stage-1 Gemini OCR JSON only (lines/personal/family/contact). */
+/** Stage-1 Gemini bilingual vision JSON (mr/en tree). Requires auth. */
 export async function getBiodataGeminiDocument(importId) {
   const res = await api.get(`/biodata-imports/${importId}/gemini-document`);
   return res.data;

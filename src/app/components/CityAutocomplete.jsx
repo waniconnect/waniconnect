@@ -1,36 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, MapPin, Search, X } from 'lucide-react';
-import { City, Country, State } from 'country-state-city';
+import { getSearchableCities } from '../utils/locationResolve';
 
 const inputCls = 'w-full py-3 pl-10 pr-10 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] dark:border-[#2d3148] dark:bg-[#252840] dark:text-[#e8e9f3] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
-
-let searchableCitiesCache = null;
-
-function getSearchableCities() {
-  if (searchableCitiesCache) return searchableCitiesCache;
-
-  const countryNames = new Map(Country.getAllCountries().map((country) => [country.isoCode, country.name]));
-  const stateNames = new Map(
-    State.getAllStates().map((state) => [`${state.countryCode}:${state.isoCode}`, state.name]),
-  );
-
-  searchableCitiesCache = City.getAllCities().map((city) => {
-    const state = stateNames.get(`${city.countryCode}:${city.stateCode}`) || '';
-    const country = countryNames.get(city.countryCode) || city.countryCode;
-    const label = [city.name, state, country].filter(Boolean).join(', ');
-    return {
-      city: city.name,
-      state,
-      country,
-      latitude: Number(city.latitude),
-      longitude: Number(city.longitude),
-      label,
-      search: label.toLowerCase(),
-    };
-  });
-
-  return searchableCitiesCache;
-}
 
 export function CityAutocomplete({
   value = '',

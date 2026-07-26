@@ -1,3 +1,5 @@
+import { resolveLocationText } from '../../utils/locationResolve';
+
 export function groupBiodataProposals(proposals = []) {
   const groups = new Map();
   for (const proposal of proposals) {
@@ -6,6 +8,56 @@ export function groupBiodataProposals(proposals = []) {
     groups.set(proposal.section, rows);
   }
   return [...groups.entries()].sort(([a], [b]) => a - b);
+}
+
+export function locationCompanions(path) {
+  if (path === 'currentCity') return { state: 'currentState', country: 'currentCountry' };
+  if (path === 'workCity') return { state: 'workState', country: 'workCountry' };
+  if (path === 'birthPlace') return {};
+  if (path.endsWith('.collegeCity')) {
+    return { state: path.replace(/collegeCity$/, 'collegeState'), country: path.replace(/collegeCity$/, 'collegeCountry') };
+  }
+  if (path.endsWith('.workCity')) {
+    return { state: path.replace(/workCity$/, 'workState'), country: path.replace(/workCity$/, 'workCountry') };
+  }
+  return {};
+}
+
+/**
+ * Auto-resolve location proposals to canonical city rows.
+ * High-confidence matches fill values + locations and are selected
+ * (including birthPlace). Low-confidence matches stay for manual confirm.
+ */
+export function hydrateBiodataLocations(proposals = [], values = {}, selected = new Set()) {
+  const nextValues = { ...values };
+  const nextSelected = new Set(selected);
+  const locations = {};
+
+  for (const proposal of proposals) {
+    if (proposal.control !== 'location') continue;
+    const raw = String(nextValues[proposal.path] ?? proposal.value ?? '').trim();
+    if (!raw) continue;
+
+    const resolved = resolveLocationText(raw);
+    if (resolved.confidence !== 'high' || !resolved.match) continue;
+
+    const match = resolved.match;
+    nextValues[proposal.path] = match.city;
+    locations[proposal.path] = match;
+
+    const companions = locationCompanions(proposal.path);
+    if (companions.state) {
+      nextValues[companions.state] = match.state;
+      nextSelected.add(companions.state);
+    }
+    if (companions.country) {
+      nextValues[companions.country] = match.country;
+      nextSelected.add(companions.country);
+    }
+    nextSelected.add(proposal.path);
+  }
+
+  return { values: nextValues, selected: nextSelected, locations };
 }
 
 function inferHonorificTitle(text = '') {

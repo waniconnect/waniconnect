@@ -8,7 +8,6 @@ const ARRAY_KEYS = [
   'marital',
   'gotra',
   'kuldevi',
-  'motherTongue',
   'complexion',
   'bloodGroup',
   'education',
@@ -41,7 +40,6 @@ export type SanitizedSearchFilters = {
   marital: string[];
   gotra: string[];
   kuldevi: string[];
-  motherTongue: string[];
   manglik: string;
   complexion: string[];
   bloodGroup: string[];
@@ -68,7 +66,6 @@ export function emptySearchFilters(): SanitizedSearchFilters {
     marital: [],
     gotra: [],
     kuldevi: [],
-    motherTongue: [],
     manglik: '',
     complexion: [],
     bloodGroup: [],
