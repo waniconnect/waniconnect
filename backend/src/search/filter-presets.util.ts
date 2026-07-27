@@ -4,6 +4,7 @@ export const MAX_FILTER_PRESETS = 8;
 
 const ARRAY_KEYS = [
   'locations',
+  'invitationCities',
   'countries',
   'marital',
   'gotra',
@@ -13,6 +14,7 @@ const ARRAY_KEYS = [
   'education',
   'occupation',
   'empStatus',
+  'workType',
   'diet',
   'hobbies',
   'familyType',
@@ -36,6 +38,7 @@ export type SanitizedSearchFilters = {
   heightMin: string;
   heightMax: string;
   locations: string[];
+  invitationCities: string[];
   countries: string[];
   marital: string[];
   gotra: string[];
@@ -46,6 +49,7 @@ export type SanitizedSearchFilters = {
   education: string[];
   occupation: string[];
   empStatus: string[];
+  workType: string[];
   income: string;
   diet: string[];
   smoking: string;
@@ -62,6 +66,7 @@ export function emptySearchFilters(): SanitizedSearchFilters {
     heightMin: '',
     heightMax: '',
     locations: [],
+    invitationCities: [],
     countries: [],
     marital: [],
     gotra: [],
@@ -72,6 +77,7 @@ export function emptySearchFilters(): SanitizedSearchFilters {
     education: [],
     occupation: [],
     empStatus: [],
+    workType: [],
     income: '',
     diet: [],
     smoking: '',
@@ -104,6 +110,11 @@ export function sanitizeSearchFilters(input: unknown): SanitizedSearchFilters {
   }
   for (const key of ARRAY_KEYS) {
     out[key] = asStringArray(src[key]);
+  }
+
+  // Older presets stored work city under workLocations — map to invitation cities.
+  if (!out.invitationCities.length) {
+    out.invitationCities = asStringArray(src.workLocations);
   }
 
   return out;

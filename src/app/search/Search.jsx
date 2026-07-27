@@ -2,34 +2,27 @@
 import { useLocation, useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Heart, Star, MapPin, Briefcase, GraduationCap,
-  Users, Settings,
-  LogOut, User, Search, SlidersHorizontal, X, ChevronDown, Check, Lock,
-  MoreVertical, Sparkles, BadgeCheck,
+  Users, SlidersHorizontal, X, LogOut,
 } from 'lucide-react';
-import { ImageWithFallback } from '../components/figma/ImageWithFallback';
-import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
 import { AppSidebar } from '../common/sidebar';
-import { AppNavbar, NavbarUtils, HeaderUserAvatar, formatUserRoleLabel } from '../common/navbar';
+import { AppNavbar } from '../common/navbar';
 import { useAuthContext } from '../../context/AuthContext';
 import { usePresence } from '../../context/PresenceContext';
 import { setProfileInteraction } from '../../services/interactionsService';
 import { searchProfiles } from '../../services/searchService';
 import { createFilterPreset } from '../../services/searchFilterPresetsService';
-import { SearchableSelect } from '../components/LocationSelect';
 import { getCountryNames } from '../utils/locationData';
-import { canShowProfilePhotos } from '../profile/profileViewModel';
 import { buildProfilePath } from '../profile/profileNavPath';
 import { buildProfileNavState } from '../profile/profileMatchQueue';
+import { canShowProfilePhotos } from '../profile/profileViewModel';
 import { useIsCompact } from '../components/ui/use-mobile';
-import { ProfileSwipeDeck } from './ProfileSwipeDeck';
 import { MatchCelebration } from './MatchCelebration';
-import { LayoutGrid, Layers } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { DiscoverGlanceCard } from './DiscoverGlanceCard';
+import { rankDiscoverFeed } from './discoverFeed';
 import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
+import toast from 'react-hot-toast';
 import {
   KuldeviOptions,
-  MANGLIK_OPTIONS,
   MARITAL_STATUS_OPTIONS,
   GOTRA_OPTIONS,
   COMPLEXION_OPTIONS,
@@ -42,12 +35,11 @@ import {
   DRINKING_OPTIONS,
   PRESET_HOBBIES,
   FAMILY_TYPE_OPTIONS,
-  SEARCH_SORT_OPTIONS,
   SEARCH_AGE_OPTIONS,
   SEARCH_HEIGHT_OPTIONS,
   SEARCH_CITY_OPTIONS,
-  SEARCH_OCCUPATION_OPTIONS,
   SEARCH_INCOME_RANGE_OPTIONS,
+  WORK_TYPE_OPTIONS,
 } from '../../config/constants';
 import { EMPTY_FILTERS, DEFAULT_FILTER_DRAFT } from './filterConstants';
 import {
@@ -64,9 +56,6 @@ import {
 } from './filterHelpers';
 import { FilterModal, MyFiltersPanel } from './FilterPanels';
 
-/* --- Sort options ----------------------------------------------------------- */
-const sortOptions = SEARCH_SORT_OPTIONS;
-
 /* --- Filter options (mirrors PreferencesScreen) ---------------------------- */
 const ageOptions          = SEARCH_AGE_OPTIONS;
 const heightOptions       = SEARCH_HEIGHT_OPTIONS;
@@ -78,8 +67,8 @@ const kuldeviOptions          = KuldeviOptions;
 const complexionOptions       = COMPLEXION_OPTIONS;
 const bloodGroupOptions       = BLOOD_GROUP_OPTIONS;
 const educationLevels         = EDUCATION_LEVEL_OPTIONS;
-const occupations             = SEARCH_OCCUPATION_OPTIONS;
 const employmentStatusOptions = EMPLOYMENT_STATUS_OPTIONS;
+const workTypeOptions         = WORK_TYPE_OPTIONS;
 const incomeRanges            = SEARCH_INCOME_RANGE_OPTIONS;
 const dietOptions             = DIET_OPTIONS;
 const exerciseOptions         = EXERCISE_OPTIONS;
@@ -87,7 +76,6 @@ const smokingOptions          = SMOKING_OPTIONS;
 const drinkingOptions         = DRINKING_OPTIONS;
 const hobbiesOptions          = PRESET_HOBBIES;
 const familyTypeOptions       = FAMILY_TYPE_OPTIONS;
-const manglikOptions          = MANGLIK_OPTIONS;
 
 const LOAD_MORE_STEP = 12;
 const BRAND_MAROON = '#6B1428';
@@ -104,48 +92,19 @@ const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]';
 const brandChipActive = 'bg-[#6B1428] dark:bg-[#8B2540] text-white border-[#6B1428] dark:border-[#8B2540]';
 const brandChipIdle = `${innerWell} ${textBody} border-[#E5E7EB] dark:border-[#2d3148] hover:border-[#6B1428] dark:hover:border-[#E8D5A3] hover:text-[#6B1428] dark:hover:text-[#E8D5A3]`;
 
-const tabs = ['All Matches', 'Liked', 'Shortlisted', 'Hidden'];
+const FEED_TABS = ['Discover', 'For You'];
 
-const tabIconMap = {
-  'All Matches': Users,
-  Liked: Heart,
-  Shortlisted: Star,
-  Hidden: Lock,
-};
-
-function getTabIcon(tab) {
-  return tabIconMap[tab] || Users;
-}
-
-function formatLastSeen(value) {
-  if (!value) return 'Last seen recently';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Last seen recently';
-
-  const diffMs = Date.now() - date.getTime();
-  const mins = Math.floor(diffMs / (1000 * 60));
-  if (mins < 1) return 'Last seen just now';
-  if (mins < 60) return `Last seen ${mins}m ago`;
-
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `Last seen ${hours}h ago`;
-
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `Last seen ${days}d ago`;
-
-  return `Last seen ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
-}
-
-function formatActivityLabel(isOnline, lastSeenAt) {
-  if (isOnline) return 'Active today';
-  if (!lastSeenAt) return null;
-  const date = new Date(lastSeenAt);
-  if (Number.isNaN(date.getTime())) return null;
-  const diffMs = Date.now() - date.getTime();
-  if (diffMs < 24 * 60 * 60 * 1000) return 'Active today';
-  const days = Math.floor(diffMs / (24 * 60 * 60 * 1000));
-  if (days < 7) return `Active ${days}d ago`;
-  return formatLastSeen(lastSeenAt);
+function normalizeFeedTab(raw) {
+  if (raw === 'For You' || raw === 'for_you' || raw === 'ForYou') return 'For You';
+  if (
+    raw === 'Discover'
+    || raw === 'All Matches'
+    || raw === 'Liked'
+    || raw === 'Interested'
+    || raw === 'Shortlisted'
+    || raw === 'Hidden'
+  ) return 'Discover';
+  return null;
 }
 
 function buildActiveFilterEntries(appliedFilters, searchText) {
@@ -178,7 +137,9 @@ function buildActiveFilterEntries(appliedFilters, searchText) {
   }
 
   const arrayFields = [
-    ['locations', 'City'],
+    ['locations', 'Lives / works'],
+    ['invitationCities', 'Invitation'],
+    ['workType', 'Work from'],
     ['countries', 'Country'],
     ['marital', 'Marital'],
     ['gotra', 'Gotra'],
@@ -186,7 +147,6 @@ function buildActiveFilterEntries(appliedFilters, searchText) {
     ['complexion', 'Complexion'],
     ['bloodGroup', 'Blood'],
     ['education', 'Education'],
-    ['occupation', 'Occupation'],
     ['empStatus', 'Employment'],
     ['diet', 'Diet'],
     ['hobbies', 'Hobby'],
@@ -200,7 +160,6 @@ function buildActiveFilterEntries(appliedFilters, searchText) {
   }
 
   const singles = [
-    ['manglik', 'Manglik'],
     ['income', 'Income'],
     ['smoking', 'Smoking'],
     ['drinking', 'Drinking'],
@@ -226,19 +185,13 @@ export function SearchScreen() {
   const location = useLocation();
   const { user, logout } = useAuthContext();
   const { getOnlineStatus } = usePresence();
-  const sortMenuRef = useRef(null);
-  const profileMenuRef = useRef(null);
 
-  const [activeTab,           setActiveTab]           = useState('All Matches');
-  const [search,              setSearch]              = useState('');
-  const [sortBy,              setSortBy]              = useState('compatibility_desc');
-  const [showSortMenu,        setShowSortMenu]        = useState(false);
+  const [activeTab,           setActiveTab]           = useState('Discover');
   const [showFilterPanel,     setShowFilterPanel]     = useState(false);
   const [showMyFilters,       setShowMyFilters]       = useState(false);
   const [savedFilters,        setSavedFilters]        = useState(EMPTY_FILTERS);
   const [lastAppliedReady,    setLastAppliedReady]    = useState(false);
   const [showLogout,          setShowLogout]          = useState(false);
-  const [profileMenuOpen,     setProfileMenuOpen]     = useState(false);
   const [serverMatches,       setServerMatches]       = useState([]);
   const [serverTotal,         setServerTotal]         = useState(0);
   const [loading,             setLoading]             = useState(false);
@@ -248,13 +201,12 @@ export function SearchScreen() {
   const [retryTick,           setRetryTick]           = useState(0);
   const [hideConfirmTarget,   setHideConfirmTarget]   = useState(null);
   const [visibleCount,        setVisibleCount]        = useState(LOAD_MORE_STEP);
-  const [openCardMenuId,      setOpenCardMenuId]      = useState(null);
   const [interestArm,         setInterestArm]         = useState(null); // { id, nextActive }
-  const [expandedFilterKeys,  setExpandedFilterKeys]  = useState({});
-  const [mobileView,          setMobileView]          = useState('deck'); // 'deck' | 'grid' (compact only)
   const [matchedProfile,      setMatchedProfile]      = useState(null);
+  const [activeGlanceIndex,   setActiveGlanceIndex]   = useState(0);
+  const [snapPaneHeight,      setSnapPaneHeight]      = useState(0);
   const isCompact = useIsCompact();
-  const cardMenuRef = useRef(null);
+  const feedRef = useRef(null);
   const interestArmTimerRef = useRef(null);
   const commitInterestRef = useRef(null);
   const interestCommitInFlightRef = useRef(new Set());
@@ -274,7 +226,6 @@ export function SearchScreen() {
     const nextActive = !Boolean(match.interestSent);
     if (interestArmTimerRef.current) clearTimeout(interestArmTimerRef.current);
     setInterestArm({ id: match.id, nextActive });
-    setOpenCardMenuId(null);
     interestArmTimerRef.current = setTimeout(() => {
       interestArmTimerRef.current = null;
       // Timer finished with no cancel - commit the intended change.
@@ -298,73 +249,7 @@ export function SearchScreen() {
   };
 
   const displayName = user?.fullName || user?.name || 'User';
-  const displayEmail = user?.email || '';
   const displayInitials = displayName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-
-  /* --- Swipe deck (compact / PWA) interactions ---------------------------- */
-  const applyDeckResult = (profileId, result, fallback = {}) => {
-    setMatchInteractionState(profileId, {
-      liked: result?.liked == null ? Boolean(fallback.liked) : Boolean(result.liked),
-      shortlisted: result?.shortlisted == null ? Boolean(fallback.shortlisted) : Boolean(result.shortlisted),
-      skipped: result?.skipped == null ? Boolean(fallback.skipped) : Boolean(result.skipped),
-      interestSent: result?.interestSent == null ? Boolean(fallback.interestSent) : Boolean(result.interestSent),
-    });
-  };
-
-  const deckSendInterest = async (match) => {
-    setActionError('');
-    try {
-      const result = await setProfileInteraction(match.id, 'INTEREST', true);
-      applyDeckResult(match.id, result, { interestSent: true });
-      if (!(result?.interestSent && result?.interestReceived)) {
-        toast.success(`Interest sent to ${String(match.name || '').split(' ')[0] || 'them'}`);
-      }
-      return result;
-    } catch (err) {
-      toast.error(err?.response?.data?.message || 'Could not send interest. Try again.');
-      throw err;
-    }
-  };
-
-  const deckPass = async (match) => {
-    setActionError('');
-    try {
-      await setProfileInteraction(match.id, 'SKIP', true);
-      setMatchInteractionState(match.id, { liked: false, shortlisted: false, skipped: true, interestSent: false });
-    } catch (err) {
-      toast.error(err?.response?.data?.message || 'Could not skip. Try again.');
-      throw err;
-    }
-  };
-
-  const deckShortlist = async (match) => {
-    setActionError('');
-    try {
-      const result = await setProfileInteraction(match.id, 'SHORTLIST', true);
-      applyDeckResult(match.id, result, { shortlisted: true });
-      toast.success('Added to shortlist');
-      return result;
-    } catch (err) {
-      toast.error(err?.response?.data?.message || 'Could not shortlist. Try again.');
-      throw err;
-    }
-  };
-
-  const deckUndo = async (match, action) => {
-    const type = action === 'pass' ? 'SKIP' : action === 'shortlist' ? 'SHORTLIST' : 'INTEREST';
-    try {
-      const result = await setProfileInteraction(match.id, type, false);
-      applyDeckResult(match.id, result, {
-        skipped: action === 'pass' ? false : undefined,
-        shortlisted: action === 'shortlist' ? false : undefined,
-        interestSent: action === 'interest' ? false : undefined,
-      });
-      toast('Undone', { icon: '↩️' });
-    } catch (err) {
-      toast.error(err?.response?.data?.message || 'Could not undo. Try again.');
-    }
-  };
-
 
   const [filterDraft, setFilterDraft] = useState(DEFAULT_FILTER_DRAFT);
   const [appliedFilters, setAppliedFilters] = useState(EMPTY_FILTERS);
@@ -373,16 +258,17 @@ export function SearchScreen() {
     ageOptions,
     heightOptions,
     indianCities,
+    // City catalog loaded lazily inside FilterModal when a city picker opens.
+    indiaCityNames: [],
     allCountries,
     maritalOptions,
     gotraOptions,
     kuldeviOptions,
-    manglikOptions,
     complexionOptions,
     bloodGroupOptions,
     educationLevels,
-    occupations,
     employmentStatusOptions,
+    workTypeOptions,
     incomeRanges,
     dietOptions,
     smokingOptions,
@@ -392,6 +278,7 @@ export function SearchScreen() {
     familyTypeOptions,
   }), []);
 
+  /* filters ready */
   useEffect(() => {
     if (!user?.id) {
       setLastAppliedReady(true);
@@ -407,23 +294,6 @@ export function SearchScreen() {
     setLastAppliedReady(true);
   }, [user?.id]);
 
-  /* Close sort menu when clicking outside */
-  useEffect(() => {
-    const handler = (e) => {
-      if (sortMenuRef.current && !sortMenuRef.current.contains(e.target)) {
-        setShowSortMenu(false);
-      }
-      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) {
-        setProfileMenuOpen(false);
-      }
-      if (cardMenuRef.current && !cardMenuRef.current.contains(e.target)) {
-        setOpenCardMenuId(null);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
-
   useEffect(() => {
     if (!lastAppliedReady) return;
     let cancelled = false;
@@ -434,22 +304,21 @@ export function SearchScreen() {
         setLoadError('');
 
         const params = {
-          q: search.trim() || undefined,
-          sort: sortBy,
+          sort: 'compatibility_desc',
           ageMin: appliedFilters.ageMin ? Number(appliedFilters.ageMin) : undefined,
           ageMax: appliedFilters.ageMax ? Number(appliedFilters.ageMax) : undefined,
           heightMin: appliedFilters.heightMin ? Number(appliedFilters.heightMin) : undefined,
           heightMax: appliedFilters.heightMax ? Number(appliedFilters.heightMax) : undefined,
           locations: appliedFilters.locations,
+          invitationCities: appliedFilters.invitationCities,
+          workType: appliedFilters.workType,
           countries: appliedFilters.countries,
           marital: appliedFilters.marital,
           gotra: appliedFilters.gotra,
           kuldevi: appliedFilters.kuldevi,
-          manglik: appliedFilters.manglik || undefined,
           complexion: appliedFilters.complexion,
           bloodGroup: appliedFilters.bloodGroup,
           education: appliedFilters.education,
-          occupation: appliedFilters.occupation,
           empStatus: appliedFilters.empStatus,
           income: appliedFilters.income || undefined,
           diet: appliedFilters.diet,
@@ -470,6 +339,8 @@ export function SearchScreen() {
           photo: m.photo || null,
           location: m.location || 'Location not set',
           name: m.name || 'Unnamed Profile',
+          occupation: m.occupation || m.employmentStatus || '',
+          companyName: m.companyName || '',
           liked: Boolean(m.liked),
           shortlisted: Boolean(m.shortlisted),
           skipped: Boolean(m.skipped),
@@ -487,7 +358,11 @@ export function SearchScreen() {
           setServerTotal(0);
           return;
         }
-        setLoadError(err?.response?.data?.message || 'Failed to load search results.');
+        setLoadError(
+          err?.response?.status === 429
+            ? 'Too many searches — wait a few seconds and try again.'
+            : (err?.response?.data?.message || 'Failed to load search results.'),
+        );
         setServerMatches([]);
         setServerTotal(0);
       } finally {
@@ -498,20 +373,17 @@ export function SearchScreen() {
     return () => {
       cancelled = true;
     };
-  }, [search, sortBy, appliedFilters, retryTick, lastAppliedReady]);
+  }, [appliedFilters, retryTick, lastAppliedReady, navigate]);
 
   useEffect(() => {
-    const preferredFromState = location.state?.activeTab;
-    if (preferredFromState && tabs.includes(preferredFromState)) {
-      setActiveTab(preferredFromState);
-      setRetryTick((x) => x + 1);
+    const fromState = normalizeFeedTab(location.state?.activeTab);
+    if (fromState) {
+      setActiveTab(fromState);
       return;
     }
-
-    const preferredFromSession = sessionStorage.getItem('wani_search_tab');
-    if (preferredFromSession && tabs.includes(preferredFromSession)) {
-      setActiveTab(preferredFromSession);
-      setRetryTick((x) => x + 1);
+    const fromSession = normalizeFeedTab(sessionStorage.getItem('wani_search_tab'));
+    if (fromSession) {
+      setActiveTab(fromSession);
       sessionStorage.removeItem('wani_search_tab');
     }
   }, [location.state]);
@@ -546,17 +418,12 @@ export function SearchScreen() {
     }
   };
 
-  const toggleLike = (match) => toggleInteraction(match.id, 'LIKE', !match.liked);
-
-  const toggleInterest = (match) => toggleInteraction(match.id, 'INTEREST', !match.interestSent);
-
-  const commitInterestChange = async (profileId, nextActive) => {
+  const commitInterestChange = async (profileId, nextActive, matchForCelebration = null) => {
     if (!profileId || interestCommitInFlightRef.current.has(profileId)) return;
     interestCommitInFlightRef.current.add(profileId);
 
     const pendingKey = `${profileId}:INTEREST`;
 
-    // Stop auto-timer; keep arm UI until request finishes.
     if (interestArmTimerRef.current) {
       clearTimeout(interestArmTimerRef.current);
       interestArmTimerRef.current = null;
@@ -573,6 +440,9 @@ export function SearchScreen() {
         skipped: Boolean(result?.skipped),
         interestSent: result?.interestSent == null ? nextActive : Boolean(result.interestSent),
       });
+      if (nextActive && result?.interestSent && result?.interestReceived && matchForCelebration) {
+        setMatchedProfile(matchForCelebration);
+      }
     } catch (err) {
       setActionError(err?.response?.data?.message || 'Failed to update interest.');
     } finally {
@@ -592,11 +462,10 @@ export function SearchScreen() {
     const nextActive = interestArm?.id === match.id
       ? interestArm.nextActive
       : !Boolean(match.interestSent);
-    commitInterestChange(match.id, nextActive);
+    commitInterestChange(match.id, nextActive, match);
   };
 
   const toggleShortlist = (match) => {
-    setOpenCardMenuId(null);
     clearInterestArm();
     toggleInteraction(match.id, 'SHORTLIST', !match.shortlisted);
   };
@@ -604,7 +473,6 @@ export function SearchScreen() {
   const toggleSkip = (match) => toggleInteraction(match.id, 'SKIP', !match.skipped);
 
   const requestHideProfile = (match) => {
-    setOpenCardMenuId(null);
     if (match.skipped) {
       toggleSkip(match);
       return;
@@ -643,7 +511,6 @@ export function SearchScreen() {
 
   const removeActiveChip = (chip) => {
     if (chip.clear.type === 'search') {
-      setSearch('');
       return;
     }
     if (chip.clear.type === 'fields') {
@@ -668,7 +535,6 @@ export function SearchScreen() {
   const clearAllAppliedFilters = () => {
     setAppliedFilters({ ...EMPTY_FILTERS });
     setFilterDraft({ ...EMPTY_FILTERS });
-    setSearch('');
     if (user?.id) clearLastAppliedFilters(user.id);
   };
 
@@ -744,45 +610,30 @@ export function SearchScreen() {
     && !isFiltersEmpty(savedFilters);
 
   const activeFilterCount = [
-    appliedFilters.locations.length, appliedFilters.countries.length, appliedFilters.marital.length, appliedFilters.gotra.length,
-    appliedFilters.kuldevi.length, appliedFilters.manglik ? 1 : 0,
+    appliedFilters.ageMin || appliedFilters.ageMax ? 1 : 0,
+    appliedFilters.heightMin || appliedFilters.heightMax ? 1 : 0,
+    appliedFilters.locations.length, appliedFilters.invitationCities.length, appliedFilters.workType.length, appliedFilters.countries.length,
+    appliedFilters.marital.length, appliedFilters.gotra.length,
+    appliedFilters.kuldevi.length,
     appliedFilters.complexion.length, appliedFilters.bloodGroup.length, appliedFilters.education.length,
-    appliedFilters.occupation.length, appliedFilters.empStatus.length, appliedFilters.income ? 1 : 0,
+    appliedFilters.empStatus.length, appliedFilters.income ? 1 : 0,
     appliedFilters.diet.length, appliedFilters.smoking ? 1 : 0, appliedFilters.drinking ? 1 : 0,
     appliedFilters.exercise ? 1 : 0, appliedFilters.hobbies.length, appliedFilters.familyType.length,
   ].reduce((a, b) => a + b, 0);
 
-  const likedCount = useMemo(
-    () => serverMatches.filter((match) => match.liked).length,
-    [serverMatches],
-  );
-  const shortlistedCount = useMemo(
-    () => serverMatches.filter((match) => match.shortlisted).length,
-    [serverMatches],
-  );
-  const hiddenCount = useMemo(
-    () => serverMatches.filter((match) => match.skipped).length,
-    [serverMatches],
-  );
-
   const displayedMatches = useMemo(() => {
-    if (activeTab === 'Liked') {
-      return serverMatches.filter((m) => m.liked);
-    }
-    if (activeTab === 'Shortlisted') {
-      return serverMatches.filter((m) => m.shortlisted);
-    }
-    if (activeTab === 'Hidden') {
-      return serverMatches.filter((m) => m.skipped);
-    }
-    return serverMatches.filter((m) => !m.skipped);
-  }, [activeTab, serverMatches]);
+    const eligible = serverMatches.filter((m) => !m.skipped);
+    return rankDiscoverFeed(activeTab === 'For You' ? 'For You' : 'Discover', eligible, getOnlineStatus);
+  }, [activeTab, serverMatches, getOnlineStatus]);
 
   useEffect(() => {
-    setVisibleCount(LOAD_MORE_STEP);
-    setOpenCardMenuId(null);
+    // Small community pools: show everyone at once so browse never feels "empty after a few cards".
+    const total = displayedMatches.length;
+    setVisibleCount(total > 0 && total <= 36 ? total : LOAD_MORE_STEP);
     clearInterestArm();
-  }, [activeTab, search, sortBy, appliedFilters]);
+    setActiveGlanceIndex(0);
+    if (feedRef.current) feedRef.current.scrollTop = 0;
+  }, [activeTab, appliedFilters, displayedMatches.length]);
 
   const visibleMatches = useMemo(
     () => displayedMatches.slice(0, visibleCount),
@@ -790,726 +641,233 @@ export function SearchScreen() {
   );
 
   const canLoadMore = visibleCount < displayedMatches.length;
-  const showingCount = Math.min(visibleCount, displayedMatches.length);
 
-  const activeFilterEntries = useMemo(
-    () => buildActiveFilterEntries(appliedFilters, search),
-    [appliedFilters, search],
-  );
+  useEffect(() => {
+    const el = feedRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const apply = () => setSnapPaneHeight(el.clientHeight);
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [loading, isCompact, activeFilterCount]);
 
-  // Swipe deck resets whenever the underlying query changes.
-  const deckResetKey = useMemo(
-    () => JSON.stringify([activeTab, search, sortBy, appliedFilters]),
-    [activeTab, search, sortBy, appliedFilters],
-  );
-
-  const deckActive = isCompact && activeTab === 'All Matches' && mobileView === 'deck';
-
-  const toggleFilterGroupExpanded = (key) => {
-    setExpandedFilterKeys((prev) => ({ ...prev, [key]: !prev[key] }));
+  const onFeedScroll = () => {
+    const el = feedRef.current;
+    if (!el) return;
+    const cardH = snapPaneHeight || el.clientHeight || 1;
+    const idx = Math.round(el.scrollTop / cardH);
+    setActiveGlanceIndex(Math.max(0, Math.min(idx, Math.max(0, visibleMatches.length - 1))));
   };
 
-  const chipShellClass = `flex-shrink-0 inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-full text-sm font-medium border ${shellBorder} ${innerWell} ${textHeading}`;
-  const chipRemoveBtnClass = 'p-1 rounded-full opacity-60 hover:opacity-100 hover:text-[#EF4444] transition-colors';
-
-  const currentSort = sortOptions.find((o) => o.value === sortBy);
-
   return (
-    <div className="flex h-screen bg-[#F8F9FB] dark:bg-[#141824] overflow-hidden">
-
-      {/* Desktop sidebar */}
+    <div className="flex min-h-[100dvh] h-[100dvh] bg-[#F7F3EE] dark:bg-[#141726] overflow-hidden">
       <div className="hidden lg:flex h-full flex-shrink-0">
         <AppSidebar />
       </div>
 
-
-
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-
-        {/* Top bar */}
-        <header className={`bg-white dark:bg-[#1c1f2e] border-b ${shellBorder} px-4 sm:px-6 h-[57px] box-border flex items-center justify-between shrink-0`}>
-          <div className="min-w-0">
-            <h1 className={`${textHeading} font-semibold text-base sm:text-xl leading-tight`}>Search</h1>
-            <p className={`${textBody} text-xs sm:text-sm hidden sm:block`}>
-              {displayedMatches.length === 0
-                ? 'No profiles'
-                : `Showing ${showingCount} of ${displayedMatches.length} profiles`}
-            </p>
-          </div>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <NavbarUtils />
-            <div className={`hidden sm:flex items-center pl-3 border-l ${shellBorder} relative`} ref={profileMenuRef}>
-              <button
-                onClick={() => setProfileMenuOpen((v) => !v)}
-                className="flex items-center gap-2.5 hover:opacity-80 transition-opacity"
-              >
-                <HeaderUserAvatar initials={displayInitials} />
-                <div className="text-left leading-tight">
-                  <p className={`text-sm font-semibold ${textHeading}`}>{displayName}</p>
-                  <p className={`text-xs ${textBody}`}>{formatUserRoleLabel(user?.role)}</p>
-                </div>
-              </button>
-              <AnimatePresence>
-                {profileMenuOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                    transition={{ duration: 0.15 }}
-                    className={`absolute right-0 top-full mt-2 w-52 ${surfaceCard} rounded-2xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] overflow-hidden z-40`}
-                  >
-                    <div className={`px-4 py-3 border-b ${shellBorder}`}>
-                      <p className={`text-sm font-semibold ${textHeading}`}>{displayName}</p>
-                      <p className={`text-xs ${textBody}`}>{displayEmail}</p>
-                    </div>
-                    <div className="py-1">
-                      <button
-                        onClick={() => { setProfileMenuOpen(false); navigate('/profile/me/view'); }}
-                        className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm ${textHeading} ${hoverRow} transition-colors`}
-                      >
-                        <User className={`w-4 h-4 ${textBody}`} />
-                        View Profile
-                      </button>
-                      <button
-                        onClick={() => { setProfileMenuOpen(false); navigate('/settings'); }}
-                        className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm ${textHeading} ${hoverRow} transition-colors`}
-                      >
-                        <Settings className={`w-4 h-4 ${textBody}`} />
-                        Settings
-                      </button>
-                    </div>
-                    <div className={`border-t ${shellBorder} py-1`}>
-                      <button
-                        onClick={() => { setProfileMenuOpen(false); setShowLogout(true); }}
-                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#EF4444] hover:bg-[#FEF2F2] dark:hover:bg-[#3a1f1f] transition-colors"
-                      >
-                        <LogOut className="w-4 h-4" />
-                        Log Out
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-        </header>
-
-        {/* Toolbar */}
-        <div className={`bg-white dark:bg-[#1c1f2e] border-b ${shellBorder} px-4 sm:px-6 py-3 flex-shrink-0 space-y-2.5`}>
-
-          {/* Row 1: Tabs */}
-          <div
-            className={`flex items-center gap-1 ${innerWell} rounded-xl p-1 w-fit max-w-full overflow-x-auto`}
-            style={{ scrollbarWidth: 'none' }}
-          >
-            {tabs.map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`flex-shrink-0 flex items-center gap-1.5 px-3 sm:px-4 min-h-[40px] rounded-lg text-sm font-medium transition-colors ${
-                  activeTab === tab
-                    ? 'bg-white dark:bg-[#1c1f2e] text-[#6B1428] dark:text-[#E8D5A3] shadow-sm'
-                    : `${textBody} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] hover:bg-white dark:hover:bg-[#1c1f2e]`
-                }`}
-              >
-                {(() => {
-                  const TabIcon = getTabIcon(tab);
-                  return <TabIcon className="w-4 h-4" />;
-                })()}
-                <span>{tab}</span>
-                {tab === 'Liked' && likedCount > 0 && (
-                  <span className="bg-[#6B1428] dark:bg-[#8B2540] text-white text-xs rounded-full px-1.5 py-0.5 leading-none">
-                    {likedCount}
-                  </span>
-                )}
-                {tab === 'Shortlisted' && shortlistedCount > 0 && (
-                  <span className="bg-[#6B1428] dark:bg-[#8B2540] text-white text-xs rounded-full px-1.5 py-0.5 leading-none">
-                    {shortlistedCount}
-                  </span>
-                )}
-                {tab === 'Hidden' && hiddenCount > 0 && (
-                  <span className="bg-[#7A5C20] dark:bg-[#5c4a18] text-white text-xs rounded-full px-1.5 py-0.5 leading-none">
-                    {hiddenCount}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-
-          {/* Compact-only: Deck / List toggle (Bumble-style browse) */}
-          {isCompact && activeTab === 'All Matches' && (
-            <div className="lg:hidden flex items-center justify-between gap-2">
-              <p className={`${textBody} text-xs`}>
-                {mobileView === 'deck' ? 'Swipe to browse' : 'Browsing as list'}
-              </p>
-              <div className={`flex items-center gap-1 ${innerWell} rounded-xl p-1`}>
-                <button
-                  type="button"
-                  onClick={() => setMobileView('deck')}
-                  aria-pressed={mobileView === 'deck'}
-                  className={`flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg text-sm font-medium transition-colors ${
-                    mobileView === 'deck'
-                      ? 'bg-white dark:bg-[#1c1f2e] text-[#6B1428] dark:text-[#E8D5A3] shadow-sm'
-                      : `${textBody}`
-                  }`}
-                >
-                  <Layers className="w-4 h-4" />
-                  Deck
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMobileView('grid')}
-                  aria-pressed={mobileView === 'grid'}
-                  className={`flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg text-sm font-medium transition-colors ${
-                    mobileView === 'grid'
-                      ? 'bg-white dark:bg-[#1c1f2e] text-[#6B1428] dark:text-[#E8D5A3] shadow-sm'
-                      : `${textBody}`
-                  }`}
-                >
-                  <LayoutGrid className="w-4 h-4" />
-                  List
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Row 2: Search + Filter + Sort */}
-          <div className="flex items-center gap-2">
-
-            {/* Search */}
-            <div className="flex-1 relative min-w-0">
-              <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${textBody}`} />
-              <input
-                type="text"
-                placeholder="Search name, location, gotra, education..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className={`w-full min-h-[44px] pl-9 pr-8 py-2 ${innerWell} border ${shellBorder} rounded-xl text-sm ${textHeading} placeholder-[#9CA3AF] dark:placeholder-[#6b7280] focus:outline-none focus:border-[#6B1428] focus:ring-1 focus:ring-[#6B1428]/30 transition-colors`}
-              />
-              {search && (
-                <button
-                  onClick={() => setSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3]"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-
-            {/* Filters button */}
-            <button
-              onClick={openFilters}
-              className={`relative flex items-center gap-1.5 min-h-[44px] px-3 sm:px-4 border rounded-xl text-sm font-medium transition-colors flex-shrink-0 ${
-                showFilterPanel || activeFilterCount > 0
-                  ? 'border-[#6B1428] dark:border-[#E8D5A3] text-[#6B1428] dark:text-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325]'
-                  : `${shellBorder} ${textBody} hover:border-[#6B1428] dark:hover:border-[#E8D5A3] hover:text-[#6B1428] dark:hover:text-[#E8D5A3]`
-              }`}
-            >
-              <SlidersHorizontal className="w-4 h-4" />
-              <span className="hidden sm:inline">Filters</span>
-              {activeFilterCount > 0 && (
-                <span className="bg-[#6B1428] dark:bg-[#8B2540] text-white text-xs w-5 h-5 rounded-full flex items-center justify-center leading-none">
-                  {activeFilterCount}
-                </span>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={openMyFilters}
-              className={`relative flex items-center gap-1.5 min-h-[44px] px-3 sm:px-4 border rounded-xl text-sm font-medium transition-colors flex-shrink-0 ${
-                showMyFilters || hasMyFilters
-                  ? 'border-[#6B1428] dark:border-[#E8D5A3] text-[#6B1428] dark:text-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325]'
-                  : `${shellBorder} ${textBody} hover:border-[#6B1428] dark:hover:border-[#E8D5A3] hover:text-[#6B1428] dark:hover:text-[#E8D5A3]`
-              }`}
-            >
-              <span>My filters</span>
-            </button>
-
-            {/* Sort dropdown */}
-            <div className="relative flex-shrink-0" ref={sortMenuRef}>
-              <button
-                onClick={() => setShowSortMenu((v) => !v)}
-                className={`flex items-center gap-1.5 min-h-[44px] px-3 sm:px-4 border rounded-xl text-sm font-medium transition-colors ${
-                  showSortMenu
-                    ? 'border-[#6B1428] dark:border-[#E8D5A3] text-[#6B1428] dark:text-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325]'
-                    : `${shellBorder} ${textHeading} hover:border-[#6B1428] dark:hover:border-[#E8D5A3] hover:text-[#6B1428] dark:hover:text-[#E8D5A3]`
-                }`}
-              >
-                <span className={`hidden sm:inline ${textBody}`}>Sort:</span>
-                <span className="font-semibold hidden sm:inline">{currentSort.label}</span>
-                <span className={`${textBody} text-xs hidden sm:inline`}>- {currentSort.sub}</span>
-                <span className="sm:hidden font-medium">Sort</span>
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${showSortMenu ? 'rotate-180' : ''}`} />
-              </button>
-
-              {showSortMenu && (
-                <motion.div
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.15 }}
-                  className={`absolute right-0 top-full mt-1.5 w-56 ${surfaceCard} rounded-xl shadow-[0px_8px_24px_rgba(0,0,0,0.1)] overflow-hidden z-30`}
-                >
-                  <p className={`text-xs font-semibold ${textBody} px-4 pt-3 pb-1.5`}>
-                    Sort by
-                  </p>
-                  {sortOptions.map((opt) => (
-                    <button
-                      key={opt.value}
-                      onClick={() => { setSortBy(opt.value); setShowSortMenu(false); }}
-                      className={`w-full flex items-center justify-between px-4 py-2.5 text-sm transition-colors ${
-                        sortBy === opt.value
-                          ? 'bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3]'
-                          : `${textBody} ${hoverRow} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3]`
-                      }`}
-                    >
-                      <span>
-                        <span className="font-medium">{opt.label}</span>
-                        <span className={`text-xs ${textBody} ml-1.5`}>{opt.sub}</span>
-                      </span>
-                      {sortBy === opt.value && <Check className="w-3.5 h-3.5 text-[#6B1428] dark:text-[#E8D5A3] flex-shrink-0" />}
-                    </button>
-                  ))}
-                </motion.div>
-              )}
-            </div>
-          </div>
-
-          {/* Active filter chips */}
-          {activeFilterEntries.length > 0 && (
-            <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-              <button
-                type="button"
-                onClick={clearAllAppliedFilters}
-                className={`flex-shrink-0 sticky left-0 z-10 inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1.5 rounded-full text-sm font-semibold border border-[#6B1428] dark:border-[#E8D5A3] text-[#6B1428] dark:text-[#E8D5A3] bg-white dark:bg-[#1c1f2e] hover:bg-[#6B142812] dark:hover:bg-[#E8D5A325] transition-colors shadow-[0_0_0_1px_rgba(0,0,0,0.04)]`}
-              >
-                <X className="w-3.5 h-3.5" />
-                Clear all
-              </button>
-              {activeFilterEntries.map((entry) => {
-                if (entry.kind === 'chip') {
-                  return (
-                    <div key={entry.id} className={chipShellClass} title={entry.label}>
-                      <span className="max-w-[200px] truncate">{entry.label}</span>
-                      <button
-                        type="button"
-                        onClick={() => removeActiveChip(entry)}
-                        className={chipRemoveBtnClass}
-                        aria-label={`Remove ${entry.label}`}
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </div>
-                  );
-                }
-
-                const { key, prefix, values } = entry;
-                const isExpanded = Boolean(expandedFilterKeys[key]) || values.length === 1;
-
-                if (!isExpanded) {
-                  return (
-                    <div key={key} className="flex-shrink-0 inline-flex items-stretch rounded-full overflow-hidden border border-[#E5E7EB] dark:border-[#2d3148]">
-                      <button
-                        type="button"
-                        title={`Tap to edit one by one. ${prefix}: ${values.join(', ')}`}
-                        onClick={() => toggleFilterGroupExpanded(key)}
-                        className={`inline-flex items-center gap-1.5 pl-3 pr-2 py-1.5 text-sm font-medium ${innerWell} ${textHeading} hover:text-[#6B1428] dark:hover:text-[#E8D5A3] transition-colors`}
-                      >
-                        <span className="max-w-[160px] truncate">
-                          {prefix}: {values[0]} +{values.length - 1}
-                        </span>
-                        <ChevronDown className="w-3.5 h-3.5 flex-shrink-0 opacity-70" />
-                      </button>
-                      <button
-                        type="button"
-                        title={`Clear all ${prefix.toLowerCase()} filters`}
-                        onClick={() => removeActiveChip({ clear: { type: 'arrayField', key } })}
-                        className={`px-2 border-l ${shellBorder} ${innerWell} ${textBody} hover:text-[#EF4444] transition-colors`}
-                        aria-label={`Clear all ${prefix}`}
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </div>
-                  );
-                }
-
+      <div className={`relative flex-1 flex flex-col min-w-0 overflow-hidden ${isCompact ? 'pb-[calc(3.75rem+env(safe-area-inset-bottom,0px))]' : ''}`}>
+        {/* In-flow chrome so name/identity are never covered */}
+        <header className="shrink-0 z-30 bg-[#F7F3EE] dark:bg-[#141726] border-b border-[#E8DDD4]/80 dark:border-[#2d3148] pt-[max(0.35rem,env(safe-area-inset-top))]">
+          <div className="mx-auto max-w-[520px] px-4 py-2.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 min-w-0">
+              {FEED_TABS.map((tab) => {
+                const active = activeTab === tab;
                 return (
-                  <div key={key} className="contents">
-                    {values.map((value, index) => {
-                      const label = index === 0 ? `${prefix}: ${value}` : value;
-                      return (
-                        <div key={`${key}:${value}`} className={chipShellClass} title={label}>
-                          <span className="max-w-[200px] truncate">{label}</span>
-                          <button
-                            type="button"
-                            title={`Remove ${value}`}
-                            onClick={() => removeActiveChip({
-                              clear: { type: 'arrayItem', key, value },
-                            })}
-                            className={chipRemoveBtnClass}
-                            aria-label={`Remove ${value}`}
-                          >
-                            <X className="w-3 h-3" />
-                          </button>
-                        </div>
-                      );
-                    })}
-                    {values.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => toggleFilterGroupExpanded(key)}
-                        className={`flex-shrink-0 text-xs font-medium ${textBrand} hover:underline px-1 min-h-[32px]`}
-                      >
-                        Show less
-                      </button>
-                    )}
-                  </div>
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setActiveTab(tab)}
+                    className={`min-h-[40px] px-4 rounded-full text-sm font-semibold transition-colors ${
+                      active
+                        ? 'bg-[#1A1A1A] text-white dark:bg-[#F3F0EA] dark:text-[#141726]'
+                        : 'bg-transparent text-[#1A1A1A] dark:text-[#e8e9f3] border border-[#E8DDD4] dark:border-[#3d4460]'
+                    }`}
+                  >
+                    {tab}
+                  </button>
                 );
               })}
             </div>
-          )}
-        </div>
+            <button
+              type="button"
+              onClick={openFilters}
+              className={`relative min-h-[44px] min-w-[44px] rounded-full inline-flex items-center justify-center transition-colors ${
+                showFilterPanel || activeFilterCount > 0
+                  ? 'bg-[#6B1428] text-white dark:bg-[#E8D5A3] dark:text-[#1A1A1A]'
+                  : 'text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-black/5 dark:hover:bg-white/5'
+              }`}
+              aria-label="Filters"
+            >
+              <SlidersHorizontal className="w-5 h-5" />
+              {activeFilterCount > 0 ? (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#C4A052] text-[10px] font-bold text-[#1A1A1A] inline-flex items-center justify-center">
+                  {activeFilterCount}
+                </span>
+              ) : null}
+            </button>
+          </div>
+          {activeFilterCount > 0 ? (
+            <div className="mx-auto max-w-[520px] px-4 pb-2 flex items-center gap-2 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
+              <button
+                type="button"
+                onClick={clearAllAppliedFilters}
+                className="flex-shrink-0 text-xs font-semibold text-[#6B1428] dark:text-[#E8D5A3]"
+              >
+                Clear filters
+              </button>
+              <span className="flex-shrink-0 text-xs text-[#7A5C20] dark:text-[#8b8fa8]">
+                {activeFilterCount} active · {activeTab === 'For You' ? 'ranked for you' : 'browse order'}
+              </span>
+            </div>
+          ) : null}
+        </header>
 
-        {/* Matches grid */}
-        <main className="flex-1 overflow-y-auto px-3 pt-3 sm:px-6 sm:pt-6 pb-20 lg:pb-6">
+        <main
+          ref={feedRef}
+          onScroll={onFeedScroll}
+          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden snap-y snap-mandatory overscroll-y-contain [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+        >
           {loading ? (
-            <div className="flex flex-col items-center justify-center h-64 text-center">
-              <div className="w-10 h-10 border-4 border-[#6B1428] dark:border-[#E8D5A3] border-t-transparent rounded-full animate-spin mb-4" />
-              <p className={`${textBody} text-sm`}>Loading profiles...</p>
+            <div className={`mx-auto w-full h-full flex flex-col items-center justify-center text-center px-6 ${isCompact ? '' : 'max-w-[520px]'}`}>
+              <div className="w-11 h-11 border-4 border-[#6B1428] dark:border-[#E8D5A3] border-t-transparent rounded-full animate-spin mb-4" />
+              <p className={`${textBody} text-sm`}>
+                {activeTab === 'For You' ? 'Finding people for you…' : 'Loading your community…'}
+              </p>
             </div>
           ) : loadError ? (
-            <div className="flex flex-col items-center justify-center h-64 text-center">
+            <div className={`mx-auto w-full h-full flex flex-col items-center justify-center text-center px-6 ${isCompact ? '' : 'max-w-[520px]'}`}>
               <p className="text-[#EF4444] font-medium mb-2">{loadError}</p>
-              <button onClick={() => setRetryTick((x) => x + 1)} className={`${textBrand} text-sm underline`}>Retry</button>
-            </div>
-          ) : deckActive ? (
-            <div className="h-full flex flex-col min-h-0">
-              {actionError && (
-                <div className="mb-2 rounded-2xl border border-[#FCA5A5] dark:border-[#7f1d1d] bg-[#FEF2F2] dark:bg-[#3a1f1f] px-4 py-2.5 text-sm text-[#B91C1C] dark:text-[#fca5a5]">
-                  {actionError}
-                </div>
-              )}
-              <ProfileSwipeDeck
-                matches={displayedMatches}
-                resetKey={deckResetKey}
-                getOnlineStatus={getOnlineStatus}
-                onOpenProfile={(id, name) => openProfile(id, name, displayedMatches)}
-                onInterest={deckSendInterest}
-                onPass={deckPass}
-                onShortlist={deckShortlist}
-                onUndo={deckUndo}
-                onMatched={(m) => setMatchedProfile(m)}
-                onSwitchToList={() => setMobileView('grid')}
-              />
+              <button type="button" onClick={() => setRetryTick((x) => x + 1)} className={`${textBrand} text-sm underline`}>
+                Retry
+              </button>
             </div>
           ) : displayedMatches.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-64 text-center">
-              <div className="w-16 h-16 bg-[#6B142812] dark:bg-[#E8D5A325] rounded-full flex items-center justify-center mb-4">
-                <Heart className={`w-8 h-8 ${textBrand}`} />
+            <div className={`mx-auto w-full h-full flex flex-col items-center justify-center text-center px-8 ${isCompact ? '' : 'max-w-[520px]'}`}>
+              <div className="w-16 h-16 rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] flex items-center justify-center mb-4">
+                <Users className={`w-7 h-7 ${textBrand}`} />
               </div>
-              <p className={`${textHeading} font-medium mb-1`}>No profiles found</p>
-              <p className={`${textBody} text-sm`}>Try adjusting your filters or search terms</p>
+              <p className={`${textHeading} font-semibold text-lg mb-2`}>
+                {activeTab === 'For You' ? 'No recommendations yet' : 'No one to discover'}
+              </p>
+              <p className={`${textBody} text-sm max-w-sm mb-6 leading-relaxed`}>
+                This is a community pool — widen filters so you don’t miss people nearby.
+              </p>
+              <button
+                type="button"
+                onClick={openFilters}
+                className="min-h-[52px] px-7 rounded-full text-sm font-semibold text-white"
+                style={{ background: PRIMARY_BTN_GRADIENT }}
+              >
+                Adjust filters
+              </button>
             </div>
           ) : (
             <>
-              {actionError && (
-                <div className="mb-4 rounded-2xl border border-[#FCA5A5] dark:border-[#7f1d1d] bg-[#FEF2F2] dark:bg-[#3a1f1f] px-4 py-3 text-sm text-[#B91C1C] dark:text-[#fca5a5]">
-                  {actionError}
+              {actionError ? (
+                <div className={`mx-auto w-full px-4 pt-3 ${isCompact ? '' : 'max-w-[520px]'}`}>
+                  <div className="rounded-2xl border border-[#FCA5A5] bg-[#FEF2F2] dark:bg-[#3a1f1f] px-4 py-2.5 text-sm text-[#B91C1C] dark:text-[#fca5a5]">
+                    {actionError}
+                  </div>
                 </div>
-              )}
-              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
-                {visibleMatches.map((match, index) => {
-                  const likePending = Boolean(pendingInteractions[`${match.id}:LIKE`]);
-                  const interestPending = Boolean(pendingInteractions[`${match.id}:INTEREST`]);
-                  const shortlistPending = Boolean(pendingInteractions[`${match.id}:SHORTLIST`]);
-                  const skipPending = Boolean(pendingInteractions[`${match.id}:SKIP`]);
-                  const matchUserId = match?.candidateUserId || match?.createdByUserId || match?.userId || null;
-                  const profileOnline = matchUserId ? getOnlineStatus(matchUserId) : null;
-                  const canShowPhoto = canShowProfilePhotos({
-                    photoVisibility: match.photoVisibility,
-                    liked: match.liked,
-                    shortlisted: match.shortlisted,
-                    interestSent: match.interestSent,
-                  });
-                  const activityLabel = formatActivityLabel(profileOnline === true, match.showLastSeen ? match.lastSeenAt : null);
-                  const educationLine = [match.education, match.collegeName].filter(Boolean).join(' | ');
-                  const menuOpen = openCardMenuId === match.id;
+              ) : null}
+              {visibleMatches.map((match, index) => {
+                const interestPending = Boolean(pendingInteractions[`${match.id}:INTEREST`]);
+                const shortlistPending = Boolean(pendingInteractions[`${match.id}:SHORTLIST`]);
+                const skipPending = Boolean(pendingInteractions[`${match.id}:SKIP`]);
+                const matchUserId = match?.candidateUserId || match?.createdByUserId || match?.userId || null;
+                const profileOnline = matchUserId ? getOnlineStatus(matchUserId) : null;
 
-                  return (
-                    <motion.div
-                      key={match.id}
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: Math.min(index * 0.04, 0.24) }}
-                      whileHover={{ y: -4 }}
-                      className={`${surfaceCard} rounded-2xl shadow-[0px_2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0px_2px_12px_rgba(0,0,0,0.25)] overflow-hidden hover:shadow-[0px_8px_24px_rgba(0,0,0,0.1)] transition-all group flex flex-col`}
-                    >
-                      <div className="relative overflow-hidden" style={{ aspectRatio: '4/5' }}>
-                        {canShowPhoto ? (
-                          match.photo ? (
-                            <ImageWithFallback
-                              src={match.photo}
-                              alt={match.name}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 cursor-pointer"
-                              onClick={() => openProfile(match.id, match.name, displayedMatches)}
-                            />
-                          ) : (
-                            <button type="button" className="w-full h-full cursor-pointer" onClick={() => openProfile(match.id, match.name, displayedMatches)}>
-                              <NoPhotoPlaceholder className="w-full h-full" />
-                            </button>
-                          )
-                        ) : (
-                          <div className="w-full h-full bg-[#FEF3C7] dark:bg-[#3d3420] flex flex-col items-center justify-center cursor-pointer" onClick={() => openProfile(match.id, match.name, displayedMatches)}>
-                            <Lock className="w-5 h-5 text-[#92400E] dark:text-[#E8D5A3] mb-1" />
-                            <p className="text-xs font-medium text-[#92400E] dark:text-[#E8D5A3] text-center px-2">Photos locked</p>
-                          </div>
-                        )}
+                const shareProfile = async () => {
+                  const path = buildProfilePath(match.name, match.id);
+                  const url = `${window.location.origin}${path}`;
+                  try {
+                    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+                      await navigator.share({ title: match.name, url });
+                      return;
+                    }
+                  } catch {
+                    /* user cancelled share sheet */
+                    return;
+                  }
+                  try {
+                    if (navigator.clipboard?.writeText) {
+                      await navigator.clipboard.writeText(url);
+                      toast.success('Profile link copied');
+                      return;
+                    }
+                  } catch {
+                    /* fall through */
+                  }
+                  openProfile(match.id, match.name, displayedMatches);
+                };
 
-                        {typeof match.compatibility === 'number' ? (
-                          <div
-                            className="absolute top-2.5 left-2.5 z-[1] flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold text-white shadow-sm"
-                            style={{ background: 'rgba(196,160,82,0.92)' }}
-                          >
-                            <Sparkles className="w-3 h-3" />
-                            {match.compatibility}% match
-                          </div>
-                        ) : null}
-
-                        <button
-                          type="button"
-                          disabled={likePending || match.skipped}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            if (!match.skipped) toggleLike(match);
-                          }}
-                          title={match.liked ? 'Unlike' : 'Like'}
-                          aria-label={match.liked ? 'Unlike' : 'Like'}
-                          className={`absolute top-2.5 right-2.5 z-[1] w-9 h-9 rounded-full flex items-center justify-center shadow-sm transition-colors ${
-                            match.liked
-                              ? 'bg-[#E84393] text-white'
-                              : 'bg-white/95 dark:bg-[#1c1f2e]/95 text-[#E84393] hover:bg-[#E84393] hover:text-white'
-                          } ${likePending || match.skipped ? 'opacity-60 cursor-not-allowed' : ''}`}
-                        >
-                          <Heart className={`w-4 h-4 ${match.liked ? 'fill-white' : ''}`} />
-                        </button>
-
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent pointer-events-none" />
-                        <div
-                          className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 text-white cursor-pointer"
-                          onClick={() => openProfile(match.id, match.name, displayedMatches)}
-                        >
-                          <div className="flex items-end justify-between gap-2">
-                            <div className="min-w-0 flex-1">
-                              <p className="font-semibold text-base leading-tight flex items-center gap-1.5 min-w-0">
-                                <span className="truncate">
-                                  {match.name}{match.age ? `, ${match.age}` : ''}
-                                </span>
-                                {match.verified ? (
-                                  <BadgeCheck
-                                    className="w-4 h-4 flex-shrink-0 text-white fill-[#22C55E]"
-                                    aria-label="Verified"
-                                    title="Verified"
-                                  />
-                                ) : null}
-                              </p>
-                              {match.managedByCommunity ? (
-                                <p className="text-[11px] text-white/80 mt-0.5 truncate">
-                                  Managed by {match.managedByCommunity}
-                                </p>
-                              ) : null}
-                              <div className="flex items-center gap-1 mt-1">
-                                <MapPin className="w-3.5 h-3.5 text-white/80 flex-shrink-0" />
-                                <span className="text-sm text-white/85 truncate">{match.location}</span>
-                              </div>
-                            </div>
-                            {activityLabel ? (
-                              <span
-                                className={`flex-shrink-0 inline-flex items-center text-[11px] sm:text-xs px-2.5 py-1 rounded-full font-medium whitespace-nowrap self-end ${
-                                  profileOnline === true
-                                    ? 'bg-[#22C55E] text-white'
-                                    : 'bg-black/40 text-white/90 backdrop-blur-sm'
-                                }`}
-                              >
-                                {activityLabel}
-                              </span>
-                            ) : null}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="p-3 sm:p-4 flex flex-col flex-1">
-                        <div className="space-y-2 mb-3">
-                          {match.occupation ? (
-                            <div className="flex items-center gap-2">
-                              <Briefcase className={`w-4 h-4 ${textBody} flex-shrink-0`} />
-                              <span className={`text-sm ${textHeading} truncate`}>{match.occupation}</span>
-                            </div>
-                          ) : null}
-                          {educationLine ? (
-                            <div className="flex items-center gap-2">
-                              <GraduationCap className={`w-4 h-4 ${textBody} flex-shrink-0`} />
-                              <span className={`text-sm ${textBody} truncate`}>{educationLine}</span>
-                            </div>
-                          ) : null}
-                        </div>
-
-                        <div className="mt-auto flex items-center gap-2">
-                          {!match.skipped ? (
-                            <>
-                              {interestArm?.id === match.id ? (
-                                <div className="flex-1 flex min-h-[44px] rounded-xl overflow-hidden border border-[#6B1428]/35 dark:border-[#E8D5A350] shadow-[0_0_0_1px_rgba(107,20,40,0.08)]">
-                                  <button
-                                    type="button"
-                                    disabled={interestPending}
-                                    onClick={clearInterestArm}
-                                    className={`w-11 flex-shrink-0 flex items-center justify-center ${innerWell} ${textBody} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] border-r ${shellBorder} transition-colors ${
-                                      interestPending ? 'opacity-60 cursor-not-allowed' : ''
-                                    }`}
-                                    aria-label="Cancel"
-                                    title="Cancel"
-                                  >
-                                    <X className="w-4 h-4" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={interestPending}
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                      confirmArmedInterest(match);
-                                    }}
-                                    className={`relative flex-1 min-h-[44px] px-2 text-sm font-semibold text-white hover:opacity-95 transition-opacity overflow-hidden ${
-                                      interestPending ? 'opacity-60 cursor-not-allowed' : ''
-                                    }`}
-                                    style={{ background: PRIMARY_BTN_GRADIENT }}
-                                  >
-                                    <span className="relative z-10">
-                                      {interestPending
-                                        ? (interestArm.nextActive ? 'Sending...' : 'Removing...')
-                                        : interestArm.nextActive
-                                          ? 'Sending...'
-                                          : 'Removing...'}
-                                    </span>
-                                    {!interestPending && (
-                                      <motion.span
-                                        key={`arm-bar-${match.id}-${interestArm.nextActive}`}
-                                        className="absolute bottom-0 left-0 h-1 bg-white/45"
-                                        initial={{ width: '100%' }}
-                                        animate={{ width: '0%' }}
-                                        transition={{ duration: INTEREST_ARM_MS / 1000, ease: 'linear' }}
-                                      />
-                                    )}
-                                  </button>
-                                </div>
-                              ) : (
-                                <button
-                                  type="button"
-                                  disabled={interestPending}
-                                  onClick={() => {
-                                    if (interestPending) return;
-                                    armInterestConfirm(match);
-                                  }}
-                                  className={`flex-1 min-h-[44px] py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                                    match.interestSent
-                                      ? `${innerWell} ${textBrand} border ${shellBorder}`
-                                      : 'text-white hover:opacity-90'
-                                  } ${interestPending ? 'opacity-60 cursor-not-allowed' : ''}`}
-                                  style={match.interestSent ? undefined : { background: PRIMARY_BTN_GRADIENT }}
-                                >
-                                  {interestPending ? 'Updating...' : match.interestSent ? 'Interest Sent' : 'Send Interest'}
-                                </button>
-                              )}
-
-                              <button
-                                type="button"
-                                disabled={shortlistPending}
-                                onClick={() => toggleShortlist(match)}
-                                title={match.shortlisted ? 'Remove shortlist' : 'Shortlist'}
-                                aria-label={match.shortlisted ? 'Remove shortlist' : 'Shortlist'}
-                                className={`w-11 h-11 min-h-[44px] rounded-xl flex-shrink-0 flex items-center justify-center border transition-colors ${
-                                  match.shortlisted
-                                    ? 'bg-[#FEF3C7] dark:bg-[#3d3420] border-[#F59E0B]/50 text-[#F59E0B]'
-                                    : `${innerWell} ${shellBorder} ${textBody} hover:text-[#F59E0B] hover:border-[#F59E0B]/40`
-                                } ${shortlistPending ? 'opacity-60 cursor-not-allowed' : ''}`}
-                              >
-                                <Star className={`w-4 h-4 ${match.shortlisted ? 'fill-[#F59E0B]' : ''}`} />
-                              </button>
-
-                              <div className="relative flex-shrink-0" ref={menuOpen ? cardMenuRef : undefined}>
-                                <button
-                                  type="button"
-                                  onClick={() => setOpenCardMenuId(menuOpen ? null : match.id)}
-                                  className={`w-11 h-11 min-h-[44px] rounded-xl ${innerWell} ${textBody} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] flex items-center justify-center transition-colors border ${shellBorder}`}
-                                  aria-label="More actions"
-                                >
-                                  <MoreVertical className="w-4 h-4" />
-                                </button>
-                                <AnimatePresence>
-                                  {menuOpen && (
-                                    <motion.div
-                                      initial={{ opacity: 0, y: -4 }}
-                                      animate={{ opacity: 1, y: 0 }}
-                                      exit={{ opacity: 0, y: -4 }}
-                                      className={`absolute right-0 bottom-full mb-1.5 w-44 ${surfaceCard} rounded-xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] overflow-hidden z-20`}
-                                    >
-                                      <button
-                                        type="button"
-                                        disabled={skipPending}
-                                        onClick={() => requestHideProfile(match)}
-                                        className={`w-full flex items-center gap-2 px-3 py-2.5 text-sm ${textHeading} ${hoverRow} transition-colors`}
-                                      >
-                                        <Lock className={`w-4 h-4 ${textBody}`} />
-                                        Hide profile
-                                      </button>
-                                    </motion.div>
-                                  )}
-                                </AnimatePresence>
-                              </div>
-                            </>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={skipPending}
-                              onClick={() => requestHideProfile(match)}
-                              className={`flex-1 min-h-[44px] py-2.5 rounded-xl text-sm font-semibold ${innerWell} ${textHeading} border ${shellBorder} hover:opacity-90 transition-opacity`}
-                            >
-                              Unhide
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
-
-              {displayedMatches.length > 0 && (
-                <div className="mt-6 flex flex-col items-center gap-3">
-                  <p className={`text-sm ${textBody}`}>
-                    Showing {showingCount} of {displayedMatches.length} results
-                  </p>
-                  {canLoadMore && (
-                    <button
-                      type="button"
-                      onClick={() => setVisibleCount((prev) => prev + LOAD_MORE_STEP)}
-                      className="min-h-[44px] px-6 py-2.5 rounded-xl text-sm font-semibold text-white hover:opacity-90 transition-opacity"
-                      style={{ background: PRIMARY_BTN_GRADIENT }}
-                    >
-                      Load more
-                    </button>
-                  )}
+                return (
+                  <div
+                    key={match.id}
+                    className={`mx-auto w-full shrink-0 snap-start snap-always ${isCompact ? '' : 'max-w-[520px]'}`}
+                    style={{ height: snapPaneHeight > 0 ? snapPaneHeight : '100%' }}
+                  >
+                    <DiscoverGlanceCard
+                      match={match}
+                      index={index}
+                      total={visibleMatches.length}
+                      online={profileOnline}
+                      interestPending={interestPending}
+                      shortlistPending={shortlistPending}
+                      skipPending={skipPending}
+                      interestArm={interestArm}
+                      onOpen={() => openProfile(match.id, match.name, displayedMatches)}
+                      onShare={shareProfile}
+                      onArmInterest={() => {
+                        if (interestPending) return;
+                        armInterestConfirm(match);
+                      }}
+                      onConfirmInterest={() => confirmArmedInterest(match)}
+                      onClearInterestArm={clearInterestArm}
+                      onToggleShortlist={() => toggleShortlist(match)}
+                      onHide={() => requestHideProfile(match)}
+                    />
+                  </div>
+                );
+              })}
+              {canLoadMore ? (
+                <div className={`mx-auto w-full snap-start flex items-center justify-center py-10 ${isCompact ? '' : 'max-w-[520px]'}`}>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + LOAD_MORE_STEP)}
+                    className="min-h-[48px] px-6 rounded-full text-sm font-semibold text-white"
+                    style={{ background: PRIMARY_BTN_GRADIENT }}
+                  >
+                    Show more people
+                  </button>
                 </div>
-              )}
+              ) : null}
             </>
           )}
         </main>
+
+        {visibleMatches.length > 1 && !loading ? (
+          <div className="absolute right-2 top-1/2 -translate-y-1/2 z-20 hidden sm:flex flex-col gap-1.5 pointer-events-none">
+            {visibleMatches.slice(0, 12).map((_, i) => (
+              <span
+                key={i}
+                className={`w-1 rounded-full transition-all ${
+                  i === activeGlanceIndex
+                    ? 'h-5 bg-[#6B1428] dark:bg-[#E8D5A3]'
+                    : 'h-1.5 bg-[#C4B5A5] dark:bg-white/25'
+                }`}
+              />
+            ))}
+          </div>
+        ) : null}
       </div>
 
       <AppNavbar />
 
-      <AnimatePresence>
-        {showFilterPanel && (
+
+
+      {showFilterPanel ? (
           <FilterModal
             filters={filterDraft}
             onToggleChip={toggleFilterChip}
@@ -1522,11 +880,9 @@ export function SearchScreen() {
             totalCount={displayedMatches.length}
             options={filterOptions}
           />
-        )}
-      </AnimatePresence>
+      ) : null}
 
-      <AnimatePresence>
-        {showMyFilters && (
+      {showMyFilters ? (
           <MyFiltersPanel
             filters={sanitizeFilters(savedFilters)}
             options={filterOptions}
@@ -1540,8 +896,7 @@ export function SearchScreen() {
             onShowAll={showAllProfiles}
             onForget={forgetMyFilters}
           />
-        )}
-      </AnimatePresence>
+      ) : null}
 
       {/* Logout modal */}
       <AnimatePresence>
@@ -1566,7 +921,7 @@ export function SearchScreen() {
               <ul className={`mb-5 space-y-2 text-sm ${textBody} list-disc pl-5`}>
                 <li>You will not be able to chat with this profile.</li>
                 <li>You will need to send interest again if you unhide later.</li>
-                <li>Liked and shortlisted status will be removed.</li>
+                <li>Interest and shortlisted status will be removed.</li>
               </ul>
               <div className="flex gap-3">
                 <button

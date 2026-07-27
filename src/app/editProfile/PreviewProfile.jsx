@@ -12,6 +12,7 @@ import { AppNavbar, NavbarUtils, HeaderUserAvatar, formatUserRoleLabel } from '.
 import { useAuthContext } from '../../context/AuthContext';
 import { getMyProfile } from '../../services/profileService';
 import { formatFullLocation, formatPersonName, formatMoney } from '../../config/constants';
+import { isRemoteWorkType } from '../components/RemoteWorkResidenceFields';
 import { formatPhoneDisplay, normalizeCountryCodeDigits, normalizePhoneDigits } from '../utils/phoneData';
 import { BiodataImportButton } from '../components/biodata-import/BiodataImportDialog';
 import { RelativeDetailsCards, SiblingDetailsCards } from '../components/FamilyDetailsDisplay';
@@ -607,11 +608,34 @@ function ProfileView({ p, onEdit, onContactUpdated }) {
             <InfoRow label="Employment Status" value={p.employmentStatus} />
             <InfoRow label="Occupation"        value={p.occupation} />
             <InfoRow label="Annual Income"     value={formatMoney(p.annualIncome, p.annualIncomeCurrency)} />
-            <InfoRow label="Work Location"     value={formatFullLocation({
-              city: p.workCity, cityOther: p.workCityOther,
-              state: p.workState, stateOther: p.workStateOther,
-              country: p.workCountry, countryOther: p.workCountryOther,
-            })} />
+            <div>
+              <InfoRow label="Work Location"     value={formatFullLocation({
+                city: p.workCity, cityOther: p.workCityOther,
+                state: p.workState, stateOther: p.workStateOther,
+                country: p.workCountry, countryOther: p.workCountryOther,
+              })} />
+              {isRemoteWorkType(p.workType) ? (
+                (() => {
+                  const liveLoc = formatFullLocation({
+                    city: p.currentCity, cityOther: p.currentCityOther,
+                    state: p.currentState, stateOther: p.currentStateOther,
+                    country: p.currentCountry, countryOther: p.currentCountryOther,
+                  });
+                  const workLoc = formatFullLocation({
+                    city: p.workCity, cityOther: p.workCityOther,
+                    state: p.workState, stateOther: p.workStateOther,
+                    country: p.workCountry, countryOther: p.workCountryOther,
+                  });
+                  if (liveLoc && workLoc && liveLoc !== workLoc) {
+                    return <p className="text-[11px] text-[#9CA3AF] mt-1">Remote — lives in {liveLoc}</p>;
+                  }
+                  if (workLoc) {
+                    return <p className="text-[11px] text-[#9CA3AF] mt-1">Works remotely from here</p>;
+                  }
+                  return null;
+                })()
+              ) : null}
+            </div>
             <InfoRow label="Work Type"         value={p.workType} />
             {p.leaveDays && (
               <InfoRow label="Leave Days" value={Array.isArray(p.leaveDays) ? p.leaveDays.join(', ') : p.leaveDays} />
@@ -774,7 +798,7 @@ function ProfileView({ p, onEdit, onContactUpdated }) {
               <div key={i} className={`p-3 rounded-xl ${softWell}`}>
                 {addr.label && <p className={`text-xs font-semibold ${textBrand} mb-0.5`}>{addr.label}</p>}
                 <p className={`text-sm ${textValue}`}>
-                  {[addr.line1, addr.city, addr.state, addr.pincode].filter(Boolean).join(', ')}
+                  {[addr.line1, addr.city, addr.pincode].filter(Boolean).join(', ')}
                 </p>
               </div>
             ))}

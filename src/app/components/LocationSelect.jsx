@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
-import { LOCATION_OTHER, formatFullLocation } from '../utils/locationData';
+import { LOCATION_OTHER, resolveLocationPart } from '../utils/locationData';
 import { CityAutocomplete } from './CityAutocomplete';
 
 function SearchableSelect({
@@ -114,7 +114,7 @@ export function LocationSelect({
     city: values[`${prefix}City`] || '',
     cityOther: values[`${prefix}CityOther`] || '',
   };
-  const displayValue = formatFullLocation(fields);
+  const displayValue = resolveLocationPart(fields.city, fields.cityOther);
   const [manualMode, setManualMode] = useState(
     fields.country === LOCATION_OTHER
       || fields.state === LOCATION_OTHER

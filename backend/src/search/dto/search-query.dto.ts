@@ -5,7 +5,14 @@ import { SEARCH_INCOME_RANGE_VALUES, SEARCH_SORT_VALUES } from '../search.consta
 export class SearchQueryDto {
   @IsOptional() @IsString() q?: string;
 
+  /** Lives or works in (CSV free text). Matches current + work city. */
   @IsOptional() @IsString() locations?: string;
+  /** Invitation / contact address city (CSV free text). Matches profile addresses. */
+  @IsOptional() @IsString() invitationCities?: string;
+  /** @deprecated Prefer invitationCities. Kept for older clients/presets. */
+  @IsOptional() @IsString() workLocations?: string;
+  /** Work from Office / Hybrid / WFH (CSV). */
+  @IsOptional() @IsString() workType?: string;
   @IsOptional() @IsString() countries?: string;
   @IsOptional() @IsString() marital?: string;
   @IsOptional() @IsString() gotra?: string;

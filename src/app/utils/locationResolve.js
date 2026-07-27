@@ -23,6 +23,7 @@ export function getSearchableCities() {
       longitude: Number(city.longitude),
       label,
       search: label.toLowerCase(),
+      isIndia: city.countryCode === 'IN',
     };
   });
 
@@ -37,6 +38,37 @@ export function normalizeLocationQuery(text) {
     .replace(/\s+/g, ' ')
     .trim()
     .toLowerCase();
+}
+
+/**
+ * Ranked city suggestions for autocomplete.
+ * Prefer exact city-name matches, then prefix, then contains — India first within each tier.
+ */
+export function searchCities(query, { limit = 20 } = {}) {
+  const normalized = normalizeLocationQuery(query);
+  if (normalized.length < 2) return [];
+
+  const exact = [];
+  const startsWith = [];
+  const contains = [];
+
+  for (const city of getSearchableCities()) {
+    const name = city.city.toLowerCase();
+    if (name === normalized) {
+      exact.push(city);
+    } else if (name.startsWith(normalized)) {
+      startsWith.push(city);
+    } else if (name.includes(normalized)) {
+      contains.push(city);
+    }
+  }
+
+  const byIndiaFirst = (a, b) => Number(b.isIndia) - Number(a.isIndia) || a.city.localeCompare(b.city);
+  exact.sort(byIndiaFirst);
+  startsWith.sort(byIndiaFirst);
+  contains.sort(byIndiaFirst);
+
+  return [...exact, ...startsWith, ...contains].slice(0, limit);
 }
 
 /**
@@ -84,6 +116,13 @@ export function resolveLocationText(rawText) {
     if (byCountry.length) matches = byCountry;
   }
 
+  // Prefer India when multiple same-named cities remain.
+  if (matches.length > 1) {
+    const india = matches.filter((city) => city.isIndia);
+    if (india.length === 1) matches = india;
+    else if (india.length > 1) matches = india;
+  }
+
   if (matches.length === 1) {
     return { confidence: 'high', match: matches[0], candidates: matches };
   }
@@ -96,6 +135,10 @@ export function resolveLocationText(rawText) {
         return state.includes(stateNorm) || stateNorm.includes(state);
       });
       if (byState.length) prefix = byState;
+    }
+    if (prefix.length > 1) {
+      const india = prefix.filter((city) => city.isIndia);
+      if (india.length) prefix = india;
     }
     if (prefix.length === 1) {
       return { confidence: 'high', match: prefix[0], candidates: prefix };
@@ -110,4 +153,17 @@ export function resolveLocationText(rawText) {
   }
 
   return { confidence: 'none', match: null, candidates: [] };
+}
+
+let indiaCityNamesCache = null;
+
+/** Unique India city / town names for filter search-add. */
+export function getIndiaCityNames() {
+  if (indiaCityNamesCache) return indiaCityNamesCache;
+  const names = new Set();
+  for (const city of getSearchableCities()) {
+    if (city.isIndia && city.city) names.add(city.city);
+  }
+  indiaCityNamesCache = Array.from(names).sort((a, b) => a.localeCompare(b));
+  return indiaCityNamesCache;
 }

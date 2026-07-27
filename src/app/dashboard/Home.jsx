@@ -219,7 +219,6 @@ export function HomeScreen() {
     })
   );
 
-  const [pendingLikeId, setPendingLikeId] = useState('');
   const [pendingInterestId, setPendingInterestId] = useState('');
   const [pendingRequestId, setPendingRequestId] = useState('');
   const [interestArm, setInterestArm] = useState(null); // { id, nextActive }
@@ -462,7 +461,7 @@ export function HomeScreen() {
       return;
     }
     if (key === 'interestsSent') {
-      navigate('/search', { state: { activeTab: 'Liked' } });
+      navigate('/search', { state: { activeTab: 'For You' } });
       return;
     }
     if (key === 'profileScore') {
@@ -514,25 +513,6 @@ export function HomeScreen() {
       toast.error(typeof msg === 'string' ? msg : t('home.creatorInvite.resendFailed'));
     } finally {
       setResendingInvite(false);
-    }
-  };
-
-  const toggleRecentMatchLike = async (event, match) => {
-    event.stopPropagation();
-    const targetProfileId = match?.profileId;
-    if (!targetProfileId) return;
-    setError('');
-    setPendingLikeId(targetProfileId);
-
-    try {
-      await setProfileInteraction(targetProfileId, 'LIKE', !match.liked);
-      await refreshDashboard();
-    } catch (e) {
-      if (handleMatchingFieldsRequiredError(e, navigate)) return;
-      const msg = e?.response?.data?.message || e?.message || t('home.errors.loadFailed');
-      setError(typeof msg === 'string' ? msg : t('home.errors.loadFailed'));
-    } finally {
-      setPendingLikeId('');
     }
   };
 
@@ -642,24 +622,6 @@ export function HomeScreen() {
   };
 
   const [pendingAcceptedAction, setPendingAcceptedAction] = useState('');
-
-  const handleAcceptedLike = async (event, request) => {
-    event.stopPropagation();
-    if (!request?.profileId || pendingAcceptedAction) return;
-
-    const actionKey = `${request.profileId}:LIKE`;
-    setPendingAcceptedAction(actionKey);
-    setError('');
-    try {
-      await setProfileInteraction(request.profileId, 'LIKE', !request.liked);
-      await refreshDashboard();
-    } catch (e) {
-      const msg = e?.response?.data?.message || e?.message || t('home.errors.loadFailed');
-      setError(typeof msg === 'string' ? msg : t('home.errors.loadFailed'));
-    } finally {
-      setPendingAcceptedAction('');
-    }
-  };
 
   const handleAcceptedShortlist = async (event, request) => {
     event.stopPropagation();
@@ -1114,20 +1076,6 @@ export function HomeScreen() {
                             {match.compatibility}% match
                           </div>
                         ) : null}
-                        <button
-                          type="button"
-                          disabled={pendingLikeId === match.profileId}
-                          onClick={(event) => toggleRecentMatchLike(event, match)}
-                          title={match.liked ? 'Unlike' : 'Like'}
-                          aria-label={match.liked ? 'Unlike' : 'Like'}
-                          className={`absolute top-2.5 right-2.5 z-[1] w-9 h-9 rounded-full flex items-center justify-center shadow-sm transition-colors ${
-                            match.liked
-                              ? 'bg-[#E84393] text-white'
-                              : 'bg-white/95 dark:bg-[#1c1f2e]/95 text-[#E84393] hover:bg-[#E84393] hover:text-white'
-                          } ${pendingLikeId === match.profileId ? 'opacity-60 cursor-not-allowed' : ''}`}
-                        >
-                          <Heart className={`w-4 h-4 ${match.liked ? 'fill-white' : ''}`} />
-                        </button>
                         <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 text-white pointer-events-none">
                           <div className="flex items-end justify-between gap-2">
                             <div className="min-w-0 flex-1">
@@ -1511,19 +1459,6 @@ export function HomeScreen() {
                                 <div className="flex items-center gap-2">
                                   <button
                                     type="button"
-                                    onClick={(event) => handleAcceptedLike(event, request)}
-                                    disabled={isBusy}
-                                    title={request.liked ? t('home.acceptedRequests.unlike') : t('home.acceptedRequests.like')}
-                                    className={`flex-1 min-h-[40px] rounded-xl text-sm font-medium transition-colors inline-flex items-center justify-center ${
-                                      request.liked
-                                        ? 'bg-[#E84393] text-white'
-                                        : 'bg-[#E8439315] text-[#E84393] hover:bg-[#E84393] hover:text-white'
-                                    } ${isBusy ? 'opacity-60 cursor-not-allowed' : ''}`}
-                                  >
-                                    <Heart className={`w-4 h-4 ${request.liked ? 'fill-white' : ''}`} />
-                                  </button>
-                                  <button
-                                    type="button"
                                     onClick={(event) => handleAcceptedShortlist(event, request)}
                                     disabled={isBusy}
                                     title={request.shortlisted ? t('home.acceptedRequests.removeShortlist') : t('home.acceptedRequests.shortlist')}
@@ -1855,18 +1790,6 @@ export function HomeScreen() {
                       </div>
                       <p className={`mt-1 text-[11px] ${textBody}`}>{bestMatchReason(match)}</p>
                     </div>
-                    <button
-                      type="button"
-                      disabled={pendingLikeId === match.profileId}
-                      onClick={(event) => toggleRecentMatchLike(event, match)}
-                      className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-                        match.liked
-                          ? 'bg-[#E84393] text-white'
-                          : 'bg-[#E8439315] text-[#E84393] hover:bg-[#E84393] hover:text-white'
-                      } ${pendingLikeId === match.profileId ? 'opacity-60 cursor-not-allowed' : ''}`}
-                    >
-                      <Heart className={`w-4 h-4 ${match.liked ? 'fill-white' : ''}`} />
-                    </button>
                   </motion.div>
                 ))}
                 {viewAllModal === 'interest' && modalInterestRequests.length === 0 && (
@@ -1982,19 +1905,6 @@ export function HomeScreen() {
                             <MessageCircle className="w-3.5 h-3.5" />
                           </button>
                         )}
-                        <button
-                          type="button"
-                          onClick={(event) => handleAcceptedLike(event, request)}
-                          disabled={isBusy}
-                          title={request.liked ? t('home.acceptedRequests.unlike') : t('home.acceptedRequests.like')}
-                          className={`w-8 h-8 rounded-full text-xs font-medium transition-colors flex items-center justify-center ${
-                            request.liked
-                              ? 'bg-[#E84393] text-white'
-                              : 'bg-[#E8439315] text-[#E84393] hover:bg-[#E84393] hover:text-white'
-                          } ${isBusy ? 'opacity-60 cursor-not-allowed' : ''}`}
-                        >
-                          <Heart className={`w-3.5 h-3.5 ${request.liked ? 'fill-white' : ''}`} />
-                        </button>
                         <button
                           type="button"
                           onClick={(event) => handleAcceptedShortlist(event, request)}

@@ -10,7 +10,7 @@ import { Throttle } from '@nestjs/throttler';
 
 // Search is available to all authenticated roles
 @UseGuards(JwtAuthGuard, VerificationAccessGuard, MatchingEssentialsGuard)
-@Throttle({ default: { limit: 30, ttl: 60 * 1000 } })
+@Throttle({ default: { limit: 90, ttl: 60 * 1000 } })
 @Controller('search')
 export class SearchController {
   constructor(private readonly searchService: SearchService) {}

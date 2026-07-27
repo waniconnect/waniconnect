@@ -4,16 +4,19 @@ export const EMPTY_FILTERS = {
   ageMax: '',
   heightMin: '',
   heightMax: '',
+  /** Lives or works in (merged current + work city) */
   locations: [],
+  /** Invitation / contact / residency address city */
+  invitationCities: [],
+  /** Work from Office / Hybrid / WFH */
+  workType: [],
   countries: [],
   marital: [],
   gotra: [],
   kuldevi: [],
-  manglik: '',
   complexion: [],
   bloodGroup: [],
   education: [],
-  occupation: [],
   empStatus: [],
   income: '',
   diet: [],

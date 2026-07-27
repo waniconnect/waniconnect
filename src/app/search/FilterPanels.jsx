@@ -1,607 +1,571 @@
-import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
-import { LayoutGrid, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, ChevronRight, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
 import { SearchableSelect } from '../components/LocationSelect';
+import { getIndiaCityNames } from '../utils/locationResolve';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../components/ui/select';
-import { isFiltersEmpty } from './filterHelpers';
+  formatListSummary,
+  formatRangeSummary,
+  isFiltersEmpty,
+  summarizeFilters,
+} from './filterHelpers';
 
-const shellBorder = 'border-[#E5E7EB] dark:border-[#2d3148]';
-const surfaceCard = `bg-white dark:bg-[#1c1f2e] border ${shellBorder}`;
-const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
-const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
+const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
+const textHeading = 'text-[#1A1A1A] dark:text-[#e8e9f3]';
+const textMuted = 'text-[#7A5C20] dark:text-[#8b8fa8]';
 const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
-const innerWell = 'bg-[#F8F9FB] dark:bg-[#252a3f]';
-const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]';
-const brandChipActive = 'bg-[#6B1428] dark:bg-[#8B2540] text-white border-[#6B1428] dark:border-[#8B2540]';
-const brandChipIdle = `${innerWell} ${textBody} border-[#E5E7EB] dark:border-[#2d3148]`;
-const PRIMARY_BTN_GRADIENT = 'linear-gradient(135deg, #6B1428, #8B2540)';
+const PRIMARY_BTN = 'linear-gradient(135deg, #6B1428, #8B2540)';
+const SELECTED_ROW = 'bg-[#F8ECEF] dark:bg-[#3a2430]';
+const LIST_PREVIEW_LIMIT = 48;
 
-function SectionLabel({ children }) {
-  return <p className={`text-sm font-semibold ${textBody} mb-2`}>{children}</p>;
+const sheetEnterStyle = {
+  animation: 'wani-sheet-up 0.18s ease-out',
+};
+
+const rangeThumb =
+  '[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-[#6B1428] [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:relative [&::-webkit-slider-thumb]:z-20 [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-6 [&::-moz-range-thumb]:w-6 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-[3px] [&::-moz-range-thumb]:border-[#6B1428]';
+
+function nearestInList(list, raw) {
+  if (!list.length) return raw;
+  let best = list[0];
+  let bestDist = Math.abs(list[0] - raw);
+  for (let i = 1; i < list.length; i += 1) {
+    const dist = Math.abs(list[i] - raw);
+    if (dist < bestDist) {
+      best = list[i];
+      bestDist = dist;
+    }
+  }
+  return best;
 }
 
-function FilterChip({ label, active, onToggle }) {
+function DualRangeCard({
+  title,
+  valueLabel,
+  boundMin,
+  boundMax,
+  step = 1,
+  snapValues = null,
+  valueMin,
+  valueMax,
+  onChangeMin,
+  onChangeMax,
+  tickMinLabel,
+  tickMaxLabel,
+}) {
+  const lo = Number(valueMin ?? boundMin);
+  const hi = Number(valueMax ?? boundMax);
+  const span = Math.max(boundMax - boundMin, 1);
+  const leftPct = ((lo - boundMin) / span) * 100;
+  const rightPct = ((hi - boundMin) / span) * 100;
+
+  const commit = (nextLo, nextHi) => {
+    let a = Math.min(nextLo, nextHi);
+    let b = Math.max(nextLo, nextHi);
+    if (snapValues?.length) {
+      a = nearestInList(snapValues, a);
+      b = nearestInList(snapValues, b);
+      if (a > b) [a, b] = [b, a];
+    }
+    onChangeMin(String(a));
+    onChangeMax(String(b));
+  };
+
+  return (
+    <div className={`rounded-[22px] bg-white dark:bg-[#1c1f2e] border ${shellBorder} px-4 pt-4 pb-3`}>
+      <div className="flex items-start justify-between gap-3 mb-1">
+        <p className={`text-[13px] font-semibold ${textMuted}`}>{title}</p>
+        <p className={`text-[17px] font-bold ${textHeading} tabular-nums`}>{valueLabel}</p>
+      </div>
+
+      <div className="relative h-10 mt-3 mb-1">
+        <div className="absolute left-0 right-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#EFE6DC] dark:bg-[#2d3148]" />
+        <div
+          className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#6B1428]"
+          style={{ left: `${leftPct}%`, width: `${Math.max(rightPct - leftPct, 0)}%` }}
+        />
+        <input
+          type="range"
+          min={boundMin}
+          max={boundMax}
+          step={step}
+          value={lo}
+          aria-label={`${title} minimum`}
+          onChange={(e) => commit(Number(e.target.value), hi)}
+          className={`absolute inset-0 w-full appearance-none bg-transparent pointer-events-none ${rangeThumb}`}
+          style={{ zIndex: lo > hi - step * 2 ? 30 : 20 }}
+        />
+        <input
+          type="range"
+          min={boundMin}
+          max={boundMax}
+          step={step}
+          value={hi}
+          aria-label={`${title} maximum`}
+          onChange={(e) => commit(lo, Number(e.target.value))}
+          className={`absolute inset-0 w-full appearance-none bg-transparent pointer-events-none ${rangeThumb}`}
+          style={{ zIndex: 25 }}
+        />
+      </div>
+
+      <div className={`flex justify-between text-[11px] font-medium ${textMuted}`}>
+        <span>{tickMinLabel}</span>
+        <span>{tickMaxLabel}</span>
+      </div>
+    </div>
+  );
+}
+
+function ChipMulti({ options, selected = [], onToggle, equalRow = false, columns = 3, labels = null }) {
+  const selectedSet = useMemo(() => new Set(selected), [selected]);
+  const colClass =
+    columns === 5
+      ? 'grid-cols-5'
+      : columns === 4
+        ? 'grid-cols-4'
+        : 'grid-cols-3';
+  return (
+    <div className={equalRow ? `grid ${colClass} gap-1.5` : 'flex flex-wrap gap-2'}>
+      {options.map((opt) => {
+        const active = selectedSet.has(opt);
+        const label = labels?.[opt] || opt;
+        return (
+          <button
+            key={opt}
+            type="button"
+            onClick={() => onToggle(opt)}
+            aria-pressed={active}
+            title={opt}
+            className={`${equalRow ? 'w-full min-h-[40px] px-1 text-[11px] leading-tight truncate' : 'min-h-[42px] px-3.5 text-sm'} rounded-full font-semibold border transition-colors ${
+              active
+                ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm'
+                : `bg-[#F7F1EA] dark:bg-[#252a3f] ${shellBorder} ${textHeading}`
+            }`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function ChipSingle({ options, value = '', onChange, includeAny = true }) {
+  const items = includeAny ? ['', ...options] : options;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {items.map((opt) => {
+        const active = value === opt;
+        const label = opt || 'Any';
+        return (
+          <button
+            key={label}
+            type="button"
+            onClick={() => onChange(opt)}
+            aria-pressed={active}
+            className={`min-h-[40px] px-3.5 rounded-full text-sm font-semibold border transition-colors ${
+              active
+                ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm'
+                : `bg-[#F7F1EA] dark:bg-[#252a3f] ${shellBorder} ${textHeading}`
+            }`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function PrefField({ label, value, onClick, hint, active, compact = false }) {
   return (
     <button
       type="button"
-      onClick={onToggle}
-      className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-sm font-medium border transition-all ${
-        active ? brandChipActive : `${brandChipIdle} hover:border-[#6B1428] dark:hover:border-[#E8D5A3]`
+      onClick={onClick}
+      className={`w-full flex items-center gap-2 ${compact ? 'min-h-[64px] px-3' : 'min-h-[58px] px-4 gap-3'} rounded-[18px] text-left transition-colors border ${
+        active
+          ? 'border-[#6B1428] bg-[#6B142810] dark:bg-[#E8D5A318]'
+          : `bg-[#F7F1EA] dark:bg-[#252a3f] ${shellBorder}`
       }`}
+    >
+      <div className="min-w-0 flex-1">
+        <p className={`text-[11px] font-semibold ${textMuted}`}>{label}</p>
+        <p className={`${compact ? 'text-[13px]' : 'text-[15px]'} font-semibold ${textHeading} truncate mt-0.5`}>{value}</p>
+        {hint && !compact ? <p className="text-[11px] text-[#9CA3AF] mt-0.5">{hint}</p> : null}
+      </div>
+      <ChevronRight className={`w-4 h-4 flex-shrink-0 ${textMuted}`} />
+    </button>
+  );
+}
+
+const INCOME_DIAL_LABELS = {
+  '': 'Any',
+  'Below Rs5L': '₹ <5 L',
+  'Rs5L-Rs10L': '₹ 5–10 L',
+  'Rs10L-Rs20L': '₹ 10–20 L',
+  'Rs20L-Rs50L': '₹ 20–50 L',
+  'Rs50L+': '₹ 50 L+',
+  'No preference': 'Any',
+};
+
+function incomeDisplay(value) {
+  if (!value) return 'Any';
+  return INCOME_DIAL_LABELS[value] || value;
+}
+
+function IncomeDialPicker({ options = [], value, onChange, onDone }) {
+  const steps = useMemo(
+    () => ['', ...options.filter((o) => o && o !== 'No preference'), 'No preference'],
+    [options],
+  );
+  const safeIndex = Math.max(0, steps.indexOf(value || ''));
+  const resolvedIndex = value && steps.includes(value) ? steps.indexOf(value) : safeIndex;
+
+  const startAngle = -135;
+  const sweep = 270;
+  const size = 240;
+  const cx = size / 2;
+  const cy = size / 2;
+  const r = 88;
+  const track = 16;
+  const svgRef = useRef(null);
+  const dragging = useRef(false);
+
+  const angleForIndex = (i) => {
+    if (steps.length <= 1) return startAngle;
+    return startAngle + (sweep * i) / (steps.length - 1);
+  };
+
+  const polar = (angleDeg) => {
+    const rad = (angleDeg * Math.PI) / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  };
+
+  const describeArc = (fromIdx, toIdx) => {
+    if (toIdx <= fromIdx) return '';
+    const a0 = angleForIndex(fromIdx);
+    const a1 = angleForIndex(toIdx);
+    const p0 = polar(a0);
+    const p1 = polar(a1);
+    const large = a1 - a0 > 180 ? 1 : 0;
+    return `M ${p0.x} ${p0.y} A ${r} ${r} 0 ${large} 1 ${p1.x} ${p1.y}`;
+  };
+
+  const knob = polar(angleForIndex(resolvedIndex));
+
+  const pickFromPointer = (clientX, clientY) => {
+    const el = svgRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const scale = rect.width / size;
+    const x = (clientX - rect.left) / scale - cx;
+    const y = (clientY - rect.top) / scale - cy;
+    let deg = (Math.atan2(y, x) * 180) / Math.PI;
+    let rel = deg - startAngle;
+    while (rel < 0) rel += 360;
+    while (rel >= 360) rel -= 360;
+    if (rel > sweep) {
+      rel = rel > sweep + (360 - sweep) / 2 ? 0 : sweep;
+    }
+    const t = Math.min(1, Math.max(0, rel / sweep));
+    const next = Math.round(t * (steps.length - 1));
+    const nextVal = steps[next];
+    onChange(nextVal === 'No preference' ? 'No preference' : nextVal);
+  };
+
+  return (
+    <SheetChrome
+      title="Select income"
+      subtitle="Drag the dial to set a band"
+      onClose={onDone}
+      footer={<DoneFooter onDone={onDone} label="Confirm income" />}
+    >
+      <div className="flex flex-col items-center py-2">
+        <svg
+          ref={svgRef}
+          width={size}
+          height={size}
+          viewBox={`0 0 ${size} ${size}`}
+          className="touch-none select-none cursor-pointer"
+          onPointerDown={(e) => {
+            dragging.current = true;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            pickFromPointer(e.clientX, e.clientY);
+          }}
+          onPointerMove={(e) => {
+            if (!dragging.current) return;
+            pickFromPointer(e.clientX, e.clientY);
+          }}
+          onPointerUp={() => { dragging.current = false; }}
+          onPointerCancel={() => { dragging.current = false; }}
+        >
+          <circle cx={cx} cy={cy} r={r} fill="none" stroke="#EFE6DC" strokeWidth={track} />
+          {resolvedIndex > 0 ? (
+            <path d={describeArc(0, resolvedIndex)} fill="none" stroke="#6B1428" strokeWidth={track} strokeLinecap="round" />
+          ) : null}
+          <circle cx={knob.x} cy={knob.y} r={14} fill="#fff" stroke="#6B1428" strokeWidth={4} />
+          <text
+            x={cx}
+            y={cy - 4}
+            textAnchor="middle"
+            fill="#1A1A1A"
+            style={{ fontSize: 26, fontWeight: 700 }}
+          >
+            {incomeDisplay(steps[resolvedIndex] || '')}
+          </text>
+          <text
+            x={cx}
+            y={cy + 22}
+            textAnchor="middle"
+            fill="#7A5C20"
+            style={{ fontSize: 12, fontWeight: 600 }}
+          >
+            Annual income
+          </text>
+        </svg>
+
+        <div className="flex flex-wrap justify-center gap-2 mt-2 max-w-sm">
+          {steps.map((step) => {
+            const active = (steps[resolvedIndex] || '') === step;
+            return (
+              <button
+                key={`inc-${step || 'any'}`}
+                type="button"
+                onClick={() => onChange(step === 'No preference' ? 'No preference' : step)}
+                className={`min-h-[34px] px-3 rounded-full text-xs font-semibold border ${
+                  active ? 'bg-[#6B1428] border-[#6B1428] text-white' : `bg-[#F7F1EA] ${shellBorder} ${textHeading}`
+                }`}
+              >
+                {incomeDisplay(step)}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </SheetChrome>
+  );
+}
+
+function SectionLabel({ children, aside }) {
+  return (
+    <div className="flex items-end justify-between gap-2 px-0.5 mb-2">
+      <h3 className={`text-[13px] font-bold tracking-wide uppercase ${textMuted}`}>{children}</h3>
+      {aside || null}
+    </div>
+  );
+}
+
+function SheetChrome({ title, subtitle, onClose, children, footer }) {
+  return (
+    <div
+      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/45"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        style={sheetEnterStyle}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg bg-white dark:bg-[#141726] rounded-t-[28px] sm:rounded-[28px] shadow-[0_-12px_40px_rgba(0,0,0,0.18)] max-h-[92vh] flex flex-col overflow-hidden"
+      >
+        <div className="flex justify-center pt-3 pb-1 sm:hidden">
+          <span className="w-10 h-1 rounded-full bg-[#D6CBBF]" />
+        </div>
+        <div className={`flex items-start justify-between gap-3 px-5 pt-2 sm:pt-5 pb-3 border-b ${shellBorder}`}>
+          <div className="min-w-0">
+            <h3 className={`text-xl font-bold ${textHeading}`}>{title}</h3>
+            {subtitle ? <p className={`text-sm ${textMuted} mt-0.5`}>{subtitle}</p> : null}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-10 h-10 rounded-full bg-[#F7F1EA] dark:bg-[#1c1f2e] flex items-center justify-center flex-shrink-0"
+            aria-label="Close"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4" style={{ WebkitOverflowScrolling: 'touch' }}>
+          {children}
+        </div>
+        {footer ? (
+          <div className={`px-5 py-4 border-t ${shellBorder} bg-white dark:bg-[#1c1f2e]`}>
+            {footer}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function DoneFooter({ onDone, label = 'Save' }) {
+  return (
+    <button
+      type="button"
+      onClick={onDone}
+      className="w-full min-h-[54px] rounded-full text-white text-base font-semibold"
+      style={{ background: PRIMARY_BTN }}
     >
       {label}
     </button>
   );
 }
 
-function PreviewChip({ label, active }) {
+function MultiPicker({
+  title,
+  options = [],
+  selected = [],
+  onToggle,
+  onDone,
+  searchable = false,
+  searchPlaceholder = 'Search',
+  allowSearchAdd = null,
+  allowCustomText = false,
+}) {
+  const [q, setQ] = useState('');
+  const [customText, setCustomText] = useState('');
+  const selectedSet = useMemo(() => new Set(selected), [selected]);
+  const { visible, truncated } = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    const matched = !needle
+      ? options
+      : options.filter((o) => String(o).toLowerCase().includes(needle));
+    if (matched.length <= LIST_PREVIEW_LIMIT) {
+      return { visible: matched, truncated: false };
+    }
+    return { visible: matched.slice(0, LIST_PREVIEW_LIMIT), truncated: true };
+  }, [options, q]);
+
+  const addCustom = () => {
+    const next = customText.trim();
+    if (!next || selectedSet.has(next)) return;
+    onToggle(next);
+    setCustomText('');
+  };
+
   return (
-    <span
-      className={`inline-flex min-h-[36px] items-center px-3.5 py-1.5 rounded-full text-sm font-medium border ${
-        active ? brandChipActive : `${brandChipIdle} opacity-35`
-      }`}
+    <SheetChrome
+      title={title}
+      subtitle={selected.length ? `${selected.length} selected` : 'Tap to select one or more'}
+      onClose={onDone}
+      footer={<DoneFooter onDone={onDone} />}
     >
-      {label}
-    </span>
-  );
-}
+      {searchable ? (
+        <div className="relative mb-3">
+          <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${textMuted}`} />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={searchPlaceholder}
+            className={`w-full min-h-[48px] pl-10 pr-3 rounded-2xl bg-[#F7F1EA] dark:bg-[#1c1f2e] border ${shellBorder} text-sm ${textHeading}`}
+          />
+        </div>
+      ) : null}
 
-function SingleSelect({ options, value, onChange }) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {options.map((opt) => (
-        <FilterChip key={opt} label={opt} active={value === opt} onToggle={() => onChange(value === opt ? '' : opt)} />
-      ))}
-    </div>
-  );
-}
+      {allowSearchAdd ? (
+        <div className="mb-3 space-y-2">
+          <SearchableSelect
+            value=""
+            onValueChange={(c) => {
+              if (c && !selectedSet.has(c)) onToggle(c);
+            }}
+            options={allowSearchAdd}
+            placeholder="Search and add"
+          />
+          {allowCustomText ? (
+            <div className="flex gap-2">
+              <input
+                value={customText}
+                onChange={(e) => setCustomText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addCustom();
+                  }
+                }}
+                placeholder="Or type a city name"
+                className={`flex-1 min-h-[44px] px-3 rounded-2xl bg-[#F7F1EA] dark:bg-[#1c1f2e] border ${shellBorder} text-sm ${textHeading}`}
+              />
+              <button
+                type="button"
+                onClick={addCustom}
+                disabled={!customText.trim()}
+                className="px-3 rounded-2xl text-sm font-semibold text-white disabled:opacity-40"
+                style={{ background: PRIMARY_BTN }}
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
-function PreviewSingleSelect({ options, value }) {
-  return (
-    <div className="flex flex-wrap gap-2 pointer-events-none select-none">
-      {options.map((opt) => (
-        <PreviewChip key={opt} label={opt} active={value === opt} />
-      ))}
-    </div>
-  );
-}
+      {selected.length > 0 ? (
+        <div className="flex flex-wrap gap-1.5 mb-3">
+          {selected.map((item) => (
+            <button
+              key={`sel-${item}`}
+              type="button"
+              onClick={() => onToggle(item)}
+              className="inline-flex items-center gap-1 rounded-full bg-[#6B1428] text-white text-xs font-semibold px-2.5 py-1.5"
+            >
+              {item} ×
+            </button>
+          ))}
+        </div>
+      ) : null}
 
-const RANGE_ANY = '__any__';
-
-function rangeOptionValue(o) {
-  return typeof o === 'object' ? String(o.value) : String(o);
-}
-
-function rangeOptionLabel(o) {
-  return typeof o === 'object' ? o.label : String(o);
-}
-
-function RangeSelect({ value, options, onChange, allowEmpty, disabled, placeholder = 'Any' }) {
-  const selectValue = value ? String(value) : (allowEmpty ? RANGE_ANY : undefined);
-  return (
-    <Select
-      value={selectValue}
-      disabled={disabled}
-      onValueChange={(next) => onChange?.(next === RANGE_ANY ? '' : next)}
-    >
-      <SelectTrigger
-        className={`flex-1 min-h-[44px] py-2.5 dark:bg-[#252a3f] dark:border-[#2d3148] dark:text-[#e8e9f3] hover:border-[#6B1428] focus-visible:border-[#6B1428] focus-visible:ring-[#6B1428]/15 ${
-          disabled ? 'opacity-90' : ''
-        }`}
-      >
-        <SelectValue placeholder={placeholder} />
-      </SelectTrigger>
-      <SelectContent className="z-[80]" position="popper">
-        {allowEmpty && (
-          <SelectItem value={RANGE_ANY}>{placeholder}</SelectItem>
-        )}
-        {options.map((o) => {
-          const v = rangeOptionValue(o);
+      <div className={`rounded-[22px] border ${shellBorder} overflow-hidden divide-y divide-[#F0E7DE] dark:divide-[#2d3148]`}>
+        {visible.map((opt) => {
+          const active = selectedSet.has(opt);
           return (
-            <SelectItem key={v} value={v}>
-              {rangeOptionLabel(o)}
-            </SelectItem>
+            <button
+              key={opt}
+              type="button"
+              onClick={() => onToggle(opt)}
+              className={`w-full min-h-[56px] px-4 flex items-center justify-between gap-3 text-left transition-colors ${
+                active ? SELECTED_ROW : 'bg-white dark:bg-[#1c1f2e]'
+              }`}
+            >
+              <span className={`text-[15px] font-semibold ${textHeading}`}>{opt}</span>
+              <span
+                className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
+                  active
+                    ? 'bg-[#6B1428] border-[#6B1428] text-white'
+                    : 'border-[#C9B8A8] dark:border-[#3d4460]'
+                }`}
+              >
+                {active ? <Check className="w-3.5 h-3.5" strokeWidth={3} /> : null}
+              </span>
+            </button>
           );
         })}
-      </SelectContent>
-    </Select>
-  );
-}
-
-function RangeRow({ label, minVal, maxVal, options, onMin, onMax, allowEmpty = false, readOnly = false }) {
-  return (
-    <div>
-      <SectionLabel>{label}</SectionLabel>
-      <div className={`flex items-center gap-2 ${readOnly ? 'pointer-events-none' : ''}`}>
-        <RangeSelect
-          value={minVal}
-          options={options}
-          onChange={onMin}
-          allowEmpty={allowEmpty}
-          disabled={readOnly}
-          placeholder="Any"
-        />
-        <span className={`text-sm ${textBody} flex-shrink-0`}>to</span>
-        <RangeSelect
-          value={maxVal}
-          options={options}
-          onChange={onMax}
-          allowEmpty={allowEmpty}
-          disabled={readOnly}
-          placeholder="Any"
-        />
+        {!visible.length ? (
+          <p className={`px-4 py-6 text-sm ${textMuted}`}>No matches</p>
+        ) : null}
+        {truncated ? (
+          <p className={`px-4 py-3 text-xs ${textMuted}`}>
+            Showing top {LIST_PREVIEW_LIMIT}. Type to narrow the list.
+          </p>
+        ) : null}
       </div>
-    </div>
+    </SheetChrome>
   );
 }
 
-function ChipGroup({ options, selected = [], editable, onToggle }) {
-  if (!editable) {
-    if (!selected.length) return null;
-    return (
-      <div className="flex flex-wrap gap-2 pointer-events-none select-none">
-        {selected.map((o) => (
-          <PreviewChip key={o} label={o} active />
-        ))}
-      </div>
-    );
-  }
+function countAdvanced(filters) {
   return (
-    <div className="flex flex-wrap gap-2">
-      {options.map((o) => (
-        <FilterChip key={o} label={o} active={selected.includes(o)} onToggle={() => onToggle(o)} />
-      ))}
-    </div>
+    (filters.gotra?.length || 0) +
+    (filters.kuldevi?.length || 0) +
+    (filters.complexion?.length || 0) +
+    (filters.bloodGroup?.length || 0) +
+    (filters.diet?.length || 0) +
+    (filters.smoking ? 1 : 0) +
+    (filters.drinking ? 1 : 0) +
+    (filters.exercise ? 1 : 0) +
+    (filters.hobbies?.length || 0) +
+    (filters.familyType?.length || 0)
   );
 }
-
-function PreviewField({ label, children }) {
-  if (children == null) return null;
-  return (
-    <div>
-      <SectionLabel>{label}</SectionLabel>
-      {children}
-    </div>
-  );
-}
-
-function PreviewRangeText({ label, minVal, maxVal, options }) {
-  if (!minVal && !maxVal) return null;
-  const findLabel = (v) => {
-    if (!v) return 'Any';
-    const hit = options.find((o) => (typeof o === 'object' ? o.value : o) === v);
-    if (!hit) return String(v);
-    return typeof hit === 'object' ? hit.label : hit;
-  };
-  return (
-    <PreviewField label={label}>
-      <span className={`inline-flex min-h-[36px] items-center px-3.5 py-1.5 rounded-full text-sm font-medium border ${brandChipActive}`}>
-        {findLabel(minVal)} - {findLabel(maxVal)}
-      </span>
-    </PreviewField>
-  );
-}
-
-function PreviewSingleValue({ label, value }) {
-  if (!value) return null;
-  return (
-    <PreviewField label={label}>
-      <div className="flex flex-wrap gap-2 pointer-events-none select-none">
-        <PreviewChip label={value} active />
-      </div>
-    </PreviewField>
-  );
-}
-
-function PreviewChipField({ label, selected }) {
-  if (!selected?.length) return null;
-  return (
-    <PreviewField label={label}>
-      <ChipGroup options={selected} selected={selected} editable={false} />
-    </PreviewField>
-  );
-}
-
-function buildPreviewSections(filters, options) {
-  const { ageOptions, heightOptions } = options;
-
-  const pushIf = (list, node) => {
-    if (node) list.push(node);
-  };
-
-  const wrap = (id, title, nodes) => {
-    if (!nodes.length) return null;
-    return {
-      id,
-      title,
-      content: <div className="space-y-4">{nodes}</div>,
-    };
-  };
-
-  const essentials = [];
-  pushIf(essentials, (filters.ageMin || filters.ageMax)
-    ? <PreviewRangeText key="age" label="Age" minVal={filters.ageMin} maxVal={filters.ageMax} options={ageOptions} />
-    : null);
-  pushIf(essentials, (filters.heightMin || filters.heightMax)
-    ? <PreviewRangeText key="height" label="Height" minVal={filters.heightMin} maxVal={filters.heightMax} options={heightOptions} />
-    : null);
-  pushIf(essentials, filters.locations?.length
-    ? <PreviewChipField key="city" label="City" selected={filters.locations} />
-    : null);
-  pushIf(essentials, filters.countries?.length
-    ? <PreviewChipField key="country" label="Country" selected={filters.countries} />
-    : null);
-  pushIf(essentials, filters.marital?.length
-    ? <PreviewChipField key="marital" label="Marital Status" selected={filters.marital} />
-    : null);
-
-  const career = [];
-  pushIf(career, filters.education?.length
-    ? <PreviewChipField key="edu" label="Education" selected={filters.education} />
-    : null);
-  pushIf(career, filters.occupation?.length
-    ? <PreviewChipField key="occ" label="Occupation" selected={filters.occupation} />
-    : null);
-  pushIf(career, filters.empStatus?.length
-    ? <PreviewChipField key="emp" label="Employment Status" selected={filters.empStatus} />
-    : null);
-  pushIf(career, filters.income
-    ? <PreviewSingleValue key="income" label="Income" value={filters.income} />
-    : null);
-
-  const heritage = [];
-  pushIf(heritage, filters.gotra?.length
-    ? <PreviewChipField key="gotra" label="Gotra" selected={filters.gotra} />
-    : null);
-  pushIf(heritage, filters.kuldevi?.length
-    ? <PreviewChipField key="kuldevi" label="Kuldevi" selected={filters.kuldevi} />
-    : null);
-  pushIf(heritage, filters.manglik
-    ? <PreviewSingleValue key="manglik" label="Manglik" value={filters.manglik} />
-    : null);
-
-  const physical = [];
-  pushIf(physical, filters.complexion?.length
-    ? <PreviewChipField key="comp" label="Complexion" selected={filters.complexion} />
-    : null);
-  pushIf(physical, filters.bloodGroup?.length
-    ? <PreviewChipField key="blood" label="Blood Group" selected={filters.bloodGroup} />
-    : null);
-
-  const lifestyle = [];
-  pushIf(lifestyle, filters.diet?.length
-    ? <PreviewChipField key="diet" label="Diet" selected={filters.diet} />
-    : null);
-  pushIf(lifestyle, filters.smoking
-    ? <PreviewSingleValue key="smoke" label="Smoking" value={filters.smoking} />
-    : null);
-  pushIf(lifestyle, filters.drinking
-    ? <PreviewSingleValue key="drink" label="Drinking" value={filters.drinking} />
-    : null);
-  pushIf(lifestyle, filters.exercise
-    ? <PreviewSingleValue key="ex" label="Exercise" value={filters.exercise} />
-    : null);
-  pushIf(lifestyle, filters.hobbies?.length
-    ? <PreviewChipField key="hobbies" label="Hobbies & Interests" selected={filters.hobbies} />
-    : null);
-
-  const family = [];
-  pushIf(family, filters.familyType?.length
-    ? <PreviewChipField key="family" label="Family Type" selected={filters.familyType} />
-    : null);
-
-  const basic = [
-    wrap('essentials', 'Essentials', essentials),
-    wrap('career', 'Education & Career', career),
-  ].filter(Boolean);
-
-  const advanced = [
-    wrap('heritage', 'Heritage', heritage),
-    wrap('physical', 'Physical', physical),
-    wrap('lifestyle', 'Lifestyle', lifestyle),
-    wrap('family', 'Family', family),
-  ].filter(Boolean);
-
-  return { basic, advanced };
-}
-
-function buildSections(filters, options, editable, handlers = {}) {
-  const {
-    ageOptions, heightOptions, indianCities, allCountries, maritalOptions,
-    educationLevels, occupations, employmentStatusOptions, incomeRanges,
-    gotraOptions, kuldeviOptions, manglikOptions,
-    complexionOptions, bloodGroupOptions, dietOptions, smokingOptions,
-    drinkingOptions, exerciseOptions, hobbiesOptions, familyTypeOptions,
-  } = options;
-
-  const basic = [
-    {
-      id: 'essentials',
-      title: 'Essentials',
-      content: (
-        <div className="space-y-4">
-          <RangeRow label="Age" minVal={filters.ageMin} maxVal={filters.ageMax} options={ageOptions} allowEmpty
-            readOnly={!editable} onMin={(v) => handlers.onRangeChange?.('ageMin', v)} onMax={(v) => handlers.onRangeChange?.('ageMax', v)} />
-          <RangeRow label="Height" minVal={filters.heightMin} maxVal={filters.heightMax} options={heightOptions} allowEmpty
-            readOnly={!editable} onMin={(v) => handlers.onRangeChange?.('heightMin', v)} onMax={(v) => handlers.onRangeChange?.('heightMax', v)} />
-          <div>
-            <SectionLabel>City</SectionLabel>
-            <ChipGroup options={indianCities} selected={filters.locations} editable={editable}
-              onToggle={(c) => handlers.onToggleChip?.('locations', c)} />
-          </div>
-          <div>
-            <SectionLabel>Country</SectionLabel>
-            {editable ? (
-              <SearchableSelect
-                value=""
-                onValueChange={(c) => {
-                  if (c && !filters.countries.includes(c)) handlers.onToggleChip?.('countries', c);
-                }}
-                options={allCountries}
-                placeholder="Search and add country"
-              />
-            ) : null}
-            {filters.countries.length > 0 ? (
-              <div className={editable ? 'mt-2' : ''}>
-                <ChipGroup options={filters.countries} selected={filters.countries} editable={editable}
-                  onToggle={(c) => handlers.onToggleChip?.('countries', c)} />
-              </div>
-            ) : (!editable ? <p className={`text-sm ${textBody}`}>None selected</p> : null)}
-          </div>
-          <div>
-            <SectionLabel>Marital Status</SectionLabel>
-            <ChipGroup options={maritalOptions} selected={filters.marital} editable={editable}
-              onToggle={(o) => handlers.onToggleChip?.('marital', o)} />
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'career',
-      title: 'Education & Career',
-      content: (
-        <div className="space-y-4">
-          <div>
-            <SectionLabel>Education</SectionLabel>
-            <ChipGroup options={educationLevels} selected={filters.education} editable={editable}
-              onToggle={(o) => handlers.onToggleChip?.('education', o)} />
-          </div>
-          <div>
-            <SectionLabel>Occupation</SectionLabel>
-            <ChipGroup options={occupations} selected={filters.occupation} editable={editable}
-              onToggle={(o) => handlers.onToggleChip?.('occupation', o)} />
-          </div>
-          <div>
-            <SectionLabel>Employment Status</SectionLabel>
-            <ChipGroup options={employmentStatusOptions} selected={filters.empStatus} editable={editable}
-              onToggle={(o) => handlers.onToggleChip?.('empStatus', o)} />
-          </div>
-          <div>
-            <SectionLabel>Income</SectionLabel>
-            {editable ? (
-              <SingleSelect options={incomeRanges} value={filters.income} onChange={(v) => handlers.onSingleSelect?.('income', v)} />
-            ) : (
-              <PreviewSingleSelect options={incomeRanges} value={filters.income} />
-            )}
-          </div>
-        </div>
-      ),
-    },
-  ];
-
-  const advanced = [
-    {
-      id: 'heritage',
-      title: 'Heritage',
-      content: (
-        <div className="space-y-4">
-          <div>
-            <SectionLabel>Gotra</SectionLabel>
-            <ChipGroup options={gotraOptions} selected={filters.gotra} editable={editable}
-              onToggle={(o) => handlers.onToggleChip?.('gotra', o)} />
-          </div>
-          <div>
-            <SectionLabel>Kuldevi</SectionLabel>
-            <ChipGroup options={kuldeviOptions} selected={filters.kuldevi} editable={editable}
-              onToggle={(o) => handlers.onToggleChip?.('kuldevi', o)} />
-          </div>
-          <div>
-            <SectionLabel>Manglik</SectionLabel>
-            {editable ? (
-              <SingleSelect options={manglikOptions} value={filters.manglik} onChange={(v) => handlers.onSingleSelect?.('manglik', v)} />
-            ) : (
-              <PreviewSingleSelect options={manglikOptions} value={filters.manglik} />
-            )}
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'physical',
-      title: 'Physical',
-      content: (
-        <div className="space-y-4">
-          <div>
-            <SectionLabel>Complexion</SectionLabel>
-            <ChipGroup options={complexionOptions} selected={filters.complexion} editable={editable}
-              onToggle={(o) => handlers.onToggleChip?.('complexion', o)} />
-          </div>
-          <div>
-            <SectionLabel>Blood Group</SectionLabel>
-            <ChipGroup options={bloodGroupOptions} selected={filters.bloodGroup} editable={editable}
-              onToggle={(o) => handlers.onToggleChip?.('bloodGroup', o)} />
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'lifestyle',
-      title: 'Lifestyle',
-      content: (
-        <div className="space-y-4">
-          <div>
-            <SectionLabel>Diet</SectionLabel>
-            <ChipGroup options={dietOptions} selected={filters.diet} editable={editable}
-              onToggle={(o) => handlers.onToggleChip?.('diet', o)} />
-          </div>
-          <div>
-            <SectionLabel>Smoking</SectionLabel>
-            {editable ? (
-              <SingleSelect options={smokingOptions} value={filters.smoking} onChange={(v) => handlers.onSingleSelect?.('smoking', v)} />
-            ) : (
-              <PreviewSingleSelect options={smokingOptions} value={filters.smoking} />
-            )}
-          </div>
-          <div>
-            <SectionLabel>Drinking</SectionLabel>
-            {editable ? (
-              <SingleSelect options={drinkingOptions} value={filters.drinking} onChange={(v) => handlers.onSingleSelect?.('drinking', v)} />
-            ) : (
-              <PreviewSingleSelect options={drinkingOptions} value={filters.drinking} />
-            )}
-          </div>
-          <div>
-            <SectionLabel>Exercise</SectionLabel>
-            {editable ? (
-              <SingleSelect options={exerciseOptions} value={filters.exercise} onChange={(v) => handlers.onSingleSelect?.('exercise', v)} />
-            ) : (
-              <PreviewSingleSelect options={exerciseOptions} value={filters.exercise} />
-            )}
-          </div>
-          <div>
-            <SectionLabel>Hobbies & Interests</SectionLabel>
-            <ChipGroup options={hobbiesOptions} selected={filters.hobbies} editable={editable}
-              onToggle={(o) => handlers.onToggleChip?.('hobbies', o)} />
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'family',
-      title: 'Family',
-      content: (
-        <div className="space-y-4">
-          <div>
-            <SectionLabel>Family Type</SectionLabel>
-            <ChipGroup options={familyTypeOptions} selected={filters.familyType} editable={editable}
-              onToggle={(o) => handlers.onToggleChip?.('familyType', o)} />
-          </div>
-        </div>
-      ),
-    },
-  ];
-
-  return { basic, advanced };
-}
-
-function FiltersShell({
-  title,
-  subtitle,
-  category,
-  onCategoryChange,
-  sections,
-  activeSection,
-  onSectionChange,
-  footer,
-  onClose,
-  availableCategories = ['basic', 'advanced'],
-  emptyContent = null,
-  headerAction = null,
-}) {
-  const showCategoryTabs = availableCategories.length > 1;
-  const showSectionNav = sections.length > 1;
-  const activeContent = sections.find((s) => s.id === activeSection)?.content
-    || sections[0]?.content
-    || emptyContent;
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" style={{ backdropFilter: 'blur(6px)', backgroundColor: 'rgba(0,0,0,0.45)' }}>
-      <motion.div
-        initial={{ opacity: 0, y: 24, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 16, scale: 0.98 }}
-        transition={{ duration: 0.18 }}
-        className={`${surfaceCard} rounded-t-2xl sm:rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.2)] w-full max-w-5xl h-[94vh] sm:h-auto sm:max-h-[90vh] flex flex-col overflow-hidden`}
-      >
-        <div className={`flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b ${shellBorder} flex-shrink-0`}>
-          <div className="min-w-0">
-            <h3 className={`font-semibold ${textHeading} text-lg`}>{title}</h3>
-            <p className={`text-sm ${textBody} mt-0.5`}>{subtitle}</p>
-          </div>
-          <div className="flex items-center gap-2 flex-shrink-0">
-            {headerAction}
-            <button type="button" onClick={onClose} className="text-[#7A5C20] dark:text-[#8b8fa8] hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] transition-colors">
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        {showCategoryTabs && (
-          <div className={`px-5 sm:px-6 py-3 border-b ${shellBorder} flex-shrink-0`}>
-            <div className={`inline-flex ${innerWell} rounded-xl p-1 gap-1`}>
-              {availableCategories.map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => onCategoryChange(key)}
-                  className={`min-h-[40px] px-4 rounded-lg text-sm font-semibold capitalize transition-colors ${
-                    category === key
-                      ? 'bg-white dark:bg-[#1c1f2e] text-[#6B1428] dark:text-[#E8D5A3] shadow-sm'
-                      : `${textBody} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3]`
-                  }`}
-                >
-                  {key}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div className="flex flex-1 min-h-0 flex-col sm:flex-row">
-          {showSectionNav && (
-            <div className={`sm:w-48 flex-shrink-0 border-b sm:border-b-0 sm:border-r ${shellBorder} py-2 sm:py-3 overflow-x-auto sm:overflow-y-auto`}>
-              <div className="flex sm:flex-col gap-1 px-2 sm:px-0 min-w-max sm:min-w-0">
-                {sections.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => onSectionChange(s.id)}
-                    className={`text-left px-4 py-2.5 sm:py-3 text-sm font-medium transition-colors rounded-lg sm:rounded-none whitespace-nowrap ${
-                      activeSection === s.id
-                        ? 'bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3] sm:border-r-2 border-[#6B1428] dark:border-[#E8D5A3]'
-                        : `${textBody} ${hoverRow} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3]`
-                    }`}
-                  >
-                    {s.title}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          <div className="flex-1 overflow-y-auto p-5 sm:p-6">
-            {showSectionNav ? null : sections[0] ? (
-              <div className="mb-3">
-                <p className={`text-sm font-semibold ${textBrand}`}>{sections[0].title}</p>
-              </div>
-            ) : null}
-            {activeContent}
-          </div>
-        </div>
-
-        <div className={`flex-shrink-0 border-t ${shellBorder} px-5 sm:px-6 py-4`}>
-          {footer}
-        </div>
-      </motion.div>
-    </div>
-  );
-}
-
 
 export function FilterModal({
   filters,
@@ -615,27 +579,86 @@ export function FilterModal({
   options,
   rememberDefault = false,
 }) {
-  const [category, setCategory] = useState('basic');
-  const [activeSection, setActiveSection] = useState('essentials');
+  const {
+    ageOptions = [],
+    heightOptions = [],
+    indianCities = [],
+    indiaCityNames = [],
+    allCountries = [],
+    maritalOptions = [],
+    educationLevels = [],
+    employmentStatusOptions = [],
+    workTypeOptions = [],
+    incomeRanges = [],
+    gotraOptions = [],
+    kuldeviOptions = [],
+    complexionOptions = [],
+    bloodGroupOptions = [],
+    dietOptions = [],
+    smokingOptions = [],
+    drinkingOptions = [],
+    exerciseOptions = [],
+    hobbiesOptions = [],
+    familyTypeOptions = [],
+  } = options || {};
+
+  const [tab, setTab] = useState('basic');
   const [remember, setRemember] = useState(rememberDefault);
   const [busy, setBusy] = useState(false);
+  const [picker, setPicker] = useState(null);
+  // Lazy city catalog — avoid building ~4k India names until a city picker opens (low-RAM phones).
+  const [lazyIndiaCities, setLazyIndiaCities] = useState([]);
 
   useEffect(() => {
     setRemember(rememberDefault);
   }, [rememberDefault]);
 
-  const { basic, advanced } = useMemo(
-    () => buildSections(filters, options, true, { onToggleChip, onSingleSelect, onRangeChange }),
-    [filters, options, onToggleChip, onSingleSelect, onRangeChange],
-  );
-  const sections = category === 'basic' ? basic : advanced;
+  useEffect(() => {
+    if (picker !== 'locations' && picker !== 'invitationCities') return undefined;
+    if (lazyIndiaCities.length || indiaCityNames.length) return undefined;
+    let cancelled = false;
+    const load = () => {
+      if (cancelled) return;
+      try {
+        setLazyIndiaCities(getIndiaCityNames());
+      } catch {
+        setLazyIndiaCities(indianCities);
+      }
+    };
+    const ric = typeof window !== 'undefined' && window.requestIdleCallback;
+    const id = ric ? window.requestIdleCallback(load, { timeout: 400 }) : window.setTimeout(load, 0);
+    return () => {
+      cancelled = true;
+      if (ric) window.cancelIdleCallback(id);
+      else window.clearTimeout(id);
+    };
+  }, [picker, lazyIndiaCities.length, indiaCityNames.length, indianCities]);
 
-  const switchCategory = (next) => {
-    setCategory(next);
-    setActiveSection(next === 'basic' ? 'essentials' : 'heritage');
+  const citySearchAdd = indiaCityNames.length
+    ? indiaCityNames
+    : (lazyIndiaCities.length ? lazyIndiaCities : indianCities);
+
+  const advancedCount = countAdvanced(filters);
+
+  const ageNums = useMemo(
+    () => (ageOptions.length ? ageOptions.map(Number) : Array.from({ length: 30 }, (_, i) => 21 + i)),
+    [ageOptions],
+  );
+  const ageBoundMin = ageNums[0];
+  const ageBoundMax = ageNums[ageNums.length - 1];
+
+  const heightNums = useMemo(
+    () => heightOptions.map((o) => Number(typeof o === 'object' ? o.value : o)).filter((n) => !Number.isNaN(n)),
+    [heightOptions],
+  );
+  const heightBoundMin = heightNums[0] ?? 147;
+  const heightBoundMax = heightNums[heightNums.length - 1] ?? 191;
+  const heightLabel = (cm) => {
+    const hit = heightOptions.find((o) => String(typeof o === 'object' ? o.value : o) === String(cm));
+    return hit && typeof hit === 'object' ? hit.label : `${cm} cm`;
   };
 
-  const handleShowMatches = async () => {
+  const handleShow = async () => {
     setBusy(true);
     try {
       await onShowMatches(Boolean(remember));
@@ -645,71 +668,425 @@ export function FilterModal({
   };
 
   return (
-    <FiltersShell
-      title="Filters"
-      subtitle={`${totalCount} profiles match right now`}
-      category={category}
-      onCategoryChange={switchCategory}
-      sections={sections}
-      activeSection={activeSection}
-      onSectionChange={setActiveSection}
-      onClose={onClose}
-      footer={(
-        <div className="space-y-4">
-          <label
-            className={`flex items-start gap-3 cursor-pointer select-none rounded-xl border-2 px-4 py-3.5 transition-colors ${
-              isFiltersEmpty(filters)
-                ? `opacity-50 ${shellBorder}`
-                : remember
-                  ? 'border-[#6B1428] dark:border-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325]'
-                  : 'border-[#6B1428]/55 dark:border-[#E8D5A3]/55 bg-[#FDF8F3] dark:bg-[#252a3f]'
-            }`}
-          >
-            <input
-              type="checkbox"
-              checked={remember && !isFiltersEmpty(filters)}
-              disabled={isFiltersEmpty(filters) || busy}
-              onChange={(e) => setRemember(e.target.checked)}
-              className="mt-0.5 w-6 h-6 rounded border-2 border-[#6B1428] text-[#6B1428] focus:ring-[#6B1428] focus:ring-offset-0 accent-[#6B1428]"
-            />
-            <span>
-              <span className={`block text-base font-semibold ${textHeading}`}>
-                Remember these filters next time
-              </span>
-              <span className={`block text-sm mt-1 ${textBody}`}>
-                Saves them under My filters so you do not have to choose again.
-              </span>
-            </span>
-          </label>
+    <>
+      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45">
+        <div
+          role="dialog"
+          aria-modal="true"
+          style={sheetEnterStyle}
+          className="w-full max-w-lg bg-[#FBF7F2] dark:bg-[#141726] rounded-t-[28px] sm:rounded-[28px] max-h-[94vh] flex flex-col overflow-hidden shadow-[0_-16px_48px_rgba(74,13,28,0.16)]"
+        >
+          <div className="flex justify-center pt-3 pb-0 sm:hidden">
+            <span className="w-10 h-1 rounded-full bg-[#D6CBBF]" />
+          </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <button type="button" onClick={onClear} className="text-sm font-medium text-[#EF4444] hover:underline text-left">
-              Clear
-            </button>
-            <div className="flex flex-wrap gap-2 sm:gap-3 justify-end">
-              <button type="button" onClick={onClose} className={`min-h-[48px] px-5 border ${shellBorder} rounded-xl text-sm font-medium ${textBody}`}>
-                Cancel
+          <div className={`px-5 pt-3 sm:pt-5 pb-3 border-b ${shellBorder}`}>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className={`text-[1.55rem] font-bold leading-tight ${textHeading}`}>
+                  Filter for what matters
+                </h2>
+                <p className={`text-sm ${textMuted} mt-1`}>
+                  {typeof totalCount === 'number'
+                    ? `${totalCount} profiles match right now`
+                    : 'Narrow your search'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-10 h-10 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#E5E7EB] dark:border-[#2d3148] flex items-center justify-center"
+                aria-label="Close filters"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="mt-4 flex p-1 rounded-full bg-[#EFE6DC] dark:bg-[#252a3f]">
+              {[
+                { id: 'basic', label: 'Basic filters' },
+                { id: 'advanced', label: 'Advanced' },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  className={`flex-1 min-h-[42px] px-3 rounded-full text-sm font-semibold transition-colors ${
+                    tab === t.id
+                      ? 'bg-[#1A1A1A] text-white dark:bg-[#e8e9f3] dark:text-[#141726] shadow-sm'
+                      : textMuted
+                  }`}
+                >
+                  {t.label}
+                  {t.id === 'advanced' && advancedCount > 0 ? (
+                    <span className="ml-1.5 inline-flex min-w-[1.25rem] h-5 px-1 items-center justify-center rounded-full bg-[#6B1428] text-white text-[11px]">
+                      {advancedCount}
+                    </span>
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div
+            className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 space-y-5"
+            style={{ WebkitOverflowScrolling: 'touch' }}
+          >
+            {tab === 'basic' ? (
+              <>
+                <div>
+                  <SectionLabel>Age & height</SectionLabel>
+                  <div className="space-y-3">
+                    <DualRangeCard
+                      title="How old are they?"
+                      valueLabel={formatRangeSummary(filters.ageMin, filters.ageMax, ageOptions)}
+                      boundMin={ageBoundMin}
+                      boundMax={ageBoundMax}
+                      step={1}
+                      snapValues={ageNums}
+                      valueMin={filters.ageMin || ageBoundMin}
+                      valueMax={filters.ageMax || ageBoundMax}
+                      onChangeMin={(v) => onRangeChange?.('ageMin', v)}
+                      onChangeMax={(v) => onRangeChange?.('ageMax', v)}
+                      tickMinLabel={`${ageBoundMin} yrs`}
+                      tickMaxLabel={`${ageBoundMax} yrs`}
+                    />
+                    <DualRangeCard
+                      title="How tall are they?"
+                      valueLabel={formatRangeSummary(filters.heightMin, filters.heightMax, heightOptions)}
+                      boundMin={heightBoundMin}
+                      boundMax={heightBoundMax}
+                      step={1}
+                      snapValues={heightNums}
+                      valueMin={filters.heightMin || heightBoundMin}
+                      valueMax={filters.heightMax || heightBoundMax}
+                      onChangeMin={(v) => onRangeChange?.('heightMin', v)}
+                      onChangeMax={(v) => onRangeChange?.('heightMax', v)}
+                      tickMinLabel={heightLabel(heightBoundMin)}
+                      tickMaxLabel={heightLabel(heightBoundMax)}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <SectionLabel>Career</SectionLabel>
+                  <div className="space-y-2">
+                    <PrefField
+                      label="Income"
+                      value={incomeDisplay(filters.income || '')}
+                      active={Boolean(filters.income)}
+                      onClick={() => setPicker('income')}
+                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      <PrefField
+                        label="Education"
+                        value={formatListSummary(filters.education)}
+                        active={filters.education?.length}
+                        compact
+                        onClick={() => setPicker('education')}
+                      />
+                      <PrefField
+                        label="Employment"
+                        value={formatListSummary(filters.empStatus)}
+                        active={filters.empStatus?.length}
+                        compact
+                        onClick={() => setPicker('empStatus')}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <SectionLabel>Where they are</SectionLabel>
+                  <div className="grid grid-cols-2 gap-2">
+                    <PrefField
+                      label="Lives / works"
+                      value={formatListSummary(filters.locations)}
+                      active={filters.locations?.length}
+                      compact
+                      onClick={() => setPicker('locations')}
+                    />
+                    <PrefField
+                      label="Invitation"
+                      value={formatListSummary(filters.invitationCities)}
+                      active={filters.invitationCities?.length}
+                      compact
+                      onClick={() => setPicker('invitationCities')}
+                    />
+                  </div>
+                  <div className="mt-2">
+                    <PrefField
+                      label="Country"
+                      value={formatListSummary(filters.countries)}
+                      active={filters.countries?.length}
+                      onClick={() => setPicker('countries')}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <SectionLabel>Marital status</SectionLabel>
+                  <ChipMulti
+                    options={maritalOptions}
+                    selected={filters.marital || []}
+                    onToggle={(c) => onToggleChip?.('marital', c)}
+                  />
+                </div>
+
+                <div>
+                  <SectionLabel>Work from</SectionLabel>
+                  <ChipMulti
+                    options={workTypeOptions}
+                    selected={filters.workType || []}
+                    onToggle={(c) => onToggleChip?.('workType', c)}
+                    equalRow
+                    labels={{
+                      'Work from Office': 'Office',
+                      Hybrid: 'Hybrid',
+                      'Work from Home / Remote': 'WFH',
+                    }}
+                  />
+                </div>
+
+                {advancedCount === 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => setTab('advanced')}
+                    className={`w-full min-h-[52px] rounded-[18px] border border-dashed ${shellBorder} flex items-center justify-center gap-2 text-sm font-semibold ${textBrand} bg-white/60 dark:bg-[#1c1f2e]/60`}
+                  >
+                    <Plus className="w-4 h-4" />
+                    Add advanced filters
+                  </button>
+                ) : null}
+              </>
+            ) : (
+              <div className="space-y-5">
+                <div>
+                  <SectionLabel>Family</SectionLabel>
+                  <div className="space-y-3">
+                    <div>
+                      <p className={`text-xs font-semibold mb-2 ${textMuted}`}>Family type</p>
+                      <ChipMulti
+                        options={familyTypeOptions}
+                        selected={filters.familyType || []}
+                        onToggle={(c) => onToggleChip?.('familyType', c)}
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <PrefField
+                        label="Gotra"
+                        value={formatListSummary(filters.gotra)}
+                        active={filters.gotra?.length}
+                        compact
+                        onClick={() => setPicker('gotra')}
+                      />
+                      <PrefField
+                        label="Kuldevi"
+                        value={formatListSummary(filters.kuldevi)}
+                        active={filters.kuldevi?.length}
+                        compact
+                        onClick={() => setPicker('kuldevi')}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <SectionLabel>Looks & health</SectionLabel>
+                  <div className="space-y-3">
+                    <div>
+                      <p className={`text-xs font-semibold mb-2 ${textMuted}`}>Complexion</p>
+                      <ChipMulti
+                        options={complexionOptions}
+                        selected={filters.complexion || []}
+                        onToggle={(c) => onToggleChip?.('complexion', c)}
+                      />
+                    </div>
+                    <div>
+                      <p className={`text-xs font-semibold mb-2 ${textMuted}`}>Blood group</p>
+                      <ChipMulti
+                        options={bloodGroupOptions}
+                        selected={filters.bloodGroup || []}
+                        onToggle={(c) => onToggleChip?.('bloodGroup', c)}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <SectionLabel>Lifestyle</SectionLabel>
+                  <div className="space-y-3">
+                    <div>
+                      <p className={`text-xs font-semibold mb-2 ${textMuted}`}>Diet</p>
+                      <ChipMulti
+                        options={dietOptions}
+                        selected={filters.diet || []}
+                        onToggle={(c) => onToggleChip?.('diet', c)}
+                      />
+                    </div>
+                    <div>
+                      <p className={`text-xs font-semibold mb-2 ${textMuted}`}>Smoking</p>
+                      <ChipSingle
+                        options={smokingOptions}
+                        value={filters.smoking || ''}
+                        onChange={(v) => onSingleSelect?.('smoking', v)}
+                      />
+                    </div>
+                    <div>
+                      <p className={`text-xs font-semibold mb-2 ${textMuted}`}>Drinking</p>
+                      <ChipSingle
+                        options={drinkingOptions}
+                        value={filters.drinking || ''}
+                        onChange={(v) => onSingleSelect?.('drinking', v)}
+                      />
+                    </div>
+                    <div>
+                      <p className={`text-xs font-semibold mb-2 ${textMuted}`}>Exercise</p>
+                      <ChipSingle
+                        options={exerciseOptions}
+                        value={filters.exercise || ''}
+                        onChange={(v) => onSingleSelect?.('exercise', v)}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <SectionLabel>Interests</SectionLabel>
+                  <PrefField
+                    label="Hobbies"
+                    value={formatListSummary(filters.hobbies)}
+                    active={filters.hobbies?.length}
+                    onClick={() => setPicker('hobbies')}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className={`px-5 py-4 border-t ${shellBorder} bg-[#FBF7F2] dark:bg-[#1c1f2e] space-y-3`}>
+            <label
+              className={`flex items-start gap-3 rounded-2xl border-2 px-4 py-3.5 transition-colors ${
+                isFiltersEmpty(filters)
+                  ? `opacity-50 ${shellBorder}`
+                  : remember
+                    ? 'border-[#6B1428] bg-[#6B142812]'
+                    : 'border-[#E8DDD4] dark:border-[#3d4460]'
+              }`}
+            >
+              <input
+                type="checkbox"
+                className="mt-1 w-5 h-5 accent-[#6B1428]"
+                checked={remember && !isFiltersEmpty(filters)}
+                disabled={isFiltersEmpty(filters) || busy}
+                onChange={(e) => setRemember(e.target.checked)}
+              />
+              <span>
+                <span className={`block text-sm font-semibold ${textHeading}`}>Remember these filters</span>
+                <span className={`block text-xs mt-0.5 ${textMuted}`}>Save for next time under My filters</span>
+              </span>
+            </label>
+
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={onClear}
+                className="min-h-[54px] px-4 text-sm font-semibold text-[#EF4444]"
+              >
+                Clear
               </button>
               <button
                 type="button"
                 disabled={busy}
-                onClick={handleShowMatches}
-                className="min-h-[48px] px-6 text-white rounded-xl text-base font-semibold disabled:opacity-60"
-                style={{ background: PRIMARY_BTN_GRADIENT }}
+                onClick={handleShow}
+                className="flex-1 min-h-[54px] rounded-full text-white text-base font-semibold disabled:opacity-60"
+                style={{ background: PRIMARY_BTN }}
               >
-                {busy ? 'Updating...' : 'Show matches'}
+                {busy
+                  ? 'Updating…'
+                  : typeof totalCount === 'number'
+                    ? `Show ${totalCount} matches`
+                    : 'Show matches'}
               </button>
             </div>
           </div>
         </div>
-      )}
-    />
+      </div>
+
+      {picker === 'locations' ? (
+        <MultiPicker
+          title="Lives / works in"
+          options={[...new Set([...(filters.locations || []), ...indianCities])]}
+          selected={filters.locations || []}
+          onToggle={(c) => onToggleChip?.('locations', c)}
+          onDone={() => setPicker(null)}
+          allowSearchAdd={citySearchAdd}
+          allowCustomText
+        />
+      ) : null}
+      {picker === 'invitationCities' ? (
+        <MultiPicker
+          title="Invitation address"
+          options={[...new Set([...(filters.invitationCities || []), ...indianCities])]}
+          selected={filters.invitationCities || []}
+          onToggle={(c) => onToggleChip?.('invitationCities', c)}
+          onDone={() => setPicker(null)}
+          allowSearchAdd={citySearchAdd}
+          allowCustomText
+        />
+      ) : null}
+      {picker === 'countries' ? (
+        <MultiPicker
+          title="Country"
+          options={filters.countries || []}
+          selected={filters.countries || []}
+          onToggle={(c) => onToggleChip?.('countries', c)}
+          onDone={() => setPicker(null)}
+          allowSearchAdd={allCountries}
+        />
+      ) : null}
+      {picker === 'education' ? (
+        <MultiPicker
+          title="Education"
+          options={educationLevels}
+          selected={filters.education || []}
+          onToggle={(c) => onToggleChip?.('education', c)}
+          onDone={() => setPicker(null)}
+          searchable
+        />
+      ) : null}
+      {picker === 'empStatus' ? (
+        <MultiPicker
+          title="Employment status"
+          options={employmentStatusOptions}
+          selected={filters.empStatus || []}
+          onToggle={(c) => onToggleChip?.('empStatus', c)}
+          onDone={() => setPicker(null)}
+        />
+      ) : null}
+      {picker === 'income' ? (
+        <IncomeDialPicker
+          options={incomeRanges}
+          value={filters.income || ''}
+          onChange={(v) => onSingleSelect?.('income', v === 'No preference' ? 'No preference' : v)}
+          onDone={() => setPicker(null)}
+        />
+      ) : null}
+      {picker === 'gotra' ? (
+        <MultiPicker title="Gotra" options={gotraOptions} selected={filters.gotra || []} onToggle={(c) => onToggleChip?.('gotra', c)} onDone={() => setPicker(null)} searchable />
+      ) : null}
+      {picker === 'kuldevi' ? (
+        <MultiPicker title="Kuldevi" options={kuldeviOptions} selected={filters.kuldevi || []} onToggle={(c) => onToggleChip?.('kuldevi', c)} onDone={() => setPicker(null)} searchable />
+      ) : null}
+      {picker === 'hobbies' ? (
+        <MultiPicker title="Hobbies" options={hobbiesOptions} selected={filters.hobbies || []} onToggle={(c) => onToggleChip?.('hobbies', c)} onDone={() => setPicker(null)} searchable />
+      ) : null}
+    </>
   );
 }
 
 export function MyFiltersPanel({
   filters,
-  options,
   onClose,
   onChangeFilters,
   onShowMatches,
@@ -717,119 +1094,69 @@ export function MyFiltersPanel({
   onForget,
 }) {
   const empty = isFiltersEmpty(filters);
-  const { basic, advanced } = useMemo(
-    () => buildPreviewSections(filters, options),
-    [filters, options],
-  );
-
-  const availableCategories = useMemo(() => {
-    const cats = [];
-    if (basic.length) cats.push('basic');
-    if (advanced.length) cats.push('advanced');
-    return cats;
-  }, [basic, advanced]);
-
-  const [category, setCategory] = useState(() => availableCategories[0] || 'basic');
-  const sections = category === 'basic' ? basic : advanced;
-  const [activeSection, setActiveSection] = useState(() => sections[0]?.id || '');
-
-  useEffect(() => {
-    if (!availableCategories.length) return;
-    if (!availableCategories.includes(category)) {
-      setCategory(availableCategories[0]);
-    }
-  }, [availableCategories, category]);
-
-  useEffect(() => {
-    if (!sections.length) {
-      setActiveSection('');
-      return;
-    }
-    if (!sections.some((s) => s.id === activeSection)) {
-      setActiveSection(sections[0].id);
-    }
-  }, [sections, activeSection]);
-
-  const switchCategory = (next) => {
-    setCategory(next);
-    const nextSections = next === 'basic' ? basic : advanced;
-    setActiveSection(nextSections[0]?.id || '');
-  };
-
-  const safeActive = sections.some((s) => s.id === activeSection)
-    ? activeSection
-    : (sections[0]?.id || '');
+  const summary = summarizeFilters(filters);
 
   return (
-    <FiltersShell
-      title="My filters"
-      subtitle={empty ? 'Nothing remembered yet' : 'What you asked us to remember'}
-      category={category}
-      onCategoryChange={switchCategory}
-      availableCategories={availableCategories}
-      sections={sections}
-      activeSection={safeActive}
-      onSectionChange={setActiveSection}
-      onClose={onClose}
-      headerAction={(
-        <button
-          type="button"
-          onClick={onChangeFilters}
-          className={`min-h-[36px] px-3.5 border ${shellBorder} rounded-lg text-sm font-medium ${textBrand} inline-flex items-center gap-1.5 ${hoverRow}`}
-        >
-          <SlidersHorizontal className="w-3.5 h-3.5" />
-          {empty ? 'Open Filters' : 'Edit filters'}
-        </button>
-      )}
-      emptyContent={(
-        <p className={`text-sm ${textBody}`}>
-          Nothing saved here yet. Open Filters, choose what you want, tick Remember these filters, then tap Show matches.
-        </p>
-      )}
-      footer={(
-        <div className="space-y-3">
-          {!empty && (
-            <p className={`text-xs ${textBody}`}>
-              Only your selected filters are shown here.
-            </p>
-          )}
-
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {!empty ? (
-              <button
-                type="button"
-                onClick={onForget}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#EF4444] hover:underline min-h-[36px]"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                Delete My Saved filters
-              </button>
-            ) : (
-              <span />
-            )}
-            <div className="flex flex-wrap items-center gap-2 ml-auto">
-              <button
-                type="button"
-                onClick={onShowAll}
-                className={`min-h-[36px] px-3.5 border ${shellBorder} rounded-lg text-sm font-medium ${textBrand} inline-flex items-center gap-1.5 ${hoverRow}`}
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                Show all profiles
-              </button>
-              {!empty && (
-                <button
-                  type="button"
-                  onClick={onShowMatches}
-                  className="min-h-[36px] px-4 rounded-lg text-sm font-semibold text-white"
-                  style={{ background: PRIMARY_BTN_GRADIENT }}
-                >
-                  Show matches
-                </button>
-              )}
-            </div>
-          </div>
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45">
+      <div
+        role="dialog"
+        aria-modal="true"
+        style={sheetEnterStyle}
+        className="w-full max-w-lg bg-[#FBF7F2] dark:bg-[#141726] rounded-t-[28px] sm:rounded-[28px] p-5 shadow-xl"
+      >
+        <div className="flex justify-center pt-0 pb-3 sm:hidden">
+          <span className="w-10 h-1 rounded-full bg-[#D6CBBF]" />
         </div>
-      )}
-    />
+        <div className="flex items-start justify-between gap-3 mb-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal className={`w-5 h-5 ${textBrand}`} />
+              <h3 className={`text-xl font-bold ${textHeading}`}>Saved filters</h3>
+            </div>
+            <p className={`text-sm ${textMuted} mt-1`}>
+              {empty ? 'Nothing remembered yet' : summary}
+            </p>
+          </div>
+          <button type="button" onClick={onClose} className="w-10 h-10 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#E5E7EB] flex items-center justify-center">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <button
+            type="button"
+            disabled={empty}
+            onClick={onShowMatches}
+            className="w-full min-h-[52px] rounded-full text-white text-base font-semibold disabled:opacity-40"
+            style={{ background: PRIMARY_BTN }}
+          >
+            Apply saved filters
+          </button>
+          <button
+            type="button"
+            onClick={onChangeFilters}
+            className={`w-full min-h-[48px] rounded-full border ${shellBorder} text-sm font-semibold ${textHeading} bg-white dark:bg-[#1c1f2e]`}
+          >
+            Edit filters
+          </button>
+          <button
+            type="button"
+            onClick={onShowAll}
+            className={`w-full min-h-[48px] rounded-full text-sm font-semibold ${textMuted}`}
+          >
+            Show all profiles
+          </button>
+          {!empty ? (
+            <button
+              type="button"
+              onClick={onForget}
+              className="w-full min-h-[44px] text-sm font-semibold text-[#EF4444]"
+            >
+              Forget saved filters
+            </button>
+          ) : null}
+        </div>
+      </div>
+    </div>
   );
 }

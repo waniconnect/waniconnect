@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import {
-  Heart, MapPin, Briefcase, GraduationCap,
+  MapPin, Briefcase, GraduationCap,
   LogOut, Settings, Sparkles, Share2, Flag, MoreHorizontal, BookmarkPlus,
   X, UserX, ChevronLeft, ChevronDown, Eye, Handshake,
   User, Check, BadgeCheck, MessageCircle, ShieldCheck,
@@ -28,6 +28,7 @@ import { computeRhPregnancyAdvisory } from '../blood/bloodCompatibility';
 import { computeCompatibility, compatibilityBandLabel } from './compatibility';
 import { getRecommendedMatches } from '../../services/searchService';
 import { formatFullLocation, formatPersonName, formatMoney } from '../../config/constants';
+import { isRemoteWorkType } from '../components/RemoteWorkResidenceFields';
 import {
   INTEREST_ARM_MS,
   applyInteractionStatus,
@@ -487,7 +488,6 @@ export function ProfileViewScreen() {
   const [interestDenied, setInterestDenied] = useState(false);
   const [hideConfirmOpen, setHideConfirmOpen] = useState(false);
   const [blockConfirmOpen, setBlockConfirmOpen] = useState(false);
-  const [likeBurst, setLikeBurst] = useState(0);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -1060,44 +1060,6 @@ export function ProfileViewScreen() {
       if (result.shortlisted != null) setShortlisted(Boolean(result.shortlisted));
     } catch (err) {
       console.error('Failed to deny interest:', err?.response?.data?.message || err.message);
-      notifyActionError(err);
-    } finally {
-      setInteractionLoading(false);
-    }
-  }
-
-  async function handleLike() {
-    if (interactionLoading || actionsDisabledByBlock || !profile?.id) return;
-    const profileId = profile.id;
-    const newVal = !liked;
-    setInteractionLoading(true);
-    try {
-      const result = await setProfileInteraction(profileId, 'LIKE', newVal);
-      if (profile?.id !== profileId) return;
-      applyInteractionStatus(interactionSetters, result);
-      if (result.liked == null) setLiked(newVal);
-      if (newVal) {
-        setLikeBurst((n) => n + 1);
-        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-          try { navigator.vibrate(12); } catch { /* ignore */ }
-        }
-        notifyWithUndo(t('profileView.liked'), () => {
-          void (async () => {
-            try {
-              const undo = await setProfileInteraction(profileId, 'LIKE', false);
-              if (profile?.id !== profileId) return;
-              applyInteractionStatus(interactionSetters, undo);
-              if (undo.liked == null) setLiked(false);
-            } catch (err) {
-              notifyActionError(err);
-            }
-          })();
-        });
-      } else {
-        toast.success(t('profileView.unliked'), { position: 'top-center' });
-      }
-    } catch (err) {
-      console.error('Failed to like:', err?.response?.data?.message || err.message);
       notifyActionError(err);
     } finally {
       setInteractionLoading(false);
@@ -2022,24 +1984,7 @@ export function ProfileViewScreen() {
                     {blocked ? 'Blocked' : hidden || (!isOwnProfile && !(interestSent && interestReceived)) ? 'Chat Locked' : 'Send Message'}
                   </button>
                 )}
-                <div className='grid grid-cols-3 gap-2'>
-                  <button
-                    type='button'
-                    onClick={handleLike}
-                    disabled={interactionLoading || isOwnProfile || hidden || blocked}
-                    className={`min-h-[44px] py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] ${liked ? 'border-[#E84393] bg-[#E8439315] text-[#E84393]' : 'border-[#E5E7EB] dark:border-[#2d3148] text-[#E84393] hover:bg-[#E8439310]'}`}
-                  >
-                    <motion.span
-                      key={`like-desk-${likeBurst}`}
-                      initial={reducedMotion || !liked ? false : { scale: 0.7 }}
-                      animate={{ scale: 1 }}
-                      transition={reducedMotion ? { duration: 0.01 } : { type: 'spring', stiffness: 420, damping: 14 }}
-                      className='inline-flex'
-                    >
-                      <Heart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
-                    </motion.span>
-                    {liked ? t('profileView.likedLabel') : t('profileView.likeLabel')}
-                  </button>
+                <div className='grid grid-cols-2 gap-2'>
                   <button
                     onClick={handleShortlist}
                     disabled={interactionLoading || isOwnProfile || hidden || blocked}
@@ -2269,11 +2214,33 @@ export function ProfileViewScreen() {
                       <p className='text-[11px] text-[#9CA3AF] mt-1'>{incomeRowCaption()}</p>
                     ) : null}
                   </div>
-                  <InfoRow label='Work Location' value={formatFullLocation({
-                    city: profile.workCity, cityOther: profile.workCityOther,
-                    state: profile.workState, stateOther: profile.workStateOther,
-                    country: profile.workCountry, countryOther: profile.workCountryOther,
-                  })} />
+                  <div>
+                    <InfoRow label='Work Location' value={formatFullLocation({
+                      city: profile.workCity, cityOther: profile.workCityOther,
+                      state: profile.workState, stateOther: profile.workStateOther,
+                      country: profile.workCountry, countryOther: profile.workCountryOther,
+                    })} />
+                    {(() => {
+                      if (!isRemoteWorkType(profile.workType)) return null;
+                      const liveLoc = formatFullLocation({
+                        city: profile.currentCity, cityOther: profile.currentCityOther,
+                        state: profile.currentState, stateOther: profile.currentStateOther,
+                        country: profile.currentCountry, countryOther: profile.currentCountryOther,
+                      });
+                      const workLoc = formatFullLocation({
+                        city: profile.workCity, cityOther: profile.workCityOther,
+                        state: profile.workState, stateOther: profile.workStateOther,
+                        country: profile.workCountry, countryOther: profile.workCountryOther,
+                      });
+                      if (liveLoc && workLoc && liveLoc !== workLoc) {
+                        return <p className='text-[11px] text-[#9CA3AF] mt-1'>Remote — lives in {liveLoc}</p>;
+                      }
+                      if (workLoc) {
+                        return <p className='text-[11px] text-[#9CA3AF] mt-1'>Works remotely from here</p>;
+                      }
+                      return null;
+                    })()}
+                  </div>
                   <InfoRow label='Work Type' value={cleanText(profile.workType)} />
                   <InfoRow label='Weekly Off' value={Array.isArray(profile.leaveDaysCustom) && profile.leaveDaysCustom.length > 0 ? profile.leaveDaysCustom.join(', ') : cleanText(profile.leaveDays)} />
                 </div>
@@ -2565,7 +2532,7 @@ export function ProfileViewScreen() {
                             <p className='text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] mb-0.5'>{cleanText(addr.label) || `Address ${i + 1}`}</p>
                             <p className='text-base text-[#1A1A1A] dark:text-[#e8e9f3]'>{cleanText(addr.line1) || '-'}</p>
                             <p className='text-sm text-[#7A5C20] dark:text-[#8b8fa8]'>
-                              {[cleanText(addr.city), cleanText(addr.state), cleanText(addr.pincode)].filter(Boolean).join(', ')}
+                              {[cleanText(addr.city), cleanText(addr.pincode)].filter(Boolean).join(', ')}
                             </p>
                           </div>
                         </div>
@@ -2699,26 +2666,6 @@ export function ProfileViewScreen() {
 
               <button
                 type='button'
-                onClick={handleLike}
-                disabled={interactionLoading || hidden || blocked}
-                className={`w-14 h-14 rounded-full bg-white dark:bg-[#1c1f2e] border shadow-md inline-flex items-center justify-center disabled:opacity-60 active:scale-90 transition-transform ${
-                  liked ? 'border-[#E84393] text-[#E84393]' : 'border-[#E5E7EB] dark:border-[#2d3148] text-[#E84393]'
-                }`}
-                aria-label={liked ? t('profileView.likedLabel') : t('profileView.likeLabel')}
-              >
-                <motion.span
-                  key={`like-mob-${likeBurst}`}
-                  initial={reducedMotion || !liked ? false : { scale: 0.7 }}
-                  animate={{ scale: 1 }}
-                  transition={reducedMotion ? { duration: 0.01 } : { type: 'spring', stiffness: 420, damping: 14 }}
-                  className='inline-flex'
-                >
-                  <Heart className={`w-6 h-6 ${liked ? 'fill-current' : ''}`} />
-                </motion.span>
-              </button>
-
-              <button
-                type='button'
                 onClick={handleShortlist}
                 disabled={interactionLoading || hidden || blocked}
                 className={`w-12 h-12 rounded-full bg-white dark:bg-[#1c1f2e] border shadow-md inline-flex items-center justify-center disabled:opacity-60 active:scale-90 transition-transform ${
@@ -2817,7 +2764,7 @@ export function ProfileViewScreen() {
         <p className='text-sm text-[#6B7280] dark:text-[#9CA3AF] mb-5 leading-relaxed'>
           {blocked
             ? 'You will restore actions and can interact with this profile again.'
-            : 'You will block this profile and all actions (interest, like, shortlist, hide, share, report, and chat) will be disabled until you unblock.'}
+            : 'You will block this profile and all actions (interest, shortlist, hide, share, report, and chat) will be disabled until you unblock.'}
         </p>
         <div className='flex gap-3'>
           <button
@@ -3116,7 +3063,7 @@ export function ProfileViewScreen() {
         <ul className='mb-5 space-y-2 text-sm text-[#4B5563] dark:text-[#9CA3AF] list-disc pl-5'>
           <li>You will not be able to chat with this profile.</li>
           <li>You will need to send interest again if you unhide later.</li>
-          <li>Liked and shortlisted status will be removed.</li>
+          <li>Interest and shortlisted status will be removed.</li>
         </ul>
         <div className='flex gap-3'>
           <button

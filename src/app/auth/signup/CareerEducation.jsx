@@ -5,6 +5,10 @@ import {
 import { LocationSelect } from '../../components/LocationSelect';
 import { IncomeInput } from '../../components/IncomeInput';
 import {
+  isRemoteWorkType,
+  WorkLocationWithSameResidence,
+} from '../../components/RemoteWorkResidenceFields';
+import {
   BASIC_EDUCATION_LEVEL_OPTIONS,
   EDUCATION_LEVEL_OPTIONS,
   DEGREE_TYPE_OPTIONS,
@@ -336,12 +340,25 @@ export function SignupStep4({
                     onCurrencyChange={(v) => setEmp(idx, 'annualIncomeCurrency', v)}
                   />
                   <div className="col-span-2">
-                    <Label>Work Location</Label>
-                    <LocationSelect
-                      prefix="work"
-                      values={emp}
-                      onChange={(field, value) => setEmp(idx, field, value)}
-                    />
+                    {emp.isCurrent !== false ? (
+                      <WorkLocationWithSameResidence
+                        workType={f.workType}
+                        workSource={emp}
+                        workPrefix="work"
+                        currentSource={f}
+                        onWorkChange={(field, value) => setEmp(idx, field, value)}
+                        onCurrentChange={(field, value) => set(field, value)}
+                      />
+                    ) : (
+                      <>
+                        <Label>Work Location</Label>
+                        <LocationSelect
+                          prefix="work"
+                          values={emp}
+                          onChange={(field, value) => setEmp(idx, field, value)}
+                        />
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
@@ -441,6 +458,18 @@ export function SignupStep4({
             >
               <Plus className="w-3.5 h-3.5" /> Add Previous Business
             </button>
+            <div className="rounded-xl border border-[#E5E7EB] p-4 bg-white">
+              <WorkLocationWithSameResidence
+                workType={f.workType}
+                workSource={f}
+                workPrefix="work"
+                currentSource={f}
+                onWorkChange={(field, value) => set(field, value)}
+                onCurrentChange={(field, value) => set(field, value)}
+                label={isRemoteWorkType(f.workType) ? 'Works from (city)' : 'Business / Work Location'}
+                remoteHint="City you operate from when remote — not only the registered office."
+              />
+            </div>
           </div>
         )}
 
@@ -460,11 +489,14 @@ export function SignupStep4({
               placeholder="e.g. 600000"
             />
             <div className="col-span-2">
-              <Label>Work Location</Label>
-              <LocationSelect
-                prefix="work"
-                values={f}
-                onChange={(field, value) => set(field, value)}
+              <WorkLocationWithSameResidence
+                workType={f.workType}
+                workSource={f}
+                workPrefix="work"
+                currentSource={f}
+                onWorkChange={(field, value) => set(field, value)}
+                onCurrentChange={(field, value) => set(field, value)}
+                remoteHint="Your city while remote — not a client HQ abroad."
               />
             </div>
           </div>
@@ -486,6 +518,15 @@ export function SignupStep4({
                 </SelectContent>
               </Select>
             </div>
+            <div className="col-span-2">
+              <Label>Current residence</Label>
+              <LocationSelect
+                prefix="current"
+                values={f}
+                onChange={(field, value) => set(field, value)}
+                placeholder="Where you live / study from"
+              />
+            </div>
           </div>
         )}
 
@@ -500,6 +541,15 @@ export function SignupStep4({
                   {NOT_WORKING_REASON_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
                 </SelectContent>
               </Select>
+            </div>
+            <div className="col-span-2">
+              <Label>Current residence</Label>
+              <LocationSelect
+                prefix="current"
+                values={f}
+                onChange={(field, value) => set(field, value)}
+                placeholder="Where you live"
+              />
             </div>
           </div>
         )}

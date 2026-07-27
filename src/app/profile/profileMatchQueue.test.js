@@ -28,6 +28,7 @@ describe('profileMatchQueue', () => {
     ];
     expect(resolveNextMatch(queue, '1')).toEqual({ id: '2', name: 'Two' });
     expect(resolveNextMatch(queue, '3')).toBeNull();
+    expect(resolveNextMatch(queue, '3', { wrap: true })).toEqual({ id: '1', name: 'One' });
     expect(resolveNextMatch(queue, 'missing')).toBeNull();
     expect(resolveNextMatch([{ id: '1', name: 'Only' }], '1')).toBeNull();
   });
@@ -94,5 +95,20 @@ describe('profileMatchQueue', () => {
     });
     expect(resolved.source).toBe('search');
     expect(resolved.next).toEqual({ id: 'b', name: 'B' });
+  });
+
+  it('wraps search queues at the end so pull-up never dead-ends', () => {
+    const resolved = resolveEffectiveMatchQueue({
+      navQueue: [
+        { id: 'a', name: 'A' },
+        { id: 'b', name: 'B' },
+      ],
+      navSource: 'search',
+      currentId: 'b',
+      currentName: 'B',
+      similarProfiles: [{ id: 's1', name: 'S' }],
+    });
+    expect(resolved.source).toBe('search');
+    expect(resolved.next).toEqual({ id: 'a', name: 'A' });
   });
 });

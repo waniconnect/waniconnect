@@ -34,12 +34,14 @@ export function normalizeMatchQueue(list, {
   return out;
 }
 
-export function resolveNextMatch(queue, currentProfileId) {
+export function resolveNextMatch(queue, currentProfileId, { wrap = false } = {}) {
   if (!Array.isArray(queue) || queue.length < 2 || !currentProfileId) return null;
   const current = String(currentProfileId);
   const idx = queue.findIndex((entry) => String(entry?.id) === current);
   if (idx === -1) return null;
-  if (idx >= queue.length - 1) return null;
+  if (idx >= queue.length - 1) {
+    return wrap ? queue[0] || null : null;
+  }
   return queue[idx + 1] || null;
 }
 
@@ -51,17 +53,18 @@ export function resolvePreviousMatch(queue, currentProfileId) {
   return queue[idx - 1] || null;
 }
 
-function packQueueResult(queue, source, currentId) {
+function packQueueResult(queue, source, currentId, { wrap = false } = {}) {
   return {
     queue,
     source,
-    next: resolveNextMatch(queue, currentId),
+    next: resolveNextMatch(queue, currentId, { wrap }),
     previous: resolvePreviousMatch(queue, currentId),
   };
 }
 
 /**
- * Nav queue wins when it still has a next entry; otherwise build from similars.
+ * Nav queue wins when it still has a next/prev entry; otherwise build from similars.
+ * Search queues wrap at the end so a small community pool never feels exhausted on pull-up.
  */
 export function resolveEffectiveMatchQueue({
   navQueue,
@@ -70,9 +73,10 @@ export function resolveEffectiveMatchQueue({
   currentName,
   similarProfiles = [],
 } = {}) {
+  const wrap = navSource === 'search';
   const fromNav = normalizeMatchQueue(navQueue);
-  if (resolveNextMatch(fromNav, currentId) || resolvePreviousMatch(fromNav, currentId)) {
-    return packQueueResult(fromNav, navSource || 'nav', currentId);
+  if (resolveNextMatch(fromNav, currentId, { wrap }) || resolvePreviousMatch(fromNav, currentId)) {
+    return packQueueResult(fromNav, navSource || 'nav', currentId, { wrap });
   }
 
   const fromSimilar = normalizeMatchQueue([
@@ -87,6 +91,7 @@ export function resolveEffectiveMatchQueue({
     fromNav.length > 1 ? fromNav : fromSimilar,
     fromNav.length > 1 ? (navSource || 'nav') : 'similar',
     currentId,
+    { wrap: fromNav.length > 1 ? wrap : false },
   );
 }
 

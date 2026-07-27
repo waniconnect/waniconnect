@@ -55,7 +55,7 @@ export const MOTHER_TONGUE_VALUES = [
 
 export const MANGLIK_VALUES = ['Yes', 'No', 'Partial', 'Do not know'] as const;
 
-export const COMPLEXION_VALUES = ['Very Fair', 'Fair', 'Wheatish', 'Olive', 'Dusky', 'Dark'] as const;
+export const COMPLEXION_VALUES = ['Very Fair', 'Fair', 'Wheatish', 'Olive', 'Dusky'] as const;
 
 export const BLOOD_GROUP_VALUES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
 
@@ -68,6 +68,8 @@ export const EDUCATION_LEVEL_VALUES = [
 ] as const;
 
 export const EMPLOYMENT_STATUS_VALUES = ['Employed', 'Business Owner', 'Self-Employed', 'Student', 'Not Working'] as const;
+
+export const WORK_TYPE_VALUES = ['Work from Office', 'Hybrid', 'Work from Home / Remote'] as const;
 
 export const SEARCH_INCOME_RANGE_VALUES = ['Below Rs5L', 'Rs5L-Rs10L', 'Rs10L-Rs20L', 'Rs20L-Rs50L', 'Rs50L+', 'No preference'] as const;
 

@@ -833,6 +833,12 @@ export function SignupScreen() {
         workStateOther: f.workStateOther || '',
         workCity: f.workCity || '',
         workCityOther: f.workCityOther || '',
+        currentCountry: f.currentCountry || '',
+        currentCountryOther: f.currentCountryOther || '',
+        currentState: f.currentState || '',
+        currentStateOther: f.currentStateOther || '',
+        currentCity: f.currentCity || '',
+        currentCityOther: f.currentCityOther || '',
         studentCourse: f.studentCourse || '',
         expectedYear: f.expectedYear || '',
         notWorkingReason: f.notWorkingReason || '',
@@ -841,6 +847,18 @@ export function SignupScreen() {
         businesses: filledBusinesses.map((e, i) => ({ ...withoutUiKey(e), sortOrder: i })),
         incomeSources: filledIncomeSources.map((e, i) => ({ ...withoutUiKey(e), sortOrder: i })),
       };
+      if (f.employmentStatus === 'Employed' && filledEmployments.length > 0) {
+        const currentEmp = filledEmployments.find((e) => e.isCurrent) || filledEmployments[0];
+        if (currentEmp?.workCity || currentEmp?.workCityOther) {
+          payload.workCountry = currentEmp.workCountry || '';
+          payload.workCountryOther = currentEmp.workCountryOther || '';
+          payload.workState = currentEmp.workState || '';
+          payload.workStateOther = currentEmp.workStateOther || '';
+          payload.workCity = currentEmp.workCity || '';
+          payload.workCityOther = currentEmp.workCityOther || '';
+        }
+      }
+      return payload;
   };
 
   const createStep5Payload = () => {
@@ -1257,7 +1275,13 @@ export function SignupScreen() {
   const addCustomRelative = () => setCustomRelatives((prev) => [...prev, { _key: createUiKey(), relation: '', title: '', name: '', occupation: '', city: '', mobile: '', isDeceased: false }]);
   const removeCustomRelative = (index) => setCustomRelatives((prev) => prev.filter((_, i) => i !== index));
 
-  const setAddr = (index, field, value) => setAddresses((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
+  const setAddr = (index, fieldOrPatch, value) => setAddresses((prev) => prev.map((item, i) => {
+    if (i !== index) return item;
+    if (fieldOrPatch && typeof fieldOrPatch === 'object' && value === undefined) {
+      return { ...item, ...fieldOrPatch };
+    }
+    return { ...item, [fieldOrPatch]: value };
+  }));
   const addAddress = () => setAddresses((prev) => [...prev, { _key: createUiKey(), label: '', line1: '', city: '', state: '', pincode: '' }]);
   const removeAddress = (index) => setAddresses((prev) => prev.filter((_, i) => i !== index));
   const toggleHobby = (hobby) => setHobbies((prev) => prev.includes(hobby) ? prev.filter((item) => item !== hobby) : [...prev, hobby]);

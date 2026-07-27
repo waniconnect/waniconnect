@@ -1,7 +1,7 @@
 import { ProfileBottomSheet } from './ProfileBottomSheet';
 
 /**
- * iOS-style action sheet for PWA profile overflow (hide / block / report / like).
+ * iOS-style action sheet for PWA profile overflow (hide / block / report).
  * Overlays content — the bottom bar never shifts.
  */
 export function ProfilePwaActionSheet({

@@ -3,6 +3,7 @@ import { GrandparentBlock } from '../../components/GrandparentBlock';
 import { StoredPhoneInput } from '../../components/PhoneInput';
 import { TitleSelect } from '../../components/TitleSelect';
 import { DeceasedToggle, setDeceasedWithLateTitle } from '../../components/DeceasedToggle';
+import { CityOnlyAutocomplete } from '../../components/CityOnlyAutocomplete';
 import { FAMILY_TYPE_OPTIONS, SIBLING_TYPE_OPTIONS } from '../../../config/constants';
 import { SignupSectionCard } from './SignupSectionCard';
 
@@ -701,13 +702,19 @@ export function SignupStep5({
                   <textarea value={addr.line1} onChange={(e) => setAddr(idx, 'line1', e.target.value)} rows={2} placeholder="House No., Street, Area, Landmark" className={`${inputCls} resize-none`} />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label>City / Town</Label>
-                    <input type="text" value={addr.city} onChange={(e) => setAddr(idx, 'city', e.target.value)} placeholder="e.g. Manmad" className={inputCls} />
-                  </div>
-                  <div>
-                    <Label>District / State</Label>
-                    <input type="text" value={addr.state} onChange={(e) => setAddr(idx, 'state', e.target.value)} placeholder="e.g. Nashik, Maharashtra" className={inputCls} />
+                  <div className="col-span-2">
+                    <Label>City</Label>
+                    <CityOnlyAutocomplete
+                      value={addr.city || ''}
+                      placeholder="e.g. Pune"
+                      ariaLabel="City"
+                      onChange={(city, meta) => {
+                        setAddr(idx, {
+                          city,
+                          state: meta?.state || '',
+                        });
+                      }}
+                    />
                   </div>
                   <div>
                     <Label>PIN Code</Label>

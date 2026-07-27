@@ -804,6 +804,7 @@ model ProfileAddress {
   updatedAt  DateTime @updatedAt
 
   @@index([profileId, sortOrder])
+  @@index([city])
   @@map("profile_addresses")
 }
 

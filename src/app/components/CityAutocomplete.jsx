@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, MapPin, Search, X } from 'lucide-react';
-import { getSearchableCities } from '../utils/locationResolve';
+import { searchCities } from '../utils/locationResolve';
 
 const inputCls = 'w-full py-3 pl-10 pr-10 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] dark:border-[#2d3148] dark:bg-[#252840] dark:text-[#e8e9f3] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
 
@@ -13,15 +13,20 @@ export function CityAutocomplete({
 }) {
   const [query, setQuery] = useState(value);
   const [open, setOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
   const rootRef = useRef(null);
 
+  // Sync from parent only when not editing — prevents backspace from resetting the input.
   useEffect(() => {
-    if (!open) setQuery(value || '');
-  }, [value, open]);
+    if (!focused) setQuery(value || '');
+  }, [value, focused]);
 
   useEffect(() => {
     const close = (event) => {
-      if (rootRef.current && !rootRef.current.contains(event.target)) setOpen(false);
+      if (rootRef.current && !rootRef.current.contains(event.target)) {
+        setOpen(false);
+        setFocused(false);
+      }
     };
     document.addEventListener('mousedown', close);
     return () => document.removeEventListener('mousedown', close);
@@ -29,17 +34,9 @@ export function CityAutocomplete({
 
   const suggestions = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    if (normalized.length < 3 || (value && normalized === value.toLowerCase())) return [];
-
-    const startsWith = [];
-    const contains = [];
-    for (const city of getSearchableCities()) {
-      if (city.search.startsWith(normalized)) startsWith.push(city);
-      else if (city.search.includes(normalized)) contains.push(city);
-      if (startsWith.length >= 20) break;
-    }
-    return [...startsWith, ...contains].slice(0, 20);
-  }, [query, value]);
+    if (normalized.length < 3) return [];
+    return searchCities(query, { limit: 20 });
+  }, [query]);
 
   const clear = () => {
     setQuery('');
@@ -59,7 +56,13 @@ export function CityAutocomplete({
           setOpen(next.trim().length >= 3);
           if (value) onClear();
         }}
-        onFocus={() => query.trim().length >= 3 && setOpen(true)}
+        onFocus={() => {
+          setFocused(true);
+          if (query.trim().length >= 3) setOpen(true);
+        }}
+        onBlur={() => {
+          window.setTimeout(() => setFocused(false), 120);
+        }}
         placeholder={placeholder}
         className={inputCls}
         autoComplete="off"
@@ -69,7 +72,7 @@ export function CityAutocomplete({
         aria-autocomplete="list"
       />
 
-      {query && (
+      {query ? (
         <button
           type="button"
           onClick={clear}
@@ -78,17 +81,17 @@ export function CityAutocomplete({
         >
           <X className="size-4" />
         </button>
-      )}
+      ) : null}
 
-      {value && !open && (
+      {value && !open ? (
         <Check className="absolute right-10 top-1/2 size-4 -translate-y-1/2 text-[#22C55E]" />
-      )}
+      ) : null}
 
-      {open && (
+      {open ? (
         <div className="absolute z-[100] mt-1 w-full min-w-[260px] overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.14)]">
           <div className="flex items-center gap-2 border-b border-[#F3F4F6] px-3 py-2 text-xs text-[#6B7280]">
             <Search className="size-3.5" />
-            Select the correct city, state and country
+            Select a city
           </div>
           <div className="max-h-60 overflow-y-auto py-1">
             {suggestions.length === 0 ? (
@@ -100,23 +103,22 @@ export function CityAutocomplete({
                 <button
                   key={`${city.label}:${city.latitude}:${city.longitude}`}
                   type="button"
+                  onMouseDown={(event) => event.preventDefault()}
                   onClick={() => {
-                    setQuery(city.label);
+                    setQuery(city.city);
                     setOpen(false);
+                    setFocused(false);
                     onSelect(city);
                   }}
-                  className="w-full px-3 py-2.5 text-left transition-colors hover:bg-[#F8ECEF]"
+                  className="w-full px-3 py-2.5 text-left text-sm font-medium text-[#1A1A1A] transition-colors hover:bg-[#F8ECEF]"
                 >
-                  <span className="block text-sm font-medium text-[#1A1A1A]">{city.city}</span>
-                  <span className="block text-xs text-[#6B7280]">
-                    {[city.state, city.country].filter(Boolean).join(', ')}
-                  </span>
+                  {city.city}
                 </button>
               ))
             )}
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

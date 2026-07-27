@@ -80,6 +80,13 @@ export class Step4Dto {
   @IsOptional() @IsString() workStateOther?: string;
   @IsOptional() @IsString() workCountry?: string;
   @IsOptional() @IsString() workCountryOther?: string;
+  /** Optional: update residence from career (e.g. remote lives-elsewhere). */
+  @IsOptional() @IsString() currentCity?: string;
+  @IsOptional() @IsString() currentCityOther?: string;
+  @IsOptional() @IsString() currentState?: string;
+  @IsOptional() @IsString() currentStateOther?: string;
+  @IsOptional() @IsString() currentCountry?: string;
+  @IsOptional() @IsString() currentCountryOther?: string;
   @IsOptional() @IsString() studentCourse?: string;
   @IsOptional() @IsString() expectedYear?: string;
   @IsOptional() @IsString() notWorkingReason?: string;

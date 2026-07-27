@@ -34,12 +34,18 @@ import {
 import { GrandparentBlock } from '../components/GrandparentBlock';
 import { TitleSelect } from '../components/TitleSelect';
 import { LocationSelect } from '../components/LocationSelect';
+import { CityOnlyAutocomplete } from '../components/CityOnlyAutocomplete';
 import { BirthPlaceAutocomplete } from '../components/BirthPlaceAutocomplete';
 import { BirthTimeInput } from '../components/BirthTimeInput';
 import { IncomeInput } from '../components/IncomeInput';
 import { StoredPhoneInput } from '../components/PhoneInput';
 import { DeceasedToggle, setDeceasedWithLateTitle } from '../components/DeceasedToggle';
 import { assignLocationPayload, emptyLocationFields } from '../utils/locationData';
+import {
+  hasLocationCity,
+  isRemoteWorkType,
+  WorkLocationWithSameResidence,
+} from '../components/RemoteWorkResidenceFields';
 import { ContactUpdateCard } from './ContactUpdateCard';
 import { ProfileVerificationCard } from '../components/ProfileVerificationCard';
 import { getVerificationStatus } from '../../services/verificationService';
@@ -235,10 +241,6 @@ function Step1Form({ f, set }) {
             </Select>
             {f.kuldevi === 'Other' && <input type="text" value={f.kuldeviOther} onChange={(e) => set('kuldeviOther', e.target.value)} placeholder="Enter your kuldevi" className={`${inputCls} mt-2`} />}
           </div>
-          <div className="sm:col-span-2">
-            <Label>Current Residence</Label>
-            <LocationSelect prefix="current" values={f} onChange={(field, value) => set(field, value)} />
-          </div>
         </div>
       </div>
       <Divider />
@@ -360,7 +362,7 @@ function Step2Form({ f, set, hobbies, setHobbies, photos, photoError, onPhotoAdd
       <div>
         <SectionHeader icon={Users} title="Physical Attributes" />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <div><Label>Complexion</Label><ButtonGroup options={['Very Fair','Fair','Wheatish','Olive','Dusky','Dark']} value={f.complexion} onChange={(v) => set('complexion', v)} /></div>
+          <div><Label>Complexion</Label><ButtonGroup options={['Very Fair','Fair','Wheatish','Olive','Dusky']} value={f.complexion} onChange={(v) => set('complexion', v)} /></div>
           <div>
             <Label>Height</Label>
             <Select value={f.height} onValueChange={(v) => set('height', v)}>
@@ -526,10 +528,20 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
             <div><Label>Course / Programme</Label><input type="text" value={f.studentCourse} onChange={(e) => set('studentCourse', e.target.value)} placeholder="e.g. MBA at IIM Ahmedabad" className={inputCls} /></div>
             <div><Label>Expected Completion Year</Label><input type="text" value={f.expectedYear} onChange={(e) => set('expectedYear', e.target.value)} placeholder="e.g. 2026" className={inputCls} /></div>
+            <div className="sm:col-span-2">
+              <Label>Current residence</Label>
+              <LocationSelect prefix="current" values={f} onChange={(field, value) => set(field, value)} placeholder="Where you live / study from" />
+            </div>
           </div>
         )}
         {f.employmentStatus === 'Not Working' && (
-          <div className="mb-5"><Label>Reason / Note</Label><input type="text" value={f.notWorkingReason} onChange={(e) => set('notWorkingReason', e.target.value)} placeholder="e.g. Sabbatical, Health reasons" className={inputCls} /></div>
+          <div className="mb-5 space-y-4">
+            <div><Label>Reason / Note</Label><input type="text" value={f.notWorkingReason} onChange={(e) => set('notWorkingReason', e.target.value)} placeholder="e.g. Sabbatical, Health reasons" className={inputCls} /></div>
+            <div>
+              <Label>Current residence</Label>
+              <LocationSelect prefix="current" values={f} onChange={(field, value) => set(field, value)} placeholder="Where you live" />
+            </div>
+          </div>
         )}
         {f.employmentStatus === 'Employed' && (
           <div className="space-y-3">
@@ -546,8 +558,21 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                   <div><Label>Company Address</Label><input type="text" value={emp.companyAddress} onChange={(e) => setEmp(idx, 'companyAddress', e.target.value)} placeholder="e.g. Electronic City" className={inputCls} /></div>
                   <IncomeInput label="Annual Income" amount={emp.annualIncome} currency={emp.annualIncomeCurrency || 'INR'} onAmountChange={(v) => setEmp(idx, 'annualIncome', v)} onCurrencyChange={(v) => setEmp(idx, 'annualIncomeCurrency', v)} />
                   <div className="col-span-2">
-                    <Label>Work Location</Label>
-                    <LocationSelect prefix="work" values={emp} onChange={(field, value) => setEmp(idx, field, value)} />
+                    {emp.isCurrent !== false ? (
+                      <WorkLocationWithSameResidence
+                        workType={f.workType}
+                        workSource={emp}
+                        workPrefix="work"
+                        currentSource={f}
+                        onWorkChange={(field, value) => setEmp(idx, field, value)}
+                        onCurrentChange={(field, value) => set(field, value)}
+                      />
+                    ) : (
+                      <>
+                        <Label>Work Location</Label>
+                        <LocationSelect prefix="work" values={emp} onChange={(field, value) => setEmp(idx, field, value)} />
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
@@ -586,6 +611,18 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
               </div>
             ))}
             <button type="button" onClick={() => setBusinesses((p) => [...p, { ...EMPTY_BUSINESS, isCurrent: false }])} className="w-full flex items-center justify-center gap-2 text-xs font-semibold text-[#6B1428] bg-[#FDF8F3] border border-dashed border-[#E8D5A3] hover:bg-[#F5E6D3] py-2.5 rounded-xl transition-colors"><Plus className="w-3.5 h-3.5" /> Add Another Business</button>
+            <div className="rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] p-4 bg-[#FAFAFA] dark:bg-[#1c1f2e]">
+              <WorkLocationWithSameResidence
+                workType={f.workType}
+                workSource={f}
+                workPrefix="work"
+                currentSource={f}
+                onWorkChange={(field, value) => set(field, value)}
+                onCurrentChange={(field, value) => set(field, value)}
+                label={isRemoteWorkType(f.workType) ? 'Works from (city)' : 'Business / Work Location'}
+                remoteHint="City you operate from when remote — not only the registered office."
+              />
+            </div>
           </div>
         )}
         {f.employmentStatus === 'Self-Employed' && (
@@ -596,8 +633,15 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
             </div>
             <IncomeInput label="Annual Income" amount={f.annualIncome} currency={f.annualIncomeCurrency || 'INR'} onAmountChange={(v) => set('annualIncome', v)} onCurrencyChange={(v) => set('annualIncomeCurrency', v)} placeholder="e.g. 600000" />
             <div className="col-span-2">
-              <Label>Work Location</Label>
-              <LocationSelect prefix="work" values={f} onChange={(field, value) => set(field, value)} />
+              <WorkLocationWithSameResidence
+                workType={f.workType}
+                workSource={f}
+                workPrefix="work"
+                currentSource={f}
+                onWorkChange={(field, value) => set(field, value)}
+                onCurrentChange={(field, value) => set(field, value)}
+                remoteHint="Your city while remote — not a client HQ abroad."
+              />
             </div>
           </div>
         )}
@@ -639,7 +683,13 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
   const setFuva  = (i, k, v) => setFuvas((p) => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
   const setMavsa = (i, k, v) => setMavsas((p) => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
   const setCust  = (i, k, v) => setCustomRelatives((p) => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
-  const setAddr  = (i, k, v) => setAddresses((p) => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
+  const setAddr  = (i, fieldOrPatch, v) => setAddresses((p) => p.map((x, j) => {
+    if (j !== i) return x;
+    if (fieldOrPatch && typeof fieldOrPatch === 'object' && v === undefined) {
+      return { ...x, ...fieldOrPatch };
+    }
+    return { ...x, [fieldOrPatch]: v };
+  }));
 
   return (
     <div className="space-y-6">
@@ -755,8 +805,20 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
                   <div><Label>Label</Label><input type="text" value={addr.label} onChange={(e) => setAddr(idx, 'label', e.target.value)} placeholder="e.g. Home, Office" className={inputCls} /></div>
                   <div><Label>Pincode</Label><input type="text" value={addr.pincode} onChange={(e) => setAddr(idx, 'pincode', e.target.value)} placeholder="e.g. 411001" className={inputCls} /></div>
                   <div className="col-span-2"><Label>Address Line</Label><input type="text" value={addr.line1} onChange={(e) => setAddr(idx, 'line1', e.target.value)} placeholder="Street / Building / Area" className={inputCls} /></div>
-                  <div><Label>City</Label><input type="text" value={addr.city} onChange={(e) => setAddr(idx, 'city', e.target.value)} placeholder="e.g. Pune" className={inputCls} /></div>
-                  <div><Label>State</Label><input type="text" value={addr.state} onChange={(e) => setAddr(idx, 'state', e.target.value)} placeholder="e.g. Maharashtra" className={inputCls} /></div>
+                  <div className="col-span-2">
+                    <Label>City</Label>
+                    <CityOnlyAutocomplete
+                      value={addr.city || ''}
+                      placeholder="e.g. Pune"
+                      ariaLabel="City"
+                      onChange={(city, meta) => {
+                        setAddr(idx, {
+                          city,
+                          state: meta?.state || '',
+                        });
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
             ))}
@@ -1195,11 +1257,18 @@ export function EditProfileScreen() {
           notWorkingReason: f.notWorkingReason || undefined,
         };
         assignLocationPayload(step4Payload, 'work', f);
+        assignLocationPayload(step4Payload, 'current', f);
         const filledEdu = educations.filter((e) => e.level);
         step4Payload.educations = filledEdu.map((e, i) => ({ ...e, sortOrder: i }));
         if (f.employmentStatus === 'Employed') {
           const filledEmp = employments.filter((e) => e.designation || e.companyName);
-          if (filledEmp.length > 0) step4Payload.employments = filledEmp.map((e, i) => ({ ...e, sortOrder: i }));
+          if (filledEmp.length > 0) {
+            step4Payload.employments = filledEmp.map((e, i) => ({ ...e, sortOrder: i }));
+            const currentEmp = filledEmp.find((e) => e.isCurrent) || filledEmp[0];
+            if (currentEmp && hasLocationCity(currentEmp, 'work')) {
+              assignLocationPayload(step4Payload, 'work', currentEmp);
+            }
+          }
         }
         if (f.employmentStatus === 'Business Owner') {
           const filledBiz = businesses.filter((b) => b.businessName);

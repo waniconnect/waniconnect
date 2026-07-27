@@ -19,9 +19,9 @@ import {
 	MANGLIK_VALUES,
 	MOTHER_TONGUE_VALUES,
 	PRESET_HOBBY_VALUES,
-	SEARCH_CITY_VALUES,
 	SEARCH_INCOME_RANGE_VALUES,
 	SMOKING_VALUES,
+	WORK_TYPE_VALUES,
 	parseCsvAllowed,
 	normalizeAllowedValue,
 } from './search.constants';
@@ -63,6 +63,8 @@ export class SearchService {
 			include: {
 				photos: { orderBy: { sortOrder: 'asc' } },
 				educations: { orderBy: { sortOrder: 'asc' } },
+				employments: { orderBy: { sortOrder: 'asc' } },
+				businesses: { orderBy: { sortOrder: 'asc' } },
 				candidateUser: {
 					select: {
 						lastSeenAt: true,
@@ -139,7 +141,15 @@ export class SearchService {
 				),
 				education: p.educations[0]?.degreeType || p.educations[0]?.level || '',
 				collegeName: p.educations[0]?.collegeName || p.educations[0]?.universityName || '',
-				occupation: p.occupation || p.employmentStatus || '',
+				occupation:
+					p.occupation ||
+					p.employments[0]?.designation ||
+					p.employmentStatus ||
+					'',
+				companyName:
+					p.employments[0]?.companyName ||
+					p.businesses[0]?.businessName ||
+					'',
 				photo: canViewPhoto ? primaryPhotoUrl || fallbackPhotoUrl || '' : '',
 				compatibility,
 				height: p.height || '',
@@ -385,12 +395,39 @@ export class SearchService {
 			];
 		}
 
-		const locations = parseCsvAllowed(query.locations, SEARCH_CITY_VALUES);
+		const locations = this.parseFreeTextCsv(query.locations);
 		if (locations.length > 0) {
 			andFilters.push({
 				OR: locations.flatMap((loc) => [
 					{ currentCity: { contains: loc, mode: 'insensitive' as const } },
-					{ nativePlace: { contains: loc, mode: 'insensitive' as const } },
+					{ currentCityOther: { contains: loc, mode: 'insensitive' as const } },
+					{ workCity: { contains: loc, mode: 'insensitive' as const } },
+					{ workCityOther: { contains: loc, mode: 'insensitive' as const } },
+					{
+						employments: {
+							some: {
+								OR: [
+									{ workCity: { contains: loc, mode: 'insensitive' as const } },
+									{ workCityOther: { contains: loc, mode: 'insensitive' as const } },
+								],
+							},
+						},
+					},
+				]),
+			});
+		}
+
+		const invitationCities = this.parseFreeTextCsv(query.invitationCities || query.workLocations);
+		if (invitationCities.length > 0) {
+			andFilters.push({
+				OR: invitationCities.flatMap((loc) => [
+					{
+						addresses: {
+							some: {
+								city: { contains: loc, mode: 'insensitive' as const },
+							},
+						},
+					},
 				]),
 			});
 		}
@@ -403,14 +440,16 @@ export class SearchService {
 					{ currentCountryOther: { equals: country, mode: 'insensitive' as const } },
 					{ workCountry: { equals: country, mode: 'insensitive' as const } },
 					{ workCountryOther: { equals: country, mode: 'insensitive' as const } },
-					{ employments: { some: { OR: [
-						{ workCountry: { equals: country, mode: 'insensitive' as const } },
-						{ workCountryOther: { equals: country, mode: 'insensitive' as const } },
-					] } } },
-					{ educations: { some: { OR: [
-						{ collegeCountry: { equals: country, mode: 'insensitive' as const } },
-						{ collegeCountryOther: { equals: country, mode: 'insensitive' as const } },
-					] } } },
+					{
+						employments: {
+							some: {
+								OR: [
+									{ workCountry: { equals: country, mode: 'insensitive' as const } },
+									{ workCountryOther: { equals: country, mode: 'insensitive' as const } },
+								],
+							},
+						},
+					},
 				]),
 			});
 		}
@@ -454,6 +493,9 @@ export class SearchService {
 
 		const empStatus = parseCsvAllowed(query.empStatus, EMPLOYMENT_STATUS_VALUES);
 		if (empStatus.length > 0) where.employmentStatus = { in: empStatus };
+
+		const workType = parseCsvAllowed(query.workType, WORK_TYPE_VALUES);
+		if (workType.length > 0) where.workType = { in: workType };
 
 		const diet = parseCsvAllowed(query.diet, DIET_VALUES);
 		if (diet.length > 0) where.diet = { in: diet };
