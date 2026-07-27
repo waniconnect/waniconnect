@@ -10,5 +10,6 @@ describe('ProfilePhotoHero Phase 2', () => {
     expect(src).toMatch(/datingCard/);
     expect(src).toMatch(/onShare/);
     expect(src).toMatch(/onBack/);
+    expect(src).toMatch(/Swipe for more photos/);
   });
 });

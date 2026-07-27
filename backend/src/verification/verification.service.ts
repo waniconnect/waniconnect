@@ -100,6 +100,96 @@ export class VerificationService {
     };
   }
 
+  /**
+   * Phone / PWA-safe path: browser sends the file to Nest, Nest writes to S3.
+   * Avoids browser→S3 CORS failures that show up as "Failed to fetch" on LAN.
+   */
+  async uploadViaServer(
+    actor: AuthenticatedUser,
+    verificationDocumentId: string,
+    file: { buffer: Buffer; mimetype?: string; size?: number; originalname?: string },
+  ) {
+    this.assertStorageConfigured();
+    const document = await this.prisma.verificationDocument.findUnique({
+      where: { id: verificationDocumentId },
+      include: {
+        profile: {
+          select: {
+            id: true,
+            createdByUserId: true,
+            candidateUserId: true,
+          },
+        },
+      },
+    });
+    if (!document) throw new NotFoundException('Verification upload not found');
+    if (
+      document.uploadedByUserId !== actor.userId
+      || (document.profile.createdByUserId !== actor.userId
+        && document.profile.candidateUserId !== actor.userId)
+    ) {
+      throw new ForbiddenException('You cannot upload to this verification session');
+    }
+    if (
+      document.status !== 'PENDING_UPLOAD'
+      || document.uploadExpiresAt <= new Date()
+      || !document.storageKey
+    ) {
+      throw new BadRequestException('This upload session has expired. Please upload again.');
+    }
+
+    const buffer = file?.buffer;
+    if (!buffer?.length) {
+      throw new BadRequestException('Upload a PDF, JPG, or PNG file under 10 MB.');
+    }
+    if (buffer.length > MAX_DOCUMENT_BYTES) {
+      throw new BadRequestException('Upload a PDF, JPG, or PNG file under 10 MB.');
+    }
+
+    const mime = String(file.mimetype || document.mimeType || '').toLowerCase();
+    if (!EXTENSIONS[mime]) {
+      throw new BadRequestException('Upload a PDF, JPG, or PNG file under 10 MB.');
+    }
+
+    const ext = EXTENSIONS[mime];
+    const updates: { mimeType?: string; byteSize?: number; originalFileName?: string } = {};
+    if (mime !== document.mimeType) updates.mimeType = mime;
+    if (buffer.length !== document.byteSize) updates.byteSize = buffer.length;
+    if (file.originalname) {
+      updates.originalFileName = this.sanitizeFileName(file.originalname, ext);
+    }
+    if (Object.keys(updates).length > 0) {
+      await this.prisma.verificationDocument.update({
+        where: { id: document.id },
+        data: updates,
+      });
+    }
+
+    try {
+      await this.s3.send(new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: document.storageKey,
+        Body: buffer,
+        ContentType: mime,
+        ServerSideEncryption: process.env.S3_KYC_KMS_KEY_ID ? 'aws:kms' : 'AES256',
+        ...(process.env.S3_KYC_KMS_KEY_ID
+          ? { SSEKMSKeyId: process.env.S3_KYC_KMS_KEY_ID }
+          : {}),
+      }));
+    } catch (error) {
+      throw new ServiceUnavailableException(
+        error instanceof Error ? error.message : 'Could not store verification document.',
+      );
+    }
+
+    return {
+      verificationDocumentId: document.id,
+      status: 'PENDING_UPLOAD',
+      byteSize: buffer.length,
+      mimeType: mime,
+    };
+  }
+
   async completeDocument(actor: AuthenticatedUser, dto: CompleteVerificationDocumentDto) {
     this.assertStorageConfigured();
     const document = await this.prisma.verificationDocument.findUnique({

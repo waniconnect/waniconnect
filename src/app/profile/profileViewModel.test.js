@@ -95,28 +95,49 @@ describe('profileViewModel Phase 1 helpers', () => {
       })).toBe(true);
       expect(resolveOwnerLastSeenAt({ lastSeenAt: 'x' })).toBe('x');
     });
+
+    it('formats compact presence and trust meta for PWA identity row', () => {
+      const {
+        formatCompactPresenceLabel,
+        formatCompactManagementLabel,
+        buildCompactTrustMetaLine,
+      } = require('./profileViewModel');
+      expect(formatCompactPresenceLabel({ online: true })).toBe('Active');
+      expect(formatCompactPresenceLabel({
+        lastSeenAt: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
+      })).toBe('10m ago');
+      expect(formatCompactManagementLabel({ isSelf: true, label: 'Self-managed' })).toBe('Self');
+      expect(formatCompactManagementLabel({ isSelf: false, label: 'Managed by Parent' })).toBe('Parent manages');
+      expect(buildCompactTrustMetaLine({
+        profileManagement: { isSelf: true, label: 'Self-managed' },
+        managedByCommunity: 'Ladshakhiya Wani',
+      })).toBe('Self · Via Ladshakhiya Wani');
+    });
   });
 
   describe('verification', () => {
-    it('requires completion + phone + email OTP', () => {
+    it('requires completion + phone + email OTP + Aadhaar approval', () => {
       const pending = resolveProfileVerification({
         profileCompletionScore: 80,
         phoneVerified: true,
         emailVerified: true,
+        verificationStatus: 'DOCUMENT_PENDING',
       });
       expect(pending.verified).toBe(false);
       expect(pending.badgeLabel).toBe('Verification pending');
-      expect(pending.verificationHint).toMatch(/not photo or government ID/i);
+      expect(pending.verificationHint).toMatch(/masked aadhaar/i);
       expect(pending.unmetVerificationChecks[0]).toMatch(/completion/i);
+      expect(pending.unmetVerificationChecks.some((item) => /aadhaar/i.test(item))).toBe(true);
 
       const ok = resolveProfileVerification({
         profileCompletionScore: 100,
         phoneVerified: true,
         emailVerified: true,
+        verificationStatus: 'APPROVED',
       });
       expect(ok.verified).toBe(true);
       expect(ok.badgeLabel).toBe('Verified');
-      expect(ok.verificationHint).toMatch(/not photo or government ID/i);
+      expect(ok.verificationHint).toMatch(/masked aadhaar/i);
     });
 
     it('uses Verify Profile label for own incomplete profile', () => {
@@ -125,9 +146,10 @@ describe('profileViewModel Phase 1 helpers', () => {
         profileCompletionScore: 50,
         phoneVerified: false,
         emailVerified: false,
+        verificationStatus: 'DOCUMENT_PENDING',
       });
       expect(own.badgeLabel).toBe('Verify Profile');
-      expect(own.hintTitle).toMatch(/contact verification/i);
+      expect(own.hintTitle).toMatch(/full verification/i);
     });
   });
 

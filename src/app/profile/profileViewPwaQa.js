@@ -27,6 +27,7 @@ export const PROFILE_PWA_SCROLL_MAP = Object.freeze([
   { id: 'about', label: 'About (full)', reach: 'expand-or-jump', inventorySections: ['about'] },
   { id: 'career', label: 'Career (full rows)', reach: 'expand-or-jump', inventorySections: ['career'] },
   { id: 'preferences', label: 'Partner preferences (full)', reach: 'expand-or-jump', inventorySections: ['preferences'] },
+  { id: 'dossier-intro', label: 'Full biodata intro + jump chips', reach: 'expand-or-jump' },
   { id: 'kundali', label: 'Kundali details', reach: 'expand-or-jump', inventorySections: ['kundali'] },
   { id: 'lifestyle', label: 'Lifestyle', reach: 'expand-or-jump', inventorySections: ['lifestyle'] },
   { id: 'family', label: 'Family background', reach: 'expand-or-jump', inventorySections: ['family'] },

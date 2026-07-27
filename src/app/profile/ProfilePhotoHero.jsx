@@ -1,7 +1,7 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  BadgeCheck, Briefcase, BookmarkPlus, Camera, ChevronLeft, ChevronRight,
+  BadgeCheck, BookmarkPlus, Briefcase, Camera, ChevronLeft, ChevronRight,
   GraduationCap, MapPin, RotateCcw, Share2,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
@@ -38,6 +38,7 @@ export function ProfilePhotoHero({
   onRewind = null,
   canRewind = false,
   onBack = null,
+  onPhotoOpen = null,
   onShare = null,
   onShortlist = null,
   shortlisted = false,
@@ -49,12 +50,25 @@ export function ProfilePhotoHero({
   editLabel = 'Edit',
 }) {
   const touchStartX = useRef(null);
+  const didSwipeRef = useRef(false);
   const reducedMotion = usePrefersReducedMotion();
+  const [swipeHintVisible, setSwipeHintVisible] = useState(false);
   const count = photos.length;
   const safeIndex = count > 0 ? ((photoIndex % count) + count) % count : 0;
 
+  useEffect(() => {
+    if (!datingCard || count < 2) {
+      setSwipeHintVisible(false);
+      return undefined;
+    }
+    setSwipeHintVisible(true);
+    const timer = window.setTimeout(() => setSwipeHintVisible(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [datingCard, count, fullName]);
+
   const go = (delta) => {
     if (count < 2 || !onPhotoIndexChange) return;
+    setSwipeHintVisible(false);
     onPhotoIndexChange((safeIndex + delta + count) % count);
   };
 
@@ -69,7 +83,17 @@ export function ProfilePhotoHero({
     const dx = endX - touchStartX.current;
     touchStartX.current = null;
     if (Math.abs(dx) < SWIPE_THRESHOLD_PX) return;
+    didSwipeRef.current = true;
     go(dx < 0 ? 1 : -1);
+  };
+
+  const handlePhotoActivate = () => {
+    if (!datingCard || !canShowPhotos || count < 1 || !onPhotoOpen) return;
+    if (didSwipeRef.current) {
+      didSwipeRef.current = false;
+      return;
+    }
+    onPhotoOpen();
   };
 
   const shellClass = datingCard
@@ -79,10 +103,15 @@ export function ProfilePhotoHero({
   return (
     <div className={shellClass} data-profile-story-shell={datingCard ? 'photo-hero' : undefined}>
       <div
-        className="relative select-none"
+        className={`relative select-none ${datingCard && canShowPhotos && count > 0 && onPhotoOpen ? 'cursor-pointer' : ''}`}
         style={{ aspectRatio: datingCard ? '3/3.85' : '3/4' }}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
+        onClick={datingCard && canShowPhotos && count > 0 && onPhotoOpen ? handlePhotoActivate : undefined}
+        onKeyDown={datingCard && onPhotoOpen ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handlePhotoActivate(); } } : undefined}
+        role={datingCard && onPhotoOpen ? 'button' : undefined}
+        tabIndex={datingCard && onPhotoOpen ? 0 : undefined}
+        aria-label={datingCard && onPhotoOpen ? 'View full photos' : undefined}
       >
         {canShowPhotos ? (
           count > 0 ? (
@@ -120,13 +149,21 @@ export function ProfilePhotoHero({
             </div>
 
             {count > 1 && (
-              <div className={`absolute inset-x-3 flex gap-1.5 z-10 ${datingCard ? 'top-[max(0.75rem,env(safe-area-inset-top))]' : 'top-3'}`}>
+              <div
+                className={`absolute inset-x-4 flex gap-1.5 z-10 ${
+                  datingCard ? 'bottom-4' : 'top-3'
+                }`}
+              >
                 {photos.map((_, i) => (
                   <button
                     key={`dot-${i}`}
                     type="button"
                     aria-label={`Go to photo ${i + 1}`}
-                    onClick={() => onPhotoIndexChange?.(i)}
+                    aria-current={i === safeIndex ? 'true' : undefined}
+                    onClick={() => {
+                      setSwipeHintVisible(false);
+                      onPhotoIndexChange?.(i);
+                    }}
                     className={`h-1 flex-1 rounded-full transition-colors ${
                       i === safeIndex ? 'bg-white' : 'bg-white/35'
                     }`}
@@ -134,6 +171,14 @@ export function ProfilePhotoHero({
                 ))}
               </div>
             )}
+
+            {datingCard && count > 1 && swipeHintVisible && safeIndex === 0 ? (
+              <div className="absolute bottom-10 inset-x-0 flex justify-center z-10 pointer-events-none">
+                <span className="text-xs font-medium text-white/95 bg-black/45 backdrop-blur-sm px-3 py-1.5 rounded-full">
+                  Swipe for more photos
+                </span>
+              </div>
+            ) : null}
 
             {!datingCard && (
               <div className="absolute top-3 right-3 hidden sm:flex items-center gap-1.5 bg-black/50 backdrop-blur-sm px-2.5 py-1 rounded-full z-10">
@@ -186,38 +231,23 @@ export function ProfilePhotoHero({
         {datingCard ? (
           <div
             className="absolute inset-x-0 top-0 z-20 flex items-start justify-between px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pointer-events-none"
-            style={{ paddingTop: count > 1 ? 'max(1.75rem, calc(env(safe-area-inset-top) + 0.85rem))' : undefined }}
           >
             <div className="flex items-center gap-2 pointer-events-auto">
               {onBack ? (
-                <button type="button" onClick={onBack} className={frostBtn} aria-label={goBackLabel}>
+                <button type="button" onClick={(e) => { e.stopPropagation(); onBack(); }} className={frostBtn} aria-label={goBackLabel}>
                   <ChevronLeft className="w-6 h-6" />
                 </button>
               ) : null}
               {canRewind && onRewind ? (
                 <button
                   type="button"
-                  onClick={onRewind}
+                  onClick={(e) => { e.stopPropagation(); onRewind(); }}
                   className={frostBtn}
                   aria-label="Rewind to previous profile"
                   title="Rewind to previous profile"
                 >
                   <RotateCcw className="w-5 h-5" strokeWidth={2.25} />
                 </button>
-              ) : null}
-              {typeof compatibility === 'number' ? (
-                <div
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold text-white shadow"
-                  style={{ background: 'rgba(196,160,82,0.95)' }}
-                >
-                  {Math.round(compatibility)}% match
-                </div>
-              ) : null}
-              {online ? (
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#22C55E] text-white shadow">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                  Active
-                </div>
               ) : null}
             </div>
 
@@ -226,7 +256,7 @@ export function ProfilePhotoHero({
                 onEdit ? (
                   <button
                     type="button"
-                    onClick={onEdit}
+                    onClick={(e) => { e.stopPropagation(); onEdit(); }}
                     className="min-h-[40px] px-3.5 rounded-full text-sm font-semibold text-white shadow-[0_4px_16px_rgba(0,0,0,0.18)]"
                     style={{ background: 'linear-gradient(135deg, #6B1428, #8B2540)' }}
                   >
@@ -238,7 +268,7 @@ export function ProfilePhotoHero({
                   {onShortlist ? (
                     <button
                       type="button"
-                      onClick={onShortlist}
+                      onClick={(e) => { e.stopPropagation(); onShortlist(); }}
                       disabled={shortlistDisabled}
                       aria-label={shortlisted ? 'Shortlisted' : 'Shortlist'}
                       className={`${frostBtn} ${shortlisted ? 'text-[#F59E0B]' : ''}`}
@@ -249,7 +279,7 @@ export function ProfilePhotoHero({
                   {onShare ? (
                     <button
                       type="button"
-                      onClick={onShare}
+                      onClick={(e) => { e.stopPropagation(); onShare(); }}
                       disabled={shareDisabled}
                       aria-label="Share profile"
                       className={frostBtn}
@@ -263,9 +293,9 @@ export function ProfilePhotoHero({
           </div>
         ) : null}
 
-        {/* Soft fade so overlapping sheet blends — no identity text on Tal card */}
+        {/* Soft fade so overlapping sheet blends */}
         {datingCard ? (
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/35 to-transparent pointer-events-none z-[1]" />
+          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/50 via-black/20 to-transparent pointer-events-none z-[1]" />
         ) : (
           <>
             <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none z-[1]" />

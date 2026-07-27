@@ -7,7 +7,7 @@ import {
   Heart, MapPin, Briefcase, GraduationCap,
   LogOut, Settings, Sparkles, Share2, Flag, MoreHorizontal, BookmarkPlus,
   X, UserX, ChevronLeft, ChevronDown, Eye, Handshake,
-  User, Check, BadgeCheck, MessageCircle, Info,
+  User, Check, BadgeCheck, MessageCircle, ShieldCheck,
 } from 'lucide-react';
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar, NavbarUtils, HeaderUserAvatar, formatUserRoleLabel } from '../common/navbar';
@@ -48,11 +48,14 @@ import { ProfileViewSkeleton } from './ProfileViewSkeleton';
 import { ProfileChip, ProfileChipRow } from './ProfileChip';
 import { ProfileTrustCallout } from './ProfileTrustCallout';
 import { ProfilePwaFabBar, ProfilePwaStickyHeader } from './ProfilePwaStoryChrome';
+import { ProfilePwaActionSheet } from './ProfilePwaActionSheet';
+import { ProfilePhotoLightbox } from './ProfilePhotoLightbox';
+import { ProfileCompactIdentityHeader } from './ProfileCompactIdentityHeader';
+import { ProfileCompactDossierIntro } from './ProfileCompactDossierIntro';
 import { ProfileStoryPromptStack } from './ProfileStoryPrompts';
 import { ProfileGlanceStrip } from './ProfileGlanceStrip';
 import { ProfileCareerTimeline } from './ProfileCareerTimeline';
 import { ProfileInsightCardRow } from './ProfileInsightCards';
-import { ProfileTrustSeal } from './ProfileTrustShare';
 import { ProfileNextMatchBar } from './ProfileNextMatchBar';
 import {
   buildProfileNavState,
@@ -72,6 +75,8 @@ import {
 import {
   PROFILE_SECTION_META,
   buildDefaultOpenSections,
+  buildCompactPwaOpenSections,
+  expandAllSections,
   displayOrPending,
   normalizeSectionHash,
   sectionDomId,
@@ -116,6 +121,43 @@ function SectionHeading({ children }) {
     <h4 className={`text-base font-semibold ${textBody} tracking-wide mb-3`}>
       {children}
     </h4>
+  );
+}
+
+function VerificationBadgeButton({
+  verified = false,
+  compact = false,
+  onClick,
+  children = null,
+}) {
+  const hasCustomChildren = children != null;
+  const copy = hasCustomChildren ? children : (verified ? 'Verified' : 'Verification pending');
+  const iconClass = hasCustomChildren
+    ? 'w-5.5 h-5.5'
+    : compact
+      ? 'w-4 h-4'
+      : 'w-4.5 h-4.5';
+  const toneClass = hasCustomChildren
+    ? 'bg-transparent text-[#22C55E] dark:text-[#86EFAC]'
+    : verified
+      ? 'bg-[#22C55E14] text-[#166534] dark:bg-[#22C55E20] dark:text-[#86EFAC]'
+      : 'bg-[#F3F4F6] text-[#6B7280] dark:bg-[#2d3148] dark:text-[#9CA3AF]';
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex items-center gap-1.5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] ${toneClass} ${compact
+        ? (hasCustomChildren ? 'h-auto w-auto justify-center rounded-none bg-transparent text-[#22C55E] dark:text-[#86EFAC] p-0 gap-0 shadow-none' : 'px-2.5 py-1 text-xs font-semibold')
+        : 'px-2.5 py-1 text-sm font-medium'}`}
+      aria-label="Show verification details"
+    >
+      {verified ? (
+        <BadgeCheck className={`${iconClass} flex-shrink-0`} />
+      ) : (
+        <ShieldCheck className={`${iconClass} flex-shrink-0`} />
+      )}
+      {hasCustomChildren ? copy : <span>{copy}</span>}
+    </button>
   );
 }
 
@@ -383,28 +425,22 @@ export function ProfileViewScreen() {
   const moreRef = useRef(null);
   const compactMoreRef = useRef(null);
   const profileMenuRef = useRef(null);
-  const verificationHintRef = useRef(null);
   const interestArmTimerRef = useRef(null);
   const commitInterestRef = useRef(null);
   const interestCommitInFlightRef = useRef(false);
   const mainScrollRef = useRef(null);
   const heroSentinelRef = useRef(null);
+  const lastScrollTopRef = useRef(0);
   const [stickyHeaderVisible, setStickyHeaderVisible] = useState(false);
+  const [fabHidden, setFabHidden] = useState(false);
+  const [photoGalleryOpen, setPhotoGalleryOpen] = useState(false);
+  const [interestPulseKey, setInterestPulseKey] = useState(0);
 
   const [photoIndex, setPhotoIndex] = useState(0);
   const [openSections, setOpenSections] = useState(() => buildDefaultOpenSections());
-  const storyPromptCollapseAppliedRef = useRef(false);
   const toggleSection = (id) => {
     setOpenSections((prev) => ({ ...prev, [id]: !prev[id] }));
   };
-
-  // Phase 2: on PWA, collapse About / Preferences — story prompts surface bio + looking-for;
-  // full sections stay one tap / jump away (no fields dropped).
-  useEffect(() => {
-    if (!isCompact || storyPromptCollapseAppliedRef.current) return;
-    storyPromptCollapseAppliedRef.current = true;
-    setOpenSections((prev) => ({ ...prev, about: false, preferences: false }));
-  }, [isCompact]);
 
   const jumpToSection = (sectionId) => {
     if (!sectionId) return;
@@ -445,8 +481,8 @@ export function ProfileViewScreen() {
   const [expiringShareUrl, setExpiringShareUrl] = useState('');
   const [shareError, setShareError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [verificationSheetOpen, setVerificationSheetOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const [showVerificationHint, setShowVerificationHint] = useState(false);
   const [denied, setDenied] = useState(false);
   const [interestDenied, setInterestDenied] = useState(false);
   const [hideConfirmOpen, setHideConfirmOpen] = useState(false);
@@ -466,6 +502,10 @@ export function ProfileViewScreen() {
   const [similarLoading, setSimilarLoading] = useState(false);
   const selectedProfileId = location.state?.profileId || extractProfileIdFromSlugParam(slug);
 
+  useEffect(() => {
+    setOpenSections(isCompact ? buildCompactPwaOpenSections() : buildDefaultOpenSections());
+  }, [isCompact, selectedProfileId]);
+
   // Tal: sticky mini-header only after hero scrolls away
   useEffect(() => {
     if (!isCompact || loading || !profile) {
@@ -483,6 +523,31 @@ export function ProfileViewScreen() {
     return () => io.disconnect();
   }, [isCompact, loading, profile?.id]);
 
+  // Hide FAB while scrolling down through dossier; show when scrolling up or near top.
+  useEffect(() => {
+    if (!isCompact) {
+      setFabHidden(false);
+      return undefined;
+    }
+    const root = mainScrollRef.current;
+    if (!root) return undefined;
+    lastScrollTopRef.current = root.scrollTop;
+    const onScroll = () => {
+      const scrollTop = root.scrollTop;
+      const delta = scrollTop - lastScrollTopRef.current;
+      if (scrollTop < 48) {
+        setFabHidden(false);
+      } else if (delta > 10) {
+        setFabHidden(true);
+      } else if (delta < -10) {
+        setFabHidden(false);
+      }
+      lastScrollTopRef.current = scrollTop;
+    };
+    root.addEventListener('scroll', onScroll, { passive: true });
+    return () => root.removeEventListener('scroll', onScroll);
+  }, [isCompact, profile?.id]);
+
   const displayName = user?.fullName || user?.name || 'User';
   const displayInitials = displayName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
@@ -492,13 +557,11 @@ export function ProfileViewScreen() {
       const inCompactMore = compactMoreRef.current && compactMoreRef.current.contains(e.target);
       if (!inDesktopMore && !inCompactMore) setMoreOpen(false);
       if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) setProfileMenuOpen(false);
-      if (verificationHintRef.current && !verificationHintRef.current.contains(e.target)) setShowVerificationHint(false);
     };
     const onKeyDown = (e) => {
       if (e.key !== 'Escape') return;
       setMoreOpen(false);
       setProfileMenuOpen(false);
-      setShowVerificationHint(false);
     };
     document.addEventListener('mousedown', handler);
     document.addEventListener('keydown', onKeyDown);
@@ -759,11 +822,22 @@ export function ProfileViewScreen() {
           || ''}${profile.educations[0].collegeName ? `, ${profile.educations[0].collegeName}` : ''}`.trim().replace(/^,\s*/, '')
       : null;
 
-    const occupationPrimary = [cleanText(profile.occupation), formatFullLocation({
+    const occupationTitle = cleanText(profile.occupation) || cleanText(profile.designation) || null;
+
+    const companyPrimary = cleanText(profile.employments?.[0]?.companyName) || null;
+
+    const workLocation = formatFullLocation({
       city: profile.workCity, cityOther: profile.workCityOther,
       state: profile.workState, stateOther: profile.workStateOther,
       country: profile.workCountry, countryOther: profile.workCountryOther,
-    })].filter(Boolean).join(', ');
+    }) || '';
+
+    const occupationPrimary = [occupationTitle, workLocation].filter(Boolean).join(', ');
+
+    const primaryEmployment = Array.isArray(profile.employments) ? profile.employments[0] : null;
+    const incomePrimary = primaryEmployment
+      ? formatMoney(primaryEmployment.annualIncome, primaryEmployment.annualIncomeCurrency)
+      : formatMoney(profile.annualIncome, profile.annualIncomeCurrency);
 
     // Determine photo visibility + presence privacy (shared Phase 1 helpers)
     const photoVisibility = resolveProfilePhotoVisibility(profile);
@@ -781,6 +855,7 @@ export function ProfileViewScreen() {
       phoneVerified,
       emailVerified,
       profileCompletionScore,
+      verificationStatus: profile.verificationStatus,
     });
     const managedByCommunity =
       ownerUser?.referredByManager?.groupName
@@ -813,12 +888,18 @@ export function ProfileViewScreen() {
       relativesByCategory: rels,
       educationPrimary,
       occupationPrimary,
+      occupationTitle,
+      companyPrimary,
+      workLocation,
+      incomePrimary,
       photoVisibility,
       showLastSeen,
       lastSeenAt,
       profileCompletionScore,
       phoneVerified: verification.phoneVerified,
       emailVerified: verification.emailVerified,
+      verificationStatus: verification.verificationStatus,
+      aadhaarApproved: verification.aadhaarApproved,
       verified: verification.verified,
       verificationHint: verification.verificationHint,
       unmetVerificationChecks: verification.unmetVerificationChecks,
@@ -900,6 +981,7 @@ export function ProfileViewScreen() {
       const result = await setProfileInteraction(expectedProfileId, 'INTEREST', nextActive);
       if (profile?.id !== expectedProfileId) return;
       applyInteractionStatus(interactionSetters, result);
+      if (nextActive) setInterestPulseKey((k) => k + 1);
     } catch (err) {
       console.error('Failed to update interest:', err?.response?.data?.message || err.message);
       notifyActionError(err);
@@ -954,6 +1036,7 @@ export function ProfileViewScreen() {
       const result = await setProfileInteraction(profileId, 'INTEREST', true);
       if (profile?.id !== profileId) return;
       applyInteractionStatus(interactionSetters, result);
+      setInterestPulseKey((k) => k + 1);
     } catch (err) {
       console.error('Failed to accept interest:', err?.response?.data?.message || err.message);
       notifyActionError(err);
@@ -1281,20 +1364,25 @@ export function ProfileViewScreen() {
     return fromSimilar?.photo || null;
   })();
 
-  const goToQueuedProfile = (entry) => {
+  const goToQueuedProfile = (entry, { queueAdvanced = false } = {}) => {
     if (!entry?.id) return;
     navigate(buildProfilePath(entry.name, entry.id), {
       state: buildProfileNavState({
         profileId: entry.id,
         matchQueue,
         matchQueueSource: matchQueueResolved.source,
-        preserve: location.state,
+        preserve: {
+          ...(location.state && typeof location.state === 'object' ? location.state : {}),
+          ...(queueAdvanced ? { queueAdvanced: true } : {}),
+        },
       }),
     });
   };
 
-  const goToNextMatch = () => goToQueuedProfile(nextMatch);
+  const goToNextMatch = () => goToQueuedProfile(nextMatch, { queueAdvanced: true });
   const goToPreviousMatch = () => goToQueuedProfile(previousMatch);
+  const canRewindProfile = Boolean(previousMatch) && Boolean(location.state?.queueAdvanced);
+  const chatUnlocked = interestSent && interestReceived;
 
   return (
     <div className={`flex min-h-[100dvh] max-h-[100dvh] overflow-hidden ${
@@ -1314,12 +1402,15 @@ export function ProfileViewScreen() {
             ].filter(Boolean).join(' · ')}
             avatarUrl={canShowPhotos && derived.photos?.[0] ? derived.photos[0] : null}
             verified={Boolean(derived?.verified)}
+            compatibilityPercent={!isOwnProfile && typeof compatibility === 'number' ? compatibility : null}
             isOwnProfile={isOwnProfile}
             visible={stickyHeaderVisible}
             onBack={() => (window.history.length > 1 ? navigate(-1) : navigate('/home'))}
             onEdit={() => navigate('/profile/me/edit')}
             onShare={handleShareProfile}
             onShortlist={handleShortlist}
+            onMessage={chatUnlocked ? () => navigate(`/chat/${profile.id}`) : null}
+            showMessage={chatUnlocked && user?.role !== 'CREATOR'}
             shortlisted={shortlisted}
             shareDisabled={blocked}
             shortlistDisabled={interactionLoading || hidden || blocked}
@@ -1423,7 +1514,7 @@ export function ProfileViewScreen() {
           ref={mainScrollRef}
           className={`flex-1 overflow-y-auto overscroll-y-contain lg:pb-6 ${
             isCompact
-              ? 'px-0 pt-0 pb-[max(11rem,calc(9.5rem+env(safe-area-inset-bottom)))]'
+              ? 'px-0 pt-0 pb-[max(12.5rem,calc(10.5rem+env(safe-area-inset-bottom)))] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden'
               : 'p-3 sm:p-6 pb-[max(11rem,calc(9.5rem+env(safe-area-inset-bottom)))]'
           }`}
           initial={reducedMotion ? false : { opacity: 0, y: 8 }}
@@ -1477,13 +1568,14 @@ export function ProfileViewScreen() {
                 education={derived.educationPrimary}
                 verified={Boolean(derived?.verified)}
                 online={Boolean(resolvedOnlineStatus)}
-                compatibility={!isOwnProfile ? compatibility : null}
+                compatibility={null}
                 datingCard={isCompact}
-                canRewind={Boolean(previousMatch)}
-                onRewind={previousMatch ? goToPreviousMatch : null}
+                canRewind={canRewindProfile}
+                onRewind={canRewindProfile ? goToPreviousMatch : null}
                 onBack={isCompact ? () => (window.history.length > 1 ? navigate(-1) : navigate('/home')) : null}
-                onShare={isCompact ? handleShareProfile : null}
-                onShortlist={isCompact && !isOwnProfile ? handleShortlist : null}
+                onPhotoOpen={isCompact && canShowPhotos && derived.photos?.length ? () => setPhotoGalleryOpen(true) : null}
+                onShare={isCompact && !isOwnProfile && !stickyHeaderVisible ? handleShareProfile : null}
+                onShortlist={isCompact && !isOwnProfile && !stickyHeaderVisible ? handleShortlist : null}
                 shortlisted={shortlisted}
                 shareDisabled={blocked}
                 shortlistDisabled={interactionLoading || hidden || blocked}
@@ -1506,31 +1598,29 @@ export function ProfileViewScreen() {
               >
 
               {isCompact ? (
-                <div className="flex flex-col gap-1.5">
-                  <h2 className="text-[1.65rem] font-bold text-[#1A1A1A] dark:text-[#e8e9f3] leading-tight flex items-center gap-2 min-w-0">
-                    <span className="truncate">
-                      {derived.fullName}{derived.age ? `, ${derived.age}` : ''}
-                    </span>
-                    {derived?.verified ? (
-                      <BadgeCheck className="w-6 h-6 flex-shrink-0 text-[#22C55E]" aria-label="Verified" />
-                    ) : null}
-                  </h2>
-                  {(derived.occupationPrimary || cleanText(profile.designation) || derived.location) ? (
-                    <p className="text-[15px] text-[#4B5563] dark:text-[#9CA3AF] leading-snug">
-                      {[derived.occupationPrimary || cleanText(profile.designation), derived.location]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
-                  ) : null}
-                  {derived.educationPrimary ? (
-                    <div className="flex items-start gap-2 mt-2 pt-3 border-t border-[#E5E7EB] dark:border-[#2d3148]">
-                      <GraduationCap className="w-4 h-4 text-[#6B7280] mt-0.5 flex-shrink-0" />
-                      <p className="text-sm text-[#374151] dark:text-[#9CA3AF] leading-snug">
-                        {derived.educationPrimary}
-                      </p>
-                    </div>
-                  ) : null}
-                </div>
+                <ProfileCompactIdentityHeader
+                  fullName={derived.fullName}
+                  age={derived.age}
+                  occupationTitle={derived.occupationTitle || cleanText(profile.designation)}
+                  companyName={derived.companyPrimary}
+                  workLocation={derived.workLocation || null}
+                  compatibilityPercent={compatibility}
+                  verified={Boolean(derived?.verified)}
+                  showCompatibility={!isOwnProfile && typeof compatibility === 'number'}
+                  online={Boolean(resolvedOnlineStatus)}
+                  lastSeenAt={derived?.lastSeenAt}
+                  showPresence={canRenderPresenceBadge}
+                  profileManagement={derived?.profileManagement}
+                  managedByCommunity={derived?.managedByCommunity}
+                  trustMetaTitle={[
+                    derived?.profileManagement?.title,
+                    derived?.managedByCommunity
+                      ? `Profile referred via ${derived.managedByCommunity}`
+                      : null,
+                  ].filter(Boolean).join(' · ')}
+                  onCompatibilityClick={() => jumpToSection('compatibility')}
+                  onVerificationClick={() => setVerificationSheetOpen(true)}
+                />
               ) : null}
 
               <ProfileGlanceStrip
@@ -1538,6 +1628,8 @@ export function ProfileViewScreen() {
                 embedded={isCompact}
                 title={t('profileView.atAGlance')}
                 ageLabel={displayOrPending(derived.age ? `${derived.age} yrs` : null)}
+                incomeLabel={isCompact ? displayOrPending(derived.incomePrimary) : null}
+                onJumpIncome={isCompact ? () => jumpToSection('career') : undefined}
                 height={displayOrPending(cleanText(profile.height))}
                 diet={displayOrPending(cleanText(profile.diet))}
                 complexion={displayOrPending(cleanText(profile.complexion))}
@@ -1788,17 +1880,6 @@ export function ProfileViewScreen() {
               </CollapsibleSection>
               </div>
 
-              {isCompact && (
-                <ProfileTrustSeal
-                  verified={Boolean(derived?.verified)}
-                  verificationMeaning={derived?.verificationMeaning}
-                  verificationHintTitle={derived?.verificationHintTitle}
-                  unmetVerificationChecks={derived?.unmetVerificationChecks || []}
-                  isOwnProfile={isOwnProfile}
-                  onVerify={() => navigate('/settings')}
-                />
-              )}
-
               <div className='hidden lg:flex bg-white dark:bg-[#1c1f2e] rounded-2xl p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] flex-col gap-3'>
                 {hidden ? (
                   <div className='flex items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#252a3f] px-3 py-2.5'>
@@ -1983,7 +2064,7 @@ export function ProfileViewScreen() {
                 )}
               </div>
 
-              <div className='bg-white dark:bg-[#1c1f2e] rounded-2xl p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.05)]'>
+              <div className={`${isCompact ? 'hidden' : ''} bg-white dark:bg-[#1c1f2e] rounded-2xl p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.05)]`}>
                 <div className='flex justify-end gap-2'>
                   <div className='relative' ref={moreRef}>
                     <button
@@ -2035,71 +2116,23 @@ export function ProfileViewScreen() {
             ) : null}
 
             <div className={`lg:col-span-3 flex flex-col gap-4 sm:gap-5 order-2 ${isCompact ? 'px-3' : ''}`}>
-              <div className='bg-white dark:bg-[#1c1f2e] rounded-3xl p-5 sm:p-6 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] border border-[#E5E7EB] dark:border-[#2d3148]'>
+              {isCompact ? (
+                <ProfileCompactDossierIntro
+                  onExpandAll={() => setOpenSections(expandAllSections())}
+                  onJump={jumpToSection}
+                  expandLabel={t('profileView.expandAll', { defaultValue: 'Expand all' })}
+                />
+              ) : null}
+              <div className={`bg-white dark:bg-[#1c1f2e] rounded-3xl p-5 sm:p-6 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] border border-[#E5E7EB] dark:border-[#2d3148] ${isCompact ? 'hidden' : ''}`}>
                 <div className='flex items-start justify-between mb-4'>
                   <div>
                     <p className={`text-xs font-semibold uppercase tracking-wide text-[#9CA3AF] mb-1 ${isCompact ? 'hidden' : ''}`}>{t('profileView.profileDetails')}</p>
                     <div className='flex items-center gap-2 flex-wrap'>
                       <h2 className={`text-[#4A0D1C] dark:text-[#e8e9f3] text-xl sm:text-2xl font-semibold ${isCompact ? 'sr-only' : ''}`}>{derived.title} {derived.fullName}</h2>
-                      {derived?.verified ? (
-                        <div className="flex items-center gap-1.5">
-                          <BadgeCheck
-                            className="w-5 h-5 flex-shrink-0 text-white fill-[#22C55E]"
-                            aria-label="Verified"
-                            title={derived.verificationMeaning || derived.verificationHint || 'Verified'}
-                          />
-                          <span className="text-sm font-medium text-[#22C55E]">Verified</span>
-                        </div>
-                      ) : (
-                        <div className='relative inline-flex items-center gap-1.5' ref={verificationHintRef}>
-                          {isOwnProfile ? (
-                            <button
-                              type='button'
-                              onClick={() => navigate('/settings')}
-                              className='text-sm font-medium text-[#6B1428] dark:text-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325] px-2.5 py-1 rounded-full hover:bg-[#6B142820] transition-colors'
-                            >
-                              Verify Profile
-                            </button>
-                          ) : (
-                            <div className='flex items-center gap-1 bg-[#F3F4F6] dark:bg-[#2d3148] px-2.5 py-1 rounded-full'>
-                              <span className='text-sm font-medium text-[#6B7280] dark:text-[#9CA3AF]'>Verification pending</span>
-                            </div>
-                          )}
-                          <button
-                            type='button'
-                            onClick={() => setShowVerificationHint((v) => !v)}
-                            className='text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#4B5563] dark:hover:text-[#e8e9f3] transition-colors p-1'
-                            aria-label='Show verification details'
-                            title={derived?.verificationHint}
-                          >
-                            <Info className='w-4 h-4' />
-                          </button>
-                          <AnimatePresence>
-                            {showVerificationHint && (
-                              <motion.div
-                                initial={{ opacity: 0, y: -6, scale: 0.98 }}
-                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                                className='absolute top-full mt-1 left-0 z-20 w-72 rounded-xl border border-[#E5E7EB] dark:border-[#3d4460] bg-white dark:bg-[#252a3f] p-3 shadow-[0px_8px_24px_rgba(0,0,0,0.12)]'
-                              >
-                                <p className='text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] mb-1.5'>
-                                  {derived?.verificationHintTitle || 'Still needed for contact verification'}
-                                </p>
-                                <p className='text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-2 leading-relaxed'>
-                                  {derived?.verificationMeaning}
-                                </p>
-                                <ul className='space-y-1.5'>
-                                  {(derived?.unmetVerificationChecks || []).map((item) => (
-                                    <li key={item} className='text-sm text-[#374151] dark:text-[#e8e9f3] leading-5'>
-                                      - {item}
-                                    </li>
-                                  ))}
-                                </ul>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                      )}
+                      <VerificationBadgeButton
+                        verified={Boolean(derived?.verified)}
+                        onClick={() => setVerificationSheetOpen(true)}
+                      />
                       {derived?.profileManagement?.label && (
                         <div
                           className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#6B142812] dark:bg-[#E8D5A325]"
@@ -2552,24 +2585,21 @@ export function ProfileViewScreen() {
       {!isOwnProfile && (
         isCompact ? (
           <ProfilePwaFabBar
-            compactMoreRef={compactMoreRef}
-            moreOpen={moreOpen}
-            setMoreOpen={setMoreOpen}
             interestArm={interestArm}
             clearInterestArm={clearInterestArm}
             confirmArmedInterest={confirmArmedInterest}
             interactionLoading={interactionLoading}
-            armHintSend={t('profileView.armHintSend')}
-            armHintRevoke={t('profileView.armHintRevoke')}
             armCancel={t('profileView.armCancel')}
             armConfirmSend={t('profileView.armConfirmSend')}
             armConfirmRevoke={t('profileView.armConfirmRevoke')}
             armSending={t('profileView.armSending')}
             armRemoving={t('profileView.armRemoving')}
-            onDismiss={() => (window.history.length > 1 ? navigate(-1) : navigate('/home'))}
+            onHideProfile={handleHideProfile}
+            onUnhideProfile={handleUnhideProfile}
+            hideProfileDisabled={interactionLoading || blocked}
             showMessage={user?.role !== 'CREATOR'}
             onMessage={() => navigate(`/chat/${profile.id}`)}
-            messageDisabled={blocked || hidden || !(interestSent && interestReceived)}
+            messageDisabled={blocked || hidden || !chatUnlocked}
             interestReceived={interestReceived}
             interestSent={interestSent}
             interestAccepted={interestAccepted}
@@ -2578,20 +2608,10 @@ export function ProfileViewScreen() {
             onAcceptInterest={handleAcceptInterest}
             onToggleInterest={() => armInterestConfirm(!interestSent)}
             blocked={blocked}
-            hidden={hidden}
-            liked={liked}
-            onLike={handleLike}
-            likeBurst={likeBurst}
-            likeLabel={t('profileView.likeLabel')}
-            likedLabel={t('profileView.likedLabel')}
-            onBlock={requestBlockToggle}
-            onReport={() => setReportOpen(true)}
-            reportDisabled={blocked}
-            blockLoading={blockLoading}
-            isBlocked={blocked}
-            blockLabel={t('profileView.blockProfile')}
-            unblockLabel={t('profileView.unblockProfile')}
-            reportLabel={t('profileView.reportProfile')}
+            profileHidden={hidden}
+            barHidden={fabHidden && !interestArm && !moreOpen}
+            interestPulseKey={interestPulseKey}
+            onOpenMore={() => setMoreOpen(true)}
             moreLabel={t('profileView.more')}
           />
         ) : (
@@ -2739,6 +2759,55 @@ export function ProfileViewScreen() {
         )
       )}
 
+      {isCompact && canShowPhotos && derived.photos?.length ? (
+        <ProfilePhotoLightbox
+          open={photoGalleryOpen}
+          photos={derived.photos}
+          photoIndex={photoIndex}
+          onPhotoIndexChange={setPhotoIndex}
+          onClose={() => setPhotoGalleryOpen(false)}
+          fullName={derived.fullName}
+        />
+      ) : null}
+
+      {isCompact && !isOwnProfile ? (
+        <ProfilePwaActionSheet
+          open={moreOpen}
+          onClose={() => setMoreOpen(false)}
+          title={t('profileView.more', { defaultValue: 'More options' })}
+          cancelLabel={t('profileView.armCancel')}
+          actions={[
+            {
+              id: 'hide',
+              label: hidden ? 'Unhide' : 'Hide profile',
+              description: hidden ? 'Show again in search' : 'Remove from your search results',
+              icon: <Eye className="w-4 h-4" />,
+              tone: hidden ? 'default' : 'danger',
+              disabled: interactionLoading || blocked,
+              onPress: hidden ? handleUnhideProfile : handleHideProfile,
+            },
+            {
+              id: 'block',
+              label: blocked ? t('profileView.unblockProfile') : t('profileView.blockProfile'),
+              description: blocked ? 'Restore messaging and actions' : 'Stop all contact from this profile',
+              icon: <UserX className="w-4 h-4" />,
+              tone: blocked ? 'default' : 'danger',
+              disabled: blockLoading,
+              onPress: requestBlockToggle,
+            },
+            {
+              id: 'report',
+              label: t('profileView.reportProfile'),
+              description: 'Tell us if something feels wrong',
+              icon: <Flag className="w-4 h-4" />,
+              tone: 'danger',
+              disabled: blocked,
+              onPress: () => setReportOpen(true),
+            },
+          ]}
+        />
+      ) : null}
+
       <ProfileBottomSheet
         open={blockConfirmOpen}
         onClose={() => setBlockConfirmOpen(false)}
@@ -2767,6 +2836,136 @@ export function ProfileViewScreen() {
             {blockLoading ? 'Updating...' : blocked ? 'Unblock' : 'Block'}
           </button>
         </div>
+      </ProfileBottomSheet>
+
+      <ProfileBottomSheet
+        open={verificationSheetOpen}
+        onClose={() => setVerificationSheetOpen(false)}
+        title={derived?.verified ? 'Verification details' : 'Profile verification'}
+        labelledBy='profile-verification-sheet-title'
+      >
+        <div className={`rounded-3xl border p-4 sm:p-5 ${
+          derived?.verified
+            ? 'border-[#BBF7D0] bg-[#F0FDF4] dark:border-[#1f5130] dark:bg-[#122119]'
+            : 'border-[#E8DDD4] bg-[#FDF8F3] dark:border-[#2d3148] dark:bg-[#252a3f]'
+        }`}>
+          <div className='flex items-start gap-3'>
+            <span className={`mt-0.5 flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl ${
+              derived?.verified
+                ? 'bg-[#22C55E] text-white'
+                : 'bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3]'
+            }`}>
+              {derived?.verified ? <BadgeCheck className='w-6 h-6' /> : <ShieldCheck className='w-6 h-6' />}
+            </span>
+            <div className='min-w-0 flex-1'>
+              <p className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${
+                derived?.verified
+                  ? 'bg-[#DCFCE7] text-[#166534] dark:bg-[#163227] dark:text-[#86EFAC]'
+                  : 'bg-white/80 text-[#6B1428] dark:bg-[#1c1f2e] dark:text-[#E8D5A3]'
+              }`}>
+                {derived?.verified ? 'Verified' : 'Pending'}
+              </p>
+              <h4 className='mt-2 text-lg font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]'>
+                {derived?.verified ? 'This profile is fully verified' : 'Complete these checks to verify the profile'}
+              </h4>
+              {!derived?.verified ? (
+                <p className='mt-1.5 text-sm text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed'>
+                  Verification on WaniConnect requires profile completion, phone OTP, email OTP, and masked Aadhaar approval.
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </div>
+
+        <div className='mt-4 grid grid-cols-1 gap-3'>
+          <div className='rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] bg-white dark:bg-[#252a3f] p-4'>
+            <p className='text-xs font-semibold uppercase tracking-wide text-[#9CA3AF] mb-3'>Verification checklist</p>
+            <div className='space-y-3'>
+              {[
+                {
+                  label: 'Profile completed',
+                  ok: Number(derived?.profileCompletionScore) >= 100,
+                  detail: `${Math.round(Number(derived?.profileCompletionScore) || 0)}% completed`,
+                },
+                {
+                  label: 'Phone OTP verified',
+                  ok: Boolean(derived?.phoneVerified),
+                  detail: derived?.phoneVerified ? 'Confirmed' : 'Still pending',
+                },
+                {
+                  label: 'Email OTP verified',
+                  ok: Boolean(derived?.emailVerified),
+                  detail: derived?.emailVerified ? 'Confirmed' : 'Still pending',
+                },
+                {
+                  label: 'Masked Aadhaar approved',
+                  ok: Boolean(derived?.aadhaarApproved),
+                  detail:
+                    derived?.verificationStatus === 'PENDING_REVIEW'
+                      ? 'Submitted, awaiting admin review'
+                      : derived?.verificationStatus === 'REJECTED'
+                        ? 'Rejected, upload again'
+                        : derived?.verificationStatus === 'ON_HOLD'
+                          ? 'On hold'
+                          : derived?.verificationStatus === 'APPROVED'
+                            ? 'Approved by admin'
+                            : 'Upload and submit for review',
+                },
+              ].map((item) => (
+                <div key={item.label} className='flex items-center justify-between gap-3'>
+                  <div className='min-w-0 flex items-center gap-3'>
+                    <span className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${
+                      item.ok
+                        ? 'bg-[#DCFCE7] text-[#166534] dark:bg-[#163227] dark:text-[#86EFAC]'
+                        : 'bg-[#F3F4F6] text-[#6B7280] dark:bg-[#1c1f2e] dark:text-[#9CA3AF]'
+                    }`}>
+                      {item.ok ? <Check className='w-4 h-4' /> : <X className='w-4 h-4' />}
+                    </span>
+                    <div className='min-w-0'>
+                      <p className='text-sm font-medium text-[#1A1A1A] dark:text-[#e8e9f3]'>{item.label}</p>
+                      <p className='text-xs text-[#9CA3AF]'>{item.detail}</p>
+                    </div>
+                  </div>
+                  <span className={`text-xs font-semibold ${
+                    item.ok ? 'text-[#166534] dark:text-[#86EFAC]' : 'text-[#6B7280] dark:text-[#9CA3AF]'
+                  }`}>
+                    {item.ok ? 'Done' : 'Pending'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {!derived?.verified && (derived?.unmetVerificationChecks || []).length > 0 ? (
+            <div className='rounded-2xl border border-[#F3E8D8] dark:border-[#3d4460] bg-[#FFFBF5] dark:bg-[#1c1f2e] p-4'>
+              <p className='text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] mb-2'>
+                {derived?.verificationHintTitle || 'What is still missing'}
+              </p>
+              <ul className='space-y-2'>
+                {(derived?.unmetVerificationChecks || []).map((item) => (
+                  <li key={item} className='flex items-start gap-2 text-sm text-[#374151] dark:text-[#e8e9f3] leading-5'>
+                    <span className='mt-1 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#6B1428] dark:bg-[#E8D5A3]' />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </div>
+
+        {isOwnProfile && !derived?.verified ? (
+          <button
+            type='button'
+            onClick={() => {
+              setVerificationSheetOpen(false);
+              navigate('/settings');
+            }}
+            className='mt-4 inline-flex w-full justify-center min-h-[48px] items-center rounded-2xl px-4 text-sm font-semibold text-white'
+            style={{ background: PRIMARY_BTN_GRADIENT }}
+          >
+            Verify Profile
+          </button>
+        ) : null}
       </ProfileBottomSheet>
 
       <ProfileBottomSheet

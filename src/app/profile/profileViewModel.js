@@ -153,12 +153,61 @@ export function formatPresenceLabel({ online, lastSeenAt } = {}) {
   return formatLastSeenLabel(lastSeenAt);
 }
 
+/** Compact PWA chip: `10m ago` / `Active` (no "Last seen" prefix). */
+export function formatCompactPresenceLabel({ online, lastSeenAt } = {}) {
+  if (online) return 'Active';
+  if (!lastSeenAt) return 'Recently';
+  const date = new Date(lastSeenAt);
+  if (Number.isNaN(date.getTime())) return 'Recently';
+
+  const diffMs = Date.now() - date.getTime();
+  const mins = Math.floor(diffMs / (1000 * 60));
+  if (mins < 1) return 'Just now';
+  if (mins < 60) return `${mins}m ago`;
+
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
 /**
- * Contact + completeness verification (NOT government / photo ID).
+ * Short management label for compact trust meta line.
+ * Self-managed → "Self"; family-managed → "Parent manages", etc.
+ */
+export function formatCompactManagementLabel(profileManagement) {
+  if (!profileManagement) return 'Self';
+  if (profileManagement.isSelf) return 'Self';
+  const label = String(profileManagement.label || '').trim();
+  const match = /^Managed by (.+)$/i.exec(label);
+  if (match?.[1]) return `${match[1]} manages`;
+  return label || 'Family manages';
+}
+
+/**
+ * Dot-separated trust meta: `Self · Via Ladshakhiya Wani`.
+ */
+export function buildCompactTrustMetaLine({ profileManagement, managedByCommunity } = {}) {
+  const parts = [formatCompactManagementLabel(profileManagement)];
+  const community = String(managedByCommunity || '').trim();
+  if (community) parts.push(`Via ${community}`);
+  return parts.join(' · ');
+}
+
+/**
+ * Full profile verification:
+ * - 100% profile completion
+ * - phone OTP verified
+ * - email OTP verified
+ * - masked Aadhaar approved by admin
  * @param {{
  *   phoneVerified?: boolean,
  *   emailVerified?: boolean,
  *   profileCompletionScore?: number,
+ *   verificationStatus?: string | null,
  *   isOwnProfile?: boolean,
  * }} input
  */
@@ -166,7 +215,9 @@ export function resolveProfileVerification(input = {}) {
   const phoneVerified = Boolean(input.phoneVerified);
   const emailVerified = Boolean(input.emailVerified);
   const profileCompletionScore = Number(input.profileCompletionScore) || 0;
-  const verified = profileCompletionScore >= 100 && phoneVerified && emailVerified;
+  const verificationStatus = String(input.verificationStatus || '').toUpperCase();
+  const aadhaarApproved = verificationStatus === 'APPROVED';
+  const verified = profileCompletionScore >= 100 && phoneVerified && emailVerified && aadhaarApproved;
 
   const unmetVerificationChecks = [];
   if (profileCompletionScore < 100) {
@@ -174,30 +225,43 @@ export function resolveProfileVerification(input = {}) {
   }
   if (!phoneVerified) unmetVerificationChecks.push('Phone is not OTP verified');
   if (!emailVerified) unmetVerificationChecks.push('Email is not OTP verified');
+  if (!aadhaarApproved) {
+    if (verificationStatus === 'PENDING_REVIEW') {
+      unmetVerificationChecks.push('Masked Aadhaar is under admin review');
+    } else if (verificationStatus === 'REJECTED') {
+      unmetVerificationChecks.push('Masked Aadhaar needs re-upload and approval');
+    } else if (verificationStatus === 'ON_HOLD') {
+      unmetVerificationChecks.push('Masked Aadhaar verification is on hold');
+    } else {
+      unmetVerificationChecks.push('Masked Aadhaar is not admin approved');
+    }
+  }
 
   const badgeLabel = verified
     ? 'Verified'
     : (input.isOwnProfile ? 'Verify Profile' : 'Verification pending');
 
   const hintTitle = verified
-    ? 'Contact verified'
-    : 'Still needed for contact verification';
+    ? 'Fully verified'
+    : 'Still needed for full verification';
 
   const verificationHint = verified
-    ? 'Contact verified: profile is 100% complete with phone and email OTP. This is not photo or government ID verification.'
-    : `Verification pending: ${unmetVerificationChecks.join('; ')}. This checks profile completeness and contact OTP — not photo or government ID.`;
+    ? 'Fully verified: profile is 100% complete, phone and email are OTP verified, and masked Aadhaar has been approved.'
+    : `Verification pending: ${unmetVerificationChecks.join('; ')}. Full verification checks completion, contact OTPs, and masked Aadhaar approval.`;
 
   return {
     verified,
     phoneVerified,
     emailVerified,
     profileCompletionScore,
+    verificationStatus,
+    aadhaarApproved,
     unmetVerificationChecks,
     badgeLabel,
     hintTitle,
     verificationHint,
     meaning:
-      'Contact verification = 100% profile completion + phone OTP + email OTP. Not photo/ID verification.',
+      'Verified profile = 100% profile completion + phone OTP + email OTP + masked Aadhaar approved by admin.',
   };
 }
 

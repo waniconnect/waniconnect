@@ -15,8 +15,8 @@ export function resolveSocketOrigin() {
     return configured.replace(/\/$/, '');
   }
 
-  if (process.env.NODE_ENV === 'development') {
-    return getDevBackendOrigin();
+  if (process.env.NODE_ENV === 'development' && typeof window !== 'undefined') {
+    return window.location.origin;
   }
 
   return window.location.origin;

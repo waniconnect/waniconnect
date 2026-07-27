@@ -52,6 +52,13 @@ export function buildDefaultOpenSections() {
   return open;
 }
 
+/** PWA story-first: full dossier present but collapsed until the viewer expands. */
+export function buildCompactPwaOpenSections() {
+  const open = {};
+  for (const id of PROFILE_SECTION_IDS) open[id] = false;
+  return open;
+}
+
 export function expandAllSections() {
   const open = {};
   for (const id of PROFILE_SECTION_IDS) open[id] = true;

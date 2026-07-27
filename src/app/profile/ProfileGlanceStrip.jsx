@@ -6,11 +6,13 @@
 export function ProfileGlanceStrip({
   title = 'At a glance',
   ageLabel,
+  incomeLabel = null,
   height,
   diet,
   complexion,
   bloodGroup,
   onJumpAge,
+  onJumpIncome,
   onJumpLifestyle,
   onJumpHealth,
   glanceHint,
@@ -19,6 +21,10 @@ export function ProfileGlanceStrip({
   embedded = false,
   metaFacts = [],
 }) {
+  const showIncome = Boolean(incomeLabel);
+  const primaryValue = showIncome ? incomeLabel : ageLabel;
+  const primaryLabel = showIncome ? 'Income' : 'Age';
+  const onJumpPrimary = showIncome ? onJumpIncome : onJumpAge;
   const cellClass = compact && !embedded
     ? 'min-w-[4.75rem] flex-shrink-0 py-2 px-2.5 rounded-2xl bg-[#FDF8F3] dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148] text-center hover:bg-white dark:hover:bg-[#252a3f] transition-colors'
     : 'py-1.5 px-1 hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f] rounded-lg transition-colors text-center';
@@ -36,9 +42,9 @@ export function ProfileGlanceStrip({
       <div data-profile-story-shell="glance" className="pt-1">
         <p className="sr-only">{title}</p>
         <div className="grid grid-cols-3 divide-x divide-[#E5E7EB] dark:divide-[#2d3148] text-center border-t border-[#E5E7EB] dark:border-[#2d3148] pt-4">
-          <button type="button" onClick={onJumpAge} className={cellClass}>
-            <p className={valueClass}>{ageLabel}</p>
-            <p className={labelClass}>Age</p>
+          <button type="button" onClick={onJumpPrimary} className={cellClass}>
+            <p className={valueClass}>{primaryValue}</p>
+            <p className={labelClass}>{primaryLabel}</p>
           </button>
           <button type="button" onClick={onJumpLifestyle} className={cellClass}>
             <p className={valueClass}>{height}</p>
@@ -81,9 +87,9 @@ export function ProfileGlanceStrip({
 
       {compact ? (
         <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          <button type="button" onClick={onJumpAge} className={cellClass}>
-            <p className={valueClass}>{ageLabel}</p>
-            <p className={labelClass}>Age</p>
+          <button type="button" onClick={onJumpPrimary} className={cellClass}>
+            <p className={valueClass}>{primaryValue}</p>
+            <p className={labelClass}>{primaryLabel}</p>
           </button>
           <button type="button" onClick={onJumpLifestyle} className={cellClass}>
             <p className={valueClass}>{height}</p>
@@ -105,9 +111,9 @@ export function ProfileGlanceStrip({
       ) : (
         <>
           <div className="grid grid-cols-3 divide-x divide-[#E5E7EB] dark:divide-[#2d3148] text-center mb-2">
-            <button type="button" onClick={onJumpAge} className={cellClass}>
-              <p className={valueClass}>{ageLabel}</p>
-              <p className={labelClass}>Age</p>
+            <button type="button" onClick={onJumpPrimary} className={cellClass}>
+              <p className={valueClass}>{primaryValue}</p>
+              <p className={labelClass}>{primaryLabel}</p>
             </button>
             <button type="button" onClick={onJumpLifestyle} className={cellClass}>
               <p className={valueClass}>{height}</p>

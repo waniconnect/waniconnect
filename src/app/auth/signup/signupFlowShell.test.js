@@ -5,6 +5,8 @@ import {
   getPairedNameLabels,
   genderFromProfileFor,
   genderFromCreatorRelation,
+  hasSignupOtpProofs,
+  clampSignupAccountScreen,
   partsToIso,
 } from './SignupFlowShell';
 
@@ -51,6 +53,31 @@ describe('getAccountScreens', () => {
       const screens = getAccountScreens(profileFor, phase);
       expect(screens.indexOf('contact')).toBeLessThan(screens.indexOf('verify'));
     }
+  });
+});
+
+describe('signup OTP screen guards', () => {
+  const fullSelfProofs = {
+    candidateEmailVerified: true,
+    candidatePhoneVerified: true,
+    candidateEmailProof: 'email-proof',
+    candidatePhoneProof: 'phone-proof',
+  };
+
+  it('requires server proofs, not just verified flags', () => {
+    expect(hasSignupOtpProofs({
+      candidateEmailVerified: true,
+      candidatePhoneVerified: true,
+    }, 'Self', 'creator')).toBe(false);
+    expect(hasSignupOtpProofs(fullSelfProofs, 'Self', 'creator')).toBe(true);
+  });
+
+  it('clamps restored screen index back to verify when proofs are missing', () => {
+    const passwordIdx = getAccountScreens('Self', 'creator').indexOf('password');
+    expect(clampSignupAccountScreen(passwordIdx, 'Self', 'creator', {})).toBe(
+      getAccountScreens('Self', 'creator').indexOf('verify'),
+    );
+    expect(clampSignupAccountScreen(passwordIdx, 'Self', 'creator', fullSelfProofs)).toBe(passwordIdx);
   });
 });
 

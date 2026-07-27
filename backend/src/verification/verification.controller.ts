@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Post, Request, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Param, Request, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -29,6 +30,22 @@ export class VerificationController {
     @Body() dto: PresignVerificationDocumentDto,
   ) {
     return this.verificationService.presignDocument(req.user, dto);
+  }
+
+  @Post('masked-aadhaar/:verificationDocumentId/upload')
+  @Throttle({ default: { limit: 10, ttl: 60 * 60 * 1000 } })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 10 * 1024 * 1024 },
+    }),
+  )
+  upload(
+    @Request() req: { user: AuthenticatedUser },
+    @Param('verificationDocumentId') verificationDocumentId: string,
+    @UploadedFile()
+    file: { buffer: Buffer; mimetype?: string; size?: number; originalname?: string },
+  ) {
+    return this.verificationService.uploadViaServer(req.user, verificationDocumentId, file);
   }
 
   @Post('masked-aadhaar/complete')

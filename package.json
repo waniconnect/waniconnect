@@ -4,6 +4,7 @@
   "version": "0.0.1",
   "scripts": {
     "start": "react-scripts start",
+    "start:lan": "set HOST=0.0.0.0&&react-scripts start",
     "start:https": "set HTTPS=true&&set HOST=0.0.0.0&&react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",

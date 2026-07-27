@@ -8,9 +8,12 @@ import {
   ShieldCheck,
   Upload,
 } from 'lucide-react';
-import { getVerificationStatus, uploadMaskedAadhaar } from '../../services/verificationService';
+import {
+  getVerificationStatus,
+  resolveAadhaarContentType,
+  uploadMaskedAadhaar,
+} from '../../services/verificationService';
 
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
 const MAX_BYTES = 10 * 1024 * 1024;
 
 const STATUS_COPY = {
@@ -81,7 +84,7 @@ export function ProfileVerificationCard({ onStatusChange, className = '' }) {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-    if (!ALLOWED_TYPES.includes(file.type)) {
+    if (!resolveAadhaarContentType(file)) {
       setError('Upload a PDF, JPG, or PNG file.');
       return;
     }

@@ -5,25 +5,61 @@ export async function getVerificationStatus() {
   return response.data;
 }
 
+export function resolveAadhaarContentType(file) {
+  const raw = String(file?.type || '').toLowerCase();
+  if (raw === 'image/jpg') return 'image/jpeg';
+  if (['application/pdf', 'image/jpeg', 'image/png'].includes(raw)) return raw;
+  const name = String(file?.name || '').toLowerCase();
+  if (name.endsWith('.pdf')) return 'application/pdf';
+  if (name.endsWith('.png')) return 'image/png';
+  if (name.endsWith('.jpg') || name.endsWith('.jpeg')) return 'image/jpeg';
+  return '';
+}
+
 export async function uploadMaskedAadhaar(profileId, file) {
+  const contentType = resolveAadhaarContentType(file);
+  if (!contentType) {
+    throw new Error('Upload a PDF, JPG, or PNG file.');
+  }
+
   const presign = await api.post('/verification/masked-aadhaar/presign', {
     profileId,
-    contentType: file.type,
+    contentType,
     fileSizeBytes: file.size,
     originalFileName: file.name,
   });
 
-  const uploadResponse = await fetch(presign.data.uploadUrl, {
-    method: 'PUT',
-    headers: presign.data.uploadHeaders,
-    body: file,
-  });
-  if (!uploadResponse.ok) {
-    throw new Error(`Document upload failed with status ${uploadResponse.status}.`);
+  const session = presign.data;
+
+  // Upload via Nest (not browser→S3). Phone/LAN PWAs otherwise hit S3 CORS
+  // and surface a useless "Failed to fetch".
+  const form = new FormData();
+  form.append('file', file, file.name || 'masked-aadhaar');
+  await api.post(
+    `/verification/masked-aadhaar/${session.verificationDocumentId}/upload`,
+    form,
+    {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      maxBodyLength: Infinity,
+      maxContentLength: Infinity,
+    },
+  );
+
+  let checksumSha256;
+  if (globalThis.crypto?.subtle) {
+    try {
+      const digest = await globalThis.crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+      checksumSha256 = [...new Uint8Array(digest)]
+        .map((byte) => byte.toString(16).padStart(2, '0'))
+        .join('');
+    } catch {
+      // Non-secure contexts (http://LAN-IP) may lack subtle crypto — optional.
+    }
   }
 
   const complete = await api.post('/verification/masked-aadhaar/complete', {
-    verificationDocumentId: presign.data.verificationDocumentId,
+    verificationDocumentId: session.verificationDocumentId,
+    checksumSha256,
   });
   return complete.data;
 }

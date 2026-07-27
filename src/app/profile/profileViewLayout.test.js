@@ -3,6 +3,7 @@ import {
   PROFILE_ESSENTIAL_SECTION_IDS,
   PROFILE_DETAIL_SECTION_IDS,
   buildDefaultOpenSections,
+  buildCompactPwaOpenSections,
   expandAllSections,
   collapseDetailSections,
   normalizeSectionHash,
@@ -20,6 +21,11 @@ describe('profileViewLayout Phase 3', () => {
       expect(open[id]).toBe(false);
     }
     expect(Object.keys(open).sort()).toEqual([...PROFILE_SECTION_IDS].sort());
+  });
+
+  it('buildCompactPwaOpenSections keeps every dossier block collapsed', () => {
+    const open = buildCompactPwaOpenSections();
+    expect(PROFILE_SECTION_IDS.every((id) => open[id] === false)).toBe(true);
   });
 
   it('expandAll opens every section id', () => {

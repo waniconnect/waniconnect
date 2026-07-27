@@ -33,7 +33,7 @@ import {
   ProfileForScreen,
 } from './SignupMobile';
 import { AccountScreenFields } from './SignupAccountFields';
-import { FlowScreen, getAccountScreenCopy, getAccountScreens, getCreatorRelationQuickOptions, genderFromProfileFor, genderFromCreatorRelation } from './SignupFlowShell';
+import { FlowScreen, getAccountScreenCopy, getAccountScreens, getCreatorRelationQuickOptions, genderFromProfileFor, genderFromCreatorRelation, hasSignupOtpProofs, clampSignupAccountScreen } from './SignupFlowShell';
 import { SignupBiodataGate } from './SignupBiodataGate';
 import { getEffectiveCreatorRelation, getPartnerPreferencesPayload } from './signupFieldUtils';
 import { formatWhatsAppOtpError } from '../../utils/whatsappOtpErrors';
@@ -157,7 +157,17 @@ export function SignupScreen() {
   const [showCPwd, setShowCPwd] = useState(false);
   const [showProfileForPrompt, setShowProfileForPrompt] = useState(() => !initialDraft?.formData?.profileFor);
   const [mobileAccountPhase, setMobileAccountPhase] = useState(() => initialDraft?.mobileAccountPhase || 'creator');
-  const [accountScreen, setAccountScreen] = useState(() => Math.max(0, Number(initialDraft?.accountScreen) || 0));
+  const [accountScreen, setAccountScreen] = useState(() => {
+    const draft = readSignupDraft(authUser);
+    const raw = Math.max(0, Number(draft?.accountScreen) || 0);
+    if (!draft?.formData?.profileFor) return raw;
+    return clampSignupAccountScreen(
+      raw,
+      draft.formData.profileFor,
+      draft.mobileAccountPhase || 'creator',
+      draft.verification || {},
+    );
+  });
   const [showAccessInfo, setShowAccessInfo] = useState(false);
   const [showAccessSummary, setShowAccessSummary] = useState(false);
   const [photos, setPhotos] = useState(() => withUiKeys(initialDraft?.photos || []));
@@ -641,16 +651,31 @@ export function SignupScreen() {
 
     if (screen === 'verify') {
       if (isCreator) {
-        if (!creatorEmailVerified) return 'Please enter the code sent to your email address.';
-        if (!creatorPhoneVerified) return 'Please enter the code sent to your WhatsApp number.';
+        if (!creatorEmailVerified || !creatorEmailProof) return 'Please enter the code sent to your email address.';
+        if (!creatorPhoneVerified || !creatorPhoneProof) return 'Please enter the code sent to your WhatsApp number.';
         return '';
       }
-      if (!candidateEmailVerified) {
+      if (!candidateEmailVerified || !candidateEmailProof) {
         return isSelf ? 'Please enter the code sent to your email address.' : 'Please enter the code sent to the candidate email address.';
       }
-      if (!candidatePhoneVerified) {
+      if (!candidatePhoneVerified || !candidatePhoneProof) {
         return isSelf ? 'Please enter the code sent to your WhatsApp number.' : 'Please enter the code sent to the candidate WhatsApp number.';
       }
+      return '';
+    }
+
+    if (screen === 'password') {
+      if (isCreator) {
+        if (!creatorEmailVerified || !creatorEmailProof || !creatorPhoneVerified || !creatorPhoneProof) {
+          return 'Please verify your email and WhatsApp codes before setting a password.';
+        }
+      } else if (!candidateEmailVerified || !candidateEmailProof || !candidatePhoneVerified || !candidatePhoneProof) {
+        return 'Please verify your email and WhatsApp codes before setting a password.';
+      }
+      if (!String(data.password || '').trim()) return 'Please enter password.';
+      if (!passwordRegex.test(data.password)) return 'Password must include at least 6 letters, 1 number, and 1 special character.';
+      if (!String(data.confirmPassword || '').trim()) return 'Please confirm password.';
+      if (data.password !== data.confirmPassword) return 'Passwords do not match.';
       return '';
     }
 
@@ -665,14 +690,6 @@ export function SignupScreen() {
         const minAge = (data.gender || 'Male') === 'Female' ? 18 : 21;
         return `Minimum age is ${minAge} years.`;
       }
-      return '';
-    }
-
-    if (screen === 'password') {
-      if (!String(data.password || '').trim()) return 'Please enter password.';
-      if (!passwordRegex.test(data.password)) return 'Password must include at least 6 letters, 1 number, and 1 special character.';
-      if (!String(data.confirmPassword || '').trim()) return 'Please confirm password.';
-      if (data.password !== data.confirmPassword) return 'Passwords do not match.';
       return '';
     }
 
@@ -1626,8 +1643,53 @@ export function SignupScreen() {
   };
 
   const accountOtpsVerified = isCreatorPhase
-    ? Boolean(creatorEmailVerified && creatorPhoneVerified)
-    : Boolean(candidateEmailVerified && candidatePhoneVerified);
+    ? Boolean(
+      creatorEmailVerified
+      && creatorPhoneVerified
+      && creatorEmailProof
+      && creatorPhoneProof,
+    )
+    : Boolean(
+      candidateEmailVerified
+      && candidatePhoneVerified
+      && candidateEmailProof
+      && candidatePhoneProof,
+    );
+
+  useEffect(() => {
+    if (step !== 1 || showProfileForPrompt) return;
+    const screens = getAccountScreens(f.profileFor, mobileAccountPhase);
+    const passwordIdx = screens.indexOf('password');
+    const verifyIdx = screens.indexOf('verify');
+    if (passwordIdx < 0 || verifyIdx < 0) return;
+    const verification = {
+      creatorEmailVerified,
+      creatorPhoneVerified,
+      creatorEmailProof,
+      creatorPhoneProof,
+      candidateEmailVerified,
+      candidatePhoneVerified,
+      candidateEmailProof,
+      candidatePhoneProof,
+    };
+    if (accountScreen >= passwordIdx && !hasSignupOtpProofs(verification, f.profileFor, mobileAccountPhase)) {
+      setAccountScreen(verifyIdx);
+    }
+  }, [
+    step,
+    showProfileForPrompt,
+    accountScreen,
+    f.profileFor,
+    mobileAccountPhase,
+    creatorEmailVerified,
+    creatorPhoneVerified,
+    creatorEmailProof,
+    creatorPhoneProof,
+    candidateEmailVerified,
+    candidatePhoneVerified,
+    candidateEmailProof,
+    candidatePhoneProof,
+  ]);
 
   const handleAccountNext = async () => {
     const validationError = validateAccountScreen(currentAccountScreen);

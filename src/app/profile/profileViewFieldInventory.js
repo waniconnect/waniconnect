@@ -18,6 +18,7 @@ export const PROFILE_VIEW_INVENTORY_FILES = [
   'ProfilePhotoHero.jsx',
   'ProfileBottomSheet.jsx',
   'ProfilePwaStoryChrome.jsx',
+  'ProfileCompactDossierIntro.jsx',
   'ProfileStoryPrompts.jsx',
   'ProfileGlanceStrip.jsx',
   'ProfileCareerTimeline.jsx',
@@ -156,6 +157,13 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     tokens: ['profileView.ownPreview', 'profileView.ownPreviewHint', 'isOwnProfile'],
   },
   {
+    id: 'identity.compactStatRow',
+    section: 'identity',
+    label: 'Compact stat row (match / verified / presence)',
+    tokens: ['ProfileCompactIdentityHeader', 'formatCompactPresenceLabel', 'buildCompactTrustMetaLine'],
+    files: ['ProfileCompactIdentityHeader.jsx', 'ProfileViewScreen.jsx', 'profileViewModel.js'],
+  },
+  {
     id: 'shell.interestArm',
     section: 'identity',
     label: 'Interest arm confirm/cancel copy',
@@ -164,8 +172,9 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
   {
     id: 'shell.moreMenu',
     section: 'identity',
-    label: 'Labeled More menu (block/report)',
-    tokens: ['profileView.more', 'profileView.blockProfile', 'profileView.reportProfile'],
+    label: 'PWA action sheet (hide/block/report)',
+    tokens: ['ProfilePwaActionSheet', 'profileView.more', 'profileView.blockProfile', 'profileView.reportProfile', 'onOpenMore', 'ProfilePhotoLightbox', 'PROFILE_PWA_SCROLL_BOTTOM'],
+    files: ['ProfileViewScreen.jsx', 'ProfilePwaActionSheet.jsx', 'ProfilePwaStoryChrome.jsx', 'ProfilePhotoLightbox.jsx', 'profilePwaChrome.js'],
   },
   {
     id: 'shell.reducedMotion',
@@ -250,11 +259,11 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     files: ['ProfileViewScreen.jsx', 'ProfileInsightCards.jsx'],
   },
   {
-    id: 'shell.trustSeal',
+    id: 'shell.verificationBadge',
     section: 'badges',
-    label: 'WaniConnect trust seal (Phase 4)',
-    tokens: ['ProfileTrustSeal', 'Verified on WaniConnect', 'TRUST_SEAL'],
-    files: ['ProfileViewScreen.jsx', 'ProfileTrustShare.jsx'],
+    label: 'Verification badge + bottom sheet',
+    tokens: ['VerificationBadgeButton', 'verificationSheetOpen', 'Verification details'],
+    files: ['ProfileViewScreen.jsx', 'ProfileBottomSheet.jsx'],
   },
   {
     id: 'shell.shareEntry',

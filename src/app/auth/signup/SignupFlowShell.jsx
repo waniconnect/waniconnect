@@ -56,6 +56,38 @@ export function getAccountScreens(profileFor, phase) {
   return ['contact', 'dob'];
 }
 
+/** True only when both channels are verified and server proofs are stored. */
+export function hasSignupOtpProofs(verification = {}, profileFor, phase) {
+  const isCreator = profileFor !== 'Self' && phase === 'creator';
+  if (isCreator) {
+    return Boolean(
+      verification.creatorEmailVerified
+      && verification.creatorPhoneVerified
+      && verification.creatorEmailProof
+      && verification.creatorPhoneProof,
+    );
+  }
+  return Boolean(
+    verification.candidateEmailVerified
+    && verification.candidatePhoneVerified
+    && verification.candidateEmailProof
+    && verification.candidatePhoneProof,
+  );
+}
+
+/** Never restore or advance past verify without valid OTP proofs. */
+export function clampSignupAccountScreen(screenIndex, profileFor, phase, verification = {}) {
+  const screens = getAccountScreens(profileFor, phase);
+  const safeIndex = Math.min(Math.max(Number(screenIndex) || 0, 0), screens.length - 1);
+  const verifyIdx = screens.indexOf('verify');
+  const passwordIdx = screens.indexOf('password');
+  if (verifyIdx < 0 || passwordIdx < 0) return safeIndex;
+  if (!hasSignupOtpProofs(verification, profileFor, phase) && safeIndex >= passwordIdx) {
+    return verifyIdx;
+  }
+  return safeIndex;
+}
+
 /** Gender implied by who the profile is for — empty when the user must choose. */
 export function genderFromProfileFor(profileFor) {
   if (profileFor === 'Son' || profileFor === 'Brother') return 'Male';

@@ -185,7 +185,10 @@ export function BiodataImportDialog({
         const record = await getBiodataImport(importId);
         if (!cancelled) loadRecord(record);
       } catch (pollError) {
-        if (!cancelled) setError(errorMessage(pollError, 'Could not check processing status.'));
+        if (!cancelled) {
+          setError(errorMessage(pollError, 'Could not check processing status.'));
+          setStage('failed');
+        }
       }
     };
     poll();
@@ -209,7 +212,11 @@ export function BiodataImportDialog({
 
   const requestClose = () => {
     if (stage === 'processing') {
-      toast('Hang on — we’re still reading. Your review will open automatically.');
+      onOpenChange(false);
+      toast('We\'ll keep reading your biodata in the background. Reopen Import biodata anytime to continue.', {
+        position: 'top-center',
+        icon: '📄',
+      });
       return;
     }
     onOpenChange(false);
@@ -438,11 +445,8 @@ export function BiodataImportDialog({
                 <button
                   type="button"
                   onClick={requestClose}
-                  className={`flex size-11 shrink-0 items-center justify-center rounded-full transition-colors ${
-                    stage === 'processing' ? 'cursor-not-allowed bg-[#F2E8E1] text-[#B8A79B]' : 'text-[#6B5344] hover:bg-[#F3E8E2]'
-                  }`}
-                  aria-label={stage === 'processing' ? 'Please wait while biodata is being read' : 'Close biodata import'}
-                  aria-disabled={stage === 'processing'}
+                  className="flex size-11 shrink-0 items-center justify-center rounded-full text-[#6B5344] transition-colors hover:bg-[#F3E8E2]"
+                  aria-label="Close biodata import"
                 >
                   <X className="size-5" />
                 </button>
@@ -547,8 +551,19 @@ export function BiodataImportDialog({
               )}
               </div>
 
-              {stage !== 'processing' && (
               <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[#EEE5DE] bg-white px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-7">
+              {stage === 'processing' ? (
+                <div className="flex w-full justify-end">
+                  <button
+                    type="button"
+                    onClick={requestClose}
+                    className="min-h-12 rounded-xl border border-[#D7C6BA] px-4 text-sm font-semibold text-[#6B5344]"
+                  >
+                    Continue later
+                  </button>
+                </div>
+              ) : (
+              <>
               <div>
                 {importId && !['done'].includes(stage) && (
                   <button
@@ -623,8 +638,9 @@ export function BiodataImportDialog({
                   </button>
                 )}
               </div>
-              </div>
+              </>
               )}
+              </div>
             </div>
           </motion.div>
         </motion.div>
