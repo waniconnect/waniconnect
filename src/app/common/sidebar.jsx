@@ -10,7 +10,7 @@ const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
 /** Candidate/staff app chrome — admins use AdminShell, not this sidebar. */
 export const ALL_NAV_ITEMS = [
   { icon: LayoutDashboard, label: 'Dashboard', path: '/home',     badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
-  { icon: Search,          label: 'Discover', path: '/search',   badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
+  { icon: Search,          label: 'Search',    path: '/search',   badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
   // Chat is only available to CANDIDATE — CREATOR manages the profile but doesn't chat
   { icon: MessageCircle,   label: 'Messages',  path: '/chat',     badge: 2,    roles: ['CANDIDATE'] },
   { icon: Settings,        label: 'Settings',  path: '/settings', badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },

@@ -404,8 +404,6 @@ model Profile {
   favTravelOther       String?
   expectations         String[] @default([])
   expectationsOther    String?
-  /// Structured public partner preferences (L2). Soft tags stay in expectations.
-  partnerPreferences   Json?
 
   // Step 4: Employment meta fields
   employmentStatus     String?

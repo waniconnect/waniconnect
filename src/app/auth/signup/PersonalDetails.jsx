@@ -321,9 +321,9 @@ export function SignupStep3({
       {/* ── Partner Preferences ── */}
       <SignupSectionCard
         icon={BookOpen}
-        title="Looking for"
+        title="Partner preferences"
         description="Describe the qualities and values you are looking for"
-        summary={preferencesComplete ? `${f.expectations.length} selected` : undefined}
+        summary={preferencesComplete ? `${f.expectations.length} preferences selected` : undefined}
         complete={preferencesComplete}
       >
         <div className="space-y-4">

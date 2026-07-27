@@ -1,4 +1,4 @@
-import { IsArray, IsNumber, IsObject, IsOptional, IsString, Matches, Max, Min } from 'class-validator';
+import { IsArray, IsNumber, IsOptional, IsString, Matches, Max, Min } from 'class-validator';
 
 // Step 2 — Tell Us About Yourself
 export class Step2Dto {
@@ -20,14 +20,9 @@ export class Step2Dto {
   @IsOptional() @IsString() currentCountryOther?: string;
   @IsOptional() @IsString() about?: string;
 
-  // Looking for (soft expectations)
+  // Partner expectations
   @IsOptional() @IsArray() @IsString({ each: true }) expectations?: string[];
   @IsOptional() @IsString() expectationsOther?: string;
-
-  // Partner preferences (structured L2 — public, measurable)
-  @IsOptional()
-  @IsObject()
-  partnerPreferences?: Record<string, unknown> | null;
 
   // Kundali
   @IsOptional() @IsString() birthName?: string;

@@ -488,7 +488,7 @@ function ProfileView({ p, onEdit, onContactUpdated }) {
           </div>
           {p.expectations?.length > 0 && (
             <div>
-              <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8] mb-1.5">Looking for</p>
+              <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8] mb-1.5">Partner Preferences</p>
               <TagList items={mapArr(p.expectations, p.expectationsOther)} />
             </div>
           )}

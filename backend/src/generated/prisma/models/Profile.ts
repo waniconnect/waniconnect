@@ -347,7 +347,6 @@ export type ProfileCountAggregateOutputType = {
   favTravelOther: number
   expectations: number
   expectationsOther: number
-  partnerPreferences: number
   employmentStatus: number
   workType: number
   leaveDays: number
@@ -735,7 +734,6 @@ export type ProfileCountAggregateInputType = {
   favTravelOther?: true
   expectations?: true
   expectationsOther?: true
-  partnerPreferences?: true
   employmentStatus?: true
   workType?: true
   leaveDays?: true
@@ -954,7 +952,6 @@ export type ProfileGroupByOutputType = {
   favTravelOther: string | null
   expectations: string[]
   expectationsOther: string | null
-  partnerPreferences: runtime.JsonValue | null
   employmentStatus: string | null
   workType: string | null
   leaveDays: string | null
@@ -1109,7 +1106,6 @@ export type ProfileWhereInput = {
   favTravelOther?: Prisma.StringNullableFilter<"Profile"> | string | null
   expectations?: Prisma.StringNullableListFilter<"Profile">
   expectationsOther?: Prisma.StringNullableFilter<"Profile"> | string | null
-  partnerPreferences?: Prisma.JsonNullableFilter<"Profile">
   employmentStatus?: Prisma.StringNullableFilter<"Profile"> | string | null
   workType?: Prisma.StringNullableFilter<"Profile"> | string | null
   leaveDays?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -1268,7 +1264,6 @@ export type ProfileOrderByWithRelationInput = {
   favTravelOther?: Prisma.SortOrderInput | Prisma.SortOrder
   expectations?: Prisma.SortOrder
   expectationsOther?: Prisma.SortOrderInput | Prisma.SortOrder
-  partnerPreferences?: Prisma.SortOrderInput | Prisma.SortOrder
   employmentStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   workType?: Prisma.SortOrderInput | Prisma.SortOrder
   leaveDays?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -1430,7 +1425,6 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   favTravelOther?: Prisma.StringNullableFilter<"Profile"> | string | null
   expectations?: Prisma.StringNullableListFilter<"Profile">
   expectationsOther?: Prisma.StringNullableFilter<"Profile"> | string | null
-  partnerPreferences?: Prisma.JsonNullableFilter<"Profile">
   employmentStatus?: Prisma.StringNullableFilter<"Profile"> | string | null
   workType?: Prisma.StringNullableFilter<"Profile"> | string | null
   leaveDays?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -1589,7 +1583,6 @@ export type ProfileOrderByWithAggregationInput = {
   favTravelOther?: Prisma.SortOrderInput | Prisma.SortOrder
   expectations?: Prisma.SortOrder
   expectationsOther?: Prisma.SortOrderInput | Prisma.SortOrder
-  partnerPreferences?: Prisma.SortOrderInput | Prisma.SortOrder
   employmentStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   workType?: Prisma.SortOrderInput | Prisma.SortOrder
   leaveDays?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -1729,7 +1722,6 @@ export type ProfileScalarWhereWithAggregatesInput = {
   favTravelOther?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   expectations?: Prisma.StringNullableListFilter<"Profile">
   expectationsOther?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
-  partnerPreferences?: Prisma.JsonNullableWithAggregatesFilter<"Profile">
   employmentStatus?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   workType?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   leaveDays?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
@@ -1859,7 +1851,6 @@ export type ProfileCreateInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -2018,7 +2009,6 @@ export type ProfileUncheckedCreateInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -2173,7 +2163,6 @@ export type ProfileUpdateInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2332,7 +2321,6 @@ export type ProfileUncheckedUpdateInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2489,7 +2477,6 @@ export type ProfileCreateManyInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -2619,7 +2606,6 @@ export type ProfileUpdateManyMutationInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2751,7 +2737,6 @@ export type ProfileUncheckedUpdateManyInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2906,7 +2891,6 @@ export type ProfileCountOrderByAggregateInput = {
   favTravelOther?: Prisma.SortOrder
   expectations?: Prisma.SortOrder
   expectationsOther?: Prisma.SortOrder
-  partnerPreferences?: Prisma.SortOrder
   employmentStatus?: Prisma.SortOrder
   workType?: Prisma.SortOrder
   leaveDays?: Prisma.SortOrder
@@ -3820,7 +3804,6 @@ export type ProfileCreateWithoutCreatedByUserInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -3977,7 +3960,6 @@ export type ProfileUncheckedCreateWithoutCreatedByUserInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -4142,7 +4124,6 @@ export type ProfileCreateWithoutCandidateUserInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -4299,7 +4280,6 @@ export type ProfileUncheckedCreateWithoutCandidateUserInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -4480,7 +4460,6 @@ export type ProfileScalarWhereInput = {
   favTravelOther?: Prisma.StringNullableFilter<"Profile"> | string | null
   expectations?: Prisma.StringNullableListFilter<"Profile">
   expectationsOther?: Prisma.StringNullableFilter<"Profile"> | string | null
-  partnerPreferences?: Prisma.JsonNullableFilter<"Profile">
   employmentStatus?: Prisma.StringNullableFilter<"Profile"> | string | null
   workType?: Prisma.StringNullableFilter<"Profile"> | string | null
   leaveDays?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -4621,7 +4600,6 @@ export type ProfileUpdateWithoutCandidateUserInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4778,7 +4756,6 @@ export type ProfileUncheckedUpdateWithoutCandidateUserInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4933,7 +4910,6 @@ export type ProfileCreateWithoutBiodataImportsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -5091,7 +5067,6 @@ export type ProfileUncheckedCreateWithoutBiodataImportsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -5261,7 +5236,6 @@ export type ProfileUpdateWithoutBiodataImportsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5419,7 +5393,6 @@ export type ProfileUncheckedUpdateWithoutBiodataImportsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5573,7 +5546,6 @@ export type ProfileCreateWithoutVerificationDocumentsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -5731,7 +5703,6 @@ export type ProfileUncheckedCreateWithoutVerificationDocumentsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -5901,7 +5872,6 @@ export type ProfileUpdateWithoutVerificationDocumentsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6059,7 +6029,6 @@ export type ProfileUncheckedUpdateWithoutVerificationDocumentsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6213,7 +6182,6 @@ export type ProfileCreateWithoutProfileVisitsReceivedInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -6371,7 +6339,6 @@ export type ProfileUncheckedCreateWithoutProfileVisitsReceivedInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -6541,7 +6508,6 @@ export type ProfileUpdateWithoutProfileVisitsReceivedInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6699,7 +6665,6 @@ export type ProfileUncheckedUpdateWithoutProfileVisitsReceivedInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6853,7 +6818,6 @@ export type ProfileCreateWithoutPhotosInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -7011,7 +6975,6 @@ export type ProfileUncheckedCreateWithoutPhotosInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -7181,7 +7144,6 @@ export type ProfileUpdateWithoutPhotosInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7339,7 +7301,6 @@ export type ProfileUncheckedUpdateWithoutPhotosInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7493,7 +7454,6 @@ export type ProfileCreateWithoutEducationsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -7651,7 +7611,6 @@ export type ProfileUncheckedCreateWithoutEducationsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -7821,7 +7780,6 @@ export type ProfileUpdateWithoutEducationsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7979,7 +7937,6 @@ export type ProfileUncheckedUpdateWithoutEducationsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8133,7 +8090,6 @@ export type ProfileCreateWithoutEmploymentsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -8291,7 +8247,6 @@ export type ProfileUncheckedCreateWithoutEmploymentsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -8461,7 +8416,6 @@ export type ProfileUpdateWithoutEmploymentsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8619,7 +8573,6 @@ export type ProfileUncheckedUpdateWithoutEmploymentsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8773,7 +8726,6 @@ export type ProfileCreateWithoutBusinessesInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -8931,7 +8883,6 @@ export type ProfileUncheckedCreateWithoutBusinessesInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -9101,7 +9052,6 @@ export type ProfileUpdateWithoutBusinessesInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9259,7 +9209,6 @@ export type ProfileUncheckedUpdateWithoutBusinessesInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9413,7 +9362,6 @@ export type ProfileCreateWithoutIncomeSourcesInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -9571,7 +9519,6 @@ export type ProfileUncheckedCreateWithoutIncomeSourcesInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -9741,7 +9688,6 @@ export type ProfileUpdateWithoutIncomeSourcesInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9899,7 +9845,6 @@ export type ProfileUncheckedUpdateWithoutIncomeSourcesInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10053,7 +9998,6 @@ export type ProfileCreateWithoutSiblingsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -10211,7 +10155,6 @@ export type ProfileUncheckedCreateWithoutSiblingsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -10381,7 +10324,6 @@ export type ProfileUpdateWithoutSiblingsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10539,7 +10481,6 @@ export type ProfileUncheckedUpdateWithoutSiblingsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10693,7 +10634,6 @@ export type ProfileCreateWithoutRelativesInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -10851,7 +10791,6 @@ export type ProfileUncheckedCreateWithoutRelativesInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -11021,7 +10960,6 @@ export type ProfileUpdateWithoutRelativesInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11179,7 +11117,6 @@ export type ProfileUncheckedUpdateWithoutRelativesInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11333,7 +11270,6 @@ export type ProfileCreateWithoutAddressesInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -11491,7 +11427,6 @@ export type ProfileUncheckedCreateWithoutAddressesInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -11661,7 +11596,6 @@ export type ProfileUpdateWithoutAddressesInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11819,7 +11753,6 @@ export type ProfileUncheckedUpdateWithoutAddressesInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11973,7 +11906,6 @@ export type ProfileCreateWithoutInviteInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -12131,7 +12063,6 @@ export type ProfileUncheckedCreateWithoutInviteInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -12301,7 +12232,6 @@ export type ProfileUpdateWithoutInviteInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12459,7 +12389,6 @@ export type ProfileUncheckedUpdateWithoutInviteInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12613,7 +12542,6 @@ export type ProfileCreateWithoutInteractionsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -12771,7 +12699,6 @@ export type ProfileUncheckedCreateWithoutInteractionsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -12941,7 +12868,6 @@ export type ProfileUpdateWithoutInteractionsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13099,7 +13025,6 @@ export type ProfileUncheckedUpdateWithoutInteractionsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13253,7 +13178,6 @@ export type ProfileCreateWithoutActorNotificationsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -13411,7 +13335,6 @@ export type ProfileUncheckedCreateWithoutActorNotificationsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -13570,7 +13493,6 @@ export type ProfileCreateWithoutTargetNotificationsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -13728,7 +13650,6 @@ export type ProfileUncheckedCreateWithoutTargetNotificationsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -13898,7 +13819,6 @@ export type ProfileUpdateWithoutActorNotificationsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14056,7 +13976,6 @@ export type ProfileUncheckedUpdateWithoutActorNotificationsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14221,7 +14140,6 @@ export type ProfileUpdateWithoutTargetNotificationsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14379,7 +14297,6 @@ export type ProfileUncheckedUpdateWithoutTargetNotificationsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14533,7 +14450,6 @@ export type ProfileCreateWithoutReportedByInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -14691,7 +14607,6 @@ export type ProfileUncheckedCreateWithoutReportedByInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -14861,7 +14776,6 @@ export type ProfileUpdateWithoutReportedByInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15019,7 +14933,6 @@ export type ProfileUncheckedUpdateWithoutReportedByInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15173,7 +15086,6 @@ export type ProfileCreateWithoutBlockedByInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -15331,7 +15243,6 @@ export type ProfileUncheckedCreateWithoutBlockedByInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -15501,7 +15412,6 @@ export type ProfileUpdateWithoutBlockedByInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15659,7 +15569,6 @@ export type ProfileUncheckedUpdateWithoutBlockedByInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15813,7 +15722,6 @@ export type ProfileCreateWithoutKundaliProfileDataInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -15971,7 +15879,6 @@ export type ProfileUncheckedCreateWithoutKundaliProfileDataInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -16141,7 +16048,6 @@ export type ProfileUpdateWithoutKundaliProfileDataInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16299,7 +16205,6 @@ export type ProfileUncheckedUpdateWithoutKundaliProfileDataInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16453,7 +16358,6 @@ export type ProfileCreateWithoutKundaliBoyMatchesInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -16611,7 +16515,6 @@ export type ProfileUncheckedCreateWithoutKundaliBoyMatchesInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -16770,7 +16673,6 @@ export type ProfileCreateWithoutKundaliGirlMatchesInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -16928,7 +16830,6 @@ export type ProfileUncheckedCreateWithoutKundaliGirlMatchesInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -17098,7 +16999,6 @@ export type ProfileUpdateWithoutKundaliBoyMatchesInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17256,7 +17156,6 @@ export type ProfileUncheckedUpdateWithoutKundaliBoyMatchesInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17421,7 +17320,6 @@ export type ProfileUpdateWithoutKundaliGirlMatchesInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17579,7 +17477,6 @@ export type ProfileUncheckedUpdateWithoutKundaliGirlMatchesInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17733,7 +17630,6 @@ export type ProfileCreateWithoutAdoptRequestsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -17891,7 +17787,6 @@ export type ProfileUncheckedCreateWithoutAdoptRequestsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -18061,7 +17956,6 @@ export type ProfileUpdateWithoutAdoptRequestsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18219,7 +18113,6 @@ export type ProfileUncheckedUpdateWithoutAdoptRequestsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18373,7 +18266,6 @@ export type ProfileCreateWithoutIntroAsAInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -18531,7 +18423,6 @@ export type ProfileUncheckedCreateWithoutIntroAsAInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -18690,7 +18581,6 @@ export type ProfileCreateWithoutIntroAsBInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -18848,7 +18738,6 @@ export type ProfileUncheckedCreateWithoutIntroAsBInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -19018,7 +18907,6 @@ export type ProfileUpdateWithoutIntroAsAInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19176,7 +19064,6 @@ export type ProfileUncheckedUpdateWithoutIntroAsAInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19341,7 +19228,6 @@ export type ProfileUpdateWithoutIntroAsBInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19499,7 +19385,6 @@ export type ProfileUncheckedUpdateWithoutIntroAsBInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19653,7 +19538,6 @@ export type ProfileCreateWithoutManagerNotesInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -19811,7 +19695,6 @@ export type ProfileUncheckedCreateWithoutManagerNotesInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -19981,7 +19864,6 @@ export type ProfileUpdateWithoutManagerNotesInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20139,7 +20021,6 @@ export type ProfileUncheckedUpdateWithoutManagerNotesInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20293,7 +20174,6 @@ export type ProfileCreateWithoutEditPermissionsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -20451,7 +20331,6 @@ export type ProfileUncheckedCreateWithoutEditPermissionsInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -20621,7 +20500,6 @@ export type ProfileUpdateWithoutEditPermissionsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20779,7 +20657,6 @@ export type ProfileUncheckedUpdateWithoutEditPermissionsInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20934,7 +20811,6 @@ export type ProfileCreateManyCreatedByUserInput = {
   favTravelOther?: string | null
   expectations?: Prisma.ProfileCreateexpectationsInput | string[]
   expectationsOther?: string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: string | null
   workType?: string | null
   leaveDays?: string | null
@@ -21064,7 +20940,6 @@ export type ProfileUpdateWithoutCreatedByUserInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -21221,7 +21096,6 @@ export type ProfileUncheckedUpdateWithoutCreatedByUserInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -21377,7 +21251,6 @@ export type ProfileUncheckedUpdateManyWithoutCreatedByUserInput = {
   favTravelOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectations?: Prisma.ProfileUpdateexpectationsInput | string[]
   expectationsOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  partnerPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   employmentStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leaveDays?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -21738,7 +21611,6 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   favTravelOther?: boolean
   expectations?: boolean
   expectationsOther?: boolean
-  partnerPreferences?: boolean
   employmentStatus?: boolean
   workType?: boolean
   leaveDays?: boolean
@@ -21898,7 +21770,6 @@ export type ProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   favTravelOther?: boolean
   expectations?: boolean
   expectationsOther?: boolean
-  partnerPreferences?: boolean
   employmentStatus?: boolean
   workType?: boolean
   leaveDays?: boolean
@@ -22032,7 +21903,6 @@ export type ProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   favTravelOther?: boolean
   expectations?: boolean
   expectationsOther?: boolean
-  partnerPreferences?: boolean
   employmentStatus?: boolean
   workType?: boolean
   leaveDays?: boolean
@@ -22166,7 +22036,6 @@ export type ProfileSelectScalar = {
   favTravelOther?: boolean
   expectations?: boolean
   expectationsOther?: boolean
-  partnerPreferences?: boolean
   employmentStatus?: boolean
   workType?: boolean
   leaveDays?: boolean
@@ -22231,7 +22100,7 @@ export type ProfileSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdByUserId" | "candidateUserId" | "profileFor" | "profileForOther" | "creatorRelation" | "candidateTitle" | "candidateTitleOther" | "candidateFullName" | "candidateEmail" | "candidatePhone" | "candidatePhoneCountryCode" | "candidatePhoneVerified" | "candidateEmailVerified" | "candidateGender" | "candidateDateOfBirth" | "community" | "maritalStatus" | "gotra" | "gotraOther" | "kuldevi" | "motherTongue" | "motherTongueOther" | "religiousPractice" | "nativePlace" | "currentCity" | "currentCityOther" | "currentState" | "currentStateOther" | "currentCountry" | "currentCountryOther" | "about" | "birthName" | "birthPlace" | "birthTime" | "birthLatitude" | "birthLongitude" | "birthTimezone" | "manglik" | "kundaliAvailable" | "rashi" | "nakshatra" | "complexion" | "height" | "bloodGroup" | "disability" | "disabilityOther" | "diet" | "exercise" | "smoking" | "drinking" | "hobbies" | "favCuisine" | "favCuisineOther" | "favMusic" | "favMusicOther" | "favSports" | "favSportsOther" | "languagesKnown" | "languagesKnownOther" | "favMovies" | "favMoviesOther" | "favTravel" | "favTravelOther" | "expectations" | "expectationsOther" | "partnerPreferences" | "employmentStatus" | "workType" | "leaveDays" | "leaveDaysCustom" | "occupation" | "annualIncome" | "annualIncomeCurrency" | "workCity" | "workCityOther" | "workState" | "workStateOther" | "workCountry" | "workCountryOther" | "studentCourse" | "expectedYear" | "notWorkingReason" | "familyType" | "fatherTitle" | "fatherName" | "fatherOccupation" | "fatherMobile" | "fatherCity" | "fatherIsDeceased" | "motherTitle" | "motherName" | "motherOccupation" | "motherMobile" | "motherCity" | "motherIsDeceased" | "paternalGrandTitle" | "paternalGrandName" | "paternalGrandOccupation" | "paternalGrandMobile" | "paternalGrandCity" | "paternalGrandIsDeceased" | "paternalGrandmotherTitle" | "paternalGrandmotherName" | "paternalGrandmotherOccupation" | "paternalGrandmotherMobile" | "paternalGrandmotherCity" | "paternalGrandmotherIsDeceased" | "maternalGrandTitle" | "maternalGrandName" | "maternalGrandOccupation" | "maternalGrandMobile" | "maternalGrandCity" | "maternalGrandIsDeceased" | "maternalGrandmotherTitle" | "maternalGrandmotherName" | "maternalGrandmotherOccupation" | "maternalGrandmotherMobile" | "maternalGrandmotherCity" | "maternalGrandmotherIsDeceased" | "isClaimed" | "verificationStatus" | "verificationGrandfatheredAt" | "verificationSubmittedAt" | "verificationReviewedAt" | "verificationReviewedByUserId" | "verificationDecisionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
+export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdByUserId" | "candidateUserId" | "profileFor" | "profileForOther" | "creatorRelation" | "candidateTitle" | "candidateTitleOther" | "candidateFullName" | "candidateEmail" | "candidatePhone" | "candidatePhoneCountryCode" | "candidatePhoneVerified" | "candidateEmailVerified" | "candidateGender" | "candidateDateOfBirth" | "community" | "maritalStatus" | "gotra" | "gotraOther" | "kuldevi" | "motherTongue" | "motherTongueOther" | "religiousPractice" | "nativePlace" | "currentCity" | "currentCityOther" | "currentState" | "currentStateOther" | "currentCountry" | "currentCountryOther" | "about" | "birthName" | "birthPlace" | "birthTime" | "birthLatitude" | "birthLongitude" | "birthTimezone" | "manglik" | "kundaliAvailable" | "rashi" | "nakshatra" | "complexion" | "height" | "bloodGroup" | "disability" | "disabilityOther" | "diet" | "exercise" | "smoking" | "drinking" | "hobbies" | "favCuisine" | "favCuisineOther" | "favMusic" | "favMusicOther" | "favSports" | "favSportsOther" | "languagesKnown" | "languagesKnownOther" | "favMovies" | "favMoviesOther" | "favTravel" | "favTravelOther" | "expectations" | "expectationsOther" | "employmentStatus" | "workType" | "leaveDays" | "leaveDaysCustom" | "occupation" | "annualIncome" | "annualIncomeCurrency" | "workCity" | "workCityOther" | "workState" | "workStateOther" | "workCountry" | "workCountryOther" | "studentCourse" | "expectedYear" | "notWorkingReason" | "familyType" | "fatherTitle" | "fatherName" | "fatherOccupation" | "fatherMobile" | "fatherCity" | "fatherIsDeceased" | "motherTitle" | "motherName" | "motherOccupation" | "motherMobile" | "motherCity" | "motherIsDeceased" | "paternalGrandTitle" | "paternalGrandName" | "paternalGrandOccupation" | "paternalGrandMobile" | "paternalGrandCity" | "paternalGrandIsDeceased" | "paternalGrandmotherTitle" | "paternalGrandmotherName" | "paternalGrandmotherOccupation" | "paternalGrandmotherMobile" | "paternalGrandmotherCity" | "paternalGrandmotherIsDeceased" | "maternalGrandTitle" | "maternalGrandName" | "maternalGrandOccupation" | "maternalGrandMobile" | "maternalGrandCity" | "maternalGrandIsDeceased" | "maternalGrandmotherTitle" | "maternalGrandmotherName" | "maternalGrandmotherOccupation" | "maternalGrandmotherMobile" | "maternalGrandmotherCity" | "maternalGrandmotherIsDeceased" | "isClaimed" | "verificationStatus" | "verificationGrandfatheredAt" | "verificationSubmittedAt" | "verificationReviewedAt" | "verificationReviewedByUserId" | "verificationDecisionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
 export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   candidateUser?: boolean | Prisma.Profile$candidateUserArgs<ExtArgs>
@@ -22369,10 +22238,6 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     favTravelOther: string | null
     expectations: string[]
     expectationsOther: string | null
-    /**
-     * Structured public partner preferences (L2). Soft tags stay in expectations.
-     */
-    partnerPreferences: runtime.JsonValue | null
     employmentStatus: string | null
     workType: string | null
     leaveDays: string | null
@@ -22951,7 +22816,6 @@ export interface ProfileFieldRefs {
   readonly favTravelOther: Prisma.FieldRef<"Profile", 'String'>
   readonly expectations: Prisma.FieldRef<"Profile", 'String[]'>
   readonly expectationsOther: Prisma.FieldRef<"Profile", 'String'>
-  readonly partnerPreferences: Prisma.FieldRef<"Profile", 'Json'>
   readonly employmentStatus: Prisma.FieldRef<"Profile", 'String'>
   readonly workType: Prisma.FieldRef<"Profile", 'String'>
   readonly leaveDays: Prisma.FieldRef<"Profile", 'String'>

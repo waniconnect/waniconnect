@@ -328,30 +328,8 @@ function buildSections(filters, options, editable, handlers = {}) {
         <div className="space-y-4">
           <RangeRow label="Age" minVal={filters.ageMin} maxVal={filters.ageMax} options={ageOptions} allowEmpty
             readOnly={!editable} onMin={(v) => handlers.onRangeChange?.('ageMin', v)} onMax={(v) => handlers.onRangeChange?.('ageMax', v)} />
-          {editable ? (
-            <label className="flex items-center justify-between gap-3 py-2">
-              <span className={`text-sm ${textBody}`}>Widen age by ±2 years if I run out</span>
-              <input
-                type="checkbox"
-                checked={Boolean(filters.softExpandAge)}
-                onChange={(e) => handlers.onSingleSelect?.('softExpandAge', e.target.checked)}
-                className="w-5 h-5 accent-[#6B1428]"
-              />
-            </label>
-          ) : null}
           <RangeRow label="Height" minVal={filters.heightMin} maxVal={filters.heightMax} options={heightOptions} allowEmpty
             readOnly={!editable} onMin={(v) => handlers.onRangeChange?.('heightMin', v)} onMax={(v) => handlers.onRangeChange?.('heightMax', v)} />
-          {editable ? (
-            <label className="flex items-center justify-between gap-3 py-2">
-              <span className={`text-sm ${textBody}`}>Include nearby areas if I run out</span>
-              <input
-                type="checkbox"
-                checked={Boolean(filters.softExpandLocation)}
-                onChange={(e) => handlers.onSingleSelect?.('softExpandLocation', e.target.checked)}
-                className="w-5 h-5 accent-[#6B1428]"
-              />
-            </label>
-          ) : null}
           <div>
             <SectionLabel>City</SectionLabel>
             <ChipGroup options={indianCities} selected={filters.locations} editable={editable}
@@ -578,7 +556,7 @@ function FiltersShell({
                       : `${textBody} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3]`
                   }`}
                 >
-                  {key === 'basic' ? 'Basic' : key === 'advanced' ? 'Advanced' : key}
+                  {key}
                 </button>
               ))}
             </div>
@@ -633,7 +611,6 @@ export function FilterModal({
   onClear,
   onClose,
   onShowMatches,
-  onPublishAsPreferences,
   totalCount,
   options,
   rememberDefault = false,
@@ -642,7 +619,6 @@ export function FilterModal({
   const [activeSection, setActiveSection] = useState('essentials');
   const [remember, setRemember] = useState(rememberDefault);
   const [busy, setBusy] = useState(false);
-  const [publishBusy, setPublishBusy] = useState(false);
 
   useEffect(() => {
     setRemember(rememberDefault);
@@ -670,7 +646,7 @@ export function FilterModal({
 
   return (
     <FiltersShell
-      title="Discovery filters"
+      title="Filters"
       subtitle={`${totalCount} profiles match right now`}
       category={category}
       onCategoryChange={switchCategory}
@@ -701,28 +677,10 @@ export function FilterModal({
                 Remember these filters next time
               </span>
               <span className={`block text-sm mt-1 ${textBody}`}>
-                Saves them under Saved filters so you do not have to choose again.
+                Saves them under My filters so you do not have to choose again.
               </span>
             </span>
           </label>
-
-          {typeof onPublishAsPreferences === 'function' && !isFiltersEmpty(filters) ? (
-            <button
-              type="button"
-              disabled={publishBusy || busy}
-              onClick={async () => {
-                setPublishBusy(true);
-                try {
-                  await onPublishAsPreferences(filters);
-                } finally {
-                  setPublishBusy(false);
-                }
-              }}
-              className={`w-full min-h-[44px] rounded-xl border ${shellBorder} text-sm font-semibold ${textHeading} bg-[#FDF8F3] dark:bg-[#252a3f] disabled:opacity-60`}
-            >
-              {publishBusy ? 'Saving…' : 'Also save as my partner preferences'}
-            </button>
-          ) : null}
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <button type="button" onClick={onClear} className="text-sm font-medium text-[#EF4444] hover:underline text-left">
@@ -804,7 +762,7 @@ export function MyFiltersPanel({
 
   return (
     <FiltersShell
-      title="Saved filters"
+      title="My filters"
       subtitle={empty ? 'Nothing remembered yet' : 'What you asked us to remember'}
       category={category}
       onCategoryChange={switchCategory}

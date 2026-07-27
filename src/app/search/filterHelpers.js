@@ -39,8 +39,6 @@ export function sanitizeFilters(input) {
       ? src[key].map((v) => String(v ?? '').trim()).filter(Boolean).slice(0, 50)
       : [];
   }
-  out.softExpandAge = Boolean(src.softExpandAge);
-  out.softExpandLocation = Boolean(src.softExpandLocation);
   return out;
 }
 

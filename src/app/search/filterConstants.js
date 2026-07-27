@@ -22,8 +22,6 @@ export const EMPTY_FILTERS = {
   exercise: '',
   hobbies: [],
   familyType: [],
-  softExpandAge: false,
-  softExpandLocation: false,
 };
 
 export const DEFAULT_FILTER_DRAFT = {
