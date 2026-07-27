@@ -1,25 +1,7 @@
 /**
- * Match Compatibility engine (reciprocal, weighted, content-based).
- *
- * Design follows the documented approach of large matrimony platforms
- * (BharatMatrimony's MIMA, Shaadi.com's Partner Preference engine) and the
- * reciprocal-recommender literature:
- *
- *   1. CONTENT-BASED SCORING — compare the two profiles attribute by attribute.
- *   2. RECIPROCITY (two-sided) — for anything that is directional (age with the
- *      usual convention, and stated partner expectations), we score BOTH
- *      "how well them fits me" and "how well me fits them", then combine with a
- *      HARMONIC MEAN so a lopsided match cannot score high. This is the standard
- *      aggregation used by reciprocal recommenders (Pizzato et al.).
- *   3. WEIGHTED IMPORTANCE — each dimension has a weight; the overall is a
- *      weighted average over only the dimensions we could actually evaluate.
- *   4. HONEST CONFIDENCE — dimensions missing on either side are excluded (N/A),
- *      never invented, and we expose how many factors were evaluated.
- *
- * NOTE: This is the deterministic content-based + reciprocal layer. A behavioural
- * collaborative-filtering layer (learning from interests/skips) can be layered on
- * top later using aggregate ProfileInteraction data; it is intentionally not
- * faked here.
+ * Profile Fit engine (reciprocal, weighted, content-based).
+ * Soft "Looking for" tags are display-only and do not affect this score.
+ * Structured Partner Preferences (L2) use a separate Preference Fit checklist.
  */
 
 const norm = (v) => String(v ?? '').trim().toLowerCase();
@@ -305,14 +287,13 @@ function preferenceDimension(me, them) {
 // ----- public API ----------------------------------------------------------
 
 const DIMENSIONS = [
-  { key: 'preferences', label: 'Partner Preferences', weight: 18, calc: preferenceDimension },
-  { key: 'lifestyle', label: 'Lifestyle & Habits', weight: 18, calc: lifestyleDimension },
-  { key: 'cultural', label: 'Cultural Background', weight: 17, calc: culturalDimension },
-  { key: 'education', label: 'Education', weight: 14, calc: educationDimension },
-  { key: 'age', label: 'Age', weight: 13, calc: ageDimension },
-  { key: 'location', label: 'Location', weight: 10, calc: locationDimension },
-  { key: 'family', label: 'Family Setup', weight: 6, calc: familyDimension },
-  { key: 'marital', label: 'Marital Status', weight: 4, calc: maritalDimension },
+  { key: 'lifestyle', label: 'Lifestyle & Habits', weight: 22, calc: lifestyleDimension },
+  { key: 'cultural', label: 'Cultural Background', weight: 20, calc: culturalDimension },
+  { key: 'education', label: 'Education', weight: 16, calc: educationDimension },
+  { key: 'age', label: 'Age', weight: 15, calc: ageDimension },
+  { key: 'location', label: 'Location', weight: 12, calc: locationDimension },
+  { key: 'family', label: 'Family Setup', weight: 8, calc: familyDimension },
+  { key: 'marital', label: 'Marital Status', weight: 7, calc: maritalDimension },
 ];
 
 export function computeCompatibility(me, them) {

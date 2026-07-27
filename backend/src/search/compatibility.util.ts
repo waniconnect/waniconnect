@@ -236,14 +236,13 @@ function preferenceDim(me: CompatProfile, them: CompatProfile): DimResult {
 }
 
 const DIMENSIONS: Array<{ weight: number; calc: (me: CompatProfile, them: CompatProfile) => DimResult }> = [
-  { weight: 18, calc: preferenceDim },
-  { weight: 18, calc: lifestyleDim },
-  { weight: 17, calc: culturalDim },
-  { weight: 14, calc: educationDim },
-  { weight: 13, calc: ageDim },
-  { weight: 10, calc: locationDim },
-  { weight: 6, calc: familyDim },
-  { weight: 4, calc: maritalDim },
+  { weight: 22, calc: lifestyleDim },
+  { weight: 20, calc: culturalDim },
+  { weight: 16, calc: educationDim },
+  { weight: 15, calc: ageDim },
+  { weight: 12, calc: locationDim },
+  { weight: 8, calc: familyDim },
+  { weight: 7, calc: maritalDim },
 ];
 
 /**

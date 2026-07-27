@@ -33,12 +33,12 @@ export const PROFILE_DETAIL_SECTION_IDS = Object.freeze([
 ]);
 
 export const PROFILE_SECTION_META = Object.freeze({
-  compatibility: { title: 'Match Compatibility', group: 'insights', hint: 'Based on shared answers' },
+  compatibility: { title: 'Profile Fit', group: 'insights', hint: 'Based on shared biodata answers' },
   kundaliMilan: { title: 'Kundali Milan', group: 'insights', hint: 'Traditional Ashtakoot score' },
   health: { title: 'Rh Blood Group Advisory', group: 'insights', hint: 'Plain-language Rh note' },
   about: { title: 'About', group: 'essentials', hint: 'Bio & basics' },
   career: { title: 'Career and Education', group: 'essentials', hint: 'Work, income & studies' },
-  preferences: { title: 'Partner Preferences', group: 'essentials', hint: 'Looking for' },
+  preferences: { title: 'Looking For', group: 'essentials', hint: 'Soft expectations' },
   lifestyle: { title: 'Lifestyle', group: 'details', hint: 'Habits & favourites' },
   kundali: { title: 'Kundali & Astrology', group: 'details', hint: 'Birth details as entered' },
   family: { title: 'Family Background', group: 'details', hint: 'Parents, relatives & addresses' },
@@ -97,6 +97,6 @@ export const PROFILE_JUMP_LINKS = Object.freeze([
   { id: 'kundali', label: 'Kundali' },
   { id: 'kundaliMilan', label: 'Milan' },
   { id: 'lifestyle', label: 'Lifestyle' },
-  { id: 'preferences', label: 'Preferences' },
+  { id: 'preferences', label: 'Looking for' },
   { id: 'health', label: 'Health' },
 ]);

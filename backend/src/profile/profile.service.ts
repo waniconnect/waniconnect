@@ -408,6 +408,9 @@ export class ProfileService {
 				about:              dto.about              ?? undefined,
 				expectations:       dto.expectations       ?? undefined,
 				expectationsOther:  dto.expectationsOther  ?? undefined,
+				partnerPreferences: dto.partnerPreferences !== undefined
+					? (dto.partnerPreferences as object | null)
+					: undefined,
 				birthName:          dto.birthName          ?? undefined,
 				birthPlace:         dto.birthPlace         ?? undefined,
 				birthLatitude:      birthCoordinatesProvided

@@ -91,7 +91,7 @@ export function ProfileLookingForStoryPrompt({
   return (
     <PromptCard
       data-story-prompt="looking-for"
-      eyebrow="Partner preferences"
+      eyebrow="Looking for"
       lead="I'm looking for…"
       onJump={onJumpToPreferences}
       jumpLabel="See all preferences"

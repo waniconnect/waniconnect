@@ -26,6 +26,8 @@ import { BloodCompatibilitySection } from '../blood/BloodCompatibilitySection';
 import { RelativeDetailsCards, SiblingDetailsCards } from '../components/FamilyDetailsDisplay';
 import { computeRhPregnancyAdvisory } from '../blood/bloodCompatibility';
 import { computeCompatibility, compatibilityBandLabel } from './compatibility';
+import { computePreferenceFit } from './preferenceFit';
+import { ProfilePreferenceFitCard } from './ProfilePreferenceFitCard';
 import { getRecommendedMatches } from '../../services/searchService';
 import { formatFullLocation, formatPersonName, formatMoney } from '../../config/constants';
 import {
@@ -1339,6 +1341,9 @@ export function ProfileViewScreen() {
   ].filter((x) => x.text);
 
   const compatibilityResult = computeCompatibility(myProfile, profile);
+  const preferenceFit = !isOwnProfile
+    ? computePreferenceFit(myProfile, profile?.partnerPreferences)
+    : { met: 0, total: 0, rows: [] };
   const compatibility = compatibilityResult.overall;
 
   const healthBadge = HEALTH_BADGE_STYLES[healthCompat.level] || HEALTH_BADGE_STYLES.unknown;
@@ -1751,6 +1756,16 @@ export function ProfileViewScreen() {
                   onOpen={jumpToSection}
                 />
               )}
+
+              {!isOwnProfile && preferenceFit.total > 0 ? (
+                <div id={sectionDomId('preference-fit')} className={isCompact ? '' : 'mb-4'}>
+                  <ProfilePreferenceFitCard
+                    fit={preferenceFit}
+                    compact={isCompact}
+                    theirLabel={profile?.candidateGender === 'Male' ? 'his' : 'her'}
+                  />
+                </div>
+              ) : null}
 
               {!isOwnProfile && (
               <CollapsibleSection
@@ -2404,7 +2419,7 @@ export function ProfileViewScreen() {
                 onToggle={toggleSection}
               >
                 <SectionHeading>Looking For</SectionHeading>
-                <p className='text-sm text-[#7A5C20] dark:text-[#8b8fa8] mb-4 -mt-1'>Preferences this person has shared</p>
+                <p className='text-sm text-[#7A5C20] dark:text-[#8b8fa8] mb-4 -mt-1'>Soft expectations this person has shared</p>
                 {lookingForItems.length > 0 ? (
                   <div className='grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4'>
                     {lookingForItems.map((item) => (
@@ -2423,9 +2438,29 @@ export function ProfileViewScreen() {
                   </div>
                 ) : (
                   <p className='text-base text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed'>
-                    No partner preferences specified yet.
+                    No soft expectations specified yet.
                   </p>
                 )}
+                {profile?.partnerPreferences && typeof profile.partnerPreferences === 'object' ? (
+                  <div className='mt-6 pt-4 border-t border-[#E5E7EB] dark:border-[#2d3148]'>
+                    <SectionHeading>Partner preferences</SectionHeading>
+                    <p className='text-sm text-[#7A5C20] dark:text-[#8b8fa8] mb-3 -mt-1'>
+                      {isOwnProfile ? 'Your public partner preferences' : 'Structured preferences for matching'}
+                    </p>
+                    <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
+                      {Object.entries(profile.partnerPreferences)
+                        .filter(([, v]) => (Array.isArray(v) ? v.length : v != null && v !== ''))
+                        .map(([key, value]) => (
+                          <div key={key} className='rounded-xl bg-[#FDF8F3] dark:bg-[#252a3f] px-3 py-2'>
+                            <p className='text-xs text-[#9CA3AF] capitalize'>{key.replace(/([A-Z])/g, ' $1')}</p>
+                            <p className='text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]'>
+                              {Array.isArray(value) ? value.join(', ') : String(value)}
+                            </p>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                ) : null}
               </CollapsibleSection>
 
               <CollapsibleSection

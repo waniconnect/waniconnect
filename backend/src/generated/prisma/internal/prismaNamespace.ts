@@ -3804,6 +3804,7 @@ export const ProfileScalarFieldEnum = {
   favTravelOther: 'favTravelOther',
   expectations: 'expectations',
   expectationsOther: 'expectationsOther',
+  partnerPreferences: 'partnerPreferences',
   employmentStatus: 'employmentStatus',
   workType: 'workType',
   leaveDays: 'leaveDays',

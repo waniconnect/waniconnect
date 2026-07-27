@@ -16,6 +16,8 @@ import { usePresence } from '../../context/PresenceContext';
 import { setProfileInteraction } from '../../services/interactionsService';
 import { searchProfiles } from '../../services/searchService';
 import { createFilterPreset } from '../../services/searchFilterPresetsService';
+import { updateStep2 } from '../../services/profileService';
+import { discoveryFiltersToPartnerPreferences } from '../profile/preferenceFit';
 import { SearchableSelect } from '../components/LocationSelect';
 import { getCountryNames } from '../utils/locationData';
 import { canShowProfilePhotos } from '../profile/profileViewModel';
@@ -23,8 +25,8 @@ import { buildProfilePath } from '../profile/profileNavPath';
 import { buildProfileNavState } from '../profile/profileMatchQueue';
 import { useIsCompact } from '../components/ui/use-mobile';
 import { ProfileSwipeDeck } from './ProfileSwipeDeck';
+import { DiscoverPeopleFeed } from './DiscoverPeopleFeed';
 import { MatchCelebration } from './MatchCelebration';
-import { LayoutGrid, Layers } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import {
@@ -104,10 +106,10 @@ const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]';
 const brandChipActive = 'bg-[#6B1428] dark:bg-[#8B2540] text-white border-[#6B1428] dark:border-[#8B2540]';
 const brandChipIdle = `${innerWell} ${textBody} border-[#E5E7EB] dark:border-[#2d3148] hover:border-[#6B1428] dark:hover:border-[#E8D5A3] hover:text-[#6B1428] dark:hover:text-[#E8D5A3]`;
 
-const tabs = ['All Matches', 'Liked', 'Shortlisted', 'Hidden'];
+const tabs = ['For you', 'Liked', 'Shortlisted', 'Hidden'];
 
 const tabIconMap = {
-  'All Matches': Users,
+  'For you': Users,
   Liked: Heart,
   Shortlisted: Star,
   Hidden: Lock,
@@ -224,12 +226,12 @@ function buildActiveFilterEntries(appliedFilters, searchText) {
 export function SearchScreen() {
   const navigate    = useNavigate();
   const location = useLocation();
-  const { user, logout } = useAuthContext();
+  const { user, logout, profileId } = useAuthContext();
   const { getOnlineStatus } = usePresence();
   const sortMenuRef = useRef(null);
   const profileMenuRef = useRef(null);
 
-  const [activeTab,           setActiveTab]           = useState('All Matches');
+  const [activeTab,           setActiveTab]           = useState('For you');
   const [search,              setSearch]              = useState('');
   const [sortBy,              setSortBy]              = useState('compatibility_desc');
   const [showSortMenu,        setShowSortMenu]        = useState(false);
@@ -251,8 +253,10 @@ export function SearchScreen() {
   const [openCardMenuId,      setOpenCardMenuId]      = useState(null);
   const [interestArm,         setInterestArm]         = useState(null); // { id, nextActive }
   const [expandedFilterKeys,  setExpandedFilterKeys]  = useState({});
-  const [mobileView,          setMobileView]          = useState('deck'); // 'deck' | 'grid' (compact only)
+  const [mobileView,          setMobileView]          = useState('feed'); // 'feed' | 'deck' | 'grid'
   const [matchedProfile,      setMatchedProfile]      = useState(null);
+  const [showDiscoverGate,    setShowDiscoverGate]    = useState(false);
+  const [discoverGateDismissed, setDiscoverGateDismissed] = useState(false);
   const isCompact = useIsCompact();
   const cardMenuRef = useRef(null);
   const interestArmTimerRef = useRef(null);
@@ -407,6 +411,15 @@ export function SearchScreen() {
     setLastAppliedReady(true);
   }, [user?.id]);
 
+  useEffect(() => {
+    if (!lastAppliedReady || !isCompact) return;
+    if (isFiltersEmpty(appliedFilters) && !discoverGateDismissed) {
+      setShowDiscoverGate(true);
+    } else {
+      setShowDiscoverGate(false);
+    }
+  }, [lastAppliedReady, isCompact, appliedFilters, discoverGateDismissed]);
+
   /* Close sort menu when clicking outside */
   useEffect(() => {
     const handler = (e) => {
@@ -433,11 +446,14 @@ export function SearchScreen() {
         setLoading(true);
         setLoadError('');
 
+        const ageMinRaw = appliedFilters.ageMin ? Number(appliedFilters.ageMin) : undefined;
+        const ageMaxRaw = appliedFilters.ageMax ? Number(appliedFilters.ageMax) : undefined;
+        const softAge = Boolean(appliedFilters.softExpandAge);
         const params = {
           q: search.trim() || undefined,
           sort: sortBy,
-          ageMin: appliedFilters.ageMin ? Number(appliedFilters.ageMin) : undefined,
-          ageMax: appliedFilters.ageMax ? Number(appliedFilters.ageMax) : undefined,
+          ageMin: ageMinRaw != null && softAge ? Math.max(18, ageMinRaw - 2) : ageMinRaw,
+          ageMax: ageMaxRaw != null && softAge ? Math.min(80, ageMaxRaw + 2) : ageMaxRaw,
           heightMin: appliedFilters.heightMin ? Number(appliedFilters.heightMin) : undefined,
           heightMax: appliedFilters.heightMax ? Number(appliedFilters.heightMax) : undefined,
           locations: appliedFilters.locations,
@@ -803,7 +819,8 @@ export function SearchScreen() {
     [activeTab, search, sortBy, appliedFilters],
   );
 
-  const deckActive = isCompact && activeTab === 'All Matches' && mobileView === 'deck';
+  const deckActive = isCompact && activeTab === 'For you' && mobileView === 'deck';
+  const feedActive = isCompact && activeTab === 'For you' && mobileView === 'feed';
 
   const toggleFilterGroupExpanded = (key) => {
     setExpandedFilterKeys((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -829,7 +846,7 @@ export function SearchScreen() {
         {/* Top bar */}
         <header className={`bg-white dark:bg-[#1c1f2e] border-b ${shellBorder} px-4 sm:px-6 h-[57px] box-border flex items-center justify-between shrink-0`}>
           <div className="min-w-0">
-            <h1 className={`${textHeading} font-semibold text-base sm:text-xl leading-tight`}>Search</h1>
+            <h1 className={`${textHeading} font-semibold text-base sm:text-xl leading-tight`}>Discover</h1>
             <p className={`${textBody} text-xs sm:text-sm hidden sm:block`}>
               {displayedMatches.length === 0
                 ? 'No profiles'
@@ -936,42 +953,7 @@ export function SearchScreen() {
             ))}
           </div>
 
-          {/* Compact-only: Deck / List toggle (Bumble-style browse) */}
-          {isCompact && activeTab === 'All Matches' && (
-            <div className="lg:hidden flex items-center justify-between gap-2">
-              <p className={`${textBody} text-xs`}>
-                {mobileView === 'deck' ? 'Swipe to browse' : 'Browsing as list'}
-              </p>
-              <div className={`flex items-center gap-1 ${innerWell} rounded-xl p-1`}>
-                <button
-                  type="button"
-                  onClick={() => setMobileView('deck')}
-                  aria-pressed={mobileView === 'deck'}
-                  className={`flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg text-sm font-medium transition-colors ${
-                    mobileView === 'deck'
-                      ? 'bg-white dark:bg-[#1c1f2e] text-[#6B1428] dark:text-[#E8D5A3] shadow-sm'
-                      : `${textBody}`
-                  }`}
-                >
-                  <Layers className="w-4 h-4" />
-                  Deck
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMobileView('grid')}
-                  aria-pressed={mobileView === 'grid'}
-                  className={`flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg text-sm font-medium transition-colors ${
-                    mobileView === 'grid'
-                      ? 'bg-white dark:bg-[#1c1f2e] text-[#6B1428] dark:text-[#E8D5A3] shadow-sm'
-                      : `${textBody}`
-                  }`}
-                >
-                  <LayoutGrid className="w-4 h-4" />
-                  List
-                </button>
-              </div>
-            </div>
-          )}
+          {/* Compact Discover: no Deck/List dual-mode — feed is default; Focus is optional */}
 
           {/* Row 2: Search + Filter + Sort */}
           <div className="flex items-center gap-2">
@@ -1023,7 +1005,7 @@ export function SearchScreen() {
                   : `${shellBorder} ${textBody} hover:border-[#6B1428] dark:hover:border-[#E8D5A3] hover:text-[#6B1428] dark:hover:text-[#E8D5A3]`
               }`}
             >
-              <span>My filters</span>
+              <span>Saved filters</span>
             </button>
 
             {/* Sort dropdown */}
@@ -1184,6 +1166,23 @@ export function SearchScreen() {
             </div>
           ) : deckActive ? (
             <div className="h-full flex flex-col min-h-0">
+              <div className="flex items-center justify-between gap-2 mb-2 lg:hidden">
+                <button
+                  type="button"
+                  onClick={() => setMobileView('feed')}
+                  className={`min-h-[40px] px-3 rounded-full text-sm font-semibold border ${shellBorder} ${textHeading} bg-white dark:bg-[#1c1f2e]`}
+                >
+                  Done
+                </button>
+                <p className={`${textBody} text-xs`}>Focus browse</p>
+                <button
+                  type="button"
+                  onClick={openFilters}
+                  className={`min-h-[40px] px-3 rounded-full text-sm font-medium border ${shellBorder} ${textBody}`}
+                >
+                  Filters
+                </button>
+              </div>
               {actionError && (
                 <div className="mb-2 rounded-2xl border border-[#FCA5A5] dark:border-[#7f1d1d] bg-[#FEF2F2] dark:bg-[#3a1f1f] px-4 py-2.5 text-sm text-[#B91C1C] dark:text-[#fca5a5]">
                   {actionError}
@@ -1199,8 +1198,91 @@ export function SearchScreen() {
                 onShortlist={deckShortlist}
                 onUndo={deckUndo}
                 onMatched={(m) => setMatchedProfile(m)}
-                onSwitchToList={() => setMobileView('grid')}
+                onSwitchToList={() => setMobileView('feed')}
               />
+            </div>
+          ) : feedActive ? (
+            <div className="max-w-lg mx-auto w-full">
+              {actionError && (
+                <div className="mb-3 rounded-2xl border border-[#FCA5A5] dark:border-[#7f1d1d] bg-[#FEF2F2] dark:bg-[#3a1f1f] px-4 py-2.5 text-sm text-[#B91C1C] dark:text-[#fca5a5]">
+                  {actionError}
+                </div>
+              )}
+              {showDiscoverGate && !discoverGateDismissed && isFiltersEmpty(appliedFilters) ? (
+                <div className="mb-5 rounded-[24px] border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] p-5 shadow-[0_4px_20px_rgba(74,13,28,0.06)]">
+                  <h2 className={`${textHeading} text-lg font-bold mb-1`}>Set discovery filters</h2>
+                  <p className={`${textBody} text-sm mb-4`}>
+                    Choose age, location, and more so Discover shows people who fit what you are browsing for.
+                  </p>
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowDiscoverGate(false);
+                        openFilters();
+                      }}
+                      className="min-h-[48px] rounded-full text-white font-semibold text-sm"
+                      style={{ background: PRIMARY_BTN_GRADIENT }}
+                    >
+                      Set filters
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDiscoverGateDismissed(true);
+                        setShowDiscoverGate(false);
+                      }}
+                      className={`min-h-[44px] rounded-full text-sm font-medium border ${shellBorder} ${textBody}`}
+                    >
+                      Browse without filters
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+              {displayedMatches.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-16 text-center px-4">
+                  <div className="w-16 h-16 bg-[#6B142812] dark:bg-[#E8D5A325] rounded-full flex items-center justify-center mb-4">
+                    <Heart className={`w-8 h-8 ${textBrand}`} />
+                  </div>
+                  <p className={`${textHeading} font-medium mb-1`}>No profiles found</p>
+                  <p className={`${textBody} text-sm mb-4`}>Try adjusting your discovery filters</p>
+                  <button
+                    type="button"
+                    onClick={openFilters}
+                    className="min-h-[44px] px-5 rounded-full text-sm font-semibold text-white"
+                    style={{ background: PRIMARY_BTN_GRADIENT }}
+                  >
+                    Open filters
+                  </button>
+                </div>
+              ) : (
+                <DiscoverPeopleFeed
+                  matches={visibleMatches}
+                  presenceMap={Object.fromEntries(
+                    visibleMatches.map((m) => {
+                      const uid = m?.candidateUserId || m?.createdByUserId || m?.userId || null;
+                      return [m.id, uid ? getOnlineStatus(uid) === true : false];
+                    }),
+                  )}
+                  onOpen={(m) => openProfile(m.id, m.name, displayedMatches)}
+                  onPass={deckPass}
+                  onInterest={deckSendInterest}
+                  onShortlist={deckShortlist}
+                  onFocusBrowse={() => setMobileView('deck')}
+                />
+              )}
+              {canLoadMore && displayedMatches.length > 0 ? (
+                <div className="flex justify-center mt-4 mb-2">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + LOAD_MORE_STEP)}
+                    className="min-h-[44px] px-6 py-2.5 rounded-xl text-sm font-semibold text-white"
+                    style={{ background: PRIMARY_BTN_GRADIENT }}
+                  >
+                    Load more
+                  </button>
+                </div>
+              ) : null}
             </div>
           ) : displayedMatches.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-64 text-center">
@@ -1506,7 +1588,7 @@ export function SearchScreen() {
         </main>
       </div>
 
-      <AppNavbar />
+      {!deckActive ? <AppNavbar /> : null}
 
       <AnimatePresence>
         {showFilterPanel && (
@@ -1518,6 +1600,23 @@ export function SearchScreen() {
             onClear={clearFilters}
             onClose={() => setShowFilterPanel(false)}
             onShowMatches={showMatchesFromFilters}
+            onPublishAsPreferences={async (filters) => {
+              if (!profileId) {
+                toast.error('Complete your profile first');
+                return;
+              }
+              const prefs = discoveryFiltersToPartnerPreferences(filters);
+              if (!prefs) {
+                toast.error('Add age, location, or other criteria first');
+                return;
+              }
+              try {
+                await updateStep2(profileId, { partnerPreferences: prefs });
+                toast.success('Saved as your public partner preferences');
+              } catch (err) {
+                toast.error(err?.response?.data?.message || 'Could not save partner preferences');
+              }
+            }}
             rememberDefault={rememberDefault}
             totalCount={displayedMatches.length}
             options={filterOptions}

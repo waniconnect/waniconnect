@@ -30,7 +30,9 @@ import {
   WORK_TYPE_OPTIONS,
   EMPLOYER_TYPE_OPTIONS,
   INCOME_SOURCE_OPTIONS,
+  DIET_OPTIONS,
 } from '../../config/constants';
+import { PartnerPreferencesEditor } from '../profile/PartnerPreferencesEditor';
 import { GrandparentBlock } from '../components/GrandparentBlock';
 import { TitleSelect } from '../components/TitleSelect';
 import { LocationSelect } from '../components/LocationSelect';
@@ -249,13 +251,23 @@ function Step1Form({ f, set }) {
           <textarea value={f.about} onChange={(e) => set('about', e.target.value)} rows={4} placeholder="Tell potential matches about yourself..." className={`${inputCls} resize-none`} />
         </div>
         <div className="mt-4">
-          <Label>Partner Preferences</Label>
+          <Label>Looking for</Label>
           <MultiSelectWithOtherInput
             values={Array.isArray(f.expectations) ? f.expectations : []}
             onValuesChange={(v) => { set('expectations', v); if (!v.includes('Other')) set('expectationsOther', ''); }}
             options={['Suitable','Compatible','Graduate','Post Graduate','Highly Educated','Cultured','Educated','Job Oriented','Friendly','Sociable','Amiable','Conformist','Homely','Traditional','Modern','Independent','Family-Oriented','Career-Oriented','Caring & Supportive','Spiritual','Open-Minded','Other']}
-            placeholder="Select preferences" otherValue="Other" otherInputValue={f.expectationsOther}
+            placeholder="Select soft expectations" otherValue="Other" otherInputValue={f.expectationsOther}
             onOtherInputChange={(v) => set('expectationsOther', v)} otherInputPlaceholder="Describe what you're looking for..."
+          />
+        </div>
+        <div className="mt-6 rounded-[20px] border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] p-4">
+          <PartnerPreferencesEditor
+            value={f.partnerPreferences}
+            onChange={(next) => set('partnerPreferences', next)}
+            maritalOptions={MARITAL_STATUS_OPTIONS}
+            dietOptions={DIET_OPTIONS}
+            educationOptions={EDUCATION_LEVEL_OPTIONS}
+            gotraOptions={GOTRA_OPTIONS.filter((o) => o !== 'Other')}
           />
         </div>
       </div>
@@ -808,7 +820,7 @@ export function EditProfileScreen() {
   const [f, setF] = useState({
     maritalStatus: '', community: '', gotra: '', gotraOther: '', kuldevi: '', kuldeviOther: '',
     ...emptyLocationFields('current'),
-    about: '', expectations: [], expectationsOther: '',
+    about: '', expectations: [], expectationsOther: '', partnerPreferences: null,
     birthName: '', birthPlace: '', birthLatitude: null, birthLongitude: null, birthTime: '',
     complexion: '', height: '', bloodGroup: '', disability: '', disabilityOther: '',
     diet: '', exercise: '', smoking: '', drinking: '',
@@ -985,6 +997,7 @@ export function EditProfileScreen() {
           about:               p.about               || '',
           expectations:        p.expectations        || [],
           expectationsOther:   p.expectationsOther   || '',
+          partnerPreferences:  p.partnerPreferences  || null,
           birthName:           p.birthName           || '',
           birthPlace:          p.birthPlace          || '',
           birthLatitude:       p.birthLatitude != null ? Number(p.birthLatitude) : null,
@@ -1130,6 +1143,7 @@ export function EditProfileScreen() {
           about:             f.about             || undefined,
           expectations:      f.expectations?.length > 0 ? f.expectations : undefined,
           expectationsOther: f.expectationsOther || undefined,
+          partnerPreferences: f.partnerPreferences ?? null,
           birthName:         f.birthName         || undefined,
           birthPlace:        f.birthPlace        || undefined,
           birthLatitude:     Number.isFinite(f.birthLatitude) ? f.birthLatitude : undefined,
