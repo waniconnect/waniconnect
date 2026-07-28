@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import toast from 'react-hot-toast';
@@ -54,6 +54,7 @@ import { MessageBubble } from './MessageBubble';
 import { MessageActionSheet } from './MessageActionSheet';
 import { MessageComposer } from './MessageComposer';
 import { useMobileChatViewport } from './useKeyboardOpen';
+import { readMessageCache, persistMessageCache, readConversationCache, persistConversationCache } from './chatMessageCache';
 
 const SOCKET_HOLDER_ID = 'chat-screen';
 const API_BASE_URL = window.location.origin;
@@ -108,12 +109,15 @@ export function ChatScreen() {
   const { id } = useParams();
   const { token, user, logout } = useAuthContext();
 
-  const [conversations, setConversations] = useState([]);
-  const [activeConversationId, setActiveConversationId] = useState('');
-  const [messages, setMessages] = useState([]);
+  const [conversations, setConversations] = useState(() => readConversationCache());
+  const [activeConversationId, setActiveConversationId] = useState(() => id || '');
+  const [messagesByConversation, setMessagesByConversation] = useState(() => readMessageCache());
   const [messageText, setMessageText] = useState('');
   const [sending, setSending] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [listLoading, setListLoading] = useState(() => readConversationCache().length === 0);
+  const [loadedConversationIds, setLoadedConversationIds] = useState(
+    () => new Set(Object.keys(readMessageCache())),
+  );
   const [chatActionLoading, setChatActionLoading] = useState(false);
   const [chatRestricted, setChatRestricted] = useState(false);
   const [chatBlocked, setChatBlocked] = useState(false);
@@ -150,6 +154,21 @@ export function ChatScreen() {
   const showChatRef = useRef(showChat);
   const userIdRef = useRef(user?.id);
   const messagesScrollRef = useRef(null);
+  const messagesCacheRef = useRef(readMessageCache());
+  const messagesInflightRef = useRef({});
+  const loadedConversationsRef = useRef(new Set(Object.keys(readMessageCache())));
+  const conversationsLoadedRef = useRef(readConversationCache().length > 0);
+  const [isMobileShell, setIsMobileShell] = useState(() => (
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches
+  ));
+
+  useEffect(() => {
+    const mql = window.matchMedia('(max-width: 639px)');
+    const onChange = () => setIsMobileShell(mql.matches);
+    mql.addEventListener('change', onChange);
+    setIsMobileShell(mql.matches);
+    return () => mql.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     activeConversationIdRef.current = activeConversationId;
@@ -166,6 +185,11 @@ export function ChatScreen() {
   const activeConversation = useMemo(
     () => conversations.find((item) => item.id === activeConversationId) || null,
     [conversations, activeConversationId],
+  );
+
+  const messages = useMemo(
+    () => messagesByConversation[activeConversationId] ?? [],
+    [messagesByConversation, activeConversationId],
   );
 
   const filteredConversations = useMemo(() => {
@@ -239,6 +263,18 @@ export function ChatScreen() {
     container.scrollTop = container.scrollHeight;
   };
 
+  const patchMessages = (conversationId, updater) => {
+    if (!conversationId) return;
+    setMessagesByConversation((prev) => {
+      const current = prev[conversationId] ?? [];
+      const next = typeof updater === 'function' ? updater(current) : updater;
+      const updated = { ...prev, [conversationId]: next };
+      messagesCacheRef.current = updated;
+      persistMessageCache(updated);
+      return updated;
+    });
+  };
+
   useEffect(() => {
     scrollMessagesToEnd();
   }, [messages.length, activeConversationId]);
@@ -273,10 +309,11 @@ export function ChatScreen() {
       const currentConversationId = activeConversationIdRef.current;
       const currentUserId = userIdRef.current;
 
-      setMessages((prev) => {
-        if (!incoming?.conversationId || incoming.conversationId !== currentConversationId) {
-          return prev;
-        }
+      if (!incoming?.conversationId) {
+        return;
+      }
+
+      patchMessages(incoming.conversationId, (prev) => {
         if (prev.some((item) => item.id === incoming.id)) {
           return prev;
         }
@@ -335,7 +372,7 @@ export function ChatScreen() {
 
       const currentUserId = userIdRef.current;
 
-      setMessages((prev) => prev.map((item) => {
+      patchMessages(payload.conversationId, (prev) => prev.map((item) => {
         if (item.conversationId !== payload.conversationId) {
           return item;
         }
@@ -370,7 +407,14 @@ export function ChatScreen() {
         return;
       }
 
-      setMessages((prev) => prev.map((item) => (
+      const deliveredConversationId = payload.conversationId
+        || Object.entries(messagesCacheRef.current).find(([, items]) => (
+          items?.some((item) => item.id === payload.messageId)
+        ))?.[0];
+      if (!deliveredConversationId) {
+        return;
+      }
+      patchMessages(deliveredConversationId, (prev) => prev.map((item) => (
         item.id === payload.messageId
           ? { ...item, deliveredAt: payload.deliveredAt }
           : item
@@ -394,7 +438,14 @@ export function ChatScreen() {
       if (!payload?.messageId || !Array.isArray(payload?.reactions)) {
         return;
       }
-      setMessages((prev) => prev.map((item) => (
+      const reactionConversationId = payload.conversationId
+        || Object.entries(messagesCacheRef.current).find(([, items]) => (
+          items?.some((item) => item.id === payload.messageId)
+        ))?.[0];
+      if (!reactionConversationId) {
+        return;
+      }
+      patchMessages(reactionConversationId, (prev) => prev.map((item) => (
         item.id === payload.messageId
           ? { ...item, reactions: payload.reactions }
           : item
@@ -405,7 +456,14 @@ export function ChatScreen() {
       if (!payload?.messageId) {
         return;
       }
-      setMessages((prev) => prev.map((item) => (
+      const deletedConversationId = payload.conversationId
+        || Object.entries(messagesCacheRef.current).find(([, items]) => (
+          items?.some((item) => item.id === payload.messageId)
+        ))?.[0];
+      if (!deletedConversationId) {
+        return;
+      }
+      patchMessages(deletedConversationId, (prev) => prev.map((item) => (
         item.id === payload.messageId
           ? {
               ...item,
@@ -442,12 +500,32 @@ export function ChatScreen() {
 
   useEffect(() => {
     if (user?.role !== 'CANDIDATE') {
-      setLoading(false);
+      setListLoading(false);
       return;
     }
 
-    void loadConversations();
-  }, [id, user?.role]);
+    // Load the conversation list once per mount — never again on thread open.
+    if (!conversationsLoadedRef.current || conversations.length === 0) {
+      void loadConversations();
+    } else {
+      void refreshConversations();
+    }
+  }, [user?.role]);
+
+  // Keep URL and thread panel in sync without remounting or clearing state.
+  useEffect(() => {
+    if (id) {
+      if (activeConversationIdRef.current !== id) {
+        setActiveConversationId(id);
+        activeConversationIdRef.current = id;
+      }
+      setShowChat(true);
+      showChatRef.current = true;
+      return;
+    }
+    setShowChat(false);
+    showChatRef.current = false;
+  }, [id]);
 
   useEffect(() => {
     if (!activeConversationId) return;
@@ -494,25 +572,37 @@ export function ChatScreen() {
   async function refreshConversations() {
     try {
       const data = await getChatConversations();
-      setConversations(data || []);
+      const items = data || [];
+      setConversations(items);
+      persistConversationCache(items);
+      conversationsLoadedRef.current = true;
     } catch {
       // Keep the open thread usable if the sidebar refresh fails.
     }
   }
 
   async function loadConversations() {
+    const cached = readConversationCache();
+    const showListSpinner = cached.length === 0 && conversations.length === 0;
     try {
-      setLoading(true);
+      if (showListSpinner) {
+        setListLoading(true);
+      }
       setError('');
       const data = await getChatConversations();
       const items = data || [];
       setConversations(items);
+      persistConversationCache(items);
+      conversationsLoadedRef.current = true;
+      warmConversationCaches(items);
 
       if (!id) {
         if (showChatRef.current && activeConversationIdRef.current) {
           return;
         }
-        setActiveConversationId(items[0]?.id || '');
+        if (!activeConversationIdRef.current) {
+          setActiveConversationId(items[0]?.id || '');
+        }
         setShowChat(false);
         return;
       }
@@ -534,21 +624,83 @@ export function ChatScreen() {
 
       if (!items.some((item) => item.id === ensured.id)) {
         const refreshed = await getChatConversations();
-        setConversations(refreshed || []);
+        const next = refreshed || [];
+        setConversations(next);
+        persistConversationCache(next);
       }
     } catch (err) {
       setError(err?.response?.data?.message || 'Failed to load conversations');
     } finally {
-      setLoading(false);
+      setListLoading(false);
+    }
+  }
+
+  function warmConversationCaches(items) {
+    items.slice(0, 12).forEach((item, index) => {
+      if (!item?.id || messagesCacheRef.current[item.id]) {
+        return;
+      }
+      window.setTimeout(() => {
+        void prefetchMessages(item.id);
+      }, index * 35);
+    });
+  }
+
+  async function fetchMessages(conversationId) {
+    if (!conversationId) {
+      return [];
+    }
+    if (messagesCacheRef.current[conversationId]) {
+      return messagesCacheRef.current[conversationId];
+    }
+    if (messagesInflightRef.current[conversationId]) {
+      return messagesInflightRef.current[conversationId];
+    }
+
+    const promise = getChatMessages(conversationId)
+      .then((data) => {
+        const items = data.items || [];
+        loadedConversationsRef.current.add(conversationId);
+        setLoadedConversationIds((prev) => {
+          if (prev.has(conversationId)) return prev;
+          const next = new Set(prev);
+          next.add(conversationId);
+          return next;
+        });
+        setMessagesByConversation((prev) => {
+          const updated = { ...prev, [conversationId]: items };
+          messagesCacheRef.current = updated;
+          persistMessageCache(updated);
+          return updated;
+        });
+        return items;
+      })
+      .finally(() => {
+        delete messagesInflightRef.current[conversationId];
+      });
+
+    messagesInflightRef.current[conversationId] = promise;
+    return promise;
+  }
+
+  async function prefetchMessages(conversationId) {
+    if (!conversationId || messagesCacheRef.current[conversationId]) {
+      return;
+    }
+    try {
+      await fetchMessages(conversationId);
+    } catch {
+      // Silent warm-up failure.
     }
   }
 
   async function loadMessages(conversationId) {
     try {
-      const data = await getChatMessages(conversationId);
-      setMessages(data.items || []);
+      await fetchMessages(conversationId);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Failed to load messages');
+      if (activeConversationIdRef.current === conversationId) {
+        setError(err?.response?.data?.message || 'Failed to load messages');
+      }
     }
   }
 
@@ -565,7 +717,7 @@ export function ChatScreen() {
         replyToMessageId: replyToMessage?.id,
       });
       if (response?.message) {
-        setMessages((prev) => [...prev, response.message]);
+        patchMessages(activeConversationId, (prev) => [...prev, response.message]);
       }
       setMessageText('');
       setReplyToMessage(null);
@@ -577,18 +729,6 @@ export function ChatScreen() {
     }
   }
 
-  if (user?.role && user.role !== 'CANDIDATE') {
-    return (
-      <div className={`flex h-screen flex-col items-center justify-center gap-3 bg-[#F8F9FB] dark:bg-[#141824] px-6 text-center`}>
-        <div className="w-14 h-14 rounded-full flex items-center justify-center bg-[#6B142812] dark:bg-[#E8D5A325]">
-          <MessageCircle className={`w-6 h-6 ${textBrand}`} />
-        </div>
-        <p className={`${textHeading} font-medium`}>Messages are for candidates</p>
-        <p className={`text-sm ${textBody}`}>Chat is available only for candidate accounts.</p>
-      </div>
-    );
-  }
-
   const selectConversation = (conversationId) => {
     if (selectionMode) {
       setSelectedConversationIds((prev) => (
@@ -598,12 +738,24 @@ export function ChatScreen() {
       ));
       return;
     }
+    // Paint the thread first (WhatsApp-style), then update the URL on the same mounted screen.
     setManualUnreadIds((prev) => prev.filter((idValue) => idValue !== conversationId));
     setActiveConversationId(conversationId);
     setShowChat(true);
     showChatRef.current = true;
     activeConversationIdRef.current = conversationId;
-    navigate(`/chat/${conversationId}`, { replace: true });
+    void prefetchMessages(conversationId);
+    if (id !== conversationId) {
+      navigate(`/chat/${conversationId}`, { replace: true });
+    }
+  };
+
+  const closeThread = () => {
+    setShowChat(false);
+    showChatRef.current = false;
+    if (id) {
+      navigate('/chat', { replace: true });
+    }
   };
 
   const activeOtherUser = activeConversation?.otherUser;
@@ -661,7 +813,7 @@ export function ChatScreen() {
     if (activeConversationId === conversationId) {
       setActiveConversationId('');
       setShowChat(false);
-      setMessages([]);
+      patchMessages(conversationId, () => []);
     }
   };
 
@@ -789,11 +941,14 @@ export function ChatScreen() {
     try {
       const result = await toggleChatMessageReaction(messageId, emoji);
       if (Array.isArray(result?.reactions)) {
-        setMessages((prev) => prev.map((item) => (
+        patchMessages(activeConversationIdRef.current, (prev) => {
+          const next = prev.map((item) => (
           item.id === messageId
             ? { ...item, reactions: result.reactions }
             : item
-        )));
+          ));
+          return next;
+        });
       }
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Unable to update reaction right now.', {
@@ -830,7 +985,9 @@ export function ChatScreen() {
     if (!activeMessageAction?.id) return;
     try {
       await deleteChatMessageForMe(activeMessageAction.id);
-      setMessages((prev) => prev.filter((item) => item.id !== activeMessageAction.id));
+      patchMessages(activeConversationIdRef.current, (prev) => (
+        prev.filter((item) => item.id !== activeMessageAction.id)
+      ));
       await refreshConversations();
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Unable to delete this message.', {
@@ -845,7 +1002,7 @@ export function ChatScreen() {
     if (!activeMessageAction?.id) return;
     try {
       await deleteChatMessageForEveryone(activeMessageAction.id);
-      setMessages((prev) => prev.map((item) => (
+      patchMessages(activeConversationIdRef.current, (prev) => prev.map((item) => (
         item.id === activeMessageAction.id
           ? {
               ...item,
@@ -955,10 +1112,36 @@ export function ChatScreen() {
   };
 
   const hasMessages = messages.length > 0;
+  const threadFetched = loadedConversationIds.has(activeConversationId);
   const chatUnavailable = chatRestricted || chatBlocked;
   const chatThreadRoute = Boolean(id) || isChatThreadRoute(location.pathname);
-  const immersiveThread = Boolean(showChat || chatThreadRoute);
-  const { frame: mobileViewportFrame, keyboardOpen } = useMobileChatViewport(immersiveThread);
+  const threadOpen = Boolean(showChat || chatThreadRoute);
+  const mobileChatShell = isMobileShell;
+  // Keep the thread panel fixed on mobile even when closed (off-screen) so open/close is only transform.
+  const { frame: mobileViewportFrame, keyboardOpen } = useMobileChatViewport(mobileChatShell);
+
+  const mobileThreadStyle = mobileChatShell
+    ? (mobileViewportFrame
+      ? {
+          position: 'fixed',
+          top: mobileViewportFrame.top,
+          left: mobileViewportFrame.left,
+          width: mobileViewportFrame.width,
+          height: mobileViewportFrame.height,
+          maxHeight: mobileViewportFrame.height,
+          right: 'auto',
+          bottom: 'auto',
+          zIndex: 210,
+        }
+      : {
+          position: 'fixed',
+          inset: 0,
+          width: '100%',
+          height: 'auto',
+          bottom: 0,
+          zIndex: 210,
+        })
+    : undefined;
 
   const focusComposer = () => {
     scrollMessagesToEnd();
@@ -977,8 +1160,8 @@ export function ChatScreen() {
     };
   }, [keyboardOpen, mobileViewportFrame?.height, activeConversation]);
 
-  useEffect(() => {
-    if (!immersiveThread) {
+  useLayoutEffect(() => {
+    if (!threadOpen) {
       document.body.removeAttribute('data-chat-immersive');
       document.documentElement.removeAttribute('data-chat-immersive');
       document.documentElement.style.overflow = '';
@@ -995,38 +1178,31 @@ export function ChatScreen() {
       document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
     };
-  }, [immersiveThread]);
+  }, [threadOpen]);
+
+  if (user?.role && user.role !== 'CANDIDATE') {
+    return (
+      <div className={`flex h-screen flex-col items-center justify-center gap-3 bg-[#F8F9FB] dark:bg-[#141824] px-6 text-center`}>
+        <div className="w-14 h-14 rounded-full flex items-center justify-center bg-[#6B142812] dark:bg-[#E8D5A325]">
+          <MessageCircle className={`w-6 h-6 ${textBrand}`} />
+        </div>
+        <p className={`${textHeading} font-medium`}>Messages are for candidates</p>
+        <p className={`text-sm ${textBody}`}>Chat is available only for candidate accounts.</p>
+      </div>
+    );
+  }
 
   return (
-    <div
-      className={`flex bg-[#F8F9FB] dark:bg-[#141824] overflow-hidden sm:min-h-[100dvh] sm:max-h-[100dvh] sm:relative ${
-        immersiveThread
-          ? 'max-sm:fixed max-sm:z-[200] max-sm:overflow-hidden max-sm:min-h-0 max-sm:max-h-none'
-          : 'min-h-[100dvh] max-h-[100dvh]'
-      }`}
-      style={
-        immersiveThread && mobileViewportFrame
-          ? {
-              position: 'fixed',
-              top: mobileViewportFrame.top,
-              left: mobileViewportFrame.left,
-              width: mobileViewportFrame.width,
-              height: mobileViewportFrame.height,
-              minHeight: 0,
-              maxHeight: mobileViewportFrame.height,
-              right: 'auto',
-              bottom: 'auto',
-            }
-          : undefined
-      }
-    >
+    <div className="flex bg-[#F8F9FB] dark:bg-[#141824] overflow-hidden min-h-[100dvh] max-h-[100dvh] sm:relative">
       <div className="hidden lg:flex h-full flex-shrink-0">
         <AppSidebar />
       </div>
 
       <div
         className={`flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden lg:pb-0 ${
-          immersiveThread ? 'pb-0' : 'pb-[calc(3.75rem+env(safe-area-inset-bottom))]'
+          mobileChatShell && !threadOpen
+            ? 'pb-[calc(3.75rem+env(safe-area-inset-bottom))]'
+            : 'pb-0'
         }`}
       >
         <header className={`hidden sm:flex bg-white dark:bg-[#0f1118] border-b ${shellBorder} px-4 sm:px-6 py-3.5 shrink-0 items-center justify-between`}>
@@ -1117,15 +1293,14 @@ export function ChatScreen() {
           </div>
         )}
 
-        <div className="flex-1 flex min-h-0 h-full overflow-hidden">
+        <div className="flex-1 flex min-h-0 h-full overflow-hidden relative">
+          {/* List stays mounted under the thread overlay — never unmount on open. */}
           <div
             className={`
             bg-white dark:bg-[#0f1118] border-r ${shellBorder} flex flex-col flex-shrink-0
-            ${immersiveThread ? 'max-sm:hidden' : ''}
-            ${showChat ? 'hidden' : 'flex w-full'}
-            sm:flex sm:w-72 md:w-80 lg:w-[340px]
+            w-full sm:w-72 md:w-80 lg:w-[340px]
           `}
-            aria-hidden={immersiveThread ? true : undefined}
+            aria-hidden={threadOpen ? true : undefined}
           >
             <div className={`sticky top-0 z-20 bg-white dark:bg-[#0f1118] border-b ${shellBorder} pt-[max(0.35rem,env(safe-area-inset-top))]`}>
               <div className="sm:hidden px-4 pt-3 pb-3">
@@ -1266,8 +1441,10 @@ export function ChatScreen() {
             </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto overflow-x-hidden">
-              {loading ? (
+            <div className={`flex-1 overflow-y-auto overflow-x-hidden ${
+              mobileChatShell && !threadOpen ? 'pb-[calc(0.5rem+env(safe-area-inset-bottom))]' : ''
+            }`}>
+              {listLoading ? (
                 <div className="flex flex-col items-center justify-center py-16 px-4">
                   <div className="w-9 h-9 rounded-full border-4 border-[#6B1428] dark:border-[#C4A052] border-t-transparent animate-spin mb-3" />
                   <p className={`text-sm ${textBody}`}>Loading conversations...</p>
@@ -1295,7 +1472,10 @@ export function ChatScreen() {
                       key={conversation.id}
                       type="button"
                       onClick={() => selectConversation(conversation.id)}
-                      onPointerDown={() => startConversationLongPress(conversation)}
+                      onPointerDown={() => {
+                        void prefetchMessages(conversation.id);
+                        startConversationLongPress(conversation);
+                      }}
                       onPointerUp={cancelConversationLongPress}
                       onPointerLeave={cancelConversationLongPress}
                       onPointerCancel={cancelConversationLongPress}
@@ -1364,11 +1544,15 @@ export function ChatScreen() {
 
           <div
             data-chat-thread
+            data-open={showChat ? 'true' : 'false'}
             className={`
             flex flex-col min-w-0 min-h-0 h-full overflow-hidden ${mobileChatBg}
-            ${immersiveThread ? 'flex flex-1 w-full' : 'hidden'}
-            sm:flex sm:flex-1 sm:relative sm:h-auto
+            max-sm:fixed max-sm:inset-0 max-sm:z-[210] max-sm:flex max-sm:flex-col max-sm:w-full
+            ${showChat ? '' : 'max-sm:pointer-events-none'}
+            sm:relative sm:flex sm:flex-1 sm:h-auto sm:translate-x-0
           `}
+            style={mobileThreadStyle}
+            aria-hidden={mobileChatShell && !showChat ? true : undefined}
           >
             {!activeConversation ? (
               <div className="flex-1 flex flex-col items-center justify-center px-6 text-center">
@@ -1393,11 +1577,7 @@ export function ChatScreen() {
                   <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                     <button
                       type="button"
-                      onClick={() => {
-                        setShowChat(false);
-                        showChatRef.current = false;
-                        navigate('/chat', { replace: true });
-                      }}
+                      onClick={closeThread}
                       className={`sm:hidden w-10 h-10 rounded-full flex items-center justify-center ${textMuted} ${hoverRow} transition-colors`}
                       aria-label="Back to conversations"
                     >
@@ -1495,7 +1675,7 @@ export function ChatScreen() {
                   ref={messagesScrollRef}
                   className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-5 py-3 sm:py-5 space-y-3"
                 >
-                  {!hasMessages ? (
+                  {!hasMessages && threadFetched ? (
                     <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
                       <div className="w-12 h-12 rounded-full mb-3 flex items-center justify-center bg-white dark:bg-[#1c1f2e] border border-[#E8D5A340] shadow-sm">
                         <MessageCircle className={`w-5 h-5 ${textBrand}`} />
@@ -1505,7 +1685,7 @@ export function ChatScreen() {
                         No messages yet. A friendly start goes a long way.
                       </p>
                     </div>
-                  ) : (
+                  ) : hasMessages ? (
                     <>
                       <div className="flex items-center gap-3 my-1">
                         <div className="flex-1 h-px bg-[#E8D5A350] dark:bg-[#2d3148]" />
@@ -1543,7 +1723,7 @@ export function ChatScreen() {
                         );
                       })}
                     </>
-                  )}
+                  ) : null}
                   <div ref={messagesEndRef} />
                 </div>
 
@@ -1625,7 +1805,7 @@ export function ChatScreen() {
         reactions={QUICK_REACTIONS}
       />
 
-      {!selectionMode && !immersiveThread && <AppNavbar />}
+      {!selectionMode && !threadOpen && <AppNavbar />}
 
       <AnimatePresence>
         {contextConversation && (

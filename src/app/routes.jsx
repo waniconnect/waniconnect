@@ -78,8 +78,8 @@ export const router = createBrowserRouter([
           { path: '/network',       Component: NetworkComingSoonScreen },
           { path: '/profile/view',  Component: ProfileViewScreen },
           { path: '/profile/:slug', Component: ProfileViewScreen },
-          { path: '/chat',          Component: ChatScreen },
-          { path: '/chat/:id',      Component: ChatScreen },
+          // One route so list→thread does not remount ChatScreen (white flash).
+          { path: '/chat/:id?',     Component: ChatScreen },
         ],
       },
       {

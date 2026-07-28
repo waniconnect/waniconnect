@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 function isMobileChatViewport() {
   return typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches;
@@ -32,10 +32,17 @@ export function useMobileChatViewport(active) {
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const baselineRef = useRef(null);
 
+  useLayoutEffect(() => {
+    if (!active || !isMobileChatViewport()) {
+      setFrame(null);
+      return;
+    }
+    setFrame(readVisualFrame());
+  }, [active]);
+
   useEffect(() => {
     if (!active || !isMobileChatViewport()) {
       baselineRef.current = null;
-      setFrame(null);
       setKeyboardOpen(false);
       document.documentElement.removeAttribute('data-keyboard-open');
       document.documentElement.removeAttribute('data-vv-offset');
