@@ -141,6 +141,8 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         client.emit('chat:presence', presence);
       }
 
+      await this.chatService.markPendingDelivered(this.server, payload.sub);
+
       if (!wasOnline) {
         await this.chatService.broadcastPresence(this.server, payload.sub, true);
       }

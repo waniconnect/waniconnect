@@ -28,6 +28,7 @@ export type ChatMessageMinAggregateOutputType = {
   id: string | null
   conversationId: string | null
   senderUserId: string | null
+  replyToMessageId: string | null
   messageType: $Enums.ChatMessageType | null
   ciphertext: string | null
   iv: string | null
@@ -49,6 +50,7 @@ export type ChatMessageMaxAggregateOutputType = {
   id: string | null
   conversationId: string | null
   senderUserId: string | null
+  replyToMessageId: string | null
   messageType: $Enums.ChatMessageType | null
   ciphertext: string | null
   iv: string | null
@@ -70,6 +72,7 @@ export type ChatMessageCountAggregateOutputType = {
   id: number
   conversationId: number
   senderUserId: number
+  replyToMessageId: number
   messageType: number
   ciphertext: number
   iv: number
@@ -93,6 +96,7 @@ export type ChatMessageMinAggregateInputType = {
   id?: true
   conversationId?: true
   senderUserId?: true
+  replyToMessageId?: true
   messageType?: true
   ciphertext?: true
   iv?: true
@@ -114,6 +118,7 @@ export type ChatMessageMaxAggregateInputType = {
   id?: true
   conversationId?: true
   senderUserId?: true
+  replyToMessageId?: true
   messageType?: true
   ciphertext?: true
   iv?: true
@@ -135,6 +140,7 @@ export type ChatMessageCountAggregateInputType = {
   id?: true
   conversationId?: true
   senderUserId?: true
+  replyToMessageId?: true
   messageType?: true
   ciphertext?: true
   iv?: true
@@ -229,6 +235,7 @@ export type ChatMessageGroupByOutputType = {
   id: string
   conversationId: string
   senderUserId: string
+  replyToMessageId: string | null
   messageType: $Enums.ChatMessageType
   ciphertext: string
   iv: string
@@ -271,6 +278,7 @@ export type ChatMessageWhereInput = {
   id?: Prisma.StringFilter<"ChatMessage"> | string
   conversationId?: Prisma.StringFilter<"ChatMessage"> | string
   senderUserId?: Prisma.StringFilter<"ChatMessage"> | string
+  replyToMessageId?: Prisma.StringNullableFilter<"ChatMessage"> | string | null
   messageType?: Prisma.EnumChatMessageTypeFilter<"ChatMessage"> | $Enums.ChatMessageType
   ciphertext?: Prisma.StringFilter<"ChatMessage"> | string
   iv?: Prisma.StringFilter<"ChatMessage"> | string
@@ -288,9 +296,13 @@ export type ChatMessageWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"ChatMessage"> | Date | string
   conversation?: Prisma.XOR<Prisma.ChatConversationScalarRelationFilter, Prisma.ChatConversationWhereInput>
   senderUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  replyToMessage?: Prisma.XOR<Prisma.ChatMessageNullableScalarRelationFilter, Prisma.ChatMessageWhereInput> | null
+  replies?: Prisma.ChatMessageListRelationFilter
   lastForConversation?: Prisma.ChatConversationListRelationFilter
   readByStates?: Prisma.ChatParticipantStateListRelationFilter
   attachments?: Prisma.ChatMessageAttachmentListRelationFilter
+  reactions?: Prisma.ChatMessageReactionListRelationFilter
+  userStates?: Prisma.ChatMessageUserStateListRelationFilter
   moderationEvents?: Prisma.ChatModerationEventListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
 }
@@ -299,6 +311,7 @@ export type ChatMessageOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
   senderUserId?: Prisma.SortOrder
+  replyToMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   messageType?: Prisma.SortOrder
   ciphertext?: Prisma.SortOrder
   iv?: Prisma.SortOrder
@@ -316,9 +329,13 @@ export type ChatMessageOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   conversation?: Prisma.ChatConversationOrderByWithRelationInput
   senderUser?: Prisma.UserOrderByWithRelationInput
+  replyToMessage?: Prisma.ChatMessageOrderByWithRelationInput
+  replies?: Prisma.ChatMessageOrderByRelationAggregateInput
   lastForConversation?: Prisma.ChatConversationOrderByRelationAggregateInput
   readByStates?: Prisma.ChatParticipantStateOrderByRelationAggregateInput
   attachments?: Prisma.ChatMessageAttachmentOrderByRelationAggregateInput
+  reactions?: Prisma.ChatMessageReactionOrderByRelationAggregateInput
+  userStates?: Prisma.ChatMessageUserStateOrderByRelationAggregateInput
   moderationEvents?: Prisma.ChatModerationEventOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
 }
@@ -330,6 +347,7 @@ export type ChatMessageWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ChatMessageWhereInput | Prisma.ChatMessageWhereInput[]
   conversationId?: Prisma.StringFilter<"ChatMessage"> | string
   senderUserId?: Prisma.StringFilter<"ChatMessage"> | string
+  replyToMessageId?: Prisma.StringNullableFilter<"ChatMessage"> | string | null
   messageType?: Prisma.EnumChatMessageTypeFilter<"ChatMessage"> | $Enums.ChatMessageType
   ciphertext?: Prisma.StringFilter<"ChatMessage"> | string
   iv?: Prisma.StringFilter<"ChatMessage"> | string
@@ -347,9 +365,13 @@ export type ChatMessageWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"ChatMessage"> | Date | string
   conversation?: Prisma.XOR<Prisma.ChatConversationScalarRelationFilter, Prisma.ChatConversationWhereInput>
   senderUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  replyToMessage?: Prisma.XOR<Prisma.ChatMessageNullableScalarRelationFilter, Prisma.ChatMessageWhereInput> | null
+  replies?: Prisma.ChatMessageListRelationFilter
   lastForConversation?: Prisma.ChatConversationListRelationFilter
   readByStates?: Prisma.ChatParticipantStateListRelationFilter
   attachments?: Prisma.ChatMessageAttachmentListRelationFilter
+  reactions?: Prisma.ChatMessageReactionListRelationFilter
+  userStates?: Prisma.ChatMessageUserStateListRelationFilter
   moderationEvents?: Prisma.ChatModerationEventListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
 }, "id">
@@ -358,6 +380,7 @@ export type ChatMessageOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
   senderUserId?: Prisma.SortOrder
+  replyToMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   messageType?: Prisma.SortOrder
   ciphertext?: Prisma.SortOrder
   iv?: Prisma.SortOrder
@@ -385,6 +408,7 @@ export type ChatMessageScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"ChatMessage"> | string
   conversationId?: Prisma.StringWithAggregatesFilter<"ChatMessage"> | string
   senderUserId?: Prisma.StringWithAggregatesFilter<"ChatMessage"> | string
+  replyToMessageId?: Prisma.StringNullableWithAggregatesFilter<"ChatMessage"> | string | null
   messageType?: Prisma.EnumChatMessageTypeWithAggregatesFilter<"ChatMessage"> | $Enums.ChatMessageType
   ciphertext?: Prisma.StringWithAggregatesFilter<"ChatMessage"> | string
   iv?: Prisma.StringWithAggregatesFilter<"ChatMessage"> | string
@@ -421,9 +445,13 @@ export type ChatMessageCreateInput = {
   updatedAt?: Date | string
   conversation: Prisma.ChatConversationCreateNestedOneWithoutMessagesInput
   senderUser: Prisma.UserCreateNestedOneWithoutSentChatMessagesInput
+  replyToMessage?: Prisma.ChatMessageCreateNestedOneWithoutRepliesInput
+  replies?: Prisma.ChatMessageCreateNestedManyWithoutReplyToMessageInput
   lastForConversation?: Prisma.ChatConversationCreateNestedManyWithoutLastMessageInput
   readByStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutLastReadMessageInput
   attachments?: Prisma.ChatMessageAttachmentCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutMessageInput
   moderationEvents?: Prisma.ChatModerationEventCreateNestedManyWithoutMessageInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutChatMessageInput
 }
@@ -432,6 +460,7 @@ export type ChatMessageUncheckedCreateInput = {
   id?: string
   conversationId: string
   senderUserId: string
+  replyToMessageId?: string | null
   messageType?: $Enums.ChatMessageType
   ciphertext: string
   iv: string
@@ -447,9 +476,12 @@ export type ChatMessageUncheckedCreateInput = {
   flaggedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  replies?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutReplyToMessageInput
   lastForConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutLastMessageInput
   readByStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutLastReadMessageInput
   attachments?: Prisma.ChatMessageAttachmentUncheckedCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutMessageInput
   moderationEvents?: Prisma.ChatModerationEventUncheckedCreateNestedManyWithoutMessageInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutChatMessageInput
 }
@@ -473,9 +505,13 @@ export type ChatMessageUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.ChatConversationUpdateOneRequiredWithoutMessagesNestedInput
   senderUser?: Prisma.UserUpdateOneRequiredWithoutSentChatMessagesNestedInput
+  replyToMessage?: Prisma.ChatMessageUpdateOneWithoutRepliesNestedInput
+  replies?: Prisma.ChatMessageUpdateManyWithoutReplyToMessageNestedInput
   lastForConversation?: Prisma.ChatConversationUpdateManyWithoutLastMessageNestedInput
   readByStates?: Prisma.ChatParticipantStateUpdateManyWithoutLastReadMessageNestedInput
   attachments?: Prisma.ChatMessageAttachmentUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUpdateManyWithoutMessageNestedInput
   moderationEvents?: Prisma.ChatModerationEventUpdateManyWithoutMessageNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutChatMessageNestedInput
 }
@@ -484,6 +520,7 @@ export type ChatMessageUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
   senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
   ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
   iv?: Prisma.StringFieldUpdateOperationsInput | string
@@ -499,9 +536,12 @@ export type ChatMessageUncheckedUpdateInput = {
   flaggedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.ChatMessageUncheckedUpdateManyWithoutReplyToMessageNestedInput
   lastForConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutLastMessageNestedInput
   readByStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutLastReadMessageNestedInput
   attachments?: Prisma.ChatMessageAttachmentUncheckedUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutMessageNestedInput
   moderationEvents?: Prisma.ChatModerationEventUncheckedUpdateManyWithoutMessageNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutChatMessageNestedInput
 }
@@ -510,6 +550,7 @@ export type ChatMessageCreateManyInput = {
   id?: string
   conversationId: string
   senderUserId: string
+  replyToMessageId?: string | null
   messageType?: $Enums.ChatMessageType
   ciphertext: string
   iv: string
@@ -550,6 +591,7 @@ export type ChatMessageUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
   senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
   ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
   iv?: Prisma.StringFieldUpdateOperationsInput | string
@@ -586,6 +628,7 @@ export type ChatMessageCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
   senderUserId?: Prisma.SortOrder
+  replyToMessageId?: Prisma.SortOrder
   messageType?: Prisma.SortOrder
   ciphertext?: Prisma.SortOrder
   iv?: Prisma.SortOrder
@@ -607,6 +650,7 @@ export type ChatMessageMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
   senderUserId?: Prisma.SortOrder
+  replyToMessageId?: Prisma.SortOrder
   messageType?: Prisma.SortOrder
   ciphertext?: Prisma.SortOrder
   iv?: Prisma.SortOrder
@@ -628,6 +672,7 @@ export type ChatMessageMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
   senderUserId?: Prisma.SortOrder
+  replyToMessageId?: Prisma.SortOrder
   messageType?: Prisma.SortOrder
   ciphertext?: Prisma.SortOrder
   iv?: Prisma.SortOrder
@@ -782,12 +827,98 @@ export type ChatMessageUpdateOneWithoutReadByStatesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ChatMessageUpdateToOneWithWhereWithoutReadByStatesInput, Prisma.ChatMessageUpdateWithoutReadByStatesInput>, Prisma.ChatMessageUncheckedUpdateWithoutReadByStatesInput>
 }
 
+export type ChatMessageCreateNestedOneWithoutRepliesInput = {
+  create?: Prisma.XOR<Prisma.ChatMessageCreateWithoutRepliesInput, Prisma.ChatMessageUncheckedCreateWithoutRepliesInput>
+  connectOrCreate?: Prisma.ChatMessageCreateOrConnectWithoutRepliesInput
+  connect?: Prisma.ChatMessageWhereUniqueInput
+}
+
+export type ChatMessageCreateNestedManyWithoutReplyToMessageInput = {
+  create?: Prisma.XOR<Prisma.ChatMessageCreateWithoutReplyToMessageInput, Prisma.ChatMessageUncheckedCreateWithoutReplyToMessageInput> | Prisma.ChatMessageCreateWithoutReplyToMessageInput[] | Prisma.ChatMessageUncheckedCreateWithoutReplyToMessageInput[]
+  connectOrCreate?: Prisma.ChatMessageCreateOrConnectWithoutReplyToMessageInput | Prisma.ChatMessageCreateOrConnectWithoutReplyToMessageInput[]
+  createMany?: Prisma.ChatMessageCreateManyReplyToMessageInputEnvelope
+  connect?: Prisma.ChatMessageWhereUniqueInput | Prisma.ChatMessageWhereUniqueInput[]
+}
+
+export type ChatMessageUncheckedCreateNestedManyWithoutReplyToMessageInput = {
+  create?: Prisma.XOR<Prisma.ChatMessageCreateWithoutReplyToMessageInput, Prisma.ChatMessageUncheckedCreateWithoutReplyToMessageInput> | Prisma.ChatMessageCreateWithoutReplyToMessageInput[] | Prisma.ChatMessageUncheckedCreateWithoutReplyToMessageInput[]
+  connectOrCreate?: Prisma.ChatMessageCreateOrConnectWithoutReplyToMessageInput | Prisma.ChatMessageCreateOrConnectWithoutReplyToMessageInput[]
+  createMany?: Prisma.ChatMessageCreateManyReplyToMessageInputEnvelope
+  connect?: Prisma.ChatMessageWhereUniqueInput | Prisma.ChatMessageWhereUniqueInput[]
+}
+
 export type EnumChatMessageTypeFieldUpdateOperationsInput = {
   set?: $Enums.ChatMessageType
 }
 
 export type EnumChatModerationStateFieldUpdateOperationsInput = {
   set?: $Enums.ChatModerationState
+}
+
+export type ChatMessageUpdateOneWithoutRepliesNestedInput = {
+  create?: Prisma.XOR<Prisma.ChatMessageCreateWithoutRepliesInput, Prisma.ChatMessageUncheckedCreateWithoutRepliesInput>
+  connectOrCreate?: Prisma.ChatMessageCreateOrConnectWithoutRepliesInput
+  upsert?: Prisma.ChatMessageUpsertWithoutRepliesInput
+  disconnect?: Prisma.ChatMessageWhereInput | boolean
+  delete?: Prisma.ChatMessageWhereInput | boolean
+  connect?: Prisma.ChatMessageWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ChatMessageUpdateToOneWithWhereWithoutRepliesInput, Prisma.ChatMessageUpdateWithoutRepliesInput>, Prisma.ChatMessageUncheckedUpdateWithoutRepliesInput>
+}
+
+export type ChatMessageUpdateManyWithoutReplyToMessageNestedInput = {
+  create?: Prisma.XOR<Prisma.ChatMessageCreateWithoutReplyToMessageInput, Prisma.ChatMessageUncheckedCreateWithoutReplyToMessageInput> | Prisma.ChatMessageCreateWithoutReplyToMessageInput[] | Prisma.ChatMessageUncheckedCreateWithoutReplyToMessageInput[]
+  connectOrCreate?: Prisma.ChatMessageCreateOrConnectWithoutReplyToMessageInput | Prisma.ChatMessageCreateOrConnectWithoutReplyToMessageInput[]
+  upsert?: Prisma.ChatMessageUpsertWithWhereUniqueWithoutReplyToMessageInput | Prisma.ChatMessageUpsertWithWhereUniqueWithoutReplyToMessageInput[]
+  createMany?: Prisma.ChatMessageCreateManyReplyToMessageInputEnvelope
+  set?: Prisma.ChatMessageWhereUniqueInput | Prisma.ChatMessageWhereUniqueInput[]
+  disconnect?: Prisma.ChatMessageWhereUniqueInput | Prisma.ChatMessageWhereUniqueInput[]
+  delete?: Prisma.ChatMessageWhereUniqueInput | Prisma.ChatMessageWhereUniqueInput[]
+  connect?: Prisma.ChatMessageWhereUniqueInput | Prisma.ChatMessageWhereUniqueInput[]
+  update?: Prisma.ChatMessageUpdateWithWhereUniqueWithoutReplyToMessageInput | Prisma.ChatMessageUpdateWithWhereUniqueWithoutReplyToMessageInput[]
+  updateMany?: Prisma.ChatMessageUpdateManyWithWhereWithoutReplyToMessageInput | Prisma.ChatMessageUpdateManyWithWhereWithoutReplyToMessageInput[]
+  deleteMany?: Prisma.ChatMessageScalarWhereInput | Prisma.ChatMessageScalarWhereInput[]
+}
+
+export type ChatMessageUncheckedUpdateManyWithoutReplyToMessageNestedInput = {
+  create?: Prisma.XOR<Prisma.ChatMessageCreateWithoutReplyToMessageInput, Prisma.ChatMessageUncheckedCreateWithoutReplyToMessageInput> | Prisma.ChatMessageCreateWithoutReplyToMessageInput[] | Prisma.ChatMessageUncheckedCreateWithoutReplyToMessageInput[]
+  connectOrCreate?: Prisma.ChatMessageCreateOrConnectWithoutReplyToMessageInput | Prisma.ChatMessageCreateOrConnectWithoutReplyToMessageInput[]
+  upsert?: Prisma.ChatMessageUpsertWithWhereUniqueWithoutReplyToMessageInput | Prisma.ChatMessageUpsertWithWhereUniqueWithoutReplyToMessageInput[]
+  createMany?: Prisma.ChatMessageCreateManyReplyToMessageInputEnvelope
+  set?: Prisma.ChatMessageWhereUniqueInput | Prisma.ChatMessageWhereUniqueInput[]
+  disconnect?: Prisma.ChatMessageWhereUniqueInput | Prisma.ChatMessageWhereUniqueInput[]
+  delete?: Prisma.ChatMessageWhereUniqueInput | Prisma.ChatMessageWhereUniqueInput[]
+  connect?: Prisma.ChatMessageWhereUniqueInput | Prisma.ChatMessageWhereUniqueInput[]
+  update?: Prisma.ChatMessageUpdateWithWhereUniqueWithoutReplyToMessageInput | Prisma.ChatMessageUpdateWithWhereUniqueWithoutReplyToMessageInput[]
+  updateMany?: Prisma.ChatMessageUpdateManyWithWhereWithoutReplyToMessageInput | Prisma.ChatMessageUpdateManyWithWhereWithoutReplyToMessageInput[]
+  deleteMany?: Prisma.ChatMessageScalarWhereInput | Prisma.ChatMessageScalarWhereInput[]
+}
+
+export type ChatMessageCreateNestedOneWithoutReactionsInput = {
+  create?: Prisma.XOR<Prisma.ChatMessageCreateWithoutReactionsInput, Prisma.ChatMessageUncheckedCreateWithoutReactionsInput>
+  connectOrCreate?: Prisma.ChatMessageCreateOrConnectWithoutReactionsInput
+  connect?: Prisma.ChatMessageWhereUniqueInput
+}
+
+export type ChatMessageUpdateOneRequiredWithoutReactionsNestedInput = {
+  create?: Prisma.XOR<Prisma.ChatMessageCreateWithoutReactionsInput, Prisma.ChatMessageUncheckedCreateWithoutReactionsInput>
+  connectOrCreate?: Prisma.ChatMessageCreateOrConnectWithoutReactionsInput
+  upsert?: Prisma.ChatMessageUpsertWithoutReactionsInput
+  connect?: Prisma.ChatMessageWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ChatMessageUpdateToOneWithWhereWithoutReactionsInput, Prisma.ChatMessageUpdateWithoutReactionsInput>, Prisma.ChatMessageUncheckedUpdateWithoutReactionsInput>
+}
+
+export type ChatMessageCreateNestedOneWithoutUserStatesInput = {
+  create?: Prisma.XOR<Prisma.ChatMessageCreateWithoutUserStatesInput, Prisma.ChatMessageUncheckedCreateWithoutUserStatesInput>
+  connectOrCreate?: Prisma.ChatMessageCreateOrConnectWithoutUserStatesInput
+  connect?: Prisma.ChatMessageWhereUniqueInput
+}
+
+export type ChatMessageUpdateOneRequiredWithoutUserStatesNestedInput = {
+  create?: Prisma.XOR<Prisma.ChatMessageCreateWithoutUserStatesInput, Prisma.ChatMessageUncheckedCreateWithoutUserStatesInput>
+  connectOrCreate?: Prisma.ChatMessageCreateOrConnectWithoutUserStatesInput
+  upsert?: Prisma.ChatMessageUpsertWithoutUserStatesInput
+  connect?: Prisma.ChatMessageWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ChatMessageUpdateToOneWithWhereWithoutUserStatesInput, Prisma.ChatMessageUpdateWithoutUserStatesInput>, Prisma.ChatMessageUncheckedUpdateWithoutUserStatesInput>
 }
 
 export type ChatMessageCreateNestedOneWithoutAttachmentsInput = {
@@ -838,9 +969,13 @@ export type ChatMessageCreateWithoutSenderUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   conversation: Prisma.ChatConversationCreateNestedOneWithoutMessagesInput
+  replyToMessage?: Prisma.ChatMessageCreateNestedOneWithoutRepliesInput
+  replies?: Prisma.ChatMessageCreateNestedManyWithoutReplyToMessageInput
   lastForConversation?: Prisma.ChatConversationCreateNestedManyWithoutLastMessageInput
   readByStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutLastReadMessageInput
   attachments?: Prisma.ChatMessageAttachmentCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutMessageInput
   moderationEvents?: Prisma.ChatModerationEventCreateNestedManyWithoutMessageInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutChatMessageInput
 }
@@ -848,6 +983,7 @@ export type ChatMessageCreateWithoutSenderUserInput = {
 export type ChatMessageUncheckedCreateWithoutSenderUserInput = {
   id?: string
   conversationId: string
+  replyToMessageId?: string | null
   messageType?: $Enums.ChatMessageType
   ciphertext: string
   iv: string
@@ -863,9 +999,12 @@ export type ChatMessageUncheckedCreateWithoutSenderUserInput = {
   flaggedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  replies?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutReplyToMessageInput
   lastForConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutLastMessageInput
   readByStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutLastReadMessageInput
   attachments?: Prisma.ChatMessageAttachmentUncheckedCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutMessageInput
   moderationEvents?: Prisma.ChatModerationEventUncheckedCreateNestedManyWithoutMessageInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutChatMessageInput
 }
@@ -903,6 +1042,7 @@ export type ChatMessageScalarWhereInput = {
   id?: Prisma.StringFilter<"ChatMessage"> | string
   conversationId?: Prisma.StringFilter<"ChatMessage"> | string
   senderUserId?: Prisma.StringFilter<"ChatMessage"> | string
+  replyToMessageId?: Prisma.StringNullableFilter<"ChatMessage"> | string | null
   messageType?: Prisma.EnumChatMessageTypeFilter<"ChatMessage"> | $Enums.ChatMessageType
   ciphertext?: Prisma.StringFilter<"ChatMessage"> | string
   iv?: Prisma.StringFilter<"ChatMessage"> | string
@@ -939,9 +1079,13 @@ export type ChatMessageCreateWithoutNotificationsInput = {
   updatedAt?: Date | string
   conversation: Prisma.ChatConversationCreateNestedOneWithoutMessagesInput
   senderUser: Prisma.UserCreateNestedOneWithoutSentChatMessagesInput
+  replyToMessage?: Prisma.ChatMessageCreateNestedOneWithoutRepliesInput
+  replies?: Prisma.ChatMessageCreateNestedManyWithoutReplyToMessageInput
   lastForConversation?: Prisma.ChatConversationCreateNestedManyWithoutLastMessageInput
   readByStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutLastReadMessageInput
   attachments?: Prisma.ChatMessageAttachmentCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutMessageInput
   moderationEvents?: Prisma.ChatModerationEventCreateNestedManyWithoutMessageInput
 }
 
@@ -949,6 +1093,7 @@ export type ChatMessageUncheckedCreateWithoutNotificationsInput = {
   id?: string
   conversationId: string
   senderUserId: string
+  replyToMessageId?: string | null
   messageType?: $Enums.ChatMessageType
   ciphertext: string
   iv: string
@@ -964,9 +1109,12 @@ export type ChatMessageUncheckedCreateWithoutNotificationsInput = {
   flaggedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  replies?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutReplyToMessageInput
   lastForConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutLastMessageInput
   readByStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutLastReadMessageInput
   attachments?: Prisma.ChatMessageAttachmentUncheckedCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutMessageInput
   moderationEvents?: Prisma.ChatModerationEventUncheckedCreateNestedManyWithoutMessageInput
 }
 
@@ -1005,9 +1153,13 @@ export type ChatMessageUpdateWithoutNotificationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.ChatConversationUpdateOneRequiredWithoutMessagesNestedInput
   senderUser?: Prisma.UserUpdateOneRequiredWithoutSentChatMessagesNestedInput
+  replyToMessage?: Prisma.ChatMessageUpdateOneWithoutRepliesNestedInput
+  replies?: Prisma.ChatMessageUpdateManyWithoutReplyToMessageNestedInput
   lastForConversation?: Prisma.ChatConversationUpdateManyWithoutLastMessageNestedInput
   readByStates?: Prisma.ChatParticipantStateUpdateManyWithoutLastReadMessageNestedInput
   attachments?: Prisma.ChatMessageAttachmentUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUpdateManyWithoutMessageNestedInput
   moderationEvents?: Prisma.ChatModerationEventUpdateManyWithoutMessageNestedInput
 }
 
@@ -1015,6 +1167,7 @@ export type ChatMessageUncheckedUpdateWithoutNotificationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
   senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
   ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
   iv?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1030,9 +1183,12 @@ export type ChatMessageUncheckedUpdateWithoutNotificationsInput = {
   flaggedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.ChatMessageUncheckedUpdateManyWithoutReplyToMessageNestedInput
   lastForConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutLastMessageNestedInput
   readByStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutLastReadMessageNestedInput
   attachments?: Prisma.ChatMessageAttachmentUncheckedUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutMessageNestedInput
   moderationEvents?: Prisma.ChatModerationEventUncheckedUpdateManyWithoutMessageNestedInput
 }
 
@@ -1055,8 +1211,12 @@ export type ChatMessageCreateWithoutLastForConversationInput = {
   updatedAt?: Date | string
   conversation: Prisma.ChatConversationCreateNestedOneWithoutMessagesInput
   senderUser: Prisma.UserCreateNestedOneWithoutSentChatMessagesInput
+  replyToMessage?: Prisma.ChatMessageCreateNestedOneWithoutRepliesInput
+  replies?: Prisma.ChatMessageCreateNestedManyWithoutReplyToMessageInput
   readByStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutLastReadMessageInput
   attachments?: Prisma.ChatMessageAttachmentCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutMessageInput
   moderationEvents?: Prisma.ChatModerationEventCreateNestedManyWithoutMessageInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutChatMessageInput
 }
@@ -1065,6 +1225,7 @@ export type ChatMessageUncheckedCreateWithoutLastForConversationInput = {
   id?: string
   conversationId: string
   senderUserId: string
+  replyToMessageId?: string | null
   messageType?: $Enums.ChatMessageType
   ciphertext: string
   iv: string
@@ -1080,8 +1241,11 @@ export type ChatMessageUncheckedCreateWithoutLastForConversationInput = {
   flaggedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  replies?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutReplyToMessageInput
   readByStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutLastReadMessageInput
   attachments?: Prisma.ChatMessageAttachmentUncheckedCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutMessageInput
   moderationEvents?: Prisma.ChatModerationEventUncheckedCreateNestedManyWithoutMessageInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutChatMessageInput
 }
@@ -1109,9 +1273,13 @@ export type ChatMessageCreateWithoutConversationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   senderUser: Prisma.UserCreateNestedOneWithoutSentChatMessagesInput
+  replyToMessage?: Prisma.ChatMessageCreateNestedOneWithoutRepliesInput
+  replies?: Prisma.ChatMessageCreateNestedManyWithoutReplyToMessageInput
   lastForConversation?: Prisma.ChatConversationCreateNestedManyWithoutLastMessageInput
   readByStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutLastReadMessageInput
   attachments?: Prisma.ChatMessageAttachmentCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutMessageInput
   moderationEvents?: Prisma.ChatModerationEventCreateNestedManyWithoutMessageInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutChatMessageInput
 }
@@ -1119,6 +1287,7 @@ export type ChatMessageCreateWithoutConversationInput = {
 export type ChatMessageUncheckedCreateWithoutConversationInput = {
   id?: string
   senderUserId: string
+  replyToMessageId?: string | null
   messageType?: $Enums.ChatMessageType
   ciphertext: string
   iv: string
@@ -1134,9 +1303,12 @@ export type ChatMessageUncheckedCreateWithoutConversationInput = {
   flaggedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  replies?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutReplyToMessageInput
   lastForConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutLastMessageInput
   readByStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutLastReadMessageInput
   attachments?: Prisma.ChatMessageAttachmentUncheckedCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutMessageInput
   moderationEvents?: Prisma.ChatModerationEventUncheckedCreateNestedManyWithoutMessageInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutChatMessageInput
 }
@@ -1181,8 +1353,12 @@ export type ChatMessageUpdateWithoutLastForConversationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.ChatConversationUpdateOneRequiredWithoutMessagesNestedInput
   senderUser?: Prisma.UserUpdateOneRequiredWithoutSentChatMessagesNestedInput
+  replyToMessage?: Prisma.ChatMessageUpdateOneWithoutRepliesNestedInput
+  replies?: Prisma.ChatMessageUpdateManyWithoutReplyToMessageNestedInput
   readByStates?: Prisma.ChatParticipantStateUpdateManyWithoutLastReadMessageNestedInput
   attachments?: Prisma.ChatMessageAttachmentUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUpdateManyWithoutMessageNestedInput
   moderationEvents?: Prisma.ChatModerationEventUpdateManyWithoutMessageNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutChatMessageNestedInput
 }
@@ -1191,6 +1367,7 @@ export type ChatMessageUncheckedUpdateWithoutLastForConversationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
   senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
   ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
   iv?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1206,8 +1383,11 @@ export type ChatMessageUncheckedUpdateWithoutLastForConversationInput = {
   flaggedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.ChatMessageUncheckedUpdateManyWithoutReplyToMessageNestedInput
   readByStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutLastReadMessageNestedInput
   attachments?: Prisma.ChatMessageAttachmentUncheckedUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutMessageNestedInput
   moderationEvents?: Prisma.ChatModerationEventUncheckedUpdateManyWithoutMessageNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutChatMessageNestedInput
 }
@@ -1247,8 +1427,12 @@ export type ChatMessageCreateWithoutReadByStatesInput = {
   updatedAt?: Date | string
   conversation: Prisma.ChatConversationCreateNestedOneWithoutMessagesInput
   senderUser: Prisma.UserCreateNestedOneWithoutSentChatMessagesInput
+  replyToMessage?: Prisma.ChatMessageCreateNestedOneWithoutRepliesInput
+  replies?: Prisma.ChatMessageCreateNestedManyWithoutReplyToMessageInput
   lastForConversation?: Prisma.ChatConversationCreateNestedManyWithoutLastMessageInput
   attachments?: Prisma.ChatMessageAttachmentCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutMessageInput
   moderationEvents?: Prisma.ChatModerationEventCreateNestedManyWithoutMessageInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutChatMessageInput
 }
@@ -1257,6 +1441,7 @@ export type ChatMessageUncheckedCreateWithoutReadByStatesInput = {
   id?: string
   conversationId: string
   senderUserId: string
+  replyToMessageId?: string | null
   messageType?: $Enums.ChatMessageType
   ciphertext: string
   iv: string
@@ -1272,8 +1457,11 @@ export type ChatMessageUncheckedCreateWithoutReadByStatesInput = {
   flaggedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  replies?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutReplyToMessageInput
   lastForConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutLastMessageInput
   attachments?: Prisma.ChatMessageAttachmentUncheckedCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutMessageInput
   moderationEvents?: Prisma.ChatModerationEventUncheckedCreateNestedManyWithoutMessageInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutChatMessageInput
 }
@@ -1313,8 +1501,12 @@ export type ChatMessageUpdateWithoutReadByStatesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.ChatConversationUpdateOneRequiredWithoutMessagesNestedInput
   senderUser?: Prisma.UserUpdateOneRequiredWithoutSentChatMessagesNestedInput
+  replyToMessage?: Prisma.ChatMessageUpdateOneWithoutRepliesNestedInput
+  replies?: Prisma.ChatMessageUpdateManyWithoutReplyToMessageNestedInput
   lastForConversation?: Prisma.ChatConversationUpdateManyWithoutLastMessageNestedInput
   attachments?: Prisma.ChatMessageAttachmentUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUpdateManyWithoutMessageNestedInput
   moderationEvents?: Prisma.ChatModerationEventUpdateManyWithoutMessageNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutChatMessageNestedInput
 }
@@ -1323,6 +1515,207 @@ export type ChatMessageUncheckedUpdateWithoutReadByStatesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
   senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
+  ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
+  iv?: Prisma.StringFieldUpdateOperationsInput | string
+  authTag?: Prisma.StringFieldUpdateOperationsInput | string
+  keyVersion?: Prisma.StringFieldUpdateOperationsInput | string
+  previewText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  moderationState?: Prisma.EnumChatModerationStateFieldUpdateOperationsInput | $Enums.ChatModerationState
+  flaggedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.ChatMessageUncheckedUpdateManyWithoutReplyToMessageNestedInput
+  lastForConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutLastMessageNestedInput
+  attachments?: Prisma.ChatMessageAttachmentUncheckedUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutMessageNestedInput
+  moderationEvents?: Prisma.ChatModerationEventUncheckedUpdateManyWithoutMessageNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutChatMessageNestedInput
+}
+
+export type ChatMessageCreateWithoutRepliesInput = {
+  id?: string
+  messageType?: $Enums.ChatMessageType
+  ciphertext: string
+  iv: string
+  authTag: string
+  keyVersion: string
+  previewText?: string | null
+  sentAt?: Date | string
+  deliveredAt?: Date | string | null
+  readAt?: Date | string | null
+  editedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  moderationState?: $Enums.ChatModerationState
+  flaggedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversation: Prisma.ChatConversationCreateNestedOneWithoutMessagesInput
+  senderUser: Prisma.UserCreateNestedOneWithoutSentChatMessagesInput
+  replyToMessage?: Prisma.ChatMessageCreateNestedOneWithoutRepliesInput
+  lastForConversation?: Prisma.ChatConversationCreateNestedManyWithoutLastMessageInput
+  readByStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutLastReadMessageInput
+  attachments?: Prisma.ChatMessageAttachmentCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutMessageInput
+  moderationEvents?: Prisma.ChatModerationEventCreateNestedManyWithoutMessageInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutChatMessageInput
+}
+
+export type ChatMessageUncheckedCreateWithoutRepliesInput = {
+  id?: string
+  conversationId: string
+  senderUserId: string
+  replyToMessageId?: string | null
+  messageType?: $Enums.ChatMessageType
+  ciphertext: string
+  iv: string
+  authTag: string
+  keyVersion: string
+  previewText?: string | null
+  sentAt?: Date | string
+  deliveredAt?: Date | string | null
+  readAt?: Date | string | null
+  editedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  moderationState?: $Enums.ChatModerationState
+  flaggedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastForConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutLastMessageInput
+  readByStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutLastReadMessageInput
+  attachments?: Prisma.ChatMessageAttachmentUncheckedCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutMessageInput
+  moderationEvents?: Prisma.ChatModerationEventUncheckedCreateNestedManyWithoutMessageInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutChatMessageInput
+}
+
+export type ChatMessageCreateOrConnectWithoutRepliesInput = {
+  where: Prisma.ChatMessageWhereUniqueInput
+  create: Prisma.XOR<Prisma.ChatMessageCreateWithoutRepliesInput, Prisma.ChatMessageUncheckedCreateWithoutRepliesInput>
+}
+
+export type ChatMessageCreateWithoutReplyToMessageInput = {
+  id?: string
+  messageType?: $Enums.ChatMessageType
+  ciphertext: string
+  iv: string
+  authTag: string
+  keyVersion: string
+  previewText?: string | null
+  sentAt?: Date | string
+  deliveredAt?: Date | string | null
+  readAt?: Date | string | null
+  editedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  moderationState?: $Enums.ChatModerationState
+  flaggedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversation: Prisma.ChatConversationCreateNestedOneWithoutMessagesInput
+  senderUser: Prisma.UserCreateNestedOneWithoutSentChatMessagesInput
+  replies?: Prisma.ChatMessageCreateNestedManyWithoutReplyToMessageInput
+  lastForConversation?: Prisma.ChatConversationCreateNestedManyWithoutLastMessageInput
+  readByStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutLastReadMessageInput
+  attachments?: Prisma.ChatMessageAttachmentCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutMessageInput
+  moderationEvents?: Prisma.ChatModerationEventCreateNestedManyWithoutMessageInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutChatMessageInput
+}
+
+export type ChatMessageUncheckedCreateWithoutReplyToMessageInput = {
+  id?: string
+  conversationId: string
+  senderUserId: string
+  messageType?: $Enums.ChatMessageType
+  ciphertext: string
+  iv: string
+  authTag: string
+  keyVersion: string
+  previewText?: string | null
+  sentAt?: Date | string
+  deliveredAt?: Date | string | null
+  readAt?: Date | string | null
+  editedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  moderationState?: $Enums.ChatModerationState
+  flaggedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replies?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutReplyToMessageInput
+  lastForConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutLastMessageInput
+  readByStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutLastReadMessageInput
+  attachments?: Prisma.ChatMessageAttachmentUncheckedCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutMessageInput
+  moderationEvents?: Prisma.ChatModerationEventUncheckedCreateNestedManyWithoutMessageInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutChatMessageInput
+}
+
+export type ChatMessageCreateOrConnectWithoutReplyToMessageInput = {
+  where: Prisma.ChatMessageWhereUniqueInput
+  create: Prisma.XOR<Prisma.ChatMessageCreateWithoutReplyToMessageInput, Prisma.ChatMessageUncheckedCreateWithoutReplyToMessageInput>
+}
+
+export type ChatMessageCreateManyReplyToMessageInputEnvelope = {
+  data: Prisma.ChatMessageCreateManyReplyToMessageInput | Prisma.ChatMessageCreateManyReplyToMessageInput[]
+  skipDuplicates?: boolean
+}
+
+export type ChatMessageUpsertWithoutRepliesInput = {
+  update: Prisma.XOR<Prisma.ChatMessageUpdateWithoutRepliesInput, Prisma.ChatMessageUncheckedUpdateWithoutRepliesInput>
+  create: Prisma.XOR<Prisma.ChatMessageCreateWithoutRepliesInput, Prisma.ChatMessageUncheckedCreateWithoutRepliesInput>
+  where?: Prisma.ChatMessageWhereInput
+}
+
+export type ChatMessageUpdateToOneWithWhereWithoutRepliesInput = {
+  where?: Prisma.ChatMessageWhereInput
+  data: Prisma.XOR<Prisma.ChatMessageUpdateWithoutRepliesInput, Prisma.ChatMessageUncheckedUpdateWithoutRepliesInput>
+}
+
+export type ChatMessageUpdateWithoutRepliesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
+  ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
+  iv?: Prisma.StringFieldUpdateOperationsInput | string
+  authTag?: Prisma.StringFieldUpdateOperationsInput | string
+  keyVersion?: Prisma.StringFieldUpdateOperationsInput | string
+  previewText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  moderationState?: Prisma.EnumChatModerationStateFieldUpdateOperationsInput | $Enums.ChatModerationState
+  flaggedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversation?: Prisma.ChatConversationUpdateOneRequiredWithoutMessagesNestedInput
+  senderUser?: Prisma.UserUpdateOneRequiredWithoutSentChatMessagesNestedInput
+  replyToMessage?: Prisma.ChatMessageUpdateOneWithoutRepliesNestedInput
+  lastForConversation?: Prisma.ChatConversationUpdateManyWithoutLastMessageNestedInput
+  readByStates?: Prisma.ChatParticipantStateUpdateManyWithoutLastReadMessageNestedInput
+  attachments?: Prisma.ChatMessageAttachmentUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUpdateManyWithoutMessageNestedInput
+  moderationEvents?: Prisma.ChatModerationEventUpdateManyWithoutMessageNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutChatMessageNestedInput
+}
+
+export type ChatMessageUncheckedUpdateWithoutRepliesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
   ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
   iv?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1339,7 +1732,290 @@ export type ChatMessageUncheckedUpdateWithoutReadByStatesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastForConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutLastMessageNestedInput
+  readByStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutLastReadMessageNestedInput
   attachments?: Prisma.ChatMessageAttachmentUncheckedUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutMessageNestedInput
+  moderationEvents?: Prisma.ChatModerationEventUncheckedUpdateManyWithoutMessageNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutChatMessageNestedInput
+}
+
+export type ChatMessageUpsertWithWhereUniqueWithoutReplyToMessageInput = {
+  where: Prisma.ChatMessageWhereUniqueInput
+  update: Prisma.XOR<Prisma.ChatMessageUpdateWithoutReplyToMessageInput, Prisma.ChatMessageUncheckedUpdateWithoutReplyToMessageInput>
+  create: Prisma.XOR<Prisma.ChatMessageCreateWithoutReplyToMessageInput, Prisma.ChatMessageUncheckedCreateWithoutReplyToMessageInput>
+}
+
+export type ChatMessageUpdateWithWhereUniqueWithoutReplyToMessageInput = {
+  where: Prisma.ChatMessageWhereUniqueInput
+  data: Prisma.XOR<Prisma.ChatMessageUpdateWithoutReplyToMessageInput, Prisma.ChatMessageUncheckedUpdateWithoutReplyToMessageInput>
+}
+
+export type ChatMessageUpdateManyWithWhereWithoutReplyToMessageInput = {
+  where: Prisma.ChatMessageScalarWhereInput
+  data: Prisma.XOR<Prisma.ChatMessageUpdateManyMutationInput, Prisma.ChatMessageUncheckedUpdateManyWithoutReplyToMessageInput>
+}
+
+export type ChatMessageCreateWithoutReactionsInput = {
+  id?: string
+  messageType?: $Enums.ChatMessageType
+  ciphertext: string
+  iv: string
+  authTag: string
+  keyVersion: string
+  previewText?: string | null
+  sentAt?: Date | string
+  deliveredAt?: Date | string | null
+  readAt?: Date | string | null
+  editedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  moderationState?: $Enums.ChatModerationState
+  flaggedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversation: Prisma.ChatConversationCreateNestedOneWithoutMessagesInput
+  senderUser: Prisma.UserCreateNestedOneWithoutSentChatMessagesInput
+  replyToMessage?: Prisma.ChatMessageCreateNestedOneWithoutRepliesInput
+  replies?: Prisma.ChatMessageCreateNestedManyWithoutReplyToMessageInput
+  lastForConversation?: Prisma.ChatConversationCreateNestedManyWithoutLastMessageInput
+  readByStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutLastReadMessageInput
+  attachments?: Prisma.ChatMessageAttachmentCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutMessageInput
+  moderationEvents?: Prisma.ChatModerationEventCreateNestedManyWithoutMessageInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutChatMessageInput
+}
+
+export type ChatMessageUncheckedCreateWithoutReactionsInput = {
+  id?: string
+  conversationId: string
+  senderUserId: string
+  replyToMessageId?: string | null
+  messageType?: $Enums.ChatMessageType
+  ciphertext: string
+  iv: string
+  authTag: string
+  keyVersion: string
+  previewText?: string | null
+  sentAt?: Date | string
+  deliveredAt?: Date | string | null
+  readAt?: Date | string | null
+  editedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  moderationState?: $Enums.ChatModerationState
+  flaggedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replies?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutReplyToMessageInput
+  lastForConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutLastMessageInput
+  readByStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutLastReadMessageInput
+  attachments?: Prisma.ChatMessageAttachmentUncheckedCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutMessageInput
+  moderationEvents?: Prisma.ChatModerationEventUncheckedCreateNestedManyWithoutMessageInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutChatMessageInput
+}
+
+export type ChatMessageCreateOrConnectWithoutReactionsInput = {
+  where: Prisma.ChatMessageWhereUniqueInput
+  create: Prisma.XOR<Prisma.ChatMessageCreateWithoutReactionsInput, Prisma.ChatMessageUncheckedCreateWithoutReactionsInput>
+}
+
+export type ChatMessageUpsertWithoutReactionsInput = {
+  update: Prisma.XOR<Prisma.ChatMessageUpdateWithoutReactionsInput, Prisma.ChatMessageUncheckedUpdateWithoutReactionsInput>
+  create: Prisma.XOR<Prisma.ChatMessageCreateWithoutReactionsInput, Prisma.ChatMessageUncheckedCreateWithoutReactionsInput>
+  where?: Prisma.ChatMessageWhereInput
+}
+
+export type ChatMessageUpdateToOneWithWhereWithoutReactionsInput = {
+  where?: Prisma.ChatMessageWhereInput
+  data: Prisma.XOR<Prisma.ChatMessageUpdateWithoutReactionsInput, Prisma.ChatMessageUncheckedUpdateWithoutReactionsInput>
+}
+
+export type ChatMessageUpdateWithoutReactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
+  ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
+  iv?: Prisma.StringFieldUpdateOperationsInput | string
+  authTag?: Prisma.StringFieldUpdateOperationsInput | string
+  keyVersion?: Prisma.StringFieldUpdateOperationsInput | string
+  previewText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  moderationState?: Prisma.EnumChatModerationStateFieldUpdateOperationsInput | $Enums.ChatModerationState
+  flaggedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversation?: Prisma.ChatConversationUpdateOneRequiredWithoutMessagesNestedInput
+  senderUser?: Prisma.UserUpdateOneRequiredWithoutSentChatMessagesNestedInput
+  replyToMessage?: Prisma.ChatMessageUpdateOneWithoutRepliesNestedInput
+  replies?: Prisma.ChatMessageUpdateManyWithoutReplyToMessageNestedInput
+  lastForConversation?: Prisma.ChatConversationUpdateManyWithoutLastMessageNestedInput
+  readByStates?: Prisma.ChatParticipantStateUpdateManyWithoutLastReadMessageNestedInput
+  attachments?: Prisma.ChatMessageAttachmentUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUpdateManyWithoutMessageNestedInput
+  moderationEvents?: Prisma.ChatModerationEventUpdateManyWithoutMessageNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutChatMessageNestedInput
+}
+
+export type ChatMessageUncheckedUpdateWithoutReactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
+  ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
+  iv?: Prisma.StringFieldUpdateOperationsInput | string
+  authTag?: Prisma.StringFieldUpdateOperationsInput | string
+  keyVersion?: Prisma.StringFieldUpdateOperationsInput | string
+  previewText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  moderationState?: Prisma.EnumChatModerationStateFieldUpdateOperationsInput | $Enums.ChatModerationState
+  flaggedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.ChatMessageUncheckedUpdateManyWithoutReplyToMessageNestedInput
+  lastForConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutLastMessageNestedInput
+  readByStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutLastReadMessageNestedInput
+  attachments?: Prisma.ChatMessageAttachmentUncheckedUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutMessageNestedInput
+  moderationEvents?: Prisma.ChatModerationEventUncheckedUpdateManyWithoutMessageNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutChatMessageNestedInput
+}
+
+export type ChatMessageCreateWithoutUserStatesInput = {
+  id?: string
+  messageType?: $Enums.ChatMessageType
+  ciphertext: string
+  iv: string
+  authTag: string
+  keyVersion: string
+  previewText?: string | null
+  sentAt?: Date | string
+  deliveredAt?: Date | string | null
+  readAt?: Date | string | null
+  editedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  moderationState?: $Enums.ChatModerationState
+  flaggedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversation: Prisma.ChatConversationCreateNestedOneWithoutMessagesInput
+  senderUser: Prisma.UserCreateNestedOneWithoutSentChatMessagesInput
+  replyToMessage?: Prisma.ChatMessageCreateNestedOneWithoutRepliesInput
+  replies?: Prisma.ChatMessageCreateNestedManyWithoutReplyToMessageInput
+  lastForConversation?: Prisma.ChatConversationCreateNestedManyWithoutLastMessageInput
+  readByStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutLastReadMessageInput
+  attachments?: Prisma.ChatMessageAttachmentCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutMessageInput
+  moderationEvents?: Prisma.ChatModerationEventCreateNestedManyWithoutMessageInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutChatMessageInput
+}
+
+export type ChatMessageUncheckedCreateWithoutUserStatesInput = {
+  id?: string
+  conversationId: string
+  senderUserId: string
+  replyToMessageId?: string | null
+  messageType?: $Enums.ChatMessageType
+  ciphertext: string
+  iv: string
+  authTag: string
+  keyVersion: string
+  previewText?: string | null
+  sentAt?: Date | string
+  deliveredAt?: Date | string | null
+  readAt?: Date | string | null
+  editedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  moderationState?: $Enums.ChatModerationState
+  flaggedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replies?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutReplyToMessageInput
+  lastForConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutLastMessageInput
+  readByStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutLastReadMessageInput
+  attachments?: Prisma.ChatMessageAttachmentUncheckedCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutMessageInput
+  moderationEvents?: Prisma.ChatModerationEventUncheckedCreateNestedManyWithoutMessageInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutChatMessageInput
+}
+
+export type ChatMessageCreateOrConnectWithoutUserStatesInput = {
+  where: Prisma.ChatMessageWhereUniqueInput
+  create: Prisma.XOR<Prisma.ChatMessageCreateWithoutUserStatesInput, Prisma.ChatMessageUncheckedCreateWithoutUserStatesInput>
+}
+
+export type ChatMessageUpsertWithoutUserStatesInput = {
+  update: Prisma.XOR<Prisma.ChatMessageUpdateWithoutUserStatesInput, Prisma.ChatMessageUncheckedUpdateWithoutUserStatesInput>
+  create: Prisma.XOR<Prisma.ChatMessageCreateWithoutUserStatesInput, Prisma.ChatMessageUncheckedCreateWithoutUserStatesInput>
+  where?: Prisma.ChatMessageWhereInput
+}
+
+export type ChatMessageUpdateToOneWithWhereWithoutUserStatesInput = {
+  where?: Prisma.ChatMessageWhereInput
+  data: Prisma.XOR<Prisma.ChatMessageUpdateWithoutUserStatesInput, Prisma.ChatMessageUncheckedUpdateWithoutUserStatesInput>
+}
+
+export type ChatMessageUpdateWithoutUserStatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
+  ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
+  iv?: Prisma.StringFieldUpdateOperationsInput | string
+  authTag?: Prisma.StringFieldUpdateOperationsInput | string
+  keyVersion?: Prisma.StringFieldUpdateOperationsInput | string
+  previewText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  moderationState?: Prisma.EnumChatModerationStateFieldUpdateOperationsInput | $Enums.ChatModerationState
+  flaggedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversation?: Prisma.ChatConversationUpdateOneRequiredWithoutMessagesNestedInput
+  senderUser?: Prisma.UserUpdateOneRequiredWithoutSentChatMessagesNestedInput
+  replyToMessage?: Prisma.ChatMessageUpdateOneWithoutRepliesNestedInput
+  replies?: Prisma.ChatMessageUpdateManyWithoutReplyToMessageNestedInput
+  lastForConversation?: Prisma.ChatConversationUpdateManyWithoutLastMessageNestedInput
+  readByStates?: Prisma.ChatParticipantStateUpdateManyWithoutLastReadMessageNestedInput
+  attachments?: Prisma.ChatMessageAttachmentUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUpdateManyWithoutMessageNestedInput
+  moderationEvents?: Prisma.ChatModerationEventUpdateManyWithoutMessageNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutChatMessageNestedInput
+}
+
+export type ChatMessageUncheckedUpdateWithoutUserStatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
+  ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
+  iv?: Prisma.StringFieldUpdateOperationsInput | string
+  authTag?: Prisma.StringFieldUpdateOperationsInput | string
+  keyVersion?: Prisma.StringFieldUpdateOperationsInput | string
+  previewText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  moderationState?: Prisma.EnumChatModerationStateFieldUpdateOperationsInput | $Enums.ChatModerationState
+  flaggedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.ChatMessageUncheckedUpdateManyWithoutReplyToMessageNestedInput
+  lastForConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutLastMessageNestedInput
+  readByStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutLastReadMessageNestedInput
+  attachments?: Prisma.ChatMessageAttachmentUncheckedUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutMessageNestedInput
   moderationEvents?: Prisma.ChatModerationEventUncheckedUpdateManyWithoutMessageNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutChatMessageNestedInput
 }
@@ -1363,8 +2039,12 @@ export type ChatMessageCreateWithoutAttachmentsInput = {
   updatedAt?: Date | string
   conversation: Prisma.ChatConversationCreateNestedOneWithoutMessagesInput
   senderUser: Prisma.UserCreateNestedOneWithoutSentChatMessagesInput
+  replyToMessage?: Prisma.ChatMessageCreateNestedOneWithoutRepliesInput
+  replies?: Prisma.ChatMessageCreateNestedManyWithoutReplyToMessageInput
   lastForConversation?: Prisma.ChatConversationCreateNestedManyWithoutLastMessageInput
   readByStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutLastReadMessageInput
+  reactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutMessageInput
   moderationEvents?: Prisma.ChatModerationEventCreateNestedManyWithoutMessageInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutChatMessageInput
 }
@@ -1373,6 +2053,7 @@ export type ChatMessageUncheckedCreateWithoutAttachmentsInput = {
   id?: string
   conversationId: string
   senderUserId: string
+  replyToMessageId?: string | null
   messageType?: $Enums.ChatMessageType
   ciphertext: string
   iv: string
@@ -1388,8 +2069,11 @@ export type ChatMessageUncheckedCreateWithoutAttachmentsInput = {
   flaggedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  replies?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutReplyToMessageInput
   lastForConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutLastMessageInput
   readByStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutLastReadMessageInput
+  reactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutMessageInput
   moderationEvents?: Prisma.ChatModerationEventUncheckedCreateNestedManyWithoutMessageInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutChatMessageInput
 }
@@ -1429,8 +2113,12 @@ export type ChatMessageUpdateWithoutAttachmentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.ChatConversationUpdateOneRequiredWithoutMessagesNestedInput
   senderUser?: Prisma.UserUpdateOneRequiredWithoutSentChatMessagesNestedInput
+  replyToMessage?: Prisma.ChatMessageUpdateOneWithoutRepliesNestedInput
+  replies?: Prisma.ChatMessageUpdateManyWithoutReplyToMessageNestedInput
   lastForConversation?: Prisma.ChatConversationUpdateManyWithoutLastMessageNestedInput
   readByStates?: Prisma.ChatParticipantStateUpdateManyWithoutLastReadMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUpdateManyWithoutMessageNestedInput
   moderationEvents?: Prisma.ChatModerationEventUpdateManyWithoutMessageNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutChatMessageNestedInput
 }
@@ -1439,6 +2127,7 @@ export type ChatMessageUncheckedUpdateWithoutAttachmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
   senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
   ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
   iv?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1454,8 +2143,11 @@ export type ChatMessageUncheckedUpdateWithoutAttachmentsInput = {
   flaggedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.ChatMessageUncheckedUpdateManyWithoutReplyToMessageNestedInput
   lastForConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutLastMessageNestedInput
   readByStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutLastReadMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutMessageNestedInput
   moderationEvents?: Prisma.ChatModerationEventUncheckedUpdateManyWithoutMessageNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutChatMessageNestedInput
 }
@@ -1479,9 +2171,13 @@ export type ChatMessageCreateWithoutModerationEventsInput = {
   updatedAt?: Date | string
   conversation: Prisma.ChatConversationCreateNestedOneWithoutMessagesInput
   senderUser: Prisma.UserCreateNestedOneWithoutSentChatMessagesInput
+  replyToMessage?: Prisma.ChatMessageCreateNestedOneWithoutRepliesInput
+  replies?: Prisma.ChatMessageCreateNestedManyWithoutReplyToMessageInput
   lastForConversation?: Prisma.ChatConversationCreateNestedManyWithoutLastMessageInput
   readByStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutLastReadMessageInput
   attachments?: Prisma.ChatMessageAttachmentCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutMessageInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutChatMessageInput
 }
 
@@ -1489,6 +2185,7 @@ export type ChatMessageUncheckedCreateWithoutModerationEventsInput = {
   id?: string
   conversationId: string
   senderUserId: string
+  replyToMessageId?: string | null
   messageType?: $Enums.ChatMessageType
   ciphertext: string
   iv: string
@@ -1504,9 +2201,12 @@ export type ChatMessageUncheckedCreateWithoutModerationEventsInput = {
   flaggedReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  replies?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutReplyToMessageInput
   lastForConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutLastMessageInput
   readByStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutLastReadMessageInput
   attachments?: Prisma.ChatMessageAttachmentUncheckedCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutMessageInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutMessageInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutChatMessageInput
 }
 
@@ -1545,9 +2245,13 @@ export type ChatMessageUpdateWithoutModerationEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.ChatConversationUpdateOneRequiredWithoutMessagesNestedInput
   senderUser?: Prisma.UserUpdateOneRequiredWithoutSentChatMessagesNestedInput
+  replyToMessage?: Prisma.ChatMessageUpdateOneWithoutRepliesNestedInput
+  replies?: Prisma.ChatMessageUpdateManyWithoutReplyToMessageNestedInput
   lastForConversation?: Prisma.ChatConversationUpdateManyWithoutLastMessageNestedInput
   readByStates?: Prisma.ChatParticipantStateUpdateManyWithoutLastReadMessageNestedInput
   attachments?: Prisma.ChatMessageAttachmentUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUpdateManyWithoutMessageNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutChatMessageNestedInput
 }
 
@@ -1555,6 +2259,7 @@ export type ChatMessageUncheckedUpdateWithoutModerationEventsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
   senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
   ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
   iv?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1570,15 +2275,19 @@ export type ChatMessageUncheckedUpdateWithoutModerationEventsInput = {
   flaggedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.ChatMessageUncheckedUpdateManyWithoutReplyToMessageNestedInput
   lastForConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutLastMessageNestedInput
   readByStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutLastReadMessageNestedInput
   attachments?: Prisma.ChatMessageAttachmentUncheckedUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutMessageNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutChatMessageNestedInput
 }
 
 export type ChatMessageCreateManySenderUserInput = {
   id?: string
   conversationId: string
+  replyToMessageId?: string | null
   messageType?: $Enums.ChatMessageType
   ciphertext: string
   iv: string
@@ -1614,9 +2323,13 @@ export type ChatMessageUpdateWithoutSenderUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.ChatConversationUpdateOneRequiredWithoutMessagesNestedInput
+  replyToMessage?: Prisma.ChatMessageUpdateOneWithoutRepliesNestedInput
+  replies?: Prisma.ChatMessageUpdateManyWithoutReplyToMessageNestedInput
   lastForConversation?: Prisma.ChatConversationUpdateManyWithoutLastMessageNestedInput
   readByStates?: Prisma.ChatParticipantStateUpdateManyWithoutLastReadMessageNestedInput
   attachments?: Prisma.ChatMessageAttachmentUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUpdateManyWithoutMessageNestedInput
   moderationEvents?: Prisma.ChatModerationEventUpdateManyWithoutMessageNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutChatMessageNestedInput
 }
@@ -1624,6 +2337,7 @@ export type ChatMessageUpdateWithoutSenderUserInput = {
 export type ChatMessageUncheckedUpdateWithoutSenderUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
   ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
   iv?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1639,9 +2353,12 @@ export type ChatMessageUncheckedUpdateWithoutSenderUserInput = {
   flaggedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.ChatMessageUncheckedUpdateManyWithoutReplyToMessageNestedInput
   lastForConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutLastMessageNestedInput
   readByStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutLastReadMessageNestedInput
   attachments?: Prisma.ChatMessageAttachmentUncheckedUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutMessageNestedInput
   moderationEvents?: Prisma.ChatModerationEventUncheckedUpdateManyWithoutMessageNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutChatMessageNestedInput
 }
@@ -1649,6 +2366,7 @@ export type ChatMessageUncheckedUpdateWithoutSenderUserInput = {
 export type ChatMessageUncheckedUpdateManyWithoutSenderUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
   ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
   iv?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1669,6 +2387,7 @@ export type ChatMessageUncheckedUpdateManyWithoutSenderUserInput = {
 export type ChatMessageCreateManyConversationInput = {
   id?: string
   senderUserId: string
+  replyToMessageId?: string | null
   messageType?: $Enums.ChatMessageType
   ciphertext: string
   iv: string
@@ -1704,15 +2423,120 @@ export type ChatMessageUpdateWithoutConversationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   senderUser?: Prisma.UserUpdateOneRequiredWithoutSentChatMessagesNestedInput
+  replyToMessage?: Prisma.ChatMessageUpdateOneWithoutRepliesNestedInput
+  replies?: Prisma.ChatMessageUpdateManyWithoutReplyToMessageNestedInput
   lastForConversation?: Prisma.ChatConversationUpdateManyWithoutLastMessageNestedInput
   readByStates?: Prisma.ChatParticipantStateUpdateManyWithoutLastReadMessageNestedInput
   attachments?: Prisma.ChatMessageAttachmentUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUpdateManyWithoutMessageNestedInput
   moderationEvents?: Prisma.ChatModerationEventUpdateManyWithoutMessageNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutChatMessageNestedInput
 }
 
 export type ChatMessageUncheckedUpdateWithoutConversationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
+  ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
+  iv?: Prisma.StringFieldUpdateOperationsInput | string
+  authTag?: Prisma.StringFieldUpdateOperationsInput | string
+  keyVersion?: Prisma.StringFieldUpdateOperationsInput | string
+  previewText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  moderationState?: Prisma.EnumChatModerationStateFieldUpdateOperationsInput | $Enums.ChatModerationState
+  flaggedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.ChatMessageUncheckedUpdateManyWithoutReplyToMessageNestedInput
+  lastForConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutLastMessageNestedInput
+  readByStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutLastReadMessageNestedInput
+  attachments?: Prisma.ChatMessageAttachmentUncheckedUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutMessageNestedInput
+  moderationEvents?: Prisma.ChatModerationEventUncheckedUpdateManyWithoutMessageNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutChatMessageNestedInput
+}
+
+export type ChatMessageUncheckedUpdateManyWithoutConversationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  replyToMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
+  ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
+  iv?: Prisma.StringFieldUpdateOperationsInput | string
+  authTag?: Prisma.StringFieldUpdateOperationsInput | string
+  keyVersion?: Prisma.StringFieldUpdateOperationsInput | string
+  previewText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  moderationState?: Prisma.EnumChatModerationStateFieldUpdateOperationsInput | $Enums.ChatModerationState
+  flaggedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ChatMessageCreateManyReplyToMessageInput = {
+  id?: string
+  conversationId: string
+  senderUserId: string
+  messageType?: $Enums.ChatMessageType
+  ciphertext: string
+  iv: string
+  authTag: string
+  keyVersion: string
+  previewText?: string | null
+  sentAt?: Date | string
+  deliveredAt?: Date | string | null
+  readAt?: Date | string | null
+  editedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  moderationState?: $Enums.ChatModerationState
+  flaggedReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ChatMessageUpdateWithoutReplyToMessageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
+  ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
+  iv?: Prisma.StringFieldUpdateOperationsInput | string
+  authTag?: Prisma.StringFieldUpdateOperationsInput | string
+  keyVersion?: Prisma.StringFieldUpdateOperationsInput | string
+  previewText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  readAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  moderationState?: Prisma.EnumChatModerationStateFieldUpdateOperationsInput | $Enums.ChatModerationState
+  flaggedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversation?: Prisma.ChatConversationUpdateOneRequiredWithoutMessagesNestedInput
+  senderUser?: Prisma.UserUpdateOneRequiredWithoutSentChatMessagesNestedInput
+  replies?: Prisma.ChatMessageUpdateManyWithoutReplyToMessageNestedInput
+  lastForConversation?: Prisma.ChatConversationUpdateManyWithoutLastMessageNestedInput
+  readByStates?: Prisma.ChatParticipantStateUpdateManyWithoutLastReadMessageNestedInput
+  attachments?: Prisma.ChatMessageAttachmentUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUpdateManyWithoutMessageNestedInput
+  moderationEvents?: Prisma.ChatModerationEventUpdateManyWithoutMessageNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutChatMessageNestedInput
+}
+
+export type ChatMessageUncheckedUpdateWithoutReplyToMessageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
   senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
   messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
   ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1729,15 +2553,19 @@ export type ChatMessageUncheckedUpdateWithoutConversationInput = {
   flaggedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.ChatMessageUncheckedUpdateManyWithoutReplyToMessageNestedInput
   lastForConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutLastMessageNestedInput
   readByStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutLastReadMessageNestedInput
   attachments?: Prisma.ChatMessageAttachmentUncheckedUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutMessageNestedInput
+  userStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutMessageNestedInput
   moderationEvents?: Prisma.ChatModerationEventUncheckedUpdateManyWithoutMessageNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutChatMessageNestedInput
 }
 
-export type ChatMessageUncheckedUpdateManyWithoutConversationInput = {
+export type ChatMessageUncheckedUpdateManyWithoutReplyToMessageInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
   senderUserId?: Prisma.StringFieldUpdateOperationsInput | string
   messageType?: Prisma.EnumChatMessageTypeFieldUpdateOperationsInput | $Enums.ChatMessageType
   ciphertext?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1762,17 +2590,23 @@ export type ChatMessageUncheckedUpdateManyWithoutConversationInput = {
  */
 
 export type ChatMessageCountOutputType = {
+  replies: number
   lastForConversation: number
   readByStates: number
   attachments: number
+  reactions: number
+  userStates: number
   moderationEvents: number
   notifications: number
 }
 
 export type ChatMessageCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  replies?: boolean | ChatMessageCountOutputTypeCountRepliesArgs
   lastForConversation?: boolean | ChatMessageCountOutputTypeCountLastForConversationArgs
   readByStates?: boolean | ChatMessageCountOutputTypeCountReadByStatesArgs
   attachments?: boolean | ChatMessageCountOutputTypeCountAttachmentsArgs
+  reactions?: boolean | ChatMessageCountOutputTypeCountReactionsArgs
+  userStates?: boolean | ChatMessageCountOutputTypeCountUserStatesArgs
   moderationEvents?: boolean | ChatMessageCountOutputTypeCountModerationEventsArgs
   notifications?: boolean | ChatMessageCountOutputTypeCountNotificationsArgs
 }
@@ -1785,6 +2619,13 @@ export type ChatMessageCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.
    * Select specific fields to fetch from the ChatMessageCountOutputType
    */
   select?: Prisma.ChatMessageCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ChatMessageCountOutputType without action
+ */
+export type ChatMessageCountOutputTypeCountRepliesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ChatMessageWhereInput
 }
 
 /**
@@ -1811,6 +2652,20 @@ export type ChatMessageCountOutputTypeCountAttachmentsArgs<ExtArgs extends runti
 /**
  * ChatMessageCountOutputType without action
  */
+export type ChatMessageCountOutputTypeCountReactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ChatMessageReactionWhereInput
+}
+
+/**
+ * ChatMessageCountOutputType without action
+ */
+export type ChatMessageCountOutputTypeCountUserStatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ChatMessageUserStateWhereInput
+}
+
+/**
+ * ChatMessageCountOutputType without action
+ */
 export type ChatMessageCountOutputTypeCountModerationEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ChatModerationEventWhereInput
 }
@@ -1827,6 +2682,7 @@ export type ChatMessageSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   id?: boolean
   conversationId?: boolean
   senderUserId?: boolean
+  replyToMessageId?: boolean
   messageType?: boolean
   ciphertext?: boolean
   iv?: boolean
@@ -1844,9 +2700,13 @@ export type ChatMessageSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   updatedAt?: boolean
   conversation?: boolean | Prisma.ChatConversationDefaultArgs<ExtArgs>
   senderUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  replyToMessage?: boolean | Prisma.ChatMessage$replyToMessageArgs<ExtArgs>
+  replies?: boolean | Prisma.ChatMessage$repliesArgs<ExtArgs>
   lastForConversation?: boolean | Prisma.ChatMessage$lastForConversationArgs<ExtArgs>
   readByStates?: boolean | Prisma.ChatMessage$readByStatesArgs<ExtArgs>
   attachments?: boolean | Prisma.ChatMessage$attachmentsArgs<ExtArgs>
+  reactions?: boolean | Prisma.ChatMessage$reactionsArgs<ExtArgs>
+  userStates?: boolean | Prisma.ChatMessage$userStatesArgs<ExtArgs>
   moderationEvents?: boolean | Prisma.ChatMessage$moderationEventsArgs<ExtArgs>
   notifications?: boolean | Prisma.ChatMessage$notificationsArgs<ExtArgs>
   _count?: boolean | Prisma.ChatMessageCountOutputTypeDefaultArgs<ExtArgs>
@@ -1856,6 +2716,7 @@ export type ChatMessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   id?: boolean
   conversationId?: boolean
   senderUserId?: boolean
+  replyToMessageId?: boolean
   messageType?: boolean
   ciphertext?: boolean
   iv?: boolean
@@ -1873,12 +2734,14 @@ export type ChatMessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   updatedAt?: boolean
   conversation?: boolean | Prisma.ChatConversationDefaultArgs<ExtArgs>
   senderUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  replyToMessage?: boolean | Prisma.ChatMessage$replyToMessageArgs<ExtArgs>
 }, ExtArgs["result"]["chatMessage"]>
 
 export type ChatMessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   conversationId?: boolean
   senderUserId?: boolean
+  replyToMessageId?: boolean
   messageType?: boolean
   ciphertext?: boolean
   iv?: boolean
@@ -1896,12 +2759,14 @@ export type ChatMessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   updatedAt?: boolean
   conversation?: boolean | Prisma.ChatConversationDefaultArgs<ExtArgs>
   senderUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  replyToMessage?: boolean | Prisma.ChatMessage$replyToMessageArgs<ExtArgs>
 }, ExtArgs["result"]["chatMessage"]>
 
 export type ChatMessageSelectScalar = {
   id?: boolean
   conversationId?: boolean
   senderUserId?: boolean
+  replyToMessageId?: boolean
   messageType?: boolean
   ciphertext?: boolean
   iv?: boolean
@@ -1919,13 +2784,17 @@ export type ChatMessageSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ChatMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "senderUserId" | "messageType" | "ciphertext" | "iv" | "authTag" | "keyVersion" | "previewText" | "sentAt" | "deliveredAt" | "readAt" | "editedAt" | "deletedAt" | "moderationState" | "flaggedReason" | "createdAt" | "updatedAt", ExtArgs["result"]["chatMessage"]>
+export type ChatMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "senderUserId" | "replyToMessageId" | "messageType" | "ciphertext" | "iv" | "authTag" | "keyVersion" | "previewText" | "sentAt" | "deliveredAt" | "readAt" | "editedAt" | "deletedAt" | "moderationState" | "flaggedReason" | "createdAt" | "updatedAt", ExtArgs["result"]["chatMessage"]>
 export type ChatMessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ChatConversationDefaultArgs<ExtArgs>
   senderUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  replyToMessage?: boolean | Prisma.ChatMessage$replyToMessageArgs<ExtArgs>
+  replies?: boolean | Prisma.ChatMessage$repliesArgs<ExtArgs>
   lastForConversation?: boolean | Prisma.ChatMessage$lastForConversationArgs<ExtArgs>
   readByStates?: boolean | Prisma.ChatMessage$readByStatesArgs<ExtArgs>
   attachments?: boolean | Prisma.ChatMessage$attachmentsArgs<ExtArgs>
+  reactions?: boolean | Prisma.ChatMessage$reactionsArgs<ExtArgs>
+  userStates?: boolean | Prisma.ChatMessage$userStatesArgs<ExtArgs>
   moderationEvents?: boolean | Prisma.ChatMessage$moderationEventsArgs<ExtArgs>
   notifications?: boolean | Prisma.ChatMessage$notificationsArgs<ExtArgs>
   _count?: boolean | Prisma.ChatMessageCountOutputTypeDefaultArgs<ExtArgs>
@@ -1933,10 +2802,12 @@ export type ChatMessageInclude<ExtArgs extends runtime.Types.Extensions.Internal
 export type ChatMessageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ChatConversationDefaultArgs<ExtArgs>
   senderUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  replyToMessage?: boolean | Prisma.ChatMessage$replyToMessageArgs<ExtArgs>
 }
 export type ChatMessageIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ChatConversationDefaultArgs<ExtArgs>
   senderUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  replyToMessage?: boolean | Prisma.ChatMessage$replyToMessageArgs<ExtArgs>
 }
 
 export type $ChatMessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1944,9 +2815,13 @@ export type $ChatMessagePayload<ExtArgs extends runtime.Types.Extensions.Interna
   objects: {
     conversation: Prisma.$ChatConversationPayload<ExtArgs>
     senderUser: Prisma.$UserPayload<ExtArgs>
+    replyToMessage: Prisma.$ChatMessagePayload<ExtArgs> | null
+    replies: Prisma.$ChatMessagePayload<ExtArgs>[]
     lastForConversation: Prisma.$ChatConversationPayload<ExtArgs>[]
     readByStates: Prisma.$ChatParticipantStatePayload<ExtArgs>[]
     attachments: Prisma.$ChatMessageAttachmentPayload<ExtArgs>[]
+    reactions: Prisma.$ChatMessageReactionPayload<ExtArgs>[]
+    userStates: Prisma.$ChatMessageUserStatePayload<ExtArgs>[]
     moderationEvents: Prisma.$ChatModerationEventPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
   }
@@ -1954,6 +2829,7 @@ export type $ChatMessagePayload<ExtArgs extends runtime.Types.Extensions.Interna
     id: string
     conversationId: string
     senderUserId: string
+    replyToMessageId: string | null
     messageType: $Enums.ChatMessageType
     ciphertext: string
     iv: string
@@ -2365,9 +3241,13 @@ export interface Prisma__ChatMessageClient<T, Null = never, ExtArgs extends runt
   readonly [Symbol.toStringTag]: "PrismaPromise"
   conversation<T extends Prisma.ChatConversationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ChatConversationDefaultArgs<ExtArgs>>): Prisma.Prisma__ChatConversationClient<runtime.Types.Result.GetResult<Prisma.$ChatConversationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   senderUser<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  replyToMessage<T extends Prisma.ChatMessage$replyToMessageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ChatMessage$replyToMessageArgs<ExtArgs>>): Prisma.Prisma__ChatMessageClient<runtime.Types.Result.GetResult<Prisma.$ChatMessagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  replies<T extends Prisma.ChatMessage$repliesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ChatMessage$repliesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   lastForConversation<T extends Prisma.ChatMessage$lastForConversationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ChatMessage$lastForConversationArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   readByStates<T extends Prisma.ChatMessage$readByStatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ChatMessage$readByStatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatParticipantStatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   attachments<T extends Prisma.ChatMessage$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ChatMessage$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatMessageAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reactions<T extends Prisma.ChatMessage$reactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ChatMessage$reactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatMessageReactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  userStates<T extends Prisma.ChatMessage$userStatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ChatMessage$userStatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatMessageUserStatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   moderationEvents<T extends Prisma.ChatMessage$moderationEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ChatMessage$moderationEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatModerationEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.ChatMessage$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ChatMessage$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -2402,6 +3282,7 @@ export interface ChatMessageFieldRefs {
   readonly id: Prisma.FieldRef<"ChatMessage", 'String'>
   readonly conversationId: Prisma.FieldRef<"ChatMessage", 'String'>
   readonly senderUserId: Prisma.FieldRef<"ChatMessage", 'String'>
+  readonly replyToMessageId: Prisma.FieldRef<"ChatMessage", 'String'>
   readonly messageType: Prisma.FieldRef<"ChatMessage", 'ChatMessageType'>
   readonly ciphertext: Prisma.FieldRef<"ChatMessage", 'String'>
   readonly iv: Prisma.FieldRef<"ChatMessage", 'String'>
@@ -2818,6 +3699,49 @@ export type ChatMessageDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
+ * ChatMessage.replyToMessage
+ */
+export type ChatMessage$replyToMessageArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChatMessage
+   */
+  select?: Prisma.ChatMessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ChatMessage
+   */
+  omit?: Prisma.ChatMessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChatMessageInclude<ExtArgs> | null
+  where?: Prisma.ChatMessageWhereInput
+}
+
+/**
+ * ChatMessage.replies
+ */
+export type ChatMessage$repliesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChatMessage
+   */
+  select?: Prisma.ChatMessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ChatMessage
+   */
+  omit?: Prisma.ChatMessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChatMessageInclude<ExtArgs> | null
+  where?: Prisma.ChatMessageWhereInput
+  orderBy?: Prisma.ChatMessageOrderByWithRelationInput | Prisma.ChatMessageOrderByWithRelationInput[]
+  cursor?: Prisma.ChatMessageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ChatMessageScalarFieldEnum | Prisma.ChatMessageScalarFieldEnum[]
+}
+
+/**
  * ChatMessage.lastForConversation
  */
 export type ChatMessage$lastForConversationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2887,6 +3811,54 @@ export type ChatMessage$attachmentsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.ChatMessageAttachmentScalarFieldEnum | Prisma.ChatMessageAttachmentScalarFieldEnum[]
+}
+
+/**
+ * ChatMessage.reactions
+ */
+export type ChatMessage$reactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChatMessageReaction
+   */
+  select?: Prisma.ChatMessageReactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ChatMessageReaction
+   */
+  omit?: Prisma.ChatMessageReactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChatMessageReactionInclude<ExtArgs> | null
+  where?: Prisma.ChatMessageReactionWhereInput
+  orderBy?: Prisma.ChatMessageReactionOrderByWithRelationInput | Prisma.ChatMessageReactionOrderByWithRelationInput[]
+  cursor?: Prisma.ChatMessageReactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ChatMessageReactionScalarFieldEnum | Prisma.ChatMessageReactionScalarFieldEnum[]
+}
+
+/**
+ * ChatMessage.userStates
+ */
+export type ChatMessage$userStatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChatMessageUserState
+   */
+  select?: Prisma.ChatMessageUserStateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ChatMessageUserState
+   */
+  omit?: Prisma.ChatMessageUserStateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChatMessageUserStateInclude<ExtArgs> | null
+  where?: Prisma.ChatMessageUserStateWhereInput
+  orderBy?: Prisma.ChatMessageUserStateOrderByWithRelationInput | Prisma.ChatMessageUserStateOrderByWithRelationInput[]
+  cursor?: Prisma.ChatMessageUserStateWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ChatMessageUserStateScalarFieldEnum | Prisma.ChatMessageUserStateScalarFieldEnum[]
 }
 
 /**

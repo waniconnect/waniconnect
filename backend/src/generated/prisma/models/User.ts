@@ -399,6 +399,8 @@ export type UserWhereInput = {
   chatConversationsB?: Prisma.ChatConversationListRelationFilter
   chatParticipantStates?: Prisma.ChatParticipantStateListRelationFilter
   sentChatMessages?: Prisma.ChatMessageListRelationFilter
+  chatMessageReactions?: Prisma.ChatMessageReactionListRelationFilter
+  chatMessageStates?: Prisma.ChatMessageUserStateListRelationFilter
   chatAbuseSignals?: Prisma.ChatAbuseSignalListRelationFilter
   adminAuditLogs?: Prisma.AdminAuditLogListRelationFilter
   profileVisitsGiven?: Prisma.ProfileVisitListRelationFilter
@@ -455,6 +457,8 @@ export type UserOrderByWithRelationInput = {
   chatConversationsB?: Prisma.ChatConversationOrderByRelationAggregateInput
   chatParticipantStates?: Prisma.ChatParticipantStateOrderByRelationAggregateInput
   sentChatMessages?: Prisma.ChatMessageOrderByRelationAggregateInput
+  chatMessageReactions?: Prisma.ChatMessageReactionOrderByRelationAggregateInput
+  chatMessageStates?: Prisma.ChatMessageUserStateOrderByRelationAggregateInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalOrderByRelationAggregateInput
   adminAuditLogs?: Prisma.AdminAuditLogOrderByRelationAggregateInput
   profileVisitsGiven?: Prisma.ProfileVisitOrderByRelationAggregateInput
@@ -514,6 +518,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   chatConversationsB?: Prisma.ChatConversationListRelationFilter
   chatParticipantStates?: Prisma.ChatParticipantStateListRelationFilter
   sentChatMessages?: Prisma.ChatMessageListRelationFilter
+  chatMessageReactions?: Prisma.ChatMessageReactionListRelationFilter
+  chatMessageStates?: Prisma.ChatMessageUserStateListRelationFilter
   chatAbuseSignals?: Prisma.ChatAbuseSignalListRelationFilter
   adminAuditLogs?: Prisma.AdminAuditLogListRelationFilter
   profileVisitsGiven?: Prisma.ProfileVisitListRelationFilter
@@ -635,6 +641,8 @@ export type UserCreateInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -691,6 +699,8 @@ export type UserUncheckedCreateInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -745,6 +755,8 @@ export type UserUpdateInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -801,6 +813,8 @@ export type UserUncheckedUpdateInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -1279,6 +1293,34 @@ export type UserUpdateOneRequiredWithoutSentChatMessagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSentChatMessagesInput, Prisma.UserUpdateWithoutSentChatMessagesInput>, Prisma.UserUncheckedUpdateWithoutSentChatMessagesInput>
 }
 
+export type UserCreateNestedOneWithoutChatMessageReactionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutChatMessageReactionsInput, Prisma.UserUncheckedCreateWithoutChatMessageReactionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutChatMessageReactionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutChatMessageReactionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutChatMessageReactionsInput, Prisma.UserUncheckedCreateWithoutChatMessageReactionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutChatMessageReactionsInput
+  upsert?: Prisma.UserUpsertWithoutChatMessageReactionsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutChatMessageReactionsInput, Prisma.UserUpdateWithoutChatMessageReactionsInput>, Prisma.UserUncheckedUpdateWithoutChatMessageReactionsInput>
+}
+
+export type UserCreateNestedOneWithoutChatMessageStatesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutChatMessageStatesInput, Prisma.UserUncheckedCreateWithoutChatMessageStatesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutChatMessageStatesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutChatMessageStatesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutChatMessageStatesInput, Prisma.UserUncheckedCreateWithoutChatMessageStatesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutChatMessageStatesInput
+  upsert?: Prisma.UserUpsertWithoutChatMessageStatesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutChatMessageStatesInput, Prisma.UserUpdateWithoutChatMessageStatesInput>, Prisma.UserUncheckedUpdateWithoutChatMessageStatesInput>
+}
+
 export type UserCreateNestedOneWithoutChatAbuseSignalsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutChatAbuseSignalsInput, Prisma.UserUncheckedCreateWithoutChatAbuseSignalsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutChatAbuseSignalsInput
@@ -1508,6 +1550,8 @@ export type UserCreateWithoutSearchFilterPresetsInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -1563,6 +1607,8 @@ export type UserUncheckedCreateWithoutSearchFilterPresetsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -1632,6 +1678,8 @@ export type UserUpdateWithoutSearchFilterPresetsInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -1687,6 +1735,8 @@ export type UserUncheckedUpdateWithoutSearchFilterPresetsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -1739,6 +1789,8 @@ export type UserCreateWithoutSettingsInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -1794,6 +1846,8 @@ export type UserUncheckedCreateWithoutSettingsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -1863,6 +1917,8 @@ export type UserUpdateWithoutSettingsInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -1918,6 +1974,8 @@ export type UserUncheckedUpdateWithoutSettingsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -1971,6 +2029,8 @@ export type UserCreateWithoutCreatedProfilesInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -2026,6 +2086,8 @@ export type UserUncheckedCreateWithoutCreatedProfilesInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -2084,6 +2146,8 @@ export type UserCreateWithoutCandidateProfileInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -2139,6 +2203,8 @@ export type UserUncheckedCreateWithoutCandidateProfileInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -2208,6 +2274,8 @@ export type UserUpdateWithoutCreatedProfilesInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -2263,6 +2331,8 @@ export type UserUncheckedUpdateWithoutCreatedProfilesInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -2327,6 +2397,8 @@ export type UserUpdateWithoutCandidateProfileInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -2382,6 +2454,8 @@ export type UserUncheckedUpdateWithoutCandidateProfileInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -2436,6 +2510,8 @@ export type UserCreateWithoutBiodataImportsInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -2491,6 +2567,8 @@ export type UserUncheckedCreateWithoutBiodataImportsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -2560,6 +2638,8 @@ export type UserUpdateWithoutBiodataImportsInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -2615,6 +2695,8 @@ export type UserUncheckedUpdateWithoutBiodataImportsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -2668,6 +2750,8 @@ export type UserCreateWithoutUploadedVerificationDocumentsInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -2723,6 +2807,8 @@ export type UserUncheckedCreateWithoutUploadedVerificationDocumentsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -2781,6 +2867,8 @@ export type UserCreateWithoutReviewedVerificationDocumentsInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -2836,6 +2924,8 @@ export type UserUncheckedCreateWithoutReviewedVerificationDocumentsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -2905,6 +2995,8 @@ export type UserUpdateWithoutUploadedVerificationDocumentsInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -2960,6 +3052,8 @@ export type UserUncheckedUpdateWithoutUploadedVerificationDocumentsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -3024,6 +3118,8 @@ export type UserUpdateWithoutReviewedVerificationDocumentsInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -3079,6 +3175,8 @@ export type UserUncheckedUpdateWithoutReviewedVerificationDocumentsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -3132,6 +3230,8 @@ export type UserCreateWithoutProfileVisitsGivenInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
@@ -3187,6 +3287,8 @@ export type UserUncheckedCreateWithoutProfileVisitsGivenInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -3256,6 +3358,8 @@ export type UserUpdateWithoutProfileVisitsGivenInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
@@ -3311,6 +3415,8 @@ export type UserUncheckedUpdateWithoutProfileVisitsGivenInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -3363,6 +3469,8 @@ export type UserCreateWithoutSentInvitesInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -3418,6 +3526,8 @@ export type UserUncheckedCreateWithoutSentInvitesInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -3487,6 +3597,8 @@ export type UserUpdateWithoutSentInvitesInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -3542,6 +3654,8 @@ export type UserUncheckedUpdateWithoutSentInvitesInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -3595,6 +3709,8 @@ export type UserCreateWithoutProfileInteractionsInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -3650,6 +3766,8 @@ export type UserUncheckedCreateWithoutProfileInteractionsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -3719,6 +3837,8 @@ export type UserUpdateWithoutProfileInteractionsInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -3774,6 +3894,8 @@ export type UserUncheckedUpdateWithoutProfileInteractionsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -3827,6 +3949,8 @@ export type UserCreateWithoutNotificationsInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -3882,6 +4006,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -3951,6 +4077,8 @@ export type UserUpdateWithoutNotificationsInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -4006,6 +4134,8 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -4059,6 +4189,8 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -4114,6 +4246,8 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -4183,6 +4317,8 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -4238,6 +4374,8 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -4291,6 +4429,8 @@ export type UserCreateWithoutChatConversationsAInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -4346,6 +4486,8 @@ export type UserUncheckedCreateWithoutChatConversationsAInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -4404,6 +4546,8 @@ export type UserCreateWithoutChatConversationsBInput = {
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -4459,6 +4603,8 @@ export type UserUncheckedCreateWithoutChatConversationsBInput = {
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -4528,6 +4674,8 @@ export type UserUpdateWithoutChatConversationsAInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -4583,6 +4731,8 @@ export type UserUncheckedUpdateWithoutChatConversationsAInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -4647,6 +4797,8 @@ export type UserUpdateWithoutChatConversationsBInput = {
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -4702,6 +4854,8 @@ export type UserUncheckedUpdateWithoutChatConversationsBInput = {
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -4755,6 +4909,8 @@ export type UserCreateWithoutChatParticipantStatesInput = {
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -4810,6 +4966,8 @@ export type UserUncheckedCreateWithoutChatParticipantStatesInput = {
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -4879,6 +5037,8 @@ export type UserUpdateWithoutChatParticipantStatesInput = {
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -4934,6 +5094,8 @@ export type UserUncheckedUpdateWithoutChatParticipantStatesInput = {
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -4987,6 +5149,8 @@ export type UserCreateWithoutSentChatMessagesInput = {
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -5042,6 +5206,8 @@ export type UserUncheckedCreateWithoutSentChatMessagesInput = {
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -5111,6 +5277,8 @@ export type UserUpdateWithoutSentChatMessagesInput = {
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -5166,6 +5334,488 @@ export type UserUncheckedUpdateWithoutSentChatMessagesInput = {
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
+  profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
+  biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  communityManager?: Prisma.CommunityManagerUncheckedUpdateOneWithoutUserNestedInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutChatMessageReactionsInput = {
+  id?: string
+  role: $Enums.Role
+  title?: string | null
+  titleOther?: string | null
+  fullName?: string | null
+  gender?: string | null
+  dateOfBirth?: Date | string | null
+  email?: string | null
+  phone?: string | null
+  phoneCountryCode?: string | null
+  phoneVerified?: boolean
+  emailVerified?: boolean
+  tokenVersion?: number
+  contactVerificationDeadline?: Date | string | null
+  verificationHeldAt?: Date | string | null
+  pendingEmail?: string | null
+  pendingPhone?: string | null
+  pendingPhoneCountryCode?: string | null
+  passwordHash: string
+  isActive?: boolean
+  isBanned?: boolean
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  crmStatus?: $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
+  candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
+  sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
+  otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
+  assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
+  chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
+  chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
+  sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
+  profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
+  biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
+  referredByManager?: Prisma.CommunityManagerCreateNestedOneWithoutReferredUsersInput
+  communityManager?: Prisma.CommunityManagerCreateNestedOneWithoutUserInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutChatMessageReactionsInput = {
+  id?: string
+  role: $Enums.Role
+  title?: string | null
+  titleOther?: string | null
+  fullName?: string | null
+  gender?: string | null
+  dateOfBirth?: Date | string | null
+  email?: string | null
+  phone?: string | null
+  phoneCountryCode?: string | null
+  phoneVerified?: boolean
+  emailVerified?: boolean
+  tokenVersion?: number
+  contactVerificationDeadline?: Date | string | null
+  verificationHeldAt?: Date | string | null
+  pendingEmail?: string | null
+  pendingPhone?: string | null
+  pendingPhoneCountryCode?: string | null
+  passwordHash: string
+  isActive?: boolean
+  isBanned?: boolean
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referredByManagerId?: string | null
+  crmStatus?: $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
+  sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
+  otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
+  chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
+  sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
+  profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
+  biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
+  communityManager?: Prisma.CommunityManagerUncheckedCreateNestedOneWithoutUserInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutChatMessageReactionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutChatMessageReactionsInput, Prisma.UserUncheckedCreateWithoutChatMessageReactionsInput>
+}
+
+export type UserUpsertWithoutChatMessageReactionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutChatMessageReactionsInput, Prisma.UserUncheckedUpdateWithoutChatMessageReactionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutChatMessageReactionsInput, Prisma.UserUncheckedCreateWithoutChatMessageReactionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutChatMessageReactionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutChatMessageReactionsInput, Prisma.UserUncheckedUpdateWithoutChatMessageReactionsInput>
+}
+
+export type UserUpdateWithoutChatMessageReactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
+  candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
+  sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
+  otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
+  assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
+  chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
+  sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
+  profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
+  biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
+  referredByManager?: Prisma.CommunityManagerUpdateOneWithoutReferredUsersNestedInput
+  communityManager?: Prisma.CommunityManagerUpdateOneWithoutUserNestedInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutChatMessageReactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
+  sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
+  otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
+  chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
+  sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
+  profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
+  biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  communityManager?: Prisma.CommunityManagerUncheckedUpdateOneWithoutUserNestedInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutChatMessageStatesInput = {
+  id?: string
+  role: $Enums.Role
+  title?: string | null
+  titleOther?: string | null
+  fullName?: string | null
+  gender?: string | null
+  dateOfBirth?: Date | string | null
+  email?: string | null
+  phone?: string | null
+  phoneCountryCode?: string | null
+  phoneVerified?: boolean
+  emailVerified?: boolean
+  tokenVersion?: number
+  contactVerificationDeadline?: Date | string | null
+  verificationHeldAt?: Date | string | null
+  pendingEmail?: string | null
+  pendingPhone?: string | null
+  pendingPhoneCountryCode?: string | null
+  passwordHash: string
+  isActive?: boolean
+  isBanned?: boolean
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  crmStatus?: $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
+  candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
+  sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
+  otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
+  assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
+  chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
+  chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
+  sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
+  profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
+  biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
+  referredByManager?: Prisma.CommunityManagerCreateNestedOneWithoutReferredUsersInput
+  communityManager?: Prisma.CommunityManagerCreateNestedOneWithoutUserInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutChatMessageStatesInput = {
+  id?: string
+  role: $Enums.Role
+  title?: string | null
+  titleOther?: string | null
+  fullName?: string | null
+  gender?: string | null
+  dateOfBirth?: Date | string | null
+  email?: string | null
+  phone?: string | null
+  phoneCountryCode?: string | null
+  phoneVerified?: boolean
+  emailVerified?: boolean
+  tokenVersion?: number
+  contactVerificationDeadline?: Date | string | null
+  verificationHeldAt?: Date | string | null
+  pendingEmail?: string | null
+  pendingPhone?: string | null
+  pendingPhoneCountryCode?: string | null
+  passwordHash: string
+  isActive?: boolean
+  isBanned?: boolean
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referredByManagerId?: string | null
+  crmStatus?: $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
+  sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
+  otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
+  chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
+  sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
+  profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
+  biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
+  communityManager?: Prisma.CommunityManagerUncheckedCreateNestedOneWithoutUserInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutChatMessageStatesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutChatMessageStatesInput, Prisma.UserUncheckedCreateWithoutChatMessageStatesInput>
+}
+
+export type UserUpsertWithoutChatMessageStatesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutChatMessageStatesInput, Prisma.UserUncheckedUpdateWithoutChatMessageStatesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutChatMessageStatesInput, Prisma.UserUncheckedCreateWithoutChatMessageStatesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutChatMessageStatesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutChatMessageStatesInput, Prisma.UserUncheckedUpdateWithoutChatMessageStatesInput>
+}
+
+export type UserUpdateWithoutChatMessageStatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
+  candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
+  sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
+  otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
+  assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
+  chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
+  sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
+  profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
+  biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
+  referredByManager?: Prisma.CommunityManagerUpdateOneWithoutReferredUsersNestedInput
+  communityManager?: Prisma.CommunityManagerUpdateOneWithoutUserNestedInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutChatMessageStatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
+  sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
+  otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
+  chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
+  sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -5220,6 +5870,8 @@ export type UserCreateWithoutChatAbuseSignalsInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
@@ -5275,6 +5927,8 @@ export type UserUncheckedCreateWithoutChatAbuseSignalsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -5344,6 +5998,8 @@ export type UserUpdateWithoutChatAbuseSignalsInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
@@ -5399,6 +6055,8 @@ export type UserUncheckedUpdateWithoutChatAbuseSignalsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -5452,6 +6110,8 @@ export type UserCreateWithoutAdminAuditLogsInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
@@ -5507,6 +6167,8 @@ export type UserUncheckedCreateWithoutAdminAuditLogsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
@@ -5576,6 +6238,8 @@ export type UserUpdateWithoutAdminAuditLogsInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
@@ -5631,6 +6295,8 @@ export type UserUncheckedUpdateWithoutAdminAuditLogsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
   uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
@@ -5683,6 +6349,8 @@ export type UserCreateWithoutProfileReportsInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -5738,6 +6406,8 @@ export type UserUncheckedCreateWithoutProfileReportsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -5796,6 +6466,8 @@ export type UserCreateWithoutAssignedProfileReportsInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -5851,6 +6523,8 @@ export type UserUncheckedCreateWithoutAssignedProfileReportsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -5920,6 +6594,8 @@ export type UserUpdateWithoutProfileReportsInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -5975,6 +6651,8 @@ export type UserUncheckedUpdateWithoutProfileReportsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -6039,6 +6717,8 @@ export type UserUpdateWithoutAssignedProfileReportsInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -6094,6 +6774,8 @@ export type UserUncheckedUpdateWithoutAssignedProfileReportsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -6147,6 +6829,8 @@ export type UserCreateWithoutProfileBlocksInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -6202,6 +6886,8 @@ export type UserUncheckedCreateWithoutProfileBlocksInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -6271,6 +6957,8 @@ export type UserUpdateWithoutProfileBlocksInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -6326,6 +7014,8 @@ export type UserUncheckedUpdateWithoutProfileBlocksInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -6379,6 +7069,8 @@ export type UserCreateWithoutOtpCodesInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -6434,6 +7126,8 @@ export type UserUncheckedCreateWithoutOtpCodesInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -6503,6 +7197,8 @@ export type UserUpdateWithoutOtpCodesInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -6558,6 +7254,8 @@ export type UserUncheckedUpdateWithoutOtpCodesInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -6612,6 +7310,8 @@ export type UserCreateWithoutCommunityManagerInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -6667,6 +7367,8 @@ export type UserUncheckedCreateWithoutCommunityManagerInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -6725,6 +7427,8 @@ export type UserCreateWithoutReferredByManagerInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -6779,6 +7483,8 @@ export type UserUncheckedCreateWithoutReferredByManagerInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -6854,6 +7560,8 @@ export type UserUpdateWithoutCommunityManagerInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -6909,6 +7617,8 @@ export type UserUncheckedUpdateWithoutCommunityManagerInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -7010,6 +7720,8 @@ export type UserCreateWithoutCommunityOrgMembershipsInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -7065,6 +7777,8 @@ export type UserUncheckedCreateWithoutCommunityOrgMembershipsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -7134,6 +7848,8 @@ export type UserUpdateWithoutCommunityOrgMembershipsInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -7189,6 +7905,8 @@ export type UserUncheckedUpdateWithoutCommunityOrgMembershipsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -7242,6 +7960,8 @@ export type UserCreateWithoutCommunityAssignmentsInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -7297,6 +8017,8 @@ export type UserUncheckedCreateWithoutCommunityAssignmentsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -7366,6 +8088,8 @@ export type UserUpdateWithoutCommunityAssignmentsInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -7421,6 +8145,8 @@ export type UserUncheckedUpdateWithoutCommunityAssignmentsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -7474,6 +8200,8 @@ export type UserCreateWithoutCommunityAuditLogsInput = {
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
@@ -7529,6 +8257,8 @@ export type UserUncheckedCreateWithoutCommunityAuditLogsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
   sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
@@ -7598,6 +8328,8 @@ export type UserUpdateWithoutCommunityAuditLogsInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -7653,6 +8385,8 @@ export type UserUncheckedUpdateWithoutCommunityAuditLogsInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -7734,6 +8468,8 @@ export type UserUpdateWithoutReferredByManagerInput = {
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
@@ -7788,6 +8524,8 @@ export type UserUncheckedUpdateWithoutReferredByManagerInput = {
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
   chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
   sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
   chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
   adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
   profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
@@ -7848,6 +8586,8 @@ export type UserCountOutputType = {
   chatConversationsB: number
   chatParticipantStates: number
   sentChatMessages: number
+  chatMessageReactions: number
+  chatMessageStates: number
   chatAbuseSignals: number
   adminAuditLogs: number
   profileVisitsGiven: number
@@ -7874,6 +8614,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   chatConversationsB?: boolean | UserCountOutputTypeCountChatConversationsBArgs
   chatParticipantStates?: boolean | UserCountOutputTypeCountChatParticipantStatesArgs
   sentChatMessages?: boolean | UserCountOutputTypeCountSentChatMessagesArgs
+  chatMessageReactions?: boolean | UserCountOutputTypeCountChatMessageReactionsArgs
+  chatMessageStates?: boolean | UserCountOutputTypeCountChatMessageStatesArgs
   chatAbuseSignals?: boolean | UserCountOutputTypeCountChatAbuseSignalsArgs
   adminAuditLogs?: boolean | UserCountOutputTypeCountAdminAuditLogsArgs
   profileVisitsGiven?: boolean | UserCountOutputTypeCountProfileVisitsGivenArgs
@@ -7990,6 +8732,20 @@ export type UserCountOutputTypeCountSentChatMessagesArgs<ExtArgs extends runtime
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountChatMessageReactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ChatMessageReactionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountChatMessageStatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ChatMessageUserStateWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountChatAbuseSignalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ChatAbuseSignalWhereInput
 }
@@ -8100,6 +8856,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   chatConversationsB?: boolean | Prisma.User$chatConversationsBArgs<ExtArgs>
   chatParticipantStates?: boolean | Prisma.User$chatParticipantStatesArgs<ExtArgs>
   sentChatMessages?: boolean | Prisma.User$sentChatMessagesArgs<ExtArgs>
+  chatMessageReactions?: boolean | Prisma.User$chatMessageReactionsArgs<ExtArgs>
+  chatMessageStates?: boolean | Prisma.User$chatMessageStatesArgs<ExtArgs>
   chatAbuseSignals?: boolean | Prisma.User$chatAbuseSignalsArgs<ExtArgs>
   adminAuditLogs?: boolean | Prisma.User$adminAuditLogsArgs<ExtArgs>
   profileVisitsGiven?: boolean | Prisma.User$profileVisitsGivenArgs<ExtArgs>
@@ -8221,6 +8979,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   chatConversationsB?: boolean | Prisma.User$chatConversationsBArgs<ExtArgs>
   chatParticipantStates?: boolean | Prisma.User$chatParticipantStatesArgs<ExtArgs>
   sentChatMessages?: boolean | Prisma.User$sentChatMessagesArgs<ExtArgs>
+  chatMessageReactions?: boolean | Prisma.User$chatMessageReactionsArgs<ExtArgs>
+  chatMessageStates?: boolean | Prisma.User$chatMessageStatesArgs<ExtArgs>
   chatAbuseSignals?: boolean | Prisma.User$chatAbuseSignalsArgs<ExtArgs>
   adminAuditLogs?: boolean | Prisma.User$adminAuditLogsArgs<ExtArgs>
   profileVisitsGiven?: boolean | Prisma.User$profileVisitsGivenArgs<ExtArgs>
@@ -8260,6 +9020,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     chatConversationsB: Prisma.$ChatConversationPayload<ExtArgs>[]
     chatParticipantStates: Prisma.$ChatParticipantStatePayload<ExtArgs>[]
     sentChatMessages: Prisma.$ChatMessagePayload<ExtArgs>[]
+    chatMessageReactions: Prisma.$ChatMessageReactionPayload<ExtArgs>[]
+    chatMessageStates: Prisma.$ChatMessageUserStatePayload<ExtArgs>[]
     chatAbuseSignals: Prisma.$ChatAbuseSignalPayload<ExtArgs>[]
     adminAuditLogs: Prisma.$AdminAuditLogPayload<ExtArgs>[]
     profileVisitsGiven: Prisma.$ProfileVisitPayload<ExtArgs>[]
@@ -8721,6 +9483,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   chatConversationsB<T extends Prisma.User$chatConversationsBArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$chatConversationsBArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   chatParticipantStates<T extends Prisma.User$chatParticipantStatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$chatParticipantStatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatParticipantStatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sentChatMessages<T extends Prisma.User$sentChatMessagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sentChatMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  chatMessageReactions<T extends Prisma.User$chatMessageReactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$chatMessageReactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatMessageReactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  chatMessageStates<T extends Prisma.User$chatMessageStatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$chatMessageStatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatMessageUserStatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   chatAbuseSignals<T extends Prisma.User$chatAbuseSignalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$chatAbuseSignalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatAbuseSignalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   adminAuditLogs<T extends Prisma.User$adminAuditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adminAuditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   profileVisitsGiven<T extends Prisma.User$profileVisitsGivenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$profileVisitsGivenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileVisitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -9536,6 +10300,54 @@ export type User$sentChatMessagesArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.ChatMessageScalarFieldEnum | Prisma.ChatMessageScalarFieldEnum[]
+}
+
+/**
+ * User.chatMessageReactions
+ */
+export type User$chatMessageReactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChatMessageReaction
+   */
+  select?: Prisma.ChatMessageReactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ChatMessageReaction
+   */
+  omit?: Prisma.ChatMessageReactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChatMessageReactionInclude<ExtArgs> | null
+  where?: Prisma.ChatMessageReactionWhereInput
+  orderBy?: Prisma.ChatMessageReactionOrderByWithRelationInput | Prisma.ChatMessageReactionOrderByWithRelationInput[]
+  cursor?: Prisma.ChatMessageReactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ChatMessageReactionScalarFieldEnum | Prisma.ChatMessageReactionScalarFieldEnum[]
+}
+
+/**
+ * User.chatMessageStates
+ */
+export type User$chatMessageStatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChatMessageUserState
+   */
+  select?: Prisma.ChatMessageUserStateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ChatMessageUserState
+   */
+  omit?: Prisma.ChatMessageUserStateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChatMessageUserStateInclude<ExtArgs> | null
+  where?: Prisma.ChatMessageUserStateWhereInput
+  orderBy?: Prisma.ChatMessageUserStateOrderByWithRelationInput | Prisma.ChatMessageUserStateOrderByWithRelationInput[]
+  cursor?: Prisma.ChatMessageUserStateWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ChatMessageUserStateScalarFieldEnum | Prisma.ChatMessageUserStateScalarFieldEnum[]
 }
 
 /**

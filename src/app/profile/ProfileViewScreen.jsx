@@ -10,7 +10,7 @@ import {
   User, Check, BadgeCheck, MessageCircle, ShieldCheck,
 } from 'lucide-react';
 import { AppSidebar } from '../common/sidebar';
-import { AppNavbar, NavbarUtils, HeaderUserAvatar, formatUserRoleLabel } from '../common/navbar';
+import { NavbarUtils, HeaderUserAvatar, formatUserRoleLabel } from '../common/navbar';
 import { useAuthContext } from '../../context/AuthContext';
 import { getProfile } from '../../services/profileService';
 import { getProfileInteractionStatus, setProfileInteraction } from '../../services/interactionsService';
@@ -49,6 +49,7 @@ import { ProfileViewSkeleton } from './ProfileViewSkeleton';
 import { ProfileChip, ProfileChipRow } from './ProfileChip';
 import { ProfileTrustCallout } from './ProfileTrustCallout';
 import { ProfilePwaFabBar, ProfilePwaStickyHeader } from './ProfilePwaStoryChrome';
+import { PROFILE_PWA_DOCK_BOTTOM } from './profilePwaChrome';
 import { ProfilePwaActionSheet } from './ProfilePwaActionSheet';
 import { ProfilePhotoLightbox } from './ProfilePhotoLightbox';
 import { ProfileCompactIdentityHeader } from './ProfileCompactIdentityHeader';
@@ -1256,14 +1257,13 @@ export function ProfileViewScreen() {
     return (
       <>
         <ProfileViewSkeleton />
-        <AppNavbar />
       </>
     );
   }
 
   if (error || !profile || !derived) {
     return (
-      <div className='flex min-h-[100dvh] items-center justify-center bg-[#F8F9FB] dark:bg-[#141726] px-4 pb-[max(5rem,env(safe-area-inset-bottom))]'>
+      <div className='flex min-h-[100dvh] items-center justify-center bg-[#F8F9FB] dark:bg-[#141726] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]'>
         <div className='text-center max-w-sm'>
           <p className='text-[#1A1A1A] dark:text-[#e8e9f3] font-semibold text-lg mb-2'>
             {error || t('profileView.notFound')}
@@ -1289,7 +1289,6 @@ export function ProfileViewScreen() {
             </button>
           </div>
         </div>
-        <AppNavbar />
       </div>
     );
   }
@@ -1345,6 +1344,18 @@ export function ProfileViewScreen() {
   const goToPreviousMatch = () => goToQueuedProfile(previousMatch);
   const canRewindProfile = Boolean(previousMatch) && Boolean(location.state?.queueAdvanced);
   const chatUnlocked = interestSent && interestReceived;
+  const returnToPath = location.state?.returnTo;
+  const handleBackFromProfile = () => {
+    if (returnToPath) {
+      navigate(returnToPath);
+      return;
+    }
+    if (window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+    navigate('/home');
+  };
 
   return (
     <div className={`flex min-h-[100dvh] max-h-[100dvh] overflow-hidden ${
@@ -1367,7 +1378,7 @@ export function ProfileViewScreen() {
             compatibilityPercent={!isOwnProfile && typeof compatibility === 'number' ? compatibility : null}
             isOwnProfile={isOwnProfile}
             visible={stickyHeaderVisible}
-            onBack={() => (window.history.length > 1 ? navigate(-1) : navigate('/home'))}
+            onBack={handleBackFromProfile}
             onEdit={() => navigate('/profile/me/edit')}
             onShare={handleShareProfile}
             onShortlist={handleShortlist}
@@ -1386,7 +1397,7 @@ export function ProfileViewScreen() {
           <div className='min-w-0 flex items-center gap-1.5 sm:gap-2'>
             <button
               type='button'
-              onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/home'))}
+              onClick={handleBackFromProfile}
               className='lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-white/70 dark:hover:bg-[#252a3f] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
               aria-label={t('profileView.goBack')}
             >
@@ -1476,8 +1487,8 @@ export function ProfileViewScreen() {
           ref={mainScrollRef}
           className={`flex-1 overflow-y-auto overscroll-y-contain lg:pb-6 ${
             isCompact
-              ? 'px-0 pt-0 pb-[max(12.5rem,calc(10.5rem+env(safe-area-inset-bottom)))] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden'
-              : 'p-3 sm:p-6 pb-[max(11rem,calc(9.5rem+env(safe-area-inset-bottom)))]'
+              ? 'px-0 pt-0 pb-[max(8.5rem,calc(6.5rem+env(safe-area-inset-bottom)))] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden'
+              : 'p-3 sm:p-6 pb-[max(8rem,calc(6.5rem+env(safe-area-inset-bottom)))]'
           }`}
           initial={reducedMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -2547,8 +2558,6 @@ export function ProfileViewScreen() {
         </motion.main>
       </div>
 
-      <AppNavbar />
-
       {!isOwnProfile && (
         isCompact ? (
           <ProfilePwaFabBar
@@ -2582,7 +2591,10 @@ export function ProfileViewScreen() {
             moreLabel={t('profileView.more')}
           />
         ) : (
-        <div className='lg:hidden fixed inset-x-0 z-30 px-3 pointer-events-none bottom-[calc(3.75rem+env(safe-area-inset-bottom))]'>
+        <div
+          className="lg:hidden fixed inset-x-0 z-30 px-3 pointer-events-none"
+          style={{ bottom: PROFILE_PWA_DOCK_BOTTOM }}
+        >
           <div className='pointer-events-auto mx-auto max-w-md' ref={compactMoreRef}>
             {interestArm ? (
               <div className='mb-2 rounded-2xl border border-[#6B1428]/30 dark:border-[#E8D5A350] bg-white/95 dark:bg-[#1c1f2e]/95 backdrop-blur-md shadow-[0px_8px_28px_rgba(0,0,0,0.14)] p-2'>

@@ -48,6 +48,8 @@ export function DiscoverGlanceCard({
   onArmInterest,
   onConfirmInterest,
   onClearInterestArm,
+  onAcceptInterest,
+  onDenyInterest,
   onToggleShortlist,
   onHide,
 }) {
@@ -71,6 +73,9 @@ export function DiscoverGlanceCard({
     lastSeenAt: match.showLastSeen ? match.lastSeenAt : null,
   });
   const hasCompat = typeof match.compatibility === 'number';
+  const pendingIncoming =
+    Boolean(match.interestReceived) && !Boolean(match.interestSent) && !Boolean(match.denied);
+  const interestAccepted = Boolean(match.interestSent) && Boolean(match.interestReceived);
 
   const handleShareClick = (event) => {
     event.preventDefault();
@@ -242,7 +247,30 @@ export function DiscoverGlanceCard({
               <BookmarkPlus className="w-5 h-5" strokeWidth={2} />
             </button>
 
-            {armed ? (
+            {pendingIncoming ? (
+              <>
+                <button
+                  type="button"
+                  disabled={interestPending}
+                  onClick={onDenyInterest}
+                  className="min-h-[48px] sm:min-h-[52px] px-3 rounded-full text-sm font-semibold border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] text-[#6B7280] dark:text-[#9CA3AF]"
+                >
+                  Deny
+                </button>
+                <button
+                  type="button"
+                  disabled={interestPending}
+                  onClick={onAcceptInterest}
+                  className={`flex-1 h-[48px] sm:h-[52px] rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2 text-white shadow-[0_8px_22px_rgba(107,20,40,0.22)] ${
+                    interestPending ? 'opacity-60' : 'active:scale-[0.98]'
+                  }`}
+                  style={{ background: PRIMARY_BTN }}
+                >
+                  <Handshake className="w-5 h-5" strokeWidth={2} />
+                  {interestPending ? 'Accepting…' : 'Accept interest'}
+                </button>
+              </>
+            ) : armed ? (
               <div className="flex-1 flex h-[48px] sm:h-[52px] rounded-full overflow-hidden border border-[#6B1428]/30 dark:border-[#E8D5A3]/25">
                 <button
                   type="button"
@@ -294,9 +322,11 @@ export function DiscoverGlanceCard({
                 <Handshake className="w-5 h-5" strokeWidth={2} />
                 {interestPending
                   ? 'Updating…'
-                  : match.interestSent
-                    ? 'Interest sent'
-                    : 'Send interest'}
+                  : interestAccepted
+                    ? 'Interest accepted'
+                    : match.interestSent
+                      ? 'Interest sent'
+                      : 'Send interest'}
               </button>
             )}
           </>

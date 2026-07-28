@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar } from '../common/navbar';
+import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
 import { useAuthContext } from '../../context/AuthContext';
 import { usePresence } from '../../context/PresenceContext';
 import { setProfileInteraction } from '../../services/interactionsService';
@@ -223,6 +224,11 @@ export function SearchScreen() {
 
   const armInterestConfirm = (match) => {
     if (!match?.id) return;
+    // Incoming request: accept directly (same as ProfileView), don't "send".
+    if (match.interestReceived && !match.interestSent && !match.denied) {
+      acceptIncomingInterest(match);
+      return;
+    }
     const nextActive = !Boolean(match.interestSent);
     if (interestArmTimerRef.current) clearTimeout(interestArmTimerRef.current);
     setInterestArm({ id: match.id, nextActive });
@@ -345,6 +351,8 @@ export function SearchScreen() {
           shortlisted: Boolean(m.shortlisted),
           skipped: Boolean(m.skipped),
           interestSent: Boolean(m.interestSent),
+          interestReceived: Boolean(m.interestReceived),
+          denied: Boolean(m.denied),
           verified: Boolean(m.verified),
         }));
 
@@ -406,6 +414,8 @@ export function SearchScreen() {
         shortlisted: Boolean(result?.shortlisted),
         skipped: Boolean(result?.skipped),
         interestSent: Boolean(result?.interestSent),
+        interestReceived: Boolean(result?.interestReceived),
+        denied: Boolean(result?.denied),
       });
     } catch (err) {
       setActionError(err?.response?.data?.message || 'Failed to update profile interaction.');
@@ -439,6 +449,8 @@ export function SearchScreen() {
         shortlisted: Boolean(result?.shortlisted),
         skipped: Boolean(result?.skipped),
         interestSent: result?.interestSent == null ? nextActive : Boolean(result.interestSent),
+        interestReceived: Boolean(result?.interestReceived),
+        denied: Boolean(result?.denied),
       });
       if (nextActive && result?.interestSent && result?.interestReceived && matchForCelebration) {
         setMatchedProfile(matchForCelebration);
@@ -456,6 +468,71 @@ export function SearchScreen() {
     }
   };
   commitInterestRef.current = commitInterestChange;
+
+  const acceptIncomingInterest = async (match) => {
+    if (!match?.id || interestCommitInFlightRef.current.has(match.id)) return;
+    clearInterestArm();
+    interestCommitInFlightRef.current.add(match.id);
+    const pendingKey = `${match.id}:INTEREST`;
+    setActionError('');
+    setPendingInteractions((prev) => ({ ...prev, [pendingKey]: true }));
+    try {
+      await setProfileInteraction(match.id, 'SKIP', false);
+      await setProfileInteraction(match.id, 'DENY', false);
+      const result = await setProfileInteraction(match.id, 'INTEREST', true);
+      setMatchInteractionState(match.id, {
+        liked: Boolean(result?.liked),
+        shortlisted: Boolean(result?.shortlisted),
+        skipped: Boolean(result?.skipped),
+        interestSent: Boolean(result?.interestSent),
+        interestReceived: Boolean(result?.interestReceived),
+        denied: Boolean(result?.denied),
+      });
+      if (result?.interestSent && result?.interestReceived) {
+        setMatchedProfile(match);
+      }
+    } catch (err) {
+      setActionError(err?.response?.data?.message || 'Failed to accept interest.');
+    } finally {
+      interestCommitInFlightRef.current.delete(match.id);
+      setPendingInteractions((prev) => {
+        const next = { ...prev };
+        delete next[pendingKey];
+        return next;
+      });
+    }
+  };
+
+  const denyIncomingInterest = async (match) => {
+    if (!match?.id || interestCommitInFlightRef.current.has(match.id)) return;
+    clearInterestArm();
+    interestCommitInFlightRef.current.add(match.id);
+    const pendingKey = `${match.id}:INTEREST`;
+    setActionError('');
+    setPendingInteractions((prev) => ({ ...prev, [pendingKey]: true }));
+    try {
+      await setProfileInteraction(match.id, 'INTEREST', false);
+      await setProfileInteraction(match.id, 'SKIP', false);
+      const result = await setProfileInteraction(match.id, 'DENY', true);
+      setMatchInteractionState(match.id, {
+        liked: Boolean(result?.liked),
+        shortlisted: Boolean(result?.shortlisted),
+        skipped: Boolean(result?.skipped),
+        interestSent: Boolean(result?.interestSent),
+        interestReceived: Boolean(result?.interestReceived),
+        denied: Boolean(result?.denied),
+      });
+    } catch (err) {
+      setActionError(err?.response?.data?.message || 'Failed to deny interest.');
+    } finally {
+      interestCommitInFlightRef.current.delete(match.id);
+      setPendingInteractions((prev) => {
+        const next = { ...prev };
+        delete next[pendingKey];
+        return next;
+      });
+    }
+  };
 
   const confirmArmedInterest = (match) => {
     if (!match?.id) return;
@@ -497,6 +574,8 @@ export function SearchScreen() {
         shortlisted: false,
         skipped: true,
         interestSent: false,
+        interestReceived: false,
+        denied: false,
       });
     } catch (err) {
       setActionError(err?.response?.data?.message || 'Failed to hide profile.');
@@ -666,7 +745,14 @@ export function SearchScreen() {
         <AppSidebar />
       </div>
 
-      <div className={`relative flex-1 flex flex-col min-w-0 overflow-hidden ${isCompact ? 'pb-[calc(3.75rem+env(safe-area-inset-bottom,0px))]' : ''}`}>
+      <div
+        className="relative flex-1 flex flex-col min-w-0 overflow-hidden"
+        style={
+          isCompact
+            ? { paddingBottom: `calc(${PROFILE_PWA_TAB_NAV_HEIGHT} + env(safe-area-inset-bottom, 0px))` }
+            : undefined
+        }
+      >
         {/* In-flow chrome so name/identity are never covered */}
         <header className="shrink-0 z-30 bg-[#F7F3EE] dark:bg-[#141726] border-b border-[#E8DDD4]/80 dark:border-[#2d3148] pt-[max(0.35rem,env(safe-area-inset-top))]">
           <div className="mx-auto max-w-[520px] px-4 py-2.5 flex items-center justify-between gap-3">
@@ -825,6 +911,8 @@ export function SearchScreen() {
                       }}
                       onConfirmInterest={() => confirmArmedInterest(match)}
                       onClearInterestArm={clearInterestArm}
+                      onAcceptInterest={() => acceptIncomingInterest(match)}
+                      onDenyInterest={() => denyIncomingInterest(match)}
                       onToggleShortlist={() => toggleShortlist(match)}
                       onHide={() => requestHideProfile(match)}
                     />

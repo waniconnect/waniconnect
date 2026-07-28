@@ -1,19 +1,21 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import {
-  LayoutDashboard, Search, MessageCircle, Settings, Menu,
+  Bell, Briefcase, Home, MessageCircle, User, Menu,
 } from 'lucide-react';
 import { useAuthContext } from '../../context/AuthContext';
+import { DiscoverTabIcon } from './DiscoverTabIcon';
 
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
 
 /** Candidate/staff app chrome — admins use AdminShell, not this sidebar. */
 export const ALL_NAV_ITEMS = [
-  { icon: LayoutDashboard, label: 'Dashboard', path: '/home',     badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
-  { icon: Search,          label: 'Search',    path: '/search',   badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
-  // Chat is only available to CANDIDATE — CREATOR manages the profile but doesn't chat
-  { icon: MessageCircle,   label: 'Messages',  path: '/chat',     badge: 2,    roles: ['CANDIDATE'] },
-  { icon: Settings,        label: 'Settings',  path: '/settings', badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
+  { icon: Home,          label: 'Home',      path: '/home',     badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
+  { icon: DiscoverTabIcon, label: 'Discover', path: '/search', badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'], discoverIcon: true },
+  { icon: Briefcase,     label: 'Network',   path: '/network',  badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
+  { icon: MessageCircle, label: 'Messages',  path: '/chat',     badge: 2,    roles: ['CANDIDATE'] },
+  { icon: Bell,          label: 'Alerts',    path: '/notifications', badge: null, roles: ['STAFF', 'CREATOR'] },
+  { icon: User,          label: 'Profile',   path: '/settings', badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
 ];
 
 export function AppSidebar() {
@@ -55,7 +57,13 @@ export function AppSidebar() {
           const isChat = item.path.startsWith('/chat');
           const active = isChat
             ? location.pathname.startsWith('/chat')
-            : location.pathname === item.path;
+            : item.path === '/search'
+              ? location.pathname.startsWith('/search')
+              : item.path === '/network'
+                ? location.pathname.startsWith('/network')
+                : item.path === '/notifications'
+                  ? location.pathname.startsWith('/notifications')
+                  : location.pathname === item.path;
           return (
             <button
               key={item.label}
@@ -69,7 +77,11 @@ export function AppSidebar() {
               {active && (
                 <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-[#6B1428] dark:bg-[#C4A052] rounded-r-full" />
               )}
-              <item.icon className="w-5 h-5 flex-shrink-0" />
+              {item.discoverIcon ? (
+                <DiscoverTabIcon active={active} variant="sidebar" />
+              ) : (
+                <item.icon className="w-5 h-5 flex-shrink-0" />
+              )}
               {sidebarOpen && <span className="flex-1 text-left whitespace-nowrap">{item.label}</span>}
               {sidebarOpen && item.badge && (
                 <span className="bg-[#EF4444] text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">

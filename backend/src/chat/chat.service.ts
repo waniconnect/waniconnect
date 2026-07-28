@@ -31,6 +31,7 @@ const SAFE_ATTACHMENT_TYPES = [
   'application/msword',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ];
+const DELETE_FOR_EVERYONE_WINDOW_MS = 15 * 60 * 1000;
 
 export type UploadedChatFile = {
   originalname: string;
@@ -164,6 +165,12 @@ export class ChatService {
     const conversations = await this.prisma.chatConversation.findMany({
       where: {
         OR: [{ participantAUserId: userId }, { participantBUserId: userId }],
+        participantStates: {
+          some: {
+            userId,
+            hiddenAt: null,
+          },
+        },
       },
       orderBy: [{ lastMessageAt: 'desc' }, { updatedAt: 'desc' }],
       include: {
@@ -205,13 +212,27 @@ export class ChatService {
             },
           },
         },
-        participantStates: true,
+        participantStates: {
+          select: {
+            id: true,
+            conversationId: true,
+            userId: true,
+            lastReadMessageId: true,
+            unreadCount: true,
+            mutedUntil: true,
+            archivedAt: true,
+            hiddenAt: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+        },
         lastMessage: {
           select: {
             id: true,
             senderUserId: true,
             previewText: true,
             sentAt: true,
+            deliveredAt: true,
             readAt: true,
             attachments: { select: { id: true } },
           },
@@ -235,6 +256,7 @@ export class ChatService {
       return {
         id: conversation.id,
         status: conversation.status,
+        pinned: Boolean(myState?.archivedAt),
         otherUser: {
           userId: otherUser.id,
           profileId: otherUser.candidateProfile?.id || null,
@@ -262,10 +284,16 @@ export class ChatService {
                 conversation.lastMessage.previewText ||
                 (conversation.lastMessage.attachments.length ? 'Attachment' : ''),
               sentAt: conversation.lastMessage.sentAt,
+              deliveredAt: conversation.lastMessage.deliveredAt,
               readAt: visibleReadAt,
             }
           : null,
       };
+    }).sort((a, b) => {
+      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+      const aTime = a.lastMessage?.sentAt ? new Date(a.lastMessage.sentAt).getTime() : 0;
+      const bTime = b.lastMessage?.sentAt ? new Date(b.lastMessage.sentAt).getTime() : 0;
+      return bTime - aTime;
     });
   }
 
@@ -281,45 +309,47 @@ export class ChatService {
     const otherReadReceiptsEnabled = otherSettings?.readReceipts !== false;
 
     const messages = await this.prisma.chatMessage.findMany({
-      where: { conversationId },
+      where: {
+        conversationId,
+        userStates: {
+          none: {
+            userId,
+            deletedForMeAt: { not: null },
+          },
+        },
+      },
       orderBy: { sentAt: 'asc' },
       include: {
         attachments: true,
+        replyToMessage: {
+          include: {
+            attachments: true,
+          },
+        },
+        reactions: true,
       },
     });
 
     return {
-      items: messages.map((message) => ({
-        id: message.id,
-        conversationId: message.conversationId,
-        senderUserId: message.senderUserId,
-        content:
-          message.deletedAt || message.moderationState === ChatModerationState.HIDDEN
-            ? ''
-            : this.safeDecryptMessage(message),
-        previewText: message.previewText,
-        messageType: message.messageType,
-        moderationState: message.moderationState,
-        flaggedReason: message.flaggedReason,
-        sentAt: message.sentAt,
-        deliveredAt: message.deliveredAt,
-        readAt: message.senderUserId === userId && !otherReadReceiptsEnabled ? null : message.readAt,
-        attachments: message.attachments.map((attachment) => ({
-          id: attachment.id,
-          fileName: attachment.originalFileName,
-          mimeType: attachment.mimeType,
-          byteSize: attachment.byteSize,
-          width: attachment.width,
-          height: attachment.height,
-          url: `/chat/attachments/${attachment.id}/file`,
-          watermarkRequired: attachment.watermarkRequired,
-        })),
-      })),
+      items: messages.map((message) =>
+        this.toPublicMessagePayload(message, userId, {
+          includeReadAt: message.senderUserId !== userId || otherReadReceiptsEnabled,
+        }),
+      ),
     };
   }
 
   async ensureConversationWithProfile(userId: string, profileId: string) {
     const { conversation, otherProfile } = await this.getOrCreateConversationForProfile(userId, profileId);
+    await this.prisma.chatParticipantState.updateMany({
+      where: {
+        conversationId: conversation.id,
+        userId,
+      },
+      data: {
+        hiddenAt: null,
+      },
+    });
 
     return {
       id: conversation.id,
@@ -390,6 +420,66 @@ export class ChatService {
     return { success: true };
   }
 
+  async markPendingDelivered(server: Server, userId: string) {
+    const pending = await this.prisma.chatMessage.findMany({
+      where: {
+        conversation: {
+          participantStates: {
+            some: {
+              userId,
+              hiddenAt: null,
+            },
+          },
+        },
+        senderUserId: { not: userId },
+        deliveredAt: null,
+        moderationState: { not: ChatModerationState.HIDDEN },
+      },
+      select: {
+        id: true,
+        conversationId: true,
+      },
+    });
+    if (!pending.length) return;
+
+    const deliveredAt = new Date();
+    await this.prisma.chatMessage.updateMany({
+      where: { id: { in: pending.map((item) => item.id) } },
+      data: { deliveredAt },
+    });
+
+    const deliveredAtIso = deliveredAt.toISOString();
+    for (const message of pending) {
+      const payload = {
+        conversationId: message.conversationId,
+        messageId: message.id,
+        deliveredAt: deliveredAtIso,
+      };
+      server.to(`conversation:${message.conversationId}`).emit('chat:delivered', payload);
+    }
+  }
+
+  async setConversationPinned(userId: string, conversationId: string, pinned: boolean) {
+    await this.assertConversationMember(userId, conversationId);
+    await this.prisma.chatParticipantState.updateMany({
+      where: { conversationId, userId },
+      data: { archivedAt: pinned ? new Date() : null },
+    });
+    return { success: true, pinned };
+  }
+
+  async setConversationHidden(userId: string, conversationId: string, hidden: boolean) {
+    await this.assertConversationMember(userId, conversationId);
+    await this.prisma.chatParticipantState.updateMany({
+      where: { conversationId, userId },
+      data: { hiddenAt: hidden ? new Date() : null },
+    });
+    if (hidden) {
+      this.setActiveConversation(userId, null);
+    }
+    return { success: true, hidden };
+  }
+
   async sendMessageToProfile(
     server: Server,
     fromUserId: string,
@@ -409,6 +499,24 @@ export class ChatService {
       fromUserId,
       dto.toProfileId,
     );
+    let replyToMessageId: string | null = null;
+    if (dto.replyToMessageId) {
+      const replyTarget = await this.prisma.chatMessage.findFirst({
+        where: {
+          id: dto.replyToMessageId,
+          conversationId: conversation.id,
+          deletedAt: null,
+        },
+        select: {
+          id: true,
+          senderUserId: true,
+        },
+      });
+      if (!replyTarget) {
+        throw new BadRequestException('Reply target is not available in this conversation');
+      }
+      replyToMessageId = replyTarget.id;
+    }
 
     const moderation = await this.evaluateModeration(fromUserId, content, files);
     const encrypted = this.chatCryptoService.encrypt(content || '[attachment]');
@@ -419,6 +527,10 @@ export class ChatService {
         : `${files.length} attachments`;
 
     const now = new Date();
+    const recipientUserId = this.otherParticipantId(conversation, fromUserId);
+    const deliveredAt = this.isUserOnline(recipientUserId) && moderation.state !== ChatModerationState.HIDDEN
+      ? now
+      : null;
     const result = await this.prisma.$transaction(async (tx) => {
       const message = await tx.chatMessage.create({
         data: {
@@ -429,11 +541,12 @@ export class ChatService {
           iv: encrypted.iv,
           authTag: encrypted.authTag,
           keyVersion: encrypted.keyVersion,
+          replyToMessageId,
           previewText,
           moderationState: moderation.state,
           flaggedReason: moderation.reason,
           sentAt: now,
-          deliveredAt: moderation.state === ChatModerationState.HIDDEN ? null : now,
+          deliveredAt,
         },
       });
 
@@ -457,7 +570,6 @@ export class ChatService {
         },
       });
 
-      const recipientUserId = this.otherParticipantId(conversation, fromUserId);
       await tx.chatParticipantState.updateMany({
         where: { conversationId: conversation.id, userId: recipientUserId },
         data: {
@@ -498,12 +610,19 @@ export class ChatService {
 
       return tx.chatMessage.findUniqueOrThrow({
         where: { id: message.id },
-        include: { attachments: true },
+        include: {
+          attachments: true,
+          replyToMessage: {
+            include: {
+              attachments: true,
+            },
+          },
+          reactions: true,
+        },
       });
     });
 
-    const recipientUserId = this.otherParticipantId(conversation, fromUserId);
-    const payload = this.toRealtimeMessagePayload(result);
+    const payload = this.toPublicMessagePayload(result, fromUserId);
 
     if (moderation.state !== ChatModerationState.HIDDEN) {
       server.to(`conversation:${conversation.id}`).emit('chat:message', payload);
@@ -577,6 +696,162 @@ export class ChatService {
     ]);
 
     return { success: true };
+  }
+
+  async toggleMessageReaction(server: Server, userId: string, messageId: string, reactionKey: string) {
+    const normalizedReaction = reactionKey.trim();
+    if (!normalizedReaction) {
+      throw new BadRequestException('Reaction is required');
+    }
+
+    const message = await this.prisma.chatMessage.findUnique({
+      where: { id: messageId },
+      select: {
+        id: true,
+        conversationId: true,
+        deletedAt: true,
+      },
+    });
+    if (!message) {
+      throw new NotFoundException('Message not found');
+    }
+    if (message.deletedAt) {
+      throw new BadRequestException('Cannot react to a deleted message');
+    }
+
+    await this.assertConversationMember(userId, message.conversationId);
+
+    const existing = await this.prisma.chatMessageReaction.findUnique({
+      where: {
+        messageId_userId: {
+          messageId,
+          userId,
+        },
+      },
+    });
+
+    if (existing?.reactionKey === normalizedReaction) {
+      await this.prisma.chatMessageReaction.delete({
+        where: { id: existing.id },
+      });
+    } else if (existing) {
+      await this.prisma.chatMessageReaction.update({
+        where: { id: existing.id },
+        data: { reactionKey: normalizedReaction },
+      });
+    } else {
+      await this.prisma.chatMessageReaction.create({
+        data: {
+          messageId,
+          userId,
+          reactionKey: normalizedReaction,
+        },
+      });
+    }
+
+    const summary = await this.getMessageReactionSummary(messageId, userId);
+    server.to(`conversation:${message.conversationId}`).emit('chat:message-reaction', {
+      conversationId: message.conversationId,
+      messageId,
+      reactions: summary,
+    });
+    return { success: true, messageId, reactions: summary };
+  }
+
+  async deleteMessageForMe(userId: string, messageId: string) {
+    const message = await this.prisma.chatMessage.findUnique({
+      where: { id: messageId },
+      select: {
+        id: true,
+        conversationId: true,
+      },
+    });
+    if (!message) {
+      throw new NotFoundException('Message not found');
+    }
+
+    await this.assertConversationMember(userId, message.conversationId);
+    await this.prisma.chatMessageUserState.upsert({
+      where: {
+        messageId_userId: {
+          messageId,
+          userId,
+        },
+      },
+      update: {
+        deletedForMeAt: new Date(),
+      },
+      create: {
+        messageId,
+        userId,
+        deletedForMeAt: new Date(),
+      },
+    });
+    return { success: true, messageId };
+  }
+
+  async deleteMessageForEveryone(server: Server, userId: string, messageId: string) {
+    const message = await this.prisma.chatMessage.findUnique({
+      where: { id: messageId },
+      select: {
+        id: true,
+        conversationId: true,
+        senderUserId: true,
+        sentAt: true,
+        deletedAt: true,
+      },
+    });
+    if (!message) {
+      throw new NotFoundException('Message not found');
+    }
+
+    await this.assertConversationMember(userId, message.conversationId);
+
+    if (message.senderUserId !== userId) {
+      throw new ForbiddenException('Only the sender can delete for everyone');
+    }
+    if (message.deletedAt) {
+      return { success: true, messageId };
+    }
+    if (Date.now() - message.sentAt.getTime() > DELETE_FOR_EVERYONE_WINDOW_MS) {
+      throw new BadRequestException('Delete for everyone window has expired');
+    }
+
+    const deletedAt = new Date();
+    await this.prisma.chatMessage.update({
+      where: { id: messageId },
+      data: {
+        deletedAt,
+        previewText: 'This message was deleted',
+      },
+    });
+
+    const latestVisibleMessage = await this.prisma.chatMessage.findFirst({
+      where: {
+        conversationId: message.conversationId,
+      },
+      orderBy: [{ sentAt: 'desc' }, { createdAt: 'desc' }],
+      select: {
+        id: true,
+        sentAt: true,
+      },
+    });
+
+    await this.prisma.chatConversation.update({
+      where: { id: message.conversationId },
+      data: {
+        lastMessageId: latestVisibleMessage?.id ?? null,
+        lastMessageAt: latestVisibleMessage?.sentAt ?? deletedAt,
+      },
+    });
+
+    server.to(`conversation:${message.conversationId}`).emit('chat:message-deleted', {
+      conversationId: message.conversationId,
+      messageId,
+      deletedAt: deletedAt.toISOString(),
+      scope: 'everyone',
+    });
+    return { success: true, messageId, deletedAt: deletedAt.toISOString() };
   }
 
   async getAttachmentFile(userId: string, attachmentId: string) {
@@ -937,18 +1212,44 @@ export class ChatService {
     });
   }
 
-  private toRealtimeMessagePayload(message: any) {
+  private toPublicMessagePayload(
+    message: any,
+    viewerUserId: string,
+    options?: {
+      includeReadAt?: boolean;
+    },
+  ) {
+    const deleted = Boolean(message.deletedAt);
     return {
       id: message.id,
       conversationId: message.conversationId,
       senderUserId: message.senderUserId,
       messageType: message.messageType,
-      content: this.safeDecryptMessage(message),
+      content:
+        deleted || message.moderationState === ChatModerationState.HIDDEN
+          ? ''
+          : this.safeDecryptMessage(message),
       previewText: message.previewText,
+      deletedAt: message.deletedAt,
+      replyToMessageId: message.replyToMessageId ?? null,
+      replyTo:
+        message.replyToMessage && !message.replyToMessage.deletedAt
+          ? {
+              id: message.replyToMessage.id,
+              senderUserId: message.replyToMessage.senderUserId,
+              content:
+                message.replyToMessage.moderationState === ChatModerationState.HIDDEN
+                  ? ''
+                  : this.safeDecryptMessage(message.replyToMessage),
+              previewText: message.replyToMessage.previewText,
+              messageType: message.replyToMessage.messageType,
+            }
+          : null,
       sentAt: message.sentAt,
       deliveredAt: message.deliveredAt,
-      readAt: message.readAt,
+      readAt: options?.includeReadAt === false ? null : message.readAt,
       moderationState: message.moderationState,
+      reactions: this.groupMessageReactions(message.reactions || [], viewerUserId),
       attachments: message.attachments.map((attachment: any) => ({
         id: attachment.id,
         fileName: attachment.originalFileName,
@@ -960,6 +1261,38 @@ export class ChatService {
         watermarkRequired: attachment.watermarkRequired,
       })),
     };
+  }
+
+  private async getMessageReactionSummary(messageId: string, viewerUserId: string) {
+    const reactions = await this.prisma.chatMessageReaction.findMany({
+      where: { messageId },
+      orderBy: [{ createdAt: 'asc' }],
+    });
+    return this.groupMessageReactions(reactions, viewerUserId);
+  }
+
+  private groupMessageReactions(reactions: Array<{ reactionKey: string; userId: string }>, viewerUserId: string) {
+    const grouped = new Map<
+      string,
+      {
+        reactionKey: string;
+        count: number;
+        reactedByMe: boolean;
+      }
+    >();
+
+    for (const reaction of reactions) {
+      const current = grouped.get(reaction.reactionKey) ?? {
+        reactionKey: reaction.reactionKey,
+        count: 0,
+        reactedByMe: false,
+      };
+      current.count += 1;
+      current.reactedByMe = current.reactedByMe || reaction.userId === viewerUserId;
+      grouped.set(reaction.reactionKey, current);
+    }
+
+    return Array.from(grouped.values());
   }
 
   private safeDecryptMessage(message: {

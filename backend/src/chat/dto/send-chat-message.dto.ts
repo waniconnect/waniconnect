@@ -9,4 +9,8 @@ export class SendChatMessageDto {
   @IsString()
   @MaxLength(4000)
   content?: string;
+
+  @IsOptional()
+  @IsString()
+  replyToMessageId?: string;
 }

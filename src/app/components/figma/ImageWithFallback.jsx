@@ -15,13 +15,35 @@ export function ImageWithFallback(props) {
     setDidError(true)
   }
 
-  const { src, alt, style, className, ...rest } = props
+  const {
+    src,
+    alt,
+    style,
+    className,
+    onContextMenu,
+    onDragStart,
+    ...rest
+  } = props
+  const protectedStyle = {
+    ...style,
+    WebkitTouchCallout: 'none',
+    WebkitUserSelect: 'none',
+    userSelect: 'none',
+  }
+  const handleContextMenu = (event) => {
+    event.preventDefault()
+    onContextMenu?.(event)
+  }
+  const handleDragStart = (event) => {
+    event.preventDefault()
+    onDragStart?.(event)
+  }
 
   if (!src) {
     return (
       <div
         className={`inline-flex items-center justify-center bg-[#F3F4F6] text-[#9CA3AF] ${className ?? ''}`}
-        style={style}
+        style={protectedStyle}
         {...rest}
         role="img"
         aria-label={alt || 'No photo'}
@@ -34,12 +56,22 @@ export function ImageWithFallback(props) {
   return didError ? (
     <div
       className={`inline-flex items-center justify-center bg-[#F3F4F6] text-[#9CA3AF] ${className ?? ''}`}
-      style={style}
+      style={protectedStyle}
     >
       <User className="w-1/3 h-1/3 min-w-[1rem] min-h-[1rem] max-w-[3rem] max-h-[3rem]" strokeWidth={1.5} />
       <img src={ERROR_IMG_SRC} alt="" className="hidden" data-original-url={src} {...rest} />
     </div>
   ) : (
-    <img src={src} alt={alt} className={className} style={style} {...rest} onError={handleError} />
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      style={protectedStyle}
+      draggable={false}
+      {...rest}
+      onContextMenu={handleContextMenu}
+      onDragStart={handleDragStart}
+      onError={handleError}
+    />
   )
 }

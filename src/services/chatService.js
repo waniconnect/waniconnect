@@ -20,11 +20,24 @@ export async function markConversationRead(conversationId) {
   return res.data;
 }
 
-export async function sendChatMessage({ toProfileId, content, files = [] }) {
+export async function pinChatConversation(conversationId, pinned = true) {
+  const res = await api.patch(`/chat/conversations/${conversationId}/pin`, { pinned });
+  return res.data;
+}
+
+export async function hideChatConversation(conversationId, hidden = true) {
+  const res = await api.patch(`/chat/conversations/${conversationId}/hide`, { hidden });
+  return res.data;
+}
+
+export async function sendChatMessage({ toProfileId, content, files = [], replyToMessageId }) {
   const form = new FormData();
   form.append('toProfileId', toProfileId);
   if (content) {
     form.append('content', content);
+  }
+  if (replyToMessageId) {
+    form.append('replyToMessageId', replyToMessageId);
   }
   files.forEach((file) => form.append('files', file));
 
@@ -36,5 +49,20 @@ export async function sendChatMessage({ toProfileId, content, files = [] }) {
 
 export async function flagChatMessage(messageId, reason) {
   const res = await api.post(`/chat/messages/${messageId}/flag`, { reason });
+  return res.data;
+}
+
+export async function toggleChatMessageReaction(messageId, reactionKey) {
+  const res = await api.post(`/chat/messages/${messageId}/reaction`, { reactionKey });
+  return res.data;
+}
+
+export async function deleteChatMessageForMe(messageId) {
+  const res = await api.patch(`/chat/messages/${messageId}/delete-for-me`);
+  return res.data;
+}
+
+export async function deleteChatMessageForEveryone(messageId) {
+  const res = await api.patch(`/chat/messages/${messageId}/delete-for-everyone`);
   return res.data;
 }

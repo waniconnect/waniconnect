@@ -1,0 +1,81 @@
+import {
+  Bell,
+  Briefcase,
+  Home,
+  MessageCircle,
+} from 'lucide-react';
+
+/**
+ * Mobile PWA tab bar — 5 slots with Discover in the center (same style as other tabs).
+ */
+export const MOBILE_TAB_BAR = {
+  left: [
+    {
+      key: 'home',
+      icon: Home,
+      label: 'Home',
+      path: '/home',
+      roles: ['STAFF', 'CREATOR', 'CANDIDATE'],
+    },
+    {
+      key: 'network',
+      icon: Briefcase,
+      label: 'Network',
+      path: '/network',
+      roles: ['STAFF', 'CREATOR', 'CANDIDATE'],
+    },
+  ],
+  center: {
+    key: 'discover',
+    label: 'Discover',
+    path: '/search',
+    discoverTab: true,
+    roles: ['STAFF', 'CREATOR', 'CANDIDATE'],
+  },
+  right: [
+    {
+      key: 'messages',
+      icon: MessageCircle,
+      label: 'Messages',
+      path: '/chat',
+      badge: null,
+      roles: ['CANDIDATE'],
+    },
+    {
+      key: 'alerts',
+      icon: Bell,
+      label: 'Alerts',
+      path: '/notifications',
+      roles: ['STAFF', 'CREATOR'],
+    },
+    {
+      key: 'profile',
+      label: 'Profile',
+      path: '/settings',
+      /** YouTube-style tab: circle initial + role label (Candidate / Creator). */
+      profileTab: true,
+      roles: ['STAFF', 'CREATOR', 'CANDIDATE'],
+    },
+  ],
+};
+
+export function getMobileTabBarForRole(role) {
+  const r = role || 'CANDIDATE';
+  const allow = (item) => item.roles.includes(r);
+
+  const left = MOBILE_TAB_BAR.left.filter(allow);
+  const center = allow(MOBILE_TAB_BAR.center) ? MOBILE_TAB_BAR.center : null;
+  const right = MOBILE_TAB_BAR.right.filter(allow);
+
+  return { left, center, right };
+}
+
+export function isMobileNavActive(pathname, path) {
+  if (path.startsWith('/chat')) return pathname.startsWith('/chat');
+  if (path === '/search') return pathname.startsWith('/search');
+  if (path === '/network') return pathname.startsWith('/network');
+  if (path === '/settings') return pathname.startsWith('/settings');
+  if (path === '/notifications') return pathname.startsWith('/notifications');
+  if (path === '/home') return pathname === '/home' || pathname === '/';
+  return pathname === path;
+}

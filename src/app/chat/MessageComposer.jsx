@@ -1,0 +1,76 @@
+import { SendHorizontal, X } from 'lucide-react';
+
+export function MessageComposer({
+  value,
+  onChange,
+  onSend,
+  disabled,
+  sending,
+  placeholder,
+  textHeading,
+  replyTo,
+  onClearReply,
+  inputRef,
+  onFocus,
+}) {
+  return (
+    <footer data-chat-composer className="flex-shrink-0 bg-[#FBF7F2] dark:bg-[#11131c] px-3 pt-2 sm:px-5 sm:pt-3">
+      {replyTo ? (
+        <div className="mb-2 flex items-start justify-between gap-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] px-3 py-2">
+          <div className="min-w-0">
+            <p className={`text-[11px] font-semibold ${textHeading}`}>Replying to</p>
+            <p className="text-xs text-[#6B7280] dark:text-[#9AA2B1] truncate">
+              {replyTo.content || replyTo.previewText || 'Attachment'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClearReply}
+            className="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center text-[#6B7280] dark:text-[#9AA2B1]"
+            aria-label="Clear reply"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      ) : null}
+
+      <div className="flex items-end gap-2 sm:gap-3">
+        <textarea
+          ref={inputRef}
+          rows={1}
+          inputMode="text"
+          enterKeyHint="send"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="sentences"
+          spellCheck={false}
+          data-1p-ignore
+          data-lpignore="true"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onFocus={onFocus}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              onSend();
+            }
+          }}
+          placeholder={placeholder}
+          disabled={disabled || sending}
+          style={{ fontSize: 16, lineHeight: '22px', resize: 'none' }}
+          className={`flex-1 max-h-28 min-h-[44px] py-2.5 rounded-full px-4 bg-white dark:bg-[#202330] border-0 outline-none overflow-hidden ${textHeading} placeholder-[#9CA3AF] dark:placeholder-[#8b8fa8] disabled:opacity-60`}
+        />
+
+        <button
+          type="button"
+          onClick={onSend}
+          disabled={disabled || sending || !value.trim()}
+          className="mb-0.5 w-11 h-11 flex-shrink-0 rounded-full bg-[#6B1428] dark:bg-[#22C55E] text-white flex items-center justify-center disabled:opacity-40"
+          aria-label="Send message"
+        >
+          <SendHorizontal className="w-5 h-5" />
+        </button>
+      </div>
+    </footer>
+  );
+}

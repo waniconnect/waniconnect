@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { BookmarkPlus, ChevronLeft, EllipsisVertical, Eye, Handshake, MessageCircle, Share2, Check, X } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
+import { PROFILE_PWA_DOCK_BOTTOM } from './profilePwaChrome';
 
 const BRAND_MAROON = '#6B1428';
 const BRAND_MAROON_LIGHT = '#8B2540';
@@ -250,9 +251,10 @@ export function ProfilePwaFabBar({
 
   return (
     <div
-      className={`lg:hidden fixed inset-x-0 z-30 px-3 pointer-events-none bottom-[calc(3.75rem+env(safe-area-inset-bottom))] transition-[transform,opacity] duration-300 ease-out ${
+      className={`lg:hidden fixed inset-x-0 z-30 px-3 pointer-events-none transition-[transform,opacity] duration-300 ease-out ${
         barHidden ? 'translate-y-[calc(100%+1.25rem)] opacity-0' : 'translate-y-0 opacity-100'
       }`}
+      style={{ bottom: PROFILE_PWA_DOCK_BOTTOM }}
       data-profile-story-shell="fab-bar"
       aria-hidden={barHidden}
     >

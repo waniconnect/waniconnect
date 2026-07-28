@@ -155,6 +155,16 @@ export type ChatParticipantState = Prisma.ChatParticipantStateModel
  */
 export type ChatMessage = Prisma.ChatMessageModel
 /**
+ * Model ChatMessageReaction
+ * 
+ */
+export type ChatMessageReaction = Prisma.ChatMessageReactionModel
+/**
+ * Model ChatMessageUserState
+ * 
+ */
+export type ChatMessageUserState = Prisma.ChatMessageUserStateModel
+/**
  * Model ChatMessageAttachment
  * 
  */

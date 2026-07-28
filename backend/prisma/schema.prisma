@@ -252,6 +252,8 @@ model User {
   chatConversationsB ChatConversation[] @relation("ChatParticipantB")
   chatParticipantStates ChatParticipantState[]
   sentChatMessages ChatMessage[] @relation("ChatMessageSender")
+  chatMessageReactions ChatMessageReaction[]
+  chatMessageStates ChatMessageUserState[]
   chatAbuseSignals ChatAbuseSignal[]
   adminAuditLogs   AdminAuditLog[] @relation("AdminAuditActor")
   profileVisitsGiven    ProfileVisit[] @relation("ProfileVisitViewer")
@@ -939,6 +941,9 @@ model ChatMessage {
   conversation      ChatConversation     @relation("ChatConversationMessages", fields: [conversationId], references: [id], onDelete: Cascade)
   senderUserId      String
   senderUser        User                 @relation("ChatMessageSender", fields: [senderUserId], references: [id], onDelete: Cascade)
+  replyToMessageId  String?
+  replyToMessage    ChatMessage?         @relation("ChatMessageReplyChain", fields: [replyToMessageId], references: [id], onDelete: SetNull)
+  replies           ChatMessage[]        @relation("ChatMessageReplyChain")
   messageType       ChatMessageType      @default(TEXT)
   ciphertext        String
   iv                String
@@ -958,13 +963,46 @@ model ChatMessage {
   lastForConversation ChatConversation[] @relation("ChatConversationLastMessage")
   readByStates      ChatParticipantState[] @relation("ChatLastReadMessage")
   attachments       ChatMessageAttachment[]
+  reactions         ChatMessageReaction[]
+  userStates        ChatMessageUserState[]
   moderationEvents  ChatModerationEvent[]
   notifications     Notification[]
 
   @@index([conversationId, sentAt])
   @@index([senderUserId, sentAt])
+  @@index([replyToMessageId])
   @@index([moderationState, sentAt])
   @@map("chat_messages")
+}
+
+model ChatMessageReaction {
+  id         String      @id @default(cuid())
+  messageId   String
+  message     ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reactionKey String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([messageId, userId])
+  @@index([userId, createdAt])
+  @@map("chat_message_reactions")
+}
+
+model ChatMessageUserState {
+  id               String      @id @default(cuid())
+  messageId         String
+  message           ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deletedForMeAt    DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@unique([messageId, userId])
+  @@index([userId, deletedForMeAt])
+  @@map("chat_message_user_states")
 }
 
 model ChatMessageAttachment {

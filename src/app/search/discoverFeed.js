@@ -37,6 +37,7 @@ export function scoreForYou(match, { online = null } = {}) {
   score += (Number(match.compatibility) || 0) * 3.2;
   if (match.verified) score += 45;
   if (online === true) score += 28;
+  if (match.interestReceived && !match.interestSent) score += 90;
   if (!match.interestSent) score += 18;
   if (match.shortlisted) score += 8;
   score += lastSeenBoost(match.lastSeenAt, [[1, 22], [7, 12], [21, 5]]);

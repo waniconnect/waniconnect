@@ -1,0 +1,100 @@
+import { Check, CheckCheck } from 'lucide-react';
+
+export function MessageBubble({
+  item,
+  mine,
+  activeOtherUser,
+  formatTime,
+  textHeading,
+  textBrand,
+  protectedBubbleStyle,
+  primaryGradient,
+  apiBaseUrl,
+  onPointerDown,
+  onPointerUp,
+  onPointerLeave,
+  onPointerCancel,
+  onToggleReaction,
+}) {
+  const reactions = Array.isArray(item.reactions) ? item.reactions : [];
+  const myReaction = reactions.find((reaction) => reaction.reactedByMe);
+
+  return (
+    <div className={`max-w-[82%] sm:max-w-[62%] ${mine ? 'items-end' : 'items-start'} flex flex-col ${reactions.length ? 'pb-7' : ''}`}>
+      <div className="relative">
+        <div
+          className={`relative min-w-[86px] px-3.5 sm:px-4 pt-2.5 pb-2.5 rounded-[22px] text-sm leading-relaxed ${
+            mine
+              ? 'text-white rounded-br-md'
+              : `bg-white dark:bg-[#1b1f2b] ${textHeading} rounded-bl-md border border-[#EEE2D7] dark:border-[#262c3f]`
+          }`}
+          style={mine ? { ...protectedBubbleStyle, background: primaryGradient } : protectedBubbleStyle}
+          onPointerDown={() => onPointerDown(item)}
+          onPointerUp={onPointerUp}
+          onPointerLeave={onPointerLeave}
+          onPointerCancel={onPointerCancel}
+          onContextMenu={(event) => event.preventDefault()}
+        >
+          {item.replyTo ? (
+            <div className={`mb-2 rounded-2xl px-3 py-2 text-xs ${mine ? 'bg-white/15 text-white/85' : 'bg-[#F8F1E8] dark:bg-[#252a3f] text-[#6B7280] dark:text-[#9AA2B1]'}`}>
+              <p className="font-semibold mb-0.5">Reply</p>
+              <p className="truncate">{item.replyTo.content || item.replyTo.previewText || 'Attachment'}</p>
+            </div>
+          ) : null}
+
+          {item.deletedAt ? (
+            <p className={`${mine ? 'text-white/80' : 'text-[#6B7280] dark:text-[#9AA2B1]'} italic`}>
+              This message was deleted
+            </p>
+          ) : item.content ? (
+            <p className="whitespace-pre-wrap">{item.content}</p>
+          ) : null}
+
+          {item.attachments?.length > 0 && !item.deletedAt ? (
+            <div className="mt-2 space-y-1">
+              {item.attachments.map((attachment) => (
+                <a
+                  key={attachment.id}
+                  href={`${apiBaseUrl}${attachment.url}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`block text-xs underline ${mine ? 'text-[#E8D5A3]' : textBrand}`}
+                >
+                  {attachment.fileName}
+                </a>
+              ))}
+            </div>
+          ) : null}
+
+          <div className={`mt-1.5 flex items-center justify-end gap-1 ${mine ? 'text-white/80' : 'text-[#6B7280] dark:text-[#9AA2B1]'}`}>
+            <span className="text-[11px] leading-none">{formatTime(item.sentAt)}</span>
+            {mine && activeOtherUser?.readReceiptsEnabled !== false &&
+              (item.readAt ? (
+                <CheckCheck className="w-3.5 h-3.5 text-[#60A5FA]" />
+              ) : item.deliveredAt ? (
+                <CheckCheck className="w-3.5 h-3.5 text-white/80" />
+              ) : (
+                <Check className="w-3.5 h-3.5 text-white/80" />
+              ))}
+          </div>
+        </div>
+
+        {reactions.length ? (
+          <div className={`absolute ${mine ? 'right-3' : 'left-3'} -bottom-5 flex items-center gap-1 rounded-full bg-white dark:bg-[#252a3f] border border-[#E8DDD4] dark:border-[#3a4057] px-2 py-1 shadow-sm`}>
+            {reactions.map((reaction) => (
+              <button
+                key={reaction.reactionKey}
+                type="button"
+                onClick={() => onToggleReaction(item.id, reaction.reactionKey)}
+                className={`flex items-center gap-1 text-[15px] ${reaction.reactedByMe ? 'opacity-100' : 'opacity-80'}`}
+              >
+                <span>{reaction.reactionKey}</span>
+                {reaction.count > 1 ? <span className="text-[11px] text-[#6B7280] dark:text-[#9AA2B1]">{reaction.count}</span> : null}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}

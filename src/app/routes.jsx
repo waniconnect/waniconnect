@@ -6,6 +6,7 @@ import { StaffLoginScreen } from './auth/StaffLoginScreen';
 import { SignupScreen } from './auth/signup/Signup';
 import { HomeScreen } from './dashboard/Home';
 import { SearchScreen } from './search/Search';
+import { NetworkComingSoonScreen } from './network/NetworkComingSoon';
 import { ProfileViewScreen } from './profile/ProfileViewScreen';
 import { ChatScreen } from './chat/communication';
 import { NotificationsScreen } from './notifications/Notifications';
@@ -74,6 +75,7 @@ export const router = createBrowserRouter([
         children: [
           { path: '/home',          Component: HomeScreen },
           { path: '/search',        Component: SearchScreen },
+          { path: '/network',       Component: NetworkComingSoonScreen },
           { path: '/profile/view',  Component: ProfileViewScreen },
           { path: '/profile/:slug', Component: ProfileViewScreen },
           { path: '/chat',          Component: ChatScreen },

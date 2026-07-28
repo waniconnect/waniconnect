@@ -63,6 +63,24 @@ export class ChatController {
     return this.chatService.markConversationRead(this.chatGateway.server, req.user.userId, conversationId);
   }
 
+  @Patch('conversations/:conversationId/pin')
+  pinConversation(
+    @Request() req: { user: AuthenticatedUser },
+    @Param('conversationId') conversationId: string,
+    @Body() body: { pinned?: boolean },
+  ) {
+    return this.chatService.setConversationPinned(req.user.userId, conversationId, body?.pinned !== false);
+  }
+
+  @Patch('conversations/:conversationId/hide')
+  hideConversation(
+    @Request() req: { user: AuthenticatedUser },
+    @Param('conversationId') conversationId: string,
+    @Body() body: { hidden?: boolean },
+  ) {
+    return this.chatService.setConversationHidden(req.user.userId, conversationId, body?.hidden !== false);
+  }
+
   @Post('messages')
   @UseInterceptors(FilesInterceptor('files', 5))
   sendMessage(
@@ -85,6 +103,36 @@ export class ChatController {
     @Body() dto: FlagChatMessageDto,
   ) {
     return this.chatService.flagMessage(req.user.userId, messageId, dto.reason);
+  }
+
+  @Post('messages/:messageId/reaction')
+  toggleReaction(
+    @Request() req: { user: AuthenticatedUser },
+    @Param('messageId') messageId: string,
+    @Body() body: { reactionKey?: string },
+  ) {
+    return this.chatService.toggleMessageReaction(
+      this.chatGateway.server,
+      req.user.userId,
+      messageId,
+      body?.reactionKey || '',
+    );
+  }
+
+  @Patch('messages/:messageId/delete-for-me')
+  deleteForMe(
+    @Request() req: { user: AuthenticatedUser },
+    @Param('messageId') messageId: string,
+  ) {
+    return this.chatService.deleteMessageForMe(req.user.userId, messageId);
+  }
+
+  @Patch('messages/:messageId/delete-for-everyone')
+  deleteForEveryone(
+    @Request() req: { user: AuthenticatedUser },
+    @Param('messageId') messageId: string,
+  ) {
+    return this.chatService.deleteMessageForEveryone(this.chatGateway.server, req.user.userId, messageId);
   }
 
   @Get('attachments/:attachmentId/file')

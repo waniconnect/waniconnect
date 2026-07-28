@@ -17,9 +17,226 @@ const PRIMARY_BTN = 'linear-gradient(135deg, #6B1428, #8B2540)';
 const SELECTED_ROW = 'bg-[#F8ECEF] dark:bg-[#3a2430]';
 const LIST_PREVIEW_LIMIT = 48;
 
-const sheetEnterStyle = {
-  animation: 'wani-sheet-up 0.18s ease-out',
-};
+/** Backdrop: keep sheet clear of notch + home indicator / Safari chrome. */
+const sheetOverlayClass =
+  'fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 ' +
+  'pt-[max(0.35rem,env(safe-area-inset-top,0px))] ' +
+  'pb-[max(0.35rem,env(safe-area-inset-bottom,0px))] ' +
+  'px-0 sm:px-4 overscroll-none';
+
+const sheetOverlayNestedClass =
+  'fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/45 ' +
+  'pt-[max(0.35rem,env(safe-area-inset-top,0px))] ' +
+  'pb-[max(0.35rem,env(safe-area-inset-bottom,0px))] ' +
+  'px-0 sm:px-4 overscroll-none';
+
+/**
+ * Height tracks the *small* visual viewport via `.wani-sheet-panel` in index.css
+ * so Safari’s URL bar doesn’t clip the title on short phones.
+ */
+const sheetPanelClass =
+  'wani-sheet-panel w-full max-w-lg flex flex-col min-h-0 overflow-hidden ' +
+  'rounded-t-[28px] sm:rounded-[28px]';
+
+const DISMISS_DRAG_PX = 112;
+
+/** Nested sheets share one document scroll lock (filters + income picker, etc.). */
+let bodyScrollLockCount = 0;
+let bodyScrollLockSnapshot = null;
+
+/** Stop document pull-to-refresh / rubber-band while a sheet is open (Chrome/Safari PWA). */
+function useBodyScrollLock() {
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+
+    if (bodyScrollLockCount === 0) {
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      bodyScrollLockSnapshot = {
+        scrollY,
+        htmlOverflow: html.style.overflow,
+        htmlOverscroll: html.style.overscrollBehavior,
+        bodyOverflow: body.style.overflow,
+        bodyOverscroll: body.style.overscrollBehavior,
+        bodyPosition: body.style.position,
+        bodyTop: body.style.top,
+        bodyLeft: body.style.left,
+        bodyRight: body.style.right,
+        bodyWidth: body.style.width,
+      };
+      html.style.overflow = 'hidden';
+      html.style.overscrollBehavior = 'none';
+      body.style.overflow = 'hidden';
+      body.style.overscrollBehavior = 'none';
+      body.style.position = 'fixed';
+      body.style.top = `-${scrollY}px`;
+      body.style.left = '0';
+      body.style.right = '0';
+      body.style.width = '100%';
+    }
+    bodyScrollLockCount += 1;
+
+    return () => {
+      bodyScrollLockCount = Math.max(0, bodyScrollLockCount - 1);
+      if (bodyScrollLockCount > 0 || !bodyScrollLockSnapshot) return;
+      const prev = bodyScrollLockSnapshot;
+      bodyScrollLockSnapshot = null;
+      html.style.overflow = prev.htmlOverflow;
+      html.style.overscrollBehavior = prev.htmlOverscroll;
+      body.style.overflow = prev.bodyOverflow;
+      body.style.overscrollBehavior = prev.bodyOverscroll;
+      body.style.position = prev.bodyPosition;
+      body.style.top = prev.bodyTop;
+      body.style.left = prev.bodyLeft;
+      body.style.right = prev.bodyRight;
+      body.style.width = prev.bodyWidth;
+      window.scrollTo(0, prev.scrollY);
+    };
+  }, []);
+}
+
+/**
+ * Swipe down on the handle/header to dismiss.
+ * Uses non-passive touchmove so the browser doesn’t steal the gesture for refresh.
+ */
+function useSwipeDownToClose(onClose) {
+  const panelRef = useRef(null);
+  const startYRef = useRef(0);
+  const dragYRef = useRef(0);
+  const activeRef = useRef(false);
+  const [dragY, setDragY] = useState(0);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || typeof onClose !== 'function') return undefined;
+    const handle = panel.querySelector('[data-sheet-handle]');
+    if (!handle) return undefined;
+
+    const onStart = (event) => {
+      if (event.touches.length !== 1) return;
+      if (event.target?.closest?.('[data-sheet-no-drag]')) {
+        activeRef.current = false;
+        return;
+      }
+      activeRef.current = true;
+      startYRef.current = event.touches[0].clientY;
+      dragYRef.current = 0;
+      setDragY(0);
+    };
+
+    const onMove = (event) => {
+      if (!activeRef.current || event.touches.length !== 1) return;
+      const dy = event.touches[0].clientY - startYRef.current;
+      if (dy <= 0) {
+        if (dragYRef.current !== 0) {
+          dragYRef.current = 0;
+          setDragY(0);
+        }
+        return;
+      }
+      // Claim the gesture so Chrome doesn’t pull-to-refresh the page.
+      event.preventDefault();
+      dragYRef.current = dy;
+      setDragY(dy);
+    };
+
+    const onEnd = () => {
+      if (!activeRef.current) return;
+      activeRef.current = false;
+      const finalY = dragYRef.current;
+      dragYRef.current = 0;
+      if (finalY >= DISMISS_DRAG_PX) {
+        setDragY(0);
+        onClose();
+        return;
+      }
+      setDragY(0);
+    };
+
+    handle.addEventListener('touchstart', onStart, { passive: true });
+    handle.addEventListener('touchmove', onMove, { passive: false });
+    handle.addEventListener('touchend', onEnd);
+    handle.addEventListener('touchcancel', onEnd);
+    return () => {
+      handle.removeEventListener('touchstart', onStart);
+      handle.removeEventListener('touchmove', onMove);
+      handle.removeEventListener('touchend', onEnd);
+      handle.removeEventListener('touchcancel', onEnd);
+    };
+  }, [onClose]);
+
+  const panelStyle = {
+    transform: dragY > 0 ? `translate3d(0, ${dragY}px, 0)` : undefined,
+    transition: dragY > 0 ? 'none' : 'transform 0.2s ease-out',
+    touchAction: 'pan-y',
+  };
+
+  return { panelRef, panelStyle, dragY };
+}
+
+function SheetHandle({ children = null, label = 'Drag down to close' }) {
+  return (
+    <div
+      data-sheet-handle
+      className="shrink-0 select-none"
+      style={{ touchAction: 'none' }}
+      aria-label={label}
+    >
+      <div className="flex justify-center pt-3 pb-1 sm:hidden">
+        <span className="w-12 h-1.5 rounded-full bg-[#C4B5A5] dark:bg-[#4b5168]" />
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** Shared shell: locks page scroll + swipe-down dismiss (blocks pull-to-refresh). */
+function BottomSheetFrame({
+  onClose,
+  overlayClassName = sheetOverlayClass,
+  panelClassName = '',
+  children,
+  closeOnBackdrop = true,
+}) {
+  useBodyScrollLock();
+  const { panelRef, panelStyle, dragY } = useSwipeDownToClose(onClose);
+  const overlayRef = useRef(null);
+
+  useEffect(() => {
+    const overlay = overlayRef.current;
+    if (!overlay) return undefined;
+
+    // Any touchmove on the dimmed backdrop (not the sheet) must not refresh the page.
+    const onTouchMove = (event) => {
+      const panel = panelRef.current;
+      if (panel && panel.contains(event.target)) return;
+      event.preventDefault();
+    };
+    overlay.addEventListener('touchmove', onTouchMove, { passive: false });
+    return () => overlay.removeEventListener('touchmove', onTouchMove);
+  }, [panelRef]);
+
+  return (
+    <div
+      ref={overlayRef}
+      className={overlayClassName}
+      style={{ opacity: dragY > 0 ? Math.max(0.35, 1 - dragY / 420) : undefined }}
+      onClick={closeOnBackdrop ? onClose : undefined}
+    >
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        style={panelStyle}
+        onClick={(e) => e.stopPropagation()}
+        className={`${sheetPanelClass} ${panelClassName}`}
+        data-wani-sheet-enter
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
 
 const rangeThumb =
   '[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-[#6B1428] [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:relative [&::-webkit-slider-thumb]:z-20 [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-6 [&::-moz-range-thumb]:w-6 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-[3px] [&::-moz-range-thumb]:border-[#6B1428]';
@@ -123,7 +340,7 @@ function ChipMulti({ options, selected = [], onToggle, equalRow = false, columns
       : columns === 4
         ? 'grid-cols-4'
         : 'grid-cols-3';
-  return (
+    return (
     <div className={equalRow ? `grid ${colClass} gap-1.5` : 'flex flex-wrap gap-2'}>
       {options.map((opt) => {
         const active = selectedSet.has(opt);
@@ -145,9 +362,9 @@ function ChipMulti({ options, selected = [], onToggle, equalRow = false, columns
           </button>
         );
       })}
-    </div>
-  );
-}
+      </div>
+    );
+  }
 
 function ChipSingle({ options, value = '', onChange, includeAny = true }) {
   const items = includeAny ? ['', ...options] : options;
@@ -191,7 +408,7 @@ function PrefField({ label, value, onClick, hint, active, compact = false }) {
         <p className={`text-[11px] font-semibold ${textMuted}`}>{label}</p>
         <p className={`${compact ? 'text-[13px]' : 'text-[15px]'} font-semibold ${textHeading} truncate mt-0.5`}>{value}</p>
         {hint && !compact ? <p className="text-[11px] text-[#9CA3AF] mt-0.5">{hint}</p> : null}
-      </div>
+    </div>
       <ChevronRight className={`w-4 h-4 flex-shrink-0 ${textMuted}`} />
     </button>
   );
@@ -301,7 +518,7 @@ function IncomeDialPicker({ options = [], value, onChange, onDone }) {
           <circle cx={cx} cy={cy} r={r} fill="none" stroke="#EFE6DC" strokeWidth={track} />
           {resolvedIndex > 0 ? (
             <path d={describeArc(0, resolvedIndex)} fill="none" stroke="#6B1428" strokeWidth={track} strokeLinecap="round" />
-          ) : null}
+            ) : null}
           <circle cx={knob.x} cy={knob.y} r={14} fill="#fff" stroke="#6B1428" strokeWidth={4} />
           <text
             x={cx}
@@ -339,8 +556,8 @@ function IncomeDialPicker({ options = [], value, onChange, onDone }) {
               </button>
             );
           })}
-        </div>
-      </div>
+              </div>
+          </div>
     </SheetChrome>
   );
 }
@@ -350,29 +567,21 @@ function SectionLabel({ children, aside }) {
     <div className="flex items-end justify-between gap-2 px-0.5 mb-2">
       <h3 className={`text-[13px] font-bold tracking-wide uppercase ${textMuted}`}>{children}</h3>
       {aside || null}
-    </div>
+          </div>
   );
 }
 
 function SheetChrome({ title, subtitle, onClose, children, footer }) {
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/45"
-      onClick={onClose}
+    <BottomSheetFrame
+      onClose={onClose}
+      overlayClassName={sheetOverlayNestedClass}
+      panelClassName="bg-white dark:bg-[#141726] shadow-[0_-12px_40px_rgba(0,0,0,0.18)]"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        style={sheetEnterStyle}
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg bg-white dark:bg-[#141726] rounded-t-[28px] sm:rounded-[28px] shadow-[0_-12px_40px_rgba(0,0,0,0.18)] max-h-[92vh] flex flex-col overflow-hidden"
-      >
-        <div className="flex justify-center pt-3 pb-1 sm:hidden">
-          <span className="w-10 h-1 rounded-full bg-[#D6CBBF]" />
-        </div>
+      <SheetHandle>
         <div className={`flex items-start justify-between gap-3 px-5 pt-2 sm:pt-5 pb-3 border-b ${shellBorder}`}>
           <div className="min-w-0">
-            <h3 className={`text-xl font-bold ${textHeading}`}>{title}</h3>
+            <h3 className={`text-lg sm:text-xl font-bold ${textHeading}`}>{title}</h3>
             {subtitle ? <p className={`text-sm ${textMuted} mt-0.5`}>{subtitle}</p> : null}
           </div>
           <button
@@ -380,20 +589,25 @@ function SheetChrome({ title, subtitle, onClose, children, footer }) {
             onClick={onClose}
             className="w-10 h-10 rounded-full bg-[#F7F1EA] dark:bg-[#1c1f2e] flex items-center justify-center flex-shrink-0"
             aria-label="Close"
+            data-sheet-no-drag
           >
             <X className="w-5 h-5" />
           </button>
-        </div>
-        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4" style={{ WebkitOverflowScrolling: 'touch' }}>
-          {children}
-        </div>
-        {footer ? (
-          <div className={`px-5 py-4 border-t ${shellBorder} bg-white dark:bg-[#1c1f2e]`}>
-            {footer}
           </div>
-        ) : null}
-      </div>
-    </div>
+      </SheetHandle>
+      <div
+        data-sheet-scroll
+        className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-4"
+        style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
+      >
+        {children}
+          </div>
+      {footer ? (
+        <div className={`shrink-0 px-5 py-3 sm:py-4 border-t ${shellBorder} bg-white dark:bg-[#1c1f2e]`}>
+          {footer}
+        </div>
+      ) : null}
+    </BottomSheetFrame>
   );
 }
 
@@ -458,7 +672,7 @@ function MultiPicker({
             placeholder={searchPlaceholder}
             className={`w-full min-h-[48px] pl-10 pr-3 rounded-2xl bg-[#F7F1EA] dark:bg-[#1c1f2e] border ${shellBorder} text-sm ${textHeading}`}
           />
-        </div>
+          </div>
       ) : null}
 
       {allowSearchAdd ? (
@@ -493,8 +707,8 @@ function MultiPicker({
                 style={{ background: PRIMARY_BTN }}
               >
                 <Plus className="w-4 h-4" />
-              </button>
-            </div>
+            </button>
+          </div>
           ) : null}
         </div>
       ) : null}
@@ -502,25 +716,25 @@ function MultiPicker({
       {selected.length > 0 ? (
         <div className="flex flex-wrap gap-1.5 mb-3">
           {selected.map((item) => (
-            <button
+                <button
               key={`sel-${item}`}
-              type="button"
+                  type="button"
               onClick={() => onToggle(item)}
               className="inline-flex items-center gap-1 rounded-full bg-[#6B1428] text-white text-xs font-semibold px-2.5 py-1.5"
             >
               {item} ×
-            </button>
-          ))}
-        </div>
+                </button>
+              ))}
+            </div>
       ) : null}
 
       <div className={`rounded-[22px] border ${shellBorder} overflow-hidden divide-y divide-[#F0E7DE] dark:divide-[#2d3148]`}>
         {visible.map((opt) => {
           const active = selectedSet.has(opt);
           return (
-            <button
+                  <button
               key={opt}
-              type="button"
+                    type="button"
               onClick={() => onToggle(opt)}
               className={`w-full min-h-[56px] px-4 flex items-center justify-between gap-3 text-left transition-colors ${
                 active ? SELECTED_ROW : 'bg-white dark:bg-[#1c1f2e]'
@@ -536,18 +750,18 @@ function MultiPicker({
               >
                 {active ? <Check className="w-3.5 h-3.5" strokeWidth={3} /> : null}
               </span>
-            </button>
+                  </button>
           );
         })}
         {!visible.length ? (
           <p className={`px-4 py-6 text-sm ${textMuted}`}>No matches</p>
-        ) : null}
+            ) : null}
         {truncated ? (
           <p className={`px-4 py-3 text-xs ${textMuted}`}>
             Showing top {LIST_PREVIEW_LIMIT}. Type to narrow the list.
           </p>
         ) : null}
-      </div>
+          </div>
     </SheetChrome>
   );
 }
@@ -669,21 +883,15 @@ export function FilterModal({
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45">
-        <div
-          role="dialog"
-          aria-modal="true"
-          style={sheetEnterStyle}
-          className="w-full max-w-lg bg-[#FBF7F2] dark:bg-[#141726] rounded-t-[28px] sm:rounded-[28px] max-h-[94vh] flex flex-col overflow-hidden shadow-[0_-16px_48px_rgba(74,13,28,0.16)]"
-        >
-          <div className="flex justify-center pt-3 pb-0 sm:hidden">
-            <span className="w-10 h-1 rounded-full bg-[#D6CBBF]" />
-          </div>
-
-          <div className={`px-5 pt-3 sm:pt-5 pb-3 border-b ${shellBorder}`}>
+      <BottomSheetFrame
+      onClose={onClose}
+        panelClassName="bg-[#FBF7F2] dark:bg-[#141726] shadow-[0_-16px_48px_rgba(74,13,28,0.16)]"
+      >
+        <SheetHandle>
+          <div className="px-5 pt-2 sm:pt-5 pb-2">
             <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className={`text-[1.55rem] font-bold leading-tight ${textHeading}`}>
+              <div className="min-w-0">
+                <h2 className={`text-[1.35rem] sm:text-[1.55rem] font-bold leading-tight ${textHeading}`}>
                   Filter for what matters
                 </h2>
                 <p className={`text-sm ${textMuted} mt-1`}>
@@ -695,43 +903,49 @@ export function FilterModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-10 h-10 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#E5E7EB] dark:border-[#2d3148] flex items-center justify-center"
+                className="w-10 h-10 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#E5E7EB] dark:border-[#2d3148] flex items-center justify-center flex-shrink-0"
                 aria-label="Close filters"
+                data-sheet-no-drag
+                style={{ touchAction: 'manipulation' }}
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-
-            <div className="mt-4 flex p-1 rounded-full bg-[#EFE6DC] dark:bg-[#252a3f]">
-              {[
-                { id: 'basic', label: 'Basic filters' },
-                { id: 'advanced', label: 'Advanced' },
-              ].map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setTab(t.id)}
-                  className={`flex-1 min-h-[42px] px-3 rounded-full text-sm font-semibold transition-colors ${
-                    tab === t.id
-                      ? 'bg-[#1A1A1A] text-white dark:bg-[#e8e9f3] dark:text-[#141726] shadow-sm'
-                      : textMuted
-                  }`}
-                >
-                  {t.label}
-                  {t.id === 'advanced' && advancedCount > 0 ? (
-                    <span className="ml-1.5 inline-flex min-w-[1.25rem] h-5 px-1 items-center justify-center rounded-full bg-[#6B1428] text-white text-[11px]">
-                      {advancedCount}
-                    </span>
-                  ) : null}
-                </button>
-              ))}
-            </div>
           </div>
+        </SheetHandle>
 
-          <div
-            className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 space-y-5"
-            style={{ WebkitOverflowScrolling: 'touch' }}
-          >
+        <div className={`shrink-0 px-5 pb-3 border-b ${shellBorder}`}>
+          <div className="flex p-1 rounded-full bg-[#EFE6DC] dark:bg-[#252a3f]">
+            {[
+              { id: 'basic', label: 'Basic filters' },
+              { id: 'advanced', label: 'Advanced' },
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTab(t.id)}
+                className={`flex-1 min-h-[40px] sm:min-h-[42px] px-3 rounded-full text-sm font-semibold transition-colors ${
+                  tab === t.id
+                    ? 'bg-[#1A1A1A] text-white dark:bg-[#e8e9f3] dark:text-[#141726] shadow-sm'
+                    : textMuted
+                }`}
+              >
+                {t.label}
+                {t.id === 'advanced' && advancedCount > 0 ? (
+                  <span className="ml-1.5 inline-flex min-w-[1.25rem] h-5 px-1 items-center justify-center rounded-full bg-[#6B1428] text-white text-[11px]">
+                    {advancedCount}
+                  </span>
+                ) : null}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div
+          data-sheet-scroll
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-3 sm:py-4 space-y-4 sm:space-y-5"
+          style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
+        >
             {tab === 'basic' ? (
               <>
                 <div>
@@ -964,42 +1178,42 @@ export function FilterModal({
             )}
           </div>
 
-          <div className={`px-5 py-4 border-t ${shellBorder} bg-[#FBF7F2] dark:bg-[#1c1f2e] space-y-3`}>
-            <label
-              className={`flex items-start gap-3 rounded-2xl border-2 px-4 py-3.5 transition-colors ${
-                isFiltersEmpty(filters)
-                  ? `opacity-50 ${shellBorder}`
-                  : remember
+          <div className={`shrink-0 px-5 py-3 sm:py-4 border-t ${shellBorder} bg-[#FBF7F2] dark:bg-[#1c1f2e] space-y-3`}>
+          <label
+              className={`flex items-start gap-3 rounded-2xl border-2 px-4 py-3 sm:py-3.5 transition-colors ${
+              isFiltersEmpty(filters)
+                ? `opacity-50 ${shellBorder}`
+                : remember
                     ? 'border-[#6B1428] bg-[#6B142812]'
                     : 'border-[#E8DDD4] dark:border-[#3d4460]'
-              }`}
-            >
-              <input
-                type="checkbox"
+            }`}
+          >
+            <input
+              type="checkbox"
                 className="mt-1 w-5 h-5 accent-[#6B1428]"
-                checked={remember && !isFiltersEmpty(filters)}
-                disabled={isFiltersEmpty(filters) || busy}
-                onChange={(e) => setRemember(e.target.checked)}
-              />
-              <span>
+              checked={remember && !isFiltersEmpty(filters)}
+              disabled={isFiltersEmpty(filters) || busy}
+              onChange={(e) => setRemember(e.target.checked)}
+            />
+            <span>
                 <span className={`block text-sm font-semibold ${textHeading}`}>Remember these filters</span>
                 <span className={`block text-xs mt-0.5 ${textMuted}`}>Save for next time under My filters</span>
-              </span>
-            </label>
+            </span>
+          </label>
 
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={onClear}
-                className="min-h-[54px] px-4 text-sm font-semibold text-[#EF4444]"
+                className="min-h-[48px] sm:min-h-[54px] px-4 text-sm font-semibold text-[#EF4444]"
               >
-                Clear
+              Clear
               </button>
               <button
                 type="button"
                 disabled={busy}
                 onClick={handleShow}
-                className="flex-1 min-h-[54px] rounded-full text-white text-base font-semibold disabled:opacity-60"
+                className="flex-1 min-h-[48px] sm:min-h-[54px] rounded-full text-white text-base font-semibold disabled:opacity-60"
                 style={{ background: PRIMARY_BTN }}
               >
                 {busy
@@ -1010,8 +1224,7 @@ export function FilterModal({
               </button>
             </div>
           </div>
-        </div>
-      </div>
+      </BottomSheetFrame>
 
       {picker === 'locations' ? (
         <MultiPicker
@@ -1097,66 +1310,61 @@ export function MyFiltersPanel({
   const summary = summarizeFilters(filters);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45">
-      <div
-        role="dialog"
-        aria-modal="true"
-        style={sheetEnterStyle}
-        className="w-full max-w-lg bg-[#FBF7F2] dark:bg-[#141726] rounded-t-[28px] sm:rounded-[28px] p-5 shadow-xl"
-      >
-        <div className="flex justify-center pt-0 pb-3 sm:hidden">
-          <span className="w-10 h-1 rounded-full bg-[#D6CBBF]" />
-        </div>
+    <BottomSheetFrame
+      onClose={onClose}
+      panelClassName="bg-[#FBF7F2] dark:bg-[#141726] p-5 shadow-xl"
+    >
+      <SheetHandle>
         <div className="flex items-start justify-between gap-3 mb-4">
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <SlidersHorizontal className={`w-5 h-5 ${textBrand}`} />
+              <SlidersHorizontal className={`w-5 h-5 flex-shrink-0 ${textBrand}`} />
               <h3 className={`text-xl font-bold ${textHeading}`}>Saved filters</h3>
             </div>
             <p className={`text-sm ${textMuted} mt-1`}>
               {empty ? 'Nothing remembered yet' : summary}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="w-10 h-10 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#E5E7EB] flex items-center justify-center">
+          <button type="button" onClick={onClose} className="w-10 h-10 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#E5E7EB] flex items-center justify-center flex-shrink-0" data-sheet-no-drag>
             <X className="w-5 h-5" />
           </button>
         </div>
+      </SheetHandle>
 
-        <div className="flex flex-col gap-2">
-          <button
-            type="button"
-            disabled={empty}
-            onClick={onShowMatches}
-            className="w-full min-h-[52px] rounded-full text-white text-base font-semibold disabled:opacity-40"
-            style={{ background: PRIMARY_BTN }}
-          >
-            Apply saved filters
-          </button>
-          <button
-            type="button"
-            onClick={onChangeFilters}
-            className={`w-full min-h-[48px] rounded-full border ${shellBorder} text-sm font-semibold ${textHeading} bg-white dark:bg-[#1c1f2e]`}
-          >
-            Edit filters
-          </button>
-          <button
-            type="button"
-            onClick={onShowAll}
-            className={`w-full min-h-[48px] rounded-full text-sm font-semibold ${textMuted}`}
-          >
-            Show all profiles
-          </button>
-          {!empty ? (
-            <button
-              type="button"
-              onClick={onForget}
-              className="w-full min-h-[44px] text-sm font-semibold text-[#EF4444]"
-            >
-              Forget saved filters
-            </button>
-          ) : null}
-        </div>
-      </div>
-    </div>
+      <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2" data-sheet-scroll style={{ touchAction: 'pan-y' }}>
+        <button
+          type="button"
+          disabled={empty}
+          onClick={onShowMatches}
+          className="w-full min-h-[52px] rounded-full text-white text-base font-semibold disabled:opacity-40"
+          style={{ background: PRIMARY_BTN }}
+        >
+          Apply saved filters
+        </button>
+              <button
+                type="button"
+          onClick={onChangeFilters}
+          className={`w-full min-h-[48px] rounded-full border ${shellBorder} text-sm font-semibold ${textHeading} bg-white dark:bg-[#1c1f2e]`}
+              >
+          Edit filters
+              </button>
+              <button
+                type="button"
+                onClick={onShowAll}
+          className={`w-full min-h-[48px] rounded-full text-sm font-semibold ${textMuted}`}
+              >
+                Show all profiles
+              </button>
+        {!empty ? (
+                <button
+                  type="button"
+            onClick={onForget}
+            className="w-full min-h-[44px] text-sm font-semibold text-[#EF4444]"
+                >
+            Forget saved filters
+                </button>
+        ) : null}
+            </div>
+    </BottomSheetFrame>
   );
 }

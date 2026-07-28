@@ -407,6 +407,8 @@ export const ModelName = {
   ChatConversation: 'ChatConversation',
   ChatParticipantState: 'ChatParticipantState',
   ChatMessage: 'ChatMessage',
+  ChatMessageReaction: 'ChatMessageReaction',
+  ChatMessageUserState: 'ChatMessageUserState',
   ChatMessageAttachment: 'ChatMessageAttachment',
   ChatModerationEvent: 'ChatModerationEvent',
   ChatAbuseSignal: 'ChatAbuseSignal',
@@ -442,7 +444,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "searchFilterPreset" | "userSettings" | "profile" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission"
+    modelProps: "user" | "searchFilterPreset" | "userSettings" | "profile" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2145,6 +2147,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ChatMessageCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ChatMessageCountAggregateOutputType> | number
+        }
+      }
+    }
+    ChatMessageReaction: {
+      payload: Prisma.$ChatMessageReactionPayload<ExtArgs>
+      fields: Prisma.ChatMessageReactionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ChatMessageReactionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageReactionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ChatMessageReactionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageReactionPayload>
+        }
+        findFirst: {
+          args: Prisma.ChatMessageReactionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageReactionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ChatMessageReactionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageReactionPayload>
+        }
+        findMany: {
+          args: Prisma.ChatMessageReactionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageReactionPayload>[]
+        }
+        create: {
+          args: Prisma.ChatMessageReactionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageReactionPayload>
+        }
+        createMany: {
+          args: Prisma.ChatMessageReactionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ChatMessageReactionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageReactionPayload>[]
+        }
+        delete: {
+          args: Prisma.ChatMessageReactionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageReactionPayload>
+        }
+        update: {
+          args: Prisma.ChatMessageReactionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageReactionPayload>
+        }
+        deleteMany: {
+          args: Prisma.ChatMessageReactionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ChatMessageReactionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ChatMessageReactionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageReactionPayload>[]
+        }
+        upsert: {
+          args: Prisma.ChatMessageReactionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageReactionPayload>
+        }
+        aggregate: {
+          args: Prisma.ChatMessageReactionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateChatMessageReaction>
+        }
+        groupBy: {
+          args: Prisma.ChatMessageReactionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ChatMessageReactionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ChatMessageReactionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ChatMessageReactionCountAggregateOutputType> | number
+        }
+      }
+    }
+    ChatMessageUserState: {
+      payload: Prisma.$ChatMessageUserStatePayload<ExtArgs>
+      fields: Prisma.ChatMessageUserStateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ChatMessageUserStateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageUserStatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ChatMessageUserStateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageUserStatePayload>
+        }
+        findFirst: {
+          args: Prisma.ChatMessageUserStateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageUserStatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ChatMessageUserStateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageUserStatePayload>
+        }
+        findMany: {
+          args: Prisma.ChatMessageUserStateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageUserStatePayload>[]
+        }
+        create: {
+          args: Prisma.ChatMessageUserStateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageUserStatePayload>
+        }
+        createMany: {
+          args: Prisma.ChatMessageUserStateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ChatMessageUserStateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageUserStatePayload>[]
+        }
+        delete: {
+          args: Prisma.ChatMessageUserStateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageUserStatePayload>
+        }
+        update: {
+          args: Prisma.ChatMessageUserStateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageUserStatePayload>
+        }
+        deleteMany: {
+          args: Prisma.ChatMessageUserStateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ChatMessageUserStateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ChatMessageUserStateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageUserStatePayload>[]
+        }
+        upsert: {
+          args: Prisma.ChatMessageUserStateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatMessageUserStatePayload>
+        }
+        aggregate: {
+          args: Prisma.ChatMessageUserStateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateChatMessageUserState>
+        }
+        groupBy: {
+          args: Prisma.ChatMessageUserStateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ChatMessageUserStateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ChatMessageUserStateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ChatMessageUserStateCountAggregateOutputType> | number
         }
       }
     }
@@ -4214,6 +4364,7 @@ export const ChatMessageScalarFieldEnum = {
   id: 'id',
   conversationId: 'conversationId',
   senderUserId: 'senderUserId',
+  replyToMessageId: 'replyToMessageId',
   messageType: 'messageType',
   ciphertext: 'ciphertext',
   iv: 'iv',
@@ -4232,6 +4383,30 @@ export const ChatMessageScalarFieldEnum = {
 } as const
 
 export type ChatMessageScalarFieldEnum = (typeof ChatMessageScalarFieldEnum)[keyof typeof ChatMessageScalarFieldEnum]
+
+
+export const ChatMessageReactionScalarFieldEnum = {
+  id: 'id',
+  messageId: 'messageId',
+  userId: 'userId',
+  reactionKey: 'reactionKey',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ChatMessageReactionScalarFieldEnum = (typeof ChatMessageReactionScalarFieldEnum)[keyof typeof ChatMessageReactionScalarFieldEnum]
+
+
+export const ChatMessageUserStateScalarFieldEnum = {
+  id: 'id',
+  messageId: 'messageId',
+  userId: 'userId',
+  deletedForMeAt: 'deletedForMeAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ChatMessageUserStateScalarFieldEnum = (typeof ChatMessageUserStateScalarFieldEnum)[keyof typeof ChatMessageUserStateScalarFieldEnum]
 
 
 export const ChatMessageAttachmentScalarFieldEnum = {
@@ -5158,6 +5333,8 @@ export type GlobalOmitConfig = {
   chatConversation?: Prisma.ChatConversationOmit
   chatParticipantState?: Prisma.ChatParticipantStateOmit
   chatMessage?: Prisma.ChatMessageOmit
+  chatMessageReaction?: Prisma.ChatMessageReactionOmit
+  chatMessageUserState?: Prisma.ChatMessageUserStateOmit
   chatMessageAttachment?: Prisma.ChatMessageAttachmentOmit
   chatModerationEvent?: Prisma.ChatModerationEventOmit
   chatAbuseSignal?: Prisma.ChatAbuseSignalOmit

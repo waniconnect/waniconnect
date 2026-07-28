@@ -1,9 +1,11 @@
 import { useNavigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { ALL_NAV_ITEMS } from './sidebar';
 import { useAuthContext } from '../../context/AuthContext';
 import { DarkModeToggle } from '../components/DarkModeToggle';
 import { NotificationsPopup } from '../components/NotificationsPopup';
+import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
+import { getMobileTabBarForRole, isMobileNavActive } from './navConfig';
+import { DiscoverTabIcon, DISCOVER_IG_LABEL_CLASS } from './DiscoverTabIcon';
 
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
 
@@ -65,11 +67,12 @@ export function BrandNavMark({ className = 'h-7 w-7', onClick }) {
 }
 
 export function LanguageToggle() {
-  const { i18n, t } = useTranslation();
+  const { i18n } = useTranslation();
   const isMarathi = i18n.language === 'mr';
 
   return (
     <button
+      type="button"
       onClick={() => i18n.changeLanguage(isMarathi ? 'en' : 'mr')}
       title="Switch language"
       className="flex items-center rounded-full border border-[#E5E7EB] dark:border-[#2d3148] overflow-hidden text-xs font-medium h-8 flex-shrink-0"
@@ -94,48 +97,179 @@ export function NavbarUtils() {
   );
 }
 
+function userInitial(user) {
+  const name = String(user?.fullName || user?.name || '').trim();
+  if (!name) return 'P';
+  return name.charAt(0).toUpperCase();
+}
+
+/** Tab label under profile avatar — Candidate, Creator, or Staff. */
+function profileTabRoleLabel(role) {
+  const r = String(role || 'CANDIDATE').toUpperCase();
+  if (r === 'CREATOR') return 'Creator';
+  if (r === 'STAFF') return 'Staff';
+  return 'Candidate';
+}
+
+function ProfileTabButton({ item, active, onClick, user, role }) {
+  const initial = userInitial(user);
+  const label = profileTabRoleLabel(role);
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      aria-label={`${item.label}, ${label}`}
+      className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors active:scale-[0.97] py-1.5 ${
+        active ? 'text-[#6B1428] dark:text-[#E8D5A3]' : 'text-[#8B7355] dark:text-[#6b7280]'
+      }`}
+    >
+      <span className="relative inline-flex items-center justify-center w-11 h-8">
+        <span
+          className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[11px] font-bold leading-none transition-colors ${
+            active
+              ? 'text-white ring-2 ring-[#6B1428] dark:ring-[#E8D5A3]'
+              : 'text-[#6B5344] dark:text-[#c4c8d4] bg-[#E8DDD4] dark:bg-[#2d3148] ring-1 ring-[#C4B5A5] dark:ring-[#4b5168]'
+          }`}
+          style={active ? { background: HEADER_AVATAR_GRADIENT } : undefined}
+        >
+          {initial}
+        </span>
+      </span>
+      <span className={`text-[10px] leading-none truncate max-w-full px-0.5 ${active ? 'font-bold' : 'font-medium'}`}>
+        {label}
+      </span>
+    </button>
+  );
+}
+
+function DiscoverTabButton({ item, active, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      aria-label={item.label}
+      className="relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors active:scale-[0.97] py-1.5"
+    >
+      <span className="relative inline-flex items-center justify-center w-11 h-8 shrink-0">
+        <DiscoverTabIcon active={active} variant="tab" />
+      </span>
+      <span
+        className={`text-[10px] leading-none truncate max-w-full px-0.5 font-bold tracking-tight ${DISCOVER_IG_LABEL_CLASS} ${
+          active ? 'opacity-100' : 'opacity-75'
+        }`}
+      >
+        {item.label}
+      </span>
+    </button>
+  );
+}
+
+function TabButton({ item, active, onClick }) {
+  const Icon = item.icon;
+  const label = item.label;
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      aria-label={item.label}
+      className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors active:scale-[0.97] py-1.5 ${
+        active
+          ? 'text-[#6B1428] dark:text-[#E8D5A3]'
+          : 'text-[#8B7355] dark:text-[#6b7280]'
+      }`}
+    >
+      <span className="relative inline-flex items-center justify-center w-11 h-8">
+        <Icon className="w-[21px] h-[21px]" strokeWidth={active ? 2.35 : 1.9} aria-hidden="true" />
+        {item.badge ? (
+          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold leading-none flex items-center justify-center ring-2 ring-[#FBF7F2] dark:ring-[#141726]">
+            {item.badge}
+          </span>
+        ) : null}
+      </span>
+
+      <span className={`text-[10px] leading-none truncate max-w-full px-0.5 ${active ? 'font-bold' : 'font-medium'}`}>
+        {label}
+      </span>
+    </button>
+  );
+}
+
+/** True when an immersive full-screen chat thread is open (`/chat/:id`). */
+export function isChatThreadRoute(pathname = '') {
+  return /^\/chat\/[^/]+/.test(pathname);
+}
+
+/** Mobile PWA tab bar — 5 equal tabs, Discover centered, solid cream surface. */
 export function AppNavbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuthContext();
   const role = user?.role || 'CANDIDATE';
-  const navItems = ALL_NAV_ITEMS.filter((item) => item.roles.includes(role));
+  const { left, center, right } = getMobileTabBarForRole(role);
+
+  // Installed PWAs can keep this mounted across navigations; never paint under a thread.
+  if (isChatThreadRoute(location.pathname)) {
+    return null;
+  }
+
+  const tabs = [...left, ...(center ? [center] : []), ...right];
 
   return (
-    <>
-      {/* Mobile: bottom nav with utility buttons */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-[#1c1f2e] border-t border-[#E5E7EB] dark:border-[#2d3148] pb-[env(safe-area-inset-bottom)]">
-        <div className="flex items-center">
-      {navItems.map((item) => {
-        const isChat = item.path.startsWith('/chat');
-        const active = isChat
-          ? location.pathname.startsWith('/chat')
-          : location.pathname === item.path;
-        return (
-          <button
-            key={item.label}
-            onClick={() => navigate(item.path)}
-            className={`flex-1 flex flex-col items-center justify-center pt-2 pb-3 gap-1 relative transition-colors ${
-              active ? 'text-[#6B1428] dark:text-[#E8D5A3]' : 'text-[#9CA3AF] dark:text-[#6b7280]'
-            }`}
-          >
-            {active && (
-              <span className="absolute top-0 left-1/4 right-1/4 h-0.5 bg-[#6B1428] dark:bg-[#C4A052] rounded-full" />
-            )}
-            <div className="relative">
-              <item.icon className="w-5 h-5" />
-              {item.badge && (
-                <span className="absolute -top-1 -right-2 bg-[#EF4444] text-white text-[9px] font-bold min-w-[14px] h-3.5 rounded-full flex items-center justify-center px-0.5 leading-none">
-                  {item.badge}
-                </span>
-              )}
-            </div>
-            <span className="text-[10px] font-medium leading-none">{item.label}</span>
-          </button>
-        );
-      })}
+    <nav
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+      aria-label="Primary"
+      data-wani-pwa-tabbar
+    >
+      <div className="border-t border-[#E8DDD4] dark:border-[#2d3148] bg-[#FBF7F2] dark:bg-[#141726]">
+        <div
+          className="mx-auto max-w-lg flex items-stretch px-1"
+          style={{ height: PROFILE_PWA_TAB_NAV_HEIGHT }}
+        >
+          {tabs.map((item) => {
+            const active = isMobileNavActive(location.pathname, item.path);
+            const onClick = () => navigate(item.path);
+
+            if (item.profileTab) {
+              return (
+                <ProfileTabButton
+                  key={item.key}
+                  item={item}
+                  active={active}
+                  onClick={onClick}
+                  user={user}
+                  role={role}
+                />
+              );
+            }
+
+            if (item.discoverTab) {
+              return (
+                <DiscoverTabButton
+                  key={item.key}
+                  item={item}
+                  active={active}
+                  onClick={onClick}
+                />
+              );
+            }
+
+            return (
+              <TabButton
+                key={item.key}
+                item={item}
+                active={active}
+                onClick={onClick}
+              />
+            );
+          })}
         </div>
-      </nav>
-    </>
+      </div>
+    </nav>
   );
 }

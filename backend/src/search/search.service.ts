@@ -89,7 +89,12 @@ export class SearchService {
 		const postFiltered = rows.filter((p) => this.passPostFilters(p, query));
 		const interactionState = await this.getInteractionState(
 			actor.userId,
-			postFiltered.map((profile) => profile.id),
+			viewerProfileId,
+			postFiltered.map((profile) => ({
+				id: profile.id,
+				candidateUserId: profile.candidateUserId || null,
+				createdByUserId: profile.createdByUserId || null,
+			})),
 		);
 		const mutualAcceptedIds = await this.getMutualInterestAcceptedProfileIds(
 			actor.userId,
@@ -107,6 +112,8 @@ export class SearchService {
 				shortlisted: false,
 				skipped: false,
 				interestSent: false,
+				interestReceived: false,
+				denied: false,
 			};
 			const compatibility = computeCompatibilityOverall(viewerProfile, p);
 			const primaryPhotoUrl = p.photos.find((x) => x.isPrimary && x.url?.trim())?.url;
@@ -175,6 +182,8 @@ export class SearchService {
 				shortlisted: state.shortlisted,
 				skipped: state.skipped,
 				interestSent: state.interestSent,
+				interestReceived: state.interestReceived,
+				denied: state.denied,
 				photoVisibility,
 							lastSeenAt: showLastSeen ? lastSeenAt : null,
 							showLastSeen,
@@ -252,16 +261,44 @@ export class SearchService {
 		return accepted;
 	}
 
-	private async getInteractionState(actorUserId: string, profileIds: string[]) {
-		const state = new Map<string, {
-			liked: boolean;
-			shortlisted: boolean;
-			skipped: boolean;
-			interestSent: boolean;
-		}>();
+	private async getInteractionState(
+		actorUserId: string,
+		viewerProfileId: string | null,
+		profiles: Array<{
+			id: string;
+			candidateUserId: string | null;
+			createdByUserId: string | null;
+		}>,
+	) {
+		const DENY = 'DENY' as InteractionType;
+		const state = new Map<
+			string,
+			{
+				liked: boolean;
+				shortlisted: boolean;
+				skipped: boolean;
+				interestSent: boolean;
+				interestReceived: boolean;
+				denied: boolean;
+			}
+		>();
 
+		const profileIds = profiles.map((p) => p.id);
 		if (profileIds.length === 0) {
 			return state;
+		}
+
+		const empty = () => ({
+			liked: false,
+			shortlisted: false,
+			skipped: false,
+			interestSent: false,
+			interestReceived: false,
+			denied: false,
+		});
+
+		for (const profile of profiles) {
+			state.set(profile.id, empty());
 		}
 
 		const interactions = await this.prisma.profileInteraction.findMany({
@@ -274,6 +311,7 @@ export class SearchService {
 						InteractionType.SHORTLIST,
 						InteractionType.SKIP,
 						InteractionType.INTEREST,
+						DENY,
 					],
 				},
 			},
@@ -284,12 +322,7 @@ export class SearchService {
 		});
 
 		for (const interaction of interactions) {
-			const current = state.get(interaction.targetProfileId) || {
-				liked: false,
-				shortlisted: false,
-				skipped: false,
-				interestSent: false,
-			};
+			const current = state.get(interaction.targetProfileId) || empty();
 
 			if (interaction.type === InteractionType.LIKE) {
 				current.liked = true;
@@ -303,8 +336,46 @@ export class SearchService {
 			if (interaction.type === InteractionType.INTEREST) {
 				current.interestSent = true;
 			}
+			if (interaction.type === DENY) {
+				current.denied = true;
+			}
 
 			state.set(interaction.targetProfileId, current);
+		}
+
+		// Incoming interest: other person already sent INTEREST to the viewer's profile.
+		if (viewerProfileId) {
+			const otherUserIds = [
+				...new Set(
+					profiles
+						.map((p) => p.candidateUserId || p.createdByUserId)
+						.filter((id): id is string => Boolean(id)),
+				),
+			];
+
+			if (otherUserIds.length > 0) {
+				const incoming = await this.prisma.profileInteraction.findMany({
+					where: {
+						targetProfileId: viewerProfileId,
+						type: InteractionType.INTEREST,
+						actorUserId: { in: otherUserIds },
+					},
+					select: { actorUserId: true },
+				});
+				const incomingActors = new Set(incoming.map((row) => row.actorUserId));
+
+				for (const profile of profiles) {
+					const otherUserId = profile.candidateUserId || profile.createdByUserId;
+					const current = state.get(profile.id) || empty();
+					current.interestReceived = Boolean(
+						otherUserId &&
+							incomingActors.has(otherUserId) &&
+							!current.skipped &&
+							!current.denied,
+					);
+					state.set(profile.id, current);
+				}
+			}
 		}
 
 		return state;

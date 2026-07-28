@@ -236,7 +236,7 @@ export function NotificationsPopup() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 top-11 w-[380px] bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0px_16px_48px_rgba(0,0,0,0.14)] border border-[#E5E7EB] dark:border-[#2d3148] overflow-hidden z-50"
+            className="absolute right-0 top-11 w-[min(380px,calc(100vw-1rem))] bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0px_16px_48px_rgba(0,0,0,0.14)] border border-[#E5E7EB] dark:border-[#2d3148] overflow-hidden z-50"
           >
             <div className="flex items-center justify-between px-4 py-3 border-b border-[#E5E7EB] dark:border-[#2d3148]">
               <div className="flex items-center gap-2">

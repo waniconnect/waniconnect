@@ -74,6 +74,8 @@ export const ModelName = {
   ChatConversation: 'ChatConversation',
   ChatParticipantState: 'ChatParticipantState',
   ChatMessage: 'ChatMessage',
+  ChatMessageReaction: 'ChatMessageReaction',
+  ChatMessageUserState: 'ChatMessageUserState',
   ChatMessageAttachment: 'ChatMessageAttachment',
   ChatModerationEvent: 'ChatModerationEvent',
   ChatAbuseSignal: 'ChatAbuseSignal',
@@ -659,6 +661,7 @@ export const ChatMessageScalarFieldEnum = {
   id: 'id',
   conversationId: 'conversationId',
   senderUserId: 'senderUserId',
+  replyToMessageId: 'replyToMessageId',
   messageType: 'messageType',
   ciphertext: 'ciphertext',
   iv: 'iv',
@@ -677,6 +680,30 @@ export const ChatMessageScalarFieldEnum = {
 } as const
 
 export type ChatMessageScalarFieldEnum = (typeof ChatMessageScalarFieldEnum)[keyof typeof ChatMessageScalarFieldEnum]
+
+
+export const ChatMessageReactionScalarFieldEnum = {
+  id: 'id',
+  messageId: 'messageId',
+  userId: 'userId',
+  reactionKey: 'reactionKey',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ChatMessageReactionScalarFieldEnum = (typeof ChatMessageReactionScalarFieldEnum)[keyof typeof ChatMessageReactionScalarFieldEnum]
+
+
+export const ChatMessageUserStateScalarFieldEnum = {
+  id: 'id',
+  messageId: 'messageId',
+  userId: 'userId',
+  deletedForMeAt: 'deletedForMeAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ChatMessageUserStateScalarFieldEnum = (typeof ChatMessageUserStateScalarFieldEnum)[keyof typeof ChatMessageUserStateScalarFieldEnum]
 
 
 export const ChatMessageAttachmentScalarFieldEnum = {

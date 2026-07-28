@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams, useLocation } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import toast from 'react-hot-toast';
 import {
-  Send,
   Search,
   MoreVertical,
   Settings,
@@ -14,24 +13,47 @@ import {
   ArrowLeft,
   X,
   MessageCircle,
+  Pin,
+  Trash2,
+  CheckSquare,
+  Square,
+  Archive,
+  Star,
+  Mail,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
 import { AppSidebar } from '../common/sidebar';
-import { AppNavbar, NavbarUtils, HeaderUserAvatar, formatUserRoleLabel } from '../common/navbar';
+import {
+  AppNavbar,
+  isChatThreadRoute,
+  NavbarUtils,
+  HeaderUserAvatar,
+  formatUserRoleLabel,
+} from '../common/navbar';
 import { useAuthContext } from '../../context/AuthContext';
+import { NotificationsPopup } from '../components/NotificationsPopup';
 import {
   ensureConversationForProfile,
+  deleteChatMessageForEveryone,
+  deleteChatMessageForMe,
   getChatConversations,
   getChatMessages,
+  hideChatConversation,
   markConversationRead,
+  pinChatConversation,
   sendChatMessage,
+  toggleChatMessageReaction,
 } from '../../services/chatService';
 import { getBlockStatus, toggleBlock } from '../../services/blocksService';
 import { reportProfile } from '../../services/reportsService';
 import { setProfileInteraction } from '../../services/interactionsService';
 import { getProfileInteractionStatus } from '../../services/interactionsService';
 import { acquireAppSocket, releaseAppSocket } from '../../config/socket';
+import { MessageBubble } from './MessageBubble';
+import { MessageActionSheet } from './MessageActionSheet';
+import { MessageComposer } from './MessageComposer';
+import { useMobileChatViewport } from './useKeyboardOpen';
 
 const SOCKET_HOLDER_ID = 'chat-screen';
 const API_BASE_URL = window.location.origin;
@@ -44,11 +66,15 @@ const shellBorder = 'border-[#E5E7EB] dark:border-[#2d3148]';
 const surfaceCard = 'bg-white dark:bg-[#1c1f2e] border border-[#E5E7EB] dark:border-[#2d3148]';
 const innerWell = 'bg-[#F8F9FB] dark:bg-[#252a3f]';
 const softWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
+const mobileChatBg = 'bg-[#FBF7F2] dark:bg-[#11131c]';
 const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]';
 const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
 const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
 const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
 const textMuted = 'text-[#6B7280] dark:text-[#8b8fa8]';
+const CHAT_UI_PREFS_KEY = 'wani-chat-ui-prefs-v1';
+const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+const DELETE_FOR_EVERYONE_WINDOW_MS = 15 * 60 * 1000;
 
 function formatTime(value) {
   if (!value) return '';
@@ -78,6 +104,7 @@ function formatLastSeen(value) {
 
 export function ChatScreen() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { id } = useParams();
   const { token, user, logout } = useAuthContext();
 
@@ -85,14 +112,24 @@ export function ChatScreen() {
   const [activeConversationId, setActiveConversationId] = useState('');
   const [messages, setMessages] = useState([]);
   const [messageText, setMessageText] = useState('');
-  const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [chatActionLoading, setChatActionLoading] = useState(false);
   const [chatRestricted, setChatRestricted] = useState(false);
   const [chatBlocked, setChatBlocked] = useState(false);
   const [error, setError] = useState('');
   const [searchConvo, setSearchConvo] = useState('');
-  const [showChat, setShowChat] = useState(false);
+  const [showChat, setShowChat] = useState(() => Boolean(id));
+  const [listFilter, setListFilter] = useState('all');
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedConversationIds, setSelectedConversationIds] = useState([]);
+  const [listMenuOpen, setListMenuOpen] = useState(false);
+  const [archivedIds, setArchivedIds] = useState([]);
+  const [favoriteIds, setFavoriteIds] = useState([]);
+  const [manualUnreadIds, setManualUnreadIds] = useState([]);
+  const [contextConversation, setContextConversation] = useState(null);
+  const [activeMessageAction, setActiveMessageAction] = useState(null);
+  const [replyToMessage, setReplyToMessage] = useState(null);
   const [showLogout, setShowLogout] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [chatMenuOpen, setChatMenuOpen] = useState(false);
@@ -102,15 +139,25 @@ export function ChatScreen() {
   const [reportReason, setReportReason] = useState('');
   const [reporterEmail, setReporterEmail] = useState(user?.email || '');
   const socketRef = useRef(null);
+  const longPressTimerRef = useRef(null);
+  const messageLongPressTimerRef = useRef(null);
   const messagesEndRef = useRef(null);
+  const composerInputRef = useRef(null);
   const profileMenuRef = useRef(null);
   const chatMenuRef = useRef(null);
+  const listMenuRef = useRef(null);
   const activeConversationIdRef = useRef(activeConversationId);
+  const showChatRef = useRef(showChat);
   const userIdRef = useRef(user?.id);
+  const messagesScrollRef = useRef(null);
 
   useEffect(() => {
     activeConversationIdRef.current = activeConversationId;
   }, [activeConversationId]);
+
+  useEffect(() => {
+    showChatRef.current = showChat;
+  }, [showChat]);
 
   useEffect(() => {
     userIdRef.current = user?.id;
@@ -123,16 +170,37 @@ export function ChatScreen() {
 
   const filteredConversations = useMemo(() => {
     const q = searchConvo.trim().toLowerCase();
-    if (!q) return conversations;
-    return conversations.filter((item) => {
-      const name = item.otherUser?.name || '';
-      return name.toLowerCase().includes(q);
-    });
-  }, [conversations, searchConvo]);
+    return conversations
+      .map((item) => ({
+        ...item,
+        favorite: favoriteIds.includes(item.id),
+        archived: archivedIds.includes(item.id),
+        effectiveUnreadCount: Math.max(item.unreadCount || 0, manualUnreadIds.includes(item.id) ? 1 : 0),
+      }))
+      .filter((item) => {
+        if (listFilter !== 'archived' && item.archived) return false;
+        if (listFilter === 'archived' && !item.archived) return false;
+        if (listFilter === 'unread' && item.effectiveUnreadCount < 1) return false;
+        if (listFilter === 'pinned' && !item.pinned) return false;
+        if (listFilter === 'favorites' && !item.favorite) return false;
+        if (!q) return true;
+        const name = item.otherUser?.name || '';
+        return name.toLowerCase().includes(q);
+      })
+      .sort((a, b) => {
+        if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+        if (a.favorite !== b.favorite) return a.favorite ? -1 : 1;
+        return new Date(b.lastMessage?.sentAt || 0).getTime() - new Date(a.lastMessage?.sentAt || 0).getTime();
+      });
+  }, [conversations, searchConvo, listFilter, favoriteIds, archivedIds, manualUnreadIds]);
+  const allVisibleConversationIds = useMemo(
+    () => filteredConversations.map((item) => item.id),
+    [filteredConversations],
+  );
 
   const unreadConversations = useMemo(
-    () => conversations.filter((item) => (item.unreadCount || 0) > 0).length,
-    [conversations],
+    () => conversations.filter((item) => !archivedIds.includes(item.id) && ((item.unreadCount || 0) > 0 || manualUnreadIds.includes(item.id))).length,
+    [conversations, archivedIds, manualUnreadIds],
   );
 
   const displayName = user?.fullName || user?.name || 'User';
@@ -145,8 +213,35 @@ export function ChatScreen() {
     .toUpperCase();
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+    try {
+      const raw = window.localStorage.getItem(CHAT_UI_PREFS_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      setArchivedIds(Array.isArray(parsed?.archivedIds) ? parsed.archivedIds : []);
+      setFavoriteIds(Array.isArray(parsed?.favoriteIds) ? parsed.favoriteIds : []);
+      setManualUnreadIds(Array.isArray(parsed?.manualUnreadIds) ? parsed.manualUnreadIds : []);
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CHAT_UI_PREFS_KEY, JSON.stringify({
+        archivedIds,
+        favoriteIds,
+        manualUnreadIds,
+      }));
+    } catch {}
+  }, [archivedIds, favoriteIds, manualUnreadIds]);
+
+  const scrollMessagesToEnd = () => {
+    const container = messagesScrollRef.current;
+    if (!container) return;
+    container.scrollTop = container.scrollHeight;
+  };
+
+  useEffect(() => {
+    scrollMessagesToEnd();
+  }, [messages.length, activeConversationId]);
 
   useEffect(() => {
     const handler = (e) => {
@@ -155,6 +250,9 @@ export function ChatScreen() {
       }
       if (chatMenuRef.current && !chatMenuRef.current.contains(e.target)) {
         setChatMenuOpen(false);
+      }
+      if (listMenuRef.current && !listMenuRef.current.contains(e.target)) {
+        setListMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handler);
@@ -195,6 +293,8 @@ export function ChatScreen() {
           senderUserId: incoming.senderUserId,
           preview: incoming.previewText || (incoming.attachments?.length ? 'Attachment' : ''),
           sentAt: incoming.sentAt,
+          deliveredAt: incoming.deliveredAt || null,
+          readAt: incoming.readAt || null,
         };
         if (incoming.senderUserId !== currentUserId && incoming.conversationId !== currentConversationId) {
           target.unreadCount = (target.unreadCount || 0) + 1;
@@ -265,15 +365,75 @@ export function ChatScreen() {
       }));
     };
 
+    const onChatDelivered = (payload) => {
+      if (!payload?.messageId || !payload?.deliveredAt) {
+        return;
+      }
+
+      setMessages((prev) => prev.map((item) => (
+        item.id === payload.messageId
+          ? { ...item, deliveredAt: payload.deliveredAt }
+          : item
+      )));
+
+      setConversations((prev) => prev.map((item) => {
+        if (item.id !== payload.conversationId || !item.lastMessage || item.lastMessage.id !== payload.messageId) {
+          return item;
+        }
+        return {
+          ...item,
+          lastMessage: {
+            ...item.lastMessage,
+            deliveredAt: payload.deliveredAt,
+          },
+        };
+      }));
+    };
+
+    const onChatReaction = (payload) => {
+      if (!payload?.messageId || !Array.isArray(payload?.reactions)) {
+        return;
+      }
+      setMessages((prev) => prev.map((item) => (
+        item.id === payload.messageId
+          ? { ...item, reactions: payload.reactions }
+          : item
+      )));
+    };
+
+    const onChatMessageDeleted = (payload) => {
+      if (!payload?.messageId) {
+        return;
+      }
+      setMessages((prev) => prev.map((item) => (
+        item.id === payload.messageId
+          ? {
+              ...item,
+              content: '',
+              deletedAt: payload.deletedAt || new Date().toISOString(),
+              previewText: 'This message was deleted',
+              attachments: [],
+            }
+          : item
+      )));
+      void refreshConversations();
+    };
+
     socket.on('chat:message', onChatMessage);
     socket.on('chat:presence', onChatPresence);
     socket.on('chat:read', onChatRead);
+    socket.on('chat:delivered', onChatDelivered);
+    socket.on('chat:message-reaction', onChatReaction);
+    socket.on('chat:message-deleted', onChatMessageDeleted);
     socketRef.current = socket;
 
     return () => {
       socket.off('chat:message', onChatMessage);
       socket.off('chat:presence', onChatPresence);
       socket.off('chat:read', onChatRead);
+      socket.off('chat:delivered', onChatDelivered);
+      socket.off('chat:message-reaction', onChatReaction);
+      socket.off('chat:message-deleted', onChatMessageDeleted);
       socket.emit('chat:activate', { conversationId: null });
       socketRef.current = null;
       releaseAppSocket(SOCKET_HOLDER_ID);
@@ -291,6 +451,8 @@ export function ChatScreen() {
 
   useEffect(() => {
     if (!activeConversationId) return;
+    setReplyToMessage(null);
+    setActiveMessageAction(null);
     void loadMessages(activeConversationId);
     socketRef.current?.emit('chat:activate', { conversationId: activeConversationId });
     void markConversationRead(activeConversationId);
@@ -329,6 +491,15 @@ export function ChatScreen() {
     };
   }, [activeConversation?.otherUser?.profileId]);
 
+  async function refreshConversations() {
+    try {
+      const data = await getChatConversations();
+      setConversations(data || []);
+    } catch {
+      // Keep the open thread usable if the sidebar refresh fails.
+    }
+  }
+
   async function loadConversations() {
     try {
       setLoading(true);
@@ -338,6 +509,9 @@ export function ChatScreen() {
       setConversations(items);
 
       if (!id) {
+        if (showChatRef.current && activeConversationIdRef.current) {
+          return;
+        }
         setActiveConversationId(items[0]?.id || '');
         setShowChat(false);
         return;
@@ -347,12 +521,16 @@ export function ChatScreen() {
       if (hasConversation) {
         setActiveConversationId(id);
         setShowChat(true);
+        showChatRef.current = true;
+        activeConversationIdRef.current = id;
         return;
       }
 
       const ensured = await ensureConversationForProfile(id);
       setActiveConversationId(ensured.id);
       setShowChat(true);
+      showChatRef.current = true;
+      activeConversationIdRef.current = ensured.id;
 
       if (!items.some((item) => item.id === ensured.id)) {
         const refreshed = await getChatConversations();
@@ -384,12 +562,14 @@ export function ChatScreen() {
       const response = await sendChatMessage({
         toProfileId: activeConversation.otherUser.profileId,
         content: text,
+        replyToMessageId: replyToMessage?.id,
       });
       if (response?.message) {
         setMessages((prev) => [...prev, response.message]);
       }
       setMessageText('');
-      await loadConversations();
+      setReplyToMessage(null);
+      await refreshConversations();
     } catch (err) {
       setError(err?.response?.data?.message || 'Unable to send message');
     } finally {
@@ -410,13 +590,31 @@ export function ChatScreen() {
   }
 
   const selectConversation = (conversationId) => {
+    if (selectionMode) {
+      setSelectedConversationIds((prev) => (
+        prev.includes(conversationId)
+          ? prev.filter((idValue) => idValue !== conversationId)
+          : [...prev, conversationId]
+      ));
+      return;
+    }
+    setManualUnreadIds((prev) => prev.filter((idValue) => idValue !== conversationId));
     setActiveConversationId(conversationId);
     setShowChat(true);
+    showChatRef.current = true;
+    activeConversationIdRef.current = conversationId;
+    navigate(`/chat/${conversationId}`, { replace: true });
   };
 
   const activeOtherUser = activeConversation?.otherUser;
   const activeName = activeOtherUser?.name || 'Candidate';
   const activePhoto = activeOtherUser?.photo || activeOtherUser?.photoUrl || null;
+  const selectedConversationSet = new Set(selectedConversationIds);
+  const protectedBubbleStyle = {
+    WebkitTouchCallout: 'none',
+    WebkitUserSelect: 'none',
+    userSelect: 'none',
+  };
 
   const renderAvatar = (src, alt, className) => (
     src ? (
@@ -434,7 +632,238 @@ export function ChatScreen() {
 
   const openActiveProfile = () => {
     if (!activeOtherUser?.profileId) return;
-    navigate('/profile/view', { state: { profileId: activeOtherUser.profileId } });
+    navigate('/profile/view', {
+      state: {
+        profileId: activeOtherUser.profileId,
+        returnTo: activeConversationId ? `/chat/${activeConversationId}` : '/chat',
+      },
+    });
+  };
+
+  const closeSelectionMode = () => {
+    setSelectionMode(false);
+    setSelectedConversationIds([]);
+  };
+
+  const handleTogglePin = async (conversationId, pinned) => {
+    await pinChatConversation(conversationId, pinned);
+    setConversations((prev) => prev
+      .map((item) => (item.id === conversationId ? { ...item, pinned } : item))
+      .sort((a, b) => {
+        if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+        return new Date(b.lastMessage?.sentAt || 0).getTime() - new Date(a.lastMessage?.sentAt || 0).getTime();
+      }));
+  };
+
+  const handleDeleteConversation = async (conversationId) => {
+    await hideChatConversation(conversationId, true);
+    setConversations((prev) => prev.filter((item) => item.id !== conversationId));
+    if (activeConversationId === conversationId) {
+      setActiveConversationId('');
+      setShowChat(false);
+      setMessages([]);
+    }
+  };
+
+  const handleBulkAction = async (action) => {
+    const ids = selectedConversationIds.filter(Boolean);
+    if (!ids.length) return;
+    try {
+      setChatActionLoading(true);
+      if (action === 'delete') {
+        await Promise.all(ids.map((conversationId) => hideChatConversation(conversationId, true)));
+        setConversations((prev) => prev.filter((item) => !selectedConversationSet.has(item.id)));
+        setArchivedIds((prev) => prev.filter((idValue) => !selectedConversationSet.has(idValue)));
+        setFavoriteIds((prev) => prev.filter((idValue) => !selectedConversationSet.has(idValue)));
+        setManualUnreadIds((prev) => prev.filter((idValue) => !selectedConversationSet.has(idValue)));
+      } else if (action === 'pin') {
+        await Promise.all(ids.map((conversationId) => pinChatConversation(conversationId, true)));
+        setConversations((prev) => prev
+          .map((item) => (selectedConversationSet.has(item.id) ? { ...item, pinned: true } : item))
+          .sort((a, b) => {
+            if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+            return new Date(b.lastMessage?.sentAt || 0).getTime() - new Date(a.lastMessage?.sentAt || 0).getTime();
+          }));
+      } else if (action === 'unpin') {
+        await Promise.all(ids.map((conversationId) => pinChatConversation(conversationId, false)));
+        setConversations((prev) => prev
+          .map((item) => (selectedConversationSet.has(item.id) ? { ...item, pinned: false } : item))
+          .sort((a, b) => {
+            if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+            return new Date(b.lastMessage?.sentAt || 0).getTime() - new Date(a.lastMessage?.sentAt || 0).getTime();
+          }));
+      }
+      closeSelectionMode();
+      setListMenuOpen(false);
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Unable to update chats');
+    } finally {
+      setChatActionLoading(false);
+    }
+  };
+
+  const toggleSelectAllVisible = () => {
+    if (selectedConversationIds.length === allVisibleConversationIds.length && allVisibleConversationIds.length > 0) {
+      setSelectedConversationIds([]);
+      return;
+    }
+    setSelectedConversationIds(allVisibleConversationIds);
+  };
+
+  const handleSelectionRead = async () => {
+    const ids = selectedConversationIds.filter(Boolean);
+    if (!ids.length) return;
+    try {
+      setChatActionLoading(true);
+      await Promise.all(ids.map((conversationId) => markConversationRead(conversationId)));
+      setConversations((prev) => prev.map((item) => (
+        ids.includes(item.id)
+          ? { ...item, unreadCount: 0 }
+          : item
+      )));
+      setManualUnreadIds((prev) => prev.filter((idValue) => !ids.includes(idValue)));
+      closeSelectionMode();
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Unable to mark chats as read');
+    } finally {
+      setChatActionLoading(false);
+    }
+  };
+
+  const toggleFavoriteConversation = (conversationId) => {
+    setFavoriteIds((prev) => (
+      prev.includes(conversationId)
+        ? prev.filter((idValue) => idValue !== conversationId)
+        : [...prev, conversationId]
+    ));
+  };
+
+  const toggleArchivedConversation = (conversationId) => {
+    setArchivedIds((prev) => (
+      prev.includes(conversationId)
+        ? prev.filter((idValue) => idValue !== conversationId)
+        : [...prev, conversationId]
+    ));
+  };
+
+  const markConversationUnreadLocal = (conversationId) => {
+    setManualUnreadIds((prev) => (
+      prev.includes(conversationId)
+        ? prev
+        : [...prev, conversationId]
+    ));
+  };
+
+  const startConversationLongPress = (conversation) => {
+    if (selectionMode) return;
+    clearTimeout(longPressTimerRef.current);
+    longPressTimerRef.current = setTimeout(() => {
+      setContextConversation(conversation);
+    }, 420);
+  };
+
+  const cancelConversationLongPress = () => {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
+
+  const startMessageLongPress = (message) => {
+    if (messageLongPressTimerRef.current) {
+      clearTimeout(messageLongPressTimerRef.current);
+    }
+    messageLongPressTimerRef.current = setTimeout(() => {
+      setActiveMessageAction(message);
+    }, 320);
+  };
+
+  const cancelMessageLongPress = () => {
+    if (messageLongPressTimerRef.current) {
+      clearTimeout(messageLongPressTimerRef.current);
+      messageLongPressTimerRef.current = null;
+    }
+  };
+
+  const reactToMessage = async (messageId, emoji) => {
+    try {
+      const result = await toggleChatMessageReaction(messageId, emoji);
+      if (Array.isArray(result?.reactions)) {
+        setMessages((prev) => prev.map((item) => (
+          item.id === messageId
+            ? { ...item, reactions: result.reactions }
+            : item
+        )));
+      }
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Unable to update reaction right now.', {
+        position: 'top-center',
+      });
+    } finally {
+      setActiveMessageAction(null);
+    }
+  };
+
+  const handleReplyToMessage = () => {
+    if (!activeMessageAction) return;
+    setReplyToMessage(activeMessageAction);
+    setActiveMessageAction(null);
+    window.requestAnimationFrame(() => composerInputRef.current?.focus());
+  };
+
+  const handleCopyMessage = async () => {
+    if (!activeMessageAction?.content) {
+      setActiveMessageAction(null);
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(activeMessageAction.content);
+      toast.success('Message copied.', { position: 'top-center' });
+    } catch {
+      toast.error('Unable to copy this message right now.', { position: 'top-center' });
+    } finally {
+      setActiveMessageAction(null);
+    }
+  };
+
+  const handleDeleteMessageForMe = async () => {
+    if (!activeMessageAction?.id) return;
+    try {
+      await deleteChatMessageForMe(activeMessageAction.id);
+      setMessages((prev) => prev.filter((item) => item.id !== activeMessageAction.id));
+      await refreshConversations();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Unable to delete this message.', {
+        position: 'top-center',
+      });
+    } finally {
+      setActiveMessageAction(null);
+    }
+  };
+
+  const handleDeleteMessageForEveryone = async () => {
+    if (!activeMessageAction?.id) return;
+    try {
+      await deleteChatMessageForEveryone(activeMessageAction.id);
+      setMessages((prev) => prev.map((item) => (
+        item.id === activeMessageAction.id
+          ? {
+              ...item,
+              content: '',
+              deletedAt: new Date().toISOString(),
+              previewText: 'This message was deleted',
+              attachments: [],
+            }
+          : item
+      )));
+      await refreshConversations();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Unable to delete this message for everyone.', {
+        position: 'top-center',
+      });
+    } finally {
+      setActiveMessageAction(null);
+    }
   };
 
   const handleChatBlock = async () => {
@@ -512,7 +941,12 @@ export function ChatScreen() {
       await setProfileInteraction(activeOtherUser.profileId, 'SKIP', true);
       setChatRestricted(true);
       setHideConfirmOpen(false);
-      navigate('/profile/view', { state: { profileId: activeOtherUser.profileId } });
+      navigate('/profile/view', {
+        state: {
+          profileId: activeOtherUser.profileId,
+          returnTo: activeConversationId ? `/chat/${activeConversationId}` : '/chat',
+        },
+      });
     } catch (err) {
       setError(err?.response?.data?.message || 'Unable to hide profile');
     } finally {
@@ -522,27 +956,92 @@ export function ChatScreen() {
 
   const hasMessages = messages.length > 0;
   const chatUnavailable = chatRestricted || chatBlocked;
+  const chatThreadRoute = Boolean(id) || isChatThreadRoute(location.pathname);
+  const immersiveThread = Boolean(showChat || chatThreadRoute);
+  const { frame: mobileViewportFrame, keyboardOpen } = useMobileChatViewport(immersiveThread);
+
+  const focusComposer = () => {
+    scrollMessagesToEnd();
+    const el = composerInputRef.current;
+    if (!el) return;
+    el.scrollIntoView({ block: 'end', behavior: 'instant' });
+  };
+
+  useEffect(() => {
+    if (!keyboardOpen || !activeConversation) return undefined;
+    const t1 = window.requestAnimationFrame(focusComposer);
+    const t2 = window.setTimeout(focusComposer, 120);
+    return () => {
+      window.cancelAnimationFrame(t1);
+      window.clearTimeout(t2);
+    };
+  }, [keyboardOpen, mobileViewportFrame?.height, activeConversation]);
+
+  useEffect(() => {
+    if (!immersiveThread) {
+      document.body.removeAttribute('data-chat-immersive');
+      document.documentElement.removeAttribute('data-chat-immersive');
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      return undefined;
+    }
+    document.body.setAttribute('data-chat-immersive', 'true');
+    document.documentElement.setAttribute('data-chat-immersive', 'true');
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.removeAttribute('data-chat-immersive');
+      document.documentElement.removeAttribute('data-chat-immersive');
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    };
+  }, [immersiveThread]);
 
   return (
-    <div className="flex h-screen bg-[#F8F9FB] dark:bg-[#141824] overflow-hidden">
+    <div
+      className={`flex bg-[#F8F9FB] dark:bg-[#141824] overflow-hidden sm:min-h-[100dvh] sm:max-h-[100dvh] sm:relative ${
+        immersiveThread
+          ? 'max-sm:fixed max-sm:z-[200] max-sm:overflow-hidden max-sm:min-h-0 max-sm:max-h-none'
+          : 'min-h-[100dvh] max-h-[100dvh]'
+      }`}
+      style={
+        immersiveThread && mobileViewportFrame
+          ? {
+              position: 'fixed',
+              top: mobileViewportFrame.top,
+              left: mobileViewportFrame.left,
+              width: mobileViewportFrame.width,
+              height: mobileViewportFrame.height,
+              minHeight: 0,
+              maxHeight: mobileViewportFrame.height,
+              right: 'auto',
+              bottom: 'auto',
+            }
+          : undefined
+      }
+    >
       <div className="hidden lg:flex h-full flex-shrink-0">
         <AppSidebar />
       </div>
 
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden pb-16 lg:pb-0">
-        <header className={`bg-white dark:bg-[#1c1f2e] border-b ${shellBorder} px-4 sm:px-6 h-[57px] box-border flex items-center justify-between shrink-0`}>
+      <div
+        className={`flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden lg:pb-0 ${
+          immersiveThread ? 'pb-0' : 'pb-[calc(3.75rem+env(safe-area-inset-bottom))]'
+        }`}
+      >
+        <header className={`hidden sm:flex bg-white dark:bg-[#0f1118] border-b ${shellBorder} px-4 sm:px-6 py-3.5 shrink-0 items-center justify-between`}>
           <div className="min-w-0">
-            <h1 className={`${textHeading} font-semibold text-base sm:text-xl leading-tight`}>Messages</h1>
-            <p className={`${textBody} text-xs sm:text-sm hidden sm:block`}>
+            <h1 className={`${textHeading} font-semibold text-xl leading-tight`}>Messages</h1>
+            <p className={`${textBody} text-sm mt-1`}>
               {unreadConversations > 0
                 ? `${unreadConversations} unread conversation${unreadConversations === 1 ? '' : 's'}`
                 : 'All caught up'}
             </p>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-3">
             <NavbarUtils />
-            <div className={`hidden sm:flex items-center pl-3 border-l ${shellBorder} relative`} ref={profileMenuRef}>
+            <div className={`flex items-center pl-3 border-l ${shellBorder} relative`} ref={profileMenuRef}>
               <button
                 type="button"
                 onClick={() => setProfileMenuOpen((prev) => !prev)}
@@ -618,15 +1117,108 @@ export function ChatScreen() {
           </div>
         )}
 
-        <div className="flex-1 flex min-h-0 overflow-hidden">
+        <div className="flex-1 flex min-h-0 h-full overflow-hidden">
           <div
             className={`
-            bg-white dark:bg-[#1c1f2e] border-r ${shellBorder} flex flex-col flex-shrink-0
+            bg-white dark:bg-[#0f1118] border-r ${shellBorder} flex flex-col flex-shrink-0
+            ${immersiveThread ? 'max-sm:hidden' : ''}
             ${showChat ? 'hidden' : 'flex w-full'}
             sm:flex sm:w-72 md:w-80 lg:w-[340px]
           `}
+            aria-hidden={immersiveThread ? true : undefined}
           >
-            <div className={`p-3 sm:p-4 border-b ${shellBorder}`}>
+            <div className={`sticky top-0 z-20 bg-white dark:bg-[#0f1118] border-b ${shellBorder} pt-[max(0.35rem,env(safe-area-inset-top))]`}>
+              <div className="sm:hidden px-4 pt-3 pb-3">
+                {selectionMode ? (
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <h1 className={`${textHeading} font-semibold text-[2rem] leading-none tracking-tight`}>
+                        {selectedConversationIds.length > 0 ? `${selectedConversationIds.length} selected` : 'Select chats'}
+                      </h1>
+                      <button
+                        type="button"
+                        onClick={toggleSelectAllVisible}
+                        className={`mt-2 text-sm font-semibold min-h-[32px] ${textBrand}`}
+                      >
+                        {selectedConversationIds.length === allVisibleConversationIds.length && allVisibleConversationIds.length > 0
+                          ? 'Clear all'
+                          : 'Select all'}
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={closeSelectionMode}
+                      className={`text-base font-semibold min-h-[44px] ${textBrand}`}
+                    >
+                      Done
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 pr-2">
+                      <h1 className={`${textHeading} font-semibold text-[2.15rem] leading-none tracking-tight`}>Messages</h1>
+                      <p className={`${textBody} text-xs mt-1.5`}>
+                        {unreadConversations > 0
+                          ? `${unreadConversations} unread conversation${unreadConversations === 1 ? '' : 's'}`
+                          : 'All caught up'}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0 pt-0.5">
+                      <NotificationsPopup />
+                      <div className="relative" ref={listMenuRef}>
+                      <button
+                        type="button"
+                        onClick={() => setListMenuOpen((prev) => !prev)}
+                        className={`w-9 h-9 rounded-full flex items-center justify-center ${textMuted} ${innerWell} border ${shellBorder} hover:text-[#6B1428] dark:hover:text-[#E8D5A3] transition-colors`}
+                        aria-label="Chat list options"
+                      >
+                        <MoreVertical className="w-4 h-4" />
+                      </button>
+
+                      <AnimatePresence>
+                        {listMenuOpen && (
+                          <motion.div
+                            initial={{ opacity: 0, scale: 0.96, y: -4 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.96, y: -4 }}
+                            transition={{ duration: 0.12 }}
+                            className={`absolute right-0 top-full mt-2 w-60 ${surfaceCard} rounded-2xl shadow-[0px_12px_30px_rgba(0,0,0,0.14)] overflow-hidden z-30`}
+                          >
+                            <div className={`px-4 py-3 border-b ${shellBorder}`}>
+                              <p className={`text-sm font-semibold ${textHeading}`}>Chat actions</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setListFilter('archived');
+                                setListMenuOpen(false);
+                              }}
+                              className={`w-full flex items-center gap-3 text-left px-4 py-4 text-[15px] font-medium ${textHeading} ${hoverRow}`}
+                            >
+                              <Archive className={`w-5 h-5 ${textMuted}`} />
+                              Archived
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectionMode(true);
+                                setListMenuOpen(false);
+                              }}
+                              className={`w-full flex items-center gap-3 text-left px-4 py-4 text-[15px] font-medium ${textHeading} ${hoverRow}`}
+                            >
+                              <CheckSquare className={`w-5 h-5 ${textMuted}`} />
+                              Select chats
+                            </button>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="px-4 pb-4 sm:p-4">
               <div className="relative">
                 <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${textMuted}`} />
                 <input
@@ -634,12 +1226,47 @@ export function ChatScreen() {
                   placeholder="Search conversations..."
                   value={searchConvo}
                   onChange={(e) => setSearchConvo(e.target.value)}
-                  className={`w-full min-h-[44px] pl-9 pr-4 py-2 ${innerWell} border ${shellBorder} rounded-xl text-sm ${textHeading} placeholder-[#9CA3AF] dark:placeholder-[#6b7280] focus:outline-none focus:border-[#6B1428] focus:ring-1 focus:ring-[#6B1428]/30 transition-colors`}
+                  className={`w-full min-h-[46px] pl-10 pr-4 py-2.5 ${innerWell} border ${shellBorder} rounded-2xl text-[15px] ${textHeading} placeholder-[#9CA3AF] dark:placeholder-[#6b7280] focus:outline-none focus:border-[#6B1428] focus:ring-1 focus:ring-[#6B1428]/30 transition-colors`}
                 />
               </div>
+              <div className="mt-3 flex items-center gap-2 sm:hidden">
+                <button
+                  type="button"
+                  onClick={() => setListFilter('all')}
+                  className={`min-h-[34px] px-4 rounded-full inline-flex items-center justify-center text-sm font-semibold ${
+                    listFilter === 'all'
+                      ? 'text-white'
+                      : `${textHeading} border ${shellBorder} ${innerWell}`
+                  }`}
+                  style={listFilter === 'all' ? { background: PRIMARY_BTN_GRADIENT } : undefined}
+                >
+                  All
+                </button>
+                {unreadConversations > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => setListFilter('unread')}
+                    className={`min-h-[34px] px-4 rounded-full inline-flex items-center justify-center text-sm font-medium border ${shellBorder} ${
+                      listFilter === 'unread' ? `${textHeading} bg-[#F9EFE9] dark:bg-[#1a1e2a]` : `${innerWell} ${textHeading}`
+                    }`}
+                  >
+                    Unread {unreadConversations}
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => setListFilter('favorites')}
+                  className={`min-h-[34px] px-4 rounded-full inline-flex items-center justify-center text-sm font-medium border ${shellBorder} ${
+                    listFilter === 'favorites' ? `${textHeading} bg-[#F9EFE9] dark:bg-[#1a1e2a]` : `${innerWell} ${textHeading}`
+                  }`}
+                >
+                  Favourites
+                </button>
+              </div>
+            </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden">
               {loading ? (
                 <div className="flex flex-col items-center justify-center py-16 px-4">
                   <div className="w-9 h-9 rounded-full border-4 border-[#6B1428] dark:border-[#C4A052] border-t-transparent animate-spin mb-3" />
@@ -662,18 +1289,31 @@ export function ChatScreen() {
               ) : (
                 filteredConversations.map((conversation) => {
                   const isActive = activeConversationId === conversation.id;
-                  const hasUnread = (conversation.unreadCount || 0) > 0;
+                  const hasUnread = (conversation.effectiveUnreadCount || 0) > 0;
                   return (
                     <button
                       key={conversation.id}
                       type="button"
                       onClick={() => selectConversation(conversation.id)}
-                      className={`w-full flex items-center gap-3 px-3.5 sm:px-4 py-3.5 text-left transition-colors border-b border-[#F3F4F6] dark:border-[#2a2f46] ${
+                      onPointerDown={() => startConversationLongPress(conversation)}
+                      onPointerUp={cancelConversationLongPress}
+                      onPointerLeave={cancelConversationLongPress}
+                      onPointerCancel={cancelConversationLongPress}
+                      className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-all sm:rounded-none rounded-2xl sm:mx-0 mx-2 my-1.5 sm:my-0 sm:border-b border-[#F3F4F6] dark:border-[#202432] ${
                         isActive
-                          ? 'bg-[#6B142812] dark:bg-[#E8D5A318] border-l-[3px] border-l-[#6B1428] dark:border-l-[#C4A052]'
+                          ? 'bg-[#F9EFE9] dark:bg-[#1a1e2a] ring-1 ring-[#E8D5A3] dark:ring-[#353b51] sm:ring-0 sm:bg-[#F9EFE9] sm:dark:bg-[#1a1e2a] sm:border-l-[3px] sm:border-l-[#6B1428] sm:dark:border-l-[#C4A052]'
                           : `${hoverRow} border-l-[3px] border-l-transparent`
                       }`}
                     >
+                      {selectionMode ? (
+                        <span className={`w-7 h-7 rounded-xl border-2 flex items-center justify-center flex-shrink-0 ${
+                          selectedConversationSet.has(conversation.id)
+                            ? 'border-[#6B1428] bg-[#6B1428] text-white dark:border-[#C4A052] dark:bg-[#C4A052] dark:text-[#141726]'
+                            : `border-[#D6C8B9] dark:border-[#414861] ${innerWell} ${textMuted}`
+                        }`}>
+                          {selectedConversationSet.has(conversation.id) ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
+                        </span>
+                      ) : null}
                       <div className="relative flex-shrink-0">
                         {renderAvatar(
                           conversation.otherUser?.photo || conversation.otherUser?.photoUrl || null,
@@ -687,32 +1327,32 @@ export function ChatScreen() {
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2 mb-0.5">
-                          <p className={`text-sm truncate ${hasUnread ? `font-semibold ${textHeading}` : `font-medium ${textHeading}`}`}>
-                            {conversation.otherUser?.name || 'Candidate'}
-                          </p>
-                          <span className={`text-[11px] flex-shrink-0 ${hasUnread ? textBrand : textMuted}`}>
+                          <div className="min-w-0 flex items-center gap-1.5">
+                            {conversation.favorite ? <Star className="w-3.5 h-3.5 flex-shrink-0 text-[#F59E0B] fill-[#FCD34D]" /> : null}
+                            <p className={`text-[15px] truncate ${hasUnread ? `font-semibold ${textHeading}` : `font-medium ${textHeading}`}`}>
+                              {conversation.otherUser?.name || 'Candidate'}
+                            </p>
+                          </div>
+                          <span className={`text-[12px] flex-shrink-0 ${hasUnread ? textBrand : textMuted}`}>
                             {formatTime(conversation.lastMessage?.sentAt)}
                           </span>
                         </div>
 
-                        <p className={`text-[11px] mb-0.5 ${conversation.otherUser?.online ? 'text-[#22C55E]' : textMuted}`}>
-                          {conversation.otherUser?.online
-                            ? 'Online'
-                            : formatLastSeen(conversation.otherUser?.showLastSeen ? conversation.otherUser?.lastSeenAt : null)}
-                        </p>
-
                         <div className="flex items-center justify-between gap-2">
-                          <p className={`text-xs truncate ${hasUnread ? `${textHeading} font-medium` : textMuted}`}>
+                          <p className={`text-[14px] truncate ${hasUnread ? `${textHeading} font-medium` : textMuted}`}>
                             {conversation.lastMessage?.preview || 'Start the conversation'}
                           </p>
-                          {hasUnread && (
-                            <span
-                              className="ml-1 flex-shrink-0 min-w-[20px] h-5 px-1.5 text-white text-[11px] font-semibold rounded-full flex items-center justify-center"
-                              style={{ background: PRIMARY_BTN_GRADIENT }}
-                            >
-                              {conversation.unreadCount > 9 ? '9+' : conversation.unreadCount}
-                            </span>
-                          )}
+                          <div className="ml-1 flex-shrink-0 min-w-[20px] flex flex-col items-end justify-center">
+                            {hasUnread ? (
+                              <span
+                                className="min-w-[20px] h-5 px-1.5 text-white text-[11px] font-semibold rounded-full flex items-center justify-center"
+                                style={{ background: PRIMARY_BTN_GRADIENT }}
+                              >
+                                {conversation.effectiveUnreadCount > 9 ? '9+' : conversation.effectiveUnreadCount}
+                              </span>
+                            ) : null}
+                            {conversation.pinned ? <Pin className={`w-3.5 h-3.5 mt-1 ${textMuted}`} /> : null}
+                          </div>
                         </div>
                       </div>
                     </button>
@@ -723,10 +1363,11 @@ export function ChatScreen() {
           </div>
 
           <div
+            data-chat-thread
             className={`
-            flex-1 flex flex-col min-w-0 bg-[#FDF8F3] dark:bg-[#141726]
-            ${showChat ? 'flex' : 'hidden'}
-            sm:flex
+            flex flex-col min-w-0 min-h-0 h-full overflow-hidden ${mobileChatBg}
+            ${immersiveThread ? 'flex flex-1 w-full' : 'hidden'}
+            sm:flex sm:flex-1 sm:relative sm:h-auto
           `}
           >
             {!activeConversation ? (
@@ -741,12 +1382,23 @@ export function ChatScreen() {
               </div>
             ) : (
               <>
-                <div className={`bg-white dark:bg-[#1c1f2e] border-b ${shellBorder} px-3 sm:px-5 py-3 flex items-center justify-between flex-shrink-0`}>
+                <header
+                  data-chat-header
+                  className={`shrink-0 z-30 bg-white dark:bg-[#10131c] border-b ${shellBorder}`}
+                >
+                  <div
+                    data-chat-header-inner
+                    className="px-3 sm:px-5 pb-2.5 sm:pb-3 flex items-center justify-between"
+                  >
                   <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                     <button
                       type="button"
-                      onClick={() => setShowChat(false)}
-                      className={`sm:hidden w-10 h-10 rounded-xl flex items-center justify-center ${textMuted} ${hoverRow} transition-colors`}
+                      onClick={() => {
+                        setShowChat(false);
+                        showChatRef.current = false;
+                        navigate('/chat', { replace: true });
+                      }}
+                      className={`sm:hidden w-10 h-10 rounded-full flex items-center justify-center ${textMuted} ${hoverRow} transition-colors`}
                       aria-label="Back to conversations"
                     >
                       <ArrowLeft className="w-5 h-5" />
@@ -760,10 +1412,10 @@ export function ChatScreen() {
                     </button>
 
                     <button type="button" onClick={openActiveProfile} className="text-left min-w-0">
-                      <p className={`font-semibold ${textHeading} text-sm truncate hover:text-[#6B1428] dark:hover:text-[#E8D5A3] transition-colors`}>
+                      <p className={`font-semibold ${textHeading} text-[15px] sm:text-sm truncate hover:text-[#6B1428] dark:hover:text-[#E8D5A3] transition-colors`}>
                         {activeName}
                       </p>
-                      <p className={`text-xs ${activeOtherUser?.online ? 'text-[#22C55E]' : textBody}`}>
+                      <p className={`text-[11px] sm:text-xs ${activeOtherUser?.online ? 'text-[#22C55E]' : textBody}`}>
                         {activeOtherUser?.online
                           ? 'Online'
                           : formatLastSeen(activeOtherUser?.showLastSeen ? activeOtherUser?.lastSeenAt : null)}
@@ -778,7 +1430,7 @@ export function ChatScreen() {
                     <button
                       type="button"
                       onClick={() => setChatMenuOpen((prev) => !prev)}
-                      className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center ${textMuted} ${innerWell} border ${shellBorder} hover:text-[#6B1428] dark:hover:text-[#E8D5A3] transition-colors`}
+                      className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center ${textMuted} ${innerWell} border ${shellBorder} hover:text-[#6B1428] dark:hover:text-[#E8D5A3] transition-colors`}
                       aria-label="Chat options"
                     >
                       <MoreVertical className="w-4 h-4" />
@@ -824,21 +1476,25 @@ export function ChatScreen() {
                       )}
                     </AnimatePresence>
                   </div>
-                </div>
+                  </div>
+                </header>
 
                 {chatBlocked && (
-                  <div className="mx-3 sm:mx-5 mt-3 rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] dark:bg-[#2a1d26] dark:border-[#7f1d1d] px-3 py-2.5 text-xs sm:text-sm text-[#B91C1C] dark:text-[#FCA5A5]">
+                  <div className="mx-3 sm:mx-5 mt-3 shrink-0 rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] dark:bg-[#2a1d26] dark:border-[#7f1d1d] px-3 py-2.5 text-xs sm:text-sm text-[#B91C1C] dark:text-[#FCA5A5]">
                     This profile is blocked. Chat is disabled until you unblock.
                   </div>
                 )}
 
                 {!chatBlocked && chatRestricted && (
-                  <div className="mx-3 sm:mx-5 mt-3 rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] dark:bg-[#2a1d26] dark:border-[#7f1d1d] px-3 py-2.5 text-xs sm:text-sm text-[#B91C1C] dark:text-[#FCA5A5]">
+                  <div className="mx-3 sm:mx-5 mt-3 shrink-0 rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] dark:bg-[#2a1d26] dark:border-[#7f1d1d] px-3 py-2.5 text-xs sm:text-sm text-[#B91C1C] dark:text-[#FCA5A5]">
                     This profile is hidden. Chat is disabled for this profile.
                   </div>
                 )}
 
-                <div className="flex-1 overflow-y-auto px-3 sm:px-5 py-4 sm:py-5 space-y-3">
+                <div
+                  ref={messagesScrollRef}
+                  className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-5 py-3 sm:py-5 space-y-3"
+                >
                   {!hasMessages ? (
                     <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
                       <div className="w-12 h-12 rounded-full mb-3 flex items-center justify-center bg-white dark:bg-[#1c1f2e] border border-[#E8D5A340] shadow-sm">
@@ -857,58 +1513,33 @@ export function ChatScreen() {
                         <div className="flex-1 h-px bg-[#E8D5A350] dark:bg-[#2d3148]" />
                       </div>
 
-                      {messages.map((item, index) => {
+                      {messages.map((item) => {
                         const mine = item.senderUserId === user?.id;
                         return (
-                          <motion.div
+                          <div
                             key={item.id}
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: Math.min(index * 0.02, 0.2) }}
                             className={`flex items-end gap-2 ${mine ? 'justify-end' : 'justify-start'}`}
                           >
                             {!mine && (
                               renderAvatar(activePhoto, activeName, 'w-7 h-7 rounded-full object-cover flex-shrink-0 mb-1 ring-1 ring-[#E8D5A3]/40')
                             )}
-
-                            <div className={`max-w-[78%] sm:max-w-[62%] ${mine ? 'items-end' : 'items-start'} flex flex-col`}>
-                              <div
-                                className={`px-3.5 sm:px-4 py-2.5 rounded-2xl text-sm leading-relaxed shadow-sm ${
-                                  mine
-                                    ? 'text-white rounded-br-md'
-                                    : `bg-white dark:bg-[#1c1f2e] ${textHeading} rounded-bl-md border ${shellBorder}`
-                                }`}
-                                style={mine ? { background: PRIMARY_BTN_GRADIENT } : undefined}
-                              >
-                                {item.content ? <p className="whitespace-pre-wrap">{item.content}</p> : null}
-                                {item.attachments?.length > 0 && (
-                                  <div className="mt-2 space-y-1">
-                                    {item.attachments.map((attachment) => (
-                                      <a
-                                        key={attachment.id}
-                                        href={`${API_BASE_URL}${attachment.url}`}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className={`block text-xs underline ${mine ? 'text-[#E8D5A3]' : textBrand}`}
-                                      >
-                                        {attachment.fileName}
-                                      </a>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-
-                              <div className={`flex items-center gap-1 mt-1 px-0.5 ${mine ? 'flex-row-reverse' : ''}`}>
-                                <span className={`text-[11px] ${textMuted}`}>{formatTime(item.sentAt)}</span>
-                                {mine && activeOtherUser?.readReceiptsEnabled !== false &&
-                                  (item.readAt ? (
-                                    <CheckCheck className="w-3.5 h-3.5 text-[#6B1428] dark:text-[#C4A052]" />
-                                  ) : (
-                                    <Check className={`w-3.5 h-3.5 ${textMuted}`} />
-                                  ))}
-                              </div>
-                            </div>
-                          </motion.div>
+                            <MessageBubble
+                              item={item}
+                              mine={mine}
+                              activeOtherUser={activeOtherUser}
+                              formatTime={formatTime}
+                              textHeading={textHeading}
+                              textBrand={textBrand}
+                              protectedBubbleStyle={protectedBubbleStyle}
+                              primaryGradient={PRIMARY_BTN_GRADIENT}
+                              apiBaseUrl={API_BASE_URL}
+                              onPointerDown={startMessageLongPress}
+                              onPointerUp={cancelMessageLongPress}
+                              onPointerLeave={cancelMessageLongPress}
+                              onPointerCancel={cancelMessageLongPress}
+                              onToggleReaction={reactToMessage}
+                            />
+                          </div>
                         );
                       })}
                     </>
@@ -916,49 +1547,163 @@ export function ChatScreen() {
                   <div ref={messagesEndRef} />
                 </div>
 
-                <div className={`bg-white dark:bg-[#1c1f2e] border-t ${shellBorder} px-3 sm:px-5 py-3 sm:py-3.5 flex-shrink-0`}>
-                  <div className="flex items-end gap-2 sm:gap-3">
-                    <div className={`flex-1 ${innerWell} rounded-2xl px-3.5 sm:px-4 py-2.5 border ${shellBorder} focus-within:border-[#6B1428] focus-within:ring-1 focus-within:ring-[#6B1428]/25 transition-all`}>
-                      <input
-                        value={messageText}
-                        onChange={(e) => setMessageText(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' && !e.shiftKey) {
-                            e.preventDefault();
-                            void onSend();
-                          }
-                        }}
-                        placeholder={
-                          chatBlocked
-                            ? 'Chat unavailable for blocked profiles'
-                            : chatRestricted
-                              ? 'Chat unavailable for hidden profiles'
-                              : 'Type a message...'
-                        }
-                        disabled={chatUnavailable}
-                        className={`w-full min-h-[28px] bg-transparent border-none outline-none text-sm ${textHeading} placeholder-[#9CA3AF] dark:placeholder-[#6b7280] disabled:opacity-60`}
-                      />
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => void onSend()}
-                      disabled={chatUnavailable || sending || !messageText.trim()}
-                      className="w-11 h-11 min-h-[44px] text-white rounded-xl flex items-center justify-center hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0 shadow-sm"
-                      style={{ background: PRIMARY_BTN_GRADIENT }}
-                      aria-label="Send message"
-                    >
-                      <Send className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
+                <MessageComposer
+                  value={messageText}
+                  onChange={setMessageText}
+                  onSend={() => void onSend()}
+                  inputRef={composerInputRef}
+                  onFocus={focusComposer}
+                  disabled={chatUnavailable}
+                  sending={sending}
+                  placeholder={
+                    chatBlocked
+                      ? 'Chat unavailable'
+                      : chatRestricted
+                        ? 'Chat unavailable'
+                        : 'Type a message...'
+                  }
+                  textHeading={textHeading}
+                  replyTo={replyToMessage}
+                  onClearReply={() => setReplyToMessage(null)}
+                />
               </>
             )}
           </div>
         </div>
       </div>
 
-      <AppNavbar />
+      {selectionMode && (
+        <div className={`sm:hidden fixed inset-x-0 z-40 bg-white/98 dark:bg-[#171a24]/98 backdrop-blur border-t ${shellBorder} px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2`} style={{ bottom: 0 }}>
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                selectedConversationIds.forEach((conversationId) => toggleArchivedConversation(conversationId));
+                closeSelectionMode();
+              }}
+              disabled={!selectedConversationIds.length}
+              className={`min-h-[52px] rounded-2xl text-sm font-medium ${innerWell} ${textHeading} disabled:opacity-40`}
+            >
+              Archive
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleSelectionRead()}
+              disabled={!selectedConversationIds.length || chatActionLoading}
+              className={`min-h-[52px] rounded-2xl text-sm font-medium ${innerWell} ${textHeading} disabled:opacity-40`}
+            >
+              Read
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleBulkAction('delete')}
+              disabled={!selectedConversationIds.length || chatActionLoading}
+              className="min-h-[52px] rounded-2xl text-sm font-medium bg-[#FEF2F2] text-[#DC2626] disabled:opacity-40"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      )}
+
+      <MessageActionSheet
+        open={Boolean(activeMessageAction)}
+        onClose={() => setActiveMessageAction(null)}
+        onReact={(emoji) => activeMessageAction && void reactToMessage(activeMessageAction.id, emoji)}
+        onReply={handleReplyToMessage}
+        onCopy={() => void handleCopyMessage()}
+        onDeleteForMe={() => void handleDeleteMessageForMe()}
+        onDeleteForEveryone={() => void handleDeleteMessageForEveryone()}
+        canDeleteForEveryone={
+          Boolean(
+            activeMessageAction
+            && activeMessageAction.senderUserId === user?.id
+            && !activeMessageAction.deletedAt
+            && Date.now() - new Date(activeMessageAction.sentAt).getTime() <= DELETE_FOR_EVERYONE_WINDOW_MS,
+          )
+        }
+        reactions={QUICK_REACTIONS}
+      />
+
+      {!selectionMode && !immersiveThread && <AppNavbar />}
+
+      <AnimatePresence>
+        {contextConversation && (
+          <div className="fixed inset-0 z-50 bg-black/35 flex items-end sm:items-center justify-center" onClick={() => setContextConversation(null)}>
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 24 }}
+              transition={{ duration: 0.16 }}
+              className={`${surfaceCard} w-full max-w-md rounded-t-[28px] sm:rounded-3xl p-4 sm:p-5`}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="w-12 h-1.5 rounded-full bg-[#E8DDD4] dark:bg-[#2d3148] mx-auto mb-4 sm:hidden" />
+              <div className="flex items-center gap-3 mb-4">
+                {renderAvatar(
+                  contextConversation.otherUser?.photo || contextConversation.otherUser?.photoUrl || null,
+                  contextConversation.otherUser?.name || 'Candidate',
+                  'w-12 h-12 rounded-full object-cover ring-2 ring-[#E8D5A3]/50 dark:ring-[#C4A052]/30',
+                )}
+                <div className="min-w-0">
+                  <p className={`text-base font-semibold ${textHeading} truncate`}>
+                    {contextConversation.otherUser?.name || 'Candidate'}
+                  </p>
+                  <p className={`text-xs ${textBody}`}>Choose an action</p>
+                </div>
+              </div>
+              <div className="space-y-2">
+                {[
+                  {
+                    icon: contextConversation.pinned ? Pin : Pin,
+                    label: contextConversation.pinned ? 'Unpin chat' : 'Pin chat',
+                    onClick: async () => { await handleTogglePin(contextConversation.id, !contextConversation.pinned); setContextConversation(null); },
+                  },
+                  {
+                    icon: contextConversation.favorite ? Star : Star,
+                    label: contextConversation.favorite ? 'Remove from favourites' : 'Add to favourites',
+                    onClick: () => { toggleFavoriteConversation(contextConversation.id); setContextConversation(null); },
+                  },
+                  {
+                    icon: Archive,
+                    label: contextConversation.archived ? 'Move to chats' : 'Archive chat',
+                    onClick: () => { toggleArchivedConversation(contextConversation.id); setContextConversation(null); },
+                  },
+                  {
+                    icon: Mail,
+                    label: 'Mark as unread',
+                    onClick: () => { markConversationUnreadLocal(contextConversation.id); setContextConversation(null); },
+                  },
+                  {
+                    icon: CheckSquare,
+                    label: 'Select chats',
+                    onClick: () => {
+                      setSelectionMode(true);
+                      setSelectedConversationIds([contextConversation.id]);
+                      setContextConversation(null);
+                    },
+                  },
+                ].map((action) => {
+                  const Icon = action.icon;
+                  return (
+                    <button
+                      key={action.label}
+                      type="button"
+                      onClick={() => void action.onClick()}
+                      className={`w-full min-h-[54px] rounded-2xl border ${shellBorder} ${hoverRow} px-4 flex items-center gap-3 text-left transition-colors`}
+                    >
+                      <span className={`w-10 h-10 rounded-xl flex items-center justify-center ${innerWell} ${textBrand}`}>
+                        <Icon className="w-5 h-5" />
+                      </span>
+                      <span className={`text-sm font-medium ${textHeading}`}>{action.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {blockConfirmOpen && (
