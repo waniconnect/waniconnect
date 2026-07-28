@@ -267,6 +267,234 @@ export class InteractionsService {
     return this.getProfileInteractionStatus(actor, profileId);
   }
 
+  /**
+   * Pending hub: one-way interests only.
+   * - received: people who sent interest to me (I have not accepted/denied/skipped yet)
+   * - sent: interests I sent that are not mutual/accepted yet
+   */
+  async listPendingInterests(actor: AuthenticatedUser) {
+    const actorProfileId = await this.getActorProfileId(actor);
+    const blocked = await this.prisma.profileBlock.findMany({
+      where: { blockerUserId: actor.userId },
+      select: { blockedProfileId: true },
+    });
+    const blockedIds = blocked.map((row) => row.blockedProfileId);
+
+    const [outgoing, incoming] = await Promise.all([
+      this.prisma.profileInteraction.findMany({
+        where: {
+          actorUserId: actor.userId,
+          type: InteractionType.INTEREST,
+          ...(blockedIds.length ? { targetProfileId: { notIn: blockedIds } } : {}),
+        },
+        orderBy: { updatedAt: 'desc' },
+        take: 50,
+        select: { targetProfileId: true, updatedAt: true },
+      }),
+      actorProfileId
+        ? this.prisma.profileInteraction.findMany({
+            where: {
+              targetProfileId: actorProfileId,
+              type: InteractionType.INTEREST,
+            },
+            orderBy: { updatedAt: 'desc' },
+            take: 50,
+            select: { actorUserId: true, updatedAt: true },
+          })
+        : Promise.resolve([] as Array<{ actorUserId: string; updatedAt: Date }>),
+    ]);
+
+    const outgoingIds = outgoing.map((row) => row.targetProfileId);
+    const incomingUserIds = Array.from(new Set(incoming.map((row) => row.actorUserId)));
+
+    const [outgoingProfiles, incomingProfiles, myResponses] = await Promise.all([
+      outgoingIds.length
+        ? this.prisma.profile.findMany({
+            where: {
+              id: { in: outgoingIds },
+              verificationStatus: 'APPROVED',
+            },
+            select: this.pendingProfileSelect(),
+          })
+        : Promise.resolve([]),
+      incomingUserIds.length
+        ? this.prisma.profile.findMany({
+            where: {
+              verificationStatus: 'APPROVED',
+              OR: [
+                { candidateUserId: { in: incomingUserIds } },
+                { createdByUserId: { in: incomingUserIds } },
+              ],
+              ...(blockedIds.length ? { id: { notIn: blockedIds } } : {}),
+            },
+            select: this.pendingProfileSelect(),
+          })
+        : Promise.resolve([]),
+      outgoingIds.length || incomingUserIds.length
+        ? this.prisma.profileInteraction.findMany({
+            where: {
+              actorUserId: actor.userId,
+              type: {
+                in: [
+                  InteractionType.INTEREST,
+                  InteractionType.SKIP,
+                  DENY_INTERACTION,
+                ],
+              },
+            },
+            select: { targetProfileId: true, type: true },
+          })
+        : Promise.resolve([] as Array<{ targetProfileId: string; type: InteractionType }>),
+    ]);
+
+    const responseByTarget = new Map<string, Set<InteractionType>>();
+    for (const row of myResponses) {
+      const set = responseByTarget.get(row.targetProfileId) ?? new Set<InteractionType>();
+      set.add(row.type);
+      responseByTarget.set(row.targetProfileId, set);
+    }
+
+    const outgoingById = new Map(outgoingProfiles.map((profile) => [profile.id, profile]));
+    const sentAtById = new Map(outgoing.map((row) => [row.targetProfileId, row.updatedAt]));
+
+    // Mutual = I sent + they sent → not "pending sent"
+    const mutualProfileIds = new Set<string>();
+    for (const profile of incomingProfiles) {
+      const key = profile.candidateUserId || profile.createdByUserId;
+      if (!key) continue;
+      if (!incoming.some((row) => row.actorUserId === key)) continue;
+      if (responseByTarget.get(profile.id)?.has(InteractionType.INTEREST)) {
+        mutualProfileIds.add(profile.id);
+      }
+    }
+
+    const sent = outgoing
+      .map((row) => {
+        const profile = outgoingById.get(row.targetProfileId);
+        const sentAt = sentAtById.get(row.targetProfileId);
+        if (!profile || !sentAt) return null;
+        if (mutualProfileIds.has(profile.id)) return null;
+        return this.mapPendingPerson(profile, { sentAt: sentAt.toISOString() });
+      })
+      .filter(Boolean);
+
+    const receivedAtByUser = new Map<string, Date>();
+    for (const row of incoming) {
+      if (!receivedAtByUser.has(row.actorUserId)) {
+        receivedAtByUser.set(row.actorUserId, row.updatedAt);
+      }
+    }
+
+    const seenIncoming = new Set<string>();
+    const received = incomingProfiles
+      .map((profile) => {
+        const key = profile.candidateUserId || profile.createdByUserId;
+        if (!key || seenIncoming.has(profile.id)) return null;
+        const receivedAt = receivedAtByUser.get(key);
+        if (!receivedAt) return null;
+        const types = responseByTarget.get(profile.id) ?? new Set<InteractionType>();
+        // Already accepted (mutual), declined, or hidden → leave pending received
+        if (
+          types.has(InteractionType.INTEREST) ||
+          types.has(InteractionType.SKIP) ||
+          types.has(DENY_INTERACTION)
+        ) {
+          return null;
+        }
+        seenIncoming.add(profile.id);
+        return this.mapPendingPerson(profile, { receivedAt: receivedAt.toISOString() });
+      })
+      .filter(Boolean);
+
+    return { received, sent };
+  }
+
+  private pendingProfileSelect() {
+    return {
+      id: true,
+      candidateUserId: true,
+      createdByUserId: true,
+      candidateFullName: true,
+      candidateDateOfBirth: true,
+      currentCity: true,
+      nativePlace: true,
+      occupation: true,
+      photos: {
+        orderBy: [{ isPrimary: 'desc' as const }, { sortOrder: 'asc' as const }],
+        take: 1,
+        select: { url: true },
+      },
+      candidatePhoneVerified: true,
+      candidateUser: {
+        select: {
+          phoneVerified: true,
+          emailVerified: true,
+          settings: { select: { photoVisibility: true } },
+        },
+      },
+      createdByUser: {
+        select: {
+          phoneVerified: true,
+          emailVerified: true,
+          settings: { select: { photoVisibility: true } },
+        },
+      },
+    };
+  }
+
+  private mapPendingPerson(
+    profile: {
+      id: string;
+      candidateUserId: string | null;
+      createdByUserId: string | null;
+      candidateFullName: string | null;
+      candidateDateOfBirth: Date | null;
+      currentCity: string | null;
+      nativePlace: string | null;
+      occupation: string | null;
+      photos: Array<{ url: string | null }>;
+      candidatePhoneVerified: boolean | null;
+      candidateUser: {
+        phoneVerified: boolean | null;
+        emailVerified: boolean | null;
+        settings: { photoVisibility: string } | null;
+      } | null;
+      createdByUser: {
+        phoneVerified: boolean | null;
+        emailVerified: boolean | null;
+        settings: { photoVisibility: string } | null;
+      } | null;
+    },
+    times: { sentAt?: string; receivedAt?: string },
+  ) {
+    const presenceUser =
+      profile.candidateUserId && profile.candidateUser
+        ? profile.candidateUser
+        : profile.createdByUser;
+    const photoVisibility = presenceUser?.settings?.photoVisibility || 'MATCHES';
+
+    return {
+      profileId: profile.id,
+      candidateUserId: profile.candidateUserId || null,
+      name: profile.candidateFullName || 'Candidate',
+      age: profile.candidateDateOfBirth
+        ? Math.floor(
+            (Date.now() - profile.candidateDateOfBirth.getTime()) / (1000 * 60 * 60 * 24 * 365.25),
+          )
+        : null,
+      location: profile.currentCity || profile.nativePlace || '',
+      occupation: profile.occupation || '',
+      photo: photoVisibility === 'NONE' ? '' : profile.photos[0]?.url || '',
+      photoVisibility,
+      verified: Boolean(
+        presenceUser?.phoneVerified ||
+          presenceUser?.emailVerified ||
+          profile.candidatePhoneVerified,
+      ),
+      ...times,
+    };
+  }
+
   private async getActorProfileId(actor: AuthenticatedUser): Promise<string | null> {
     if (actor.role === Role.CANDIDATE) {
       const profile = await this.prisma.profile.findUnique({

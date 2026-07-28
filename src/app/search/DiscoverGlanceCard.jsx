@@ -33,6 +33,7 @@ const metaRow =
 /**
  * Discover glance: photo on top (corner badges), name + work/location below.
  * Explicit “View full profile” for clarity (esp. older family users).
+ * variant="home" embeds the same details in a compact Home “Today’s pick” card.
  */
 export function DiscoverGlanceCard({
   match,
@@ -43,6 +44,7 @@ export function DiscoverGlanceCard({
   shortlistPending = false,
   skipPending = false,
   interestArm = null,
+  variant = 'feed',
   onOpen,
   onShare,
   onArmInterest,
@@ -53,6 +55,7 @@ export function DiscoverGlanceCard({
   onToggleShortlist,
   onHide,
 }) {
+  const isHome = variant === 'home';
   const canShowPhoto = canShowProfilePhotos({
     photoVisibility: match.photoVisibility,
     liked: match.liked,
@@ -87,13 +90,21 @@ export function DiscoverGlanceCard({
   return (
     <article
       data-discover-glance="card"
-      className="relative w-full h-full shrink-0 snap-start snap-always flex flex-col overflow-hidden bg-[#F7F3EE] dark:bg-[#141726] px-4 pt-2 pb-1.5"
+      className={
+        isHome
+          ? 'relative w-full flex flex-col overflow-hidden'
+          : 'relative w-full h-full shrink-0 snap-start snap-always flex flex-col overflow-hidden bg-[#F7F3EE] dark:bg-[#141726] px-4 pt-2 pb-1.5'
+      }
     >
       {/* Photo on top — badges on corners */}
       <button
         type="button"
         onClick={onOpen}
-        className="relative w-full flex-1 min-h-[160px] overflow-hidden rounded-[22px] bg-[#E8DDD4] dark:bg-[#1c1f2e] shadow-[0_10px_32px_rgba(74,13,28,0.10)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.35)] text-left"
+        className={
+          isHome
+            ? 'relative w-full aspect-[4/5] max-h-[340px] overflow-hidden rounded-[20px] bg-[#E8DDD4] dark:bg-[#1c1f2e] shadow-[0_8px_24px_rgba(74,13,28,0.10)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.35)] text-left'
+            : 'relative w-full flex-1 min-h-[160px] overflow-hidden rounded-[22px] bg-[#E8DDD4] dark:bg-[#1c1f2e] shadow-[0_10px_32px_rgba(74,13,28,0.10)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.35)] text-left'
+        }
         aria-label={`View ${displayName}'s full profile`}
       >
         {canShowPhoto ? (
@@ -168,10 +179,10 @@ export function DiscoverGlanceCard({
       </button>
 
       {/* Name + meta below photo */}
-      <div className="shrink-0 mt-2.5">
+      <div className={`shrink-0 ${isHome ? 'mt-3 px-0.5' : 'mt-2.5'}`}>
         <div className="flex items-center gap-2">
           <button type="button" onClick={onOpen} className="min-w-0 flex-1 text-left">
-            <h2 className="text-[1.4rem] sm:text-[1.65rem] font-bold text-[#1A1A1A] dark:text-[#e8e9f3] leading-[1.15] truncate">
+            <h2 className={`${isHome ? 'text-[1.25rem] sm:text-[1.4rem]' : 'text-[1.4rem] sm:text-[1.65rem]'} font-bold text-[#1A1A1A] dark:text-[#e8e9f3] leading-[1.15] truncate`}>
               {displayName}{match.age != null ? `, ${match.age}` : ''}
             </h2>
           </button>
@@ -211,7 +222,7 @@ export function DiscoverGlanceCard({
       </div>
 
       {/* Actions */}
-      <div className="shrink-0 mt-2 flex items-center gap-2.5">
+      <div className={`shrink-0 ${isHome ? 'mt-3' : 'mt-2'} flex items-center gap-2.5`}>
         {match.skipped ? (
           <button
             type="button"
@@ -333,17 +344,17 @@ export function DiscoverGlanceCard({
         )}
       </div>
 
-      {total > 1 && index < total - 1 ? (
+      {isHome ? null : total > 1 && index < total - 1 ? (
         <p className="shrink-0 mt-1.5 mb-0.5 text-center text-[11px] font-medium text-[#9CA3AF] dark:text-[#6b7280]">
           Scroll for next person
         </p>
-      ) : total > 1 ? (
+      ) : !isHome && total > 1 ? (
         <p className="shrink-0 mt-1.5 mb-0.5 text-center text-[11px] font-medium text-[#9CA3AF] dark:text-[#6b7280]">
           You’ve seen everyone · scroll up anytime
         </p>
-      ) : (
+      ) : !isHome ? (
         <div className="shrink-0 h-1.5" />
-      )}
+      ) : null}
     </article>
   );
 }

@@ -1,20 +1,24 @@
-﻿import { useState, useRef, useEffect } from 'react';
+﻿import { useState, useRef, useEffect, useMemo, useId } from 'react';
 import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Heart, Settings,
-  Eye, TrendingUp, Star, MapPin, Briefcase, ChevronRight, ChevronLeft,
-  Sparkles, LogOut, X, User, Lock,
-  MessageCircle, BookmarkPlus, Ban, Crown,
-  BadgeCheck, Timer, BarChart3,
+  ChevronRight, X, Lock, Briefcase, Sparkles, MapPin,
+  BadgeCheck, Heart, Check, Handshake, Users, Ruler, ShieldAlert,
+  Camera, UserRound, ShieldCheck, Send,
+  Eye, Star, MessageCircle, Lightbulb, TrendingUp,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
 import { useTranslation } from 'react-i18next';
 import { AppSidebar } from '../common/sidebar';
-import { AppNavbar, NavbarUtils, HeaderUserAvatar } from '../common/navbar';
+import {
+  AppNavbar,
+  BrandNavLockup,
+  LanguageToggle,
+} from '../common/navbar';
+import { DarkModeToggle } from '../components/DarkModeToggle';
+import { NotificationsPopup } from '../components/NotificationsPopup';
 import { useAuthContext } from '../../context/AuthContext';
-import { usePresence } from '../../context/PresenceContext';
 import { getHomeDashboard } from '../../services/dashboardService';
 import { setProfileInteraction } from '../../services/interactionsService';
 import { ProfileVerificationCard } from '../components/ProfileVerificationCard';
@@ -22,188 +26,289 @@ import { BiodataImportButton } from '../components/biodata-import/BiodataImportD
 import { canShowProfilePhotos } from '../profile/profileViewModel';
 import { buildProfilePath } from '../profile/profileNavPath';
 import { buildProfileNavState } from '../profile/profileMatchQueue';
-import { MATCHING_FIELD_LABELS } from '../profile/matchingRequiredFields';
 import { resendMyInvite } from '../../services/inviteService';
 import toast from 'react-hot-toast';
 import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 
 const brandMaroon = '#6B1428';
-const brandMaroonDark = '#4A0D1C';
-const brandMaroonDeep = '#3D0F1A';
 const brandMaroonLight = '#8B2540';
-const brandGold = '#C4A052';
-const brandGoldLight = '#E8D5A3';
-const brandGoldDark = '#B8860B';
-const brandCream = '#FDF8F3';
-const brandCreamDark = '#F5EDE4';
-const brandRose = '#E84393';
-
 const primaryBtnGradient = `linear-gradient(135deg, ${brandMaroon}, ${brandMaroonLight})`;
-const premiumGradient = `linear-gradient(135deg, ${brandMaroonDeep} 0%, ${brandMaroon} 45%, ${brandGoldDark} 100%)`;
 
-/* Shell + card surfaces (aligned with sidebar/navbar border system) */
-const shellBorder = 'border-[#E5E7EB] dark:border-[#2d3148]';
-const surfaceCard = `bg-white dark:bg-[#1c1f2e] border ${shellBorder}`;
-const boxCard = `${surfaceCard} rounded-2xl`;
+const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
 const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
 const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
-const textAccent = 'text-[#9A7229] dark:text-[#C4A052]';
 const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
 const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]';
 const innerWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
-const borderSubtle = shellBorder;
-const divideSubtle = `divide-[#E5E7EB] dark:divide-[#2d3148]`;
-
-const statsMeta = [
-  { key: 'profileViews', icon: Eye, color: brandMaroon, bg: '#6B142812', labelKey: 'home.stats.profileViews', hintKey: 'home.stats.profileViewsHint' },
-  { key: 'totalMatches', icon: Heart, color: brandRose, bg: '#E8439315', labelKey: 'home.stats.totalMatches', hintKey: 'home.stats.totalMatchesHint' },
-  { key: 'interestsSent', icon: Star, color: brandGoldDark, bg: '#C4A05218', labelKey: 'home.stats.interestsSent', hintKey: 'home.stats.interestsSentHint' },
-  { key: 'profileScore', icon: TrendingUp, color: brandMaroonLight, bg: '#8B254015', labelKey: 'home.stats.profileScore', hintKey: 'home.stats.profileScoreHint' },
-];
-
-function formatLastSeen(value) {
-  if (!value) return 'Last seen recently';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Last seen recently';
-
-  const diffMs = Date.now() - date.getTime();
-  const mins = Math.floor(diffMs / (1000 * 60));
-  if (mins < 1) return 'Last seen just now';
-  if (mins < 60) return `Last seen ${mins}m ago`;
-
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `Last seen ${hours}h ago`;
-
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `Last seen ${days}d ago`;
-
-  return `Last seen ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
-}
+const pageBg = 'bg-[#FBF7F2] dark:bg-[#141726]';
+const LIST_LIMIT = 8;
 
 function formatViewedAt(value, t) {
   if (!value) return t('home.profileVisitors.viewedRecently');
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return t('home.profileVisitors.viewedRecently');
-
   const diffMs = Date.now() - date.getTime();
   const mins = Math.floor(diffMs / (1000 * 60));
   if (mins < 1) return t('home.profileVisitors.viewedJustNow');
   if (mins < 60) return t('home.profileVisitors.viewedMinutesAgo', { count: mins });
-
   const hours = Math.floor(mins / 60);
   if (hours < 24) return t('home.profileVisitors.viewedHoursAgo', { count: hours });
-
   const days = Math.floor(hours / 24);
   if (days < 7) return t('home.profileVisitors.viewedDaysAgo', { count: days });
-
   return t('home.profileVisitors.viewedOnDate', {
     date: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
   });
-}
-
-function formatFriendlyActivityTime(label, iso, t) {
-  const raw = iso || label;
-  const date = raw ? new Date(raw) : null;
-  if (date && !Number.isNaN(date.getTime())) {
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
-    const startOfThatDay = new Date(date);
-    startOfThatDay.setHours(0, 0, 0, 0);
-    const dayDiff = Math.round((startOfToday - startOfThatDay) / (1000 * 60 * 60 * 24));
-    if (dayDiff <= 0) return t('home.activityToday');
-    if (dayDiff === 1) return t('home.activityYesterday');
-    if (dayDiff < 7) return t('home.profileVisitors.viewedDaysAgo', { count: dayDiff });
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  }
-  if (typeof label === 'string' && label.trim()) {
-    const lower = label.toLowerCase();
-    if (lower.includes('just now') || lower.includes('min')) return label;
-    if (lower.includes('58 days') || /\d+\s*days?\s*ago/.test(lower)) {
-      const days = Number((lower.match(/(\d+)\s*days?/) || [])[1]);
-      if (Number.isFinite(days) && days > 14) return label.replace(/\s*\(.*\)\s*$/, '').trim() || label;
-    }
-    return label;
-  }
-  return '';
-}
-
-function formatMatchActivity(match, isOnline) {
-  if (!match) return '';
-  if (isOnline) {
-    return 'Live Now';
-  }
-  if (match.showLastSeen && match.lastSeenAt) {
-    return formatLastSeen(match.lastSeenAt);
-  }
-  if (typeof match.activeMinutes === 'number') {
-    const fallbackIso = new Date(Date.now() - Math.max(1, match.activeMinutes) * 60 * 1000).toISOString();
-    return formatLastSeen(fallbackIso);
-  }
-  return '';
-}
-
-function formatRequestActivity(request, isOnline) {
-  if (isOnline && !request?.lastSeenAt) return 'Online';
-  if (request?.lastSeenAt) return formatLastSeen(request.lastSeenAt);
-  return '';
-}
-
-function formatInviteRelativeTime(iso, t) {
-  if (!iso) return '';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  const diffMs = Date.now() - date.getTime();
-  const mins = Math.floor(diffMs / (1000 * 60));
-  if (mins < 1) return t('home.creatorInvite.timeJustNow', { defaultValue: 'just now' });
-  if (mins < 60) {
-    return t('home.creatorInvite.timeMinutesAgo', { count: mins, defaultValue: `${mins}m ago` });
-  }
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) {
-    return t('home.creatorInvite.timeHoursAgo', { count: hours, defaultValue: `${hours}h ago` });
-  }
-  const days = Math.floor(hours / 24);
-  if (days < 7) {
-    return t('home.creatorInvite.timeDaysAgo', { count: days, defaultValue: `${days}d ago` });
-  }
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-}
-
-function formatInviteExpiryDate(iso) {
-  if (!iso) return '';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
 function resolveProfileId(profile) {
   return profile?.profileId || profile?.id || '';
 }
 
+function firstName(fullName) {
+  const part = String(fullName || '').trim().split(/\s+/)[0];
+  return part || 'there';
+}
+
+const PROFILE_FOR_RELATION_FALLBACK = {
+  SON: 'Parent',
+  DAUGHTER: 'Parent',
+  BROTHER: 'Sibling',
+  SISTER: 'Sibling',
+  RELATIVE: 'Relative',
+  FRIEND: 'Friend',
+  OTHER: 'Family',
+};
+
+function formatHeightLabel(height) {
+  const value = String(height || '').trim();
+  if (!value) return '';
+  if (/cm|ft|'|"/i.test(value)) return value;
+  if (/^\d{2,3}$/.test(value)) return `${value} cm`;
+  return value;
+}
+
+function formatManagedByLabel(profile) {
+  const profileForKey = String(profile?.profileFor || '').trim().toUpperCase();
+  const community = String(profile?.managedByCommunity || '').trim();
+  if (!profileForKey || profileForKey === 'SELF') {
+    return community ? `Self-managed · Via ${community}` : 'Self-managed';
+  }
+  const relation =
+    String(profile?.creatorRelation || '').trim()
+    || (profileForKey === 'OTHER' ? String(profile?.profileForOther || '').trim() : '')
+    || PROFILE_FOR_RELATION_FALLBACK[profileForKey]
+    || 'Family';
+  return `Managed by ${relation}`;
+}
+
+function formatCityLabel(location) {
+  const value = String(location || '').trim();
+  if (!value) return '';
+  return value.split(',')[0].trim() || value;
+}
+
+function greetingForHour(hour, name, t) {
+  if (hour < 12) {
+    return t('home.greeting.morning', { name, defaultValue: `Good morning, ${name}` });
+  }
+  if (hour < 17) {
+    return t('home.greeting.afternoon', { name, defaultValue: `Good afternoon, ${name}` });
+  }
+  return t('home.greeting.evening', { name, defaultValue: `Good evening, ${name}` });
+}
+
+function formatPersonMeta(person) {
+  const heightLabel = person?.height
+    ? (/cm|ft|'|"/i.test(String(person.height)) ? String(person.height) : `${person.height} cm`)
+    : '';
+  return [person?.age, person?.location, heightLabel].filter(Boolean).join(' · ');
+}
+
+function isViewedToday(value) {
+  if (!value) return false;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return false;
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  return date >= start;
+}
+
+const DAILY_TIPS = [
+  {
+    title: 'Daily tip',
+    body: 'Reply to new interests within a day — faster replies usually lead to better conversations.',
+  },
+  {
+    title: 'Daily tip',
+    body: 'A clear primary photo helps families decide quickly. Keep your first photo well-lit and recent.',
+  },
+  {
+    title: 'Daily tip',
+    body: 'Complete education and family details — profiles with both get more serious shortlists.',
+  },
+  {
+    title: 'Daily tip',
+    body: 'Shortlist thoughtfully. Saving a few strong matches beats browsing without action.',
+  },
+  {
+    title: 'Daily tip',
+    body: 'Verified profiles tend to get more trust. Finish verification when you can.',
+  },
+  {
+    title: 'Daily tip',
+    body: 'Update your city and occupation if they changed — stale details lower match quality.',
+  },
+  {
+    title: 'Daily tip',
+    body: 'Send a short, respectful interest note when you open a conversation.',
+  },
+];
+
+function activityIconMeta(kind) {
+  switch (kind) {
+    case 'viewed':
+      return { Icon: Eye, tone: 'bg-[#EDE9FE] text-[#6D28D9] dark:bg-[#2a2440] dark:text-[#C4B5FD]' };
+    case 'interest':
+      return { Icon: Heart, tone: 'bg-[#FCE7F3] text-[#BE185D] dark:bg-[#3a1f2e] dark:text-[#F9A8D4]' };
+    case 'accepted':
+      return { Icon: MessageCircle, tone: 'bg-[#DCFCE7] text-[#15803D] dark:bg-[#1e2f28] dark:text-[#86EFAC]' };
+    case 'shortlisted':
+      return { Icon: Star, tone: 'bg-[#FEF3C7] text-[#B45309] dark:bg-[#3a2f1a] dark:text-[#FCD34D]' };
+    case 'verified':
+      return { Icon: BadgeCheck, tone: 'bg-[#DCFCE7] text-[#15803D] dark:bg-[#1e2f28] dark:text-[#86EFAC]' };
+    case 'updated':
+      return { Icon: Check, tone: 'bg-[#E0F2FE] text-[#0369A1] dark:bg-[#1a2a38] dark:text-[#7DD3FC]' };
+    default:
+      return { Icon: Sparkles, tone: 'bg-[#FDF8F3] text-[#6B1428] dark:bg-[#252a3f] dark:text-[#E8D5A3]' };
+  }
+}
+
+function inferActivityKind(text = '') {
+  const value = String(text).toLowerCase();
+  if (value.includes('viewed')) return 'viewed';
+  if (value.includes('shortlist')) return 'shortlisted';
+  if (value.includes('interest') || value.includes('invite')) return 'interest';
+  if (value.includes('verified')) return 'verified';
+  if (value.includes('updated') || value.includes('liked')) return 'updated';
+  return 'default';
+}
+
+const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
+
+/** Diamond solitaire mark — gold band + sparkle motion for Wedding mode. */
+function DiamondRingMark({ className = 'w-6 h-6', animate = true, size = 24 }) {
+  const reactId = useId().replace(/:/g, '');
+  const goldId = `waniRingGold-${reactId}`;
+  const diamondId = `waniDiamond-${reactId}`;
+  const glowId = `waniDiamondGlow-${reactId}`;
+
+  return (
+    <motion.span
+      className={`relative inline-flex items-center justify-center ${className}`}
+      style={{ width: size, height: size }}
+      animate={animate ? { y: [0, -1.2, 0], rotate: [0, -4, 3, 0] } : undefined}
+      transition={animate ? { duration: 2.8, repeat: Infinity, ease: 'easeInOut' } : undefined}
+    >
+      <svg viewBox="0 0 32 32" width={size} height={size} className="overflow-visible" aria-hidden>
+        <defs>
+          <linearGradient id={goldId} x1="4" y1="8" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#F3E0A8" />
+            <stop offset="35%" stopColor="#D4AF37" />
+            <stop offset="70%" stopColor="#B8860B" />
+            <stop offset="100%" stopColor="#8A6A14" />
+          </linearGradient>
+          <linearGradient id={diamondId} x1="12" y1="2" x2="20" y2="12" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="40%" stopColor="#E8F4FF" />
+            <stop offset="100%" stopColor="#9EC5E8" />
+          </linearGradient>
+          <radialGradient id={glowId} cx="50%" cy="40%" r="50%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+            <stop offset="55%" stopColor="#CDE4F8" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#CDE4F8" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        <ellipse cx="16" cy="8.5" rx="5.5" ry="4" fill={`url(#${glowId})`} opacity="0.85" />
+
+        <path
+          d="M8.2 18.2c0 4.7 3.5 8.3 7.8 8.3s7.8-3.6 7.8-8.3c0-2.1-.7-4-1.9-5.5"
+          fill="none"
+          stroke={`url(#${goldId})`}
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+        <path
+          d="M10.1 14.2c-1.4 1.5-2.2 3.5-2.2 5.7 0 4.2 3.1 7.4 7.1 7.4"
+          fill="none"
+          stroke="#F8E7B0"
+          strokeWidth="0.9"
+          strokeLinecap="round"
+          opacity="0.55"
+        />
+
+        <path d="M12.4 11.2 L14.2 8.2" stroke="#C4A052" strokeWidth="1.15" strokeLinecap="round" />
+        <path d="M19.6 11.2 L17.8 8.2" stroke="#C4A052" strokeWidth="1.15" strokeLinecap="round" />
+        <path d="M16 12.2 L16 9.1" stroke="#C4A052" strokeWidth="1.1" strokeLinecap="round" />
+
+        <path d={`M16 3.2 L20.4 8.4 L16 11.6 L11.6 8.4 Z`} fill={`url(#${diamondId})`} stroke="#FFFFFF" strokeWidth="0.35" />
+        <path d="M16 3.2 L16 11.6 L11.6 8.4 Z" fill="#B8D7F0" opacity="0.35" />
+        <path d="M16 3.2 L20.4 8.4 L16 11.6 Z" fill="#FFFFFF" opacity="0.28" />
+        <path d="M13.2 7.6 L16 3.8 L18.8 7.6 Z" fill="#FFFFFF" opacity="0.55" />
+      </svg>
+
+      <motion.span
+        className="pointer-events-none absolute -top-0.5 right-0 text-[#F8F1D0]"
+        animate={animate ? { opacity: [0.2, 1, 0.2], scale: [0.7, 1.15, 0.7] } : undefined}
+        transition={animate ? { duration: 1.6, repeat: Infinity, ease: 'easeInOut' } : undefined}
+        aria-hidden
+      >
+        <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor">
+          <path d="M4 0 L4.6 3.4 L8 4 L4.6 4.6 L4 8 L3.4 4.6 L0 4 L3.4 3.4 Z" />
+        </svg>
+      </motion.span>
+      <motion.span
+        className="pointer-events-none absolute bottom-0.5 left-0 text-[#E8D5A3]"
+        animate={animate ? { opacity: [0.15, 0.9, 0.15], scale: [0.65, 1.05, 0.65] } : undefined}
+        transition={animate ? { duration: 1.9, repeat: Infinity, ease: 'easeInOut', delay: 0.45 } : undefined}
+        aria-hidden
+      >
+        <svg width="6" height="6" viewBox="0 0 8 8" fill="currentColor">
+          <path d="M4 0 L4.6 3.4 L8 4 L4.6 4.6 L4 8 L3.4 4.6 L0 4 L3.4 3.4 Z" />
+        </svg>
+      </motion.span>
+    </motion.span>
+  );
+}
+
 export function HomeScreen() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { user, logout, profileId } = useAuthContext();
-  const { getOnlineStatus } = usePresence();
-  const [showLogout,   setShowLogout]  = useState(false);
-  const [showRevokeConfirm, setShowRevokeConfirm] = useState(false);
-  const [revokeTarget, setRevokeTarget] = useState(null);
-  const [viewAllModal, setViewAllModal] = useState('');
-  const [visitorsModalPage, setVisitorsModalPage] = useState(1);
-  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const [suggestionTab, setSuggestionTab] = useState('todayBestMatches');
+  const [showLogout, setShowLogout] = useState(false);
+  const [sheet, setSheet] = useState(''); // pending | viewed | shortlisted
+  const [visitorsPage, setVisitorsPage] = useState(1);
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [resendingInvite, setResendingInvite] = useState(false);
+  const [pendingInterestId, setPendingInterestId] = useState('');
+  const [pendingRequestId, setPendingRequestId] = useState('');
+  const [interestArm, setInterestArm] = useState(null);
+  const [showWeddingSoon, setShowWeddingSoon] = useState(false);
+  const interestArmTimerRef = useRef(null);
+  const commitInterestRef = useRef(null);
+  const interestCommitInFlightRef = useRef(new Set());
+  const INTEREST_ARM_MS = 4000;
 
-  const openProfile = (profileId, profileName, queueList = null, source = 'home') => {
-    if (!profileId) return;
+  const openProfile = (targetProfileId, profileName, queueList = null, source = 'home') => {
+    if (!targetProfileId) return;
+    setSheet('');
     navigate(
-      buildProfilePath(profileName, profileId),
+      buildProfilePath(profileName, targetProfileId),
       {
         state: buildProfileNavState({
-          profileId,
+          profileId: targetProfileId,
           matchQueue: queueList,
           matchQueueSource: source,
         }),
@@ -211,22 +316,12 @@ export function HomeScreen() {
     );
   };
 
-  // Shared photo visibility (Settings ALL / MATCHES / NONE) — same rule as Profile & Search
   const canShowPhoto = (photoVisibility = 'MATCHES', hasInteraction = false) => (
     canShowProfilePhotos({
       photoVisibility,
       isMatch: Boolean(hasInteraction),
     })
   );
-
-  const [pendingInterestId, setPendingInterestId] = useState('');
-  const [pendingRequestId, setPendingRequestId] = useState('');
-  const [interestArm, setInterestArm] = useState(null); // { id, nextActive }
-  const profileMenuRef = useRef(null);
-  const interestArmTimerRef = useRef(null);
-  const commitInterestRef = useRef(null);
-  const interestCommitInFlightRef = useRef(new Set());
-  const INTEREST_ARM_MS = 4000;
 
   const pickFirst = (...values) => values.find((value) => value !== undefined && value !== null && String(value).trim() !== '') || '';
   const isPlaceholderValue = (value) => {
@@ -241,6 +336,7 @@ export function HomeScreen() {
   const normalizeProfile = (profile) => ({
     ...profile,
     profileId: resolveProfileId(profile),
+    id: resolveProfileId(profile),
     name: pickFirst(
       profile?.name,
       profile?.fullName,
@@ -266,6 +362,29 @@ export function HomeScreen() {
       profile?.profile?.occupation,
       profile?.profile?.profession,
     )),
+    companyName: cleanMetaValue(pickFirst(
+      profile?.companyName,
+      profile?.company,
+      profile?.employer,
+      profile?.profile?.companyName,
+    )),
+    height: cleanMetaValue(pickFirst(
+      profile?.height,
+      profile?.heightCm,
+      profile?.profile?.height,
+      profile?.profile?.heightCm,
+    )),
+    education: cleanMetaValue(pickFirst(
+      profile?.education,
+      profile?.degree,
+      profile?.profile?.education,
+    )),
+    community: cleanMetaValue(pickFirst(
+      profile?.community,
+      profile?.caste,
+      profile?.subCaste,
+      profile?.profile?.community,
+    )),
     photo: pickFirst(
       profile?.photo,
       profile?.profilePhoto,
@@ -278,22 +397,24 @@ export function HomeScreen() {
     liked: Boolean(profile?.liked),
     shortlisted: Boolean(profile?.shortlisted),
     interestSent: Boolean(profile?.interestSent),
+    interestReceived: Boolean(profile?.interestReceived),
+    denied: Boolean(profile?.denied),
+    skipped: Boolean(profile?.skipped),
     verified: Boolean(profile?.verified),
-    showLastSeen: Boolean(profile?.showLastSeen),
+    compatibility: typeof profile?.compatibility === 'number' ? profile.compatibility : null,
     lastSeenAt: profile?.lastSeenAt || null,
-    activeMinutes: profile?.activeMinutes ?? null,
+    showLastSeen: Boolean(profile?.showLastSeen),
+    candidateUserId: profile?.candidateUserId || null,
+    createdByUserId: profile?.createdByUserId || null,
+    profileFor: profile?.profileFor || 'SELF',
+    creatorRelation: profile?.creatorRelation || '',
+    profileForOther: profile?.profileForOther || '',
+    managedByCommunity: profile?.managedByCommunity || null,
   });
 
   const role = user?.role || dashboard?.role || 'CANDIDATE';
   const displayName = user?.fullName || user?.name || 'User';
-  const displayEmail = user?.email || '';
-  const initials = displayName.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase();
-  const currentHour = new Date().getHours();
-  const greetingKey = currentHour < 12
-    ? 'home.greetingMorning'
-    : currentHour < 17
-    ? 'home.greetingAfternoon'
-    : 'home.greetingEvening';
+  const greetName = firstName(displayName);
 
   useEffect(() => {
     let mounted = true;
@@ -310,9 +431,7 @@ export function HomeScreen() {
         if (mounted) setLoading(false);
       }
     })();
-    return () => {
-      mounted = false;
-    };
+    return () => { mounted = false; };
   }, []);
 
   useEffect(() => {
@@ -336,165 +455,286 @@ export function HomeScreen() {
     }
   }, [t]);
 
-  const stats = statsMeta.map((s) => ({
-    ...s,
-    rawValue: Number(dashboard?.stats?.[s.key] ?? 0),
-    value: s.key === 'profileScore'
-      ? `${dashboard?.stats?.[s.key] ?? 0}%`
-      : new Intl.NumberFormat().format(Number(dashboard?.stats?.[s.key] ?? 0)),
-    label: t(s.labelKey),
-    hint: t(s.hintKey),
-  }));
-
-  const interestsLabel = role === 'CREATOR'
-    ? t('home.stats.interestsSentCreator')
-    : t('home.stats.interestsSentCandidate');
-
-  const activities = Array.isArray(dashboard?.activities) ? dashboard.activities : [];
-  const statSignals = dashboard?.statSignals || {};
-  const profileVisitorsRaw = Array.isArray(dashboard?.profileVisitors) ? dashboard.profileVisitors : [];
-  const profileVisitors = profileVisitorsRaw.map(normalizeProfile);
-  const profileVisitorsPreviewLimit = 3;
-  const profileVisitorsModalPageSize = 8;
-  const recentActivityPreviewLimit = 3;
-  const profileVisitorsPreview = profileVisitors.slice(0, profileVisitorsPreviewLimit);
-  const totalVisitorsModalPages = Math.max(1, Math.ceil(profileVisitors.length / profileVisitorsModalPageSize));
-  const visitorsModalStart = (visitorsModalPage - 1) * profileVisitorsModalPageSize;
-  const visitorsModalEnd = visitorsModalStart + profileVisitorsModalPageSize;
-  const activitiesPreview = activities.slice(0, recentActivityPreviewLimit);
-  const profileAnalytics = dashboard?.profileAnalytics || null;
-  const suggestions = dashboard?.suggestions || {};
-  const suggestionTabs = [
-    { key: 'todayBestMatches', label: t('home.suggestionTabs.todayBestMatches') },
-    { key: 'newThisWeek', label: t('home.suggestionTabs.newThisWeek') },
-    { key: 'mostActiveNearby', label: t('home.suggestionTabs.mostActiveNearby') },
-    { key: 'highlyCompatible', label: t('home.suggestionTabs.highlyCompatible') },
-    { key: 'interestRequests', label: t('home.interestRequests.title') },
-    { key: 'acceptedRequests', label: t('home.acceptedRequests.title') },
-  ];
-  const smartSuggestionPreviewLimit = 3;
-  const matchSuggestionTabKeys = ['todayBestMatches', 'newThisWeek', 'mostActiveNearby', 'highlyCompatible'];
-  const isMatchSuggestionTab = matchSuggestionTabKeys.includes(suggestionTab);
-  const activeSuggestionsRaw = Array.isArray(suggestions?.[suggestionTab]) ? suggestions[suggestionTab] : [];
-  const activeSuggestions = activeSuggestionsRaw.map(normalizeProfile);
-  const activeSuggestionsPreview = activeSuggestions.slice(0, smartSuggestionPreviewLimit);
-  const interestRequestsRaw = Array.isArray(dashboard?.interestRequests) ? dashboard.interestRequests : [];
-  const acceptedRequestsRaw = Array.isArray(dashboard?.acceptedRequests) ? dashboard.acceptedRequests : [];
-  const interestRequests = interestRequestsRaw.map(normalizeProfile);
-  const acceptedRequests = acceptedRequestsRaw.map(normalizeProfile);
-  const interestRequestsPreview = interestRequests.slice(0, smartSuggestionPreviewLimit);
-  const acceptedRequestsPreview = acceptedRequests.slice(0, smartSuggestionPreviewLimit);
-  const activeSuggestionTabLabel = suggestionTabs.find((tab) => tab.key === suggestionTab)?.label || t('home.smartSuggestions');
-  const showSmartSuggestionsViewAll =
-    (isMatchSuggestionTab && activeSuggestions.length > smartSuggestionPreviewLimit) ||
-    (suggestionTab === 'interestRequests' && interestRequests.length > smartSuggestionPreviewLimit) ||
-    (suggestionTab === 'acceptedRequests' && acceptedRequests.length > smartSuggestionPreviewLimit);
-  const openSmartSuggestionsViewAll = () => {
-    if (isMatchSuggestionTab) {
-      setViewAllModal('matches');
-      return;
-    }
-    if (suggestionTab === 'interestRequests') {
-      setViewAllModal('interest');
-      return;
-    }
-    if (suggestionTab === 'acceptedRequests') {
-      setViewAllModal('accepted');
-    }
-  };
-  const modalInterestRequests = viewAllModal === 'interest' ? interestRequests : interestRequestsPreview;
-  const modalAcceptedRequests = viewAllModal === 'accepted' ? acceptedRequests : acceptedRequestsPreview;
-  const modalProfileVisitors = viewAllModal === 'visitors'
-    ? profileVisitors.slice(visitorsModalStart, visitorsModalEnd)
-    : profileVisitorsPreview;
-  const modalActivities = viewAllModal === 'activity' ? activities : activitiesPreview;
-  const completeness = Array.isArray(dashboard?.completeness)
-    ? dashboard.completeness
-    : [
-        { key: 'about', step: 1, done: false },
-        { key: 'photos', step: 2, done: false },
-        { key: 'personal', step: 2, done: false },
-        { key: 'career', step: 3, done: false },
-        { key: 'family', step: 4, done: false },
-      ];
-
-  // Sections signup no longer collects — a biodata import fills all of them at once.
-  const biodataBackedSections = completeness.filter(
-    (item) => ['personal', 'career', 'family'].includes(item.key) && !item.done,
+  const profileVisitors = useMemo(
+    () => (Array.isArray(dashboard?.profileVisitors) ? dashboard.profileVisitors : []).map(normalizeProfile),
+    [dashboard],
   );
-  const pendingBiodataSections = biodataBackedSections
-    .map((item) => t(`home.completeness.${item.key}`))
-    .join(', ');
 
-  const profileScore = Number(dashboard?.stats?.profileScore ?? 0);
+  const suggestions = dashboard?.suggestions || {};
+  const todayChoice = useMemo(() => {
+    const pool = [
+      ...(Array.isArray(suggestions?.todayBestMatches) ? suggestions.todayBestMatches : []),
+      ...(Array.isArray(dashboard?.topCompatibilityToday) ? dashboard.topCompatibilityToday : []),
+      ...(Array.isArray(suggestions?.highlyCompatible) ? suggestions.highlyCompatible : []),
+      ...(Array.isArray(suggestions?.newThisWeek) ? suggestions.newThisWeek : []),
+      ...(Array.isArray(suggestions?.mostActiveNearby) ? suggestions.mostActiveNearby : []),
+    ]
+      .map(normalizeProfile)
+      .filter((item, index, arr) => item.profileId && arr.findIndex((x) => x.profileId === item.profileId) === index);
+    return pool
+      .slice()
+      .sort((a, b) => (Number(b.compatibility) || -1) - (Number(a.compatibility) || -1))[0] || null;
+  }, [dashboard]);
+
+  const interestRequests = useMemo(
+    () => (Array.isArray(dashboard?.interestRequests) ? dashboard.interestRequests : [])
+      .map(normalizeProfile)
+      .slice(0, LIST_LIMIT),
+    [dashboard],
+  );
+  const acceptedRequests = useMemo(
+    () => (Array.isArray(dashboard?.acceptedRequests) ? dashboard.acceptedRequests : [])
+      .map(normalizeProfile)
+      .slice(0, LIST_LIMIT),
+    [dashboard],
+  );
+  const shortlistedProfiles = useMemo(
+    () => (Array.isArray(dashboard?.shortlistedProfiles) ? dashboard.shortlistedProfiles : [])
+      .map((profile) => normalizeProfile({ ...profile, shortlisted: true }))
+      .slice(0, LIST_LIMIT),
+    [dashboard],
+  );
+
+  const completeness = Array.isArray(dashboard?.completeness) ? dashboard.completeness : [];
   const matchingGaps = Array.isArray(dashboard?.matchingGaps) ? dashboard.matchingGaps : [];
   const showFinishMatching = matchingGaps.length > 0;
-  const matchingGapLabels = matchingGaps
-    .map((key) => t(`home.finishProfile.fields.${key}`, { defaultValue: MATCHING_FIELD_LABELS[key] || key }))
-    .join(', ');
+  const biodataIncomplete = completeness.some(
+    (item) => ['personal', 'career', 'family'].includes(item.key) && !item.done,
+  );
+  const photosIncomplete = completeness.some((item) => item.key === 'photos' && !item.done);
   const creatorInvite = dashboard?.creatorInvite || null;
   const showCreatorInviteBanner = role === 'CREATOR' && creatorInvite && !creatorInvite.isClaimed;
-  // Priority stack: finish matching → biodata → generic score (one primary CTA).
-  const showBiodataPrompt = biodataBackedSections.length > 0 && !showFinishMatching;
-  const showNeedsAttention = profileScore < 100 && !showFinishMatching && !showBiodataPrompt;
-  const totalMatchesCount = Number(dashboard?.stats?.totalMatches ?? 0);
-  const guidedLine = interestRequests.length > 0
-    ? t(interestRequests.length === 1 ? 'home.guidedSummary' : 'home.guidedSummaryPlural', {
-        matches: totalMatchesCount,
-        interests: interestRequests.length,
-      })
-    : t('home.guidedSummaryNoInterest', { matches: totalMatchesCount });
-  const analyticsTip = profileScore < 80
-    ? t('home.profileAnalytics.tipComplete')
-    : Number(profileAnalytics?.weeklyViews ?? 0) < 5
-    ? t('home.profileAnalytics.tipPhotos')
-    : t('home.profileAnalytics.tipReply');
 
-  const handleStatClick = (key) => {
-    if (key === 'profileViews') {
-      setVisitorsModalPage(1);
-      setViewAllModal('visitors');
-      return;
+  const aiTip = useMemo(() => {
+    if (biodataIncomplete) {
+      return {
+        kind: 'biodata',
+        line1: t('home.tip.biodataLine1', { defaultValue: 'Upload your biodata' }),
+        line2: t('home.tip.biodataLine2', {
+          defaultValue: "We'll map your details into the profile for you to review.",
+        }),
+        cta: t('home.tip.upload', { defaultValue: 'Upload' }),
+      };
     }
-    if (key === 'totalMatches') {
-      navigate('/search');
-      return;
+    if (photosIncomplete) {
+      return {
+        kind: 'photos',
+        line1: t('home.tip.photosLine1', { defaultValue: 'Add 2 more photos to get' }),
+        line2: t('home.tip.photosLine2', { defaultValue: '3x more response' }),
+        cta: t('home.tip.improve', { defaultValue: 'Improve' }),
+        onClick: () => navigate('/profile/me/edit'),
+      };
     }
-    if (key === 'interestsSent') {
-      navigate('/search', { state: { activeTab: 'For You' } });
-      return;
-    }
-    if (key === 'profileScore') {
-      navigate('/profile/me/edit');
-    }
-  };
+    return null;
+  }, [biodataIncomplete, photosIncomplete, navigate, t]);
 
-  const profileVisibilityLabel =
-    profileScore >= 85
-      ? t('home.profileStrengthVisibility.excellent', { defaultValue: 'Excellent' })
-      : profileScore >= 70
-      ? t('home.profileStrengthVisibility.high', { defaultValue: 'High' })
-      : profileScore >= 50
-      ? t('home.profileStrengthVisibility.moderate', { defaultValue: 'Moderate' })
-      : t('home.profileStrengthVisibility.growing', { defaultValue: 'Growing' });
+  const viewedYouTodayCount = useMemo(
+    () => profileVisitors.filter((visitor) => isViewedToday(visitor.viewedAt || visitor.lastViewedAt)).length,
+    [profileVisitors],
+  );
 
-  const bestMatchReason = (match) => {
-    if (!match) return t('home.bestMatch.reasons.default');
-    if (match.mutualInterestsCount >= 3) {
-      return t('home.bestMatch.reasons.sharedInterests', { count: match.mutualInterestsCount });
+  const greetingSubtitle = useMemo(() => {
+    if (viewedYouTodayCount > 0) {
+      return t('home.greeting.viewedToday', {
+        count: viewedYouTodayCount,
+        defaultValue: viewedYouTodayCount === 1
+          ? '1 person viewed you today'
+          : `${viewedYouTodayCount} people viewed you today`,
+      });
     }
-    if (match.profileCompletion >= 80) {
-      return t('home.bestMatch.reasons.profileQuality');
+    if (interestRequests.length > 0) {
+      return t('home.greeting.interestsWaiting', {
+        count: interestRequests.length,
+        defaultValue: interestRequests.length === 1
+          ? '1 new interest is waiting'
+          : `${interestRequests.length} new interests are waiting`,
+      });
     }
-    if (match.activeMinutes <= 120) {
-      return t('home.bestMatch.reasons.activeNow');
+    const weeklyViews = Number(dashboard?.profileAnalytics?.weeklyViews ?? 0);
+    if (weeklyViews > 0) {
+      return t('home.greeting.viewedWeek', {
+        count: weeklyViews,
+        defaultValue: weeklyViews === 1
+          ? '1 person viewed you this week'
+          : `${weeklyViews} people viewed you this week`,
+      });
     }
-    return t('home.bestMatch.reasons.educationBackground');
-  };
+    const matchCount = Number(dashboard?.stats?.totalMatches ?? dashboard?.totals?.searchableProfiles ?? 0);
+    if (matchCount > 0) {
+      return t('home.greeting.poolReady', {
+        count: matchCount,
+        defaultValue: `${matchCount} profiles in your match pool`,
+      });
+    }
+    return t('home.greeting.ready', { defaultValue: "Your home for today's matches" });
+  }, [viewedYouTodayCount, interestRequests.length, dashboard, t]);
 
-  const openEditStep = (item) => {
-    navigate(`/profile/me/edit?step=${item.step}`);
-  };
+  const dailyTip = DAILY_TIPS[new Date().getDay() % DAILY_TIPS.length];
+  const weeklyInsight = useMemo(() => {
+    const analytics = dashboard?.profileAnalytics;
+    const quality = dashboard?.matchQuality;
+    const signal = dashboard?.statSignals?.profileViews;
+    const qualitySummary = quality?.summary && !/no matches available/i.test(quality.summary)
+      ? quality.summary
+      : null;
+    if (qualitySummary) {
+      return {
+        title: t('home.insights.weeklyTitle', { defaultValue: 'Weekly matchmaking insight' }),
+        body: qualitySummary,
+        meta: quality.highlyCompatibleMatches > 0
+          ? t('home.insights.highQuality', {
+            count: quality.highlyCompatibleMatches,
+            defaultValue: `${quality.highlyCompatibleMatches} high-quality matches nearby`,
+          })
+          : null,
+      };
+    }
+    if (signal?.insight) {
+      return {
+        title: t('home.insights.weeklyTitle', { defaultValue: 'Weekly matchmaking insight' }),
+        body: signal.insight,
+        meta: signal.deltaLabel || null,
+      };
+    }
+    if (analytics?.summary) {
+      return {
+        title: t('home.insights.weeklyTitle', { defaultValue: 'Weekly matchmaking insight' }),
+        body: analytics.summary,
+        meta: analytics.weeklyViews > 0
+          ? t('home.insights.weeklyViews', {
+            count: analytics.weeklyViews,
+            defaultValue: `${analytics.weeklyViews} profile views this week`,
+          })
+          : null,
+      };
+    }
+    return {
+      title: t('home.insights.weeklyTitle', { defaultValue: 'Weekly matchmaking insight' }),
+      body: t('home.insights.weeklyFallback', {
+        defaultValue: 'Stay active this week — profiles that engage daily tend to get better introductions.',
+      }),
+      meta: null,
+    };
+  }, [dashboard, t]);
+
+  const photosDone = completeness.some((item) => item.key === 'photos' && item.done);
+  const personalDone = completeness.some((item) => item.key === 'personal' && item.done);
+  const aboutDone = completeness.some((item) => item.key === 'about' && item.done);
+  const interestsSentCount = Number(dashboard?.stats?.interestsSent ?? 0);
+  const journeySteps = [
+    {
+      key: 'created',
+      label: t('home.journey.created', { defaultValue: 'Profile' }),
+      done: true,
+      icon: UserRound,
+    },
+    {
+      key: 'photos',
+      label: t('home.journey.photos', { defaultValue: 'Photos' }),
+      done: photosDone,
+      icon: Camera,
+    },
+    {
+      key: 'details',
+      label: t('home.journey.details', { defaultValue: 'Details' }),
+      done: personalDone || aboutDone,
+      icon: Sparkles,
+    },
+    {
+      key: 'verified',
+      label: t('home.journey.verified', { defaultValue: 'Verified' }),
+      done: Boolean(user?.phoneVerified || user?.emailVerified || dashboard?.stats?.profileScore >= 80),
+      icon: ShieldCheck,
+    },
+    {
+      key: 'interest',
+      label: t('home.journey.interest', { defaultValue: 'Interest' }),
+      done: interestsSentCount > 0 || acceptedRequests.length > 0,
+      icon: Send,
+    },
+  ];
+  const journeyNextIndex = journeySteps.findIndex((step) => !step.done);
+  const showJourney = journeyNextIndex !== -1;
+
+  const recentActivities = useMemo(() => {
+    const items = [];
+    if (interestRequests[0]) {
+      items.push({
+        key: `interest-${interestRequests[0].profileId}`,
+        kind: 'interest',
+        text: t('home.activity.receivedInterest', {
+          name: interestRequests[0].name,
+          defaultValue: `New interest received from ${interestRequests[0].name}`,
+        }),
+        time: t('home.activity.recently', { defaultValue: 'Recently' }),
+        onClick: () => setSheet('pending'),
+      });
+    }
+    if (acceptedRequests[0] && role === 'CANDIDATE') {
+      items.push({
+        key: `accepted-${acceptedRequests[0].profileId}`,
+        kind: 'accepted',
+        text: t('home.activity.readyChat', {
+          name: acceptedRequests[0].name,
+          defaultValue: `Interest accepted — you can chat with ${acceptedRequests[0].name}`,
+        }),
+        time: t('home.activity.recently', { defaultValue: 'Recently' }),
+        onClick: () => navigate(`/chat/${acceptedRequests[0].profileId}`),
+      });
+    }
+    if (profileVisitors[0]) {
+      items.push({
+        key: `visitor-${profileVisitors[0].profileId}`,
+        kind: 'viewed',
+        text: t('home.activity.viewedYou', {
+          name: profileVisitors[0].name,
+          defaultValue: `${profileVisitors[0].name} viewed your profile`,
+        }),
+        time: formatViewedAt(profileVisitors[0].viewedAt || profileVisitors[0].lastViewedAt, t),
+        onClick: () => openProfile(profileVisitors[0].profileId, profileVisitors[0].name, profileVisitors, 'home-visitors'),
+      });
+    }
+    if (shortlistedProfiles[0]) {
+      items.push({
+        key: `shortlist-${shortlistedProfiles[0].profileId}`,
+        kind: 'shortlisted',
+        text: t('home.activity.youShortlisted', {
+          name: shortlistedProfiles[0].name,
+          defaultValue: `You shortlisted ${shortlistedProfiles[0].name}`,
+        }),
+        time: t('home.activity.recently', { defaultValue: 'Recently' }),
+        onClick: () => setSheet('shortlisted'),
+      });
+    }
+    const apiActivities = (Array.isArray(dashboard?.activities) ? dashboard.activities : [])
+      .filter((item) => item?.text && !/start liking or shortlisting/i.test(String(item.text)))
+      .slice(0, 5)
+      .map((item, index) => ({
+        key: `api-${index}-${item.text}`,
+        kind: inferActivityKind(item.text),
+        text: item.text,
+        time: item.time || t('home.activity.recently', { defaultValue: 'Recently' }),
+        onClick: null,
+      }));
+    for (const item of apiActivities) {
+      if (items.length >= 5) break;
+      if (items.some((existing) => existing.text === item.text)) continue;
+      items.push(item);
+    }
+    return items.slice(0, 5);
+  }, [dashboard, interestRequests, acceptedRequests, profileVisitors, shortlistedProfiles, role, navigate, openProfile, t]);
+
+  const visitorsPageSize = 8;
+  const totalVisitorsPages = Math.max(1, Math.ceil(profileVisitors.length / visitorsPageSize));
+  const modalVisitors = profileVisitors.slice(
+    (visitorsPage - 1) * visitorsPageSize,
+    visitorsPage * visitorsPageSize,
+  );
+
+  useEffect(() => {
+    if (sheet !== 'viewed') return;
+    setVisitorsPage((prev) => Math.min(prev, totalVisitorsPages));
+  }, [sheet, totalVisitorsPages]);
 
   const refreshDashboard = async () => {
     const data = await getHomeDashboard();
@@ -524,8 +764,8 @@ export function HomeScreen() {
     setInterestArm(null);
   };
 
-  const commitInterestChange = async (profileId, nextActive) => {
-    if (!profileId || interestCommitInFlightRef.current.has(profileId)) return;
+  const commitInterestChange = async (targetProfileId, nextActive) => {
+    if (!targetProfileId || interestCommitInFlightRef.current.has(targetProfileId)) return;
     if (showFinishMatching) {
       handleMatchingFieldsRequiredError(
         { response: { data: { code: 'MATCHING_FIELDS_REQUIRED' } } },
@@ -533,24 +773,22 @@ export function HomeScreen() {
       );
       return;
     }
-    interestCommitInFlightRef.current.add(profileId);
-
+    interestCommitInFlightRef.current.add(targetProfileId);
     if (interestArmTimerRef.current) {
       clearTimeout(interestArmTimerRef.current);
       interestArmTimerRef.current = null;
     }
-
     setError('');
-    setPendingInterestId(profileId);
+    setPendingInterestId(targetProfileId);
     try {
-      await setProfileInteraction(profileId, 'INTEREST', nextActive);
+      await setProfileInteraction(targetProfileId, 'INTEREST', nextActive);
       await refreshDashboard();
     } catch (e) {
       if (handleMatchingFieldsRequiredError(e, navigate)) return;
       const msg = e?.response?.data?.message || e?.message || t('home.errors.loadFailed');
       setError(typeof msg === 'string' ? msg : t('home.errors.loadFailed'));
     } finally {
-      interestCommitInFlightRef.current.delete(profileId);
+      interestCommitInFlightRef.current.delete(targetProfileId);
       setPendingInterestId('');
       clearInterestArm();
     }
@@ -559,7 +797,7 @@ export function HomeScreen() {
 
   const armInterestConfirm = (event, match) => {
     event?.stopPropagation?.();
-    const targetProfileId = match?.profileId;
+    const targetProfileId = match?.profileId || match?.id;
     if (!targetProfileId || pendingInterestId) return;
     const nextActive = !Boolean(match?.interestSent);
     if (interestArmTimerRef.current) clearTimeout(interestArmTimerRef.current);
@@ -576,7 +814,7 @@ export function HomeScreen() {
 
   const confirmArmedInterest = (event, match) => {
     event?.stopPropagation?.();
-    const targetProfileId = match?.profileId;
+    const targetProfileId = match?.profileId || match?.id;
     if (!targetProfileId) return;
     const nextActive = interestArm?.id === targetProfileId
       ? interestArm.nextActive
@@ -587,7 +825,6 @@ export function HomeScreen() {
   const handleAcceptRequest = async (event, request) => {
     event.stopPropagation();
     if (!request?.profileId || pendingRequestId) return;
-
     setPendingRequestId(request.profileId);
     setError('');
     try {
@@ -605,7 +842,6 @@ export function HomeScreen() {
   const handleDenyRequest = async (event, request) => {
     event.stopPropagation();
     if (!request?.profileId || pendingRequestId) return;
-
     setPendingRequestId(request.profileId);
     setError('');
     try {
@@ -621,1470 +857,858 @@ export function HomeScreen() {
     }
   };
 
-  const [pendingAcceptedAction, setPendingAcceptedAction] = useState('');
+  const renderInterestActions = (person) => (
+    <div className="flex items-center gap-1.5 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
+              <button
+        type="button"
+        onClick={(event) => handleDenyRequest(event, person)}
+        disabled={pendingRequestId === person.profileId}
+        className="w-9 h-9 rounded-full border border-[#E8DDD4] dark:border-[#414861] flex items-center justify-center text-[#9A7229] dark:text-[#8b8fa8] disabled:opacity-50"
+        aria-label={t('home.interestRequests.deny')}
+      >
+        <X className="w-4 h-4" strokeWidth={2.25} />
+              </button>
+      <button
+        type="button"
+        onClick={(event) => handleAcceptRequest(event, person)}
+        disabled={pendingRequestId === person.profileId}
+        className="w-9 h-9 rounded-full flex items-center justify-center text-white disabled:opacity-50"
+        style={{ background: primaryBtnGradient }}
+        aria-label={t('home.interestRequests.accept')}
+      >
+        <Check className="w-4 h-4" strokeWidth={2.5} />
+      </button>
+                    </div>
+  );
 
-  const handleAcceptedShortlist = async (event, request) => {
-    event.stopPropagation();
-    if (!request?.profileId || pendingAcceptedAction) return;
+  const renderSendInterest = (person) => (
+    <div className="flex-shrink-0" onClick={(e) => e.stopPropagation()}>
+      {interestArm?.id === person.profileId ? (
+        <div className="flex rounded-full overflow-hidden border border-[#6B1428]/30">
+                      <button
+            type="button"
+            onClick={(event) => confirmArmedInterest(event, person)}
+            disabled={pendingInterestId === person.profileId}
+            className="px-2.5 h-9 text-[11px] font-semibold text-white"
+            style={{ background: primaryBtnGradient }}
+          >
+            {t('home.confirmInterest', { defaultValue: 'Confirm' })}
+                      </button>
+                      <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              clearInterestArm();
+            }}
+            className={`px-2 h-9 ${innerWell}`}
+            aria-label="Cancel"
+          >
+            <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+      ) : (
+                      <button
+          type="button"
+          onClick={(event) => armInterestConfirm(event, person)}
+          disabled={pendingInterestId === person.profileId || person.interestSent}
+          className={`w-9 h-9 rounded-full flex items-center justify-center disabled:opacity-50 ${
+            person.interestSent ? `${innerWell} border ${shellBorder} ${textHeading}` : 'text-white'
+          }`}
+          style={!person.interestSent ? { background: primaryBtnGradient } : undefined}
+          aria-label={person.interestSent ? t('home.interestSent') : t('home.sendInterest')}
+        >
+          <Heart className={`w-4 h-4 ${person.interestSent ? 'fill-current' : ''}`} />
+                      </button>
+                )}
+            </div>
+  );
 
-    const actionKey = `${request.profileId}:SHORTLIST`;
-    setPendingAcceptedAction(actionKey);
-    setError('');
-    try {
-      await setProfileInteraction(request.profileId, 'SHORTLIST', !request.shortlisted);
-      await refreshDashboard();
-    } catch (e) {
-      const msg = e?.response?.data?.message || e?.message || t('home.errors.loadFailed');
-      setError(typeof msg === 'string' ? msg : t('home.errors.loadFailed'));
-    } finally {
-      setPendingAcceptedAction('');
-    }
-  };
+  const sheetTitle = {
+    pending: t('home.status.pendingTitle', { defaultValue: 'Pending interests' }),
+    viewed: t('home.profileVisitors.title', { defaultValue: 'Who viewed you' }),
+    shortlisted: t('home.status.shortlistedTitle', { defaultValue: 'Shortlisted' }),
+  }[sheet];
 
-  const handleAcceptedRevokeInterest = async (request) => {
-    if (!request?.profileId || pendingAcceptedAction) return;
+  const renderAiSuggestionCard = (tip) => {
+    if (!tip) return null;
+    const cardClass = `w-full text-left rounded-2xl px-4 py-3.5 relative overflow-hidden border border-[#E8D5A3]/70 dark:border-[#C4A052]/25 bg-[#F6EEF4] dark:bg-[#241c2e]`;
+    const titleClass = 'text-sm font-semibold text-[#4A0D1C] dark:text-[#E8D5A3]';
+    const line1Class = 'text-[13px] leading-snug text-[#4A0D1C]/90 dark:text-[#c5c8d8]';
+    const line2Class = 'text-[15px] font-bold leading-snug text-[#4A0D1C] dark:text-[#e8e9f3] mt-0.5';
+    const ctaClass = 'shrink-0 min-h-[34px] px-3.5 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#414861] text-[12px] font-semibold text-[#4A0D1C] dark:text-[#E8D5A3] inline-flex items-center shadow-sm';
 
-    const actionKey = `${request.profileId}:INTEREST`;
-    setPendingAcceptedAction(actionKey);
-    setError('');
-    try {
-      await setProfileInteraction(request.profileId, 'INTEREST', false);
-      await refreshDashboard();
-    } catch (e) {
-      const msg = e?.response?.data?.message || e?.message || t('home.errors.loadFailed');
-      setError(typeof msg === 'string' ? msg : t('home.errors.loadFailed'));
-    } finally {
-      setPendingAcceptedAction('');
-    }
-  };
-
-  const openRevokeConfirm = (event, request) => {
-    event.stopPropagation();
-    if (!request?.profileId || pendingAcceptedAction) return;
-    setRevokeTarget(request);
-    setShowRevokeConfirm(true);
-  };
-
-  const confirmRevokeInterest = async () => {
-    if (!revokeTarget) return;
-    await handleAcceptedRevokeInterest(revokeTarget);
-    setShowRevokeConfirm(false);
-    setRevokeTarget(null);
-  };
-
-  useEffect(() => {
-    const handler = (e) => {
-      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) {
-        setProfileMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
-
-  useEffect(() => {
-    if (viewAllModal !== 'visitors') return;
-    setVisitorsModalPage((prev) => Math.min(prev, totalVisitorsModalPages));
-  }, [viewAllModal, totalVisitorsModalPages]);
-
-  return (
-    <div className="flex h-screen overflow-hidden bg-white dark:bg-[#1c1f2e]">
-      {/* Desktop sidebar */}
-      <div className="hidden lg:flex h-full flex-shrink-0 bg-white dark:bg-[#1c1f2e]">
-        <AppSidebar />
+    const header = (
+      <div className="flex items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-1.5 min-w-0">
+          <span className="relative w-5 h-5 shrink-0" aria-hidden>
+            <Sparkles className="absolute left-0 top-0 w-3.5 h-3.5 text-[#C45C3E] dark:text-[#E8A878]" />
+            <Sparkles className="absolute right-0 bottom-0 w-2.5 h-2.5 text-[#8B6BB5] dark:text-[#C4A052]" />
+          </span>
+          <p className={titleClass}>
+            {t('home.aiSuggestions.title', { defaultValue: 'AI Suggestion' })}
+                </p>
+              </div>
+        <ChevronRight className="w-4 h-4 text-[#9CA3AF] dark:text-[#8b8fa8] shrink-0" />
       </div>
+    );
 
-      {/* Main */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-white dark:bg-[#1c1f2e]">
-
-        {/* Top bar */}
-        <header className={`bg-white dark:bg-[#1c1f2e] border-b ${shellBorder} px-4 sm:px-6 h-[57px] box-border flex items-center justify-between shrink-0`}>
-          <div className="min-w-0">
-            <h1 className={`font-semibold text-base sm:text-xl leading-tight ${textHeading}`}>
-              {t(greetingKey, { name: displayName })}
-            </h1>
-            <p className={`text-sm hidden sm:block ${textBody}`}>
-              {role === 'CREATOR' ? t('home.subtitleCreator') : guidedLine}
-            </p>
-          </div>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <BiodataImportButton profileId={profileId} compact onApplied={refreshDashboard} />
-            <NavbarUtils />
-            <div className={`hidden sm:flex items-center pl-3 border-l ${shellBorder} relative`} ref={profileMenuRef}>
-              <button
-                onClick={() => setProfileMenuOpen((v) => !v)}
-                className="flex items-center gap-2.5 hover:opacity-80 transition-opacity"
-              >
-                <HeaderUserAvatar initials={initials} />
-                <div className="text-left leading-tight">
-                  <p className={`text-sm font-semibold ${textHeading}`}>{displayName}</p>
-                  <p className={`text-xs ${textBody}`}>{t(`home.role.${role.toLowerCase()}`, { defaultValue: role })}</p>
-                </div>
-              </button>
-
-              {/* Dropdown menu */}
-              <AnimatePresence>
-                {profileMenuOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                    transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-full mt-2 w-52 bg-white dark:bg-[#1c1f2e] border border-[#E5E7EB] dark:border-[#2d3148] rounded-2xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] overflow-hidden z-40"
-                  >
-                    {/* Profile header */}
-                    <div className="px-4 py-3 border-b border-[#E5E7EB] dark:border-[#2d3148]">
-                      <p className={`text-sm font-semibold ${textHeading}`}>{displayName}</p>
-                      <p className={`text-xs ${textBody}`}>{displayEmail}</p>
-                    </div>
-                    {/* Menu items */}
-                    <div className="py-1">
-                      <button
-                        onClick={() => { setProfileMenuOpen(false); navigate('/profile/me/view'); }}
-                        className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm ${textHeading} ${hoverRow} transition-colors`}
-                      >
-                        <User className={`w-4 h-4 ${textBody}`} />
-                        {t('home.viewProfile')}
-                      </button>
-                      <button
-                        onClick={() => { setProfileMenuOpen(false); navigate('/settings'); }}
-                        className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm ${textHeading} ${hoverRow} transition-colors`}
-                      >
-                        <Settings className={`w-4 h-4 ${textBody}`} />
-                        {t('home.settings')}
-                      </button>
-                    </div>
-                    <div className="border-t border-[#E5E7EB] dark:border-[#2d3148] py-1">
-                      <button
-                        onClick={() => { setProfileMenuOpen(false); setShowLogout(true); }}
-                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#EF4444] hover:bg-[#FEF2F2] dark:hover:bg-[#2a1d26] transition-colors"
-                      >
-                        <LogOut className="w-4 h-4" />
-                        Log Out
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+    if (tip.kind === 'biodata') {
+      return (
+        <div className={cardClass}>
+          {header}
+          <div className="mt-3 flex items-end justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <p className={line1Class}>{tip.line1}</p>
+              <p className={line2Class}>{tip.line2}</p>
             </div>
-          </div>
-        </header>
-
-        {/* Scrollable content */}
-        <main className="flex-1 overflow-y-auto bg-[#F8F9FB] dark:bg-[#141726] px-3 pt-3 sm:px-6 sm:pt-6 pb-20 lg:pb-6 flex flex-col">
-          <div className="max-w-[1420px] mx-auto w-full flex-1 flex flex-col">
-          <ProfileVerificationCard className="mb-4 sm:mb-5" />
-
-          {showCreatorInviteBanner && (
-            <div className={`${boxCard} p-4 sm:p-5 mb-4 sm:mb-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4`}>
-              <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className={`text-base font-semibold ${textHeading}`}>{t('home.creatorInvite.title')}</p>
-                  <span className={`text-[11px] font-bold uppercase tracking-wide px-2 py-1 rounded-lg ${innerWell} ${textAccent}`}>
-                    {t(`home.creatorInvite.status.${String(creatorInvite.status || 'PENDING').toLowerCase()}`, {
-                      defaultValue: creatorInvite.status || 'PENDING',
-                    })}
-                  </span>
-                </div>
-                <p className={`mt-1 text-sm ${textBody}`}>
-                  {t('home.creatorInvite.description', {
-                    name: creatorInvite.candidateName || 'the candidate',
-                    email: creatorInvite.inviteEmail || t('home.creatorInvite.theirEmail'),
-                  })}
-                </p>
-                <p className={`mt-1 text-xs ${textBody}`}>
-                  {t('home.creatorInvite.manageNote', {
-                    defaultValue: 'After they join, both of you can access and update the same profile.',
-                  })}
-                </p>
-				<p className={`mt-1 text-xs ${textBody}`}>
-                  {t('home.creatorInvite.chatNote')}
-                </p>
-                {(creatorInvite.lastSentAt || creatorInvite.expiresAt) && (
-                  <p className={`mt-2 text-xs ${textBody}`}>
-                    {creatorInvite.lastSentAt
-                      ? t('home.creatorInvite.lastSent', {
-                          time: formatInviteRelativeTime(creatorInvite.lastSentAt, t),
-                          defaultValue: `Last sent ${formatInviteRelativeTime(creatorInvite.lastSentAt, t)}`,
-                        })
-                      : null}
-                    {creatorInvite.lastSentAt && creatorInvite.expiresAt ? ' · ' : null}
-                    {creatorInvite.expiresAt
-                      ? t('home.creatorInvite.expires', {
-                          date: formatInviteExpiryDate(creatorInvite.expiresAt),
-                          defaultValue: `Expires ${formatInviteExpiryDate(creatorInvite.expiresAt)}`,
-                        })
-                      : null}
-                  </p>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={handleResendInvite}
-                disabled={resendingInvite || !creatorInvite.inviteEmail}
-                className="min-h-[44px] px-4 rounded-xl text-sm font-semibold text-white shrink-0 disabled:opacity-60"
-                style={{ background: primaryBtnGradient }}
-              >
-                {resendingInvite
-                  ? t('home.creatorInvite.resending')
-                  : String(creatorInvite.status).toUpperCase() === 'EXPIRED'
-                    ? t('home.creatorInvite.sendNew')
-                    : t('home.creatorInvite.resend')}
-              </button>
-            </div>
-          )}
-
-          {showFinishMatching && (
-            <div className={`${boxCard} p-4 sm:p-5 mb-4 sm:mb-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 border-[#F5D0C8]`}>
-              <div className="flex-1 min-w-0">
-                <p className={`text-base font-semibold ${textHeading}`}>{t('home.finishProfile.title')}</p>
-                <p className={`mt-1 text-sm ${textBody}`}>
-                  {t('home.finishProfile.description', { fields: matchingGapLabels })}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  const onlyPhoto = matchingGaps.length === 1 && matchingGaps[0] === 'photo';
-                  navigate(onlyPhoto ? '/profile/me/edit?step=2' : '/profile/me/edit?step=1');
-                }}
-                className="min-h-[44px] px-4 rounded-xl text-sm font-semibold text-white shrink-0"
-                style={{ background: primaryBtnGradient }}
-              >
-                {t('home.finishProfile.cta')}
-              </button>
-            </div>
-          )}
-
-          {loading && (
-            <div className={`${surfaceCard} rounded-2xl p-6 mb-4 text-sm ${textBody} flex items-center gap-3`}>
-              <Sparkles className={`w-4 h-4 animate-pulse ${textBrand}`} />
-              {t('home.loading')}
-            </div>
-          )}
-
-          {error && (
-            <div className="bg-[#FEF2F2] dark:bg-[#2a1d26] border border-[#FCA5A5] dark:border-[#7f1d1d] text-[#B91C1C] dark:text-[#fca5a5] rounded-2xl p-4 mb-4 text-sm">
-              {error}
-            </div>
-          )}
-
-          {/* Signup stops after account + essentials — biodata import is the completion path */}
-          {showBiodataPrompt && (
-            <div className={`${boxCard} p-4 sm:p-5 mb-4 sm:mb-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4`}>
-              <div className="flex-1 min-w-0">
-                <p className={`text-base font-semibold ${textHeading}`}>{t('home.biodataPrompt.title')}</p>
-                <p className={`mt-1 text-sm ${textBody}`}>
-                  {t('home.biodataPrompt.description', { sections: pendingBiodataSections })}
-                </p>
-              </div>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 shrink-0">
                 <BiodataImportButton
                   profileId={profileId}
-                  variant="primary"
-                  label={t('home.biodataPrompt.upload')}
+              label={tip.cta}
                   onApplied={refreshDashboard}
-                />
-                <button
-                  type="button"
-                  onClick={() => navigate('/profile/me/edit')}
-                  className={`min-h-11 px-3 rounded-xl text-sm font-medium transition-colors ${textAccent}`}
-                >
-                  {t('home.biodataPrompt.manual')}
+              className={`${ctaClass} !rounded-full !min-h-[34px] h-[34px] gap-1.5 [&_span]:!inline`}
+              fallback={(
+                <button type="button" onClick={() => navigate('/profile/me/edit')} className={ctaClass}>
+                  {tip.cta}
                 </button>
-              </div>
-            </div>
-          )}
-
-          {/* Incomplete profile only — interest/accepted are in Smart Daily Suggestions */}
-          {showNeedsAttention && (
-            <div className={`${boxCard} p-4 sm:p-5 mb-4 sm:mb-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4`}>
-              <div className="flex-1 min-w-0">
-                <p className={`text-base font-semibold ${textHeading}`}>{t('home.needsAttention.title')}</p>
-                <p className={`mt-1 text-sm ${textBody}`}>{t('home.needsAttention.improveProfile')}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => navigate('/profile/me/edit')}
-                className="min-h-[44px] px-4 rounded-xl text-sm font-semibold text-white shrink-0"
-                style={{ background: primaryBtnGradient }}
-              >
-                {t('home.stats.improveProfile')}
-              </button>
-            </div>
-          )}
-
-          {/* Quick stats */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-5 shrink-0">
-            {stats.map((stat, i) => (
-              <motion.button
-                type="button"
-                key={stat.key}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.06 }}
-                onClick={() => handleStatClick(stat.key)}
-                className={`${boxCard} p-4 sm:p-5 flex flex-col min-h-[7.5rem] text-left hover:shadow-[0_4px_16px_rgba(107,20,40,0.1)] transition-shadow`}
-              >
-                <div className="flex items-start justify-between gap-2 mb-3">
-                  <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: stat.bg }}>
-                    <stat.icon className="w-5 h-5" style={{ color: stat.color }} />
-                  </div>
-                  {statSignals?.[stat.key]?.deltaLabel && (
-                    <span className={`text-xs font-medium px-2 py-1 rounded-full ${innerWell} ${textBody} hidden sm:inline`}>
-                      {statSignals[stat.key].deltaLabel}
-                    </span>
-                  )}
-                </div>
-                <p className={`text-3xl font-bold leading-none ${textBrand}`}>{stat.value}</p>
-                <p className={`text-sm sm:text-base font-semibold mt-2 ${textHeading}`}>{stat.label}</p>
-                <p className={`text-xs mt-1 leading-snug ${textBody}`}>
-                  {stat.key === 'interestsSent' ? interestsLabel : stat.hint}
-                </p>
-                {stat.key === 'profileScore' && (
-                  <>
-                    <div className="mt-3 h-2 w-full rounded-full bg-[#E5E7EB] dark:bg-[#2d3148] overflow-hidden">
-                      <div
-                        className="h-full rounded-full"
-                        style={{ width: `${Math.max(0, Math.min(100, stat.rawValue))}%`, background: primaryBtnGradient }}
+              )}
                       />
                     </div>
-                    {stat.rawValue < 100 && (
-                      <span className={`mt-2 text-xs font-semibold ${textBrand}`}>{t('home.stats.improveProfile')}</span>
-                    )}
-                  </>
-                )}
-              </motion.button>
-            ))}
           </div>
+      );
+    }
 
-          {/* Main content — natural height (no stretch/fill that creates uneven gaps) */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 items-start">
-
-            {/* Left: Smart Daily Suggestions + Premium */}
-            <div className="lg:col-span-2 order-1 flex flex-col gap-3 sm:gap-4 min-w-0">
-              <div className={`${boxCard} overflow-hidden shrink-0`}>
-                <div className={`flex items-center justify-between px-4 sm:px-6 py-4 border-b ${borderSubtle}`}>
-                  <div className="flex items-center min-w-0 gap-2">
-                    <div className="w-9 h-9 rounded-lg flex items-center justify-center bg-[#6B142812] dark:bg-[#6B142830]">
-                      <Sparkles className={`w-4 h-4 ${textBrand}`} />
+    return (
+      <button type="button" onClick={tip.onClick} className={cardClass}>
+        {header}
+        <div className="mt-3 flex items-end justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <p className={line1Class}>{tip.line1}</p>
+            <p className={line2Class}>{tip.line2}</p>
                     </div>
-                    <div>
-                      <h2 className={`text-lg font-semibold ${textHeading}`}>{t('home.smartSuggestions')}</h2>
-                      <p className={`text-xs sm:text-sm hidden sm:block ${textAccent}`}>{t('home.smartSuggestionsSubtitle')}</p>
+          <span className={ctaClass}>{tip.cta}</span>
                     </div>
-                  </div>
-                  {showSmartSuggestionsViewAll && (
-                    <button
-                      type="button"
-                      onClick={openSmartSuggestionsViewAll}
-                      className={`text-xs sm:text-sm font-medium inline-flex items-center gap-1 hover:underline ${textBrand}`}
-                    >
-                      {t('home.viewAll')} <ChevronRight className="w-4 h-4" />
                     </button>
-                  )}
+    );
+  };
+
+  return (
+    <div className={`flex h-[100dvh] max-h-[100dvh] overflow-hidden ${pageBg}`}>
+      <div className="hidden lg:flex h-full flex-shrink-0">
+        <AppSidebar />
                 </div>
-                <div className={`px-4 sm:px-6 py-3 border-b ${borderSubtle} flex gap-2 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden`}>
-                  {suggestionTabs.map((tab) => (
-                    <button
-                      key={tab.key}
-                      type="button"
-                      onClick={() => setSuggestionTab(tab.key)}
-                      className={`min-h-[40px] px-4 py-2 rounded-full text-sm font-medium transition-all inline-flex items-center gap-1.5 flex-shrink-0 ${
-                        suggestionTab === tab.key
-                          ? 'text-white shadow-sm'
-                          : `${innerWell} ${textBody} hover:opacity-90 border ${borderSubtle}`
-                      }`}
-                      style={suggestionTab === tab.key ? { background: primaryBtnGradient } : undefined}
-                    >
-                      {tab.label}
-                      {tab.key === 'interestRequests' && interestRequests.length > 0 && (
-                        <span
-                          className={`min-w-[18px] h-[18px] rounded-full px-1 text-[10px] font-semibold inline-flex items-center justify-center ${
-                            suggestionTab === tab.key ? 'bg-white/25 text-white' : 'text-white'
-                          }`}
-                          style={suggestionTab !== tab.key ? { background: brandMaroon } : undefined}
-                        >
-                          {interestRequests.length}
-                        </span>
-                      )}
-                    </button>
-                  ))}
+
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <header className={`sticky top-0 z-30 ${pageBg} border-b ${shellBorder} shrink-0`}>
+          <div
+            className="px-3 sm:px-4 h-14 flex items-center justify-between gap-3"
+            style={{ marginTop: 'env(safe-area-inset-top, 0px)' }}
+          >
+            <BrandNavLockup onClick={() => navigate('/home')} />
+            <div className="flex items-center gap-0.5 shrink-0">
+              <DarkModeToggle bare />
+              <NotificationsPopup />
                 </div>
-                <div className={isMatchSuggestionTab ? 'p-4 sm:p-5' : `divide-y ${divideSubtle}`}>
-                  {matchSuggestionTabKeys.includes(suggestionTab) && activeSuggestions.length === 0 && (
-                    <div className="px-6 py-12 text-center">
-                      <Heart className={`w-10 h-10 mx-auto mb-3 opacity-30 ${textBrand}`} />
-                      <p className={`text-sm ${textBody}`}>{t('home.noMatches')}</p>
                     </div>
-                  )}
+        </header>
 
-                  {isMatchSuggestionTab && (
-                    <div className="flex sm:grid sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 overflow-x-auto sm:overflow-visible pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                  {activeSuggestionsPreview.map((match, i) => {
-                      const matchUserId = match?.candidateUserId || match?.createdByUserId || match?.userId || null;
-                      const profileOnline = matchUserId ? getOnlineStatus(matchUserId) : null;
-                      const hasActiveNowSignal = Number(match?.activeMinutes ?? 1) <= 0;
-                      const hasPresenceIdentity = Boolean(matchUserId);
-                      const canUseLivePresence = profileOnline === true || (!hasPresenceIdentity && profileOnline !== false && hasActiveNowSignal);
-                      const matchActivity = formatMatchActivity(match, canUseLivePresence);
-                      const showPhoto = canShowPhoto(match.photoVisibility, match.liked || match.shortlisted || match.interestSent);
-
-                      return (
-                    <motion.div
-                      key={match.profileId || `${match.name}-${i}`}
-                      initial={{ opacity: 0, y: 16 }}
+        <main className="flex-1 overflow-y-auto overflow-x-hidden pb-[calc(3.75rem+env(safe-area-inset-bottom)+0.75rem)] lg:pb-8">
+          <div className="max-w-xl mx-auto px-4 pt-3 sm:pt-4 space-y-4">
+            <motion.section
+              initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.15 + i * 0.08 }}
-                      className={`group relative rounded-2xl overflow-hidden border border-[#E8D5A340] dark:border-[#2d3148] bg-white dark:bg-[#252a3f] shadow-[0_4px_20px_rgba(107,20,40,0.08)] dark:shadow-none hover:shadow-[0_8px_28px_rgba(107,20,40,0.14)] dark:hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] transition-all flex flex-col min-w-[260px] sm:min-w-0`}
-                    >
-                      <div
-                        className={`relative aspect-[4/5] w-full overflow-hidden cursor-pointer ${innerWell}`}
-                        onClick={() => openProfile(match.profileId, match.name, activeSuggestions, 'home-suggestions')}
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(event) => {
-                          if (event.key === 'Enter' || event.key === ' ') {
-                            event.preventDefault();
-                            openProfile(match.profileId, match.name, activeSuggestions, 'home-suggestions');
-                          }
-                        }}
-                      >
-                        {showPhoto ? (
-                          match.photo ? (
-                            <ImageWithFallback
-                              src={match.photo}
-                              alt={match.name}
-                              className="absolute inset-0 w-full h-full object-cover object-[center_20%] group-hover:scale-105 transition-transform duration-500"
-                            />
-                          ) : (
-                            <NoPhotoPlaceholder className="absolute inset-0 w-full h-full" showLabel={false} iconClassName="w-10 h-10" />
-                          )
-                        ) : (
-                          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
-                            <Lock className="w-8 h-8 text-[#C4A052]" />
-                            <p className={`text-xs sm:text-sm ${textBody}`}>{t('home.photoPrivate')}</p>
+              transition={{ duration: 0.25 }}
+              className="flex items-center justify-between gap-2.5"
+            >
+              <div className="min-w-0 flex-1 pr-1">
+                <h1 className={`${textHeading} font-semibold text-[clamp(1.15rem,4.6vw,1.45rem)] leading-tight tracking-tight whitespace-nowrap truncate`}>
+                  {greetingForHour(new Date().getHours(), greetName, t)}
+                </h1>
+                <p className={`${textBody} text-xs mt-1 truncate`}>
+                  {greetingSubtitle}
+                </p>
                           </div>
-                        )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#3D0F1A]/80 via-transparent to-transparent pointer-events-none" />
-                        {typeof match.compatibility === 'number' ? (
+
                           <div
-                            className="absolute top-2.5 left-2.5 z-[1] flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold text-white shadow-sm"
-                            style={{ background: 'rgba(196,160,82,0.92)' }}
+                className="shrink-0 inline-flex p-1 rounded-[1.15rem] bg-white dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_3px_10px_rgba(61,15,26,0.08)] gap-1"
+                role="tablist"
+                aria-label={t('home.modeSwitcher.label', { defaultValue: 'App mode' })}
                           >
-                            <Sparkles className="w-3 h-3" />
-                            {match.compatibility}% match
-                          </div>
-                        ) : null}
-                        <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 text-white pointer-events-none">
-                          <div className="flex items-end justify-between gap-2">
-                            <div className="min-w-0 flex-1">
-                              <p className="font-semibold text-base leading-tight flex items-center gap-1.5 min-w-0">
-                                <span className="truncate">
-                                  {match.name}{match.age != null ? `, ${match.age}` : ''}
-                                </span>
-                                {match.verified ? (
-                                  <BadgeCheck
-                                    className="w-4 h-4 flex-shrink-0 text-white fill-[#22C55E]"
-                                    aria-label="Verified"
-                                    title="Verified"
-                                  />
-                                ) : null}
-                              </p>
-                              {match.location ? (
-                                <div className="flex items-center gap-1 mt-1">
-                                  <MapPin className="w-3.5 h-3.5 text-white/80 flex-shrink-0" />
-                                  <span className="text-sm text-white/85 truncate">{match.location}</span>
-                                </div>
-                              ) : null}
-                            </div>
-                            {matchActivity ? (
-                              <span
-                                className={`flex-shrink-0 inline-flex items-center text-[11px] sm:text-xs px-2.5 py-1 rounded-full font-medium whitespace-nowrap self-end ${
-                                  canUseLivePresence ? 'bg-[#22C55E] text-white' : 'bg-black/40 text-white/90 backdrop-blur-sm'
-                                }`}
-                              >
-                                {matchActivity}
+                        <button
+                          type="button"
+                  role="tab"
+                  aria-selected="true"
+                  className="w-[4.35rem] rounded-[0.85rem] px-1 py-1.5 inline-flex flex-col items-center justify-center gap-0.5 text-white"
+                  style={{ background: primaryBtnGradient }}
+                >
+                  <img
+                    src={brandLogoMark}
+                    alt=""
+                    className="w-6 h-6 object-contain"
+                    width={24}
+                    height={24}
+                    decoding="async"
+                  />
+                  <span className="text-[9px] font-semibold leading-tight text-center">
+                    {t('home.modeSwitcher.matrimony', { defaultValue: 'Matrimony' })}
                               </span>
-                            ) : null}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="p-4 flex flex-col flex-1">
-                        {match.occupation ? (
-                          <p className={`text-sm truncate ${textBody} mb-3`}>
-                            <span className="inline-flex items-center gap-1.5 max-w-full">
-                              <Briefcase className="w-3.5 h-3.5 flex-shrink-0" />
-                              <span className="truncate">{match.occupation}</span>
-                            </span>
-                          </p>
-                        ) : (
-                          <div className="mb-3" />
-                        )}
-                        <div className="mt-auto" onClick={(e) => e.stopPropagation()}>
-                          {interestArm?.id === match.profileId ? (
-                            <div
-                              className={`flex w-full min-h-[44px] rounded-xl overflow-hidden border border-[#6B1428]/35 dark:border-[#E8D5A350]`}
-                            >
-                              <button
-                                type="button"
-                                disabled={pendingInterestId === match.profileId}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  clearInterestArm();
-                                }}
-                                className={`w-11 flex-shrink-0 flex items-center justify-center ${innerWell} ${textBody} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] border-r ${shellBorder} transition-colors ${
-                                  pendingInterestId === match.profileId ? 'opacity-60 cursor-not-allowed' : ''
-                                }`}
-                                aria-label="Cancel"
-                                title="Cancel"
-                              >
-                                <X className="w-4 h-4" />
                               </button>
-                              <button
+                <motion.button
                                 type="button"
-                                disabled={pendingInterestId === match.profileId}
-                                onClick={(e) => confirmArmedInterest(e, match)}
-                                className={`relative flex-1 min-h-[44px] px-2 text-sm font-semibold text-white hover:opacity-95 transition-opacity overflow-hidden ${
-                                  pendingInterestId === match.profileId ? 'opacity-60 cursor-not-allowed' : ''
-                                }`}
-                                style={{ background: primaryBtnGradient }}
-                              >
-                                <span className="relative z-10">
-                                  {pendingInterestId === match.profileId
-                                    ? (interestArm.nextActive ? 'Sending...' : 'Removing...')
-                                    : interestArm.nextActive
-                                      ? 'Sending...'
-                                      : 'Removing...'}
-                                </span>
-                                {pendingInterestId !== match.profileId && (
+                  role="tab"
+                  aria-selected="false"
+                  onClick={() => setShowWeddingSoon(true)}
+                  className="w-[4.5rem] rounded-[0.85rem] px-1 py-1.5 inline-flex flex-col items-center justify-center gap-0.5 text-[#B8860B] relative overflow-hidden"
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.92 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+                >
                                   <motion.span
-                                    key={`home-arm-${match.profileId}-${interestArm.nextActive}`}
-                                    className="absolute bottom-0 left-0 h-1 bg-white/45"
-                                    initial={{ width: '100%' }}
-                                    animate={{ width: '0%' }}
-                                    transition={{ duration: INTEREST_ARM_MS / 1000, ease: 'linear' }}
-                                  />
-                                )}
-                              </button>
+                    className="absolute inset-0 rounded-[0.85rem] bg-[#C4A052]/15"
+                    animate={{ opacity: [0.15, 0.4, 0.15] }}
+                    transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+                    aria-hidden
+                  />
+                  <DiamondRingMark className="relative z-[1]" size={26} />
+                  <span className="relative z-[1] text-[9px] font-semibold leading-tight text-center">
+                    {t('home.modeSwitcher.wedding', { defaultValue: 'Wedding' })}
+                  </span>
+                </motion.button>
                             </div>
-                          ) : (
+            </motion.section>
+
+            {error ? (
+              <div className="rounded-2xl border border-[#FCA5A5] bg-[#FEF2F2] dark:bg-[#2a1d26] dark:border-[#7f1d1d] px-3.5 py-3 text-sm text-[#B91C1C] dark:text-[#FCA5A5]">
+                {error}
+              </div>
+            ) : null}
+
+            <ProfileVerificationCard />
+
+            {showCreatorInviteBanner ? (
+              <div className={`rounded-2xl border ${shellBorder} bg-white dark:bg-[#1c1f2e] p-4`}>
+                <p className={`text-sm font-semibold ${textHeading}`}>{t('home.creatorInvite.title', { defaultValue: 'Invite pending' })}</p>
+                <p className={`text-sm mt-1 ${textBody}`}>
+                  {t('home.creatorInvite.body', {
+                    email: creatorInvite?.email || '',
+                    defaultValue: `Waiting for ${creatorInvite?.email || 'your invitee'} to join.`,
+                  })}
+                </p>
                             <button
                               type="button"
-                              disabled={pendingInterestId === match.profileId}
-                              onClick={(e) => armInterestConfirm(e, match)}
-                              className={`w-full min-h-[44px] px-3 rounded-xl text-sm font-semibold border transition-colors ${
-                                match.interestSent
-                                  ? `${innerWell} ${textBrand} border-[#E5E7EB] dark:border-[#2d3148]`
-                                  : 'text-white border-transparent hover:opacity-90'
-                              } ${pendingInterestId === match.profileId ? 'opacity-60 cursor-not-allowed' : ''}`}
-                              style={match.interestSent ? undefined : { background: primaryBtnGradient }}
-                            >
-                              {pendingInterestId === match.profileId
-                                ? 'Updating...'
-                                : match.interestSent
-                                  ? t('home.interestSent')
-                                  : t('home.sendInterest')}
+                  onClick={() => void handleResendInvite()}
+                  disabled={resendingInvite}
+                  className={`mt-3 text-sm font-semibold ${textBrand} disabled:opacity-60`}
+                >
+                  {resendingInvite
+                    ? t('home.creatorInvite.resending', { defaultValue: 'Resending…' })
+                    : t('home.creatorInvite.resend', { defaultValue: 'Resend invite' })}
                             </button>
-                          )}
                         </div>
-                      </div>
-                    </motion.div>
-                      );
-                  })}
-                    </div>
-                  )}
+            ) : null}
 
-                  {suggestionTab === 'interestRequests' && interestRequestsPreview.length === 0 && (
-                    <div className="px-6 py-10 text-center">
-                      <div className="w-14 h-14 rounded-full mx-auto mb-3 flex items-center justify-center bg-[#6B142812] dark:bg-[#6B142830]">
-                        <Heart className={`w-6 h-6 ${textBrand}`} />
-                      </div>
-                      <p className={`text-sm sm:text-base ${textBody}`}>{t('home.interestRequests.empty')}</p>
+            {aiTip?.kind === 'biodata' ? renderAiSuggestionCard(aiTip) : null}
+
+            {showJourney ? (
+            <section className="space-y-2">
+              <div className="flex items-center justify-between px-0.5">
+                <h2 className={`text-sm font-semibold ${textHeading}`}>
+                  {t('home.journey.title', { defaultValue: 'Continue your journey' })}
+                </h2>
                       <button
                         type="button"
                         onClick={() => navigate('/profile/me/edit')}
-                        className={`mt-3 min-h-[40px] px-3 text-sm font-semibold hover:underline ${textBrand}`}
+                  className={`text-xs font-semibold inline-flex items-center gap-0.5 ${textBrand}`}
                       >
-                        {t('home.interestRequests.improveVisibility')}
+                  {t('home.journey.view', { defaultValue: 'View journey' })}
+                  <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                  )}
-
-                  {suggestionTab === 'interestRequests' && interestRequestsPreview.length > 0 && (
-                    <div className="flex sm:grid sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 overflow-x-auto sm:overflow-visible pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                      {interestRequestsPreview.map((request, i) => {
-                        const requestUserId = request?.candidateUserId || request?.createdByUserId || request?.userId || null;
-                        const requestOnline = requestUserId ? getOnlineStatus(requestUserId) : null;
-                        const requestActivity = formatRequestActivity(request, requestOnline === true);
-                        const showPhoto = canShowPhoto(request.photoVisibility, false);
-                        const busy = pendingRequestId === request.profileId;
-
+              <div className={`rounded-2xl border ${shellBorder} bg-white dark:bg-[#1c1f2e] px-3 py-4`}>
+                <div className="flex items-start justify-between gap-1">
+                  {journeySteps.map((step, index) => {
+                    const Icon = step.icon;
+                    const isNext = index === journeyNextIndex;
                         return (
-                          <motion.div
-                            key={`${request.profileId}-${request.receivedAt}`}
-                            initial={{ opacity: 0, y: 16 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.15 + i * 0.08 }}
-                            className="group relative rounded-2xl overflow-hidden border border-[#E8D5A340] dark:border-[#2d3148] bg-white dark:bg-[#252a3f] shadow-[0_4px_20px_rgba(107,20,40,0.08)] dark:shadow-none hover:shadow-[0_8px_28px_rgba(107,20,40,0.14)] dark:hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] transition-all flex flex-col min-w-[260px] sm:min-w-0"
-                          >
-                            <div
-                              className={`relative aspect-[4/5] w-full overflow-hidden cursor-pointer ${innerWell}`}
-                              onClick={() => openProfile(request.profileId, request.name, interestRequests, 'home-interests')}
-                              role="button"
-                              tabIndex={0}
-                              onKeyDown={(event) => {
-                                if (event.key === 'Enter' || event.key === ' ') {
-                                  event.preventDefault();
-                                  openProfile(request.profileId, request.name, interestRequests, 'home-interests');
-                                }
-                              }}
-                            >
-                              {showPhoto ? (
-                                request.photo ? (
-                                  <ImageWithFallback
-                                    src={request.photo}
-                                    alt={request.name}
-                                    className="absolute inset-0 w-full h-full object-cover object-[center_20%] group-hover:scale-105 transition-transform duration-500"
-                                  />
-                                ) : (
-                                  <NoPhotoPlaceholder className="absolute inset-0 w-full h-full" showLabel={false} iconClassName="w-10 h-10" />
-                                )
-                              ) : (
-                                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
-                                  <Lock className="w-8 h-8 text-[#C4A052]" />
-                                  <p className={`text-xs sm:text-sm ${textBody}`}>{t('home.photoPrivate')}</p>
-                                </div>
-                              )}
-                              <div className="absolute inset-0 bg-gradient-to-t from-[#3D0F1A]/80 via-transparent to-transparent pointer-events-none" />
-                              <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 text-white pointer-events-none">
-                                <div className="flex items-end justify-between gap-2">
-                                  <div className="min-w-0 flex-1">
-                                    <p className="font-semibold text-base leading-tight flex items-center gap-1.5 min-w-0">
-                                      <span className="truncate">
-                                        {request.name}{request.age != null ? `, ${request.age}` : ''}
-                                      </span>
-                                      {request.verified ? (
-                                        <BadgeCheck
-                                          className="w-4 h-4 flex-shrink-0 text-white fill-[#22C55E]"
-                                          aria-label="Verified"
-                                          title="Verified"
+                      <div key={step.key} className="flex-1 min-w-0 flex flex-col items-center text-center relative">
+                        {index < journeySteps.length - 1 ? (
+                          <span
+                            className={`absolute top-[18px] left-[calc(50%+14px)] right-[calc(-50%+14px)] h-px border-t border-dashed ${
+                              step.done ? 'border-[#6B1428]/45 dark:border-[#E8D5A3]/50' : 'border-[#E8DDD4] dark:border-[#414861]'
+                            }`}
+                            aria-hidden
                                         />
                                       ) : null}
-                                    </p>
-                                    {request.location ? (
-                                      <div className="flex items-center gap-1 mt-1">
-                                        <MapPin className="w-3.5 h-3.5 text-white/80 flex-shrink-0" />
-                                        <span className="text-sm text-white/85 truncate">{request.location}</span>
-                                      </div>
-                                    ) : null}
-                                  </div>
-                                  {requestActivity ? (
                                     <span
-                                      className={`flex-shrink-0 inline-flex items-center text-[11px] sm:text-xs px-2.5 py-1 rounded-full font-medium whitespace-nowrap self-end ${
-                                        requestOnline ? 'bg-[#22C55E] text-white' : 'bg-black/40 text-white/90 backdrop-blur-sm'
-                                      }`}
-                                    >
-                                      {requestActivity}
+                          className={`relative z-[1] w-9 h-9 rounded-full inline-flex items-center justify-center border ${
+                            step.done
+                              ? 'text-white border-transparent'
+                              : isNext
+                                ? 'text-[#6B1428] dark:text-[#E8D5A3] border-[#6B1428]/40 dark:border-[#E8D5A3]/40 bg-[#FDF8F3] dark:bg-[#252a3f]'
+                                : `${innerWell} border-[#E8DDD4] dark:border-[#414861] ${textBody}`
+                          }`}
+                          style={step.done ? { background: primaryBtnGradient } : undefined}
+                        >
+                          {step.done ? <Check className="w-4 h-4" strokeWidth={2.5} /> : <Icon className="w-4 h-4" />}
                                     </span>
-                                  ) : null}
+                        <p className={`mt-2 text-[10px] leading-tight font-medium px-0.5 ${
+                          step.done || isNext ? textHeading : textBody
+                        }`}>
+                          {step.label}
+                        </p>
                                 </div>
+                    );
+                  })}
                               </div>
                             </div>
-                            <div className="p-4 flex flex-col flex-1">
-                              {request.occupation ? (
-                                <p className={`text-sm truncate ${textBody} mb-3`}>
-                                  <span className="inline-flex items-center gap-1.5 max-w-full">
-                                    <Briefcase className="w-3.5 h-3.5 flex-shrink-0" />
-                                    <span className="truncate">{request.occupation}</span>
-                                  </span>
-                                </p>
-                              ) : (
-                                <div className="mb-3" />
-                              )}
-                              <div className="mt-auto flex gap-2" onClick={(e) => e.stopPropagation()}>
+            </section>
+            ) : null}
+
+            <section className="space-y-2">
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <h2 className={`text-base font-semibold ${textHeading} inline-flex items-center gap-1.5`}>
+                  <Sparkles className="w-4 h-4 text-[#B8860B]" />
+                  {t('home.todayChoice.title', { defaultValue: "Today's pick for you" })}
+                </h2>
                                 <button
                                   type="button"
-                                  onClick={(event) => handleDenyRequest(event, request)}
-                                  disabled={busy}
-                                  className={`flex-1 min-h-[44px] px-3 rounded-xl text-sm font-semibold border transition-colors ${
-                                    busy
-                                      ? 'opacity-60 cursor-not-allowed'
-                                      : `${innerWell} ${textBody} ${shellBorder} hover:opacity-90`
-                                  }`}
-                                >
-                                  {t('home.interestRequests.deny')}
+                  onClick={() => navigate('/search')}
+                  className={`text-sm font-semibold inline-flex items-center gap-0.5 ${textBrand}`}
+                >
+                  {t('home.discoverMore', { defaultValue: 'Discover' })}
+                  <ChevronRight className="w-4 h-4" />
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={(event) => handleAcceptRequest(event, request)}
-                                  disabled={busy}
-                                  className={`flex-[1.4] min-h-[44px] px-3 rounded-xl text-sm font-semibold text-white transition-opacity ${
-                                    busy ? 'opacity-60 cursor-not-allowed' : 'hover:opacity-90'
-                                  }`}
-                                  style={{ background: primaryBtnGradient }}
-                                >
-                                  {busy ? '...' : t('home.interestRequests.accept')}
-                                </button>
-                              </div>
-                            </div>
-                          </motion.div>
-                        );
-                      })}
-                    </div>
-                  )}
+              </div>
 
-                  {suggestionTab === 'acceptedRequests' && acceptedRequestsPreview.length === 0 && (
-                    <div className={`px-6 py-8 text-sm sm:text-base ${textBody}`}>
-                      {t('home.acceptedRequests.empty')}
-                    </div>
-                  )}
+              {loading ? (
+                <div className="w-full h-[200px] rounded-2xl bg-[#EFE6DC] dark:bg-[#252a3f] animate-pulse" />
+              ) : !todayChoice ? (
+                <div className={`rounded-2xl border ${shellBorder} bg-white dark:bg-[#1c1f2e] px-5 py-8 text-center`}>
+                  <Heart className={`w-7 h-7 mx-auto mb-2.5 opacity-40 ${textBrand}`} />
+                  <p className={`text-sm font-medium ${textHeading}`}>{t('home.noMatches')}</p>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/search')}
+                    className={`mt-3 text-sm font-semibold ${textBrand}`}
+                  >
+                    {t('home.discoverMore', { defaultValue: 'Discover people' })}
+                  </button>
+                </div>
+              ) : (
+                <motion.article
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`rounded-2xl border ${shellBorder} bg-white dark:bg-[#1c1f2e] overflow-hidden shadow-[0_8px_22px_rgba(61,15,26,0.06)]`}
+                >
+                  <div className="p-3 flex gap-3.5">
+                    <button
+                      type="button"
+                      className={`relative w-[132px] h-[172px] sm:w-[140px] sm:h-[184px] rounded-xl overflow-hidden shrink-0 ${innerWell}`}
+                      onClick={() => openProfile(todayChoice.profileId, todayChoice.name, [todayChoice], 'home-today')}
+                      aria-label={todayChoice.name}
+                    >
+                      {canShowPhoto(todayChoice.photoVisibility, todayChoice.liked || todayChoice.shortlisted || todayChoice.interestSent) ? (
+                        todayChoice.photo ? (
+                          <ImageWithFallback src={todayChoice.photo} alt="" className="absolute inset-0 w-full h-full object-cover object-[center_18%]" />
+                        ) : (
+                          <NoPhotoPlaceholder className="absolute inset-0 w-full h-full" showLabel={false} iconClassName="w-8 h-8" />
+                        )
+                      ) : (
+                        <span className="absolute inset-0 flex items-center justify-center">
+                          <Lock className="w-6 h-6 text-[#C4A052]" />
+                        </span>
+                      )}
+                      {typeof todayChoice.compatibility === 'number' ? (
+                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[11px] font-bold text-[#E8D5A3] bg-black/45 backdrop-blur-sm">
+                          {Math.round(todayChoice.compatibility)}%
+                        </span>
+                      ) : null}
+                    </button>
 
-                  {suggestionTab === 'acceptedRequests' && acceptedRequestsPreview.length > 0 && (
-                    <div className="flex sm:grid sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 overflow-x-auto sm:overflow-visible pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                      {acceptedRequestsPreview.map((request, i) => {
-                        const likeAction = `${request.profileId}:LIKE`;
-                        const shortlistAction = `${request.profileId}:SHORTLIST`;
-                        const revokeAction = `${request.profileId}:INTEREST`;
-                        const requestUserId = request?.candidateUserId || request?.createdByUserId || request?.userId || null;
-                        const requestOnline = requestUserId ? getOnlineStatus(requestUserId) : null;
-                        const requestActivity = formatRequestActivity(request, requestOnline === true);
-                        const showPhoto = canShowPhoto(request.photoVisibility, true);
-                        const isBusy = Boolean(pendingAcceptedAction) && (
-                          pendingAcceptedAction === likeAction ||
-                          pendingAcceptedAction === shortlistAction ||
-                          pendingAcceptedAction === revokeAction
-                        );
-
+                    <div className="min-w-0 flex-1 flex flex-col self-stretch">
+                      {(() => {
+                        const managedBy = formatManagedByLabel(todayChoice);
+                        const city = formatCityLabel(todayChoice.location);
+                        const heightLabel = formatHeightLabel(todayChoice.height);
+                        const occupationLine = [todayChoice.occupation, todayChoice.companyName]
+                          .filter(Boolean)
+                          .join(' · ');
                         return (
-                          <motion.div
-                            key={`${request.profileId}-${request.acceptedAt}`}
-                            initial={{ opacity: 0, y: 16 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.15 + i * 0.08 }}
-                            className="group relative rounded-2xl overflow-hidden border border-[#E8D5A340] dark:border-[#2d3148] bg-white dark:bg-[#252a3f] shadow-[0_4px_20px_rgba(107,20,40,0.08)] dark:shadow-none hover:shadow-[0_8px_28px_rgba(107,20,40,0.14)] dark:hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] transition-all flex flex-col min-w-[260px] sm:min-w-0"
-                          >
-                            <div
-                              className={`relative aspect-[4/5] w-full overflow-hidden cursor-pointer ${innerWell}`}
-                              onClick={() => openProfile(request.profileId, request.name, acceptedRequests, 'home-accepted')}
-                              role="button"
-                              tabIndex={0}
-                              onKeyDown={(event) => {
-                                if (event.key === 'Enter' || event.key === ' ') {
-                                  event.preventDefault();
-                                  openProfile(request.profileId, request.name, acceptedRequests, 'home-accepted');
-                                }
-                              }}
+                          <>
+                            <button
+                              type="button"
+                              className="text-left min-w-0 w-full"
+                              onClick={() => openProfile(todayChoice.profileId, todayChoice.name, [todayChoice], 'home-today')}
                             >
-                              {showPhoto ? (
-                                request.photo ? (
-                                  <ImageWithFallback
-                                    src={request.photo}
-                                    alt={request.name}
-                                    className="absolute inset-0 w-full h-full object-cover object-[center_20%] group-hover:scale-105 transition-transform duration-500"
-                                  />
-                                ) : (
-                                  <NoPhotoPlaceholder className="absolute inset-0 w-full h-full" showLabel={false} iconClassName="w-10 h-10" />
-                                )
-                              ) : (
-                                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
-                                  <Lock className="w-8 h-8 text-[#C4A052]" />
-                                  <p className={`text-xs sm:text-sm ${textBody}`}>{t('home.photoPrivate')}</p>
-                                </div>
-                              )}
-                              <div className="absolute inset-0 bg-gradient-to-t from-[#3D0F1A]/80 via-transparent to-transparent pointer-events-none" />
-                              <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 text-white pointer-events-none">
-                                <div className="flex items-end justify-between gap-2">
-                                  <div className="min-w-0 flex-1">
-                                    <p className="font-semibold text-base leading-tight flex items-center gap-1.5 min-w-0">
-                                      <span className="truncate">
-                                        {request.name}{request.age != null ? `, ${request.age}` : ''}
-                                      </span>
-                                      {request.verified ? (
-                                        <BadgeCheck
-                                          className="w-4 h-4 flex-shrink-0 text-white fill-[#22C55E]"
-                                          aria-label="Verified"
-                                          title="Verified"
-                                        />
-                                      ) : null}
-                                    </p>
-                                    {request.location ? (
-                                      <div className="flex items-center gap-1 mt-1">
-                                        <MapPin className="w-3.5 h-3.5 text-white/80 flex-shrink-0" />
-                                        <span className="text-sm text-white/85 truncate">{request.location}</span>
-                                      </div>
-                                    ) : null}
-                                  </div>
-                                  {requestActivity ? (
-                                    <span
-                                      className={`flex-shrink-0 inline-flex items-center text-[11px] sm:text-xs px-2.5 py-1 rounded-full font-medium whitespace-nowrap self-end ${
-                                        requestOnline ? 'bg-[#22C55E] text-white' : 'bg-black/40 text-white/90 backdrop-blur-sm'
-                                      }`}
-                                    >
-                                      {requestActivity}
-                                    </span>
-                                  ) : null}
-                                </div>
-                              </div>
-                            </div>
-                            <div className="p-4 flex flex-col flex-1">
-                              {request.occupation ? (
-                                <p className={`text-sm truncate ${textBody} mb-3`}>
-                                  <span className="inline-flex items-center gap-1.5 max-w-full">
-                                    <Briefcase className="w-3.5 h-3.5 flex-shrink-0" />
-                                    <span className="truncate">{request.occupation}</span>
-                                  </span>
+                              <p className={`w-full text-[15px] font-semibold leading-tight ${textHeading} flex items-center gap-1.5 min-w-0`}>
+                                <span className="truncate min-w-0">
+                                  {todayChoice.name}{todayChoice.age != null ? `, ${todayChoice.age}` : ''}
+                                </span>
+                                <span
+                                  className="shrink-0 inline-flex items-center justify-center"
+                                  aria-label={todayChoice.verified ? 'Verified' : 'Not verified'}
+                                >
+                                  {todayChoice.verified ? (
+                                    <BadgeCheck className="w-5 h-5 text-white fill-[#22C55E]" strokeWidth={2} aria-hidden="true" />
+                                  ) : (
+                                    <ShieldAlert className="w-5 h-5 text-white fill-[#EF4444]" strokeWidth={2} aria-hidden="true" />
+                                  )}
+                                </span>
+                              </p>
+
+                              {heightLabel ? (
+                                <p className={`mt-1.5 w-full text-[12px] truncate ${textBody} flex items-center gap-1.5`}>
+                                  <Ruler className={`w-3.5 h-3.5 shrink-0 ${textBrand}`} />
+                                  <span className="truncate">{heightLabel}</span>
                                 </p>
-                              ) : (
-                                <div className="mb-3" />
-                              )}
-                              <div className="mt-auto space-y-2" onClick={(e) => e.stopPropagation()}>
-                                {role !== 'CREATOR' && (
+                              ) : null}
+
+                              <p className={`mt-1 w-full text-[12px] truncate ${textBody} flex items-center gap-1.5`}>
+                                <Users className={`w-3.5 h-3.5 shrink-0 ${textBrand}`} />
+                                <span className="truncate">{managedBy}</span>
+                              </p>
+
+                              {occupationLine ? (
+                                <p className={`mt-1 w-full text-[12px] truncate ${textBody} flex items-center gap-1.5`}>
+                                  <Briefcase className={`w-3.5 h-3.5 shrink-0 ${textBrand}`} />
+                                  <span className="truncate">{occupationLine}</span>
+                                </p>
+                              ) : null}
+
+                              {city ? (
+                                <p className={`mt-1 w-full text-[12px] truncate ${textBody} flex items-center gap-1.5`}>
+                                  <MapPin className={`w-3.5 h-3.5 shrink-0 ${textBrand}`} />
+                                  <span className="truncate">{city}</span>
+                                </p>
+                              ) : null}
+                            </button>
+
+                            <div className="mt-auto pt-2.5 w-full">
+                              {interestArm?.id === todayChoice.profileId ? (
+                                <div className="w-full flex h-9 rounded-full overflow-hidden border border-[#6B1428]/30 dark:border-[#E8D5A3]/25 shadow-[0_4px_12px_rgba(107,20,40,0.14)]">
                                   <button
                                     type="button"
                                     onClick={(event) => {
                                       event.stopPropagation();
-                                      navigate(`/chat/${request.profileId}`);
+                                      clearInterestArm();
                                     }}
-                                    disabled={isBusy}
-                                    className={`w-full min-h-[44px] rounded-xl text-sm font-semibold text-white inline-flex items-center justify-center gap-2 transition-opacity ${
-                                      isBusy ? 'opacity-60 cursor-not-allowed' : 'hover:opacity-90'
-                                    }`}
+                                    className={`w-10 shrink-0 inline-flex items-center justify-center ${innerWell}`}
+                                    aria-label="Cancel"
+                                  >
+                                    <X className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={(event) => confirmArmedInterest(event, todayChoice)}
+                                    disabled={pendingInterestId === todayChoice.profileId}
+                                    className="flex-1 text-[12px] font-semibold text-white inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
                                     style={{ background: primaryBtnGradient }}
                                   >
-                                    <MessageCircle className="w-4 h-4" />
-                                    {t('home.acceptedRequests.chat')}
-                                  </button>
-                                )}
-                                <div className="flex items-center gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={(event) => handleAcceptedShortlist(event, request)}
-                                    disabled={isBusy}
-                                    title={request.shortlisted ? t('home.acceptedRequests.removeShortlist') : t('home.acceptedRequests.shortlist')}
-                                    className={`flex-1 min-h-[40px] rounded-xl text-sm font-medium transition-colors inline-flex items-center justify-center ${
-                                      request.shortlisted
-                                        ? 'bg-[#F59E0B] text-white'
-                                        : 'bg-[#F59E0B15] text-[#B45309] hover:bg-[#F59E0B] hover:text-white'
-                                    } ${isBusy ? 'opacity-60 cursor-not-allowed' : ''}`}
-                                  >
-                                    <BookmarkPlus className="w-4 h-4" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={(event) => openRevokeConfirm(event, request)}
-                                    disabled={isBusy}
-                                    title={t('home.acceptedRequests.revokeInterest')}
-                                    className={`flex-1 min-h-[40px] rounded-xl text-sm font-medium transition-colors inline-flex items-center justify-center ${
-                                      isBusy
-                                        ? 'bg-[#E5E7EB] dark:bg-[#2d3148] text-[#9CA3AF] cursor-not-allowed'
-                                        : 'bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEE2E2]'
-                                    }`}
-                                  >
-                                    <Ban className="w-4 h-4" />
+                                    <Handshake className="w-3.5 h-3.5" strokeWidth={2} />
+                                    {pendingInterestId === todayChoice.profileId
+                                      ? t('home.updating', { defaultValue: 'Updating…' })
+                                      : t('home.confirmInterest', { defaultValue: 'Confirm' })}
                                   </button>
                                 </div>
-                              </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={(event) => armInterestConfirm(event, todayChoice)}
+                                  disabled={pendingInterestId === todayChoice.profileId}
+                                  className={`w-full h-9 rounded-full text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-60 transition-transform active:scale-[0.98] ${
+                                    todayChoice.interestSent
+                                      ? 'border border-[#22C55E]/35 bg-[#ECFDF3] dark:bg-[#163227] text-[#166534] dark:text-[#86EFAC]'
+                                      : 'text-white shadow-[0_4px_12px_rgba(107,20,40,0.16)]'
+                                  }`}
+                                  style={!todayChoice.interestSent ? { background: primaryBtnGradient } : undefined}
+                                >
+                                  <Handshake className="w-3.5 h-3.5" strokeWidth={2} />
+                                  {pendingInterestId === todayChoice.profileId
+                                    ? t('home.updating', { defaultValue: 'Updating…' })
+                                    : todayChoice.interestSent
+                                      ? t('home.interestSent', { defaultValue: 'Interest sent' })
+                                      : t('home.sendInterest', { defaultValue: 'Send interest' })}
+                                </button>
+                              )}
                             </div>
-                          </motion.div>
+                          </>
                         );
-                      })}
+                      })()}
                     </div>
-                  )}
-                </div>
-              </div>
+                  </div>
+                </motion.article>
+              )}
+            </section>
 
-              {/* Premium — content-sized, does not stretch to fill column height */}
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="shrink-0 rounded-2xl p-5 sm:p-6 relative overflow-hidden shadow-[0_4px_16px_rgba(107,20,40,0.15)]"
-                style={{ background: premiumGradient }}
-              >
-                <div className="absolute top-0 right-0 w-32 h-32 rounded-full opacity-20" style={{ background: brandGoldLight, transform: 'translate(30%, -30%)' }} />
-                <div className="absolute bottom-0 left-0 w-24 h-24 rounded-full opacity-10" style={{ background: brandGoldLight, transform: 'translate(-30%, 30%)' }} />
-                <div className="relative flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-6">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2.5 mb-2">
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-white/10">
-                        <Crown className="w-5 h-5 text-[#E8D5A3]" />
+            {aiTip?.kind === 'photos' ? renderAiSuggestionCard(aiTip) : null}
+
+            <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className={`rounded-2xl border ${shellBorder} bg-white dark:bg-[#1c1f2e] px-3.5 py-3.5`}>
+                <div className="flex items-start gap-2.5">
+                  <span className={`w-8 h-8 rounded-full inline-flex items-center justify-center shrink-0 ${innerWell}`}>
+                    <Lightbulb className={`w-4 h-4 ${textBrand}`} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className={`text-[11px] font-medium ${textBody}`}>{dailyTip.title}</p>
+                    <p className={`text-sm leading-snug mt-0.5 ${textHeading}`}>{dailyTip.body}</p>
                       </div>
-                      <h3 className="text-base sm:text-lg font-semibold text-white">{t('home.premium.title')}</h3>
                     </div>
-                    <p className="text-sm text-[#E8D5A3]/90 leading-relaxed max-w-xl">
-                      {t('home.premium.description')}
-                    </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/settings')}
-                    className="w-full sm:w-auto sm:min-w-[11rem] h-11 px-6 rounded-xl text-sm font-semibold transition-colors hover:bg-[#F5EDE4] shrink-0"
-                    style={{ background: brandGoldLight, color: brandMaroonDeep }}
-                  >
-                    {t('home.premium.cta')}
-                  </button>
+              <div className={`rounded-2xl border ${shellBorder} bg-white dark:bg-[#1c1f2e] px-3.5 py-3.5`}>
+                <div className="flex items-start gap-2.5">
+                  <span className={`w-8 h-8 rounded-full inline-flex items-center justify-center shrink-0 ${innerWell}`}>
+                    <TrendingUp className={`w-4 h-4 ${textBrand}`} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className={`text-[11px] font-medium ${textBody}`}>{weeklyInsight.title}</p>
+                    <p className={`text-sm leading-snug mt-0.5 ${textHeading}`}>{weeklyInsight.body}</p>
+                    {weeklyInsight.meta ? (
+                      <p className={`text-[11px] mt-1.5 ${textBody}`}>{weeklyInsight.meta}</p>
+                    ) : null}
                 </div>
-              </motion.div>
             </div>
+              </div>
+            </section>
 
-            {/* Right sidebar widgets — consistent gap, no mt-auto push */}
-            <div className="lg:col-span-1 order-2 flex flex-col gap-4 min-w-0">
-
-              {/* Who viewed you */}
-              <div className={`${boxCard} p-4 sm:p-5`}>
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <div className="flex items-center gap-2">
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#C4A05218] dark:bg-[#C4A05225]">
-                      <Eye className={`w-5 h-5 ${textAccent}`} />
+            {recentActivities.length > 0 ? (
+              <section className="space-y-2">
+                <div className="flex items-center justify-between px-0.5">
+                  <h2 className={`text-sm font-semibold ${textHeading}`}>
+                    {t('home.activity.title', { defaultValue: 'Recent activity' })}
+                  </h2>
                     </div>
-                    <h3 className={`text-base font-semibold ${textHeading}`}>{t('home.profileVisitors.title')}</h3>
+                <div className={`rounded-2xl border ${shellBorder} bg-white dark:bg-[#1c1f2e] px-3.5 py-2`}>
+                  {recentActivities.map((item, index) => {
+                    const { Icon, tone } = activityIconMeta(item.kind);
+                    const row = (
+                      <>
+                        <span className="relative shrink-0 flex flex-col items-center">
+                          <span className={`w-8 h-8 rounded-full inline-flex items-center justify-center ${tone}`}>
+                            <Icon className="w-3.5 h-3.5" />
+                          </span>
+                          {index < recentActivities.length - 1 ? (
+                            <span className="w-px flex-1 min-h-[12px] mt-1 bg-[#E8DDD4] dark:bg-[#2d3148]" aria-hidden />
+                          ) : null}
+                        </span>
+                        <div className="min-w-0 flex-1 pb-3.5 pt-1">
+                          <p className={`text-sm leading-snug ${textHeading}`}>{item.text}</p>
+                          <p className={`text-[11px] mt-0.5 ${textBody}`}>{item.time}</p>
                   </div>
-                  {profileVisitors.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => { setVisitorsModalPage(1); setViewAllModal('visitors'); }}
-                      className={`text-sm font-medium inline-flex items-center gap-0.5 hover:underline ${textBrand}`}
-                    >
-                      {t('home.viewAll')} <ChevronRight className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-                {profileVisitors.length === 0 ? (
-                  <p className={`text-sm ${textBody}`}>{t('home.profileVisitors.empty')}</p>
-                ) : (
-                  <div className="flex flex-col gap-2">
-                    {profileVisitorsPreview.map((visitor) => {
-                      const visitorPhotoVisible = canShowPhoto(visitor.photoVisibility, visitor.liked || visitor.shortlisted || visitor.interestSent);
+                      </>
+                    );
+                    if (item.onClick) {
                       return (
-                        <div
-                          key={`${visitor.profileId}-${visitor.viewedAt}`}
-                          className={`w-full flex items-center gap-3 p-3 rounded-xl ${innerWell}`}
-                        >
-                          {visitorPhotoVisible && visitor.photo ? (
-                            <ImageWithFallback src={visitor.photo} alt={visitor.name} className="w-11 h-11 rounded-full object-cover flex-shrink-0 ring-2 ring-[#E8D5A3]/30 dark:ring-[#C4A052]/30" />
-                          ) : (
-                            <div className="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 bg-[#C4A05220]">
-                              <Lock className={`w-4 h-4 ${textAccent}`} />
-                            </div>
-                          )}
-                          <div className="min-w-0 flex-1">
-                            <p className={`text-sm sm:text-base font-medium truncate ${textHeading}`}>
-                              {visitor.name}{visitor.age ? `, ${visitor.age}` : ''}
-                            </p>
-                            <p className={`text-xs sm:text-sm truncate ${textAccent}`}>{formatViewedAt(visitor.viewedAt, t)}</p>
-                            {!visitorPhotoVisible && (
-                              <p className={`text-xs mt-0.5 ${textBody}`}>{t('home.profileVisitors.photoPrivate')}</p>
-                            )}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => openProfile(visitor.profileId, visitor.name, profileVisitors, 'home-visitors')}
-                            className="min-h-[40px] px-3 rounded-xl text-sm font-semibold text-white shrink-0"
-                            style={{ background: primaryBtnGradient }}
-                          >
-                            {t('home.profileVisitors.view')}
-                          </button>
+                    <button
+                          key={item.key}
+                      type="button"
+                          onClick={item.onClick}
+                          className={`w-full flex items-stretch gap-3 text-left rounded-xl ${hoverRow}`}
+                    >
+                          {row}
+                    </button>
+                      );
+                    }
+                      return (
+                      <div key={item.key} className="flex items-stretch gap-3">
+                        {row}
                         </div>
                       );
                     })}
                   </div>
-                )}
-              </div>
+              </section>
+            ) : null}
 
-              {/* How you're doing */}
-              <div className={`${boxCard} p-4 sm:p-5`}>
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#6B142812] dark:bg-[#6B142830]">
-                    <BarChart3 className={`w-5 h-5 ${textBrand}`} />
+            <div className="sm:hidden flex items-center justify-center pb-3 pt-1">
+              <LanguageToggle />
                   </div>
-                  <h3 className={`text-base font-semibold ${textHeading}`}>{t('home.profileAnalytics.title')}</h3>
                 </div>
-                <div className="flex items-end gap-3 mb-3">
-                  <p className={`text-3xl font-bold ${textBrand}`}>{profileAnalytics?.weeklyViews ?? 0}</p>
-                  <p className={`text-sm pb-1 ${textBody}`}>{t('home.profileAnalytics.weeklyViews')}</p>
-                </div>
-                <p className={`text-sm leading-relaxed ${textBody}`}>{analyticsTip}</p>
-              </div>
-
-              {/* Profile Strength */}
-              {profileScore < 100 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.25 }}
-                  className={`${boxCard} p-4 sm:p-5`}
-                >
-                  <h2 className={`text-base font-semibold mb-3 ${textHeading}`}>{t('home.profileStrength')}</h2>
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className="relative w-16 h-16 flex-shrink-0">
-                      <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
-                        <circle cx="50" cy="50" r="40" fill="none" className="stroke-[#E8D5A3] dark:stroke-[#2d3148]" strokeWidth="8" />
-                        <circle
-                          cx="50" cy="50" r="40" fill="none"
-                          className="stroke-[#6B1428] dark:stroke-[#E8D5A3]"
-                          strokeWidth="8"
-                          strokeDasharray="251.2"
-                          strokeDashoffset={251.2 - (251.2 * profileScore) / 100}
-                          strokeLinecap="round"
-                        />
-                      </svg>
-                      <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className={`text-sm font-bold ${textBrand}`}>{profileScore}%</span>
-                      </div>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className={`text-sm font-medium ${textHeading}`}>{profileVisibilityLabel}</p>
-                      <p className={`text-xs mt-0.5 ${textBody}`}>{t('home.profileStrengthPotential')}</p>
-                    </div>
-                  </div>
-                  {completeness.map((item) => (
-                    <div key={item.key} className="flex items-center justify-between py-1.5 gap-2">
-                      <span className={`text-sm ${textBody}`}>{t(`home.completeness.${item.key}`)}</span>
-                      {item.done ? (
-                        <span className="text-sm font-medium text-[#22C55E]">{t('home.done')}</span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => openEditStep(item)}
-                          className={`text-sm font-medium transition-colors ${textAccent}`}
-                        >
-                          {t('home.add')}
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                  <button
-                    onClick={() => navigate('/profile/me/edit')}
-                    className="mt-2 w-full min-h-[44px] rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-90"
-                    style={{ background: primaryBtnGradient }}
-                  >
-                    {t('home.editProfile')}
-                  </button>
-                </motion.div>
-              )}
-
-              {/* Recent Activity — compact secondary */}
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.35 }}
-                className={`${boxCard} p-4 sm:p-5`}
-              >
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <div className="flex items-center gap-2">
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#C4A05218] dark:bg-[#C4A05225]">
-                      <Timer className={`w-5 h-5 ${textAccent}`} />
-                    </div>
-                    <h2 className={`text-base font-semibold ${textHeading}`}>{t('home.recentActivity')}</h2>
-                  </div>
-                  {activities.length > recentActivityPreviewLimit && (
-                    <button
-                      type="button"
-                      onClick={() => setViewAllModal('activity')}
-                      className={`text-sm font-medium inline-flex items-center gap-0.5 hover:underline ${textBrand}`}
-                    >
-                      {t('home.viewAll')} <ChevronRight className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-                <div className="flex flex-col gap-2">
-                  {activities.length === 0 && (
-                    <p className={`text-sm ${textBody}`}>{t('home.noActivities')}</p>
-                  )}
-                  {activitiesPreview.map((act, i) => (
-                    <div key={i} className={`flex items-start gap-3 p-3 rounded-xl ${hoverRow} transition-colors`}>
-                      <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 bg-[#6B142812] dark:bg-[#6B142830]">
-                        <Heart className={`w-4 h-4 ${textBrand}`} />
-                      </div>
-                      <div className="min-w-0">
-                        <p className={`text-sm leading-snug ${textHeading}`}>{act.text}</p>
-                        <p className={`text-sm mt-0.5 ${textAccent}`}>{formatFriendlyActivityTime(act.time, act.at || act.createdAt, t)}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            </div>
-          </div>
-          </div>
         </main>
-      </div>
+              </div>
+
       <AppNavbar />
 
       <AnimatePresence>
-        {Boolean(viewAllModal) && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.15 }}
-              className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] w-full max-w-2xl max-h-[80vh] overflow-hidden"
+        {showWeddingSoon ? (
+          <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <motion.button
+              type="button"
+              aria-label="Close"
+              className="absolute inset-0 bg-[#1A0A10]/55 backdrop-blur-[2px]"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowWeddingSoon(false)}
+            />
+                <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="wedding-soon-title"
+              initial={{ opacity: 0, y: 40, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 28, scale: 0.98 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+              className="relative w-full max-w-md overflow-hidden rounded-t-[1.75rem] sm:rounded-[1.75rem] border border-[#E8D5A3]/70 dark:border-[#C4A052]/35 shadow-[0_24px_60px_rgba(61,15,26,0.35)]"
             >
-              <div className={`px-5 py-4 border-b ${borderSubtle} flex items-center justify-between`}>
-                <h3 className="text-[#4A0D1C] dark:text-[#e8e9f3] font-semibold text-base">
-                  {viewAllModal === 'interest'
-                    ? t('home.modals.allInterestRequests')
-                    : viewAllModal === 'accepted'
-                    ? t('home.modals.allAcceptedRequests')
-                    : viewAllModal === 'visitors'
-                    ? t('home.profileVisitors.title')
-                    : viewAllModal === 'activity'
-                    ? t('home.recentActivity')
-                    : `${activeSuggestionTabLabel}`}
-                </h3>
-                <button
-                  onClick={() => {
-                    setViewAllModal('');
-                    setVisitorsModalPage(1);
+              <div
+                className="relative px-6 pt-8 pb-7 text-center"
+                style={{
+                  background:
+                    'radial-gradient(120% 90% at 50% -10%, #8B2540 0%, #6B1428 42%, #3D0F1A 100%)',
+                }}
+              >
+                <div
+                  className="pointer-events-none absolute inset-0 opacity-[0.14]"
+                  style={{
+                    backgroundImage:
+                      'radial-gradient(circle at 20% 30%, #E8D5A3 0.6px, transparent 0.7px), radial-gradient(circle at 80% 20%, #E8D5A3 0.6px, transparent 0.7px), radial-gradient(circle at 60% 70%, #E8D5A3 0.55px, transparent 0.65px)',
+                    backgroundSize: '28px 28px',
                   }}
-                  className="text-[#9CA3AF] hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] transition-colors"
+                  aria-hidden
+                />
+                        <button
+                          type="button"
+                  onClick={() => setShowWeddingSoon(false)}
+                  className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/10 text-white/90 inline-flex items-center justify-center hover:bg-white/20"
+                  aria-label={t('common.close', { defaultValue: 'Close' })}
+                        >
+                  <X className="w-4 h-4" />
+                        </button>
+
+                <motion.div
+                  className="relative mx-auto w-[5.5rem] h-[5.5rem] mb-5 flex items-center justify-center"
+                  initial={{ scale: 0.55, rotate: -18, opacity: 0 }}
+                  animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                  transition={{ type: 'spring', stiffness: 280, damping: 14, delay: 0.05 }}
                 >
+                  <motion.span
+                    className="absolute inset-0 rounded-full"
+                    style={{
+                      background: 'radial-gradient(circle, rgba(232,213,163,0.45) 0%, rgba(232,213,163,0) 70%)',
+                    }}
+                    animate={{ scale: [0.85, 1.2, 0.85], opacity: [0.45, 0.85, 0.45] }}
+                    transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                    aria-hidden
+                  />
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                    <motion.span
+                      key={`spark-${i}`}
+                      className="absolute w-1.5 h-1.5 rounded-full bg-[#F8F1D0]"
+                      style={{
+                        left: '50%',
+                        top: '50%',
+                      }}
+                      initial={{ opacity: 0, x: 0, y: 0, scale: 0 }}
+                      animate={{
+                        opacity: [0, 1, 0],
+                        scale: [0.4, 1, 0.2],
+                        x: Math.cos((i / 6) * Math.PI * 2) * 38,
+                        y: Math.sin((i / 6) * Math.PI * 2) * 38,
+                      }}
+                      transition={{ duration: 1.1, delay: 0.12 + i * 0.05, ease: 'easeOut' }}
+                      aria-hidden
+                    />
+                  ))}
+                  <span className="relative z-[1] flex w-[4.5rem] h-[4.5rem] items-center justify-center rounded-[1.35rem] bg-[#2A1520]/55 border border-[#E8D5A3]/35 shadow-[0_12px_28px_rgba(0,0,0,0.28)] backdrop-blur-sm">
+                    <DiamondRingMark size={44} />
+                  </span>
+                </motion.div>
+
+                <p className="relative inline-flex items-center gap-1.5 rounded-full border border-[#E8D5A3]/45 bg-black/20 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#E8D5A3]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#E8D5A3] animate-pulse" />
+                  {t('home.weddingSoon.badge', { defaultValue: 'Coming soon' })}
+                </p>
+
+                <h2
+                  id="wedding-soon-title"
+                  className="relative mt-3 text-[1.55rem] font-semibold text-white leading-tight"
+                >
+                  {t('home.weddingSoon.title', { defaultValue: 'Wedding' })}
+                </h2>
+                <p className="relative mt-2 text-sm text-white/80 max-w-[18rem] mx-auto leading-relaxed">
+                  {t('home.weddingSoon.body', {
+                    defaultValue: 'Vendors, venues, and planning tools are on the way. Stay in Matrimony for now — we’ll open the door soon.',
+                  })}
+                </p>
+
+                    <button
+                      type="button"
+                  onClick={() => setShowWeddingSoon(false)}
+                  className="relative mt-6 min-h-[44px] px-6 rounded-full text-sm font-semibold text-[#3D0F1A] bg-[#E8D5A3] hover:bg-[#F0E3C0] transition-colors"
+                    >
+                  {t('home.weddingSoon.cta', { defaultValue: 'Back to Matrimony' })}
+                    </button>
+                </div>
+              </motion.div>
+            </div>
+        ) : null}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {sheet ? (
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 24 }}
+              transition={{ duration: 0.18 }}
+              className={`bg-white dark:bg-[#1c1f2e] w-full max-w-lg max-h-[82vh] overflow-hidden rounded-t-[1.5rem] sm:rounded-2xl border ${shellBorder}`}
+            >
+              <div className={`px-5 py-4 border-b ${shellBorder} flex items-center justify-between`}>
+                <h3 className={`font-semibold text-base ${textHeading}`}>{sheetTitle}</h3>
+                <button type="button" onClick={() => setSheet('')} className={`${textBody} hover:opacity-80`}>
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className={`overflow-y-auto max-h-[calc(80vh-72px)] divide-y ${divideSubtle}`}>
-                {viewAllModal === 'matches' && activeSuggestions.length === 0 && (
-                  <div className="px-6 py-8 text-sm text-[#7A5C20] dark:text-[#8b8fa8]">{t('home.noMatches')}</div>
-                )}
-                {viewAllModal === 'matches' && activeSuggestions.map((match, i) => (
-                  <motion.div
-                    key={`modal-match-${match.profileId || `${match.name}-${i}`}`}
-                    initial={{ opacity: 0, x: -12 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.05 + i * 0.04 }}
-                    className="flex items-start sm:items-center gap-3 px-4 sm:px-6 py-3.5 hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f] transition-colors cursor-pointer"
-                    onClick={() => openProfile(match.profileId, match.name, activeSuggestions, 'home-suggestions')}
-                  >
-                    <div className="relative flex-shrink-0">
-                      {canShowPhoto(match.photoVisibility, match.liked || match.shortlisted || match.interestSent) ? (
-                        <ImageWithFallback
-                          src={match.photo}
-                          alt={match.name}
-                          className="w-11 h-11 rounded-full object-cover"
-                        />
-                      ) : (
-                        <div className={`w-11 h-11 rounded-full flex items-center justify-center ${innerWell}`}>
+              <div className="overflow-y-auto max-h-[calc(82vh-72px)]">
+                {sheet === 'pending' ? (
+                  interestRequests.length === 0 ? (
+                    <div className={`px-6 py-10 text-sm text-center ${textBody}`}>
+                      {t('home.yourTurn.empty', { defaultValue: 'No interests waiting.' })}
+                    </div>
+                  ) : (
+                    interestRequests.map((request) => (
+                      <div
+                        key={`sheet-pending-${request.profileId}`}
+                        className={`flex items-center gap-3 px-4 py-3 border-b border-[#F0E7DE] dark:border-[#2d3148] last:border-0 ${hoverRow} cursor-pointer`}
+                        onClick={() => openProfile(request.profileId, request.name, interestRequests, 'home-interests')}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            openProfile(request.profileId, request.name, interestRequests, 'home-interests');
+                          }
+                        }}
+                        role="button"
+                        tabIndex={0}
+                      >
+                        {canShowPhoto(request.photoVisibility, true) && request.photo ? (
+                          <ImageWithFallback src={request.photo} alt={request.name} className="w-11 h-11 rounded-xl object-cover" />
+                        ) : (
+                          <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${innerWell}`}>
                           <Lock className={`w-4 h-4 ${textBody}`} />
                         </div>
                       )}
-                    </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-[#4A0D1C] dark:text-[#e8e9f3] text-sm">{match.name}, {match.age}</p>
-                      <div className="flex items-center gap-3 mt-0.5">
-                        <span className="flex items-center gap-1 text-xs text-[#7A5C20] dark:text-[#8b8fa8]">
-                          <MapPin className="w-3 h-3" /> {match.location}
-                        </span>
-                        <span className="flex items-center gap-1 text-xs text-[#7A5C20] dark:text-[#8b8fa8]">
-                          <Briefcase className="w-3 h-3" /> {match.occupation}
-                        </span>
+                          <p className={`text-sm font-semibold truncate ${textHeading}`}>{request.name}</p>
+                          <p className={`text-xs truncate ${textBody}`}>{formatPersonMeta(request) || t('home.yourTurn.sentInterest', { defaultValue: 'Sent you an interest' })}</p>
                       </div>
-                      <div className="mt-1.5 flex flex-wrap gap-1.5 items-center">
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#4338CA] dark:bg-[#1E293B] dark:text-[#C4B5FD]">{t('home.suggestionMeta.completion', { count: match.profileCompletion || 0 })}</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#ECFDF3] text-[#166534] dark:bg-[#163227] dark:text-[#86EFAC]">{t('home.suggestionMeta.shared', { count: match.mutualInterestsCount || 0 })}</span>
-                        {match.verified ? (
-                          <BadgeCheck className="w-3.5 h-3.5 text-white fill-[#22C55E]" aria-label="Verified" title="Verified" />
+                        {renderInterestActions(request)}
+                      </div>
+                    ))
+                  )
                         ) : null}
-                      </div>
-                      <p className={`mt-1 text-[11px] ${textBody}`}>{bestMatchReason(match)}</p>
-                    </div>
-                  </motion.div>
-                ))}
-                {viewAllModal === 'interest' && modalInterestRequests.length === 0 && (
-                  <div className="px-6 py-8 text-sm text-[#7A5C20] dark:text-[#8b8fa8]">{t('home.modals.noPendingInterestRequests')}</div>
-                )}
-                {viewAllModal === 'interest' && modalInterestRequests.map((request) => (
-                  <div
-                    key={`modal-${request.profileId}-${request.receivedAt}`}
-                    className="flex items-center gap-4 px-6 py-4 hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f] transition-colors cursor-pointer"
-                    onClick={() => openProfile(request.profileId, request.name, interestRequests, 'home-interests')}
-                  >
-                    <ImageWithFallback
-                      src={request.photo}
-                      alt={request.name}
-                      className="w-12 h-12 rounded-full object-cover flex-shrink-0"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-[#4A0D1C] dark:text-[#e8e9f3] text-sm">{request.name}{request.age ? `, ${request.age}` : ''}</p>
-                      <div className="flex items-center gap-3 mt-0.5">
-                        <span className="flex items-center gap-1 text-xs text-[#7A5C20] dark:text-[#8b8fa8]">
-                          <MapPin className="w-3 h-3" /> {request.location}
-                        </span>
-                        <span className="flex items-center gap-1 text-xs text-[#7A5C20] dark:text-[#8b8fa8]">
-                          <Briefcase className="w-3 h-3" /> {request.occupation}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 flex-shrink-0">
-                      <button
-                        type="button"
-                        onClick={(event) => handleAcceptRequest(event, request)}
-                        disabled={pendingRequestId === request.profileId}
-                        className={`h-8 px-3 rounded-xl text-xs font-medium transition-colors ${
-                          pendingRequestId === request.profileId
-                            ? 'bg-[#E5E7EB] dark:bg-[#2d3148] text-[#9CA3AF] dark:text-[#6b7280] cursor-not-allowed'
-                            : 'text-white hover:opacity-90'
-                        }`}
-                        style={pendingRequestId !== request.profileId ? { background: primaryBtnGradient } : undefined}
-                      >
-                        {t('home.interestRequests.accept')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(event) => handleDenyRequest(event, request)}
-                        disabled={pendingRequestId === request.profileId}
-                        className={`h-8 px-3 rounded-xl text-xs font-medium transition-colors ${
-                          pendingRequestId === request.profileId
-                            ? 'bg-[#E5E7EB] dark:bg-[#2d3148] text-[#9CA3AF] dark:text-[#6b7280] cursor-not-allowed'
-                            : 'bg-[#FDF8F3] text-[#7A5C20] hover:bg-[#F5EDE4] border border-[#E8D5A340]'
-                        }`}
-                      >
-                        {t('home.interestRequests.deny')}
-                      </button>
-                    </div>
-                  </div>
-                ))}
 
-                {viewAllModal === 'accepted' && modalAcceptedRequests.length === 0 && (
-                  <div className="px-6 py-8 text-sm text-[#7A5C20] dark:text-[#8b8fa8]">{t('home.modals.noAcceptedRequests')}</div>
-                )}
-                {viewAllModal === 'accepted' && modalAcceptedRequests.map((request) => {
-                  const likeAction = `${request.profileId}:LIKE`;
-                  const shortlistAction = `${request.profileId}:SHORTLIST`;
-                  const revokeAction = `${request.profileId}:INTEREST`;
-                  const isBusy = Boolean(pendingAcceptedAction) && (
-                    pendingAcceptedAction === likeAction ||
-                    pendingAcceptedAction === shortlistAction ||
-                    pendingAcceptedAction === revokeAction
-                  );
-
-                  return (
-                    <div
-                      key={`modal-${request.profileId}-${request.acceptedAt}`}
-                      className="flex items-center gap-3 px-6 py-4 hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f] transition-colors cursor-pointer"
-                      onClick={() => openProfile(request.profileId, request.name, acceptedRequests, 'home-accepted')}
-                    >
-                      <ImageWithFallback
-                        src={request.photo}
-                        alt={request.name}
-                        className="w-12 h-12 rounded-full object-cover flex-shrink-0"
-                      />
+                {sheet === 'viewed' ? (
+                  <>
+                    {modalVisitors.length === 0 ? (
+                      <div className={`px-6 py-10 text-sm text-center ${textBody}`}>
+                        {t('home.profileVisitors.empty', { defaultValue: 'No views yet.' })}
+                      </div>
+                    ) : (
+                      modalVisitors.map((visitor, i) => (
+                    <button
+                          key={`sheet-visitor-${visitor.profileId || i}`}
+                      type="button"
+                          onClick={() => openProfile(visitor.profileId, visitor.name, profileVisitors, 'home-visitors')}
+                          className={`w-full flex items-center gap-3 px-4 py-3 text-left border-b border-[#F0E7DE] dark:border-[#2d3148] last:border-0 ${hoverRow}`}
+                        >
+                          {canShowPhoto(visitor.photoVisibility, visitor.liked || visitor.shortlisted || visitor.interestSent) && visitor.photo ? (
+                            <ImageWithFallback src={visitor.photo} alt={visitor.name} className="w-11 h-11 rounded-xl object-cover" />
+                          ) : (
+                            <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${innerWell}`}>
+                              <Lock className={`w-4 h-4 ${textBody}`} />
+                      </div>
+                          )}
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-[#4A0D1C] dark:text-[#e8e9f3] text-sm truncate">{request.name}{request.age ? `, ${request.age}` : ''}</p>
-                        <div className="flex items-center gap-3 mt-0.5">
-                            {!!request.location && (
-                              <span className="flex items-center gap-1 text-xs text-[#7A5C20] dark:text-[#8b8fa8]">
-                                <MapPin className="w-3 h-3" /> {request.location}
-                              </span>
-                            )}
-                            {!!request.occupation && (
-                              <span className="flex items-center gap-1 text-xs text-[#7A5C20] dark:text-[#8b8fa8] truncate">
-                                <Briefcase className="w-3 h-3" /> {request.occupation}
-                              </span>
-                            )}
+                            <p className={`text-sm font-semibold truncate ${textHeading}`}>{visitor.name}</p>
+                            <p className={`text-xs truncate ${textBody}`}>{formatViewedAt(visitor.viewedAt || visitor.lastViewedAt, t)}</p>
                         </div>
-                      </div>
-                      <div className="flex items-center gap-1.5 flex-shrink-0">
-                        {role !== 'CREATOR' && (
-                          <button
-                            type="button"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              navigate(`/chat/${request.profileId}`);
-                            }}
-                            disabled={isBusy}
-                            title={t('home.acceptedRequests.chat')}
-                            className={`w-8 h-8 rounded-full text-xs font-medium transition-colors flex items-center justify-center ${
-                              isBusy
-                                ? 'bg-[#E5E7EB] dark:bg-[#2d3148] text-[#9CA3AF] dark:text-[#6b7280] cursor-not-allowed'
-                                : 'bg-[#6B1428] text-white hover:opacity-90'
-                            }`}
-                          >
-                            <MessageCircle className="w-3.5 h-3.5" />
                           </button>
+                      ))
                         )}
+                    {totalVisitorsPages > 1 ? (
+                      <div className={`px-5 py-3 border-t ${shellBorder} flex items-center justify-between`}>
                         <button
                           type="button"
-                          onClick={(event) => handleAcceptedShortlist(event, request)}
-                          disabled={isBusy}
-                          title={request.shortlisted ? t('home.acceptedRequests.removeShortlist') : t('home.acceptedRequests.shortlist')}
-                          className={`w-8 h-8 rounded-full text-xs font-medium transition-colors flex items-center justify-center ${
-                            request.shortlisted
-                              ? 'bg-[#F59E0B] text-white'
-                              : 'bg-[#F59E0B15] text-[#B45309] hover:bg-[#F59E0B] hover:text-white'
-                          } ${isBusy ? 'opacity-60 cursor-not-allowed' : ''}`}
+                          disabled={visitorsPage <= 1}
+                          onClick={() => setVisitorsPage((p) => Math.max(1, p - 1))}
+                          className={`text-sm font-medium ${visitorsPage <= 1 ? 'text-[#9CA3AF]' : textBrand}`}
                         >
-                          <BookmarkPlus className="w-3.5 h-3.5" />
+                          Previous
                         </button>
+                        <span className={`text-xs ${textBody}`}>{visitorsPage} / {totalVisitorsPages}</span>
                         <button
                           type="button"
-                          onClick={(event) => openRevokeConfirm(event, request)}
-                          disabled={isBusy}
-                          title={t('home.acceptedRequests.revokeInterest')}
-                          className={`w-8 h-8 rounded-full text-xs font-medium transition-colors flex items-center justify-center ${
-                            isBusy
-                              ? 'bg-[#E5E7EB] dark:bg-[#2d3148] text-[#9CA3AF] dark:text-[#6b7280] cursor-not-allowed'
-                              : 'bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEE2E2]'
-                          }`}
+                          disabled={visitorsPage >= totalVisitorsPages}
+                          onClick={() => setVisitorsPage((p) => Math.min(totalVisitorsPages, p + 1))}
+                          className={`text-sm font-medium ${visitorsPage >= totalVisitorsPages ? 'text-[#9CA3AF]' : textBrand}`}
                         >
-                          <Ban className="w-3.5 h-3.5" />
+                          Next
                         </button>
                       </div>
-                    </div>
-                  );
-                })}
+                    ) : null}
+                  </>
+                ) : null}
 
-                {viewAllModal === 'visitors' && modalProfileVisitors.length === 0 && (
-                  <div className="px-6 py-8 text-sm text-[#7A5C20] dark:text-[#8b8fa8]">{t('home.profileVisitors.empty')}</div>
-                )}
-                {viewAllModal === 'visitors' && modalProfileVisitors.map((visitor) => (
-                  <button
-                    key={`modal-visitor-${visitor.profileId}-${visitor.viewedAt}`}
-                    type="button"
-                    onClick={() => openProfile(visitor.profileId, visitor.name, profileVisitors, 'home-visitors')}
-                    className="w-full text-left flex items-center gap-3 px-6 py-4 hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f] transition-colors"
-                  >
-                    <ImageWithFallback
-                      src={visitor.photo}
-                      alt={visitor.name}
-                      className="w-10 h-10 rounded-full object-cover flex-shrink-0"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-[#4A0D1C] dark:text-[#e8e9f3] truncate">{visitor.name}{visitor.age ? `, ${visitor.age}` : ''}</p>
-                      {!!visitor.location && <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8] truncate">{visitor.location}</p>}
-                      {!!visitor.occupation && <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8] truncate">{visitor.occupation}</p>}
-                      <p className="text-xs text-[#9CA3AF] mt-0.5 truncate">{formatViewedAt(visitor.viewedAt, t)}</p>
+                {sheet === 'shortlisted' ? (
+                  shortlistedProfiles.length === 0 ? (
+                    <div className={`px-6 py-10 text-sm text-center ${textBody}`}>
+                      {t('home.shortlisted.emptyTitle', { defaultValue: 'No saved profiles yet.' })}
                     </div>
-                  </button>
-                ))}
-                {viewAllModal === 'visitors' && profileVisitors.length > profileVisitorsModalPageSize && (
-                  <div className="px-6 py-3 flex items-center justify-between bg-white dark:bg-[#1c1f2e]">
-                    <button
-                      type="button"
-                      onClick={() => setVisitorsModalPage((prev) => Math.max(1, prev - 1))}
-                      disabled={visitorsModalPage <= 1}
-                      className={`inline-flex items-center gap-1.5 text-sm font-medium transition-colors ${
-                        visitorsModalPage <= 1
-                          ? 'text-[#9CA3AF] cursor-not-allowed'
-                          : 'text-[#6B1428] hover:text-[#4A0D1C]'
-                      }`}
-                    >
-                      <ChevronLeft className="w-4 h-4" /> Previous
-                    </button>
-                    <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8]">
-                      Page {visitorsModalPage} of {totalVisitorsModalPages}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setVisitorsModalPage((prev) => Math.min(totalVisitorsModalPages, prev + 1))}
-                      disabled={visitorsModalPage >= totalVisitorsModalPages}
-                      className={`inline-flex items-center gap-1.5 text-sm font-medium transition-colors ${
-                        visitorsModalPage >= totalVisitorsModalPages
-                          ? 'text-[#9CA3AF] cursor-not-allowed'
-                          : 'text-[#6B1428] hover:text-[#4A0D1C]'
-                      }`}
-                    >
-                      Next <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
-
-                {viewAllModal === 'activity' && modalActivities.length === 0 && (
-                  <div className="px-6 py-8 text-sm text-[#7A5C20] dark:text-[#8b8fa8]">{t('home.noActivities')}</div>
-                )}
-                {viewAllModal === 'activity' && modalActivities.map((act, i) => (
-                  <div key={`modal-activity-${i}`} className="flex items-start gap-3 px-6 py-4 hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f] transition-colors">
-                    <div className="w-2 h-2 rounded-full mt-1.5 flex-shrink-0" style={{ backgroundColor: act.dot }} />
-                    <div>
-                      <p className="text-sm text-[#4A0D1C] dark:text-[#e8e9f3] leading-snug">{act.text}</p>
-                      <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8] mt-0.5">{act.time}</p>
+                  ) : (
+                    shortlistedProfiles.map((person) => (
+                      <div
+                        key={`sheet-short-${person.profileId}`}
+                        className={`flex items-center gap-3 px-4 py-3 border-b border-[#F0E7DE] dark:border-[#2d3148] last:border-0 ${hoverRow} cursor-pointer`}
+                        onClick={() => openProfile(person.profileId, person.name, shortlistedProfiles, 'home-shortlisted')}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            openProfile(person.profileId, person.name, shortlistedProfiles, 'home-shortlisted');
+                          }
+                        }}
+                        role="button"
+                        tabIndex={0}
+                      >
+                        {canShowPhoto(person.photoVisibility, true) && person.photo ? (
+                          <ImageWithFallback src={person.photo} alt={person.name} className="w-11 h-11 rounded-xl object-cover" />
+                        ) : (
+                          <NoPhotoPlaceholder className="w-11 h-11 rounded-xl" showLabel={false} rounded iconClassName="w-5 h-5" />
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <p className={`text-sm font-semibold truncate ${textHeading}`}>{person.name}</p>
+                          <p className={`text-xs truncate ${textBody}`}>{formatPersonMeta(person) || '—'}</p>
                     </div>
+                        {renderSendInterest(person)}
                   </div>
-                ))}
+                    ))
+                  )
+                ) : null}
               </div>
             </motion.div>
           </div>
-        )}
+        ) : null}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {showRevokeConfirm && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.15 }}
-              className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-sm"
-            >
-              <div className="flex items-center justify-between mb-3">
-                <h3 className={`font-semibold text-base ${textHeading}`}>{t('home.modals.revokeTitle')}</h3>
-                <button
-                  onClick={() => {
-                    setShowRevokeConfirm(false);
-                    setRevokeTarget(null);
-                  }}
-                  className="text-[#9CA3AF] hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] transition-colors"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-              <p className="text-sm text-[#7A5C20] dark:text-[#8b8fa8] mb-5 leading-relaxed">
-                {t('home.modals.revokeMessage', { name: revokeTarget?.name || t('home.modals.revokeMessageFallbackName') })}
-              </p>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => {
-                    setShowRevokeConfirm(false);
-                    setRevokeTarget(null);
-                  }}
-                  className={`flex-1 py-2.5 border rounded-xl text-sm font-medium ${borderSubtle} ${textBody} ${hoverRow} transition-colors`}
-                >
-                  {t('home.modals.cancel')}
-                </button>
-                <button
-                  onClick={confirmRevokeInterest}
-                  disabled={!revokeTarget || pendingAcceptedAction === `${revokeTarget?.profileId}:INTEREST`}
-                  className="flex-1 py-2.5 bg-[#EF4444] text-white rounded-xl text-sm font-medium hover:bg-[#DC2626] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {pendingAcceptedAction === `${revokeTarget?.profileId}:INTEREST` ? t('home.modals.updating') : t('home.modals.revoke')}
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Logout modal */}
       <AnimatePresence>
         {showLogout && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.15 }}
-              className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-sm mx-4"
+              exit={{ opacity: 0, scale: 0.96 }}
+              className={`bg-white dark:bg-[#1c1f2e] rounded-2xl p-6 w-full max-w-sm border ${shellBorder}`}
             >
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-11 h-11 bg-[#FEF2F2] dark:bg-[#2a1d26] rounded-xl flex items-center justify-center">
-                  <LogOut className="w-5 h-5 text-[#EF4444]" />
-                </div>
-                <button onClick={() => setShowLogout(false)} className="text-[#9CA3AF] hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] transition-colors">
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-              <h3 className="text-[#4A0D1C] dark:text-[#e8e9f3] font-semibold text-base mb-1">{t('home.logout.title')}</h3>
-              <p className="text-sm text-[#7A5C20] dark:text-[#8b8fa8] mb-5 leading-relaxed">
-                {t('home.logout.message')}
-              </p>
+              <h3 className={`font-semibold text-base mb-1 ${textHeading}`}>{t('home.logout.title')}</h3>
+              <p className={`text-sm mb-5 ${textBody}`}>{t('home.logout.message')}</p>
               <div className="flex gap-3">
-                <button onClick={() => setShowLogout(false)} className={`flex-1 py-2.5 border rounded-xl text-sm font-medium ${borderSubtle} ${textBody} ${hoverRow} transition-colors`}>
+                <button type="button" onClick={() => setShowLogout(false)} className={`flex-1 py-2.5 border rounded-xl text-sm font-medium ${shellBorder} ${textBody}`}>
                   {t('home.logout.stay')}
                 </button>
-                <button onClick={() => { logout(); navigate('/login'); }} className="flex-1 py-2.5 bg-[#EF4444] text-white rounded-xl text-sm font-medium hover:bg-[#DC2626] transition-colors">
+                <button
+                  type="button"
+                  onClick={() => { logout(); navigate('/login'); }}
+                  className="flex-1 py-2.5 bg-[#EF4444] text-white rounded-xl text-sm font-medium"
+                >
                   {t('home.logout.confirm')}
                 </button>
               </div>

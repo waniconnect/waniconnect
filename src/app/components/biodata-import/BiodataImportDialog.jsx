@@ -661,6 +661,7 @@ export function BiodataImportButton({
   className = '',
   variant = 'outline',
   label = 'Import Biodata',
+  fallback = null,
 }) {
   const [open, setOpen] = useState(false);
   const [available, setAvailable] = useState(false);
@@ -674,7 +675,7 @@ export function BiodataImportButton({
     return () => { cancelled = true; };
   }, [profileId]);
 
-  if (!profileId || !available) return null;
+  if (!profileId || !available) return fallback;
 
   return (
     <>

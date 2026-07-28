@@ -1,8 +1,8 @@
 import {
   Bell,
-  Briefcase,
   Home,
   MessageCircle,
+  Users,
 } from 'lucide-react';
 
 /**
@@ -18,10 +18,10 @@ export const MOBILE_TAB_BAR = {
       roles: ['STAFF', 'CREATOR', 'CANDIDATE'],
     },
     {
-      key: 'network',
-      icon: Briefcase,
-      label: 'Network',
-      path: '/network',
+      key: 'matches',
+      icon: Users,
+      label: 'Matches',
+      path: '/matches',
       roles: ['STAFF', 'CREATOR', 'CANDIDATE'],
     },
   ],
@@ -73,7 +73,7 @@ export function getMobileTabBarForRole(role) {
 export function isMobileNavActive(pathname, path) {
   if (path.startsWith('/chat')) return pathname.startsWith('/chat');
   if (path === '/search') return pathname.startsWith('/search');
-  if (path === '/network') return pathname.startsWith('/network');
+  if (path === '/matches') return pathname.startsWith('/matches') || pathname.startsWith('/network');
   if (path === '/settings') return pathname.startsWith('/settings');
   if (path === '/notifications') return pathname.startsWith('/notifications');
   if (path === '/home') return pathname === '/home' || pathname === '/';

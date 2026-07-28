@@ -1,6 +1,7 @@
 import { useNavigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuthContext } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { DarkModeToggle } from '../components/DarkModeToggle';
 import { NotificationsPopup } from '../components/NotificationsPopup';
 import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
@@ -64,6 +65,55 @@ export function BrandNavMark({ className = 'h-7 w-7', onClick }) {
     );
   }
   return img;
+}
+
+/** Logo mark + wordmark — LandingPage fonts with clear brand two-tone. */
+export function BrandNavLockup({ onClick, className = '' }) {
+  const { darkMode } = useTheme();
+  const brandFont = "Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+  const brandFontDevanagari = "'Noto Serif Devanagari', serif";
+  // Light: maroon + gold (reads on cream). Dark: soft gold + cream (reads on navy).
+  const titleColor = darkMode ? '#E8D5A3' : '#6B1428';
+  const connectColor = darkMode ? '#FFFCF8' : '#B8860B';
+
+  const content = (
+    <>
+      <img
+        src={brandLogoMark}
+        alt=""
+        role="presentation"
+        className="h-11 w-11 object-contain shrink-0"
+        width={44}
+        height={44}
+        decoding="async"
+      />
+      <span className="whitespace-nowrap font-semibold leading-none text-[1.7rem] translate-y-[2px]">
+        <span style={{ fontFamily: brandFontDevanagari, color: titleColor }}>वाणी</span>
+        <span className="ml-[0.28em]" style={{ fontFamily: brandFont, color: connectColor }}>
+          Connect
+        </span>
+      </span>
+    </>
+  );
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className={`inline-flex items-center gap-1.5 min-w-0 hover:opacity-90 transition-opacity ${className}`}
+        aria-label="वाणी Connect home"
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <div className={`inline-flex items-center gap-1.5 min-w-0 ${className}`} aria-label="वाणी Connect">
+      {content}
+    </div>
+  );
 }
 
 export function LanguageToggle() {
@@ -151,14 +201,20 @@ function DiscoverTabButton({ item, active, onClick }) {
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       aria-label={item.label}
-      className="relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors active:scale-[0.97] py-1.5"
+      className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors active:scale-[0.97] py-1.5 ${
+        active
+          ? 'text-[#6B1428] dark:text-[#E8D5A3]'
+          : 'text-[#8B7355] dark:text-[#6b7280]'
+      }`}
     >
       <span className="relative inline-flex items-center justify-center w-11 h-8 shrink-0">
         <DiscoverTabIcon active={active} variant="tab" />
       </span>
       <span
-        className={`text-[10px] leading-none truncate max-w-full px-0.5 font-bold tracking-tight ${DISCOVER_IG_LABEL_CLASS} ${
-          active ? 'opacity-100' : 'opacity-75'
+        className={`text-[10px] leading-none truncate max-w-full px-0.5 ${
+          active
+            ? `font-bold tracking-tight ${DISCOVER_IG_LABEL_CLASS}`
+            : 'font-medium text-[#8B7355] dark:text-[#6b7280]'
         }`}
       >
         {item.label}
@@ -204,7 +260,7 @@ export function isChatThreadRoute(pathname = '') {
   return /^\/chat\/[^/]+/.test(pathname);
 }
 
-/** Mobile PWA tab bar — 5 equal tabs, Discover centered, solid cream surface. */
+/** Mobile PWA tab bar — docked edge-to-edge like YouTube (not floating). */
 export function AppNavbar() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -221,54 +277,52 @@ export function AppNavbar() {
 
   return (
     <nav
-      className="lg:hidden fixed bottom-0 inset-x-0 z-40"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FBF7F2] dark:bg-[#141726]"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       aria-label="Primary"
       data-wani-pwa-tabbar
     >
-      <div className="border-t border-[#E8DDD4] dark:border-[#2d3148] bg-[#FBF7F2] dark:bg-[#141726]">
-        <div
-          className="mx-auto max-w-lg flex items-stretch px-1"
-          style={{ height: PROFILE_PWA_TAB_NAV_HEIGHT }}
-        >
-          {tabs.map((item) => {
-            const active = isMobileNavActive(location.pathname, item.path);
-            const onClick = () => navigate(item.path);
+      <div
+        className="border-t border-[#E8DDD4]/90 dark:border-[#2d3148] mx-auto max-w-lg flex items-stretch px-0.5"
+        style={{ height: PROFILE_PWA_TAB_NAV_HEIGHT }}
+      >
+        {tabs.map((item) => {
+          const active = isMobileNavActive(location.pathname, item.path);
+          const onClick = () => navigate(item.path);
 
-            if (item.profileTab) {
-              return (
-                <ProfileTabButton
-                  key={item.key}
-                  item={item}
-                  active={active}
-                  onClick={onClick}
-                  user={user}
-                  role={role}
-                />
-              );
-            }
-
-            if (item.discoverTab) {
-              return (
-                <DiscoverTabButton
-                  key={item.key}
-                  item={item}
-                  active={active}
-                  onClick={onClick}
-                />
-              );
-            }
-
+          if (item.profileTab) {
             return (
-              <TabButton
+              <ProfileTabButton
+                key={item.key}
+                item={item}
+                active={active}
+                onClick={onClick}
+                user={user}
+                role={role}
+              />
+            );
+          }
+
+          if (item.discoverTab) {
+            return (
+              <DiscoverTabButton
                 key={item.key}
                 item={item}
                 active={active}
                 onClick={onClick}
               />
             );
-          })}
-        </div>
+          }
+
+          return (
+            <TabButton
+              key={item.key}
+              item={item}
+              active={active}
+              onClick={onClick}
+            />
+          );
+        })}
       </div>
     </nav>
   );

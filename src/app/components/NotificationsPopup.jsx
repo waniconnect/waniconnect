@@ -215,16 +215,16 @@ export function NotificationsPopup() {
       <button
         type="button"
         onClick={() => { setOpen(!open); setView('notifications'); }}
-        className={`relative w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
+        className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
           open
-            ? 'bg-[#6B142812] text-[#6B1428] dark:text-[#E8D5A3]'
-            : 'bg-[#F8F9FB] dark:bg-[#252a3f] text-[#6B7280] hover:bg-[#E5E7EB] dark:hover:bg-[#2d3148]'
+            ? 'bg-black/[0.06] dark:bg-white/10 text-[#4A0D1C] dark:text-[#E8D5A3]'
+            : 'text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-black/[0.06] dark:hover:bg-white/10'
         }`}
       >
-        <Bell className="w-5 h-5" />
+        <Bell className="w-7 h-7" strokeWidth={1.7} />
         {totalUnread > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-[#EF4444] text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none">
-            {totalUnread}
+          <span className="absolute top-0 right-0 min-w-[17px] h-[17px] px-1 bg-[#EF4444] text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none">
+            {totalUnread > 9 ? '9+' : totalUnread}
           </span>
         )}
       </button>

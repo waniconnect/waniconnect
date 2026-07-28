@@ -1344,10 +1344,14 @@ export function ChatScreen() {
                       <button
                         type="button"
                         onClick={() => setListMenuOpen((prev) => !prev)}
-                        className={`w-9 h-9 rounded-full flex items-center justify-center ${textMuted} ${innerWell} border ${shellBorder} hover:text-[#6B1428] dark:hover:text-[#E8D5A3] transition-colors`}
+                        className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
+                          listMenuOpen
+                            ? 'bg-black/[0.06] dark:bg-white/10 text-[#4A0D1C] dark:text-[#E8D5A3]'
+                            : 'text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-black/[0.06] dark:hover:bg-white/10'
+                        }`}
                         aria-label="Chat list options"
                       >
-                        <MoreVertical className="w-4 h-4" />
+                        <MoreVertical className="w-7 h-7" strokeWidth={1.7} />
                       </button>
 
                       <AnimatePresence>
@@ -1610,10 +1614,14 @@ export function ChatScreen() {
                     <button
                       type="button"
                       onClick={() => setChatMenuOpen((prev) => !prev)}
-                      className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center ${textMuted} ${innerWell} border ${shellBorder} hover:text-[#6B1428] dark:hover:text-[#E8D5A3] transition-colors`}
+                      className={`relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-colors ${
+                        chatMenuOpen
+                          ? 'bg-black/[0.06] dark:bg-white/10 text-[#4A0D1C] dark:text-[#E8D5A3]'
+                          : 'text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-black/[0.06] dark:hover:bg-white/10'
+                      }`}
                       aria-label="Chat options"
                     >
-                      <MoreVertical className="w-4 h-4" />
+                      <MoreVertical className="w-7 h-7" strokeWidth={1.7} />
                     </button>
 
                     <AnimatePresence>

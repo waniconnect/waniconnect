@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import {
-  Bell, Briefcase, Home, MessageCircle, User, Menu,
+  Bell, Home, MessageCircle, User, Menu, Users,
 } from 'lucide-react';
 import { useAuthContext } from '../../context/AuthContext';
 import { DiscoverTabIcon } from './DiscoverTabIcon';
@@ -12,7 +12,7 @@ const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
 export const ALL_NAV_ITEMS = [
   { icon: Home,          label: 'Home',      path: '/home',     badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
   { icon: DiscoverTabIcon, label: 'Discover', path: '/search', badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'], discoverIcon: true },
-  { icon: Briefcase,     label: 'Network',   path: '/network',  badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
+  { icon: Users,         label: 'Matches',   path: '/matches',  badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
   { icon: MessageCircle, label: 'Messages',  path: '/chat',     badge: 2,    roles: ['CANDIDATE'] },
   { icon: Bell,          label: 'Alerts',    path: '/notifications', badge: null, roles: ['STAFF', 'CREATOR'] },
   { icon: User,          label: 'Profile',   path: '/settings', badge: null, roles: ['STAFF', 'CREATOR', 'CANDIDATE'] },
@@ -59,8 +59,8 @@ export function AppSidebar() {
             ? location.pathname.startsWith('/chat')
             : item.path === '/search'
               ? location.pathname.startsWith('/search')
-              : item.path === '/network'
-                ? location.pathname.startsWith('/network')
+              : item.path === '/matches'
+                ? location.pathname.startsWith('/matches') || location.pathname.startsWith('/network')
                 : item.path === '/notifications'
                   ? location.pathname.startsWith('/notifications')
                   : location.pathname === item.path;

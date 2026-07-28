@@ -176,6 +176,9 @@ export class SearchService {
 				drinking: p.drinking || '',
 				hobbies: p.hobbies || [],
 				verified,
+				profileFor: p.profileFor || 'SELF',
+				creatorRelation: p.creatorRelation || '',
+				profileForOther: p.profileForOther || '',
 				managedByCommunity:
 					(ownerUser as any)?.referredByManager?.groupName || null,
 				liked: state.liked,

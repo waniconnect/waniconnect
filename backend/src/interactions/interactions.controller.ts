@@ -16,6 +16,12 @@ import { Throttle } from '@nestjs/throttler';
 export class InteractionsController {
   constructor(private readonly interactionsService: InteractionsService) {}
 
+  @Get('pending')
+  @Roles(Role.CREATOR, Role.CANDIDATE)
+  listPendingInterests(@Request() req: { user: AuthenticatedUser }) {
+    return this.interactionsService.listPendingInterests(req.user);
+  }
+
   @Get('profile/:profileId')
   @Roles(Role.CREATOR, Role.CANDIDATE)
   getProfileInteractionStatus(
