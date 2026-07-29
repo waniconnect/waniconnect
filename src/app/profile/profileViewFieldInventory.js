@@ -50,7 +50,7 @@ export const PROFILE_VIEW_INVENTORY_FILES = [
 
 /** @type {InventoryField[]} */
 export const PROFILE_VIEW_FIELD_INVENTORY = [
-  // ── Identity / hero ─────────────────────────────────────────────────────
+  // â”€â”€ Identity / hero â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   {
     id: 'identity.title',
     section: 'identity',
@@ -213,7 +213,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     id: 'shell.datingCard',
     section: 'identity',
     label: 'Tal-style full-bleed photo + sheet (compact/PWA)',
-    tokens: ['datingCard', 'photo-hero', 'Things you can bond over', 'useIsCompact'],
+    tokens: ['datingCard', 'photo-hero', 'useIsCompact'],
     files: ['ProfileViewScreen.jsx', 'ProfilePhotoHero.jsx'],
   },
   {
@@ -297,19 +297,19 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
   },
   {
     id: 'stats.diet',
-    section: 'stats',
+    section: 'lifestyle',
     label: 'Diet',
     sources: ['diet'],
-    tokens: [">Diet</p>", 'profile.diet'],
-    files: ['ProfileViewScreen.jsx', 'ProfileGlanceStrip.jsx'],
+    tokens: ["label='Diet'", 'profile.diet'],
+    files: ['ProfileViewScreen.jsx'],
   },
   {
     id: 'stats.complexion',
-    section: 'stats',
+    section: 'lifestyle',
     label: 'Complexion',
     sources: ['complexion'],
     tokens: [">Complexion</p>", 'profile.complexion'],
-    files: ['ProfileViewScreen.jsx', 'ProfileGlanceStrip.jsx'],
+    files: ['ProfileViewScreen.jsx'],
   },
   {
     id: 'stats.bloodGroup',
@@ -320,7 +320,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     files: ['ProfileViewScreen.jsx', 'ProfileGlanceStrip.jsx'],
   },
 
-  // ── Badges / meta ───────────────────────────────────────────────────────
+  // â”€â”€ Badges / meta â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   {
     id: 'badges.verified',
     section: 'badges',
@@ -371,7 +371,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     tokens: ['profile.maritalStatus'],
   },
 
-  // ── Match Compatibility ─────────────────────────────────────────────────
+  // â”€â”€ Match Compatibility â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   {
     id: 'compatibility.overall',
     section: 'compatibility',
@@ -442,7 +442,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     tokens: ['Indicative only'],
   },
 
-  // ── Kundali Milan (embedded) ────────────────────────────────────────────
+  // â”€â”€ Kundali Milan (embedded) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   {
     id: 'kundaliMilan.persons',
     section: 'kundaliMilan',
@@ -461,7 +461,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     id: 'kundaliMilan.total',
     section: 'kundaliMilan',
     label: 'Total Guna Milan score',
-    tokens: ['Total Guna Milan Score', 'kundali?.total'],
+    tokens: ['Guna Milan score', 'kundali?.total'],
     files: ['../kundali/KundaliMilanSection.jsx', 'ProfileViewScreen.jsx'],
   },
   {
@@ -479,7 +479,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     files: ['../kundali/KundaliMilanSection.jsx'],
   },
 
-  // ── Rh health ───────────────────────────────────────────────────────────
+  // â”€â”€ Rh health â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   {
     id: 'health.rhAdvisory',
     section: 'health',
@@ -502,7 +502,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     files: ['../blood/BloodCompatibilitySection.jsx'],
   },
 
-  // ── About ───────────────────────────────────────────────────────────────
+  // â”€â”€ About â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   {
     id: 'about.bio',
     section: 'about',
@@ -527,13 +527,13 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
   },
   {
     id: 'about.familyType',
-    section: 'about',
+    section: 'family',
     label: 'Family Type',
     sources: ['familyType'],
     tokens: ['Family Type', 'profile.familyType'],
   },
 
-  // ── Career & Education ──────────────────────────────────────────────────
+  // â”€â”€ Career & Education â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   {
     id: 'career.employmentStatus',
     section: 'career',
@@ -653,79 +653,57 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     ],
   },
 
-  // ── Kundali & Astrology (profile fields) ────────────────────────────────
+  // Candidate details groups (ProfileCandidateDetailsCard) — birth / lineage / physical
   {
-    id: 'kundali.dob',
-    section: 'kundali',
+    id: 'about.birth.dob',
+    section: 'about',
     label: 'Date of Birth',
     sources: ['candidateDateOfBirth'],
-    tokens: ["label='Date of Birth'", 'candidateDateOfBirth'],
+    tokens: ['Date of birth', 'Date of Birth', 'candidateDateOfBirth'],
+    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileViewScreen.jsx'],
   },
   {
-    id: 'kundali.birthName',
-    section: 'kundali',
+    id: 'about.birth.name',
+    section: 'about',
     label: 'Birth Name',
     sources: ['birthName'],
-    tokens: ["label='Birth Name'", 'profile.birthName'],
+    tokens: ['Birth name', 'Birth Name', 'profile.birthName'],
+    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileViewScreen.jsx'],
   },
   {
-    id: 'kundali.birthPlace',
-    section: 'kundali',
-    label: 'Birth Place',
-    sources: ['birthPlace'],
-    tokens: ["label='Birth Place'", 'profile.birthPlace'],
-  },
-  {
-    id: 'kundali.birthTime',
-    section: 'kundali',
-    label: 'Birth Time',
+    id: 'about.birth.time',
+    section: 'about',
+    label: 'Time of Birth',
     sources: ['birthTime'],
-    tokens: ["label='Birth Time'", 'profile.birthTime'],
+    tokens: ['Time of birth', 'Time of Birth', 'profile.birthTime'],
+    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileViewScreen.jsx'],
   },
   {
-    id: 'kundali.gotra',
-    section: 'kundali',
+    id: 'about.birth.place',
+    section: 'about',
+    label: 'Place of Birth',
+    sources: ['birthPlace'],
+    tokens: ['Place of birth', 'Place of Birth', 'profile.birthPlace'],
+    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileViewScreen.jsx'],
+  },
+  {
+    id: 'about.lineage.gotra',
+    section: 'about',
     label: 'Gotra',
     sources: ['gotra', 'gotraOther'],
-    tokens: ["label='Gotra'", 'profile.gotra'],
+    tokens: ['Gotra & Kuldevi', "label=\"Gotra\"", "label='Gotra'", 'profile.gotra'],
+    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileViewScreen.jsx'],
   },
   {
-    id: 'kundali.kuldevi',
-    section: 'kundali',
+    id: 'about.lineage.kuldevi',
+    section: 'about',
     label: 'Kuldevi',
     sources: ['kuldevi'],
-    tokens: ["label='Kuldevi'", 'profile.kuldevi'],
-  },
-  {
-    id: 'kundali.manglik',
-    section: 'kundali',
-    label: 'Manglik',
-    sources: ['manglik'],
-    tokens: ["label='Manglik'", 'profile.manglik'],
-  },
-  {
-    id: 'kundali.kundaliAvailable',
-    section: 'kundali',
-    label: 'Kundali Available',
-    sources: ['kundaliAvailable'],
-    tokens: ["label='Kundali Available'", 'profile.kundaliAvailable'],
-  },
-  {
-    id: 'kundali.rashi',
-    section: 'kundali',
-    label: 'Rashi',
-    sources: ['rashi'],
-    tokens: ["label='Rashi'", 'profile.rashi'],
-  },
-  {
-    id: 'kundali.nakshatra',
-    section: 'kundali',
-    label: 'Nakshatra',
-    sources: ['nakshatra'],
-    tokens: ["label='Nakshatra'", 'profile.nakshatra'],
+    tokens: ["label=\"Kuldevi\"", "label='Kuldevi'", 'profile.kuldevi'],
+    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileViewScreen.jsx'],
   },
 
-  // ── Lifestyle ───────────────────────────────────────────────────────────
+  // â”€â”€ Lifestyle â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   {
     id: 'lifestyle.exercise',
     section: 'lifestyle',
@@ -783,7 +761,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     tokens: ["label='Travel Preferences'", 'derived.favTravel'],
   },
 
-  // ── Family ──────────────────────────────────────────────────────────────
+  // â”€â”€ Family â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   {
     id: 'family.father',
     section: 'family',
@@ -897,7 +875,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     tokens: ['Addresses', 'profile.addresses', 'addr.label', 'addr.line1', 'addr.city', 'addr.pincode'],
   },
 
-  // ── Partner preferences ─────────────────────────────────────────────────
+  // â”€â”€ Partner preferences â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   {
     id: 'preferences.lookingFor',
     section: 'preferences',
@@ -919,6 +897,10 @@ export const PROFILE_VIEW_NOT_CURRENTLY_RENDERED = [
   { id: 'schema.otherInfo', note: 'Not shown on ProfileViewScreen.' },
   { id: 'schema.property', note: 'Not shown on ProfileViewScreen.' },
   { id: 'schema.religiosity', note: 'Used by compatibility engine internals; no dedicated Lifestyle row.' },
+  { id: 'schema.manglik', note: 'Not collected in signup; hidden from Candidate Details.' },
+  { id: 'schema.rashi', note: 'Not collected in signup; derived for Milan drawer only.' },
+  { id: 'schema.nakshatra', note: 'Not collected in signup; derived for Milan drawer only.' },
+  { id: 'schema.kundaliAvailable', note: 'Not collected in signup; hidden from Candidate Details.' },
   { id: 'shell.similarRail', note: 'Similar profiles rail removed from PWA story; queue still uses similar for next-match fallback.' },
   { id: 'shell.dossierNav', note: 'Jump to / Expand all chips removed from PWA story; section hash deep-links remain.' },
 ];

@@ -1,4 +1,6 @@
-import { Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, Sparkles } from 'lucide-react';
+import { ProfileKundaliCompactGrid } from '../profile/ProfileKundaliCompactGrid';
 
 const SCORE_COLOR = (obtained, maximum) => {
   const pct = maximum > 0 ? (obtained / maximum) * 100 : 0;
@@ -9,7 +11,7 @@ const SCORE_COLOR = (obtained, maximum) => {
 
 function PersonCard({ label, data }) {
   return (
-    <div className='rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] p-3.5'>
+    <div className='rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f] p-3.5'>
       <p className='text-[10px] font-semibold text-[#9CA3AF] uppercase tracking-widest mb-1.5'>{label}</p>
       <p className='text-sm font-semibold text-[#1A1A1A] leading-tight'>{data?.firstName || '--'}</p>
       <p className='text-xs text-[#6B7280] mt-1'>
@@ -26,7 +28,7 @@ function PersonCard({ label, data }) {
 function MangalCard({ title, data }) {
   if (!data) {
     return (
-      <div className='rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] p-3.5'>
+      <div className='rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f] p-3.5'>
         <p className='text-[10px] font-semibold text-[#9CA3AF] uppercase tracking-widest mb-1.5'>{title}</p>
         <p className='text-xs text-[#9CA3AF]'>Data not available</p>
       </div>
@@ -37,7 +39,7 @@ function MangalCard({ title, data }) {
   const typeLabel = { NONE: 'None', ANSHIK: 'Anshik (Partial)', PURNA: 'Purna (Full)' }[data.mangalDoshaType] ?? data.mangalDoshaType;
 
   return (
-    <div className={`rounded-xl border p-3.5 ${doshaPresent ? 'border-[#FECACA] bg-[#FFF5F5]' : 'border-[#E5E7EB] bg-[#F8F9FB]'}`}>
+    <div className={`rounded-xl border p-3.5 ${doshaPresent ? 'border-[#FECACA] bg-[#FFF5F5]' : 'border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f]'}`}>
       <div className='flex items-center justify-between mb-2'>
         <p className='text-[10px] font-semibold text-[#9CA3AF] uppercase tracking-widest'>{title}</p>
         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${doshaPresent ? 'bg-[#FEE2E2] text-[#DC2626]' : 'bg-[#DCFCE7] text-[#16A34A]'}`}>
@@ -75,21 +77,29 @@ function LoadingSkeleton() {
   return (
     <div className='space-y-3 animate-pulse'>
       <div className='grid grid-cols-2 gap-3'>
-        <div className='h-20 rounded-xl bg-[#F3F4F6]' />
-        <div className='h-20 rounded-xl bg-[#F3F4F6]' />
+        <div className='h-20 rounded-xl bg-[#F7EFE6] dark:bg-[#252a3f]' />
+        <div className='h-20 rounded-xl bg-[#F7EFE6] dark:bg-[#252a3f]' />
       </div>
-      <div className='h-52 rounded-xl bg-[#F3F4F6]' />
-      <div className='h-14 rounded-xl bg-[#F3F4F6]' />
+      <div className='h-52 rounded-xl bg-[#F7EFE6] dark:bg-[#252a3f]' />
+      <div className='h-14 rounded-xl bg-[#F7EFE6] dark:bg-[#252a3f]' />
       <div className='grid grid-cols-2 gap-3'>
-        <div className='h-24 rounded-xl bg-[#F3F4F6]' />
-        <div className='h-24 rounded-xl bg-[#F3F4F6]' />
+        <div className='h-24 rounded-xl bg-[#F7EFE6] dark:bg-[#252a3f]' />
+        <div className='h-24 rounded-xl bg-[#F7EFE6] dark:bg-[#252a3f]' />
       </div>
     </div>
   );
 }
 
-export function KundaliMilanSection({ kundali, loading, error, embedded = false }) {
+export function KundaliMilanSection({
+  kundali,
+  loading,
+  error,
+  embedded = false,
+  compactTableDefault = false,
+  onOpenBirthChart,
+}) {
   const scoreColor = kundali?.total ? SCORE_COLOR(kundali.total.obtained, kundali.total.maximum) : null;
+  const [tableOpen, setTableOpen] = useState(!compactTableDefault);
 
   const body = (
     <>
@@ -107,80 +117,102 @@ export function KundaliMilanSection({ kundali, loading, error, embedded = false 
 
       {!loading && !error && kundali && (
         <div className='space-y-4'>
+          {kundali.total && scoreColor ? (
+            <div className={`rounded-2xl border px-4 py-4 flex flex-col items-center text-center gap-1 ${scoreColor.bg} border-transparent`}>
+              <p className='text-xs font-semibold uppercase tracking-wide text-[#9CA3AF]'>Guna Milan score</p>
+              <p className={`text-3xl font-bold tabular-nums ${scoreColor.text}`}>
+                {kundali.total.obtained}
+                <span className='text-lg font-semibold text-[#9CA3AF]'> / {kundali.total.maximum}</span>
+              </p>
+              {kundali.metadata?.scorePercent != null ? (
+                <p className={`text-xs font-medium ${scoreColor.text}`}>
+                  {kundali.metadata.scorePercent.toFixed(1)}% · {scoreColor.label}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+
+          <ProfileKundaliCompactGrid kundali={kundali} />
+
+          {onOpenBirthChart ? (
+            <button
+              type="button"
+              onClick={onOpenBirthChart}
+              className="w-full min-h-[40px] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] px-4 py-2.5 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] hover:bg-[#6B142812] transition-colors"
+            >
+              View birth chart details →
+            </button>
+          ) : null}
+
           {/* Person cards */}
           <div className='grid grid-cols-2 gap-3'>
             <PersonCard label='Boy' data={kundali.boy} />
             <PersonCard label='Girl' data={kundali.girl} />
           </div>
 
-          {/* Guna Milan Table */}
-          <div className='overflow-x-auto rounded-xl border border-[#E5E7EB]'>
-            <table className='w-full min-w-[600px] text-xs'>
-              <thead>
-                <tr className='bg-[#F8F9FB] border-b border-[#E5E7EB]'>
-                  <th className='px-3 py-2.5 text-left font-semibold text-[#9CA3AF] w-8'>#</th>
-                  <th className='px-3 py-2.5 text-left font-semibold text-[#9CA3AF]'>Guna</th>
-                  <th className='px-3 py-2.5 text-left font-semibold text-[#9CA3AF]'>Girl</th>
-                  <th className='px-3 py-2.5 text-left font-semibold text-[#9CA3AF]'>Boy</th>
-                  <th className='px-3 py-2.5 text-center font-semibold text-[#9CA3AF]'>Obtained Point</th>
-                  <th className='px-3 py-2.5 text-center font-semibold text-[#9CA3AF]'>Maximum Point</th>
-                  <th className='px-3 py-2.5 text-left font-semibold text-[#9CA3AF]'>Area Of Life</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(kundali.gunaMilanRows || []).map((row, idx) => (
-                  <tr
-                    key={row.id}
-                    className={`border-b border-[#E5E7EB] last:border-0 ${idx % 2 === 1 ? 'bg-[#F8F9FB]' : 'bg-white'}`}
-                  >
-                    <td className='px-3 py-2.5 text-[#9CA3AF]'>{row.id}</td>
-                    <td className='px-3 py-2.5 font-semibold text-[#1A1A1A]'>{row.guna}</td>
-                    <td className='px-3 py-2.5 text-[#4B5563]'>{row.girl}</td>
-                    <td className='px-3 py-2.5 text-[#4B5563]'>{row.boy}</td>
-                    <td className='px-3 py-2.5 text-center font-semibold text-[#6C5CE7]'>{row.obtainedPoint}</td>
-                    <td className='px-3 py-2.5 text-center text-[#9CA3AF]'>{row.maximumPoint}</td>
-                    <td className='px-3 py-2.5 text-[#6B7280]'>{row.areaOfLife}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <button
+            type="button"
+            onClick={() => setTableOpen((v) => !v)}
+            className="w-full min-h-[40px] flex items-center justify-between gap-2 rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f] px-4 py-2.5 text-sm font-semibold text-[#374151] dark:text-[#b8bcd0]"
+            aria-expanded={tableOpen}
+          >
+            <span>{tableOpen ? 'Hide full guna breakdown' : 'Show full guna breakdown'}</span>
+            <ChevronDown className={`w-4 h-4 transition-transform ${tableOpen ? 'rotate-180' : ''}`} />
+          </button>
 
-          {/* Total Score */}
-          {kundali.total && scoreColor && (
-            <div className={`rounded-xl border px-4 py-3 flex items-center justify-between ${scoreColor.bg} border-transparent`}>
-              <div>
-                <p className='text-xs font-semibold text-[#1A1A1A]'>Total Guna Milan Score</p>
-                {kundali.metadata?.scorePercent != null && (
-                  <p className={`text-[10px] font-medium mt-0.5 ${scoreColor.text}`}>{kundali.metadata.scorePercent.toFixed(1)}% compatibility</p>
-                )}
+          {tableOpen ? (
+            <>
+              <div className='overflow-x-auto rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]'>
+                <table className='w-full min-w-[600px] text-xs'>
+                  <thead>
+                    <tr className='bg-[#F7EFE6] dark:bg-[#252a3f] border-b border-[#E8DDD4] dark:border-[#2d3148]'>
+                      <th className='px-3 py-2.5 text-left font-semibold text-[#9CA3AF] w-8'>#</th>
+                      <th className='px-3 py-2.5 text-left font-semibold text-[#9CA3AF]'>Guna</th>
+                      <th className='px-3 py-2.5 text-left font-semibold text-[#9CA3AF]'>Girl</th>
+                      <th className='px-3 py-2.5 text-left font-semibold text-[#9CA3AF]'>Boy</th>
+                      <th className='px-3 py-2.5 text-center font-semibold text-[#9CA3AF]'>Obtained Point</th>
+                      <th className='px-3 py-2.5 text-center font-semibold text-[#9CA3AF]'>Maximum Point</th>
+                      <th className='px-3 py-2.5 text-left font-semibold text-[#9CA3AF]'>Area Of Life</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(kundali.gunaMilanRows || []).map((row, idx) => (
+                      <tr
+                        key={row.id}
+                        className={`border-b border-[#E8DDD4] dark:border-[#2d3148] last:border-0 ${idx % 2 === 1 ? 'bg-[#F7EFE6] dark:bg-[#252a3f]' : 'bg-[#FDF8F3] dark:bg-[#1c1f2e]'}`}
+                      >
+                        <td className='px-3 py-2.5 text-[#9CA3AF]'>{row.id}</td>
+                        <td className='px-3 py-2.5 font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]'>{row.guna}</td>
+                        <td className='px-3 py-2.5 text-[#4B5563] dark:text-[#b8bcd0]'>{row.girl}</td>
+                        <td className='px-3 py-2.5 text-[#4B5563] dark:text-[#b8bcd0]'>{row.boy}</td>
+                        <td className='px-3 py-2.5 text-center font-semibold text-[#6B1428] dark:text-[#E8D5A3]'>{row.obtainedPoint}</td>
+                        <td className='px-3 py-2.5 text-center text-[#9CA3AF]'>{row.maximumPoint}</td>
+                        <td className='px-3 py-2.5 text-[#6B7280] dark:text-[#9CA3AF]'>{row.areaOfLife}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <p className={`text-2xl font-bold tabular-nums ${scoreColor.text}`}>
-                {kundali.total.obtained}
-                <span className='text-base font-semibold text-[#9CA3AF]'> / {kundali.total.maximum}</span>
-              </p>
-            </div>
-          )}
 
-          {/* Mangal Dosha */}
-          <div className='grid grid-cols-2 gap-3'>
-            <MangalCard title='Boy · Mangal Dosha' data={kundali.mangalDosha?.boy} />
-            <MangalCard title='Girl · Mangal Dosha' data={kundali.mangalDosha?.girl} />
-          </div>
+              <div className='grid grid-cols-2 gap-3'>
+                <MangalCard title='Boy · Mangal Dosha' data={kundali.mangalDosha?.boy} />
+                <MangalCard title='Girl · Mangal Dosha' data={kundali.mangalDosha?.girl} />
+              </div>
 
-          {/* Metadata */}
-          {kundali.metadata && (
-            <div className='flex items-center justify-between pt-1'>
-              <p className='text-[10px] text-[#9CA3AF]'>
-                Computed on {kundali.metadata.computedAt
-                  ? new Date(kundali.metadata.computedAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-                  : '--'}
-              </p>
-              <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${kundali.metadata.fromCache ? 'bg-[#EDE9FE] text-[#6C5CE7]' : 'bg-[#DCFCE7] text-[#16A34A]'}`}>
-                {kundali.metadata.fromCache ? 'Cached' : 'Fresh'}
-              </span>
-            </div>
-          )}
+              {kundali.metadata && (
+                <div className='flex items-center justify-between pt-1'>
+                  <p className='text-[10px] text-[#9CA3AF]'>
+                    Computed on {kundali.metadata.computedAt
+                      ? new Date(kundali.metadata.computedAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+                      : '--'}
+                  </p>
+                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${kundali.metadata.fromCache ? 'bg-[#EDE9FE] text-[#6C5CE7]' : 'bg-[#DCFCE7] text-[#16A34A]'}`}>
+                    {kundali.metadata.fromCache ? 'Cached' : 'Fresh'}
+                  </span>
+                </div>
+              )}
+            </>
+          ) : null}
         </div>
       )}
     </>
@@ -191,7 +223,7 @@ export function KundaliMilanSection({ kundali, loading, error, embedded = false 
   }
 
   return (
-    <div className='bg-white rounded-2xl p-5 shadow-[0px_2px_12px_rgba(0,0,0,0.05)]'>
+    <div className='bg-[#FDF8F3] dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148] rounded-2xl p-5 shadow-[0px_2px_12px_rgba(0,0,0,0.05)]'>
       <div className='flex items-center justify-between mb-4'>
         <div className='flex items-center gap-2'>
           <Sparkles className='w-4 h-4 text-[#6C5CE7]' />

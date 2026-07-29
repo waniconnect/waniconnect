@@ -7,14 +7,18 @@ import { PROFILE_JUMP_LINKS } from './profileViewLayout';
 export function ProfileCompactDossierIntro({
   onExpandAll,
   onJump,
+  showMatchTab = true,
+  showJumpLinks = true,
   title = 'Full profile details',
-  subtitle = 'Highlights are in the story above. Tap a section to expand the complete biodata.',
+  subtitle = 'Use the section pills above or tap below to jump into the complete biodata.',
   expandLabel = 'Expand all',
 }) {
+  const links = PROFILE_JUMP_LINKS.filter((link) => !link.viewerOnly || showMatchTab);
+
   return (
     <section
       data-profile-story-shell="dossier-intro"
-      className="rounded-[28px] border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.04)]"
+      className="rounded-[28px] border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#1c1f2e] p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.04)]"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -30,8 +34,9 @@ export function ProfileCompactDossierIntro({
           <ChevronDown className="w-4 h-4" />
         </button>
       </div>
+      {showJumpLinks ? (
       <div className="mt-3 flex flex-wrap gap-2">
-        {PROFILE_JUMP_LINKS.map((link) => (
+        {links.map((link) => (
           <button
             key={link.id}
             type="button"
@@ -42,6 +47,7 @@ export function ProfileCompactDossierIntro({
           </button>
         ))}
       </div>
+      ) : null}
     </section>
   );
 }

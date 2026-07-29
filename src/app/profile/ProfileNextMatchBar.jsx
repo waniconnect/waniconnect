@@ -102,7 +102,7 @@ export function ProfileNextMatchBar({
           }`}
           aria-hidden={!armed && pullPx <= 24}
         >
-          <div className="inline-flex items-center gap-2 rounded-full bg-white dark:bg-[#252a3f] border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_8px_24px_rgba(0,0,0,0.12)] pl-1.5 pr-3.5 py-1.5">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#FDF8F3] dark:bg-[#252a3f] border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_8px_24px_rgba(0,0,0,0.12)] pl-1.5 pr-3.5 py-1.5">
             {nextPhotoUrl ? (
               <ImageWithFallback
                 src={nextPhotoUrl}

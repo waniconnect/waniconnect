@@ -26,7 +26,7 @@ export function ProfilePwaActionSheet({
           const hoverClass =
             tone === 'danger'
               ? 'hover:bg-[#FEF2F2] dark:hover:bg-[#3f1f24]'
-              : 'hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f]';
+              : 'hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f]';
 
           return (
             <button
@@ -46,7 +46,7 @@ export function ProfilePwaActionSheet({
                     ? 'bg-[#FEE2E2] dark:bg-[#3f1f24] text-[#DC2626]'
                     : tone === 'success'
                       ? 'bg-[#DCFCE7] dark:bg-[#163227] text-[#166534] dark:text-[#86EFAC]'
-                      : 'bg-[#F3F4F6] dark:bg-[#252a3f] text-[#374151] dark:text-[#9CA3AF]'
+                      : 'bg-[#F7EFE6] dark:bg-[#252a3f] text-[#374151] dark:text-[#9CA3AF]'
                 }`}>
                   {action.icon}
                 </span>
@@ -68,7 +68,7 @@ export function ProfilePwaActionSheet({
       <button
         type="button"
         onClick={onClose}
-        className="w-full mt-3 min-h-[52px] rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] text-[15px] font-semibold text-[#374151] dark:text-[#e8e9f3] hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f] transition-colors"
+        className="w-full mt-3 min-h-[52px] rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] text-[15px] font-semibold text-[#374151] dark:text-[#e8e9f3] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] transition-colors"
       >
         {cancelLabel}
       </button>

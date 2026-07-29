@@ -350,3 +350,266 @@ export function compatibilityBandLabel(overall) {
   if (overall >= 50) return 'Fair match';
   return 'Low match';
 }
+
+function displayLocation(profile) {
+  const parts = locationParts(profile);
+  const raw = [
+    profile?.currentCity === 'Other' ? profile?.currentCityOther : profile?.currentCity,
+    profile?.currentState === 'Other' ? profile?.currentStateOther : profile?.currentState,
+    profile?.currentCountry === 'Other' ? profile?.currentCountryOther : profile?.currentCountry,
+  ].map((v) => String(v ?? '').trim()).filter(Boolean);
+  return raw.join(', ') || null;
+}
+
+function displayMotherTongue(profile) {
+  if (!profile) return null;
+  return profile.motherTongue === 'Other'
+    ? String(profile.motherTongueOther || '').trim() || null
+    : String(profile.motherTongue || '').trim() || null;
+}
+
+function highestEducationLabel(profile) {
+  const list = Array.isArray(profile?.educations) ? profile.educations : [];
+  let best = null;
+  let label = null;
+  for (const edu of list) {
+    const level = String(edu?.level === 'Other' ? edu?.levelOther : edu?.level || '').trim();
+    const r = EDUCATION_RANK[norm(level)];
+    if (r != null && (best == null || r > best)) {
+      best = r;
+      label = level;
+    }
+  }
+  return label;
+}
+
+function fitStatus(score) {
+  if (score == null) return 'unknown';
+  return score >= 55 ? 'match' : 'miss';
+}
+
+function buildStatedPreferenceRows(them, me) {
+  const tags = Array.isArray(them?.expectations) ? them.expectations : [];
+  const seen = new Set();
+  const rows = [];
+
+  for (const raw of tags) {
+    const value = String(raw || '').trim();
+    if (!value || value === 'Other' || seen.has(norm(value))) continue;
+    seen.add(norm(value));
+    const checker = EXPECTATION_CHECKS[norm(value)];
+    if (checker) {
+      rows.push({
+        id: `pref-${norm(value)}`,
+        label: 'Stated preference',
+        value,
+        status: me && checker(me) ? 'match' : me ? 'miss' : 'unknown',
+        verifiable: true,
+        group: 'stated',
+      });
+    } else {
+      rows.push({
+        id: `pref-${norm(value)}`,
+        label: 'Stated preference',
+        value,
+        status: 'info',
+        verifiable: false,
+        group: 'stated',
+      });
+    }
+  }
+
+  const notes = String(them?.expectationsOther || '').trim();
+  if (notes) {
+    rows.push({
+      id: 'pref-notes',
+      label: 'Additional notes',
+      value: notes,
+      status: 'info',
+      verifiable: false,
+      group: 'stated',
+    });
+  }
+
+  return rows;
+}
+
+function buildProfileAlignmentRows(me, them) {
+  if (!me || !them) return [];
+
+  const rows = [];
+
+  const age = ageDimension(me, them);
+  const aThem = ageFromDob(them.candidateDateOfBirth);
+  if (age.score != null && aThem != null) {
+    rows.push({
+      id: 'align-age',
+      label: 'Age',
+      value: `${aThem} years`,
+      status: fitStatus(age.score),
+      verifiable: true,
+      group: 'alignment',
+    });
+  }
+
+  const marital = maritalDimension(me, them);
+  if (marital.score != null && them.maritalStatus) {
+    rows.push({
+      id: 'align-marital',
+      label: 'Marital status',
+      value: String(them.maritalStatus).trim(),
+      status: fitStatus(marital.score),
+      verifiable: true,
+      group: 'alignment',
+    });
+  }
+
+  const commA = norm(me.community);
+  const commB = norm(them.community);
+  if (commA && commB) {
+    rows.push({
+      id: 'align-community',
+      label: 'Community',
+      value: them.community === 'Other' ? (them.communityOther || 'Other') : them.community,
+      status: commA === commB ? 'match' : 'miss',
+      verifiable: true,
+      group: 'alignment',
+    });
+  }
+
+  const mtA = norm(displayMotherTongue(me));
+  const mtB = norm(displayMotherTongue(them));
+  if (mtA && mtB) {
+    rows.push({
+      id: 'align-mother-tongue',
+      label: 'Mother tongue',
+      value: displayMotherTongue(them),
+      status: mtA === mtB ? 'match' : 'miss',
+      verifiable: true,
+      group: 'alignment',
+    });
+  }
+
+  const loc = locationDimension(me, them);
+  const locLabel = displayLocation(them);
+  if (loc.score != null && locLabel) {
+    rows.push({
+      id: 'align-location',
+      label: 'Location',
+      value: locLabel,
+      status: fitStatus(loc.score),
+      verifiable: true,
+      group: 'alignment',
+    });
+  }
+
+  const edu = educationDimension(me, them);
+  const eduLabel = highestEducationLabel(them);
+  if (edu.score != null && eduLabel) {
+    rows.push({
+      id: 'align-education',
+      label: 'Education',
+      value: eduLabel,
+      status: fitStatus(edu.score),
+      verifiable: true,
+      group: 'alignment',
+    });
+  }
+
+  return rows;
+}
+
+/**
+ * Shaadi-style preference rows: their stated expectations + profile alignment checks.
+ * @returns {{ summary: { matched: number, total: number, hasViewer: boolean }, statedRows: object[], alignmentRows: object[], allRows: object[] }}
+ */
+export function buildPreferenceMatchRows(me, them) {
+  const statedRows = buildStatedPreferenceRows(them, me);
+  const alignmentRows = buildProfileAlignmentRows(me, them);
+  const verifiable = [...statedRows, ...alignmentRows].filter((r) => r.verifiable);
+  const matched = verifiable.filter((r) => r.status === 'match').length;
+
+  return {
+    summary: {
+      matched,
+      total: verifiable.length,
+      hasViewer: Boolean(me),
+    },
+    statedRows,
+    alignmentRows,
+    allRows: [...statedRows, ...alignmentRows],
+  };
+}
+
+const ZODIAC_ELEMENTS = {
+  aries: 'Fire',
+  taurus: 'Earth',
+  gemini: 'Air',
+  cancer: 'Water',
+  leo: 'Fire',
+  virgo: 'Earth',
+  libra: 'Air',
+  scorpio: 'Water',
+  sagittarius: 'Fire',
+  capricorn: 'Earth',
+  aquarius: 'Air',
+  pisces: 'Water',
+};
+
+/**
+ * Lightweight "common ground" facts for the You & Them strip.
+ */
+export function buildCommonalities(me, them) {
+  if (!me || !them) return [];
+
+  const items = [];
+
+  const familyA = norm(me.familyType);
+  const familyB = norm(them.familyType);
+  if (familyA && familyB && familyA === familyB) {
+    items.push({
+      id: 'common-family-type',
+      text: `Same family setup · ${me.familyType}`,
+    });
+  }
+
+  const rashiA = norm(me.rashi);
+  const rashiB = norm(them.rashi);
+  if (rashiA && rashiB) {
+    const elA = ZODIAC_ELEMENTS[rashiA];
+    const elB = ZODIAC_ELEMENTS[rashiB];
+    if (elA && elB && elA === elB) {
+      items.push({
+        id: 'common-zodiac',
+        text: `Shared ${elA.toLowerCase()} zodiac element (${me.rashi} & ${them.rashi})`,
+      });
+    }
+  }
+
+  const commA = norm(me.community);
+  const commB = norm(them.community);
+  if (commA && commB && commA === commB) {
+    items.push({
+      id: 'common-community',
+      text: `Same community · ${me.community === 'Other' ? me.communityOther : me.community}`,
+    });
+  }
+
+  const mtA = norm(displayMotherTongue(me));
+  const mtB = norm(displayMotherTongue(them));
+  if (mtA && mtB && mtA === mtB) {
+    items.push({
+      id: 'common-language',
+      text: `Shared mother tongue · ${displayMotherTongue(me)}`,
+    });
+  }
+
+  const loc = locationDimension(me, them);
+  if (loc.score === 100) {
+    items.push({ id: 'common-city', text: loc.detail });
+  } else if (loc.score != null && loc.score >= 75) {
+    items.push({ id: 'common-state', text: loc.detail });
+  }
+
+  return items;
+}

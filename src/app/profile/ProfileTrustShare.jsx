@@ -63,7 +63,7 @@ export function ProfileTrustSeal({
                 <button
                   type="button"
                   onClick={() => setShowHint((v) => !v)}
-                  className="text-[#6B7280] dark:text-[#9CA3AF] p-1 rounded-full hover:bg-white/70 dark:hover:bg-[#1c1f2e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
+                  className="text-[#6B7280] dark:text-[#9CA3AF] p-1 rounded-full hover:bg-[#FDF8F3]/70 dark:hover:bg-[#1c1f2e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
                   aria-label="Show verification details"
                   aria-expanded={showHint}
                 >
@@ -77,7 +77,7 @@ export function ProfileTrustSeal({
                 <p className="text-xs text-[#9CA3AF] mt-2 leading-relaxed">{verificationMeaning}</p>
               ) : null}
               {showHint && checks.length > 0 ? (
-                <ul className="mt-3 space-y-1.5 rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] bg-white/80 dark:bg-[#1c1f2e]/80 p-3">
+                <ul className="mt-3 space-y-1.5 rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3]/80 dark:bg-[#1c1f2e]/80 p-3">
                   <li className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] list-none mb-1">
                     {verificationHintTitle || 'Still needed for contact verification'}
                   </li>

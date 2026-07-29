@@ -1,7 +1,11 @@
 /**
- * Phase 2 — Tal-style story prompts for existing About + Looking-for fields.
- * Presentation only; full CollapsibleSection content stays in the dossier.
+ * Phase 2 — Tal-style story prompts for About + Candidate details + Preferences.
  */
+
+import { useState } from 'react';
+import { ProfileCandidateDetailsCard } from './ProfileCandidateDetailsCard';
+import { ProfilePreferenceMatchTeaser } from './ProfilePreferenceMatchSection';
+import { sectionDomId } from './profileViewLayout';
 
 function PromptCard({
   eyebrow,
@@ -46,29 +50,42 @@ function PromptCard({
  * @param {{
  *   aboutText?: string | null,
  *   emptyBio?: string,
- *   onJumpToAbout?: () => void,
  * }} props
  */
 export function ProfileAboutStoryPrompt({
   aboutText,
   emptyBio = 'No introduction has been added yet.',
-  onJumpToAbout,
 }) {
+  const [expanded, setExpanded] = useState(false);
   const text = String(aboutText || '').trim();
   const hasBio = Boolean(text);
+  const needsClamp = hasBio && (text.length > 90 || text.includes('\n'));
 
   return (
     <PromptCard
       data-story-prompt="about"
       eyebrow="About Me"
       lead={hasBio ? null : 'About me'}
-      onJump={onJumpToAbout}
-      jumpLabel="See full About"
     >
       {hasBio ? (
-        <p className="text-[1.35rem] sm:text-[1.55rem] font-semibold leading-snug tracking-tight text-[#1A1A1A] dark:text-[#e8e9f3] whitespace-pre-wrap">
-          {text}
-        </p>
+        <>
+          <p
+            className={`text-[1.15rem] sm:text-[1.25rem] font-semibold leading-snug tracking-tight text-[#1A1A1A] dark:text-[#e8e9f3] whitespace-pre-wrap ${
+              !expanded && needsClamp ? 'line-clamp-2' : ''
+            }`}
+          >
+            {text}
+          </p>
+          {needsClamp ? (
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              className="mt-3 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-sm"
+            >
+              {expanded ? 'Show less' : 'View more'}
+            </button>
+          ) : null}
+        </>
       ) : (
         <p className="text-base font-medium text-[#6B7280] dark:text-[#9CA3AF]">{emptyBio}</p>
       )}
@@ -124,13 +141,23 @@ export function ProfileLookingForStoryPrompt({
 }
 
 /**
- * Compact story stack: About + Looking-for prompts.
+ * Compact story stack: About Me → Candidate details → Preferences.
  */
 export function ProfileStoryPromptStack({
   aboutText,
   emptyBio,
   lookingForItems,
-  onJumpToAbout,
+  preferenceMatchSummary = null,
+  isOwnProfile = false,
+  birthName,
+  dateOfBirth,
+  birthTime,
+  birthPlace,
+  gotra,
+  kuldevi,
+  bloodGroup,
+  height,
+  onOpenAstro,
   onJumpToPreferences,
 }) {
   return (
@@ -141,12 +168,31 @@ export function ProfileStoryPromptStack({
       <ProfileAboutStoryPrompt
         aboutText={aboutText}
         emptyBio={emptyBio}
-        onJumpToAbout={onJumpToAbout}
       />
-      <ProfileLookingForStoryPrompt
-        items={lookingForItems}
-        onJumpToPreferences={onJumpToPreferences}
+      <ProfileCandidateDetailsCard
+        id={sectionDomId('about')}
+        birthName={birthName}
+        dateOfBirth={dateOfBirth}
+        birthTime={birthTime}
+        birthPlace={birthPlace}
+        gotra={gotra}
+        kuldevi={kuldevi}
+        bloodGroup={bloodGroup}
+        height={height}
+        showAstroLink={!isOwnProfile}
+        onOpenAstro={onOpenAstro}
       />
+      {!isOwnProfile ? (
+        <ProfilePreferenceMatchTeaser
+          summary={preferenceMatchSummary}
+          onJump={onJumpToPreferences}
+        />
+      ) : (
+        <ProfileLookingForStoryPrompt
+          items={(lookingForItems || []).slice(0, 3)}
+          onJumpToPreferences={onJumpToPreferences}
+        />
+      )}
     </div>
   );
 }

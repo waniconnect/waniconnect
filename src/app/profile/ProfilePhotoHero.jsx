@@ -100,7 +100,7 @@ export function ProfilePhotoHero({
 
   const shellClass = datingCard
     ? 'overflow-hidden rounded-none bg-transparent mx-0'
-    : 'bg-white dark:bg-[#1c1f2e] overflow-hidden shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none rounded-none sm:rounded-2xl -mx-3 sm:mx-0 border-0 sm:border sm:border-[#E5E7EB] dark:sm:border-[#2d3148]';
+    : 'bg-[#FDF8F3] dark:bg-[#1c1f2e] overflow-hidden shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none rounded-none sm:rounded-2xl -mx-3 sm:mx-0 border-0 sm:border sm:border-[#E8DDD4] dark:sm:border-[#2d3148]';
 
   return (
     <div className={shellClass} data-profile-story-shell={datingCard ? 'photo-hero' : undefined}>
@@ -344,7 +344,7 @@ export function ProfilePhotoHero({
       </div>
 
       {canShowPhotos && count > 1 && !datingCard && (
-        <div className="hidden sm:flex gap-2 p-3 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] border-t border-[#F3F4F6] dark:border-[#2d3148]">
+        <div className="hidden sm:flex gap-2 p-3 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] border-t border-[#E8DDD4] dark:border-[#2d3148]">
           {photos.map((photo, i) => (
             <button
               key={`thumb-${i}`}

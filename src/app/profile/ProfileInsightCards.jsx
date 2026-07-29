@@ -17,7 +17,7 @@ function InsightCard({
     <button
       type="button"
       onClick={onOpen}
-      className="min-w-[9.5rem] flex-shrink-0 text-left rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] p-3.5 shadow-[0px_2px_10px_rgba(107,20,40,0.04)] hover:border-[#6B142840] dark:hover:border-[#E8D5A350] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
+      className="min-w-[9.5rem] flex-shrink-0 text-left rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#1c1f2e] p-3.5 shadow-[0px_2px_10px_rgba(107,20,40,0.04)] hover:border-[#6B142840] dark:hover:border-[#E8D5A350] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
     >
       <div className="flex items-center gap-2 mb-2">
         <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full ${accentClass}`}>

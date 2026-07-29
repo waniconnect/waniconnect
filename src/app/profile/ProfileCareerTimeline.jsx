@@ -86,7 +86,7 @@ export function ProfileCareerTimeline({
     <section
       data-profile-story-shell="career-timeline"
       data-career-timeline="employment"
-      className="rounded-[28px] border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] p-5 shadow-[0px_2px_12px_rgba(107,20,40,0.04)]"
+      className="rounded-[28px] border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#1c1f2e] p-5 shadow-[0px_2px_12px_rgba(107,20,40,0.04)]"
     >
       <p className="text-xs font-semibold uppercase tracking-wide text-[#9CA3AF] mb-1">
         Experience

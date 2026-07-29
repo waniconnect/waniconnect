@@ -22,7 +22,7 @@ function FabCircleButton({ children, onClick, disabled = false, ariaLabel, class
       onClick={onClick}
       disabled={disabled}
       aria-label={ariaLabel}
-      className={`w-14 h-14 rounded-full bg-white/95 dark:bg-[#1c1f2e]/95 border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_8px_24px_rgba(0,0,0,0.12)] inline-flex items-center justify-center active:scale-90 transition-transform flex-shrink-0 disabled:opacity-50 disabled:active:scale-100 ${className}`}
+      className={`w-14 h-14 rounded-full bg-[#FDF8F3]/95 dark:bg-[#1c1f2e]/95 border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_8px_24px_rgba(0,0,0,0.12)] inline-flex items-center justify-center active:scale-90 transition-transform flex-shrink-0 disabled:opacity-50 disabled:active:scale-100 ${className}`}
     >
       {children}
     </button>
@@ -110,7 +110,7 @@ export function ProfilePwaStickyHeader({
     <header
       data-profile-story-shell="sticky-header"
       aria-hidden={!visible}
-      className={`fixed top-0 inset-x-0 z-40 border-b border-[#E5E7EB]/80 dark:border-[#2d3148] px-3 min-h-[60px] box-border flex items-center justify-between shrink-0 pt-[env(safe-area-inset-top)] bg-white/95 dark:bg-[#1c1f2e]/95 backdrop-blur-md transition-all duration-200 ${
+      className={`fixed top-0 inset-x-0 z-40 border-b border-[#E8DDD4]/80 dark:border-[#2d3148] px-3 min-h-[60px] box-border flex items-center justify-between shrink-0 pt-[env(safe-area-inset-top)] bg-[#FDF8F3]/95 dark:bg-[#1c1f2e]/95 backdrop-blur-md transition-all duration-200 ${
         visible
           ? 'opacity-100 translate-y-0 pointer-events-auto'
           : 'opacity-0 -translate-y-full pointer-events-none'
@@ -120,7 +120,7 @@ export function ProfilePwaStickyHeader({
         <button
           type="button"
           onClick={onBack}
-          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-[#F3F4F6] dark:hover:bg-[#252a3f] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
+          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
           aria-label={goBackLabel}
           tabIndex={visible ? 0 : -1}
         >
@@ -129,12 +129,12 @@ export function ProfilePwaStickyHeader({
 
         <div className="min-w-0 flex items-center gap-2.5">
           {avatarUrl ? (
-            <span className="w-10 h-10 rounded-full flex-shrink-0 overflow-hidden border border-[#E5E7EB] dark:border-[#2d3148]">
+            <span className="w-10 h-10 rounded-full flex-shrink-0 overflow-hidden border border-[#E8DDD4] dark:border-[#2d3148]">
               <ImageWithFallback src={avatarUrl} alt="" className="w-full h-full object-cover" />
             </span>
           ) : (
             <span
-              className="w-10 h-10 rounded-full flex-shrink-0 inline-flex items-center justify-center text-sm font-semibold text-[#6B1428] bg-[#F3F4F6] dark:bg-[#252a3f] dark:text-[#E8D5A3]"
+              className="w-10 h-10 rounded-full flex-shrink-0 inline-flex items-center justify-center text-sm font-semibold text-[#6B1428] bg-[#F7EFE6] dark:bg-[#252a3f] dark:text-[#E8D5A3]"
               aria-hidden="true"
             >
               {initials}
@@ -182,7 +182,7 @@ export function ProfilePwaStickyHeader({
                 onClick={onSettings}
                 tabIndex={visible ? 0 : -1}
                 aria-label={settingsLabel}
-                className="min-h-[44px] min-w-[44px] rounded-full border border-[#E5E7EB] dark:border-[#2d3148] bg-white dark:bg-[#252a3f] text-[#374151] dark:text-[#9CA3AF] inline-flex items-center justify-center"
+                className="min-h-[44px] min-w-[44px] rounded-full border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] text-[#374151] dark:text-[#9CA3AF] inline-flex items-center justify-center"
               >
                 <Settings className="w-5 h-5" />
               </button>
@@ -210,7 +210,7 @@ export function ProfilePwaStickyHeader({
               className={`min-h-[44px] min-w-[44px] rounded-full border inline-flex items-center justify-center transition-colors disabled:opacity-50 ${
                 shortlisted
                   ? 'border-[#F59E0B] text-[#F59E0B] bg-[#F59E0B12]'
-                  : 'border-[#E5E7EB] dark:border-[#2d3148] text-[#374151] dark:text-[#9CA3AF] bg-white dark:bg-[#252a3f]'
+                  : 'border-[#E8DDD4] dark:border-[#2d3148] text-[#374151] dark:text-[#9CA3AF] bg-[#FDF8F3] dark:bg-[#252a3f]'
               }`}
             >
               <BookmarkPlus className="w-5 h-5" />
@@ -221,7 +221,7 @@ export function ProfilePwaStickyHeader({
               disabled={shareDisabled}
               tabIndex={visible ? 0 : -1}
               aria-label="Share profile"
-              className="min-h-[44px] min-w-[44px] rounded-full border border-[#E5E7EB] dark:border-[#2d3148] bg-white dark:bg-[#252a3f] text-[#374151] dark:text-[#9CA3AF] inline-flex items-center justify-center disabled:opacity-50"
+              className="min-h-[44px] min-w-[44px] rounded-full border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] text-[#374151] dark:text-[#9CA3AF] inline-flex items-center justify-center disabled:opacity-50"
             >
               <Share2 className="w-5 h-5" />
             </button>
@@ -291,7 +291,7 @@ export function ProfilePwaFabBar({
             )}
           </FabCircleButton>
 
-          <div className="flex-1 h-14 min-w-0 rounded-full bg-white/95 dark:bg-[#1c1f2e]/95 border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-md flex items-stretch overflow-hidden">
+          <div className="flex-1 h-14 min-w-0 rounded-full bg-[#FDF8F3]/95 dark:bg-[#1c1f2e]/95 border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-md flex items-stretch overflow-hidden">
             {interestArm ? (
               <>
                 <button

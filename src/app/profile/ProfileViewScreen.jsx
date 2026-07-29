@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import {
   MapPin, Briefcase, GraduationCap,
-  LogOut, Settings, Sparkles, Share2, Flag, MoreHorizontal, BookmarkPlus,
+  LogOut, Settings, Share2, Flag, MoreHorizontal, BookmarkPlus,
   X, UserX, UserPen, ChevronLeft, ChevronDown, Eye, Handshake,
   User, Check, BadgeCheck, MessageCircle, ShieldCheck,
 } from 'lucide-react';
@@ -25,10 +25,9 @@ import { KundaliMilanSection } from '../kundali/KundaliMilanSection';
 import { BloodCompatibilitySection } from '../blood/BloodCompatibilitySection';
 import { RelativeDetailsCards, SiblingDetailsCards } from '../components/FamilyDetailsDisplay';
 import { computeRhPregnancyAdvisory } from '../blood/bloodCompatibility';
-import { computeCompatibility, compatibilityBandLabel } from './compatibility';
+import { computeCompatibility, compatibilityBandLabel, buildPreferenceMatchRows, buildCommonalities } from './compatibility';
 import { getRecommendedMatches } from '../../services/searchService';
 import { formatFullLocation, formatPersonName, formatMoney } from '../../config/constants';
-import { isRemoteWorkType } from '../components/RemoteWorkResidenceFields';
 import {
   INTEREST_ARM_MS,
   applyInteractionStatus,
@@ -56,9 +55,10 @@ import { ProfileCompactIdentityHeader } from './ProfileCompactIdentityHeader';
 import { ProfileCompactDossierIntro } from './ProfileCompactDossierIntro';
 import { ProfileStoryPromptStack } from './ProfileStoryPrompts';
 import { ProfileGlanceStrip } from './ProfileGlanceStrip';
-import { ProfileCareerTimeline } from './ProfileCareerTimeline';
-import { ProfileInsightCardRow } from './ProfileInsightCards';
 import { ProfileNextMatchBar } from './ProfileNextMatchBar';
+import { ProfileDossierTabBar } from './ProfileDossierTabBar';
+import { ProfilePreferenceMatchSection } from './ProfilePreferenceMatchSection';
+import { ProfileCareerEducationContent } from './ProfileCareerEducationContent';
 import {
   buildProfileNavState,
   resolveEffectiveMatchQueue,
@@ -66,13 +66,10 @@ import {
 import {
   TRUST_COMPATIBILITY_PLAIN,
   TRUST_FAMILY_CONTACT_PLAIN,
-  TRUST_INCOME_PLAIN,
-  TRUST_INSIGHTS_INTRO,
   TRUST_KUNDALI_DETAILS_PLAIN,
   TRUST_KUNDALI_MILAN_PLAIN,
   TRUST_PRESENCE_PLAIN,
   TRUST_RH_PLAIN,
-  incomeRowCaption,
 } from './profileTrustCopy';
 import {
   PROFILE_SECTION_META,
@@ -82,6 +79,7 @@ import {
   displayOrPending,
   normalizeSectionHash,
   sectionDomId,
+  isSheetSection,
 } from './profileViewLayout';
 
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
@@ -100,22 +98,22 @@ const THEME_COLOR_LIGHT = '#721C2E';
 const THEME_COLOR_DARK = '#141726';
 const THEME_COLOR_DEFAULT = '#721C2E';
 
-const shellBorder = 'border-[#E5E7EB] dark:border-[#2d3148]';
-const surfaceCard = `bg-white dark:bg-[#1c1f2e] border ${shellBorder}`;
+const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
+const surfaceCard = `bg-[#FDF8F3] dark:bg-[#1c1f2e] border ${shellBorder}`;
 const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
 const textValue = 'text-[#111827] dark:text-[#e8e9f3]';
 const textBody = 'text-[#374151] dark:text-[#b8bcd0]';
 const textMuted = 'text-[#4B5563] dark:text-[#9CA3AF]';
 const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
-const innerWell = 'bg-[#F8F9FB] dark:bg-[#252a3f]';
+const innerWell = 'bg-[#F7EFE6] dark:bg-[#252a3f]';
 const softWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
 const brandChip = 'bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3]';
-const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]';
+const hoverRow = 'hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f]';
 
 const HEALTH_BADGE_STYLES = {
   good: { bg: 'bg-[#DCFCE7] dark:bg-[#163227]', text: 'text-[#166534] dark:text-[#86EFAC]', label: 'No Rh concern' },
   attention: { bg: 'bg-[#FEF9C3] dark:bg-[#3f2e15]', text: 'text-[#92400E] dark:text-[#FCD34D]', label: 'Worth reviewing' },
-  unknown: { bg: 'bg-[#F3F4F6] dark:bg-[#2d3148]', text: 'text-[#6B7280] dark:text-[#9CA3AF]', label: 'Needs blood data' },
+  unknown: { bg: 'bg-[#F7EFE6] dark:bg-[#2d3148]', text: 'text-[#6B7280] dark:text-[#9CA3AF]', label: 'Needs blood data' },
 };
 
 function SectionHeading({ children }) {
@@ -143,7 +141,7 @@ function VerificationBadgeButton({
     ? 'bg-transparent text-[#22C55E] dark:text-[#86EFAC]'
     : verified
       ? 'bg-[#22C55E14] text-[#166534] dark:bg-[#22C55E20] dark:text-[#86EFAC]'
-      : 'bg-[#F3F4F6] text-[#6B7280] dark:bg-[#2d3148] dark:text-[#9CA3AF]';
+      : 'bg-[#F7EFE6] text-[#6B7280] dark:bg-[#2d3148] dark:text-[#9CA3AF]';
   return (
     <button
       type="button"
@@ -332,7 +330,7 @@ function CollapsibleSection({
             transition={reducedMotion ? { duration: 0.01 } : { duration: 0.22, ease: 'easeInOut' }}
             className='overflow-hidden'
           >
-            <div className='px-5 pb-5 sm:px-6 sm:pb-6 pt-1 border-t border-[#F3F4F6] dark:border-[#2d3148]'>
+            <div className='px-5 pb-5 sm:px-6 sm:pb-6 pt-1 border-t border-[#E8DDD4] dark:border-[#2d3148]'>
               <div className='pt-4'>{children}</div>
             </div>
           </motion.div>
@@ -440,12 +438,23 @@ export function ProfileViewScreen() {
 
   const [photoIndex, setPhotoIndex] = useState(0);
   const [openSections, setOpenSections] = useState(() => buildDefaultOpenSections());
+  const [activeDossierTab, setActiveDossierTab] = useState(null);
   const toggleSection = (id) => {
     setOpenSections((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   const jumpToSection = (sectionId) => {
     if (!sectionId) return;
+    if (isSheetSection(sectionId)) {
+      setActiveDossierTab(sectionId);
+      if (sectionId === 'compatibility') setCompatibilitySheetOpen(true);
+      if (sectionId === 'kundaliMilan') setKundaliSheetOpen(true);
+      if (sectionId === 'health') setHealthSheetOpen(true);
+      if (sectionId === 'career') setCareerSheetOpen(true);
+      if (sectionId === 'preferences') setPreferencesSheetOpen(true);
+      return;
+    }
+    setActiveDossierTab(sectionId);
     setOpenSections((prev) => ({ ...prev, [sectionId]: true }));
     const nextHash = `#${sectionId}`;
     if (location.hash !== nextHash) {
@@ -484,6 +493,11 @@ export function ProfileViewScreen() {
   const [shareError, setShareError] = useState('');
   const [copied, setCopied] = useState(false);
   const [verificationSheetOpen, setVerificationSheetOpen] = useState(false);
+  const [kundaliSheetOpen, setKundaliSheetOpen] = useState(false);
+  const [healthSheetOpen, setHealthSheetOpen] = useState(false);
+  const [compatibilitySheetOpen, setCompatibilitySheetOpen] = useState(false);
+  const [careerSheetOpen, setCareerSheetOpen] = useState(false);
+  const [preferencesSheetOpen, setPreferencesSheetOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [denied, setDenied] = useState(false);
   const [interestDenied, setInterestDenied] = useState(false);
@@ -604,6 +618,14 @@ export function ProfileViewScreen() {
     if (loading || !profile) return undefined;
     const sectionId = normalizeSectionHash(location.hash);
     if (!sectionId) return undefined;
+    if (isSheetSection(sectionId)) {
+      if (sectionId === 'compatibility') setCompatibilitySheetOpen(true);
+      if (sectionId === 'kundaliMilan') setKundaliSheetOpen(true);
+      if (sectionId === 'health') setHealthSheetOpen(true);
+      if (sectionId === 'career') setCareerSheetOpen(true);
+      if (sectionId === 'preferences') setPreferencesSheetOpen(true);
+      return undefined;
+    }
     setOpenSections((prev) => (prev[sectionId] ? prev : { ...prev, [sectionId]: true }));
     const timer = window.setTimeout(() => {
       document.getElementById(sectionDomId(sectionId))?.scrollIntoView({
@@ -927,6 +949,16 @@ export function ProfileViewScreen() {
     profile?.bloodGroup,
     profile?.candidateGender,
   ]);
+
+  const preferenceMatchData = useMemo(
+    () => buildPreferenceMatchRows(myProfile, profile),
+    [myProfile, profile],
+  );
+
+  const profileCommonalities = useMemo(
+    () => buildCommonalities(myProfile, profile),
+    [myProfile, profile],
+  );
 
   const isOwnProfile = Boolean(profile?.id && ctxProfileId && profile.id === ctxProfileId);
   const interestAccepted = Boolean(interestSent && interestReceived);
@@ -1267,7 +1299,7 @@ export function ProfileViewScreen() {
 
   if (error || !profile || !derived) {
     return (
-      <div className='flex min-h-[100dvh] items-center justify-center bg-[#F8F9FB] dark:bg-[#141726] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]'>
+      <div className='flex min-h-[100dvh] items-center justify-center bg-[#FDF8F3] dark:bg-[#141726] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]'>
         <div className='text-center max-w-sm'>
           <p className='text-[#1A1A1A] dark:text-[#e8e9f3] font-semibold text-lg mb-2'>
             {error || t('profileView.notFound')}
@@ -1287,7 +1319,7 @@ export function ProfileViewScreen() {
             <button
               type='button'
               onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/home'))}
-              className='min-h-[48px] px-5 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] text-[#6B1428] dark:text-[#E8D5A3] font-semibold text-base'
+              className='min-h-[48px] px-5 rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] text-[#6B1428] dark:text-[#E8D5A3] font-semibold text-base'
             >
               {t('profileView.goBack')}
             </button>
@@ -1362,9 +1394,7 @@ export function ProfileViewScreen() {
   };
 
   return (
-    <div className={`flex min-h-[100dvh] max-h-[100dvh] overflow-hidden ${
-      isCompact ? 'bg-[#FDF8F3] dark:bg-[#141726]' : 'bg-[#F8F9FB] dark:bg-[#141726]'
-    }`}>
+    <div className={`flex min-h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#FDF8F3] dark:bg-[#141726]`}>
       <div className='hidden lg:flex h-full flex-shrink-0'>
         <AppSidebar />
       </div>
@@ -1397,13 +1427,13 @@ export function ProfileViewScreen() {
           />
         ) : (
         <header
-          className={`border-b border-[#E5E7EB] dark:border-[#2d3148] px-3 sm:px-6 min-h-[57px] box-border flex items-center justify-between shrink-0 pt-[env(safe-area-inset-top)] bg-white dark:bg-[#1c1f2e]`}
+          className={`border-b border-[#E8DDD4] dark:border-[#2d3148] px-3 sm:px-6 min-h-[57px] box-border flex items-center justify-between shrink-0 pt-[env(safe-area-inset-top)] bg-[#FDF8F3] dark:bg-[#1c1f2e]`}
         >
           <div className='min-w-0 flex items-center gap-1.5 sm:gap-2'>
             <button
               type='button'
               onClick={handleBackFromProfile}
-              className='lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-white/70 dark:hover:bg-[#252a3f] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
+              className='lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-[#FDF8F3]/80 dark:hover:bg-[#252a3f] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
               aria-label={t('profileView.goBack')}
             >
               <ChevronLeft className='w-6 h-6' />
@@ -1430,7 +1460,7 @@ export function ProfileViewScreen() {
                 <button
                   type='button'
                   onClick={() => navigate('/settings')}
-                  className='min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full text-[#4B5563] dark:text-[#9CA3AF] hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
+                  className='min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full text-[#4B5563] dark:text-[#9CA3AF] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
                   aria-label='Settings'
                 >
                   <Settings className='w-5 h-5' />
@@ -1443,12 +1473,12 @@ export function ProfileViewScreen() {
               onClick={handleShareProfile}
               disabled={blocked}
               aria-label={t('profileView.shareProfile')}
-              className='min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full text-[#4B5563] dark:text-[#9CA3AF] hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f] transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
+              className='min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full text-[#4B5563] dark:text-[#9CA3AF] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
             >
               <Share2 className='w-5 h-5' />
             </button>
             <NavbarUtils />
-            <div className='hidden sm:flex items-center pl-3 border-l border-[#E5E7EB] dark:border-[#2d3148] relative' ref={profileMenuRef}>
+            <div className='hidden sm:flex items-center pl-3 border-l border-[#E8DDD4] dark:border-[#2d3148] relative' ref={profileMenuRef}>
               <button onClick={() => setProfileMenuOpen((v) => !v)} className='flex items-center gap-2.5 hover:opacity-80 transition-opacity'>
                 <HeaderUserAvatar initials={displayInitials} />
                 <div className='text-left leading-tight'>
@@ -1463,29 +1493,29 @@ export function ProfileViewScreen() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -6, scale: 0.97 }}
                     transition={{ duration: 0.15 }}
-                    className='absolute right-0 top-full mt-2 w-52 bg-white dark:bg-[#1c1f2e] border border-[#E5E7EB] dark:border-[#2d3148] rounded-2xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] overflow-hidden z-40'
+                    className='absolute right-0 top-full mt-2 w-52 bg-[#FDF8F3] dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148] rounded-2xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] overflow-hidden z-40'
                   >
-                    <div className='px-4 py-3 border-b border-[#E5E7EB] dark:border-[#2d3148]'>
+                    <div className='px-4 py-3 border-b border-[#E8DDD4] dark:border-[#2d3148]'>
                       <p className='text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]'>{displayName}</p>
                       <p className='text-xs text-[#6B7280] dark:text-[#9CA3AF]'>{user?.email || ''}</p>
                     </div>
                     <div className='py-1'>
                       <button
                         onClick={() => { setProfileMenuOpen(false); navigate('/profile/me/view'); }}
-                        className='w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f] transition-colors'
+                        className='w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] transition-colors'
                       >
                         <User className='w-4 h-4 text-[#6B7280] dark:text-[#9CA3AF]' />
                         View Profile
                       </button>
                       <button
                         onClick={() => { setProfileMenuOpen(false); navigate('/settings'); }}
-                        className='w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f] transition-colors'
+                        className='w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] transition-colors'
                       >
                         <Settings className='w-4 h-4 text-[#6B7280] dark:text-[#9CA3AF]' />
                         Settings
                       </button>
                     </div>
-                    <div className='border-t border-[#E5E7EB] dark:border-[#2d3148] py-1'>
+                    <div className='border-t border-[#E8DDD4] dark:border-[#2d3148] py-1'>
                       <button
                         onClick={() => { setProfileMenuOpen(false); setShowLogout(true); }}
                         className='w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#EF4444] hover:bg-[#FEF2F2] transition-colors'
@@ -1589,7 +1619,7 @@ export function ProfileViewScreen() {
               <div
                 data-profile-story-shell="sheet"
                 className={isCompact
-                  ? 'relative z-[1] -mt-10 mx-0 rounded-t-[28px] bg-white dark:bg-[#1c1f2e] border-t border-x border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_-12px_40px_rgba(0,0,0,0.12)] px-5 pt-6 pb-4 flex flex-col gap-4'
+                  ? 'relative z-[1] -mt-10 mx-0 rounded-t-[28px] bg-[#FDF8F3] dark:bg-[#1c1f2e] border-t border-x border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_-12px_40px_rgba(0,0,0,0.12)] px-5 pt-6 pb-4 flex flex-col gap-4'
                   : 'contents'}
               >
 
@@ -1625,14 +1655,29 @@ export function ProfileViewScreen() {
                 title={t('profileView.atAGlance')}
                 ageLabel={displayOrPending(derived.age ? `${derived.age} yrs` : null)}
                 incomeLabel={isCompact ? displayOrPending(derived.incomePrimary) : null}
-                onJumpIncome={isCompact ? () => jumpToSection('career') : undefined}
+                onJumpIncome={isCompact ? () => setCareerSheetOpen(true) : undefined}
                 height={displayOrPending(cleanText(profile.height))}
-                diet={displayOrPending(cleanText(profile.diet))}
-                complexion={displayOrPending(cleanText(profile.complexion))}
+                preferencesValue={
+                  !isOwnProfile && preferenceMatchData.summary.total > 0
+                    ? `${preferenceMatchData.summary.matched}/${preferenceMatchData.summary.total}`
+                    : lookingForItems.length > 0
+                      ? String(lookingForItems.length)
+                      : '—'
+                }
+                astroValue={
+                  kundaliLoading
+                    ? '…'
+                    : kundali?.total
+                      ? `${kundali.total.obtained}/${kundali.total.maximum}`
+                      : (cleanText(profile.rashi) || '—')
+                }
                 bloodGroup={displayOrPending(cleanText(profile.bloodGroup))}
-                onJumpAge={() => jumpToSection('kundali')}
+                onJumpAge={() => jumpToSection('about')}
                 onJumpLifestyle={() => jumpToSection('lifestyle')}
-                onJumpHealth={() => jumpToSection('health')}
+                onJumpHeight={() => jumpToSection('about')}
+                onJumpPreferences={() => setPreferencesSheetOpen(true)}
+                onJumpAstro={() => setKundaliSheetOpen(true)}
+                onJumpHealth={() => setHealthSheetOpen(true)}
                 glanceHint={isCompact ? null : t('profileView.glanceHint')}
                 metaFacts={[]}
               />
@@ -1671,214 +1716,29 @@ export function ProfileViewScreen() {
                 </>
               )}
 
-              {/* Bond chips — second scroll beat (not first viewport) */}
-              {isCompact && (derived.hobbies?.length > 0 || quickFacts.length > 0) && (
-                <div className='bg-white dark:bg-[#1c1f2e] rounded-[28px] p-4 border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0px_2px_12px_rgba(0,0,0,0.04)]'>
-                  <p className='text-xs font-semibold uppercase tracking-wide text-[#9CA3AF] mb-2'>
-                    Things you can bond over
-                  </p>
-                  <ProfileChipRow>
-                    {quickFacts.slice(0, 3).map((fact, i) => (
-                      <ProfileChip key={`qf-${i}`} variant='soft' icon={fact.icon}>
-                        {fact.text}
-                      </ProfileChip>
-                    ))}
-                    {(derived.hobbies || []).slice(0, 6).map((interest, i) => (
-                      <ProfileChip key={`hob-${i}`} variant='brand'>
-                        {interest}
-                      </ProfileChip>
-                    ))}
-                  </ProfileChipRow>
-                </div>
-              )}
-
               {isCompact && (
                 <ProfileStoryPromptStack
                   aboutText={cleanText(profile.about)}
                   emptyBio={t('profileView.emptyBio')}
                   lookingForItems={lookingForItems}
-                  onJumpToAbout={() => jumpToSection('about')}
+                  preferenceMatchSummary={preferenceMatchData.summary}
+                  isOwnProfile={isOwnProfile}
+                  birthName={cleanText(profile.birthName)}
+                  dateOfBirth={profile.candidateDateOfBirth ? new Date(profile.candidateDateOfBirth).toLocaleDateString() : null}
+                  birthTime={cleanText(profile.birthTime)}
+                  birthPlace={cleanText(profile.birthPlace)}
+                  gotra={fmt(profile.gotra, profile.gotraOther)}
+                  kuldevi={fmt(profile.kuldevi, null)}
+                  bloodGroup={cleanText(profile.bloodGroup)}
+                  height={cleanText(profile.height)}
+                  onOpenAstro={() => setKundaliSheetOpen(true)}
                   onJumpToPreferences={() => jumpToSection('preferences')}
                 />
               )}
 
-              {isCompact && Array.isArray(profile.employments) && profile.employments.length > 0 && (
-                <ProfileCareerTimeline
-                  employments={profile.employments}
-                  formatLocation={(emp) => formatFullLocation({
-                    city: emp.workCity, cityOther: emp.workCityOther,
-                    state: emp.workState, stateOther: emp.workStateOther,
-                    country: emp.workCountry, countryOther: emp.workCountryOther,
-                  }) || ''}
-                  formatIncome={(emp) => {
-                    const money = formatMoney(emp.annualIncome, emp.annualIncomeCurrency);
-                    return money || null;
-                  }}
-                  incomeCaption={incomeRowCaption()}
-                  onJumpToCareer={() => jumpToSection('career')}
-                />
-              )}
-
-              <div className={`rounded-2xl border border-[#E8D5A350] dark:border-[#2d3148] bg-[#FDF8F3]/60 dark:bg-[#1c1f2e]/40 p-3 sm:p-4 flex flex-col gap-3 sm:gap-4 ${isCompact ? 'border-[#E8DDD4]' : ''}`}>
-                <div>
-                  <p className='text-xs font-semibold uppercase tracking-wide text-[#9CA3AF] mb-1'>{t('profileView.insightsTitle')}</p>
-                  <ProfileTrustCallout variant='cultural' className='mt-1'>
-                    {TRUST_INSIGHTS_INTRO}
-                  </ProfileTrustCallout>
-                </div>
-
-              {isCompact && (
-                <ProfileInsightCardRow
-                  showCompatibility={!isOwnProfile}
-                  compatibilityValue={compatibility != null ? `${compatibility}%` : '—'}
-                  compatibilityHint={
-                    compatibility != null
-                      ? `${compatibilityBandLabel(compatibility)} · shared answers`
-                      : 'Tap for full match breakdown'
-                  }
-                  milanValue={
-                    kundali?.total
-                      ? `${kundali.total.obtained}/${kundali.total.maximum}`
-                      : '—'
-                  }
-                  milanHint={kundali?.total ? 'Ashtakoot guna score' : 'Tap for Kundali Milan'}
-                  healthValue={healthBadge.label}
-                  healthHint="Tap for Rh blood advisory"
-                  onOpen={jumpToSection}
-                />
-              )}
-
-              {!isOwnProfile && (
-              <CollapsibleSection
-                id='compatibility'
-                title={PROFILE_SECTION_META.compatibility.title}
-                subtitle={PROFILE_SECTION_META.compatibility.hint}
-                group={PROFILE_SECTION_META.compatibility.group}
-                open={Boolean(openSections.compatibility)}
-                onToggle={toggleSection}
-                trailing={(
-                  <div className='flex items-center gap-1.5 bg-[#6B142812] dark:bg-[#E8D5A325] px-3 py-1.5 rounded-full'>
-                    <Sparkles className='w-3.5 h-3.5 text-[#6B1428] dark:text-[#E8D5A3]' />
-                    <span className='text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3]'>
-                      {compatibility != null ? `${compatibility}%` : '—'}
-                    </span>
-                  </div>
-                )}
-              >
-                <ProfileTrustCallout variant='info' className='mb-4'>
-                  {TRUST_COMPATIBILITY_PLAIN}
-                </ProfileTrustCallout>
-                {!myProfile ? (
-                  <p className='text-sm text-[#7A5C20] dark:text-[#8b8fa8]'>
-                    Complete your own profile to see how well you match with this person.
-                  </p>
-                ) : (
-                  <div className='flex flex-col gap-4'>
-                    <div className='flex items-center justify-between gap-3'>
-                      <p className='text-sm text-[#7A5C20] dark:text-[#8b8fa8]'>
-                        {compatibility != null
-                          ? `${compatibilityBandLabel(compatibility)} · based on ${compatibilityResult.evaluatedCount} of ${compatibilityResult.totalCount} factors`
-                          : 'Not enough shared details to compare yet.'}
-                      </p>
-                    </div>
-
-                    <div className='flex flex-col gap-3.5'>
-                      {compatibilityResult.dimensions.map((item) => {
-                        const known = item.score != null;
-                        const barColor = item.status === 'strong'
-                          ? '#22C55E'
-                          : item.status === 'moderate'
-                            ? '#F59E0B'
-                            : item.status === 'low'
-                              ? '#EF4444'
-                              : '#D1D5DB';
-                        return (
-                          <div key={item.key}>
-                            <div className='flex justify-between mb-1.5 gap-3'>
-                              <span className='text-sm text-[#7A5C20] dark:text-[#8b8fa8]'>{item.label}</span>
-                              <span className='text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]'>
-                                {known ? `${item.score}%` : 'N/A'}
-                              </span>
-                            </div>
-                            <div className='h-2 bg-[#F3F4F6] dark:bg-[#2d3148] rounded-full overflow-hidden'>
-                              <div
-                                className='h-full rounded-full'
-                                style={{ width: `${known ? item.score : 0}%`, background: barColor }}
-                              />
-                            </div>
-                            {item.detail && (
-                              <p className='text-xs text-[#9CA3AF] mt-1 leading-relaxed'>{item.detail}</p>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    <p className='text-[10px] text-[#9CA3AF] leading-relaxed'>
-                      Indicative only, based on details both of you filled in. Factors left blank on
-                      either profile are marked N/A and excluded from the score. This is not a
-                      guarantee of marriage compatibility.
-                    </p>
-                  </div>
-                )}
-              </CollapsibleSection>
-              )}
-
-              <CollapsibleSection
-                id='kundaliMilan'
-                title={PROFILE_SECTION_META.kundaliMilan.title}
-                subtitle={PROFILE_SECTION_META.kundaliMilan.hint}
-                group={PROFILE_SECTION_META.kundaliMilan.group}
-                open={Boolean(openSections.kundaliMilan)}
-                onToggle={toggleSection}
-                trailing={
-                  kundali?.total ? (
-                    <span className='text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325] px-3 py-1.5 rounded-full'>
-                      {kundali.total.obtained}/{kundali.total.maximum}
-                    </span>
-                  ) : null
-                }
-              >
-                <ProfileTrustCallout variant='cultural' className='mb-4'>
-                  {TRUST_KUNDALI_MILAN_PLAIN}
-                </ProfileTrustCallout>
-                <KundaliMilanSection
-                  kundali={kundali}
-                  loading={kundaliLoading}
-                  error={kundaliError}
-                  embedded
-                />
-              </CollapsibleSection>
-
-              <CollapsibleSection
-                id='health'
-                title={PROFILE_SECTION_META.health.title}
-                subtitle={PROFILE_SECTION_META.health.hint}
-                group={PROFILE_SECTION_META.health.group}
-                open={Boolean(openSections.health)}
-                onToggle={toggleSection}
-                trailing={(
-                  <span className={`text-sm font-semibold px-3 py-1.5 rounded-full ${healthBadge.bg} ${healthBadge.text}`}>
-                    {healthBadge.label}
-                  </span>
-                )}
-              >
-                <ProfileTrustCallout variant='medical' className='mb-4'>
-                  {TRUST_RH_PLAIN}
-                </ProfileTrustCallout>
-                <BloodCompatibilitySection
-                  myBloodGroup={myProfile?.bloodGroup}
-                  myGender={myProfile?.candidateGender}
-                  theirBloodGroup={profile?.bloodGroup}
-                  theirGender={profile?.candidateGender}
-                  embedded
-                />
-              </CollapsibleSection>
-              </div>
-
-              <div className='hidden lg:flex bg-white dark:bg-[#1c1f2e] rounded-2xl p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] flex-col gap-3'>
+              <div className='hidden lg:flex bg-[#FDF8F3] dark:bg-[#1c1f2e] rounded-2xl p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] flex-col gap-3'>
                 {hidden ? (
-                  <div className='flex items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#252a3f] px-3 py-2.5'>
+                  <div className='flex items-center justify-center gap-2 rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f] px-3 py-2.5'>
                     <span className='inline-flex items-center gap-1.5 text-sm font-medium text-[#374151] dark:text-[#9CA3AF]'>
                       <Eye className='w-4 h-4' />
                       Hidden
@@ -1946,7 +1806,7 @@ export function ProfileViewScreen() {
                     <button
                       onClick={handleDenyInterest}
                       disabled={interactionLoading || isOwnProfile || blocked}
-                      className='w-full min-h-[48px] py-3 rounded-xl font-semibold text-base text-[#6B7280] dark:text-[#9CA3AF] bg-[#F3F4F6] dark:bg-[#2d3148] hover:bg-[#E5E7EB] dark:hover:bg-[#3d4460] transition-colors disabled:opacity-60 disabled:cursor-not-allowed'
+                      className='w-full min-h-[48px] py-3 rounded-xl font-semibold text-base text-[#6B7280] dark:text-[#9CA3AF] bg-[#F7EFE6] dark:bg-[#2d3148] hover:bg-[#E8DDD4] dark:hover:bg-[#3d4460] transition-colors disabled:opacity-60 disabled:cursor-not-allowed'
                     >
                       {interactionLoading ? 'Updating...' : 'Deny'}
                     </button>
@@ -1963,7 +1823,7 @@ export function ProfileViewScreen() {
                   <div className='grid grid-cols-2 gap-2'>
                     <button
                       disabled
-                      className='w-full py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 bg-[#F3F4F6] dark:bg-[#2d3148] text-[#6B7280] dark:text-[#9CA3AF] border border-[#E5E7EB] dark:border-[#2d3148] disabled:opacity-90 disabled:cursor-default'
+                      className='w-full py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 bg-[#F7EFE6] dark:bg-[#2d3148] text-[#6B7280] dark:text-[#9CA3AF] border border-[#E8DDD4] dark:border-[#2d3148] disabled:opacity-90 disabled:cursor-default'
                     >
                       <X className='w-4 h-4' />
                       You Denied
@@ -2022,7 +1882,7 @@ export function ProfileViewScreen() {
                   <button
                     onClick={handleShortlist}
                     disabled={interactionLoading || isOwnProfile || hidden || blocked}
-                    className={`min-h-[44px] py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${shortlisted ? 'border-[#F59E0B] bg-[#F59E0B15] text-[#F59E0B]' : 'border-[#E5E7EB] dark:border-[#2d3148] text-[#F59E0B] hover:bg-[#F59E0B10]'}`}
+                    className={`min-h-[44px] py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${shortlisted ? 'border-[#F59E0B] bg-[#F59E0B15] text-[#F59E0B]' : 'border-[#E8DDD4] dark:border-[#2d3148] text-[#F59E0B] hover:bg-[#F59E0B10]'}`}
                   >
                     <BookmarkPlus className='w-4 h-4' />
                     {shortlisted ? 'Shortlisted' : 'Shortlist'}
@@ -2030,7 +1890,7 @@ export function ProfileViewScreen() {
                   <button
                     onClick={hidden ? handleUnhideProfile : handleHideProfile}
                     disabled={interactionLoading || isOwnProfile || blocked}
-                    className={`min-h-[44px] py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${hidden ? 'border-[#6B7280] bg-[#6B728015] text-[#374151] dark:text-[#9CA3AF]' : 'border-[#E5E7EB] dark:border-[#2d3148] text-[#DC2626] hover:bg-[#FEF2F2]'}`}
+                    className={`min-h-[44px] py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${hidden ? 'border-[#6B7280] bg-[#6B728015] text-[#374151] dark:text-[#9CA3AF]' : 'border-[#E8DDD4] dark:border-[#2d3148] text-[#DC2626] hover:bg-[#FEF2F2]'}`}
                   >
                     <Eye className='w-4 h-4' />
                     {hidden ? 'Unhide' : 'Hide Profile'}
@@ -2043,7 +1903,7 @@ export function ProfileViewScreen() {
                 )}
               </div>
 
-              <div className={`${isCompact ? 'hidden' : ''} bg-white dark:bg-[#1c1f2e] rounded-2xl p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.05)]`}>
+              <div className={`${isCompact ? 'hidden' : ''} bg-[#FDF8F3] dark:bg-[#1c1f2e] rounded-2xl p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.05)]`}>
                 <div className='flex justify-end gap-2'>
                   <div className='relative' ref={moreRef}>
                     <button
@@ -2051,7 +1911,7 @@ export function ProfileViewScreen() {
                       onClick={() => setMoreOpen((v) => !v)}
                       aria-haspopup='menu'
                       aria-expanded={moreOpen}
-                      className='min-h-[44px] py-2.5 px-3.5 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-1.5 text-[#4B5563] dark:text-[#9CA3AF] hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f] transition-colors border border-[#E5E7EB] dark:border-[#2d3148] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
+                      className='min-h-[44px] py-2.5 px-3.5 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-1.5 text-[#4B5563] dark:text-[#9CA3AF] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] transition-colors border border-[#E8DDD4] dark:border-[#2d3148] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
                     >
                       <MoreHorizontal className='w-4 h-4' />
                       <span>{t('profileView.more')}</span>
@@ -2064,9 +1924,9 @@ export function ProfileViewScreen() {
                           animate={{ opacity: 1, scale: 1, y: 0 }}
                           exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -4 }}
                           transition={reducedMotion ? { duration: 0.01 } : undefined}
-                          className='absolute bottom-full right-0 mb-2 w-52 bg-white dark:bg-[#1c1f2e] rounded-xl shadow-[0px_8px_32px_rgba(0,0,0,0.12)] border border-[#E5E7EB] dark:border-[#2d3148] overflow-hidden z-20'
+                          className='absolute bottom-full right-0 mb-2 w-52 bg-[#FDF8F3] dark:bg-[#1c1f2e] rounded-xl shadow-[0px_8px_32px_rgba(0,0,0,0.12)] border border-[#E8DDD4] dark:border-[#2d3148] overflow-hidden z-20'
                         >
-                          <button type='button' role='menuitem' onClick={requestBlockToggle} disabled={blockLoading} className={`w-full flex items-center gap-2.5 px-4 py-3 text-sm transition-colors disabled:opacity-60 ${blocked ? 'text-[#EF4444] hover:bg-[#FEF2F2]' : 'text-[#374151] dark:text-[#e8e9f3] hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f]'}`}>
+                          <button type='button' role='menuitem' onClick={requestBlockToggle} disabled={blockLoading} className={`w-full flex items-center gap-2.5 px-4 py-3 text-sm transition-colors disabled:opacity-60 ${blocked ? 'text-[#EF4444] hover:bg-[#FEF2F2]' : 'text-[#374151] dark:text-[#e8e9f3] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f]'}`}>
                             <UserX className='w-4 h-4' />
                             {blocked ? t('profileView.unblockProfile') : t('profileView.blockProfile')}
                           </button>
@@ -2096,13 +1956,22 @@ export function ProfileViewScreen() {
 
             <div className={`lg:col-span-3 flex flex-col gap-4 sm:gap-5 order-2 ${isCompact ? 'px-3' : ''}`}>
               {isCompact ? (
-                <ProfileCompactDossierIntro
-                  onExpandAll={() => setOpenSections(expandAllSections())}
-                  onJump={jumpToSection}
-                  expandLabel={t('profileView.expandAll', { defaultValue: 'Expand all' })}
-                />
+                <>
+                  <ProfileDossierTabBar
+                    activeId={activeDossierTab}
+                    onSelect={jumpToSection}
+                    showMatchTab={!isOwnProfile}
+                  />
+                  <ProfileCompactDossierIntro
+                    onExpandAll={() => setOpenSections(expandAllSections())}
+                    onJump={jumpToSection}
+                    showMatchTab={!isOwnProfile}
+                    showJumpLinks={false}
+                    expandLabel={t('profileView.expandAll', { defaultValue: 'Expand all' })}
+                  />
+                </>
               ) : null}
-              <div className={`bg-white dark:bg-[#1c1f2e] rounded-3xl p-5 sm:p-6 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] border border-[#E5E7EB] dark:border-[#2d3148] ${isCompact ? 'hidden' : ''}`}>
+              <div className={`bg-[#FDF8F3] dark:bg-[#1c1f2e] rounded-3xl p-5 sm:p-6 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] border border-[#E8DDD4] dark:border-[#2d3148] ${isCompact ? 'hidden' : ''}`}>
                 <div className='flex items-start justify-between mb-4'>
                   <div>
                     <p className={`text-xs font-semibold uppercase tracking-wide text-[#9CA3AF] mb-1 ${isCompact ? 'hidden' : ''}`}>{t('profileView.profileDetails')}</p>
@@ -2136,7 +2005,7 @@ export function ProfileViewScreen() {
                       {canRenderPresenceBadge && (
                         <div
                           className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full ${
-                            resolvedOnlineStatus ? 'bg-[#22C55E15] dark:bg-[#163227]' : 'bg-[#F3F4F6] dark:bg-[#2d3148]'
+                            resolvedOnlineStatus ? 'bg-[#22C55E15] dark:bg-[#163227]' : 'bg-[#F7EFE6] dark:bg-[#2d3148]'
                           }`}
                           title={TRUST_PRESENCE_PLAIN}
                         >
@@ -2178,6 +2047,7 @@ export function ProfileViewScreen() {
                 </ProfileChipRow>
               </div>
 
+              {!isCompact ? (
               <CollapsibleSection
                 id='about'
                 title={PROFILE_SECTION_META.about.title}
@@ -2194,6 +2064,32 @@ export function ProfileViewScreen() {
                     </p>
                   </div>
 
+                  <div className='flex flex-col gap-3'>
+                    <div className='rounded-2xl border border-[#E8D5A380] dark:border-[#3d4460] bg-[#FDF8F3]/80 dark:bg-[#252a3f] p-4'>
+                      <p className='text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7A5C20] dark:text-[#C4A882] mb-3'>Birth</p>
+                      <div className='grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-4'>
+                        <InfoRow label='Date of Birth' value={profile.candidateDateOfBirth ? new Date(profile.candidateDateOfBirth).toLocaleDateString() : null} />
+                        <InfoRow label='Time of Birth' value={cleanText(profile.birthTime)} />
+                        <InfoRow label='Place of Birth' value={cleanText(profile.birthPlace)} />
+                        <InfoRow label='Birth Name' value={cleanText(profile.birthName)} />
+                      </div>
+                    </div>
+                    <div className='rounded-2xl border border-[#6B142825] dark:border-[#E8D5A340] bg-[#6B142808] dark:bg-[#E8D5A312] p-4'>
+                      <p className='text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6B1428] dark:text-[#E8D5A3] mb-3'>Gotra & Kuldevi</p>
+                      <div className='grid grid-cols-2 gap-x-5 gap-y-4'>
+                        <InfoRow label='Gotra' value={fmt(profile.gotra, profile.gotraOther)} />
+                        <InfoRow label='Kuldevi' value={fmt(profile.kuldevi, null)} />
+                      </div>
+                    </div>
+                    <div className='rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f] p-4'>
+                      <p className='text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9CA3AF] mb-3'>Physical</p>
+                      <div className='grid grid-cols-2 gap-x-5 gap-y-4'>
+                        <InfoRow label='Blood Group' value={cleanText(profile.bloodGroup)} />
+                        <InfoRow label='Height' value={cleanText(profile.height)} />
+                      </div>
+                    </div>
+                  </div>
+
                   {derived.hobbies.length > 0 && (
                     <div>
                       <SectionHeading>Interests and Hobbies</SectionHeading>
@@ -2207,252 +2103,19 @@ export function ProfileViewScreen() {
                     </div>
                   )}
 
-                  <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
-                    <div>
-                      <SectionHeading>Languages Known</SectionHeading>
-                      <ProfileChipRow>
-                        {derived.languagesKnown.length > 0 ? derived.languagesKnown.map((lang, i) => (
-                          <ProfileChip key={`${lang}-${i}`} variant='muted'>
-                            {lang}
-                          </ProfileChip>
-                        )) : <span className={`text-sm ${textMuted}`}>{t('profileView.emptyValue')}</span>}
-                      </ProfileChipRow>
-                    </div>
-                    <div>
-                      <SectionHeading>Family Type</SectionHeading>
-                      <p className={`text-base font-medium ${textValue}`}>
-                        {cleanText(profile.familyType) || t('profileView.emptyValue')}
-                      </p>
-                    </div>
+                  <div>
+                    <SectionHeading>Languages Known</SectionHeading>
+                    <ProfileChipRow>
+                      {derived.languagesKnown.length > 0 ? derived.languagesKnown.map((lang, i) => (
+                        <ProfileChip key={`${lang}-${i}`} variant='muted'>
+                          {lang}
+                        </ProfileChip>
+                      )) : <span className={`text-sm ${textMuted}`}>{t('profileView.emptyValue')}</span>}
+                    </ProfileChipRow>
                   </div>
                 </div>
               </CollapsibleSection>
-
-              <CollapsibleSection
-                id='career'
-                title={PROFILE_SECTION_META.career.title}
-                subtitle={PROFILE_SECTION_META.career.hint}
-                group={PROFILE_SECTION_META.career.group}
-                open={Boolean(openSections.career)}
-                onToggle={toggleSection}
-              >
-                <ProfileTrustCallout variant='info' className='mb-4'>
-                  {TRUST_INCOME_PLAIN}
-                </ProfileTrustCallout>
-                <div className='grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4 mb-5'>
-                  <InfoRow label='Employment Status' value={cleanText(profile.employmentStatus)} />
-                  <InfoRow label='Employer Type' value={cleanText(profile.employerType)} />
-                  <div>
-                    <InfoRow label='Annual Income' value={formatMoney(profile.annualIncome, profile.annualIncomeCurrency)} />
-                    {formatMoney(profile.annualIncome, profile.annualIncomeCurrency) ? (
-                      <p className='text-[11px] text-[#9CA3AF] mt-1'>{incomeRowCaption()}</p>
-                    ) : null}
-                  </div>
-                  <div>
-                    <InfoRow label='Work Location' value={formatFullLocation({
-                      city: profile.workCity, cityOther: profile.workCityOther,
-                      state: profile.workState, stateOther: profile.workStateOther,
-                      country: profile.workCountry, countryOther: profile.workCountryOther,
-                    })} />
-                    {(() => {
-                      if (!isRemoteWorkType(profile.workType)) return null;
-                      const liveLoc = formatFullLocation({
-                        city: profile.currentCity, cityOther: profile.currentCityOther,
-                        state: profile.currentState, stateOther: profile.currentStateOther,
-                        country: profile.currentCountry, countryOther: profile.currentCountryOther,
-                      });
-                      const workLoc = formatFullLocation({
-                        city: profile.workCity, cityOther: profile.workCityOther,
-                        state: profile.workState, stateOther: profile.workStateOther,
-                        country: profile.workCountry, countryOther: profile.workCountryOther,
-                      });
-                      if (liveLoc && workLoc && liveLoc !== workLoc) {
-                        return <p className='text-[11px] text-[#9CA3AF] mt-1'>Remote — lives in {liveLoc}</p>;
-                      }
-                      if (workLoc) {
-                        return <p className='text-[11px] text-[#9CA3AF] mt-1'>Works remotely from here</p>;
-                      }
-                      return null;
-                    })()}
-                  </div>
-                  <InfoRow label='Work Type' value={cleanText(profile.workType)} />
-                  <InfoRow label='Weekly Off' value={Array.isArray(profile.leaveDaysCustom) && profile.leaveDaysCustom.length > 0 ? profile.leaveDaysCustom.join(', ') : cleanText(profile.leaveDays)} />
-                </div>
-
-                {Array.isArray(profile.employments) && profile.employments.length > 0 && (
-                  <div className='mb-5'>
-                    <SectionHeading>Employment History</SectionHeading>
-                    <div className='flex flex-col gap-3'>
-                      {profile.employments.map((emp, i) => (
-                        <div key={i} className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
-                          <div className='flex items-start justify-between gap-2 mb-1.5'>
-                            <div>
-                              <p className='text-base font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]'>
-                                {cleanText(emp.designation) || 'Employee'}
-                              </p>
-                              <p className='text-sm text-[#6B7280] dark:text-[#9CA3AF]'>
-                                {[cleanText(emp.companyName), formatFullLocation({
-                                  city: emp.workCity, cityOther: emp.workCityOther,
-                                  state: emp.workState, stateOther: emp.workStateOther,
-                                  country: emp.workCountry, countryOther: emp.workCountryOther,
-                                })].filter(Boolean).join(', ') || 'Company not specified'}
-                              </p>
-                              {cleanText(emp.employerType) && <p className='text-sm text-[#9CA3AF]'>{emp.employerType}</p>}
-                            </div>
-                            {cleanText(emp.annualIncome) && (
-                              <span className='flex-shrink-0 text-sm font-medium text-[#6B1428] dark:text-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325] px-2.5 py-1 rounded-full' title={incomeRowCaption()}>
-                                {formatMoney(emp.annualIncome, emp.annualIncomeCurrency)}
-                              </span>
-                            )}
-                          </div>
-                          {emp.isCurrent && <p className='text-sm text-[#10B981] font-medium'>Current Job</p>}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {Array.isArray(profile.businesses) && profile.businesses.length > 0 && (
-                  <div className='mb-5'>
-                    <SectionHeading>Business</SectionHeading>
-                    <div className='flex flex-col gap-3'>
-                      {profile.businesses.map((biz, i) => (
-                        <div key={i} className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
-                          <div className='flex items-start justify-between gap-2 mb-1.5'>
-                            <div>
-                              <p className='text-base font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]'>
-                                {cleanText(biz.businessName) || 'Business'}
-                              </p>
-                              <p className='text-sm text-[#6B7280] dark:text-[#9CA3AF]'>
-                                {(cleanText(biz.businessType) === 'Other'
-                                  ? cleanText(biz.businessTypeOther)
-                                  : cleanText(biz.businessType))
-                                  || cleanText(biz.businessNature)
-                                  || 'Type not specified'}
-                              </p>
-                            </div>
-                            {cleanText(biz.annualTurnover) && (
-                              <span className='flex-shrink-0 text-sm font-medium text-[#6B1428] dark:text-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325] px-2.5 py-1 rounded-full' title={incomeRowCaption()}>
-                                {formatMoney(biz.annualTurnover, biz.annualTurnoverCurrency)}
-                              </span>
-                            )}
-                          </div>
-                          {biz.isCurrent && <p className='text-sm text-[#10B981] font-medium'>Current Business</p>}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {Array.isArray(profile.incomeSources) && profile.incomeSources.length > 0 && (
-                  <div className='mb-5'>
-                    <SectionHeading>Income Sources</SectionHeading>
-                    <div className='flex flex-col gap-2'>
-                      {profile.incomeSources.map((src, i) => (
-                        <div key={i} className='flex items-center justify-between p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
-                          <p className='text-base font-medium text-[#1A1A1A] dark:text-[#e8e9f3]'>
-                            {src.source === 'Other' ? (cleanText(src.sourceOther) || 'Other') : cleanText(src.source) || 'Income Source'}
-                          </p>
-                          {cleanText(src.amount) && (
-                            <span className='text-sm font-medium text-[#6B1428] dark:text-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325] px-2.5 py-1 rounded-full' title={incomeRowCaption()}>
-                              {formatMoney(src.amount, src.amountCurrency)}
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {Array.isArray(profile.educations) && profile.educations.length > 0 && (
-                  <div>
-                    <SectionHeading>Education History</SectionHeading>
-                    <div className='flex flex-col gap-3'>
-                      {profile.educations.map((edu, i) => (
-                        <div key={i} className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
-                          <div className='flex items-start justify-between gap-2 mb-1.5'>
-                            <div>
-                              <p className='text-base font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]'>
-                                {[resolveEducationOption(edu.degreeType, edu.degreeTypeOther), cleanText(edu.fieldOfStudy)].filter(Boolean).join(' - ')
-                                  || resolveEducationOption(edu.level, edu.levelOther)
-                                  || 'Education'}
-                              </p>
-                              <p className='text-sm text-[#6B7280] dark:text-[#9CA3AF]'>
-                                {[cleanText(edu.collegeName), formatFullLocation({
-                                  city: edu.collegeCity, cityOther: edu.collegeCityOther,
-                                  state: edu.collegeState, stateOther: edu.collegeStateOther,
-                                  country: edu.collegeCountry, countryOther: edu.collegeCountryOther,
-                                })].filter(Boolean).join(', ') || cleanText(edu.universityName) || 'Institute not specified'}
-                              </p>
-                              {cleanText(edu.universityName) && <p className='text-sm text-[#9CA3AF]'>{edu.universityName}</p>}
-                            </div>
-                            {resolveEducationOption(edu.level, edu.levelOther) && <span className='flex-shrink-0 text-sm font-medium text-[#6B1428] dark:text-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325] px-2.5 py-1 rounded-full'>{resolveEducationOption(edu.level, edu.levelOther)}</span>}
-                          </div>
-                          {cleanText(edu.cgpa) && <p className='text-sm text-[#6B7280] dark:text-[#9CA3AF]'>CGPA / Score: <span className='font-medium text-[#1A1A1A] dark:text-[#e8e9f3]'>{edu.cgpa}</span></p>}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </CollapsibleSection>
-
-              <CollapsibleSection
-                id='preferences'
-                title={PROFILE_SECTION_META.preferences.title}
-                subtitle={PROFILE_SECTION_META.preferences.hint}
-                group={PROFILE_SECTION_META.preferences.group}
-                open={Boolean(openSections.preferences)}
-                onToggle={toggleSection}
-              >
-                <SectionHeading>Looking For</SectionHeading>
-                <p className='text-sm text-[#7A5C20] dark:text-[#8b8fa8] mb-4 -mt-1'>Preferences this person has shared</p>
-                {lookingForItems.length > 0 ? (
-                  <div className='grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4'>
-                    {lookingForItems.map((item) => (
-                      <div key={`${item.label || 'pref'}-${item.value}`} className='flex items-start gap-3 min-w-0'>
-                        <span className='mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#22C55E]'>
-                          <Check className='w-4 h-4 text-white' strokeWidth={3} />
-                        </span>
-                        <div className='min-w-0'>
-                          {item.label ? (
-                            <p className='text-sm text-[#7A5C20] dark:text-[#8b8fa8] leading-none mb-1'>{item.label}</p>
-                          ) : null}
-                          <p className='text-base font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] leading-snug break-words'>{item.value}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className='text-base text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed'>
-                    No partner preferences specified yet.
-                  </p>
-                )}
-              </CollapsibleSection>
-
-              <CollapsibleSection
-                id='kundali'
-                title={PROFILE_SECTION_META.kundali.title}
-                subtitle={PROFILE_SECTION_META.kundali.hint}
-                group={PROFILE_SECTION_META.kundali.group}
-                open={Boolean(openSections.kundali)}
-                onToggle={toggleSection}
-              >
-                <ProfileTrustCallout variant='cultural' className='mb-4'>
-                  {TRUST_KUNDALI_DETAILS_PLAIN}
-                </ProfileTrustCallout>
-                <div className='grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4'>
-                  <InfoRow label='Date of Birth' value={profile.candidateDateOfBirth ? new Date(profile.candidateDateOfBirth).toLocaleDateString() : null} />
-                  <InfoRow label='Birth Name' value={cleanText(profile.birthName)} />
-                  <InfoRow label='Birth Place' value={cleanText(profile.birthPlace)} />
-                  <InfoRow label='Birth Time' value={cleanText(profile.birthTime)} />
-                  <InfoRow label='Gotra' value={fmt(profile.gotra, profile.gotraOther)} />
-                  <InfoRow label='Kuldevi' value={fmt(profile.kuldevi, null)} />
-                  <InfoRow label='Manglik' value={cleanText(profile.manglik)} />
-                  <InfoRow label='Kundali Available' value={cleanText(profile.kundaliAvailable)} />
-                  <InfoRow label='Rashi' value={cleanText(profile.rashi)} />
-                  <InfoRow label='Nakshatra' value={cleanText(profile.nakshatra)} />
-                </div>
-              </CollapsibleSection>
+              ) : null}
 
               <CollapsibleSection
                 id='lifestyle'
@@ -2467,8 +2130,15 @@ export function ProfileViewScreen() {
                   <InfoRow label='Exercise' value={cleanText(profile.exercise)} />
                   <InfoRow label='Smoking' value={cleanText(profile.smoking)} />
                   <InfoRow label='Drinking' value={cleanText(profile.drinking)} />
+                  <div>
+                    <p className={`text-sm ${textBody} mb-1`}>Complexion</p>
+                    <p className={`text-base font-medium ${textValue} leading-snug`}>
+                      {displayOrPending(cleanText(profile.complexion))}
+                    </p>
+                  </div>
+                  <InfoRow label='Diet' value={cleanText(profile.diet)} />
                 </div>
-                <div className='grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 pt-4 border-t border-[#F3F4F6] dark:border-[#2d3148]'>
+                <div className='grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 pt-4 border-t border-[#E8DDD4] dark:border-[#2d3148]'>
                   <InfoRow label='Favourite Cuisine' value={derived.favCuisine.join(', ')} />
                   <InfoRow label='Favourite Music' value={derived.favMusic.join(', ')} />
                   <InfoRow label='Favourite Sports' value={derived.favSports.join(', ')} />
@@ -2489,9 +2159,12 @@ export function ProfileViewScreen() {
                 <ProfileTrustCallout variant='privacy' className='mb-4'>
                   {TRUST_FAMILY_CONTACT_PLAIN}
                 </ProfileTrustCallout>
+                <div className='mb-5'>
+                  <InfoRow label='Family Type' value={cleanText(profile.familyType)} />
+                </div>
                 <SectionHeading>Parents</SectionHeading>
                 <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5'>
-                  <div className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
+                  <div className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]'>
                     <p className='text-sm text-[#9CA3AF] mb-2'>Father</p>
                     <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
                       <InfoRow label='Name' value={formatPersonName(profile.fatherTitle, profile.fatherName, profile.fatherIsDeceased)} />
@@ -2500,7 +2173,7 @@ export function ProfileViewScreen() {
                       {!profile.fatherIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.fatherMobile)} />}
                     </div>
                   </div>
-                  <div className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
+                  <div className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]'>
                     <p className='text-sm text-[#9CA3AF] mb-2'>Mother</p>
                     <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
                       <InfoRow label='Name' value={formatPersonName(profile.motherTitle, profile.motherName, profile.motherIsDeceased)} />
@@ -2516,7 +2189,7 @@ export function ProfileViewScreen() {
                     <SectionHeading>Grandparents</SectionHeading>
                     <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5'>
                       {profile.paternalGrandName && (
-                        <div className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
+                        <div className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]'>
                           <p className='text-sm text-[#9CA3AF] mb-2'>Paternal Grandfather</p>
                           <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
                             <InfoRow label='Name' value={formatPersonName(profile.paternalGrandTitle, profile.paternalGrandName, profile.paternalGrandIsDeceased)} />
@@ -2527,7 +2200,7 @@ export function ProfileViewScreen() {
                         </div>
                       )}
                       {profile.maternalGrandName && (
-                        <div className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148]'>
+                        <div className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]'>
                           <p className='text-sm text-[#9CA3AF] mb-2'>Maternal Grandfather</p>
                           <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
                             <InfoRow label='Name' value={formatPersonName(profile.maternalGrandTitle, profile.maternalGrandName, profile.maternalGrandIsDeceased)} />
@@ -2560,7 +2233,7 @@ export function ProfileViewScreen() {
                     <SectionHeading>Addresses</SectionHeading>
                     <div className='flex flex-col gap-2'>
                       {profile.addresses.map((addr, i) => (
-                        <div key={i} className='p-3 bg-[#F8F9FB] dark:bg-[#252a3f] rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] flex items-start gap-3'>
+                        <div key={i} className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] flex items-start gap-3'>
                           <MapPin className='w-4 h-4 text-[#6B1428] dark:text-[#E8D5A3] mt-0.5 flex-shrink-0' />
                           <div>
                             <p className='text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] mb-0.5'>{cleanText(addr.label) || `Address ${i + 1}`}</p>
@@ -2620,7 +2293,7 @@ export function ProfileViewScreen() {
         >
           <div className='pointer-events-auto mx-auto max-w-md' ref={compactMoreRef}>
             {interestArm ? (
-              <div className='mb-2 rounded-2xl border border-[#6B1428]/30 dark:border-[#E8D5A350] bg-white/95 dark:bg-[#1c1f2e]/95 backdrop-blur-md shadow-[0px_8px_28px_rgba(0,0,0,0.14)] p-2'>
+              <div className='mb-2 rounded-2xl border border-[#6B1428]/30 dark:border-[#E8D5A350] bg-[#FDF8F3]/95 dark:bg-[#1c1f2e]/95 backdrop-blur-md shadow-[0px_8px_28px_rgba(0,0,0,0.14)] p-2'>
                 <p className={`text-xs ${textMuted} px-1 mb-1.5`} role='status'>
                   {interestArm.nextActive
                     ? t('profileView.armHintSend')
@@ -2631,7 +2304,7 @@ export function ProfileViewScreen() {
                     type='button'
                     onClick={clearInterestArm}
                     disabled={interactionLoading}
-                    className='min-h-[44px] px-4 rounded-full border border-[#E5E7EB] dark:border-[#2d3148] text-sm font-semibold text-[#4B5563] dark:text-[#9CA3AF] disabled:opacity-60'
+                    className='min-h-[44px] px-4 rounded-full border border-[#E8DDD4] dark:border-[#2d3148] text-sm font-semibold text-[#4B5563] dark:text-[#9CA3AF] disabled:opacity-60'
                   >
                     {t('profileView.armCancel')}
                   </button>
@@ -2657,7 +2330,7 @@ export function ProfileViewScreen() {
                 type='button'
                 onClick={() => setMoreOpen((v) => !v)}
                 aria-label={t('profileView.more')}
-                className='w-12 h-12 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#E5E7EB] dark:border-[#2d3148] shadow-md inline-flex items-center justify-center text-[#6B7280] dark:text-[#9CA3AF] active:scale-90 transition-transform'
+                className='w-12 h-12 rounded-full bg-[#FDF8F3] dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148] shadow-md inline-flex items-center justify-center text-[#6B7280] dark:text-[#9CA3AF] active:scale-90 transition-transform'
               >
                 <MoreHorizontal className='w-5 h-5' />
               </button>
@@ -2667,7 +2340,7 @@ export function ProfileViewScreen() {
                   type='button'
                   onClick={() => navigate(`/chat/${profile.id}`)}
                   disabled={blocked || hidden || !(interestSent && interestReceived)}
-                  className='w-12 h-12 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#6B1428] dark:border-[#E8D5A3] shadow-md inline-flex items-center justify-center text-[#6B1428] dark:text-[#E8D5A3] disabled:opacity-40 active:scale-90 transition-transform'
+                  className='w-12 h-12 rounded-full bg-[#FDF8F3] dark:bg-[#1c1f2e] border border-[#6B1428] dark:border-[#E8D5A3] shadow-md inline-flex items-center justify-center text-[#6B1428] dark:text-[#E8D5A3] disabled:opacity-40 active:scale-90 transition-transform'
                   aria-label='Send Message'
                 >
                   <MessageCircle className='w-5 h-5' />
@@ -2703,8 +2376,8 @@ export function ProfileViewScreen() {
                 type='button'
                 onClick={handleShortlist}
                 disabled={interactionLoading || hidden || blocked}
-                className={`w-12 h-12 rounded-full bg-white dark:bg-[#1c1f2e] border shadow-md inline-flex items-center justify-center disabled:opacity-60 active:scale-90 transition-transform ${
-                  shortlisted ? 'border-[#F59E0B] text-[#F59E0B]' : 'border-[#E5E7EB] dark:border-[#2d3148] text-[#F59E0B]'
+                className={`w-12 h-12 rounded-full bg-[#FDF8F3] dark:bg-[#1c1f2e] border shadow-md inline-flex items-center justify-center disabled:opacity-60 active:scale-90 transition-transform ${
+                  shortlisted ? 'border-[#F59E0B] text-[#F59E0B]' : 'border-[#E8DDD4] dark:border-[#2d3148] text-[#F59E0B]'
                 }`}
                 aria-label={shortlisted ? 'Shortlisted' : 'Shortlist'}
               >
@@ -2713,14 +2386,14 @@ export function ProfileViewScreen() {
             </div>
 
             {moreOpen && (
-              <div className='mt-2 mx-auto max-w-xs rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] shadow-[0px_8px_28px_rgba(0,0,0,0.14)] overflow-hidden'>
+              <div className='mt-2 mx-auto max-w-xs rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#1c1f2e] shadow-[0px_8px_28px_rgba(0,0,0,0.14)] overflow-hidden'>
                 <button
                   type='button'
                   onClick={() => { setMoreOpen(false); requestBlockToggle(); }}
                   disabled={blockLoading}
                   className={`w-full flex items-center gap-2.5 px-4 py-3 text-sm disabled:opacity-60 ${
                     blocked ? 'text-[#EF4444]' : 'text-[#374151] dark:text-[#e8e9f3]'
-                  } hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f]`}
+                  } hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f]`}
                 >
                   <UserX className='w-4 h-4' />
                   {blocked ? t('profileView.unblockProfile') : t('profileView.blockProfile')}
@@ -2791,6 +2464,187 @@ export function ProfileViewScreen() {
       ) : null}
 
       <ProfileBottomSheet
+        open={careerSheetOpen}
+        onClose={() => setCareerSheetOpen(false)}
+        title="Career and Education"
+        labelledBy="profile-career-sheet-title"
+        maxWidthClass="sm:max-w-lg"
+      >
+        <ProfileCareerEducationContent profile={profile} />
+      </ProfileBottomSheet>
+
+      <ProfileBottomSheet
+        open={preferencesSheetOpen}
+        onClose={() => setPreferencesSheetOpen(false)}
+        title="Partner Preferences"
+        labelledBy="profile-preferences-sheet-title"
+        maxWidthClass="sm:max-w-lg"
+      >
+        <ProfilePreferenceMatchSection
+          matchData={preferenceMatchData}
+          isOwnProfile={isOwnProfile}
+          commonalities={profileCommonalities}
+          onOpenAstro={() => {
+            setPreferencesSheetOpen(false);
+            setKundaliSheetOpen(true);
+          }}
+        />
+      </ProfileBottomSheet>
+
+      <ProfileBottomSheet
+        open={compatibilitySheetOpen}
+        onClose={() => setCompatibilitySheetOpen(false)}
+        title="Match Compatibility"
+        labelledBy="profile-compatibility-sheet-title"
+        maxWidthClass="sm:max-w-lg"
+      >
+        <div className="flex flex-col gap-4">
+          <ProfileTrustCallout variant="info">
+            {TRUST_COMPATIBILITY_PLAIN}
+          </ProfileTrustCallout>
+          {!myProfile ? (
+            <p className="text-sm text-[#7A5C20] dark:text-[#8b8fa8]">
+              Complete your own profile to see how well you match with this person.
+            </p>
+          ) : (
+            <div className="flex flex-col gap-4">
+              <div className="rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] px-4 py-3.5 text-center">
+                <p className="text-sm text-[#7A5C20] dark:text-[#8b8fa8] mb-1">Overall match</p>
+                <p className="text-3xl font-semibold text-[#4A0D1C] dark:text-[#e8e9f3] tabular-nums">
+                  {compatibility != null ? `${compatibility}%` : '—'}
+                </p>
+                <p className="text-xs text-[#9CA3AF] mt-1">
+                  {compatibility != null
+                    ? `${compatibilityBandLabel(compatibility)} · based on ${compatibilityResult.evaluatedCount} of ${compatibilityResult.totalCount} factors`
+                    : 'Not enough shared details to compare yet.'}
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-3.5">
+                {compatibilityResult.dimensions.map((item) => {
+                  const known = item.score != null;
+                  const barColor = item.status === 'strong'
+                    ? '#22C55E'
+                    : item.status === 'moderate'
+                      ? '#F59E0B'
+                      : item.status === 'low'
+                        ? '#EF4444'
+                        : '#D1D5DB';
+                  return (
+                    <div key={item.key}>
+                      <div className="flex justify-between mb-1.5 gap-3">
+                        <span className="text-sm text-[#7A5C20] dark:text-[#8b8fa8]">{item.label}</span>
+                        <span className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">
+                          {known ? `${item.score}%` : 'N/A'}
+                        </span>
+                      </div>
+                      <div className="h-2 bg-[#F7EFE6] dark:bg-[#2d3148] rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full"
+                          style={{ width: `${known ? item.score : 0}%`, background: barColor }}
+                        />
+                      </div>
+                      {item.detail && item.key !== 'preferences' ? (
+                        <p className="text-xs text-[#9CA3AF] mt-1 leading-relaxed">{item.detail}</p>
+                      ) : null}
+                      {item.key === 'preferences' && item.score != null ? (
+                        <p className="text-xs text-[#9CA3AF] mt-1 leading-relaxed">
+                          See Partner Preferences for the itemised breakdown.
+                        </p>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <p className="text-[10px] text-[#9CA3AF] leading-relaxed">
+                Indicative only, based on details both of you filled in. Factors left blank on
+                either profile are marked N/A and excluded from the score. This is not a
+                guarantee of marriage compatibility.
+              </p>
+            </div>
+          )}
+        </div>
+      </ProfileBottomSheet>
+
+      <ProfileBottomSheet
+        open={healthSheetOpen}
+        onClose={() => setHealthSheetOpen(false)}
+        title="Rh Blood Group Advisory"
+        labelledBy="profile-health-sheet-title"
+        maxWidthClass="sm:max-w-lg"
+      >
+        <div className="flex flex-col gap-4">
+          <ProfileTrustCallout variant="medical">
+            {TRUST_RH_PLAIN}
+          </ProfileTrustCallout>
+          <BloodCompatibilitySection
+            myBloodGroup={myProfile?.bloodGroup}
+            myGender={myProfile?.candidateGender}
+            theirBloodGroup={profile?.bloodGroup}
+            theirGender={profile?.candidateGender}
+            embedded
+          />
+        </div>
+      </ProfileBottomSheet>
+
+      <ProfileBottomSheet
+        open={kundaliSheetOpen}
+        onClose={() => setKundaliSheetOpen(false)}
+        title={isOwnProfile ? 'Birth chart & astrology' : 'Your compatibility'}
+        labelledBy="profile-kundali-sheet-title"
+        maxWidthClass="sm:max-w-lg"
+      >
+        <div className="flex flex-col gap-4">
+          {!isOwnProfile ? (
+            <>
+              <ProfileTrustCallout variant="cultural">
+                {TRUST_KUNDALI_MILAN_PLAIN}
+              </ProfileTrustCallout>
+              <KundaliMilanSection
+                kundali={kundali}
+                loading={kundaliLoading}
+                error={kundaliError}
+                embedded
+                compactTableDefault
+                onOpenBirthChart={() => {
+                  setKundaliSheetOpen(false);
+                  jumpToSection('about');
+                }}
+              />
+            </>
+          ) : (
+            <>
+              <ProfileTrustCallout variant="cultural">
+                {TRUST_KUNDALI_DETAILS_PLAIN}
+              </ProfileTrustCallout>
+              <div className="grid grid-cols-2 gap-x-5 gap-y-4">
+                <InfoRow
+                  label="Date of Birth"
+                  value={profile?.candidateDateOfBirth ? new Date(profile.candidateDateOfBirth).toLocaleDateString() : null}
+                />
+                <InfoRow label="Birth Time" value={cleanText(profile?.birthTime)} />
+                <InfoRow label="Birth Place" value={cleanText(profile?.birthPlace)} />
+                <InfoRow label="Birth Name" value={cleanText(profile?.birthName)} />
+                <InfoRow label="Gotra" value={fmt(profile?.gotra, profile?.gotraOther)} />
+                <InfoRow label="Kuldevi" value={fmt(profile?.kuldevi, null)} />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setKundaliSheetOpen(false);
+                  jumpToSection('about');
+                }}
+                className="w-full min-h-[44px] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] px-4 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3]"
+              >
+                Open full birth chart section →
+              </button>
+            </>
+          )}
+        </div>
+      </ProfileBottomSheet>
+
+      <ProfileBottomSheet
         open={blockConfirmOpen}
         onClose={() => setBlockConfirmOpen(false)}
         title={blocked ? 'Unblock this profile?' : 'Block this profile?'}
@@ -2805,7 +2659,7 @@ export function ProfileViewScreen() {
           <button
             type='button'
             onClick={() => setBlockConfirmOpen(false)}
-            className='flex-1 min-h-[48px] border border-[#E5E7EB] dark:border-[#2d3148] rounded-xl text-sm font-medium text-[#6B7280] dark:text-[#9CA3AF]'
+            className='flex-1 min-h-[48px] border border-[#E8DDD4] dark:border-[#2d3148] rounded-xl text-sm font-medium text-[#6B7280] dark:text-[#9CA3AF]'
           >
             Cancel
           </button>
@@ -2843,7 +2697,7 @@ export function ProfileViewScreen() {
               <p className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${
                 derived?.verified
                   ? 'bg-[#DCFCE7] text-[#166534] dark:bg-[#163227] dark:text-[#86EFAC]'
-                  : 'bg-white/80 text-[#6B1428] dark:bg-[#1c1f2e] dark:text-[#E8D5A3]'
+                  : 'bg-[#FDF8F3]/90 text-[#6B1428] dark:bg-[#1c1f2e] dark:text-[#E8D5A3]'
               }`}>
                 {derived?.verified ? 'Verified' : 'Pending'}
               </p>
@@ -2860,7 +2714,7 @@ export function ProfileViewScreen() {
         </div>
 
         <div className='mt-4 grid grid-cols-1 gap-3'>
-          <div className='rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] bg-white dark:bg-[#252a3f] p-4'>
+          <div className='rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] p-4'>
             <p className='text-xs font-semibold uppercase tracking-wide text-[#9CA3AF] mb-3'>Verification checklist</p>
             <div className='space-y-3'>
               {[
@@ -2899,7 +2753,7 @@ export function ProfileViewScreen() {
                     <span className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${
                       item.ok
                         ? 'bg-[#DCFCE7] text-[#166534] dark:bg-[#163227] dark:text-[#86EFAC]'
-                        : 'bg-[#F3F4F6] text-[#6B7280] dark:bg-[#1c1f2e] dark:text-[#9CA3AF]'
+                        : 'bg-[#F7EFE6] text-[#6B7280] dark:bg-[#1c1f2e] dark:text-[#9CA3AF]'
                     }`}>
                       {item.ok ? <Check className='w-4 h-4' /> : <X className='w-4 h-4' />}
                     </span>
@@ -2963,14 +2817,14 @@ export function ProfileViewScreen() {
           <button
             type='button'
             onClick={() => handleSelectShareMode('normal')}
-            className={`min-h-[44px] py-2.5 rounded-xl border text-sm font-semibold transition-colors ${shareMode === 'normal' ? 'border-[#6B1428] dark:border-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3]' : 'border-[#E5E7EB] dark:border-[#2d3148] text-[#6B7280] dark:text-[#9CA3AF]'}`}
+            className={`min-h-[44px] py-2.5 rounded-xl border text-sm font-semibold transition-colors ${shareMode === 'normal' ? 'border-[#6B1428] dark:border-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3]' : 'border-[#E8DDD4] dark:border-[#2d3148] text-[#6B7280] dark:text-[#9CA3AF]'}`}
           >
             Normal Link
           </button>
           <button
             type='button'
             onClick={() => handleSelectShareMode('expiring')}
-            className={`min-h-[44px] py-2.5 rounded-xl border text-sm font-semibold transition-colors ${shareMode === 'expiring' ? 'border-[#6B1428] dark:border-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3]' : 'border-[#E5E7EB] dark:border-[#2d3148] text-[#6B7280] dark:text-[#9CA3AF]'}`}
+            className={`min-h-[44px] py-2.5 rounded-xl border text-sm font-semibold transition-colors ${shareMode === 'expiring' ? 'border-[#6B1428] dark:border-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3]' : 'border-[#E8DDD4] dark:border-[#2d3148] text-[#6B7280] dark:text-[#9CA3AF]'}`}
           >
             7-Day Expiring Link
           </button>
@@ -3008,7 +2862,7 @@ export function ProfileViewScreen() {
           )}
         </div>
 
-        <div className='rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#252a3f] p-2 flex items-center gap-2'>
+        <div className='rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f] p-2 flex items-center gap-2'>
           <input
             value={shareLoading && shareMode === 'expiring' ? 'Generating link...' : (activeShareUrl || '')}
             readOnly
@@ -3019,7 +2873,7 @@ export function ProfileViewScreen() {
             type='button'
             onClick={handleCopyShareLink}
             disabled={!activeShareUrl || (shareLoading && shareMode === 'expiring')}
-            className='px-4 py-2 rounded-xl bg-white dark:bg-[#252a3f] border border-[#E5E7EB] dark:border-[#2d3148] text-sm font-medium text-[#1A1A1A] dark:text-[#e8e9f3] disabled:opacity-50'
+            className='px-4 py-2 rounded-xl bg-[#FDF8F3] dark:bg-[#252a3f] border border-[#E8DDD4] dark:border-[#2d3148] text-sm font-medium text-[#1A1A1A] dark:text-[#e8e9f3] disabled:opacity-50'
           >
             {copied ? 'Copied' : 'Copy'}
           </button>
@@ -3027,7 +2881,7 @@ export function ProfileViewScreen() {
 
         {shareError && <p className='text-sm text-[#EF4444] mt-3'>{shareError}</p>}
 
-        <p className='mt-4 text-xs leading-relaxed text-[#6B7280] dark:text-[#9CA3AF] bg-[#F8F9FB] dark:bg-[#252a3f] border border-[#E5E7EB] dark:border-[#2d3148] rounded-xl p-3'>
+        <p className='mt-4 text-xs leading-relaxed text-[#6B7280] dark:text-[#9CA3AF] bg-[#F7EFE6] dark:bg-[#252a3f] border border-[#E8DDD4] dark:border-[#2d3148] rounded-xl p-3'>
           {shareMode === 'expiring'
             ? 'This unique link is valid for 7 days and expires automatically. People with this link can view only basic profile information. Full profile details are available only to registered users after sign-in.'
             : 'This is a normal profile link that opens inside Wani Connect for signed-in users. Registered users can view the complete profile after login.'}
@@ -3048,7 +2902,7 @@ export function ProfileViewScreen() {
             value={reporterEmail}
             onChange={(e) => setReporterEmail(e.target.value)}
             placeholder='you@example.com'
-            className='w-full h-11 rounded-xl bg-white dark:bg-[#252a3f] border border-[#E5E7EB] dark:border-[#2d3148] px-3 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] focus:outline-none focus:border-[#6B1428]'
+            className='w-full h-11 rounded-xl bg-[#FDF8F3] dark:bg-[#252a3f] border border-[#E8DDD4] dark:border-[#2d3148] px-3 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] focus:outline-none focus:border-[#6B1428]'
           />
         </div>
         <p className='text-sm text-[#6B7280] dark:text-[#9CA3AF] mb-2'>Choose a quick reason (optional):</p>
@@ -3063,7 +2917,7 @@ export function ProfileViewScreen() {
                   setCustomReason(reason);
                 }
               }}
-              className={`text-left px-4 py-3 rounded-xl border text-sm transition-colors min-h-[44px] ${selectedReason === reason ? 'border-[#EF4444] bg-[#FEF2F2] text-[#EF4444]' : 'border-[#E5E7EB] dark:border-[#2d3148] text-[#1A1A1A] dark:text-[#e8e9f3]'}`}
+              className={`text-left px-4 py-3 rounded-xl border text-sm transition-colors min-h-[44px] ${selectedReason === reason ? 'border-[#EF4444] bg-[#FEF2F2] text-[#EF4444]' : 'border-[#E8DDD4] dark:border-[#2d3148] text-[#1A1A1A] dark:text-[#e8e9f3]'}`}
             >
               {reason}
             </button>
@@ -3076,7 +2930,7 @@ export function ProfileViewScreen() {
             onChange={(e) => setCustomReason(e.target.value)}
             rows={4}
             placeholder='Write what happened...'
-            className='w-full rounded-xl bg-white dark:bg-[#252a3f] border border-[#E5E7EB] dark:border-[#2d3148] px-3 py-2 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] focus:outline-none focus:border-[#6B1428]'
+            className='w-full rounded-xl bg-[#FDF8F3] dark:bg-[#252a3f] border border-[#E8DDD4] dark:border-[#2d3148] px-3 py-2 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] focus:outline-none focus:border-[#6B1428]'
           />
         </div>
         <button
@@ -3104,7 +2958,7 @@ export function ProfileViewScreen() {
           <button
             type='button'
             onClick={() => setHideConfirmOpen(false)}
-            className='flex-1 min-h-[48px] border border-[#E5E7EB] dark:border-[#2d3148] rounded-xl text-sm font-medium text-[#6B7280] dark:text-[#9CA3AF]'
+            className='flex-1 min-h-[48px] border border-[#E8DDD4] dark:border-[#2d3148] rounded-xl text-sm font-medium text-[#6B7280] dark:text-[#9CA3AF]'
           >
             Cancel
           </button>
@@ -3127,7 +2981,7 @@ export function ProfileViewScreen() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.15 }}
-              className='bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-sm mx-4'
+              className='bg-[#FDF8F3] dark:bg-[#1c1f2e] rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-sm mx-4'
             >
               <div className='flex items-center justify-between mb-4'>
                 <div className='w-11 h-11 bg-[#FEF2F2] rounded-xl flex items-center justify-center'>
@@ -3142,7 +2996,7 @@ export function ProfileViewScreen() {
                 You will be returned to the login screen. Your data and matches will be saved.
               </p>
               <div className='flex gap-3'>
-                <button onClick={() => setShowLogout(false)} className='flex-1 py-2.5 border border-[#E5E7EB] dark:border-[#2d3148] rounded-xl text-sm font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f] transition-colors'>
+                <button onClick={() => setShowLogout(false)} className='flex-1 py-2.5 border border-[#E8DDD4] dark:border-[#2d3148] rounded-xl text-sm font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] transition-colors'>
                   Stay
                 </button>
                 <button onClick={() => navigate('/')} className='flex-1 py-2.5 bg-[#EF4444] text-white rounded-xl text-sm font-medium hover:bg-[#DC2626] transition-colors'>

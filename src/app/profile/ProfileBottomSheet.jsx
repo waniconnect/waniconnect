@@ -85,10 +85,10 @@ export function ProfileBottomSheet({
             animate={{ y: 0, opacity: 1 }}
             exit={reducedMotion ? { opacity: 0 } : { y: 48, opacity: 0 }}
             transition={panelTransition}
-            className={`bg-white dark:bg-[#1c1f2e] w-full ${maxWidthClass} rounded-t-3xl sm:rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.2)] max-h-[min(92vh,920px)] overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]`}
+            className={`bg-[#FDF8F3] dark:bg-[#1c1f2e] w-full ${maxWidthClass} rounded-t-3xl sm:rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.2)] max-h-[min(92vh,920px)] overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="sticky top-0 z-10 bg-white dark:bg-[#1c1f2e] pt-3 px-5 sm:px-6">
+            <div className="sticky top-0 z-10 bg-[#FDF8F3] dark:bg-[#1c1f2e] pt-3 px-5 sm:px-6">
               <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[#D1D5DB] dark:bg-[#3d4460] sm:hidden" aria-hidden="true" />
               <div className="flex items-center justify-between gap-3 pb-3">
                 {title ? (
@@ -99,7 +99,7 @@ export function ProfileBottomSheet({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#4B5563] dark:text-[#9CA3AF] hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] focus-visible:ring-offset-2"
+                  className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-[#4B5563] dark:text-[#9CA3AF] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] focus-visible:ring-offset-2"
                   aria-label="Close"
                 >
                   <X className="w-5 h-5" />

@@ -2,7 +2,7 @@ import { Info, HeartHandshake, Droplets, Shield } from 'lucide-react';
 
 const VARIANTS = {
   info: {
-    wrap: 'border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#252a3f]',
+    wrap: 'border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f]',
     icon: 'text-[#6B7280] dark:text-[#9CA3AF]',
     text: 'text-[#4B5563] dark:text-[#9CA3AF]',
     Icon: Info,
@@ -20,7 +20,7 @@ const VARIANTS = {
     Icon: Droplets,
   },
   privacy: {
-    wrap: 'border-[#E5E7EB] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e]',
+    wrap: 'border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#1c1f2e]',
     icon: 'text-[#6B1428] dark:text-[#E8D5A3]',
     text: 'text-[#4B5563] dark:text-[#9CA3AF]',
     Icon: Shield,

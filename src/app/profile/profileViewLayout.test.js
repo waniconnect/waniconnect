@@ -36,15 +36,14 @@ describe('profileViewLayout Phase 3', () => {
   it('collapseDetailSections keeps essentials open', () => {
     const open = collapseDetailSections(expandAllSections());
     expect(open.about).toBe(true);
-    expect(open.career).toBe(true);
-    expect(open.preferences).toBe(true);
     expect(open.family).toBe(false);
-    expect(open.kundaliMilan).toBe(false);
+    expect(open.lifestyle).toBe(false);
   });
 
   it('normalizes hash aliases', () => {
     expect(normalizeSectionHash('#family')).toBe('family');
-    expect(normalizeSectionHash('section-kundali')).toBe('kundali');
+    expect(normalizeSectionHash('section-kundali')).toBe('about');
+    expect(normalizeSectionHash('#kundali')).toBe('about');
     expect(normalizeSectionHash('#nope')).toBeNull();
     expect(sectionDomId('about')).toBe('section-about');
   });

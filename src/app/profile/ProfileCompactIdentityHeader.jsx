@@ -29,7 +29,7 @@ function StatAction({ onClick, ariaLabel, className = '', children }) {
 }
 
 /**
- * Compact PWA identity block: name, stat row (match / verified / presence), work line, trust meta.
+ * Compact PWA identity block: name + age + verification, match %, presence, work line.
  */
 export function ProfileCompactIdentityHeader({
   fullName,
@@ -55,11 +55,38 @@ export function ProfileCompactIdentityHeader({
 
   return (
     <div className="flex flex-col gap-2.5" data-profile-story-shell="identity-header">
-      <h2 className="text-[1.65rem] font-bold text-[#1A1A1A] dark:text-[#e8e9f3] leading-tight truncate">
-        {fullName}{age != null ? `, ${age}` : ''}
-      </h2>
+      <div className="flex items-center gap-2 min-w-0">
+        <h2 className="text-[1.65rem] font-bold text-[#1A1A1A] dark:text-[#e8e9f3] leading-tight truncate min-w-0">
+          {fullName}
+          {age != null ? (
+            <>
+              {', '}
+              <span className="tabular-nums">{age}</span>
+            </>
+          ) : null}
+        </h2>
+        <StatAction
+          onClick={onVerificationClick}
+          ariaLabel={verified ? 'Verified. View details' : 'Not verified. View details'}
+          className="flex-shrink-0 self-center"
+        >
+          {verified ? (
+            <BadgeCheck
+              className="w-[2.50rem] h-[2.50rem] text-white fill-[#22C55E]"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+          ) : (
+            <ShieldAlert
+              className="w-[2.50rem] h-[2.50rem] text-white fill-[#EF4444]"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+          )}
+        </StatAction>
+      </div>
 
-      <div className="flex flex-wrap items-center gap-3 min-h-[40px]">
+      <div className="flex flex-wrap items-center gap-3 min-h-[36px]">
         {showCompatibility && typeof compatibilityPercent === 'number' ? (
           <StatAction
             onClick={onCompatibilityClick}
@@ -72,31 +99,12 @@ export function ProfileCompactIdentityHeader({
           </StatAction>
         ) : null}
 
-        <StatAction
-          onClick={onVerificationClick}
-          ariaLabel={verified ? 'Verified. View details' : 'Not verified. View details'}
-        >
-          {verified ? (
-            <BadgeCheck
-              className="w-8 h-8 flex-shrink-0 text-white fill-[#22C55E]"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
-          ) : (
-            <ShieldAlert
-              className="w-8 h-8 flex-shrink-0 text-white fill-[#EF4444]"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
-          )}
-        </StatAction>
-
         {showPresence ? (
           <PresenceChip
             className={
               online
                 ? 'bg-[#22C55E14] text-[#166534] dark:bg-[#163227] dark:text-[#86EFAC] border border-[#22C55E]/25'
-                : 'bg-[#F3F4F6] text-[#6B7280] dark:bg-[#2d3148] dark:text-[#9CA3AF] border border-[#E5E7EB] dark:border-[#3d4460]'
+                : 'bg-[#F7EFE6] text-[#6B7280] dark:bg-[#2d3148] dark:text-[#9CA3AF] border border-[#E8DDD4] dark:border-[#3d4460]'
             }
             ariaLabel={online ? 'Active now' : `Last active ${presenceText}`}
           >
@@ -124,8 +132,8 @@ export function ProfileCompactIdentityHeader({
 
       {trustMeta ? (
         <p
-          className="text-[14px] text-[#6B7280] dark:text-[#9CA3AF] leading-snug"
-          title={trustMetaTitle || undefined}
+          className="text-xs text-[#9CA3AF] leading-relaxed"
+          title={trustMetaTitle || trustMeta}
         >
           {trustMeta}
         </p>
