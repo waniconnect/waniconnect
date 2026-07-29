@@ -17,26 +17,26 @@ const PRIMARY_BTN = 'linear-gradient(135deg, #6B1428, #8B2540)';
 const SELECTED_ROW = 'bg-[#F8ECEF] dark:bg-[#3a2430]';
 const LIST_PREVIEW_LIMIT = 48;
 
-/** Backdrop: keep sheet clear of notch + home indicator / Safari chrome. */
+/** Backdrop: keep sheet clear of notch; sit flush on the bottom edge (no PWA home-indicator gap). */
 const sheetOverlayClass =
   'fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 ' +
   'pt-[max(0.35rem,env(safe-area-inset-top,0px))] ' +
-  'pb-[max(0.35rem,env(safe-area-inset-bottom,0px))] ' +
   'px-0 sm:px-4 overscroll-none';
 
 const sheetOverlayNestedClass =
   'fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/45 ' +
   'pt-[max(0.35rem,env(safe-area-inset-top,0px))] ' +
-  'pb-[max(0.35rem,env(safe-area-inset-bottom,0px))] ' +
   'px-0 sm:px-4 overscroll-none';
 
 /**
  * Height tracks the *small* visual viewport via `.wani-sheet-panel` in index.css
  * so Safari’s URL bar doesn’t clip the title on short phones.
+ * Bottom safe-area is painted by the sheet itself (cream), not left as a white body gap.
  */
 const sheetPanelClass =
   'wani-sheet-panel w-full max-w-lg flex flex-col min-h-0 overflow-hidden ' +
-  'rounded-t-[28px] sm:rounded-[28px]';
+  'rounded-t-[28px] sm:rounded-[28px] ' +
+  'pb-[env(safe-area-inset-bottom,0px)]';
 
 const DISMISS_DRAG_PX = 112;
 

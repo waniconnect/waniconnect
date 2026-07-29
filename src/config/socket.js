@@ -1,13 +1,12 @@
 /**
  * Shared Socket.IO client.
- * Dev: Nest on :4000 (same as REST). Prod: same-origin (Nginx /socket.io).
+ * Dev: same-origin via CRA `/socket.io` proxy (LAN-safe). Prod: same-origin (Nginx).
  *
  * Presence uses the default namespace. When the last presence/chat holder releases
  * (or logout runs), that socket disconnects immediately so peers see offline right away.
  */
 
 import { io } from 'socket.io-client';
-import { getDevBackendOrigin } from './devBackend';
 
 export function resolveSocketOrigin() {
   const configured = process.env.REACT_APP_SOCKET_URL?.trim();
@@ -23,10 +22,13 @@ export function resolveSocketOrigin() {
 }
 
 function buildSocketOptions(token) {
+  const isDev = process.env.NODE_ENV === 'development';
   return {
     path: '/socket.io',
     auth: { token },
-    transports: ['websocket', 'polling'],
+    // Prefer polling first in CRA/LAN proxy so presence/read receipts work even when
+    // websocket upgrade through the webpack-dev-server proxy is flaky.
+    transports: isDev ? ['polling', 'websocket'] : ['websocket', 'polling'],
     withCredentials: true,
     reconnection: true,
     reconnectionAttempts: 12,

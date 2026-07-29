@@ -208,9 +208,12 @@ function randomDob(gender, index) {
 }
 
 function birthTime(index) {
-  const h = String(6 + (index % 14)).padStart(2, '0');
+  const hour24 = 6 + (index % 14);
   const m = String((index * 7) % 60).padStart(2, '0');
-  return `${h}:${m}`;
+  const period = hour24 >= 12 ? 'PM' : 'AM';
+  let hour12 = hour24 % 12;
+  if (hour12 === 0) hour12 = 12;
+  return `${String(hour12).padStart(2, '0')}:${m} ${period}`;
 }
 
 /** 10-digit unique phone */
@@ -697,6 +700,17 @@ async function main() {
               i, gender, title, fullName, email, phone, dob, loc, nativeLoc, last, employmentStatus,
             }),
             ...buildRelatedCreates({ i, gender, last, loc, nativeLoc, employmentStatus }),
+            photos: {
+              create: [
+                {
+                  url: `https://placehold.co/600x800/F8F1E8/6B1428?text=${encodeURIComponent(first)}`,
+                  caption: 'Seed placeholder photo',
+                  sortOrder: 0,
+                  isPrimary: true,
+                  watermarkRequired: false,
+                },
+              ],
+            },
           },
         });
       });
@@ -715,8 +729,7 @@ async function main() {
   }
 
   console.log(`Done. Created: ${created}, skipped: ${skipped}`);
-  console.log('Each profile includes cultural, kundali, lifestyle, career, family, education, relatives & addresses.');
-  console.log('No profile photos were added (by design).');
+  console.log('Each profile includes cultural, kundali, lifestyle, career, family, education, relatives, addresses & a placeholder photo.');
   console.log(`Try logging in as ${opts.prefix}1@waniconnect.test / ${opts.password}`);
 }
 

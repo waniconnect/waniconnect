@@ -39,8 +39,18 @@
 
     <title>वाणी Connect</title>
     <style>
-      html, body { height: 100%; margin: 0; }
-      #root { height: 100%; }
+      /* Fill the iOS home-indicator band; height:100% alone leaves a white canvas strip. */
+      html, body {
+        height: 100%;
+        min-height: 100%;
+        min-height: 100dvh;
+        margin: 0;
+        background-color: #F7F3EE;
+      }
+      #root {
+        min-height: 100%;
+        min-height: 100dvh;
+      }
     </style>
   </head>
   <body>

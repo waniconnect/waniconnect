@@ -35,13 +35,14 @@ import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import toast from 'react-hot-toast';
 
 const PRIMARY_BTN = 'linear-gradient(135deg, #6B1428, #8B2540)';
-const pageBg = 'bg-[#FBF7F2] dark:bg-[#141726]';
+const pageBg = 'bg-[#F7F3EE] dark:bg-[#141726]';
 const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
 const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
 const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
 const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
 const textMuted = 'text-[#6B7280] dark:text-[#8b8fa8]';
 const surface = 'bg-white dark:bg-[#1c1f2e]';
+const headerSurface = 'bg-[#F7F3EE] dark:bg-[#0f1118]';
 const hoverRow = 'active:bg-[#FDF8F3] dark:active:bg-[#252a3f]';
 const innerWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
 
@@ -869,7 +870,7 @@ export function MatchesPage() {
       </div>
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <header className={`sticky top-0 z-30 bg-white dark:bg-[#0f1118] border-b ${shellBorder} shrink-0`}>
+        <header className={`sticky top-0 z-30 ${headerSurface} border-b ${shellBorder} shrink-0`}>
           <div className="px-4 pt-[max(0.35rem,env(safe-area-inset-top))] pb-3">
             <div className="flex items-start justify-between gap-3 pt-3">
               <div className="min-w-0 pr-2">

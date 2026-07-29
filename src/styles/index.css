@@ -76,21 +76,21 @@ html[data-vv-offset] [data-chat-header-inner] {
   padding-top: 0.5rem;
 }
 
-/* Composer: sit above home indicator when keyboard closed. */
-/* [data-chat-composer] {
-  padding-bottom: max(10px, env(safe-area-inset-bottom, 10px));
+/* Composer: cream fills the home-indicator band; shrink when keyboard is open. */
+[data-chat-composer] {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
 }
 
 html[data-keyboard-open] [data-chat-composer] {
-  padding-bottom: 4px;
+  padding-bottom: 0.5rem;
 }
 
 @media (min-width: 640px) {
   [data-chat-composer] {
-    padding-bottom: 12px;
+    padding-bottom: 0.75rem;
   }
 
   [data-chat-header-inner] {
     padding-top: 0.75rem;
   }
-} */
+}

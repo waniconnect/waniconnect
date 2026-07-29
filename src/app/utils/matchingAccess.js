@@ -1,5 +1,18 @@
 import toast from 'react-hot-toast';
 
+/** Nest often nests ForbiddenException payloads under `message`. */
+export function getApiErrorMessage(error, fallback = 'Something went wrong') {
+  const data = error?.response?.data;
+  const raw = data?.message;
+  if (typeof raw === 'string' && raw.trim()) return raw;
+  if (raw && typeof raw === 'object') {
+    if (typeof raw.message === 'string' && raw.message.trim()) return raw.message;
+  }
+  if (typeof data?.error === 'string' && data.error.trim()) return data.error;
+  if (typeof error?.message === 'string' && error.message.trim()) return error.message;
+  return fallback;
+}
+
 /**
  * @returns {boolean} true when the error was a matching-fields soft-block
  */

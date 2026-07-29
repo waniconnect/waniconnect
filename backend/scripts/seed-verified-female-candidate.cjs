@@ -146,7 +146,7 @@ async function main() {
 
         birthName: 'Ananya',
         birthPlace: 'Kolhapur',
-        birthTime: '09:45',
+        birthTime: '09:45 AM',
         birthLatitude: 16.705,
         birthLongitude: 74.2433,
         birthTimezone: 'Asia/Kolkata',
@@ -244,6 +244,18 @@ async function main() {
         verificationSubmittedAt: now,
         verificationReviewedAt: now,
         verificationDecisionReason: 'Seeded as fully verified Aadhaar profile for local testing.',
+
+        photos: {
+          create: [
+            {
+              url: 'https://placehold.co/600x800/F8F1E8/6B1428?text=Ananya',
+              caption: 'Seed placeholder photo',
+              sortOrder: 0,
+              isPrimary: true,
+              watermarkRequired: false,
+            },
+          ],
+        },
 
         educations: {
           create: [

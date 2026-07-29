@@ -11,8 +11,8 @@ export function MessageBubble({
   primaryGradient,
   apiBaseUrl,
   onPointerDown,
+  onPointerMove,
   onPointerUp,
-  onPointerLeave,
   onPointerCancel,
   onToggleReaction,
 }) {
@@ -23,17 +23,20 @@ export function MessageBubble({
     <div className={`max-w-[82%] sm:max-w-[62%] ${mine ? 'items-end' : 'items-start'} flex flex-col ${reactions.length ? 'pb-7' : ''}`}>
       <div className="relative">
         <div
-          className={`relative min-w-[86px] px-3.5 sm:px-4 pt-2.5 pb-2.5 rounded-[22px] text-sm leading-relaxed ${
+          className={`relative min-w-[86px] px-3.5 sm:px-4 pt-2.5 pb-2.5 rounded-[22px] text-sm leading-relaxed touch-manipulation ${
             mine
               ? 'text-white rounded-br-md'
               : `bg-white dark:bg-[#1b1f2b] ${textHeading} rounded-bl-md border border-[#EEE2D7] dark:border-[#262c3f]`
           }`}
           style={mine ? { ...protectedBubbleStyle, background: primaryGradient } : protectedBubbleStyle}
-          onPointerDown={() => onPointerDown(item)}
+          onPointerDown={(event) => onPointerDown(item, event)}
+          onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onPointerLeave={onPointerLeave}
           onPointerCancel={onPointerCancel}
-          onContextMenu={(event) => event.preventDefault()}
+          onContextMenu={(event) => {
+            event.preventDefault();
+            onPointerDown(item, event, { immediate: true });
+          }}
         >
           {item.replyTo ? (
             <div className={`mb-2 rounded-2xl px-3 py-2 text-xs ${mine ? 'bg-white/15 text-white/85' : 'bg-[#F8F1E8] dark:bg-[#252a3f] text-[#6B7280] dark:text-[#9AA2B1]'}`}>

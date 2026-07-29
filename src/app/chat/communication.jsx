@@ -55,6 +55,7 @@ import { MessageActionSheet } from './MessageActionSheet';
 import { MessageComposer } from './MessageComposer';
 import { useMobileChatViewport } from './useKeyboardOpen';
 import { readMessageCache, persistMessageCache, readConversationCache, persistConversationCache } from './chatMessageCache';
+import { getApiErrorMessage, handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 
 const SOCKET_HOLDER_ID = 'chat-screen';
 const API_BASE_URL = window.location.origin;
@@ -63,11 +64,15 @@ const BRAND_MAROON = '#6B1428';
 const BRAND_MAROON_LIGHT = '#8B2540';
 const PRIMARY_BTN_GRADIENT = `linear-gradient(135deg, ${BRAND_MAROON}, ${BRAND_MAROON_LIGHT})`;
 
-const shellBorder = 'border-[#E5E7EB] dark:border-[#2d3148]';
-const surfaceCard = 'bg-white dark:bg-[#1c1f2e] border border-[#E5E7EB] dark:border-[#2d3148]';
-const innerWell = 'bg-[#F8F9FB] dark:bg-[#252a3f]';
+/** Match Discover / Home cream surfaces in light mode */
+const pageBg = 'bg-[#F7F3EE] dark:bg-[#141824]';
+const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
+const surfaceCard = 'bg-white dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148]';
+const innerWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
 const softWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
-const mobileChatBg = 'bg-[#FBF7F2] dark:bg-[#11131c]';
+const mobileChatBg = 'bg-[#F7F3EE] dark:bg-[#11131c]';
+const listSurface = 'bg-[#F7F3EE] dark:bg-[#0f1118]';
+const headerSurface = 'bg-[#F7F3EE] dark:bg-[#0f1118]';
 const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]';
 const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
 const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
@@ -145,6 +150,8 @@ export function ChatScreen() {
   const socketRef = useRef(null);
   const longPressTimerRef = useRef(null);
   const messageLongPressTimerRef = useRef(null);
+  const messageLongPressOriginRef = useRef(null);
+  const messageLongPressMovedRef = useRef(false);
   const messagesEndRef = useRef(null);
   const composerInputRef = useRef(null);
   const profileMenuRef = useRef(null);
@@ -533,7 +540,9 @@ export function ChatScreen() {
     setActiveMessageAction(null);
     void loadMessages(activeConversationId);
     socketRef.current?.emit('chat:activate', { conversationId: activeConversationId });
-    void markConversationRead(activeConversationId);
+    void markConversationRead(activeConversationId).catch(() => {
+      // Read receipts are best-effort; never surface as an uncaught overlay.
+    });
   }, [activeConversationId]);
 
   useEffect(() => {
@@ -629,7 +638,11 @@ export function ChatScreen() {
         persistConversationCache(next);
       }
     } catch (err) {
-      setError(err?.response?.data?.message || 'Failed to load conversations');
+      if (handleMatchingFieldsRequiredError(err, navigate)) {
+        setError(getApiErrorMessage(err, 'Finish your profile essentials to use chat.'));
+      } else {
+        setError(getApiErrorMessage(err, 'Failed to load conversations'));
+      }
     } finally {
       setListLoading(false);
     }
@@ -699,7 +712,7 @@ export function ChatScreen() {
       await fetchMessages(conversationId);
     } catch (err) {
       if (activeConversationIdRef.current === conversationId) {
-        setError(err?.response?.data?.message || 'Failed to load messages');
+        setError(getApiErrorMessage(err, 'Failed to load messages'));
       }
     }
   }
@@ -723,7 +736,7 @@ export function ChatScreen() {
       setReplyToMessage(null);
       await refreshConversations();
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to send message');
+      setError(getApiErrorMessage(err, 'Unable to send message'));
     } finally {
       setSending(false);
     }
@@ -766,6 +779,7 @@ export function ChatScreen() {
     WebkitTouchCallout: 'none',
     WebkitUserSelect: 'none',
     userSelect: 'none',
+    touchAction: 'manipulation',
   };
 
   const renderAvatar = (src, alt, className) => (
@@ -848,7 +862,7 @@ export function ChatScreen() {
       closeSelectionMode();
       setListMenuOpen(false);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to update chats');
+      setError(getApiErrorMessage(err, 'Unable to update chats'));
     } finally {
       setChatActionLoading(false);
     }
@@ -876,7 +890,7 @@ export function ChatScreen() {
       setManualUnreadIds((prev) => prev.filter((idValue) => !ids.includes(idValue)));
       closeSelectionMode();
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to mark chats as read');
+      setError(getApiErrorMessage(err, 'Unable to mark chats as read'));
     } finally {
       setChatActionLoading(false);
     }
@@ -921,13 +935,43 @@ export function ChatScreen() {
     }
   };
 
-  const startMessageLongPress = (message) => {
+  const startMessageLongPress = (message, event, options = {}) => {
+    if (!message || message.deletedAt) return;
+    if (event?.pointerType === 'mouse' && event.button != null && event.button !== 0) return;
+
+    if (options.immediate) {
+      cancelMessageLongPress();
+      setActiveMessageAction(message);
+      return;
+    }
+
+    messageLongPressMovedRef.current = false;
+    messageLongPressOriginRef.current = {
+      x: event?.clientX ?? 0,
+      y: event?.clientY ?? 0,
+    };
     if (messageLongPressTimerRef.current) {
       clearTimeout(messageLongPressTimerRef.current);
     }
     messageLongPressTimerRef.current = setTimeout(() => {
+      messageLongPressTimerRef.current = null;
+      if (messageLongPressMovedRef.current) return;
       setActiveMessageAction(message);
-    }, 320);
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(12);
+      }
+    }, 420);
+  };
+
+  const handleMessagePointerMove = (event) => {
+    const origin = messageLongPressOriginRef.current;
+    if (!origin || messageLongPressMovedRef.current) return;
+    const dx = Math.abs((event?.clientX ?? 0) - origin.x);
+    const dy = Math.abs((event?.clientY ?? 0) - origin.y);
+    if (dx > 12 || dy > 12) {
+      messageLongPressMovedRef.current = true;
+      cancelMessageLongPress();
+    }
   };
 
   const cancelMessageLongPress = () => {
@@ -935,6 +979,7 @@ export function ChatScreen() {
       clearTimeout(messageLongPressTimerRef.current);
       messageLongPressTimerRef.current = null;
     }
+    messageLongPressOriginRef.current = null;
   };
 
   const reactToMessage = async (messageId, emoji) => {
@@ -951,7 +996,7 @@ export function ChatScreen() {
         });
       }
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Unable to update reaction right now.', {
+      toast.error(getApiErrorMessage(err, 'Unable to update reaction right now.'), {
         position: 'top-center',
       });
     } finally {
@@ -990,7 +1035,7 @@ export function ChatScreen() {
       ));
       await refreshConversations();
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Unable to delete this message.', {
+      toast.error(getApiErrorMessage(err, 'Unable to delete this message.'), {
         position: 'top-center',
       });
     } finally {
@@ -1015,7 +1060,7 @@ export function ChatScreen() {
       )));
       await refreshConversations();
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Unable to delete this message for everyone.', {
+      toast.error(getApiErrorMessage(err, 'Unable to delete this message for everyone.'), {
         position: 'top-center',
       });
     } finally {
@@ -1036,8 +1081,8 @@ export function ChatScreen() {
         position: 'top-center',
       });
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to block profile');
-      toast.error(err?.response?.data?.message || 'Unable to update block status right now.', {
+      setError(getApiErrorMessage(err, 'Unable to block profile'));
+      toast.error(getApiErrorMessage(err, 'Unable to update block status right now.'), {
         position: 'top-center',
       });
     } finally {
@@ -1061,8 +1106,8 @@ export function ChatScreen() {
       setReportReason('');
       toast.success('Report submitted. Admin team will review this profile.', { position: 'top-center' });
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to report profile');
-      toast.error(err?.response?.data?.message || 'Unable to submit report right now.', { position: 'top-center' });
+      setError(getApiErrorMessage(err, 'Unable to report profile'));
+      toast.error(getApiErrorMessage(err, 'Unable to submit report right now.'), { position: 'top-center' });
     } finally {
       setChatActionLoading(false);
     }
@@ -1085,7 +1130,7 @@ export function ChatScreen() {
       setChatRestricted(false);
       setChatMenuOpen(false);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to unhide profile');
+      setError(getApiErrorMessage(err, 'Unable to unhide profile'));
     } finally {
       setChatActionLoading(false);
     }
@@ -1105,7 +1150,7 @@ export function ChatScreen() {
         },
       });
     } catch (err) {
-      setError(err?.response?.data?.message || 'Unable to hide profile');
+      setError(getApiErrorMessage(err, 'Unable to hide profile'));
     } finally {
       setChatActionLoading(false);
     }
@@ -1127,11 +1172,22 @@ export function ChatScreen() {
           top: mobileViewportFrame.top,
           left: mobileViewportFrame.left,
           width: mobileViewportFrame.width,
-          height: mobileViewportFrame.height,
-          maxHeight: mobileViewportFrame.height,
           right: 'auto',
-          bottom: 'auto',
           zIndex: 210,
+          // Keyboard open: lock to visualViewport so the composer stays above it.
+          // Keyboard closed: stretch to the physical bottom so cream covers the
+          // home-indicator band (vv.height alone leaves a white strip).
+          ...(keyboardOpen
+            ? {
+                height: mobileViewportFrame.height,
+                maxHeight: mobileViewportFrame.height,
+                bottom: 'auto',
+              }
+            : {
+                bottom: 0,
+                height: 'auto',
+                maxHeight: 'none',
+              }),
         }
       : {
           position: 'fixed',
@@ -1182,7 +1238,7 @@ export function ChatScreen() {
 
   if (user?.role && user.role !== 'CANDIDATE') {
     return (
-      <div className={`flex h-screen flex-col items-center justify-center gap-3 bg-[#F8F9FB] dark:bg-[#141824] px-6 text-center`}>
+      <div className={`flex h-screen flex-col items-center justify-center gap-3 ${pageBg} px-6 text-center`}>
         <div className="w-14 h-14 rounded-full flex items-center justify-center bg-[#6B142812] dark:bg-[#E8D5A325]">
           <MessageCircle className={`w-6 h-6 ${textBrand}`} />
         </div>
@@ -1193,7 +1249,7 @@ export function ChatScreen() {
   }
 
   return (
-    <div className="flex bg-[#F8F9FB] dark:bg-[#141824] overflow-hidden min-h-[100dvh] max-h-[100dvh] sm:relative">
+    <div className={`flex ${pageBg} overflow-hidden min-h-[100dvh] max-h-[100dvh] sm:relative`}>
       <div className="hidden lg:flex h-full flex-shrink-0">
         <AppSidebar />
       </div>
@@ -1205,7 +1261,7 @@ export function ChatScreen() {
             : 'pb-0'
         }`}
       >
-        <header className={`hidden sm:flex bg-white dark:bg-[#0f1118] border-b ${shellBorder} px-4 sm:px-6 py-3.5 shrink-0 items-center justify-between`}>
+        <header className={`hidden sm:flex ${headerSurface} border-b ${shellBorder} px-4 sm:px-6 py-3.5 shrink-0 items-center justify-between`}>
           <div className="min-w-0">
             <h1 className={`${textHeading} font-semibold text-xl leading-tight`}>Messages</h1>
             <p className={`${textBody} text-sm mt-1`}>
@@ -1297,12 +1353,12 @@ export function ChatScreen() {
           {/* List stays mounted under the thread overlay — never unmount on open. */}
           <div
             className={`
-            bg-white dark:bg-[#0f1118] border-r ${shellBorder} flex flex-col flex-shrink-0
+            ${listSurface} border-r ${shellBorder} flex flex-col flex-shrink-0
             w-full sm:w-72 md:w-80 lg:w-[340px]
           `}
             aria-hidden={threadOpen ? true : undefined}
           >
-            <div className={`sticky top-0 z-20 bg-white dark:bg-[#0f1118] border-b ${shellBorder} pt-[max(0.35rem,env(safe-area-inset-top))]`}>
+            <div className={`sticky top-0 z-20 ${headerSurface} border-b ${shellBorder} pt-[max(0.35rem,env(safe-area-inset-top))]`}>
               <div className="sm:hidden px-4 pt-3 pb-3">
                 {selectionMode ? (
                   <div className="flex items-start justify-between gap-3">
@@ -1483,7 +1539,7 @@ export function ChatScreen() {
                       onPointerUp={cancelConversationLongPress}
                       onPointerLeave={cancelConversationLongPress}
                       onPointerCancel={cancelConversationLongPress}
-                      className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-all sm:rounded-none rounded-2xl sm:mx-0 mx-2 my-1.5 sm:my-0 sm:border-b border-[#F3F4F6] dark:border-[#202432] ${
+                      className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-all sm:rounded-none rounded-2xl sm:mx-0 mx-2 my-1.5 sm:my-0 sm:border-b border-[#E8DDD4]/70 dark:border-[#202432] ${
                         isActive
                           ? 'bg-[#F9EFE9] dark:bg-[#1a1e2a] ring-1 ring-[#E8D5A3] dark:ring-[#353b51] sm:ring-0 sm:bg-[#F9EFE9] sm:dark:bg-[#1a1e2a] sm:border-l-[3px] sm:border-l-[#6B1428] sm:dark:border-l-[#C4A052]'
                           : `${hoverRow} border-l-[3px] border-l-transparent`
@@ -1572,7 +1628,7 @@ export function ChatScreen() {
               <>
                 <header
                   data-chat-header
-                  className={`shrink-0 z-30 bg-white dark:bg-[#10131c] border-b ${shellBorder}`}
+                  className={`shrink-0 z-30 ${headerSurface} border-b ${shellBorder}`}
                 >
                   <div
                     data-chat-header-inner
@@ -1722,8 +1778,8 @@ export function ChatScreen() {
                               primaryGradient={PRIMARY_BTN_GRADIENT}
                               apiBaseUrl={API_BASE_URL}
                               onPointerDown={startMessageLongPress}
+                              onPointerMove={handleMessagePointerMove}
                               onPointerUp={cancelMessageLongPress}
-                              onPointerLeave={cancelMessageLongPress}
                               onPointerCancel={cancelMessageLongPress}
                               onToggleReaction={reactToMessage}
                             />
@@ -1761,7 +1817,7 @@ export function ChatScreen() {
       </div>
 
       {selectionMode && (
-        <div className={`sm:hidden fixed inset-x-0 z-40 bg-white/98 dark:bg-[#171a24]/98 backdrop-blur border-t ${shellBorder} px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2`} style={{ bottom: 0 }}>
+        <div className={`sm:hidden fixed inset-x-0 z-40 bg-[#F7F3EE]/98 dark:bg-[#171a24]/98 backdrop-blur border-t ${shellBorder} px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2`} style={{ bottom: 0 }}>
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"

@@ -1,10 +1,25 @@
 import toast from 'react-hot-toast';
-import { handleMatchingFieldsRequiredError } from './matchingAccess';
+import { getApiErrorMessage, handleMatchingFieldsRequiredError } from './matchingAccess';
 
 jest.mock('react-hot-toast', () => ({
   __esModule: true,
   default: { error: jest.fn() },
 }));
+
+describe('getApiErrorMessage', () => {
+  it('reads nested Nest ForbiddenException payloads', () => {
+    expect(getApiErrorMessage({
+      response: {
+        data: {
+          message: {
+            code: 'MATCHING_PROFILE_INCOMPLETE',
+            message: 'Finish your profile essentials before using matching features.',
+          },
+        },
+      },
+    }, 'fallback')).toBe('Finish your profile essentials before using matching features.');
+  });
+});
 
 describe('handleMatchingFieldsRequiredError', () => {
   beforeEach(() => {

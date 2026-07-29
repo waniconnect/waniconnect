@@ -2,7 +2,7 @@
   --font-size: 14px;
   --primary: #6C5CE7;
   --secondary: #A29BFE;
-  --background: #F8F9FB;
+  --background: #F7F3EE;
   --surface: #FFFFFF;
   --foreground: #1A1A1A;
   --text-primary: #1A1A1A;
@@ -62,6 +62,7 @@ body {
 
 html {
   font-size: var(--font-size);
+  background-color: var(--background);
 }
 
 h1 { font-size: 24px; font-weight: 600; line-height: 32px; }

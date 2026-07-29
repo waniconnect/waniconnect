@@ -14,7 +14,10 @@ export function MessageComposer({
   onFocus,
 }) {
   return (
-    <footer data-chat-composer className="flex-shrink-0 bg-[#FBF7F2] dark:bg-[#11131c] px-3 pt-2 sm:px-5 sm:pt-3">
+    <footer
+      data-chat-composer
+      className="flex-shrink-0 bg-[#F7F3EE] dark:bg-[#11131c] px-3 pt-2 sm:px-5 sm:pt-3"
+    >
       {replyTo ? (
         <div className="mb-2 flex items-start justify-between gap-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] px-3 py-2">
           <div className="min-w-0">
