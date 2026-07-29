@@ -7,7 +7,8 @@ import {
   MapPin, Briefcase, GraduationCap,
   LogOut, Settings, Share2, Flag, MoreHorizontal, BookmarkPlus,
   X, UserX, UserPen, ChevronLeft, ChevronDown, Eye, Handshake,
-  User, Check, BadgeCheck, MessageCircle, ShieldCheck,
+  User, Check, BadgeCheck, MessageCircle, ShieldCheck, Ban,
+  Dumbbell, Leaf, CigaretteOff, WineOff, Wine, Cigarette,
 } from 'lucide-react';
 import { AppSidebar } from '../common/sidebar';
 import { NavbarUtils, HeaderUserAvatar, formatUserRoleLabel } from '../common/navbar';
@@ -19,13 +20,11 @@ import { toggleBlock, getBlockStatus } from '../../services/blocksService';
 import { getKundaliMatchForProfile } from '../../services/kundaliService';
 import { getMyProfile } from '../../services/profileService';
 import { createSharedProfileLink } from '../../services/shareProfileService';
-import { getChatConversations } from '../../services/chatService';
+import { getChatConversations, ensureConversationForProfile } from '../../services/chatService';
 import { usePresence } from '../../context/PresenceContext';
-import { KundaliMilanSection } from '../kundali/KundaliMilanSection';
-import { BloodCompatibilitySection } from '../blood/BloodCompatibilitySection';
 import { RelativeDetailsCards, SiblingDetailsCards } from '../components/FamilyDetailsDisplay';
 import { computeRhPregnancyAdvisory } from '../blood/bloodCompatibility';
-import { computeCompatibility, compatibilityBandLabel, buildPreferenceMatchRows, buildCommonalities } from './compatibility';
+import { computeCompatibility, buildPreferenceMatchRows, buildCommonalities } from './compatibility';
 import { getRecommendedMatches } from '../../services/searchService';
 import { formatFullLocation, formatPersonName, formatMoney } from '../../config/constants';
 import {
@@ -33,6 +32,7 @@ import {
   applyInteractionStatus,
   canRenderPresenceBadge as canRenderPresenceBadgeForViewer,
   canShowProfilePhotos,
+  clearInteractionFlagsForProfileChange,
   formatPresenceLabel,
   isPhotoUnlockMatch,
   resetInteractionFlags,
@@ -52,34 +52,31 @@ import { PROFILE_PWA_DOCK_BOTTOM } from './profilePwaChrome';
 import { ProfilePwaActionSheet } from './ProfilePwaActionSheet';
 import { ProfilePhotoLightbox } from './ProfilePhotoLightbox';
 import { ProfileCompactIdentityHeader } from './ProfileCompactIdentityHeader';
-import { ProfileCompactDossierIntro } from './ProfileCompactDossierIntro';
 import { ProfileStoryPromptStack } from './ProfileStoryPrompts';
 import { ProfileGlanceStrip } from './ProfileGlanceStrip';
 import { ProfileNextMatchBar } from './ProfileNextMatchBar';
 import { ProfileDossierTabBar } from './ProfileDossierTabBar';
-import { ProfilePreferenceMatchSection } from './ProfilePreferenceMatchSection';
 import { ProfileCareerEducationContent } from './ProfileCareerEducationContent';
+import { ProfileCompatibilityHub } from './ProfileCompatibilityHub';
+import { ProfilePreferenceMatchSection } from './ProfilePreferenceMatchSection';
 import {
   buildProfileNavState,
   resolveEffectiveMatchQueue,
 } from './profileMatchQueue';
 import {
-  TRUST_COMPATIBILITY_PLAIN,
   TRUST_FAMILY_CONTACT_PLAIN,
-  TRUST_KUNDALI_DETAILS_PLAIN,
-  TRUST_KUNDALI_MILAN_PLAIN,
   TRUST_PRESENCE_PLAIN,
-  TRUST_RH_PLAIN,
 } from './profileTrustCopy';
 import {
   PROFILE_SECTION_META,
   buildDefaultOpenSections,
   buildCompactPwaOpenSections,
-  expandAllSections,
   displayOrPending,
   normalizeSectionHash,
   sectionDomId,
   isSheetSection,
+  isCompatibilityHubSection,
+  compatibilityHubTabForSection,
 } from './profileViewLayout';
 
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
@@ -87,7 +84,7 @@ import { useIsCompact } from '../components/ui/use-mobile';
 import {
   buildProfilePath,
   encodeProfileIdToken,
-  extractProfileIdFromSlugParam,
+  resolveSelectedProfileId,
   slugifyProfileName,
 } from './profileNavPath';
 
@@ -353,8 +350,7 @@ function computeProfileCompletion(profile) {
     profile.complexion ||
     profile.diet ||
     profile.exercise ||
-    (Array.isArray(profile.hobbies) && profile.hobbies.length > 0) ||
-    (Array.isArray(profile.languagesKnown) && profile.languagesKnown.length > 0),
+    (Array.isArray(profile.hobbies) && profile.hobbies.length > 0),
   );
   const careerDone = Boolean(
     profile.employmentStatus ||
@@ -427,6 +423,8 @@ export function ProfileViewScreen() {
   const profileMenuRef = useRef(null);
   const interestArmTimerRef = useRef(null);
   const commitInterestRef = useRef(null);
+  const acceptInterestRef = useRef(null);
+  const denyInterestRef = useRef(null);
   const interestCommitInFlightRef = useRef(false);
   const mainScrollRef = useRef(null);
   const heroSentinelRef = useRef(null);
@@ -446,12 +444,19 @@ export function ProfileViewScreen() {
   const jumpToSection = (sectionId) => {
     if (!sectionId) return;
     if (isSheetSection(sectionId)) {
-      setActiveDossierTab(sectionId);
-      if (sectionId === 'compatibility') setCompatibilitySheetOpen(true);
-      if (sectionId === 'kundaliMilan') setKundaliSheetOpen(true);
-      if (sectionId === 'health') setHealthSheetOpen(true);
-      if (sectionId === 'career') setCareerSheetOpen(true);
-      if (sectionId === 'preferences') setPreferencesSheetOpen(true);
+      setActiveDossierTab(isCompatibilityHubSection(sectionId) ? 'compatibility' : sectionId);
+      if (sectionId === 'career') {
+        setCareerSheetOpen(true);
+        return;
+      }
+      if (sectionId === 'preferences') {
+        setPreferencesSheetOpen(true);
+        return;
+      }
+      if (isCompatibilityHubSection(sectionId)) {
+        setCompatibilityHubTab(compatibilityHubTabForSection(sectionId));
+        setCompatibilityHubOpen(true);
+      }
       return;
     }
     setActiveDossierTab(sectionId);
@@ -493,11 +498,11 @@ export function ProfileViewScreen() {
   const [shareError, setShareError] = useState('');
   const [copied, setCopied] = useState(false);
   const [verificationSheetOpen, setVerificationSheetOpen] = useState(false);
-  const [kundaliSheetOpen, setKundaliSheetOpen] = useState(false);
-  const [healthSheetOpen, setHealthSheetOpen] = useState(false);
-  const [compatibilitySheetOpen, setCompatibilitySheetOpen] = useState(false);
-  const [careerSheetOpen, setCareerSheetOpen] = useState(false);
+  const [compatibilityHubOpen, setCompatibilityHubOpen] = useState(false);
+  const [compatibilityHubTab, setCompatibilityHubTab] = useState('match');
   const [preferencesSheetOpen, setPreferencesSheetOpen] = useState(false);
+  const [careerSheetOpen, setCareerSheetOpen] = useState(false);
+  const [familyGroupOpen, setFamilyGroupOpen] = useState({});
   const [hidden, setHidden] = useState(false);
   const [denied, setDenied] = useState(false);
   const [interestDenied, setInterestDenied] = useState(false);
@@ -516,10 +521,11 @@ export function ProfileViewScreen() {
   const [similarProfiles, setSimilarProfiles] = useState([]);
   const [similarLoading, setSimilarLoading] = useState(false);
   const isSelfPreviewRoute = location.pathname === '/profile/me/view';
-  const selectedProfileId =
-    location.state?.profileId
-    || extractProfileIdFromSlugParam(slug)
-    || (isSelfPreviewRoute ? ctxProfileId : null);
+  const selectedProfileId = resolveSelectedProfileId({
+    routeSlug: slug,
+    stateProfileId: location.state?.profileId,
+    fallbackId: isSelfPreviewRoute ? ctxProfileId : '',
+  }) || null;
 
   useEffect(() => {
     setOpenSections(isCompact ? buildCompactPwaOpenSections() : buildDefaultOpenSections());
@@ -619,11 +625,20 @@ export function ProfileViewScreen() {
     const sectionId = normalizeSectionHash(location.hash);
     if (!sectionId) return undefined;
     if (isSheetSection(sectionId)) {
-      if (sectionId === 'compatibility') setCompatibilitySheetOpen(true);
-      if (sectionId === 'kundaliMilan') setKundaliSheetOpen(true);
-      if (sectionId === 'health') setHealthSheetOpen(true);
-      if (sectionId === 'career') setCareerSheetOpen(true);
-      if (sectionId === 'preferences') setPreferencesSheetOpen(true);
+      if (sectionId === 'career') {
+        setCareerSheetOpen(true);
+        return undefined;
+      }
+      if (sectionId === 'preferences') {
+        setPreferencesSheetOpen(true);
+        setActiveDossierTab('preferences');
+        return undefined;
+      }
+      if (isCompatibilityHubSection(sectionId)) {
+        setCompatibilityHubTab(compatibilityHubTabForSection(sectionId));
+        setCompatibilityHubOpen(true);
+        setActiveDossierTab('compatibility');
+      }
       return undefined;
     }
     setOpenSections((prev) => (prev[sectionId] ? prev : { ...prev, [sectionId]: true }));
@@ -643,6 +658,16 @@ export function ProfileViewScreen() {
       try {
         setLoading(true);
         setError('');
+        clearInteractionFlagsForProfileChange({
+          setInterestSent,
+          setInterestReceived,
+          setLiked,
+          setShortlisted,
+          setHidden,
+          setDenied,
+          setInterestDenied,
+          setBlocked,
+        });
         if (!selectedProfileId) {
           setLoading(false);
           return;
@@ -692,7 +717,7 @@ export function ProfileViewScreen() {
             }
           }
         } catch (_) {
-          // non-critical; ignore
+          // Keep cleared defaults if status fetch fails — never keep prior profile CTAs.
         }
 
         // Load kundali milan for viewed profile
@@ -908,7 +933,6 @@ export function ProfileViewScreen() {
       favCuisine: arrWithOther(profile.favCuisine, profile.favCuisineOther),
       favMusic: arrWithOther(profile.favMusic, profile.favMusicOther),
       favSports: arrWithOther(profile.favSports, profile.favSportsOther),
-      languagesKnown: arrWithOther(profile.languagesKnown, profile.languagesKnownOther),
       favMovies: arrWithOther(profile.favMovies, profile.favMoviesOther),
       favTravel: arrWithOther(profile.favTravel, profile.favTravelOther),
       siblings,
@@ -1018,7 +1042,22 @@ export function ProfileViewScreen() {
       const result = await setProfileInteraction(expectedProfileId, 'INTEREST', nextActive);
       if (profile?.id !== expectedProfileId) return;
       applyInteractionStatus(interactionSetters, result);
-      if (nextActive) setInterestPulseKey((k) => k + 1);
+      if (nextActive) {
+        setInterestPulseKey((k) => k + 1);
+        toast.success(
+          t('profileView.interestRequestSent', {
+            defaultValue: 'Interest request sent. They will get a notification.',
+          }),
+          { position: 'top-center', duration: 4000 },
+        );
+      } else {
+        toast.success(
+          t('profileView.interestRequestRemoved', {
+            defaultValue: 'Interest request removed.',
+          }),
+          { position: 'top-center', duration: 3500 },
+        );
+      }
     } catch (err) {
       console.error('Failed to update interest:', err?.response?.data?.message || err.message);
       notifyActionError(err);
@@ -1047,10 +1086,36 @@ export function ProfileViewScreen() {
     if (interactionLoading || hidden || actionsDisabledByBlock || isOwnProfile || blocked || !profile?.id) return;
     if (interestArmTimerRef.current) clearTimeout(interestArmTimerRef.current);
     const profileId = profile.id;
-    setInterestArm({ nextActive: Boolean(nextActive), profileId });
+    const armKey = Date.now();
+    // Always arm for both send (true) and revoke (false) — ring must run before commit.
+    setInterestArm({ nextActive: Boolean(nextActive), profileId, armKey, action: nextActive ? 'send' : 'revoke' });
     interestArmTimerRef.current = setTimeout(() => {
       interestArmTimerRef.current = null;
       commitInterestRef.current?.(Boolean(nextActive), profileId);
+    }, INTEREST_ARM_MS);
+  };
+
+  const armAcceptInterest = () => {
+    if (interactionLoading || hidden || actionsDisabledByBlock || isOwnProfile || blocked || !profile?.id) return;
+    if (interestArmTimerRef.current) clearTimeout(interestArmTimerRef.current);
+    const profileId = profile.id;
+    const armKey = Date.now();
+    setInterestArm({ nextActive: true, profileId, armKey, action: 'accept' });
+    interestArmTimerRef.current = setTimeout(() => {
+      interestArmTimerRef.current = null;
+      acceptInterestRef.current?.();
+    }, INTEREST_ARM_MS);
+  };
+
+  const armDenyInterest = () => {
+    if (interactionLoading || hidden || actionsDisabledByBlock || isOwnProfile || blocked || !profile?.id) return;
+    if (interestArmTimerRef.current) clearTimeout(interestArmTimerRef.current);
+    const profileId = profile.id;
+    const armKey = Date.now();
+    setInterestArm({ nextActive: false, profileId, armKey, action: 'deny' });
+    interestArmTimerRef.current = setTimeout(() => {
+      interestArmTimerRef.current = null;
+      denyInterestRef.current?.();
     }, INTEREST_ARM_MS);
   };
 
@@ -1060,12 +1125,24 @@ export function ProfileViewScreen() {
 
   const confirmArmedInterest = () => {
     if (!interestArm) return;
+    if (interestArm.action === 'accept') {
+      acceptInterestRef.current?.();
+      return;
+    }
+    if (interestArm.action === 'deny') {
+      denyInterestRef.current?.();
+      return;
+    }
     commitInterestChange(interestArm.nextActive, interestArm.profileId || profile?.id);
   };
 
   async function handleAcceptInterest() {
     if (interactionLoading || !profile?.id || hidden || actionsDisabledByBlock) return;
     const profileId = profile.id;
+    if (interestArmTimerRef.current) {
+      clearTimeout(interestArmTimerRef.current);
+      interestArmTimerRef.current = null;
+    }
     setInteractionLoading(true);
     try {
       await setProfileInteraction(profileId, 'SKIP', false);
@@ -1074,17 +1151,29 @@ export function ProfileViewScreen() {
       if (profile?.id !== profileId) return;
       applyInteractionStatus(interactionSetters, result);
       setInterestPulseKey((k) => k + 1);
+      toast.success(
+        t('profileView.interestRequestAccepted', {
+          defaultValue: 'Interest accepted. You can message each other now.',
+        }),
+        { position: 'top-center', duration: 4000 },
+      );
     } catch (err) {
       console.error('Failed to accept interest:', err?.response?.data?.message || err.message);
       notifyActionError(err);
     } finally {
       setInteractionLoading(false);
+      clearInterestArm();
     }
   }
+  acceptInterestRef.current = handleAcceptInterest;
 
   async function handleDenyInterest() {
     if (interactionLoading || !profile?.id || hidden || actionsDisabledByBlock) return;
     const profileId = profile.id;
+    if (interestArmTimerRef.current) {
+      clearTimeout(interestArmTimerRef.current);
+      interestArmTimerRef.current = null;
+    }
     setInteractionLoading(true);
     try {
       // Deny incoming request without hiding the profile.
@@ -1100,8 +1189,10 @@ export function ProfileViewScreen() {
       notifyActionError(err);
     } finally {
       setInteractionLoading(false);
+      clearInterestArm();
     }
   }
+  denyInterestRef.current = handleDenyInterest;
 
   async function handleShortlist() {
     if (interactionLoading || actionsDisabledByBlock || !profile?.id) return;
@@ -1381,6 +1472,21 @@ export function ProfileViewScreen() {
   const canRewindProfile = Boolean(previousMatch) && Boolean(location.state?.queueAdvanced);
   const chatUnlocked = interestSent && interestReceived;
   const returnToPath = location.state?.returnTo;
+  const openChatWithProfile = async () => {
+    if (!profile?.id || !chatUnlocked || user?.role === 'CREATOR') return;
+    try {
+      const ensured = await ensureConversationForProfile(profile.id);
+      if (ensured?.id) {
+        navigate(`/chat/${ensured.id}`);
+        return;
+      }
+    } catch (err) {
+      console.error('Failed to open chat:', err?.response?.data?.message || err.message);
+      notifyActionError(err);
+      return;
+    }
+    navigate(`/chat/${profile.id}`);
+  };
   const handleBackFromProfile = () => {
     if (returnToPath) {
       navigate(returnToPath);
@@ -1415,15 +1521,14 @@ export function ProfileViewScreen() {
             onBack={handleBackFromProfile}
             onEdit={() => navigate('/profile/me/edit')}
             onSettings={() => navigate('/settings')}
-            onShare={handleShareProfile}
             onShortlist={handleShortlist}
-            onMessage={chatUnlocked ? () => navigate(`/chat/${profile.id}`) : null}
-            showMessage={chatUnlocked && user?.role !== 'CREATOR'}
+            onOpenMore={() => setMoreOpen(true)}
             shortlisted={shortlisted}
-            shareDisabled={blocked}
             shortlistDisabled={interactionLoading || hidden || blocked}
+            moreDisabled={blocked}
             goBackLabel={t('profileView.goBack')}
             editLabel={t('profileView.editProfile')}
+            moreLabel={t('profileView.more')}
           />
         ) : (
         <header
@@ -1598,10 +1703,10 @@ export function ProfileViewScreen() {
                 onRewind={canRewindProfile ? goToPreviousMatch : null}
                 onBack={isCompact ? () => (window.history.length > 1 ? navigate(-1) : navigate('/home')) : null}
                 onPhotoOpen={isCompact && canShowPhotos && derived.photos?.length ? () => setPhotoGalleryOpen(true) : null}
-                onShare={isCompact && !isOwnProfile && !stickyHeaderVisible ? handleShareProfile : null}
+                onOpenMore={isCompact && !isOwnProfile && !stickyHeaderVisible ? () => setMoreOpen(true) : null}
                 onShortlist={isCompact && !isOwnProfile && !stickyHeaderVisible ? handleShortlist : null}
                 shortlisted={shortlisted}
-                shareDisabled={blocked}
+                moreDisabled={blocked}
                 shortlistDisabled={interactionLoading || hidden || blocked}
                 isOwnProfile={isOwnProfile}
                 onEdit={isCompact ? () => navigate('/profile/me/edit') : null}
@@ -1660,9 +1765,11 @@ export function ProfileViewScreen() {
                 preferencesValue={
                   !isOwnProfile && preferenceMatchData.summary.total > 0
                     ? `${preferenceMatchData.summary.matched}/${preferenceMatchData.summary.total}`
-                    : lookingForItems.length > 0
-                      ? String(lookingForItems.length)
-                      : '—'
+                    : !isOwnProfile && preferenceMatchData.summary.expectationTotal > 0
+                      ? `${preferenceMatchData.summary.expectationMatched || 0}/${preferenceMatchData.summary.expectationTotal}`
+                      : lookingForItems.length > 0
+                        ? String(lookingForItems.length)
+                        : '—'
                 }
                 astroValue={
                   kundaliLoading
@@ -1675,9 +1782,9 @@ export function ProfileViewScreen() {
                 onJumpAge={() => jumpToSection('about')}
                 onJumpLifestyle={() => jumpToSection('lifestyle')}
                 onJumpHeight={() => jumpToSection('about')}
-                onJumpPreferences={() => setPreferencesSheetOpen(true)}
-                onJumpAstro={() => setKundaliSheetOpen(true)}
-                onJumpHealth={() => setHealthSheetOpen(true)}
+                onJumpPreferences={() => jumpToSection('preferences')}
+                onJumpAstro={() => jumpToSection('kundaliMilan')}
+                onJumpHealth={() => jumpToSection('health')}
                 glanceHint={isCompact ? null : t('profileView.glanceHint')}
                 metaFacts={[]}
               />
@@ -1716,6 +1823,13 @@ export function ProfileViewScreen() {
                 </>
               )}
 
+              {isCompact ? (
+                <ProfileDossierTabBar
+                  activeId={activeDossierTab}
+                  onSelect={jumpToSection}
+                />
+              ) : null}
+
               {isCompact && (
                 <ProfileStoryPromptStack
                   aboutText={cleanText(profile.about)}
@@ -1731,7 +1845,8 @@ export function ProfileViewScreen() {
                   kuldevi={fmt(profile.kuldevi, null)}
                   bloodGroup={cleanText(profile.bloodGroup)}
                   height={cleanText(profile.height)}
-                  onOpenAstro={() => setKundaliSheetOpen(true)}
+                  complexion={cleanText(profile.complexion)}
+                  onOpenAstro={() => jumpToSection('kundaliMilan')}
                   onJumpToPreferences={() => jumpToSection('preferences')}
                 />
               )}
@@ -1794,10 +1909,10 @@ export function ProfileViewScreen() {
                     </button>
                     </div>
                   </div>
-                ) : interestReceived && !interestSent && !denied ? (
+                ) : interestReceived && !interestSent ? (
                   <div className='grid grid-cols-2 gap-2'>
                     <button
-                      onClick={handleAcceptInterest}
+                      onClick={armAcceptInterest}
                       disabled={interactionLoading || isOwnProfile || blocked}
                       className='w-full min-h-[48px] py-3 rounded-xl font-semibold text-base text-white bg-[#22C55E] hover:bg-[#16A34A] transition-colors disabled:opacity-60 disabled:cursor-not-allowed'
                     >
@@ -1811,14 +1926,25 @@ export function ProfileViewScreen() {
                       {interactionLoading ? 'Updating...' : 'Deny'}
                     </button>
                   </div>
-                ) : interestDenied ? (
-                  <button
-                    disabled
-                    className='w-full min-h-[48px] py-3 rounded-xl font-semibold text-base flex items-center justify-center gap-2 bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] disabled:opacity-90 disabled:cursor-default'
-                  >
-                    <X className='w-4 h-4' />
-                    {`Interest Denied by ${derived.fullName}`}
-                  </button>
+                ) : interestDenied && !interestSent ? (
+                  <div className='grid grid-cols-2 gap-2'>
+                    <button
+                      disabled
+                      className='w-full py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] disabled:opacity-90 disabled:cursor-default'
+                    >
+                      <X className='w-4 h-4' />
+                      They denied
+                    </button>
+                    <button
+                      onClick={() => armInterestConfirm(true)}
+                      disabled={interactionLoading || isOwnProfile || hidden || blocked}
+                      className='w-full min-h-[48px] py-3 rounded-xl font-semibold text-base flex items-center justify-center gap-2 transition-all disabled:opacity-60 disabled:cursor-not-allowed text-white hover:opacity-90'
+                      style={{ background: PRIMARY_BTN_GRADIENT }}
+                    >
+                      <Handshake className='w-4 h-4' />
+                      {interactionLoading ? 'Updating...' : 'Send Interest Again'}
+                    </button>
+                  </div>
                 ) : denied && !interestSent ? (
                   <div className='grid grid-cols-2 gap-2'>
                     <button
@@ -1870,7 +1996,7 @@ export function ProfileViewScreen() {
                 )}
                 {user?.role !== 'CREATOR' && (
                   <button
-                    onClick={() => navigate(`/chat/${profile.id}`)}
+                    onClick={() => { void openChatWithProfile(); }}
                     disabled={blocked || hidden || (!isOwnProfile && !(interestSent && interestReceived))}
                     className='w-full min-h-[48px] py-3 rounded-xl font-semibold text-base flex items-center justify-center gap-2 border border-[#6B1428] dark:border-[#E8D5A3] text-[#6B1428] dark:text-[#E8D5A3] hover:bg-[#6B142812] dark:hover:bg-[#E8D5A325] transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
                   >
@@ -1955,22 +2081,6 @@ export function ProfileViewScreen() {
             ) : null}
 
             <div className={`lg:col-span-3 flex flex-col gap-4 sm:gap-5 order-2 ${isCompact ? 'px-3' : ''}`}>
-              {isCompact ? (
-                <>
-                  <ProfileDossierTabBar
-                    activeId={activeDossierTab}
-                    onSelect={jumpToSection}
-                    showMatchTab={!isOwnProfile}
-                  />
-                  <ProfileCompactDossierIntro
-                    onExpandAll={() => setOpenSections(expandAllSections())}
-                    onJump={jumpToSection}
-                    showMatchTab={!isOwnProfile}
-                    showJumpLinks={false}
-                    expandLabel={t('profileView.expandAll', { defaultValue: 'Expand all' })}
-                  />
-                </>
-              ) : null}
               <div className={`bg-[#FDF8F3] dark:bg-[#1c1f2e] rounded-3xl p-5 sm:p-6 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] border border-[#E8DDD4] dark:border-[#2d3148] ${isCompact ? 'hidden' : ''}`}>
                 <div className='flex items-start justify-between mb-4'>
                   <div>
@@ -2084,8 +2194,9 @@ export function ProfileViewScreen() {
                     <div className='rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f] p-4'>
                       <p className='text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9CA3AF] mb-3'>Physical</p>
                       <div className='grid grid-cols-2 gap-x-5 gap-y-4'>
-                        <InfoRow label='Blood Group' value={cleanText(profile.bloodGroup)} />
                         <InfoRow label='Height' value={cleanText(profile.height)} />
+                        <InfoRow label='Blood Group' value={cleanText(profile.bloodGroup)} />
+                        <InfoRow label='Complexion' value={cleanText(profile.complexion)} />
                       </div>
                     </div>
                   </div>
@@ -2102,17 +2213,6 @@ export function ProfileViewScreen() {
                       </ProfileChipRow>
                     </div>
                   )}
-
-                  <div>
-                    <SectionHeading>Languages Known</SectionHeading>
-                    <ProfileChipRow>
-                      {derived.languagesKnown.length > 0 ? derived.languagesKnown.map((lang, i) => (
-                        <ProfileChip key={`${lang}-${i}`} variant='muted'>
-                          {lang}
-                        </ProfileChip>
-                      )) : <span className={`text-sm ${textMuted}`}>{t('profileView.emptyValue')}</span>}
-                    </ProfileChipRow>
-                  </div>
                 </div>
               </CollapsibleSection>
               ) : null}
@@ -2126,17 +2226,34 @@ export function ProfileViewScreen() {
                 onToggle={toggleSection}
                 className={isCompact ? 'border-[#E8DDD4] dark:border-[#2d3148]' : ''}
               >
-                <div className='grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4 mb-4'>
-                  <InfoRow label='Exercise' value={cleanText(profile.exercise)} />
-                  <InfoRow label='Smoking' value={cleanText(profile.smoking)} />
-                  <InfoRow label='Drinking' value={cleanText(profile.drinking)} />
-                  <div>
-                    <p className={`text-sm ${textBody} mb-1`}>Complexion</p>
-                    <p className={`text-base font-medium ${textValue} leading-snug`}>
-                      {displayOrPending(cleanText(profile.complexion))}
-                    </p>
-                  </div>
-                  <InfoRow label='Diet' value={cleanText(profile.diet)} />
+                <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4'>
+                  {[
+                    { label: 'Exercise', value: cleanText(profile.exercise), Icon: Dumbbell },
+                    { label: 'Diet', value: cleanText(profile.diet), Icon: Leaf },
+                    {
+                      label: 'Smoking',
+                      value: cleanText(profile.smoking),
+                      Icon: /non[- ]?smok|never/i.test(String(profile.smoking || '')) ? CigaretteOff : Cigarette,
+                    },
+                    {
+                      label: 'Drinking',
+                      value: cleanText(profile.drinking),
+                      Icon: /non[- ]?drink|never/i.test(String(profile.drinking || '')) ? WineOff : Wine,
+                    },
+                  ].filter((row) => row.value).map(({ label, value, Icon }) => (
+                    <div
+                      key={label}
+                      className="flex items-start gap-3 rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f] p-3.5"
+                    >
+                      <span className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3]">
+                        <Icon className="w-4 h-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className={`text-sm ${textBody} mb-0.5`}>{label}</p>
+                        <p className={`text-base font-semibold ${textValue} leading-snug`}>{value}</p>
+                      </div>
+                    </div>
+                  ))}
                 </div>
                 <div className='grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 pt-4 border-t border-[#E8DDD4] dark:border-[#2d3148]'>
                   <InfoRow label='Favourite Cuisine' value={derived.favCuisine.join(', ')} />
@@ -2162,91 +2279,115 @@ export function ProfileViewScreen() {
                 <div className='mb-5'>
                   <InfoRow label='Family Type' value={cleanText(profile.familyType)} />
                 </div>
-                <SectionHeading>Parents</SectionHeading>
-                <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5'>
-                  <div className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]'>
-                    <p className='text-sm text-[#9CA3AF] mb-2'>Father</p>
-                    <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                      <InfoRow label='Name' value={formatPersonName(profile.fatherTitle, profile.fatherName, profile.fatherIsDeceased)} />
-                      <InfoRow label='Occupation' value={cleanText(profile.fatherOccupation)} />
-                      <InfoRow label='City' value={cleanText(profile.fatherCity)} />
-                      {!profile.fatherIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.fatherMobile)} />}
-                    </div>
-                  </div>
-                  <div className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]'>
-                    <p className='text-sm text-[#9CA3AF] mb-2'>Mother</p>
-                    <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                      <InfoRow label='Name' value={formatPersonName(profile.motherTitle, profile.motherName, profile.motherIsDeceased)} />
-                      <InfoRow label='Occupation' value={cleanText(profile.motherOccupation)} />
-                      <InfoRow label='City' value={cleanText(profile.motherCity)} />
-                      {!profile.motherIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.motherMobile)} />}
-                    </div>
-                  </div>
-                </div>
+                {(() => {
+                  const parentCount = 2;
+                  const grandCount = [profile.paternalGrandName, profile.maternalGrandName].filter(Boolean).length;
+                  const siblingCount = derived.siblings.length;
+                  const relativeCount = Array.isArray(profile.relatives) ? profile.relatives.length : 0;
+                  const addressCount = Array.isArray(profile.addresses) ? profile.addresses.length : 0;
+                  const toggleFamilyGroup = (key) => {
+                    setFamilyGroupOpen((prev) => ({ ...prev, [key]: !prev[key] }));
+                  };
+                  const FamilyGroupToggle = ({ id, label, count, children }) => {
+                    if (!count) return null;
+                    const open = Boolean(familyGroupOpen[id]);
+                    return (
+                      <div className="mb-3 rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() => toggleFamilyGroup(id)}
+                          className="w-full min-h-[48px] px-4 flex items-center justify-between gap-3 bg-[#F7EFE6] dark:bg-[#252a3f] text-left"
+                          aria-expanded={open}
+                        >
+                          <span className="text-base font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">
+                            {label} ({count})
+                          </span>
+                          <ChevronDown className={`w-4 h-4 text-[#6B7280] transition-transform ${open ? 'rotate-180' : ''}`} />
+                        </button>
+                        {open ? <div className="p-3 sm:p-4 bg-[#FDF8F3] dark:bg-[#1c1f2e]">{children}</div> : null}
+                      </div>
+                    );
+                  };
 
-                {(profile.paternalGrandName || profile.maternalGrandName) && (
-                  <>
-                    <SectionHeading>Grandparents</SectionHeading>
-                    <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5'>
-                      {profile.paternalGrandName && (
-                        <div className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]'>
-                          <p className='text-sm text-[#9CA3AF] mb-2'>Paternal Grandfather</p>
-                          <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                            <InfoRow label='Name' value={formatPersonName(profile.paternalGrandTitle, profile.paternalGrandName, profile.paternalGrandIsDeceased)} />
-                            <InfoRow label='Occupation' value={cleanText(profile.paternalGrandOccupation)} />
-                            <InfoRow label='City' value={cleanText(profile.paternalGrandCity)} />
-                            {!profile.paternalGrandIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.paternalGrandMobile)} />}
+                  return (
+                    <div className="flex flex-col">
+                      <FamilyGroupToggle id="parents" label="Parents" count={parentCount}>
+                        <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
+                          <div className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]'>
+                            <p className='text-sm text-[#9CA3AF] mb-2'>Father</p>
+                            <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
+                              <InfoRow label='Name' value={formatPersonName(profile.fatherTitle, profile.fatherName, profile.fatherIsDeceased)} />
+                              <InfoRow label='Occupation' value={cleanText(profile.fatherOccupation)} />
+                              <InfoRow label='City' value={cleanText(profile.fatherCity)} />
+                              {!profile.fatherIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.fatherMobile)} />}
+                            </div>
+                          </div>
+                          <div className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]'>
+                            <p className='text-sm text-[#9CA3AF] mb-2'>Mother</p>
+                            <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
+                              <InfoRow label='Name' value={formatPersonName(profile.motherTitle, profile.motherName, profile.motherIsDeceased)} />
+                              <InfoRow label='Occupation' value={cleanText(profile.motherOccupation)} />
+                              <InfoRow label='City' value={cleanText(profile.motherCity)} />
+                              {!profile.motherIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.motherMobile)} />}
+                            </div>
                           </div>
                         </div>
-                      )}
-                      {profile.maternalGrandName && (
-                        <div className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]'>
-                          <p className='text-sm text-[#9CA3AF] mb-2'>Maternal Grandfather</p>
-                          <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                            <InfoRow label='Name' value={formatPersonName(profile.maternalGrandTitle, profile.maternalGrandName, profile.maternalGrandIsDeceased)} />
-                            <InfoRow label='Occupation' value={cleanText(profile.maternalGrandOccupation)} />
-                            <InfoRow label='City' value={cleanText(profile.maternalGrandCity)} />
-                            {!profile.maternalGrandIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.maternalGrandMobile)} />}
-                          </div>
+                      </FamilyGroupToggle>
+
+                      <FamilyGroupToggle id="grandparents" label="Grandparents" count={grandCount}>
+                        <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
+                          {profile.paternalGrandName && (
+                            <div className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]'>
+                              <p className='text-sm text-[#9CA3AF] mb-2'>Paternal Grandfather</p>
+                              <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
+                                <InfoRow label='Name' value={formatPersonName(profile.paternalGrandTitle, profile.paternalGrandName, profile.paternalGrandIsDeceased)} />
+                                <InfoRow label='Occupation' value={cleanText(profile.paternalGrandOccupation)} />
+                                <InfoRow label='City' value={cleanText(profile.paternalGrandCity)} />
+                                {!profile.paternalGrandIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.paternalGrandMobile)} />}
+                              </div>
+                            </div>
+                          )}
+                          {profile.maternalGrandName && (
+                            <div className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]'>
+                              <p className='text-sm text-[#9CA3AF] mb-2'>Maternal Grandfather</p>
+                              <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
+                                <InfoRow label='Name' value={formatPersonName(profile.maternalGrandTitle, profile.maternalGrandName, profile.maternalGrandIsDeceased)} />
+                                <InfoRow label='Occupation' value={cleanText(profile.maternalGrandOccupation)} />
+                                <InfoRow label='City' value={cleanText(profile.maternalGrandCity)} />
+                                {!profile.maternalGrandIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.maternalGrandMobile)} />}
+                              </div>
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
-                  </>
-                )}
+                      </FamilyGroupToggle>
 
-                {derived.siblings.length > 0 && (
-                  <>
-                    <SectionHeading>Siblings</SectionHeading>
-                    <SiblingDetailsCards siblings={derived.siblings} className='mb-5' />
-                  </>
-                )}
+                      <FamilyGroupToggle id="siblings" label="Siblings" count={siblingCount}>
+                        <SiblingDetailsCards siblings={derived.siblings} />
+                      </FamilyGroupToggle>
 
-                {Array.isArray(profile.relatives) && profile.relatives.length > 0 && (
-                  <>
-                    <SectionHeading>Extended Family</SectionHeading>
-                    <RelativeDetailsCards relatives={profile.relatives} className='mb-5' />
-                  </>
-                )}
+                      <FamilyGroupToggle id="relatives" label="Relatives" count={relativeCount}>
+                        <RelativeDetailsCards relatives={profile.relatives} />
+                      </FamilyGroupToggle>
 
-                {Array.isArray(profile.addresses) && profile.addresses.length > 0 && (
-                  <>
-                    <SectionHeading>Addresses</SectionHeading>
-                    <div className='flex flex-col gap-2'>
-                      {profile.addresses.map((addr, i) => (
-                        <div key={i} className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] flex items-start gap-3'>
-                          <MapPin className='w-4 h-4 text-[#6B1428] dark:text-[#E8D5A3] mt-0.5 flex-shrink-0' />
-                          <div>
-                            <p className='text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] mb-0.5'>{cleanText(addr.label) || `Address ${i + 1}`}</p>
-                            <p className='text-base text-[#1A1A1A] dark:text-[#e8e9f3]'>{cleanText(addr.line1) || '-'}</p>
-                            <p className='text-sm text-[#7A5C20] dark:text-[#8b8fa8]'>
-                              {[cleanText(addr.city), cleanText(addr.pincode)].filter(Boolean).join(', ')}
-                            </p>
-                          </div>
+                      <FamilyGroupToggle id="addresses" label="Addresses" count={addressCount}>
+                        <div className='flex flex-col gap-2'>
+                          {profile.addresses.map((addr, i) => (
+                            <div key={i} className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] flex items-start gap-3'>
+                              <MapPin className='w-4 h-4 text-[#6B1428] dark:text-[#E8D5A3] mt-0.5 flex-shrink-0' />
+                              <div>
+                                <p className='text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] mb-0.5'>{cleanText(addr.label) || `Address ${i + 1}`}</p>
+                                <p className='text-base text-[#1A1A1A] dark:text-[#e8e9f3]'>{cleanText(addr.line1) || '-'}</p>
+                                <p className='text-sm text-[#7A5C20] dark:text-[#8b8fa8]'>
+                                  {[cleanText(addr.city), cleanText(addr.pincode)].filter(Boolean).join(', ')}
+                                </p>
+                              </div>
+                            </div>
+                          ))}
                         </div>
-                      ))}
+                      </FamilyGroupToggle>
                     </div>
-                  </>
-                )}
+                  );
+                })()}
               </CollapsibleSection>
 
             </div>
@@ -2259,32 +2400,45 @@ export function ProfileViewScreen() {
           <ProfilePwaFabBar
             interestArm={interestArm}
             clearInterestArm={clearInterestArm}
-            confirmArmedInterest={confirmArmedInterest}
             interactionLoading={interactionLoading}
-            armCancel={t('profileView.armCancel')}
-            armConfirmSend={t('profileView.armConfirmSend')}
-            armConfirmRevoke={t('profileView.armConfirmRevoke')}
-            armSending={t('profileView.armSending')}
-            armRemoving={t('profileView.armRemoving')}
-            onHideProfile={handleHideProfile}
             onUnhideProfile={handleUnhideProfile}
             hideProfileDisabled={interactionLoading || blocked}
             showMessage={user?.role !== 'CREATOR'}
-            onMessage={() => navigate(`/chat/${profile.id}`)}
+            onMessage={() => { void openChatWithProfile(); }}
             messageDisabled={blocked || hidden || !chatUnlocked}
             interestReceived={interestReceived}
             interestSent={interestSent}
             interestAccepted={interestAccepted}
             interestDenied={interestDenied}
             denied={denied}
-            onAcceptInterest={handleAcceptInterest}
+            onAcceptInterest={armAcceptInterest}
+            onDenyInterest={armDenyInterest}
             onToggleInterest={() => armInterestConfirm(!interestSent)}
+            denyLabel={t('profileView.denyInterest', { defaultValue: 'Deny interest' })}
             blocked={blocked}
             profileHidden={hidden}
             barHidden={fabHidden && !interestArm && !moreOpen}
             interestPulseKey={interestPulseKey}
-            onOpenMore={() => setMoreOpen(true)}
-            moreLabel={t('profileView.more')}
+            armDurationMs={INTEREST_ARM_MS}
+            revokeWarningTitle={t('profileView.armRevokeWarningTitle', { defaultValue: 'Removing interest' })}
+            revokeWarningBody={t('profileView.armRevokeWarningBody', {
+              defaultValue: 'Interest will be removed when the coloured circle finishes. Tap Keep or the button again to cancel.',
+            })}
+            revokeKeepLabel={t('profileView.armRevokeKeep', { defaultValue: 'Keep' })}
+            denyWarningTitle={t('profileView.armDenyWarningTitle', { defaultValue: 'Denying interest' })}
+            denyWarningBody={t('profileView.armDenyWarningBody', {
+              defaultValue: 'This interest will be denied when the coloured circle finishes. Tap Keep or the button again to cancel.',
+            })}
+            denyKeepLabel={t('profileView.armRevokeKeep', { defaultValue: 'Keep' })}
+            sendWarningTitle={t('profileView.armSendWarningTitle', { defaultValue: 'Sending your interest request' })}
+            sendWarningBody={t('profileView.armSendWarningBody', {
+              defaultValue: 'Your request will be sent when the coloured circle finishes. Tap Cancel if you change your mind.',
+            })}
+            acceptWarningTitle={t('profileView.armAcceptWarningTitle', { defaultValue: 'Accepting this interest' })}
+            acceptWarningBody={t('profileView.armAcceptWarningBody', {
+              defaultValue: 'You will match when the coloured circle finishes. Tap Cancel if you change your mind.',
+            })}
+            armCancelLabel={t('profileView.armCancel', { defaultValue: 'Cancel' })}
           />
         ) : (
         <div
@@ -2292,123 +2446,103 @@ export function ProfileViewScreen() {
           style={{ bottom: PROFILE_PWA_DOCK_BOTTOM }}
         >
           <div className='pointer-events-auto mx-auto max-w-md' ref={compactMoreRef}>
-            {interestArm ? (
-              <div className='mb-2 rounded-2xl border border-[#6B1428]/30 dark:border-[#E8D5A350] bg-[#FDF8F3]/95 dark:bg-[#1c1f2e]/95 backdrop-blur-md shadow-[0px_8px_28px_rgba(0,0,0,0.14)] p-2'>
-                <p className={`text-xs ${textMuted} px-1 mb-1.5`} role='status'>
-                  {interestArm.nextActive
-                    ? t('profileView.armHintSend')
-                    : t('profileView.armHintRevoke')}
-                </p>
-                <div className='flex gap-2'>
-                  <button
-                    type='button'
-                    onClick={clearInterestArm}
-                    disabled={interactionLoading}
-                    className='min-h-[44px] px-4 rounded-full border border-[#E8DDD4] dark:border-[#2d3148] text-sm font-semibold text-[#4B5563] dark:text-[#9CA3AF] disabled:opacity-60'
-                  >
-                    {t('profileView.armCancel')}
-                  </button>
-                  <button
-                    type='button'
-                    onClick={confirmArmedInterest}
-                    disabled={interactionLoading}
-                    className='flex-1 min-h-[44px] rounded-full text-sm font-semibold text-white disabled:opacity-60'
-                    style={{ background: PRIMARY_BTN_GRADIENT }}
-                  >
-                    {interactionLoading
-                      ? (interestArm.nextActive ? t('profileView.armSending') : t('profileView.armRemoving'))
-                      : interestArm.nextActive
-                        ? t('profileView.armConfirmSend')
-                        : t('profileView.armConfirmRevoke')}
-                  </button>
-                </div>
-              </div>
-            ) : null}
-
-            <div className='flex items-center justify-center gap-3 py-1'>
-              <button
-                type='button'
-                onClick={() => setMoreOpen((v) => !v)}
-                aria-label={t('profileView.more')}
-                className='w-12 h-12 rounded-full bg-[#FDF8F3] dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148] shadow-md inline-flex items-center justify-center text-[#6B7280] dark:text-[#9CA3AF] active:scale-90 transition-transform'
-              >
-                <MoreHorizontal className='w-5 h-5' />
-              </button>
-
-              {user?.role !== 'CREATOR' && (
+            <div className={`flex items-center gap-3 py-1 min-h-16 ${hidden ? 'justify-between' : 'justify-end'}`}>
+              {hidden ? (
                 <button
                   type='button'
-                  onClick={() => navigate(`/chat/${profile.id}`)}
-                  disabled={blocked || hidden || !(interestSent && interestReceived)}
-                  className='w-12 h-12 rounded-full bg-[#FDF8F3] dark:bg-[#1c1f2e] border border-[#6B1428] dark:border-[#E8D5A3] shadow-md inline-flex items-center justify-center text-[#6B1428] dark:text-[#E8D5A3] disabled:opacity-40 active:scale-90 transition-transform'
-                  aria-label='Send Message'
+                  onClick={handleUnhideProfile}
+                  disabled={interactionLoading || blocked}
+                  aria-label='Unhide profile'
+                  className='w-16 h-16 rounded-full bg-[#FDF8F3] dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148] shadow-md inline-flex items-center justify-center text-[#374151] dark:text-[#9CA3AF] disabled:opacity-60 active:scale-90 transition-transform'
                 >
-                  <MessageCircle className='w-5 h-5' />
+                  <Eye className='w-8 h-8' />
                 </button>
-              )}
+              ) : null}
 
-              {interestReceived && !interestSent && !denied ? (
+              <div className='flex items-center gap-3'>
+                {interestReceived && !interestSent ? (
+                  <button
+                    type='button'
+                    onClick={() => {
+                      if (interestArm?.action === 'deny') {
+                        clearInterestArm();
+                        return;
+                      }
+                      armDenyInterest();
+                    }}
+                    disabled={interactionLoading || blocked || hidden}
+                    className='relative w-16 h-16 rounded-full bg-[#FDF8F3] dark:bg-[#1c1f2e] border border-[#FECACA] shadow-md inline-flex items-center justify-center text-[#B91C1C] disabled:opacity-60 active:scale-90 transition-transform'
+                    aria-label={t('profileView.denyInterest', { defaultValue: 'Deny interest' })}
+                  >
+                    {interestArm?.action === 'deny' ? (
+                      <span
+                        className="absolute -inset-1 rounded-full border-[3px] border-transparent pointer-events-none"
+                        style={{
+                          background: 'conic-gradient(from -90deg, #FACC15, #F97316, #EC4899, #A855F7, transparent) border-box',
+                          WebkitMask: 'linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)',
+                          WebkitMaskComposite: 'xor',
+                          maskComposite: 'exclude',
+                          animation: `spin ${INTEREST_ARM_MS}ms linear forwards`,
+                        }}
+                        aria-hidden
+                      />
+                    ) : null}
+                    <Ban className='w-8 h-8' />
+                  </button>
+                ) : null}
                 <button
                   type='button'
-                  onClick={handleAcceptInterest}
+                  onClick={() => {
+                    if (interestArm) {
+                      clearInterestArm();
+                      return;
+                    }
+                    if (interestReceived && !interestSent) {
+                      armAcceptInterest();
+                      return;
+                    }
+                    armInterestConfirm(!interestSent);
+                  }}
                   disabled={interactionLoading || blocked || hidden}
-                  className='w-16 h-16 rounded-full bg-[#22C55E] text-white shadow-lg inline-flex items-center justify-center font-semibold text-sm disabled:opacity-60 active:scale-90 transition-transform'
-                  aria-label='Accept interest'
-                >
-                  <Check className='w-7 h-7' />
-                </button>
-              ) : (
-                <button
-                  type='button'
-                  onClick={() => armInterestConfirm(!interestSent)}
-                  disabled={interactionLoading || blocked || hidden || interestDenied}
-                  className={`w-16 h-16 rounded-full shadow-lg inline-flex items-center justify-center text-white disabled:opacity-60 active:scale-90 transition-transform ${
-                    interestSent ? 'bg-[#22C55E]' : ''
+                  className={`relative w-16 h-16 rounded-full shadow-lg inline-flex items-center justify-center text-white disabled:opacity-60 active:scale-90 transition-transform ${
+                    interestSent || (interestReceived && !interestSent) ? 'bg-[#22C55E]' : ''
                   }`}
-                  style={interestSent ? undefined : { background: PRIMARY_BTN_GRADIENT }}
+                  style={interestSent || (interestReceived && !interestSent) ? undefined : { background: PRIMARY_BTN_GRADIENT }}
                   aria-label={interestSent ? (interestAccepted ? 'Matched' : 'Interest sent') : 'Send interest'}
                 >
-                  <Handshake className='w-7 h-7' />
+                  {interestArm && interestArm.action !== 'deny' ? (
+                    <span
+                      className="absolute -inset-1 rounded-full border-[3px] border-transparent pointer-events-none"
+                      style={{
+                        background: 'conic-gradient(from -90deg, #FACC15, #F97316, #EC4899, #A855F7, transparent) border-box',
+                        WebkitMask: 'linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)',
+                        WebkitMaskComposite: 'xor',
+                        maskComposite: 'exclude',
+                        animation: `spin ${INTEREST_ARM_MS}ms linear forwards`,
+                      }}
+                      aria-hidden
+                    />
+                  ) : null}
+                  {interestReceived && !interestSent ? (
+                    <Check className='w-8 h-8' />
+                  ) : (
+                    <Handshake className='w-8 h-8' />
+                  )}
                 </button>
-              )}
 
-              <button
-                type='button'
-                onClick={handleShortlist}
-                disabled={interactionLoading || hidden || blocked}
-                className={`w-12 h-12 rounded-full bg-[#FDF8F3] dark:bg-[#1c1f2e] border shadow-md inline-flex items-center justify-center disabled:opacity-60 active:scale-90 transition-transform ${
-                  shortlisted ? 'border-[#F59E0B] text-[#F59E0B]' : 'border-[#E8DDD4] dark:border-[#2d3148] text-[#F59E0B]'
-                }`}
-                aria-label={shortlisted ? 'Shortlisted' : 'Shortlist'}
-              >
-                <BookmarkPlus className='w-5 h-5' />
-              </button>
-            </div>
-
-            {moreOpen && (
-              <div className='mt-2 mx-auto max-w-xs rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#1c1f2e] shadow-[0px_8px_28px_rgba(0,0,0,0.14)] overflow-hidden'>
-                <button
-                  type='button'
-                  onClick={() => { setMoreOpen(false); requestBlockToggle(); }}
-                  disabled={blockLoading}
-                  className={`w-full flex items-center gap-2.5 px-4 py-3 text-sm disabled:opacity-60 ${
-                    blocked ? 'text-[#EF4444]' : 'text-[#374151] dark:text-[#e8e9f3]'
-                  } hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f]`}
-                >
-                  <UserX className='w-4 h-4' />
-                  {blocked ? t('profileView.unblockProfile') : t('profileView.blockProfile')}
-                </button>
-                <button
-                  type='button'
-                  onClick={() => { setMoreOpen(false); setReportOpen(true); }}
-                  disabled={blocked}
-                  className='w-full flex items-center gap-2.5 px-4 py-3 text-sm text-[#EF4444] hover:bg-[#FEF2F2] disabled:opacity-60'
-                >
-                  <Flag className='w-4 h-4' />
-                  {t('profileView.reportProfile')}
-                </button>
+                {user?.role !== 'CREATOR' ? (
+                  <button
+                    type='button'
+                    onClick={() => { void openChatWithProfile(); }}
+                    disabled={blocked || hidden || !chatUnlocked}
+                    className='w-16 h-16 rounded-full bg-[#FDF8F3] dark:bg-[#1c1f2e] border border-[#6B1428]/35 dark:border-[#E8D5A3]/40 shadow-md inline-flex items-center justify-center text-[#6B1428] dark:text-[#E8D5A3] disabled:opacity-40 active:scale-90 transition-transform'
+                    aria-label='Send Message'
+                  >
+                    <MessageCircle className='w-8 h-8' />
+                  </button>
+                ) : null}
               </div>
-            )}
+            </div>
           </div>
         </div>
         )
@@ -2432,6 +2566,15 @@ export function ProfileViewScreen() {
           title={t('profileView.more', { defaultValue: 'More options' })}
           cancelLabel={t('profileView.armCancel')}
           actions={[
+            {
+              id: 'share',
+              label: t('profileView.shareProfile', { defaultValue: 'Share profile' }),
+              description: 'Copy or send a profile link',
+              icon: <Share2 className="w-4 h-4" />,
+              tone: 'default',
+              disabled: blocked,
+              onPress: handleShareProfile,
+            },
             {
               id: 'hide',
               label: hidden ? 'Unhide' : 'Hide profile',
@@ -2474,174 +2617,45 @@ export function ProfileViewScreen() {
       </ProfileBottomSheet>
 
       <ProfileBottomSheet
+        open={compatibilityHubOpen}
+        onClose={() => setCompatibilityHubOpen(false)}
+        title="Compatibility"
+        labelledBy="profile-compatibility-hub-title"
+        maxWidthClass="sm:max-w-lg"
+      >
+        <ProfileCompatibilityHub
+          activeTab={compatibilityHubTab}
+          onTabChange={setCompatibilityHubTab}
+          isOwnProfile={isOwnProfile}
+          myProfile={myProfile}
+          profile={profile}
+          compatibility={compatibility}
+          compatibilityResult={compatibilityResult}
+          kundali={kundali}
+          kundaliLoading={kundaliLoading}
+          kundaliError={kundaliError}
+          healthBadge={{ ...healthBadge, level: healthCompat.level }}
+          onOpenBirthChart={() => {
+            setCompatibilityHubOpen(false);
+            jumpToSection('about');
+          }}
+          InfoRow={InfoRow}
+          fmt={fmt}
+          cleanText={cleanText}
+        />
+      </ProfileBottomSheet>
+
+      <ProfileBottomSheet
         open={preferencesSheetOpen}
         onClose={() => setPreferencesSheetOpen(false)}
-        title="Partner Preferences"
+        title="Preferences"
         labelledBy="profile-preferences-sheet-title"
         maxWidthClass="sm:max-w-lg"
       >
         <ProfilePreferenceMatchSection
           matchData={preferenceMatchData}
           isOwnProfile={isOwnProfile}
-          commonalities={profileCommonalities}
-          onOpenAstro={() => {
-            setPreferencesSheetOpen(false);
-            setKundaliSheetOpen(true);
-          }}
         />
-      </ProfileBottomSheet>
-
-      <ProfileBottomSheet
-        open={compatibilitySheetOpen}
-        onClose={() => setCompatibilitySheetOpen(false)}
-        title="Match Compatibility"
-        labelledBy="profile-compatibility-sheet-title"
-        maxWidthClass="sm:max-w-lg"
-      >
-        <div className="flex flex-col gap-4">
-          <ProfileTrustCallout variant="info">
-            {TRUST_COMPATIBILITY_PLAIN}
-          </ProfileTrustCallout>
-          {!myProfile ? (
-            <p className="text-sm text-[#7A5C20] dark:text-[#8b8fa8]">
-              Complete your own profile to see how well you match with this person.
-            </p>
-          ) : (
-            <div className="flex flex-col gap-4">
-              <div className="rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] px-4 py-3.5 text-center">
-                <p className="text-sm text-[#7A5C20] dark:text-[#8b8fa8] mb-1">Overall match</p>
-                <p className="text-3xl font-semibold text-[#4A0D1C] dark:text-[#e8e9f3] tabular-nums">
-                  {compatibility != null ? `${compatibility}%` : '—'}
-                </p>
-                <p className="text-xs text-[#9CA3AF] mt-1">
-                  {compatibility != null
-                    ? `${compatibilityBandLabel(compatibility)} · based on ${compatibilityResult.evaluatedCount} of ${compatibilityResult.totalCount} factors`
-                    : 'Not enough shared details to compare yet.'}
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-3.5">
-                {compatibilityResult.dimensions.map((item) => {
-                  const known = item.score != null;
-                  const barColor = item.status === 'strong'
-                    ? '#22C55E'
-                    : item.status === 'moderate'
-                      ? '#F59E0B'
-                      : item.status === 'low'
-                        ? '#EF4444'
-                        : '#D1D5DB';
-                  return (
-                    <div key={item.key}>
-                      <div className="flex justify-between mb-1.5 gap-3">
-                        <span className="text-sm text-[#7A5C20] dark:text-[#8b8fa8]">{item.label}</span>
-                        <span className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">
-                          {known ? `${item.score}%` : 'N/A'}
-                        </span>
-                      </div>
-                      <div className="h-2 bg-[#F7EFE6] dark:bg-[#2d3148] rounded-full overflow-hidden">
-                        <div
-                          className="h-full rounded-full"
-                          style={{ width: `${known ? item.score : 0}%`, background: barColor }}
-                        />
-                      </div>
-                      {item.detail && item.key !== 'preferences' ? (
-                        <p className="text-xs text-[#9CA3AF] mt-1 leading-relaxed">{item.detail}</p>
-                      ) : null}
-                      {item.key === 'preferences' && item.score != null ? (
-                        <p className="text-xs text-[#9CA3AF] mt-1 leading-relaxed">
-                          See Partner Preferences for the itemised breakdown.
-                        </p>
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <p className="text-[10px] text-[#9CA3AF] leading-relaxed">
-                Indicative only, based on details both of you filled in. Factors left blank on
-                either profile are marked N/A and excluded from the score. This is not a
-                guarantee of marriage compatibility.
-              </p>
-            </div>
-          )}
-        </div>
-      </ProfileBottomSheet>
-
-      <ProfileBottomSheet
-        open={healthSheetOpen}
-        onClose={() => setHealthSheetOpen(false)}
-        title="Rh Blood Group Advisory"
-        labelledBy="profile-health-sheet-title"
-        maxWidthClass="sm:max-w-lg"
-      >
-        <div className="flex flex-col gap-4">
-          <ProfileTrustCallout variant="medical">
-            {TRUST_RH_PLAIN}
-          </ProfileTrustCallout>
-          <BloodCompatibilitySection
-            myBloodGroup={myProfile?.bloodGroup}
-            myGender={myProfile?.candidateGender}
-            theirBloodGroup={profile?.bloodGroup}
-            theirGender={profile?.candidateGender}
-            embedded
-          />
-        </div>
-      </ProfileBottomSheet>
-
-      <ProfileBottomSheet
-        open={kundaliSheetOpen}
-        onClose={() => setKundaliSheetOpen(false)}
-        title={isOwnProfile ? 'Birth chart & astrology' : 'Your compatibility'}
-        labelledBy="profile-kundali-sheet-title"
-        maxWidthClass="sm:max-w-lg"
-      >
-        <div className="flex flex-col gap-4">
-          {!isOwnProfile ? (
-            <>
-              <ProfileTrustCallout variant="cultural">
-                {TRUST_KUNDALI_MILAN_PLAIN}
-              </ProfileTrustCallout>
-              <KundaliMilanSection
-                kundali={kundali}
-                loading={kundaliLoading}
-                error={kundaliError}
-                embedded
-                compactTableDefault
-                onOpenBirthChart={() => {
-                  setKundaliSheetOpen(false);
-                  jumpToSection('about');
-                }}
-              />
-            </>
-          ) : (
-            <>
-              <ProfileTrustCallout variant="cultural">
-                {TRUST_KUNDALI_DETAILS_PLAIN}
-              </ProfileTrustCallout>
-              <div className="grid grid-cols-2 gap-x-5 gap-y-4">
-                <InfoRow
-                  label="Date of Birth"
-                  value={profile?.candidateDateOfBirth ? new Date(profile.candidateDateOfBirth).toLocaleDateString() : null}
-                />
-                <InfoRow label="Birth Time" value={cleanText(profile?.birthTime)} />
-                <InfoRow label="Birth Place" value={cleanText(profile?.birthPlace)} />
-                <InfoRow label="Birth Name" value={cleanText(profile?.birthName)} />
-                <InfoRow label="Gotra" value={fmt(profile?.gotra, profile?.gotraOther)} />
-                <InfoRow label="Kuldevi" value={fmt(profile?.kuldevi, null)} />
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setKundaliSheetOpen(false);
-                  jumpToSection('about');
-                }}
-                className="w-full min-h-[44px] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] px-4 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3]"
-              >
-                Open full birth chart section →
-              </button>
-            </>
-          )}
-        </div>
       </ProfileBottomSheet>
 
       <ProfileBottomSheet

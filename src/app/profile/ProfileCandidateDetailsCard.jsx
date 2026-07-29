@@ -1,6 +1,5 @@
 /**
- * Biodata-style candidate details card — matches Partner Preferences story chrome.
- * Birth (DOB/TOB/POB) and lineage (Gotra/Kuldevi) are visually distinct groups.
+ * Biodata-style candidate details — Birth / Gotra & Kuldevi / Physical.
  */
 
 function DetailRow({ label, value, tone = 'default' }) {
@@ -61,6 +60,7 @@ function DetailGroup({ title, tone, children, empty }) {
  *   kuldevi?: string | null,
  *   bloodGroup?: string | null,
  *   height?: string | null,
+ *   complexion?: string | null,
  *   onOpenAstro?: (() => void) | null,
  *   showAstroLink?: boolean,
  *   id?: string,
@@ -75,13 +75,14 @@ export function ProfileCandidateDetailsCard({
   kuldevi = null,
   bloodGroup = null,
   height = null,
+  complexion = null,
   onOpenAstro = null,
   showAstroLink = false,
   id,
 }) {
   const hasBirth = Boolean(dateOfBirth || birthTime || birthPlace || birthName);
   const hasLineage = Boolean(gotra || kuldevi);
-  const hasPhysical = Boolean(bloodGroup || height);
+  const hasPhysical = Boolean(bloodGroup || height || complexion);
   const hasAny = hasBirth || hasLineage || hasPhysical;
 
   return (
@@ -104,14 +105,25 @@ export function ProfileCandidateDetailsCard({
             <DetailRow label="Birth name" value={birthName} tone="birth" />
           </DetailGroup>
 
+          {showAstroLink && onOpenAstro ? (
+            <button
+              type="button"
+              onClick={onOpenAstro}
+              className="text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] underline-offset-2 hover:underline text-left"
+            >
+              Check Kundali Milan →
+            </button>
+          ) : null}
+
           <DetailGroup title="Gotra & Kuldevi" tone="lineage" empty={!hasLineage}>
             <DetailRow label="Gotra" value={gotra} tone="lineage" />
             <DetailRow label="Kuldevi" value={kuldevi} tone="lineage" />
           </DetailGroup>
 
           <DetailGroup title="Physical" tone="default" empty={!hasPhysical}>
-            <DetailRow label="Blood group" value={bloodGroup} />
             <DetailRow label="Height" value={height} />
+            <DetailRow label="Blood group" value={bloodGroup} />
+            <DetailRow label="Complexion" value={complexion} />
           </DetailGroup>
         </div>
       ) : (
@@ -120,7 +132,7 @@ export function ProfileCandidateDetailsCard({
         </p>
       )}
 
-      {showAstroLink && onOpenAstro ? (
+      {!hasAny && showAstroLink && onOpenAstro ? (
         <button
           type="button"
           onClick={onOpenAstro}

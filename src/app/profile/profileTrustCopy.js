@@ -19,7 +19,7 @@ export const TRUST_RH_PLAIN =
   'Rh advisory only checks a common pregnancy consideration from blood groups. It is not fertility advice, overall health matching, or a lab report.';
 
 export const TRUST_INCOME_PLAIN =
-  'Income figures are shown exactly as entered on the profile. Treat them as approximate self-reported amounts.';
+  'Income figures are self-reported annual amounts as entered on the profile.';
 
 export const TRUST_FAMILY_CONTACT_PLAIN =
   'Family mobiles and addresses are part of this full biodata view. They stay visible here so families can review the complete dossier.';
@@ -33,5 +33,5 @@ export function formatIncomeTrustLabel(rawFormatted) {
 }
 
 export function incomeRowCaption() {
-  return 'Approx. self-reported · exact amount as entered';
+  return 'Self-reported annual income';
 }

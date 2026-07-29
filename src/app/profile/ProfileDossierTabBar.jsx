@@ -7,13 +7,9 @@ import { PROFILE_DOSSIER_TABS } from './profileViewLayout';
 export function ProfileDossierTabBar({
   activeId = null,
   onSelect,
-  showMatchTab = true,
   className = '',
 }) {
-  const tabs = useMemo(
-    () => PROFILE_DOSSIER_TABS.filter((tab) => !tab.viewerOnly || showMatchTab),
-    [showMatchTab],
-  );
+  const tabs = useMemo(() => PROFILE_DOSSIER_TABS, []);
 
   return (
     <div

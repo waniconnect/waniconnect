@@ -16,19 +16,16 @@ import {
 export const PROFILE_PWA_SCROLL_MAP = Object.freeze([
   { id: 'shell', label: 'Sticky header + FAB chrome', reach: 'always' },
   { id: 'hero', label: 'Photo hero / dating card', reach: 'always' },
-  { id: 'glance', label: 'Glance strip (match / astro / blood → drawers)', reach: 'drawer', inventorySections: ['stats', 'compatibility', 'kundaliMilan', 'health'] },
-  { id: 'match-score', label: 'First-viewport match % → drawer', reach: 'drawer', inventorySections: ['compatibility'] },
-  { id: 'prompts', label: 'About + Looking-for story prompts', reach: 'always', inventorySections: ['about', 'preferences'] },
-  { id: 'timeline', label: 'Career drawer from Income / Career pill', reach: 'drawer', inventorySections: ['career'] },
+  { id: 'identity', label: 'Identity + trait pills + match %', reach: 'always', inventorySections: ['identity', 'badges'] },
+  { id: 'glance', label: 'Glance: Income / Height / Kundali → Career or Compatibility hub', reach: 'drawer', inventorySections: ['stats', 'compatibility', 'kundaliMilan', 'career'] },
+  { id: 'pills', label: 'About · Career · Lifestyle · Family · Compatibility', reach: 'always' },
+  { id: 'prompts', label: 'About + Candidate details + Preferences teaser', reach: 'always', inventorySections: ['about', 'preferences'] },
+  { id: 'compatibility-hub', label: 'Compatibility hub (Match / Prefs / Milan / Blood)', reach: 'drawer', inventorySections: ['compatibility', 'preferences', 'kundaliMilan', 'health'] },
+  { id: 'career', label: 'Career drawer', reach: 'drawer', inventorySections: ['career'] },
+  { id: 'lifestyle', label: 'Lifestyle (icon habits + favourites)', reach: 'expand-or-jump', inventorySections: ['lifestyle'] },
+  { id: 'family', label: 'Family (summary → expand)', reach: 'expand-or-jump', inventorySections: ['family'] },
   { id: 'trust', label: 'Trust seal', reach: 'always', inventorySections: ['badges'] },
   { id: 'share', label: 'Share (on-photo + scrolled sticky)', reach: 'always' },
-  { id: 'identity', label: 'Identity card + badges', reach: 'always', inventorySections: ['identity', 'badges'] },
-  { id: 'about', label: 'Candidate details (bio + birth/astro)', reach: 'expand-or-jump', inventorySections: ['about', 'kundali'] },
-  { id: 'career', label: 'Career drawer', reach: 'drawer', inventorySections: ['career'] },
-  { id: 'preferences', label: 'Preferences drawer from glance / pill', reach: 'drawer', inventorySections: ['preferences'] },
-  { id: 'dossier-intro', label: 'Full biodata intro + jump chips', reach: 'expand-or-jump' },
-  { id: 'lifestyle', label: 'Lifestyle', reach: 'expand-or-jump', inventorySections: ['lifestyle'] },
-  { id: 'family', label: 'Family background', reach: 'expand-or-jump', inventorySections: ['family'] },
   { id: 'next-match', label: 'Next profile pull-up (end of scroll)', reach: 'when-queue' },
 ]);
 
@@ -42,7 +39,6 @@ export const PROFILE_PWA_REQUIRED_INVENTORY_SECTIONS = Object.freeze([
   'health',
   'about',
   'career',
-  'kundali',
   'lifestyle',
   'family',
   'preferences',
@@ -82,19 +78,19 @@ export const PROFILE_PWA_QA_CHECKLIST = Object.freeze([
   },
   {
     id: 'qa.section-expand',
-    label: 'Dossier collapsibles + #section-* hash still open About, Career, Family, Lifestyle, Kundali, Preferences, Health, Milan',
+    label: 'Pills + hub: About/Career/Lifestyle/Family/Compatibility; Career + Compatibility sheets; scroll accordions',
   },
   {
     id: 'qa.prompts-not-drop',
-    label: 'About + Looking-for prompts still leave full sections reachable',
+    label: 'About + Candidate details still leave full fields reachable',
   },
   {
     id: 'qa.timeline-not-drop',
-    label: 'Career timeline “See full career” reaches all InfoRows / businesses / education',
+    label: 'Career sheet reaches all InfoRows / businesses / education',
   },
   {
-    id: 'qa.insights-expand',
-    label: 'Insight cards open full Compatibility / Milan / Rh widgets',
+    id: 'qa.compat-hub',
+    label: 'Compatibility hub opens Match / Preferences / Kundali / Blood',
   },
   {
     id: 'qa.share-no-pdf',
@@ -106,7 +102,7 @@ export const PROFILE_PWA_QA_CHECKLIST = Object.freeze([
   },
   {
     id: 'qa.deep-link',
-    label: '#section-* hash still scrolls and expands after refresh',
+    label: '#section-* hash still scrolls and expands / opens hub after refresh',
   },
   {
     id: 'qa.no-field-missing',

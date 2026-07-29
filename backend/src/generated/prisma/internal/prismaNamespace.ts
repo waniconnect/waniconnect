@@ -3954,6 +3954,14 @@ export const ProfileScalarFieldEnum = {
   favTravelOther: 'favTravelOther',
   expectations: 'expectations',
   expectationsOther: 'expectationsOther',
+  prefAgeMin: 'prefAgeMin',
+  prefAgeMax: 'prefAgeMax',
+  prefHeightMin: 'prefHeightMin',
+  prefHeightMax: 'prefHeightMax',
+  prefIncomeMinLpa: 'prefIncomeMinLpa',
+  prefMaritalStatuses: 'prefMaritalStatuses',
+  prefEducationLevels: 'prefEducationLevels',
+  prefLocations: 'prefLocations',
   employmentStatus: 'employmentStatus',
   workType: 'workType',
   leaveDays: 'leaveDays',
@@ -4894,6 +4902,20 @@ export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMo
 
 
 /**
+ * Reference to a field of type 'Float'
+ */
+export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
+ * Reference to a field of type 'Float[]'
+ */
+export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
  * Reference to a field of type 'ProfileVerificationStatus'
  */
 export type EnumProfileVerificationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProfileVerificationStatus'>
@@ -5184,20 +5206,6 @@ export type EnumEditPermissionStatusFieldRefInput<$PrismaModel> = FieldRefInputT
  * Reference to a field of type 'EditPermissionStatus[]'
  */
 export type ListEnumEditPermissionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EditPermissionStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'Float'
- */
-export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
-    
-
-
-/**
- * Reference to a field of type 'Float[]'
- */
-export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
 /**

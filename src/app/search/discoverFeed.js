@@ -1,14 +1,119 @@
 /**
  * Discover vs For You ranking for a small community pool.
  *
- * Both tabs show the same eligible people (not skipped/hidden) so the pool
- * never feels empty. Order is what changes:
- *
- * - For You → personal fit first (compatibility, verified, fresh activity,
- *   people you have not sent interest to yet).
- * - Discover → exploratory browse (recently active / newly joined first,
- *   light compatibility weight so it still feels relevant).
+ * - Discover → exploratory browse (recently active / newly joined first).
+ * - For You → preference-fit first (partner prefs from Edit Profile), then
+ *   compatibility / verified / activity ranking among those who fit.
  */
+
+import { hasPartnerFitCriteria } from '../profile/compatibility';
+
+export { hasPartnerFitCriteria };
+
+const EDUCATION_RANK = {
+  '10th (ssc)': 1,
+  '12th (hsc)': 2,
+  diploma: 3,
+  "bachelor's (pursuing)": 4,
+  "bachelor's (completed)": 5,
+  'professional (ca / cs / mbbs / llb / b.ed)': 6,
+  "master's (pursuing)": 6,
+  "master's (completed)": 7,
+  'phd (pursuing)': 8,
+  'phd (completed)': 9,
+};
+
+function norm(v) {
+  return String(v ?? '').trim().toLowerCase();
+}
+
+function heightToCm(value) {
+  const raw = String(value ?? '').trim();
+  if (!raw) return null;
+  const asNum = Number(raw);
+  if (Number.isFinite(asNum) && asNum > 50) return asNum;
+  const m = raw.match(/(\d+)\s*'\s*(\d+)/);
+  if (m) return Math.round(Number(m[1]) * 30.48 + Number(m[2]) * 2.54);
+  return null;
+}
+
+function incomeToLpaFromMatch(match) {
+  const raw = String(match?.income ?? match?.annualIncome ?? '').trim();
+  if (!raw) return null;
+  const lower = raw.toLowerCase().replace(/,/g, '');
+  const numeric = Number(lower.match(/-?\d+(?:\.\d+)?/)?.[0]);
+  if (!Number.isFinite(numeric)) return null;
+  const markedAsLpa = /\blpa\b|\blakh\b|\blac\b|\blacs\b|\blakhs\b/i.test(lower);
+  const absoluteRupees = !markedAsLpa && Math.abs(numeric) >= 1000;
+  return absoluteRupees ? numeric / 100_000 : numeric;
+}
+
+/**
+ * Whether a Discover search card satisfies the viewer's saved partner prefs
+ * (Edit Profile → Partner Preferences / Profile Fit).
+ * Missing candidate data for a set preference counts as not matching.
+ */
+export function matchSatisfiesPartnerPrefs(prefs, match) {
+  if (!hasPartnerFitCriteria(prefs) || !match) return false;
+
+  if (prefs.prefAgeMin != null || prefs.prefAgeMax != null) {
+    const age = match.age != null ? Number(match.age) : null;
+    if (age == null || Number.isNaN(age)) return false;
+    if (prefs.prefAgeMin != null && age < Number(prefs.prefAgeMin)) return false;
+    if (prefs.prefAgeMax != null && age > Number(prefs.prefAgeMax)) return false;
+  }
+
+  if (prefs.prefHeightMin || prefs.prefHeightMax) {
+    const h = heightToCm(match.height);
+    const min = heightToCm(prefs.prefHeightMin);
+    const max = heightToCm(prefs.prefHeightMax);
+    if (h == null) return false;
+    if (min != null && h < min) return false;
+    if (max != null && h > max) return false;
+  }
+
+  if (prefs.prefIncomeMinLpa != null) {
+    const lpa = incomeToLpaFromMatch(match);
+    if (lpa == null || lpa < Number(prefs.prefIncomeMinLpa)) return false;
+  }
+
+  if (Array.isArray(prefs.prefMaritalStatuses) && prefs.prefMaritalStatuses.length) {
+    const allowed = new Set(prefs.prefMaritalStatuses.map(norm));
+    const actual = norm(match.maritalStatus);
+    if (!actual || !allowed.has(actual)) return false;
+  }
+
+  if (Array.isArray(prefs.prefEducationLevels) && prefs.prefEducationLevels.length) {
+    const edu = String(match.education || '').trim();
+    if (!edu) return false;
+    const exact = new Set(prefs.prefEducationLevels.map(norm));
+    const preferredRanks = prefs.prefEducationLevels
+      .map((l) => EDUCATION_RANK[norm(l)])
+      .filter((r) => r != null);
+    const minPref = preferredRanks.length ? Math.min(...preferredRanks) : null;
+    const rank = EDUCATION_RANK[norm(edu)];
+    const ok = exact.has(norm(edu)) || (minPref != null && rank != null && rank >= minPref);
+    if (!ok) return false;
+  }
+
+  if (Array.isArray(prefs.prefLocations) && prefs.prefLocations.length) {
+    const haystack = norm(match.location);
+    if (!haystack) return false;
+    const ok = prefs.prefLocations.some((loc) => {
+      const needle = norm(loc);
+      return needle && haystack.includes(needle);
+    });
+    if (!ok) return false;
+  }
+
+  return true;
+}
+
+export function filterMatchesByPartnerPrefs(prefs, matches) {
+  const list = Array.isArray(matches) ? matches : [];
+  if (!hasPartnerFitCriteria(prefs)) return [];
+  return list.filter((m) => matchSatisfiesPartnerPrefs(prefs, m));
+}
 
 function lastSeenBoost(lastSeenAt, windows) {
   if (!lastSeenAt) return 0;

@@ -4,6 +4,11 @@ import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { SetInteractionDto } from './dto/set-interaction.dto';
+import {
+  collectDirectProfileUserIds,
+  normalizeProfileEmail,
+  normalizeProfilePhone,
+} from './interaction-identity.util';
 
 const DENY_INTERACTION = 'DENY' as unknown as InteractionType;
 
@@ -21,6 +26,8 @@ export class InteractionsService {
         select: {
           candidateUserId: true,
           createdByUserId: true,
+          candidateEmail: true,
+          candidatePhone: true,
         },
       }),
       actor.role === Role.CANDIDATE
@@ -52,11 +59,15 @@ export class InteractionsService {
       select: { type: true },
     });
 
+    const relatedActorUserIds = targetProfile
+      ? await this.resolveInterestActorUserIds(targetProfile)
+      : [];
+
     const incomingInterest =
-      targetProfile && actorProfile
+      relatedActorUserIds.length && actorProfile
         ? await this.prisma.profileInteraction.count({
             where: {
-              actorUserId: targetProfile.candidateUserId || targetProfile.createdByUserId,
+              actorUserId: { in: relatedActorUserIds },
               targetProfileId: actorProfile.id,
               type: InteractionType.INTEREST,
             },
@@ -64,27 +75,29 @@ export class InteractionsService {
         : 0;
 
     const incomingDenied =
-      targetProfile && actorProfile
+      relatedActorUserIds.length && actorProfile
         ? await this.prisma.profileInteraction.count({
             where: {
-              actorUserId: targetProfile.candidateUserId || targetProfile.createdByUserId,
+              actorUserId: { in: relatedActorUserIds },
               targetProfileId: actorProfile.id,
               type: DENY_INTERACTION,
             },
           })
         : 0;
 
+    const hasDeny = activeInteractions.some((i) => i.type === DENY_INTERACTION);
+    const hasSkip = activeInteractions.some((i) => i.type === InteractionType.SKIP);
+    const hasIncoming = incomingInterest > 0;
+
     return {
       profileId,
       interestSent: activeInteractions.some((i) => i.type === InteractionType.INTEREST),
-      interestReceived:
-        incomingInterest > 0 &&
-        !activeInteractions.some((i) => i.type === InteractionType.SKIP) &&
-        !activeInteractions.some((i) => i.type === DENY_INTERACTION),
+      // A newer incoming interest must surface even if the viewer previously denied.
+      interestReceived: hasIncoming && !hasSkip,
       liked: activeInteractions.some((i) => i.type === InteractionType.LIKE),
       shortlisted: activeInteractions.some((i) => i.type === InteractionType.SHORTLIST),
-      skipped: activeInteractions.some((i) => i.type === InteractionType.SKIP),
-      denied: activeInteractions.some((i) => i.type === DENY_INTERACTION),
+      skipped: hasSkip,
+      denied: hasDeny && !hasIncoming,
       interestDenied: incomingDenied > 0 && incomingInterest === 0,
     };
   }
@@ -100,6 +113,8 @@ export class InteractionsService {
         id: true,
         createdByUserId: true,
         candidateUserId: true,
+        candidateEmail: true,
+        candidatePhone: true,
       },
     });
 
@@ -130,6 +145,7 @@ export class InteractionsService {
     }
 
     const targetUserId = targetProfile.candidateUserId || targetProfile.createdByUserId;
+    const relatedActorUserIds = await this.resolveInterestActorUserIds(targetProfile);
     const actorProfileId = await this.getActorProfileId(actor);
     let removedIncomingInterest = false;
 
@@ -144,15 +160,44 @@ export class InteractionsService {
         },
       });
 
-      if (actorProfileId && targetUserId) {
+      if (actorProfileId && relatedActorUserIds.length) {
         const deletedIncoming = await this.prisma.profileInteraction.deleteMany({
           where: {
-            actorUserId: targetUserId,
+            actorUserId: { in: relatedActorUserIds },
             targetProfileId: actorProfileId,
             type: InteractionType.INTEREST,
           },
         });
         removedIncomingInterest = deletedIncoming.count > 0;
+      }
+    }
+
+    // Deny closes the incoming request: drop their INTEREST on my profile(s).
+    if (dto.type === DENY_INTERACTION && dto.active && actorProfileId && relatedActorUserIds.length) {
+      const actorProfileIds = await this.getProfileIdsForUser(actor.userId);
+      if (actorProfileIds.length) {
+        const deletedIncoming = await this.prisma.profileInteraction.deleteMany({
+          where: {
+            actorUserId: { in: relatedActorUserIds },
+            targetProfileId: { in: actorProfileIds },
+            type: InteractionType.INTEREST,
+          },
+        });
+        removedIncomingInterest = deletedIncoming.count > 0 || removedIncomingInterest;
+      }
+    }
+
+    // New interest reopens the conversation: clear their prior DENY/SKIP on my profiles.
+    if (dto.type === InteractionType.INTEREST && dto.active && relatedActorUserIds.length) {
+      const actorProfileIds = await this.getProfileIdsForUser(actor.userId);
+      if (actorProfileIds.length) {
+        await this.prisma.profileInteraction.deleteMany({
+          where: {
+            actorUserId: { in: relatedActorUserIds },
+            targetProfileId: { in: actorProfileIds },
+            type: { in: [DENY_INTERACTION, InteractionType.SKIP] },
+          },
+        });
       }
     }
 
@@ -250,6 +295,10 @@ export class InteractionsService {
     if (dto.type === DENY_INTERACTION) {
       const recipientUserId = targetUserId;
       if (dto.active) {
+        await this.notificationsService.clearInterestReceivedFromProfile({
+          recipientUserId: actor.userId,
+          actorProfileId: profileId,
+        });
         await this.notificationsService.createInterestDeniedNotification({
           actor,
           recipientUserId,
@@ -393,12 +442,9 @@ export class InteractionsService {
         const receivedAt = receivedAtByUser.get(key);
         if (!receivedAt) return null;
         const types = responseByTarget.get(profile.id) ?? new Set<InteractionType>();
-        // Already accepted (mutual), declined, or hidden → leave pending received
-        if (
-          types.has(InteractionType.INTEREST) ||
-          types.has(InteractionType.SKIP) ||
-          types.has(DENY_INTERACTION)
-        ) {
+        // Already accepted (mutual) or hidden → leave pending received.
+        // Prior DENY must not hide a fresh incoming interest (re-open request).
+        if (types.has(InteractionType.INTEREST) || types.has(InteractionType.SKIP)) {
           return null;
         }
         seenIncoming.add(profile.id);
@@ -493,6 +539,73 @@ export class InteractionsService {
       ),
       ...times,
     };
+  }
+
+  private async getProfileIdsForUser(userId: string): Promise<string[]> {
+    const profiles = await this.prisma.profile.findMany({
+      where: {
+        OR: [{ candidateUserId: userId }, { createdByUserId: userId }],
+      },
+      select: { id: true },
+      take: 20,
+    });
+    return profiles.map((row) => row.id);
+  }
+
+  private async resolveInterestActorUserIds(profile: {
+    candidateUserId?: string | null;
+    createdByUserId?: string | null;
+    candidateEmail?: string | null;
+    candidatePhone?: string | null;
+  }): Promise<string[]> {
+    const ids = new Set(collectDirectProfileUserIds(profile));
+    const email = normalizeProfileEmail(profile.candidateEmail);
+    const phone = normalizeProfilePhone(profile.candidatePhone);
+
+    if (!email && !phone) {
+      return [...ids];
+    }
+
+    const profileOr: Array<Record<string, unknown>> = [];
+    if (email) {
+      profileOr.push({ candidateEmail: { equals: email, mode: 'insensitive' } });
+    }
+    if (phone) {
+      profileOr.push({ candidatePhone: phone });
+      profileOr.push({ candidatePhone: `0${phone}` });
+    }
+
+    const [linkedProfiles, linkedUsers] = await Promise.all([
+      this.prisma.profile.findMany({
+        where: {
+          OR: profileOr,
+          candidateUserId: { not: null },
+        },
+        select: { candidateUserId: true },
+        take: 20,
+      }),
+      this.prisma.user.findMany({
+        where: {
+          OR: [
+            ...(email ? [{ email: { equals: email, mode: 'insensitive' as const } }] : []),
+            ...(phone
+              ? [{ phone: phone }, { phone: `0${phone}` }, { phone: `91${phone}` }]
+              : []),
+          ],
+        },
+        select: { id: true },
+        take: 20,
+      }),
+    ]);
+
+    for (const row of linkedProfiles) {
+      if (row.candidateUserId) ids.add(row.candidateUserId);
+    }
+    for (const row of linkedUsers) {
+      ids.add(row.id);
+    }
+
+    return [...ids];
   }
 
   private async getActorProfileId(actor: AuthenticatedUser): Promise<string | null> {

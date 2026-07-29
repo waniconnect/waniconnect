@@ -1,12 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { motion } from 'motion/react';
-import { BookmarkPlus, ChevronLeft, EllipsisVertical, Eye, Handshake, MessageCircle, Share2, Check, Settings, UserPen, X } from 'lucide-react';
+import { BookmarkPlus, ChevronLeft, EllipsisVertical, Eye, Handshake, MessageCircle, Check, Settings, UserPen, AlertTriangle, Ban } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { PROFILE_PWA_DOCK_BOTTOM } from './profilePwaChrome';
+import { INTEREST_ARM_MS } from './profileViewModel';
 
 const BRAND_MAROON = '#6B1428';
 const BRAND_MAROON_LIGHT = '#8B2540';
 const PRIMARY_BTN_GRADIENT = `linear-gradient(135deg, ${BRAND_MAROON}, ${BRAND_MAROON_LIGHT})`;
+
+/** FAB Interest / Message / Unhide face size. */
+const FAB_ACTION_PX = 64;
+const FAB_RING_PX = 76;
+const FAB_ACTION_SIZE = 'w-[64px] h-[64px]';
+const FAB_ACTION_ICON = 'w-8 h-8';
 
 function initialsFromName(fullName) {
   const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
@@ -15,30 +22,44 @@ function initialsFromName(fullName) {
   return `${parts[0][0] || ''}${parts[parts.length - 1][0] || ''}`.toUpperCase();
 }
 
-function FabCircleButton({ children, onClick, disabled = false, ariaLabel, className = '' }) {
+function FabCircleButton({ children, onClick, disabled = false, ariaLabel, className = '', style, sizeClass = FAB_ACTION_SIZE }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
       aria-label={ariaLabel}
-      className={`w-14 h-14 rounded-full bg-[#FDF8F3]/95 dark:bg-[#1c1f2e]/95 border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_8px_24px_rgba(0,0,0,0.12)] inline-flex items-center justify-center active:scale-90 transition-transform flex-shrink-0 disabled:opacity-50 disabled:active:scale-100 ${className}`}
+      style={style}
+      className={`${sizeClass} rounded-full bg-[#FDF8F3]/95 dark:bg-[#1c1f2e]/95 border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_8px_24px_rgba(0,0,0,0.12)] inline-flex items-center justify-center active:scale-95 transition-transform flex-shrink-0 disabled:opacity-50 disabled:active:scale-100 ${className}`}
     >
       {children}
     </button>
   );
 }
 
-function InterestSendButton({
-  children,
+/**
+ * Circular interest control with Instagram/"For You"-style gradient progress ring.
+ * Ring fills over `armDurationMs`; parent commits when the timer ends.
+ * Tap again while arming cancels.
+ */
+function InterestCircleButton({
   onClick,
   disabled,
   pulseKey = 0,
+  ariaLabel,
   className = '',
   style,
-  ariaLabel,
+  children,
+  arming = false,
+  armKey = 0,
+  armDurationMs = INTEREST_ARM_MS,
 }) {
+  const gradId = useId().replace(/:/g, '');
   const [ringKey, setRingKey] = useState(0);
+  const stroke = 3.25;
+  const radius = (FAB_RING_PX - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const inset = (FAB_RING_PX - FAB_ACTION_PX) / 2;
 
   useEffect(() => {
     if (!pulseKey) return;
@@ -46,36 +67,83 @@ function InterestSendButton({
   }, [pulseKey]);
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={ariaLabel}
-      className={`relative flex-1 min-w-0 flex items-center justify-center gap-2 font-semibold text-[15px] disabled:opacity-60 active:bg-[#FDF8F3] dark:active:bg-[#252a3f] overflow-visible ${className}`}
-      style={style}
+    <div
+      className="relative flex-shrink-0"
+      style={{ width: FAB_RING_PX, height: FAB_RING_PX }}
     >
-      {ringKey > 0 ? (
-        <motion.span
-          key={`interest-ring-${ringKey}`}
-          className="absolute inset-0 rounded-full border-2 border-[#E8D5A3] pointer-events-none"
-          initial={{ scale: 1, opacity: 0.95 }}
-          animate={{ scale: 1.12, opacity: 0 }}
-          transition={{ duration: 0.65, ease: 'easeOut' }}
-          aria-hidden="true"
-        />
-      ) : null}
-      {ringKey > 0 ? (
-        <motion.span
-          key={`interest-ring-inner-${ringKey}`}
-          className="absolute inset-0 rounded-full border-2 border-white/90 pointer-events-none"
-          initial={{ scale: 1, opacity: 1 }}
-          animate={{ scale: 1.06, opacity: 0 }}
-          transition={{ duration: 0.45, ease: 'easeOut' }}
-          aria-hidden="true"
-        />
-      ) : null}
-      {children}
-    </button>
+      <svg
+        className="absolute inset-0 pointer-events-none overflow-visible"
+        width={FAB_RING_PX}
+        height={FAB_RING_PX}
+        viewBox={`0 0 ${FAB_RING_PX} ${FAB_RING_PX}`}
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id={`interest-arm-grad-${gradId}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FACC15" />
+            <stop offset="30%" stopColor="#F97316" />
+            <stop offset="60%" stopColor="#EC4899" />
+            <stop offset="100%" stopColor="#A855F7" />
+          </linearGradient>
+        </defs>
+        <g transform={`rotate(-90 ${FAB_RING_PX / 2} ${FAB_RING_PX / 2})`}>
+          <circle
+            cx={FAB_RING_PX / 2}
+            cy={FAB_RING_PX / 2}
+            r={radius}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={stroke}
+            className="text-[#E8DDD4] dark:text-[#2d3148]"
+            opacity={arming ? 0.95 : 0.4}
+          />
+          {arming ? (
+            <motion.circle
+              key={`interest-arm-${armKey}`}
+              cx={FAB_RING_PX / 2}
+              cy={FAB_RING_PX / 2}
+              r={radius}
+              fill="none"
+              stroke={`url(#interest-arm-grad-${gradId})`}
+              strokeWidth={stroke}
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              initial={{ strokeDashoffset: circumference }}
+              animate={{ strokeDashoffset: 0 }}
+              transition={{ duration: Math.max(armDurationMs, 1) / 1000, ease: 'linear' }}
+            />
+          ) : null}
+        </g>
+      </svg>
+
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={disabled}
+        aria-label={ariaLabel}
+        aria-busy={arming || undefined}
+        style={{
+          ...style,
+          width: FAB_ACTION_PX,
+          height: FAB_ACTION_PX,
+          top: inset,
+          left: inset,
+        }}
+        className={`absolute rounded-full shadow-[0_8px_24px_rgba(107,20,40,0.22)] inline-flex items-center justify-center disabled:opacity-60 active:scale-95 transition-transform ${className}`}
+      >
+        {ringKey > 0 && !arming ? (
+          <motion.span
+            key={`interest-pulse-${ringKey}`}
+            className="absolute inset-0 rounded-full border-2 border-[#E8D5A3] pointer-events-none"
+            initial={{ scale: 1, opacity: 0.95 }}
+            animate={{ scale: 1.18, opacity: 0 }}
+            transition={{ duration: 0.65, ease: 'easeOut' }}
+            aria-hidden="true"
+          />
+        ) : null}
+        {children}
+      </button>
+    </div>
   );
 }
 
@@ -93,16 +161,15 @@ export function ProfilePwaStickyHeader({
   onBack,
   onEdit,
   onSettings = null,
-  onShare,
   onShortlist,
-  onMessage = null,
-  showMessage = false,
+  onOpenMore = null,
   shortlisted = false,
-  shareDisabled = false,
   shortlistDisabled = false,
+  moreDisabled = false,
   goBackLabel = 'Go back',
   editLabel = 'Edit',
   settingsLabel = 'Settings',
+  moreLabel = 'More options',
 }) {
   const initials = initialsFromName(fullName);
 
@@ -190,17 +257,6 @@ export function ProfilePwaStickyHeader({
           </>
         ) : (
           <>
-            {showMessage && onMessage ? (
-              <button
-                type="button"
-                onClick={onMessage}
-                tabIndex={visible ? 0 : -1}
-                aria-label="Send message"
-                className="min-h-[44px] min-w-[44px] rounded-full border border-[#6B1428]/30 dark:border-[#E8D5A350] bg-[#6B142812] text-[#6B1428] dark:text-[#E8D5A3] inline-flex items-center justify-center"
-              >
-                <MessageCircle className="w-5 h-5" />
-              </button>
-            ) : null}
             <button
               type="button"
               onClick={onShortlist}
@@ -215,16 +271,18 @@ export function ProfilePwaStickyHeader({
             >
               <BookmarkPlus className="w-5 h-5" />
             </button>
-            <button
-              type="button"
-              onClick={onShare}
-              disabled={shareDisabled}
-              tabIndex={visible ? 0 : -1}
-              aria-label="Share profile"
-              className="min-h-[44px] min-w-[44px] rounded-full border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] text-[#374151] dark:text-[#9CA3AF] inline-flex items-center justify-center disabled:opacity-50"
-            >
-              <Share2 className="w-5 h-5" />
-            </button>
+            {onOpenMore ? (
+              <button
+                type="button"
+                onClick={onOpenMore}
+                disabled={moreDisabled}
+                tabIndex={visible ? 0 : -1}
+                aria-label={moreLabel}
+                className="min-h-[44px] min-w-[44px] rounded-full border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] text-[#374151] dark:text-[#9CA3AF] inline-flex items-center justify-center disabled:opacity-50"
+              >
+                <EllipsisVertical className="w-5 h-5" />
+              </button>
+            ) : null}
           </>
         )}
       </div>
@@ -233,19 +291,13 @@ export function ProfilePwaStickyHeader({
 }
 
 /**
- * PWA floating action bar — Tal/Bumble-style floating pill above tab nav.
+ * PWA floating action bar — Unhide (only when hidden) · Interest (ring-armed) · Chat.
+ * Hide lives in the ⋯ More sheet; FAB keeps Unhide for quick recovery.
  */
 export function ProfilePwaFabBar({
   interestArm,
   clearInterestArm,
-  confirmArmedInterest,
   interactionLoading,
-  armCancel,
-  armConfirmSend,
-  armConfirmRevoke,
-  armSending,
-  armRemoving,
-  onHideProfile,
   onUnhideProfile,
   hideProfileDisabled = false,
   showMessage = true,
@@ -257,15 +309,97 @@ export function ProfilePwaFabBar({
   interestDenied = false,
   denied = false,
   onAcceptInterest,
+  onDenyInterest = null,
   onToggleInterest,
   blocked = false,
   profileHidden = false,
   barHidden = false,
   interestPulseKey = 0,
-  onOpenMore,
-  moreLabel = 'More options',
+  armDurationMs = INTEREST_ARM_MS,
+  revokeWarningTitle = 'Removing interest',
+  revokeWarningBody = 'Interest will be removed when the coloured circle finishes. Tap Keep or the button again to cancel.',
+  revokeKeepLabel = 'Keep',
+  denyLabel = 'Deny interest',
+  denyWarningTitle = 'Denying interest',
+  denyWarningBody = 'This interest will be denied when the coloured circle finishes. Tap Keep or the button again to cancel.',
+  denyKeepLabel = 'Keep',
+  sendWarningTitle = 'Sending your interest request',
+  sendWarningBody = 'Your request will be sent when the coloured circle finishes. Tap Cancel if you change your mind.',
+  acceptWarningTitle = 'Accepting this interest',
+  acceptWarningBody = 'You will match when the coloured circle finishes. Tap Cancel if you change your mind.',
+  armCancelLabel = 'Cancel',
 }) {
-  const showMessageAction = showMessage && !messageDisabled;
+  const arming = Boolean(interestArm);
+  const isDenying = arming && interestArm.action === 'deny';
+  const isAccepting = arming && interestArm.action === 'accept';
+  const isSending = arming && interestArm.action === 'send';
+  const isRevoking = arming && (interestArm.action === 'revoke' || (interestArm.nextActive === false && interestArm.action !== 'deny'));
+  const interestArming = arming && !isDenying;
+  const pendingIncoming = Boolean(interestReceived && !interestSent);
+  const interestLabel = interestArming
+    ? (isAccepting
+      ? 'Accepting interest… tap to cancel'
+      : isRevoking
+        ? 'Removing interest… tap to cancel'
+        : 'Sending interest request… tap to cancel')
+    : pendingIncoming
+      ? 'Accept interest'
+      : interestSent
+        ? (interestAccepted ? 'Matched' : 'Interest sent')
+        : (interestDenied || denied ? 'Send interest again' : 'Send interest');
+  const denyAriaLabel = isDenying ? 'Denying interest… tap to cancel' : denyLabel;
+
+  const bannerTone = isDenying
+    ? 'deny'
+    : isRevoking
+      ? 'revoke'
+      : isAccepting
+        ? 'accept'
+        : isSending
+          ? 'send'
+          : null;
+
+  const bannerTitle = bannerTone === 'deny'
+    ? denyWarningTitle
+    : bannerTone === 'revoke'
+      ? revokeWarningTitle
+      : bannerTone === 'accept'
+        ? acceptWarningTitle
+        : sendWarningTitle;
+  const bannerBody = bannerTone === 'deny'
+    ? denyWarningBody
+    : bannerTone === 'revoke'
+      ? revokeWarningBody
+      : bannerTone === 'accept'
+        ? acceptWarningBody
+        : sendWarningBody;
+  const bannerActionLabel = (bannerTone === 'deny' || bannerTone === 'revoke')
+    ? (bannerTone === 'deny' ? denyKeepLabel : revokeKeepLabel)
+    : armCancelLabel;
+  const bannerIsCaution = bannerTone === 'deny' || bannerTone === 'revoke';
+
+  const handleInterestClick = () => {
+    if (arming) {
+      clearInterestArm?.();
+      return;
+    }
+    if (pendingIncoming) {
+      onAcceptInterest?.();
+      return;
+    }
+    onToggleInterest?.();
+  };
+
+  const handleDenyClick = () => {
+    if (isDenying) {
+      clearInterestArm?.();
+      return;
+    }
+    if (arming) {
+      clearInterestArm?.();
+    }
+    onDenyInterest?.();
+  };
 
   return (
     <div
@@ -277,92 +411,154 @@ export function ProfilePwaFabBar({
       aria-hidden={barHidden}
     >
       <div className="pointer-events-auto mx-auto max-w-md">
-        <div className="flex items-center gap-2.5 h-[3.75rem]">
-          <FabCircleButton
-            onClick={() => (profileHidden ? onUnhideProfile?.() : onHideProfile?.())}
-            disabled={hideProfileDisabled}
-            ariaLabel={profileHidden ? 'Unhide profile' : 'Hide profile'}
-            className={profileHidden ? 'text-[#374151] dark:text-[#9CA3AF]' : 'text-[#1A1A1A] dark:text-[#e8e9f3]'}
+        {bannerTone ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className={`mb-2.5 mx-auto max-w-sm rounded-2xl backdrop-blur-md shadow-[0_10px_28px_rgba(61,15,26,0.14)] px-3.5 py-3.5 flex items-start gap-3 border ${
+              bannerTone === 'deny'
+                ? 'border-[#F87171]/45 bg-[#FEF2F2]/95 dark:bg-[#2a1515]/95 dark:border-[#F87171]/35'
+                : bannerTone === 'revoke'
+                  ? 'border-[#F59E0B]/45 bg-[#FFFBEB]/95 dark:bg-[#2a2114]/95 dark:border-[#F59E0B]/35'
+                  : bannerTone === 'accept'
+                    ? 'border-[#86EFAC]/55 bg-[#F0FDF4]/95 dark:bg-[#14241a]/95 dark:border-[#22C55E]/35'
+                    : 'border-[#6B1428]/30 bg-[#FDF8F3]/95 dark:bg-[#1c1f2e]/95 dark:border-[#E8D5A3]/30'
+            }`}
           >
-            {profileHidden ? (
-              <Eye className="w-6 h-6" />
-            ) : (
-              <X className="w-7 h-7" strokeWidth={2.75} />
-            )}
-          </FabCircleButton>
-
-          <div className="flex-1 h-14 min-w-0 rounded-full bg-[#FDF8F3]/95 dark:bg-[#1c1f2e]/95 border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-md flex items-stretch overflow-hidden">
-            {interestArm ? (
-              <>
-                <button
-                  type="button"
-                  onClick={clearInterestArm}
-                  disabled={interactionLoading}
-                  className="flex-1 min-w-0 px-3 text-sm font-semibold text-[#4B5563] dark:text-[#9CA3AF] disabled:opacity-60 active:bg-[#FDF8F3] dark:active:bg-[#252a3f]"
-                >
-                  {armCancel}
-                </button>
-                <span className="w-px self-stretch bg-[#E8DDD4] dark:bg-[#2d3148] my-3" aria-hidden="true" />
-                <button
-                  type="button"
-                  onClick={confirmArmedInterest}
-                  disabled={interactionLoading}
-                  className="flex-[1.35] min-w-0 px-3 text-sm font-semibold text-white disabled:opacity-60"
-                  style={{ background: PRIMARY_BTN_GRADIENT }}
-                >
-                  {interactionLoading
-                    ? (interestArm.nextActive ? armSending : armRemoving)
-                    : interestArm.nextActive
-                      ? armConfirmSend
-                      : armConfirmRevoke}
-                </button>
-              </>
-            ) : interestReceived && !interestSent && !denied ? (
-              <button
-                type="button"
-                onClick={onAcceptInterest}
-                disabled={interactionLoading || blocked || profileHidden}
-                className="flex-1 flex items-center justify-center gap-2 text-[#166534] font-semibold text-[15px] disabled:opacity-60 active:bg-[#F0FDF4]"
-                aria-label="Accept interest"
+            <span
+              className={`mt-0.5 w-9 h-9 rounded-full inline-flex items-center justify-center flex-shrink-0 ${
+                bannerTone === 'deny'
+                  ? 'bg-[#FEE2E2] dark:bg-[#3d1515] text-[#B91C1C] dark:text-[#FCA5A5]'
+                  : bannerTone === 'revoke'
+                    ? 'bg-[#FEF3C7] dark:bg-[#3d2e12] text-[#B45309] dark:text-[#FBBF24]'
+                    : bannerTone === 'accept'
+                      ? 'bg-[#DCFCE7] dark:bg-[#163022] text-[#15803D] dark:text-[#86EFAC]'
+                      : 'bg-[#F3E8EC] dark:bg-[#2a1a22] text-[#6B1428] dark:text-[#E8D5A3]'
+              }`}
+            >
+              {bannerTone === 'deny' || bannerTone === 'revoke' ? (
+                <AlertTriangle className="w-[18px] h-[18px]" strokeWidth={2.25} aria-hidden="true" />
+              ) : bannerTone === 'accept' ? (
+                <Check className="w-[18px] h-[18px]" strokeWidth={2.5} aria-hidden="true" />
+              ) : (
+                <Handshake className="w-[18px] h-[18px]" strokeWidth={2.25} aria-hidden="true" />
+              )}
+            </span>
+            <div className="min-w-0 flex-1 pt-0.5">
+              <p
+                className={`text-[15px] font-semibold leading-snug ${
+                  bannerTone === 'deny'
+                    ? 'text-[#991B1B] dark:text-[#FECACA]'
+                    : bannerTone === 'revoke'
+                      ? 'text-[#92400E] dark:text-[#FDE68A]'
+                      : bannerTone === 'accept'
+                        ? 'text-[#166534] dark:text-[#BBF7D0]'
+                        : 'text-[#3D0F1A] dark:text-[#F5E6C8]'
+                }`}
               >
-                <Check className="w-5 h-5" />
-                Accept interest
-              </button>
-            ) : showMessageAction ? (
-              <button
-                type="button"
-                onClick={onMessage}
-                className="flex-1 flex items-center justify-center gap-2 font-semibold text-[15px] text-white"
-                style={{ background: PRIMARY_BTN_GRADIENT }}
-                aria-label="Send message"
+                {bannerTitle}
+              </p>
+              <p
+                className={`text-[13px] leading-snug mt-1 ${
+                  bannerTone === 'deny'
+                    ? 'text-[#B91C1C] dark:text-[#FCA5A5]/90'
+                    : bannerTone === 'revoke'
+                      ? 'text-[#A16207] dark:text-[#E8D5A3]/90'
+                      : bannerTone === 'accept'
+                        ? 'text-[#15803D] dark:text-[#86EFAC]/90'
+                        : 'text-[#5C4033] dark:text-[#c8c9d8]'
+                }`}
               >
-                <MessageCircle className="w-5 h-5 flex-shrink-0" />
-                Message
-              </button>
-            ) : (
-              <InterestSendButton
-                onClick={onToggleInterest}
-                disabled={interactionLoading || blocked || profileHidden || interestDenied}
-                pulseKey={interestPulseKey}
-                className={interestSent ? 'text-[#166534]' : 'text-white'}
-                style={interestSent ? undefined : { background: PRIMARY_BTN_GRADIENT }}
-                ariaLabel={interestSent ? (interestAccepted ? 'Matched' : 'Interest sent') : 'Send interest'}
-              >
-                <Handshake className="w-5 h-5 flex-shrink-0" />
-                <span className="truncate">
-                  {interestSent ? (interestAccepted ? 'Matched' : 'Interest sent') : 'Send interest'}
-                </span>
-              </InterestSendButton>
-            )}
+                {bannerBody}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={clearInterestArm}
+              className={`min-h-[40px] px-3 rounded-full text-[13px] font-semibold flex-shrink-0 ${
+                bannerIsCaution
+                  ? bannerTone === 'deny'
+                    ? 'text-[#991B1B] dark:text-[#FECACA] hover:bg-[#FEE2E2]/80 dark:hover:bg-[#3d1515]'
+                    : 'text-[#92400E] dark:text-[#FDE68A] hover:bg-[#FEF3C7]/80 dark:hover:bg-[#3d2e12]'
+                  : bannerTone === 'accept'
+                    ? 'text-[#166534] dark:text-[#BBF7D0] hover:bg-[#DCFCE7]/80 dark:hover:bg-[#163022]'
+                    : 'text-[#6B1428] dark:text-[#E8D5A3] hover:bg-[#F3E8EC]/80 dark:hover:bg-[#2a1a22]'
+              }`}
+            >
+              {bannerActionLabel}
+            </button>
           </div>
+        ) : null}
 
-          <FabCircleButton
-            onClick={onOpenMore}
-            ariaLabel={moreLabel}
-            className="text-[#374151] dark:text-[#9CA3AF]"
-          >
-            <EllipsisVertical className="w-5 h-5" />
-          </FabCircleButton>
+        <div
+          className={`flex items-center gap-3 ${profileHidden ? 'justify-between' : 'justify-end'}`}
+          style={{ minHeight: FAB_RING_PX }}
+        >
+          {profileHidden ? (
+            <FabCircleButton
+              onClick={onUnhideProfile}
+              disabled={hideProfileDisabled}
+              ariaLabel="Unhide profile"
+              className="text-[#374151] dark:text-[#9CA3AF]"
+            >
+              <Eye className={FAB_ACTION_ICON} />
+            </FabCircleButton>
+          ) : null}
+
+          <div className="flex items-center gap-3">
+            {pendingIncoming && onDenyInterest ? (
+              <InterestCircleButton
+                onClick={handleDenyClick}
+                disabled={interactionLoading || blocked || profileHidden}
+                ariaLabel={denyAriaLabel}
+                arming={isDenying}
+                armKey={interestArm?.armKey || 0}
+                armDurationMs={armDurationMs}
+                className="bg-[#FDF8F3]/95 dark:bg-[#1c1f2e]/95 text-[#B91C1C] border border-[#FECACA] dark:border-[#7f1d1d]/60 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+              >
+                <Ban className={FAB_ACTION_ICON} />
+              </InterestCircleButton>
+            ) : null}
+
+            <InterestCircleButton
+              onClick={handleInterestClick}
+              disabled={interactionLoading || blocked || profileHidden}
+              pulseKey={interestPulseKey}
+              ariaLabel={interestLabel}
+              arming={interestArming}
+              armKey={interestArm?.armKey || 0}
+              armDurationMs={armDurationMs}
+              className={
+                pendingIncoming
+                  ? 'bg-[#22C55E] text-white'
+                  : !interestArming && interestSent
+                    ? 'bg-[#22C55E] text-white'
+                    : 'text-white'
+              }
+              style={
+                pendingIncoming || (!interestArming && interestSent)
+                  ? undefined
+                  : { background: PRIMARY_BTN_GRADIENT }
+              }
+            >
+              {pendingIncoming ? (
+                <Check className={FAB_ACTION_ICON} />
+              ) : (
+                <Handshake className={FAB_ACTION_ICON} />
+              )}
+            </InterestCircleButton>
+
+            {showMessage ? (
+              <FabCircleButton
+                onClick={onMessage}
+                disabled={messageDisabled}
+                ariaLabel="Send message"
+                className="text-[#6B1428] dark:text-[#E8D5A3] border-[#6B1428]/35 dark:border-[#E8D5A3]/40"
+              >
+                <MessageCircle className={FAB_ACTION_ICON} />
+              </FabCircleButton>
+            ) : null}
+          </div>
         </div>
       </div>
     </div>

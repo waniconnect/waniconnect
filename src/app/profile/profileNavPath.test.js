@@ -3,6 +3,7 @@ import {
   decodeProfileIdToken,
   encodeProfileIdToken,
   extractProfileIdFromSlugParam,
+  resolveSelectedProfileId,
   slugifyProfileName,
 } from './profileNavPath';
 
@@ -28,5 +29,34 @@ describe('profileNavPath (Phase 6 deep links)', () => {
   it('extracts bare ids and empty view', () => {
     expect(extractProfileIdFromSlugParam('view')).toBe('');
     expect(extractProfileIdFromSlugParam('cuid_only')).toBe('cuid_only');
+  });
+
+  it('prefers URL-embedded id over stale location.state', () => {
+    const path = buildProfilePath('Atharva Wani', 'profile_from_url');
+    const slug = path.replace('/profile/', '');
+    expect(
+      resolveSelectedProfileId({
+        routeSlug: slug,
+        stateProfileId: 'stale_from_notification',
+        fallbackId: 'ctx_fallback',
+      }),
+    ).toBe('profile_from_url');
+  });
+
+  it('falls back to state then ctx when URL has no id', () => {
+    expect(
+      resolveSelectedProfileId({
+        routeSlug: 'atharva-wani',
+        stateProfileId: 'from_state',
+        fallbackId: 'ctx',
+      }),
+    ).toBe('from_state');
+    expect(
+      resolveSelectedProfileId({
+        routeSlug: 'view',
+        stateProfileId: '',
+        fallbackId: 'ctx',
+      }),
+    ).toBe('ctx');
   });
 });

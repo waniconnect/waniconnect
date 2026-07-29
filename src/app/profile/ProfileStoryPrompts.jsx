@@ -82,7 +82,7 @@ export function ProfileAboutStoryPrompt({
               onClick={() => setExpanded((v) => !v)}
               className="mt-3 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-sm"
             >
-              {expanded ? 'Show less' : 'View more'}
+              {expanded ? 'Show less' : 'Read more ↓'}
             </button>
           ) : null}
         </>
@@ -157,6 +157,7 @@ export function ProfileStoryPromptStack({
   kuldevi,
   bloodGroup,
   height,
+  complexion,
   onOpenAstro,
   onJumpToPreferences,
 }) {
@@ -179,6 +180,7 @@ export function ProfileStoryPromptStack({
         kuldevi={kuldevi}
         bloodGroup={bloodGroup}
         height={height}
+        complexion={complexion}
         showAstroLink={!isOwnProfile}
         onOpenAstro={onOpenAstro}
       />

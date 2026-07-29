@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   BadgeCheck, BookmarkPlus, Briefcase, Camera, ChevronLeft, ChevronRight,
-  GraduationCap, MapPin, RotateCcw, Settings, Share2, UserPen,
+  EllipsisVertical, GraduationCap, MapPin, RotateCcw, Settings, UserPen,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
@@ -39,10 +39,10 @@ export function ProfilePhotoHero({
   canRewind = false,
   onBack = null,
   onPhotoOpen = null,
-  onShare = null,
+  onOpenMore = null,
   onShortlist = null,
   shortlisted = false,
-  shareDisabled = false,
+  moreDisabled = false,
   shortlistDisabled = false,
   isOwnProfile = false,
   onEdit = null,
@@ -290,15 +290,15 @@ export function ProfilePhotoHero({
                       <BookmarkPlus className="w-5 h-5" />
                     </button>
                   ) : null}
-                  {onShare ? (
+                  {onOpenMore ? (
                     <button
                       type="button"
-                      onClick={(e) => { e.stopPropagation(); onShare(); }}
-                      disabled={shareDisabled}
-                      aria-label="Share profile"
+                      onClick={(e) => { e.stopPropagation(); onOpenMore(); }}
+                      disabled={moreDisabled}
+                      aria-label="More options"
                       className={frostBtn}
                     >
-                      <Share2 className="w-5 h-5" />
+                      <EllipsisVertical className="w-5 h-5" />
                     </button>
                   ) : null}
                 </>

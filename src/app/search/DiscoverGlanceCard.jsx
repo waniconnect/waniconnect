@@ -1,13 +1,14 @@
+import { useEffect, useId, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   BadgeCheck,
+  Ban,
   BookmarkPlus,
   Briefcase,
-  ChevronRight,
+  Check,
+  Eye,
   Handshake,
-  Lock,
   MapPin,
-  Share2,
   ShieldAlert,
   X,
 } from 'lucide-react';
@@ -16,23 +17,123 @@ import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
 import {
   canShowProfilePhotos,
   formatCompactPresenceLabel,
+  INTEREST_ARM_MS,
 } from '../profile/profileViewModel';
 
 const PRIMARY_BTN = 'linear-gradient(135deg, #6B1428, #8B2540)';
-const INTEREST_ARM_MS = 4000;
 
 const actionCircle =
-  'h-[48px] w-[48px] sm:h-[52px] sm:w-[52px] rounded-full bg-white dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_4px_16px_rgba(0,0,0,0.10)] inline-flex items-center justify-center disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] active:scale-[0.96] transition-transform';
-
-const shareBtn =
-  'h-10 w-10 sm:h-11 sm:w-11 rounded-full inline-flex items-center justify-center flex-shrink-0 text-[#4A0D1C] dark:text-[#e8e9f3] hover:bg-black/5 dark:hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] active:scale-[0.96] transition-transform';
+  'h-[44px] w-[44px] sm:h-[48px] sm:w-[48px] rounded-full bg-white dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_4px_16px_rgba(0,0,0,0.10)] inline-flex items-center justify-center disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] active:scale-[0.96] transition-transform';
 
 const metaRow =
   'mt-1 text-[13px] sm:text-[14px] text-[#7A5C20] dark:text-[#8b8fa8] leading-snug flex items-center gap-1.5 min-w-0';
 
 /**
- * Discover glance: photo on top (corner badges), name + work/location below.
- * Explicit “View full profile” for clarity (esp. older family users).
+ * Rounded pill with Instagram-style progress stroke around the perimeter while arming.
+ * Tap again while arming cancels (parent handles via onClick).
+ */
+function InterestArmPill({
+  onClick,
+  disabled = false,
+  arming = false,
+  armKey = 0,
+  armDurationMs = INTEREST_ARM_MS,
+  className = '',
+  style,
+  ariaLabel,
+  grow = true,
+  children,
+}) {
+  const wrapRef = useRef(null);
+  const gradId = useId().replace(/:/g, '');
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const stroke = 3;
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const apply = () => setBox({ w: el.offsetWidth, h: el.offsetHeight });
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const rx = Math.max(0, box.h / 2 - stroke / 2);
+  const rw = Math.max(0, box.w - stroke);
+  const rh = Math.max(0, box.h - stroke);
+
+  return (
+    <div
+      ref={wrapRef}
+      className={`relative min-w-0 ${grow ? 'flex-1' : 'flex-none'}`}
+      style={{ minHeight: box.h || undefined }}
+    >      {arming && box.w > 0 && box.h > 0 ? (
+        <svg
+          className="absolute inset-0 pointer-events-none overflow-visible"
+          width={box.w}
+          height={box.h}
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id={`pill-arm-grad-${gradId}`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#FACC15" />
+              <stop offset="30%" stopColor="#F97316" />
+              <stop offset="60%" stopColor="#EC4899" />
+              <stop offset="100%" stopColor="#A855F7" />
+            </linearGradient>
+          </defs>
+          <rect
+            x={stroke / 2}
+            y={stroke / 2}
+            width={rw}
+            height={rh}
+            rx={rx}
+            ry={rx}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={stroke}
+            className="text-[#E8DDD4] dark:text-[#2d3148]"
+            opacity={0.9}
+          />
+          <motion.rect
+            key={`pill-arm-${armKey}`}
+            x={stroke / 2}
+            y={stroke / 2}
+            width={rw}
+            height={rh}
+            rx={rx}
+            ry={rx}
+            fill="none"
+            stroke={`url(#pill-arm-grad-${gradId})`}
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            pathLength={100}
+            strokeDasharray={100}
+            initial={{ strokeDashoffset: 100 }}
+            animate={{ strokeDashoffset: 0 }}
+            transition={{ duration: Math.max(armDurationMs, 1) / 1000, ease: 'linear' }}
+          />
+        </svg>
+      ) : null}
+
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={disabled}
+        aria-label={ariaLabel}
+        aria-busy={arming || undefined}
+        style={style}
+        className={`relative z-[1] ${grow ? 'w-full' : 'w-auto'} h-[44px] sm:h-[48px] rounded-full text-[13px] sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-60 active:scale-[0.98] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] ${className}`}
+      >
+        {children}
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Discover glance: photo on top, name + age + verification, work/location, action pills.
  * variant="home" embeds the same details in a compact Home “Today’s pick” card.
  */
 export function DiscoverGlanceCard({
@@ -46,12 +147,10 @@ export function DiscoverGlanceCard({
   interestArm = null,
   variant = 'feed',
   onOpen,
-  onShare,
   onArmInterest,
-  onConfirmInterest,
+  onArmAcceptInterest,
+  onArmDenyInterest,
   onClearInterestArm,
-  onAcceptInterest,
-  onDenyInterest,
   onToggleShortlist,
   onHide,
 }) {
@@ -64,6 +163,7 @@ export function DiscoverGlanceCard({
   });
 
   const armed = interestArm?.id === match.id;
+  const armAction = armed ? interestArm.action : null;
   const occupation = String(match.occupation || '').trim();
   const companyName = String(match.companyName || '').trim();
   const workLine = [occupation, companyName].filter(Boolean).join(' · ');
@@ -76,15 +176,47 @@ export function DiscoverGlanceCard({
     lastSeenAt: match.showLastSeen ? match.lastSeenAt : null,
   });
   const hasCompat = typeof match.compatibility === 'number';
+  const photoCount = Number(match.photoCount) > 0
+    ? Number(match.photoCount)
+    : (match.photo ? 1 : 0);
   const pendingIncoming =
-    Boolean(match.interestReceived) && !Boolean(match.interestSent) && !Boolean(match.denied);
+    Boolean(match.interestReceived) && !Boolean(match.interestSent);
   const interestAccepted = Boolean(match.interestSent) && Boolean(match.interestReceived);
 
-  const handleShareClick = (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    if (onShare) onShare();
-    else onOpen?.();
+  const interestArming = armed && (armAction === 'send' || armAction === 'revoke' || armAction === 'accept');
+  const denyArming = armed && armAction === 'deny';
+
+  const armHint = !armed
+    ? null
+    : armAction === 'deny'
+      ? 'Denying interest… tap Deny again to cancel'
+      : armAction === 'accept'
+        ? 'Accepting interest… tap again to cancel'
+        : armAction === 'revoke'
+          ? 'Removing interest… tap again to cancel'
+          : 'Sending interest request… tap again to cancel';
+
+  const handleInterestClick = () => {
+    if (interestPending) return;
+    if (armed) {
+      onClearInterestArm?.();
+      return;
+    }
+    if (pendingIncoming) {
+      onArmAcceptInterest?.();
+      return;
+    }
+    onArmInterest?.();
+  };
+
+  const handleDenyClick = () => {
+    if (interestPending) return;
+    if (denyArming) {
+      onClearInterestArm?.();
+      return;
+    }
+    if (armed) onClearInterestArm?.();
+    onArmDenyInterest?.();
   };
 
   return (
@@ -96,7 +228,6 @@ export function DiscoverGlanceCard({
           : 'relative w-full h-full shrink-0 snap-start snap-always flex flex-col overflow-hidden bg-[#F7F3EE] dark:bg-[#141726] px-4 pt-2 pb-1.5'
       }
     >
-      {/* Photo on top — badges on corners */}
       <button
         type="button"
         onClick={onOpen}
@@ -105,7 +236,7 @@ export function DiscoverGlanceCard({
             ? 'relative w-full aspect-[4/5] max-h-[340px] overflow-hidden rounded-[20px] bg-[#E8DDD4] dark:bg-[#1c1f2e] shadow-[0_8px_24px_rgba(74,13,28,0.10)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.35)] text-left'
             : 'relative w-full flex-1 min-h-[160px] overflow-hidden rounded-[22px] bg-[#E8DDD4] dark:bg-[#1c1f2e] shadow-[0_10px_32px_rgba(74,13,28,0.10)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.35)] text-left'
         }
-        aria-label={`View ${displayName}'s full profile`}
+        aria-label={`Open ${displayName}'s profile`}
       >
         {canShowPhoto ? (
           match.photo ? (
@@ -119,7 +250,7 @@ export function DiscoverGlanceCard({
           )
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center px-6 bg-[#F3E7D3] dark:bg-[#2a2418]">
-            <Lock className="w-7 h-7 text-[#9A6B2F] dark:text-[#E8D5A3] mb-2" />
+            <Handshake className="w-7 h-7 text-[#9A6B2F] dark:text-[#E8D5A3] mb-2" />
             <p className="text-sm font-semibold text-[#6B5344] dark:text-[#E8D5A3] text-center">
               Photos unlock on mutual interest
             </p>
@@ -143,17 +274,6 @@ export function DiscoverGlanceCard({
           </span>
         ) : null}
 
-        <span
-          className="absolute top-3 right-3 z-10 inline-flex items-center justify-center drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]"
-          aria-label={match.verified ? 'Verified' : 'Not verified'}
-        >
-          {match.verified ? (
-            <BadgeCheck className="w-8 h-8 text-white fill-[#22C55E]" strokeWidth={2} aria-hidden="true" />
-          ) : (
-            <ShieldAlert className="w-8 h-8 text-white fill-[#EF4444]" strokeWidth={2} aria-hidden="true" />
-          )}
-        </span>
-
         {showPresence ? (
           <span
             className={`absolute bottom-3 left-3 z-10 inline-flex items-center gap-1.5 h-7 max-w-[70%] rounded-full px-2.5 text-xs font-medium whitespace-nowrap backdrop-blur-sm ${
@@ -171,30 +291,48 @@ export function DiscoverGlanceCard({
           </span>
         ) : null}
 
-        {total > 1 ? (
-          <span className="absolute bottom-3 right-3 z-10 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-semibold text-white pointer-events-none">
-            {index + 1}/{total}
+        {canShowPhoto && photoCount > 1 ? (
+          <span
+            className="absolute bottom-3 right-3 z-10 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-semibold text-white pointer-events-none"
+            aria-label={`Photo 1 of ${photoCount}`}
+          >
+            1/{photoCount}
           </span>
         ) : null}
       </button>
 
-      {/* Name + meta below photo */}
       <div className={`shrink-0 ${isHome ? 'mt-3 px-0.5' : 'mt-2.5'}`}>
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={onOpen} className="min-w-0 flex-1 text-left">
-            <h2 className={`${isHome ? 'text-[1.25rem] sm:text-[1.4rem]' : 'text-[1.4rem] sm:text-[1.65rem]'} font-semibold text-[#4A0D1C] dark:text-[#e8e9f3] leading-[1.15] tracking-tight truncate`}>
-              {displayName}{match.age != null ? `, ${match.age}` : ''}
+        <button type="button" onClick={onOpen} className="w-full text-left">
+          <div className="flex items-center gap-2 min-w-0">
+            <h2 className={`${isHome ? 'text-[1.25rem] sm:text-[1.4rem]' : 'text-[1.4rem] sm:text-[1.65rem]'} font-semibold text-[#4A0D1C] dark:text-[#e8e9f3] leading-[1.15] tracking-tight truncate min-w-0`}>
+              {displayName}
+              {match.age != null ? (
+                <>
+                  {', '}
+                  <span className="tabular-nums">{match.age}</span>
+                </>
+              ) : null}
             </h2>
-          </button>
-          <button
-            type="button"
-            onClick={handleShareClick}
-            className={`${shareBtn} relative z-10`}
-            aria-label="Share profile"
-          >
-            <Share2 className="w-5 h-5" strokeWidth={2} />
-          </button>
-        </div>
+            <span
+              className="flex-shrink-0 self-center"
+              aria-label={match.verified ? 'Verified' : 'Not verified'}
+            >
+              {match.verified ? (
+                <BadgeCheck
+                  className="w-[2.15rem] h-[2.15rem] text-white fill-[#22C55E]"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+              ) : (
+                <ShieldAlert
+                  className="w-[2.15rem] h-[2.15rem] text-white fill-[#EF4444]"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+              )}
+            </span>
+          </div>
+        </button>
 
         {workLine ? (
           <p className={metaRow}>
@@ -209,137 +347,122 @@ export function DiscoverGlanceCard({
             <span className="truncate">{location}</span>
           </p>
         ) : null}
-
-        {/* Plain-language open cue — helps elders know the photo/name open the full profile */}
-        <button
-          type="button"
-          onClick={onOpen}
-          className="mt-1.5 inline-flex items-center gap-0.5 min-h-[36px] text-[14px] font-semibold text-[#6B1428] dark:text-[#E8D5A3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-md"
-        >
-          View full profile
-          <ChevronRight className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
-        </button>
       </div>
 
-      {/* Actions */}
-      <div className={`shrink-0 ${isHome ? 'mt-3' : 'mt-2'} flex items-center gap-2.5`}>
+      {armHint ? (
+        <p className="shrink-0 mt-2 text-[12px] font-medium text-[#6B1428] dark:text-[#E8D5A3] leading-snug" role="status" aria-live="polite">
+          {armHint}
+        </p>
+      ) : null}
+
+      <div className={`shrink-0 ${isHome ? 'mt-3' : 'mt-2'} flex items-center justify-between gap-3`}>
         {match.skipped ? (
           <button
             type="button"
             disabled={skipPending}
             onClick={onHide}
-            className="flex-1 min-h-[48px] sm:min-h-[52px] rounded-full text-sm font-semibold border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] text-[#4A0D1C] dark:text-[#e8e9f3]"
+            className="flex-1 min-h-[44px] sm:min-h-[48px] rounded-full text-sm font-semibold border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] text-[#4A0D1C] dark:text-[#e8e9f3] inline-flex items-center justify-center gap-2"
           >
+            <Eye className="w-5 h-5" />
             Unhide profile
           </button>
         ) : (
           <>
             <button
               type="button"
-              disabled={skipPending}
+              disabled={skipPending || armed}
               onClick={onHide}
               aria-label="Hide profile"
-              className={`${actionCircle} text-[#6B7280] dark:text-[#9CA3AF]`}
+              className={`${actionCircle} text-[#6B7280] dark:text-[#9CA3AF] flex-shrink-0`}
             >
               <X className="w-5 h-5" strokeWidth={2} />
             </button>
 
-            <button
-              type="button"
-              disabled={shortlistPending}
-              onClick={onToggleShortlist}
-              aria-label={match.shortlisted ? 'Remove shortlist' : 'Shortlist'}
-              className={`${actionCircle} ${
-                match.shortlisted
-                  ? 'border-[#F59E0B] text-[#F59E0B] bg-[#F59E0B15]'
-                  : 'text-[#F59E0B]'
-              }`}
-            >
-              <BookmarkPlus className="w-5 h-5" strokeWidth={2} />
-            </button>
-
-            {pendingIncoming ? (
-              <>
-                <button
-                  type="button"
-                  disabled={interestPending}
-                  onClick={onDenyInterest}
-                  className="min-h-[48px] sm:min-h-[52px] px-3 rounded-full text-sm font-semibold border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] text-[#6B7280] dark:text-[#9CA3AF]"
-                >
-                  Deny
-                </button>
-                <button
-                  type="button"
-                  disabled={interestPending}
-                  onClick={onAcceptInterest}
-                  className={`flex-1 h-[48px] sm:h-[52px] rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2 text-white shadow-[0_8px_22px_rgba(107,20,40,0.22)] ${
-                    interestPending ? 'opacity-60' : 'active:scale-[0.98]'
-                  }`}
-                  style={{ background: PRIMARY_BTN }}
-                >
-                  <Handshake className="w-5 h-5" strokeWidth={2} />
-                  {interestPending ? 'Accepting…' : 'Accept interest'}
-                </button>
-              </>
-            ) : armed ? (
-              <div className="flex-1 flex h-[48px] sm:h-[52px] rounded-full overflow-hidden border border-[#6B1428]/30 dark:border-[#E8D5A3]/25">
-                <button
-                  type="button"
-                  disabled={interestPending}
-                  onClick={onClearInterestArm}
-                  className="w-12 flex items-center justify-center bg-[#F3EDE6] dark:bg-[#252a3f]"
-                  aria-label="Cancel"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  disabled={interestPending}
-                  onClick={onConfirmInterest}
-                  className="relative flex-1 text-sm font-semibold text-white overflow-hidden"
-                  style={{ background: PRIMARY_BTN }}
-                >
-                  <span className="relative z-10 inline-flex items-center gap-1.5 justify-center">
-                    <Handshake className="w-4 h-4" />
-                    {interestPending
-                      ? (interestArm.nextActive ? 'Sending…' : 'Removing…')
-                      : interestArm.nextActive
-                        ? 'Confirm'
-                        : 'Remove'}
-                  </span>
-                  {!interestPending ? (
-                    <motion.span
-                      key={`arm-${match.id}-${interestArm.nextActive}`}
-                      className="absolute bottom-0 left-0 h-1 bg-white/45"
-                      initial={{ width: '100%' }}
-                      animate={{ width: '0%' }}
-                      transition={{ duration: INTEREST_ARM_MS / 1000, ease: 'linear' }}
-                    />
-                  ) : null}
-                </button>
-              </div>
-            ) : (
+            <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
-                disabled={interestPending}
-                onClick={onArmInterest}
-                className={`flex-1 h-[48px] sm:h-[52px] rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2 ${
-                  match.interestSent
-                    ? 'border border-[#22C55E]/35 bg-[#ECFDF3] dark:bg-[#163227] text-[#166534] dark:text-[#86EFAC]'
-                    : 'text-white shadow-[0_8px_22px_rgba(107,20,40,0.22)]'
-                } ${interestPending ? 'opacity-60' : 'active:scale-[0.98]'}`}
-                style={match.interestSent ? undefined : { background: PRIMARY_BTN }}
+                disabled={shortlistPending || armed}
+                onClick={onToggleShortlist}
+                aria-label={match.shortlisted ? 'Remove shortlist' : 'Shortlist'}
+                className={`${actionCircle} flex-shrink-0 ${
+                  match.shortlisted
+                    ? 'border-[#F59E0B] text-[#F59E0B] bg-[#F59E0B15]'
+                    : 'text-[#F59E0B]'
+                }`}
               >
-                <Handshake className="w-5 h-5" strokeWidth={2} />
-                {interestPending
-                  ? 'Updating…'
-                  : interestAccepted
-                    ? 'Interest accepted'
-                    : match.interestSent
-                      ? 'Interest sent'
-                      : 'Send interest'}
+                <BookmarkPlus className="w-5 h-5" strokeWidth={2} />
               </button>
-            )}
+
+              {pendingIncoming ? (
+                <>
+                  <InterestArmPill
+                    onClick={handleDenyClick}
+                    disabled={interestPending}
+                    arming={denyArming}
+                    armKey={interestArm?.armKey || 0}
+                    armDurationMs={INTEREST_ARM_MS}
+                    grow={false}
+                    ariaLabel={denyArming ? 'Denying interest… tap to cancel' : 'Deny interest'}
+                    className="min-w-[5.25rem] px-3.5 bg-white dark:bg-[#1c1f2e] border border-[#FECACA] dark:border-[#7f1d1d]/60 text-[#B91C1C]"
+                  >
+                    <Ban className="w-[18px] h-[18px]" strokeWidth={2} />
+                    Deny
+                  </InterestArmPill>
+                  <InterestArmPill
+                    onClick={handleInterestClick}
+                    disabled={interestPending}
+                    arming={interestArming && armAction === 'accept'}
+                    armKey={interestArm?.armKey || 0}
+                    armDurationMs={INTEREST_ARM_MS}
+                    grow={false}
+                    ariaLabel={
+                      armAction === 'accept'
+                        ? 'Accepting interest… tap to cancel'
+                        : 'Accept interest'
+                    }
+                    className="min-w-[8.5rem] px-3.5 bg-[#22C55E] text-white shadow-[0_8px_22px_rgba(34,197,94,0.28)]"
+                  >
+                    <Check className="w-[18px] h-[18px]" strokeWidth={2.5} />
+                    {interestPending ? 'Accepting…' : 'Accept'}
+                  </InterestArmPill>
+                </>
+              ) : (
+                <InterestArmPill
+                  onClick={handleInterestClick}
+                  disabled={interestPending}
+                  arming={interestArming && (armAction === 'send' || armAction === 'revoke')}
+                  armKey={interestArm?.armKey || 0}
+                  armDurationMs={INTEREST_ARM_MS}
+                  grow={false}
+                  ariaLabel={
+                    interestArming
+                      ? (armAction === 'revoke'
+                        ? 'Removing interest… tap to cancel'
+                        : 'Sending interest… tap to cancel')
+                      : interestAccepted
+                        ? 'Interest accepted'
+                        : match.interestSent
+                          ? 'Interest sent'
+                          : 'Send interest'
+                  }
+                  className={
+                    match.interestSent
+                      ? 'min-w-[8.75rem] px-3.5 border border-[#22C55E]/35 bg-[#ECFDF3] dark:bg-[#163227] text-[#166534] dark:text-[#86EFAC]'
+                      : 'min-w-[8.75rem] px-3.5 text-white shadow-[0_8px_22px_rgba(107,20,40,0.22)]'
+                  }
+                  style={match.interestSent ? undefined : { background: PRIMARY_BTN }}
+                >
+                  <Handshake className="w-[18px] h-[18px]" strokeWidth={2} />
+                  {interestPending
+                    ? (armAction === 'revoke' ? 'Removing…' : 'Sending…')
+                    : interestAccepted
+                      ? 'Matched'
+                      : match.interestSent
+                        ? 'Interest sent'
+                        : 'Send interest'}
+                </InterestArmPill>
+              )}
+            </div>
           </>
         )}
       </div>

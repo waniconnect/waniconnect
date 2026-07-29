@@ -148,12 +148,54 @@ export const FAVOURITE_TRAVEL_OPTIONS = [
 ];
 
 export const PARTNER_PREFERENCE_OPTIONS = [
-  'Suitable', 'Compatible', 'Graduate', 'Post Graduate',
-  'Highly Educated', 'Cultured', 'Educated', 'Job Oriented',
-  'Friendly', 'Sociable', 'Amiable', 'Conformist',
-  'Homely', 'Traditional', 'Modern', 'Independent',
-  'Family-Oriented', 'Career-Oriented', 'Caring & Supportive',
-  'Spiritual', 'Open-Minded', 'Other',
+  'Suitable', 'Compatible', 'Conformist',
+  'Caring & Supportive', 'Friendly', 'Open-Minded', 'Humble', 'Respectful',
+  'Mature', 'Responsible', 'Calm', 'Patient', 'Positive',
+  'Family-Oriented', 'Traditional', 'Modern', 'Spiritual', 'Cultured',
+  'Independent', 'Career-Oriented', 'Homely',
+  'Well Educated', 'Career Focused', 'Entrepreneurial', 'Professionally Stable',
+  'Active Lifestyle', 'Fitness Conscious', 'Loves Travelling',
+  'Other',
+];
+
+/** Categorised partner expectations (soft “looking for” — not filters). */
+export const PARTNER_EXPECTATION_CATEGORIES = [
+  {
+    id: 'general',
+    label: 'General',
+    max: 3,
+    options: ['Suitable', 'Compatible', 'Conformist'],
+  },
+  {
+    id: 'personality',
+    label: 'Personality',
+    max: 5,
+    options: [
+      'Caring & Supportive', 'Friendly', 'Open-Minded', 'Humble', 'Respectful',
+      'Mature', 'Responsible', 'Calm', 'Patient', 'Positive',
+    ],
+  },
+  {
+    id: 'family',
+    label: 'Family values',
+    max: 3,
+    options: [
+      'Family-Oriented', 'Traditional', 'Modern', 'Spiritual', 'Cultured',
+      'Independent', 'Career-Oriented', 'Homely',
+    ],
+  },
+  {
+    id: 'career',
+    label: 'Education & career',
+    max: 2,
+    options: ['Well Educated', 'Career Focused', 'Entrepreneurial', 'Professionally Stable'],
+  },
+  {
+    id: 'lifestyle',
+    label: 'Lifestyle',
+    max: 3,
+    options: ['Active Lifestyle', 'Fitness Conscious', 'Loves Travelling'],
+  },
 ];
 
 export const EDUCATION_LEVEL_OPTIONS = [

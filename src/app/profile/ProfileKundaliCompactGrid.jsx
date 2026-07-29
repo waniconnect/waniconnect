@@ -1,12 +1,12 @@
 const GUNA_SHORT_LABELS = {
-  'Varna Koot': 'Work',
-  'Vasya Koot': 'Influence',
-  'Tara Koot': 'Destiny',
-  'Yoni Koot': 'Chemistry',
-  'Graha Maitri': 'Affection',
-  'Gana Koot': 'Temperament',
-  'Bhakoot Koot': 'Love',
-  'Nadi Koot': 'Health',
+  'Varna Koot': 'Varna',
+  'Vasya Koot': 'Vasya',
+  'Tara Koot': 'Tara',
+  'Yoni Koot': 'Yoni',
+  'Graha Maitri': 'Maitri',
+  'Gana Koot': 'Gana',
+  'Bhakoot Koot': 'Bhakoot',
+  'Nadi Koot': 'Nadi',
 };
 
 const GUNA_COLORS = [
@@ -65,19 +65,27 @@ export function ProfileKundaliCompactGrid({ kundali }) {
     <div className="grid grid-cols-4 gap-3 sm:grid-cols-4">
       {rows.map((row, idx) => {
         const colors = GUNA_COLORS[idx % GUNA_COLORS.length];
-        const shortLabel = GUNA_SHORT_LABELS[row.guna] || row.areaOfLife || row.guna;
+        const shortLabel = GUNA_SHORT_LABELS[row.guna] || String(row.guna || '').replace(/\s*Koot$/i, '') || row.guna;
+        const subtitle = row.areaOfLife || null;
         const obtained = Number(row.obtainedPoint ?? 0);
         const maximum = Number(row.maximumPoint ?? 0);
 
         return (
-          <div key={row.id || row.guna} className="flex flex-col items-center text-center gap-1">
+          <div
+            key={row.id || row.guna}
+            className="flex flex-col items-center text-center gap-1"
+            title={subtitle ? `${row.guna} — ${subtitle}` : row.guna}
+          >
             <div className="relative flex items-center justify-center" style={{ background: colors.bg, borderRadius: '9999px' }}>
               <GunaRing obtained={obtained} maximum={maximum} color={colors.ring} />
               <span className="absolute text-[10px] font-bold text-[#1A1A1A] tabular-nums">
                 {obtained}/{maximum}
               </span>
             </div>
-            <p className="text-[10px] font-medium text-[#9CA3AF] leading-tight px-0.5">{shortLabel}</p>
+            <p className="text-[10px] font-semibold text-[#4A0D1C] dark:text-[#e8e9f3] leading-tight px-0.5">{shortLabel}</p>
+            {subtitle ? (
+              <p className="text-[9px] text-[#9CA3AF] leading-tight px-0.5 line-clamp-2">{subtitle}</p>
+            ) : null}
           </div>
         );
       })}

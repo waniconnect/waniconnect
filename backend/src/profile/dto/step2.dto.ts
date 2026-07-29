@@ -20,9 +20,19 @@ export class Step2Dto {
   @IsOptional() @IsString() currentCountryOther?: string;
   @IsOptional() @IsString() about?: string;
 
-  // Partner expectations
+  // Partner expectations (soft “looking for” chips — display only)
   @IsOptional() @IsArray() @IsString({ each: true }) expectations?: string[];
   @IsOptional() @IsString() expectationsOther?: string;
+
+  // Partner fit criteria (structured — used for Profile Alignment)
+  @IsOptional() @IsNumber() @Min(18) @Max(80) prefAgeMin?: number;
+  @IsOptional() @IsNumber() @Min(18) @Max(80) prefAgeMax?: number;
+  @IsOptional() @IsString() prefHeightMin?: string;
+  @IsOptional() @IsString() prefHeightMax?: string;
+  @IsOptional() @IsNumber() @Min(0) @Max(1000) prefIncomeMinLpa?: number;
+  @IsOptional() @IsArray() @IsString({ each: true }) prefMaritalStatuses?: string[];
+  @IsOptional() @IsArray() @IsString({ each: true }) prefEducationLevels?: string[];
+  @IsOptional() @IsArray() @IsString({ each: true }) prefLocations?: string[];
 
   // Kundali
   @IsOptional() @IsString() birthName?: string;

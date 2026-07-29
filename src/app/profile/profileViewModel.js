@@ -304,3 +304,15 @@ export function resetInteractionFlags(setters) {
   setters.setInterestDenied?.(false);
   setters.setHidden?.(true);
 }
+
+/** Clear CTA flags when switching profiles (do not force hidden=true). */
+export function clearInteractionFlagsForProfileChange(setters) {
+  setters.setLiked?.(false);
+  setters.setShortlisted?.(false);
+  setters.setInterestSent?.(false);
+  setters.setInterestReceived?.(false);
+  setters.setDenied?.(false);
+  setters.setInterestDenied?.(false);
+  setters.setHidden?.(false);
+  setters.setBlocked?.(false);
+}

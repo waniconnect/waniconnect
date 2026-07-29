@@ -184,6 +184,7 @@ export class NotificationsService {
 				title: content.title,
 				message: content.message,
 				readAt: null,
+				createdAt: new Date(),
 			},
 		});
 
@@ -218,6 +219,20 @@ export class NotificationsService {
 				actorProfileId: actorProfile.id,
 				targetProfileId: input.targetProfileId,
 				type: notificationType,
+			},
+		});
+	}
+
+	/** Drop stale "interest received" rows when the viewer denies that profile. */
+	async clearInterestReceivedFromProfile(input: {
+		recipientUserId: string;
+		actorProfileId: string;
+	}) {
+		await this.prisma.notification.deleteMany({
+			where: {
+				userId: input.recipientUserId,
+				actorProfileId: input.actorProfileId,
+				type: NotificationType.INTEREST_RECEIVED,
 			},
 		});
 	}
@@ -344,10 +359,20 @@ export class NotificationsService {
 	}
 
 	private async findActorProfile(actorUserId: string) {
-		return this.prisma.profile.findFirst({
-			where: {
-				OR: [{ candidateUserId: actorUserId }, { createdByUserId: actorUserId }],
+		const selfProfile = await this.prisma.profile.findFirst({
+			where: { candidateUserId: actorUserId },
+			orderBy: { createdAt: 'desc' },
+			select: {
+				id: true,
+				candidateFullName: true,
 			},
+		});
+		if (selfProfile) {
+			return selfProfile;
+		}
+
+		return this.prisma.profile.findFirst({
+			where: { createdByUserId: actorUserId },
 			orderBy: { createdAt: 'desc' },
 			select: {
 				id: true,

@@ -21,6 +21,7 @@
  * top later using aggregate ProfileInteraction data; it is intentionally not
  * faked here.
  */
+import { PARTNER_EXPECTATION_CATEGORIES } from '../../config/constants';
 
 const norm = (v) => String(v ?? '').trim().toLowerCase();
 
@@ -71,17 +72,7 @@ const EDUCATION_RANK = {
 
 const PREVIOUSLY_MARRIED = new Set(['divorced', 'widowed', 'separated', 'nominal divorce']);
 
-// Which expectation tags we can objectively verify against a profile, and how.
-// Tags that describe unverifiable personality (Homely, Traditional, Caring…) are
-// intentionally excluded rather than guessed.
-const EXPECTATION_CHECKS = {
-  'graduate': (p) => highestEducationRank(p) != null && highestEducationRank(p) >= 5,
-  'educated': (p) => highestEducationRank(p) != null && highestEducationRank(p) >= 5,
-  'post graduate': (p) => highestEducationRank(p) != null && highestEducationRank(p) >= 7,
-  'highly educated': (p) => highestEducationRank(p) != null && highestEducationRank(p) >= 7,
-  'job oriented': (p) => isWorking(p),
-  'career-oriented': (p) => isWorking(p),
-};
+// Soft expectation tags are display-only — not scored against profiles.
 
 // ----- small helpers -------------------------------------------------------
 
@@ -107,10 +98,6 @@ function highestEducationRank(profile) {
     if (r != null && (best == null || r > best)) best = r;
   }
   return best;
-}
-
-function isWorking(profile) {
-  return ['employed', 'business owner', 'self-employed'].includes(norm(profile?.employmentStatus));
 }
 
 function locationParts(profile) {
@@ -270,42 +257,26 @@ function maritalDimension(me, them) {
 }
 
 /**
- * Reciprocal partner-preference (expectations) fit.
- * viewerFit  = how many of `me`'s verifiable expectations `them` satisfies.
- * targetFit  = how many of `them`'s verifiable expectations `me` satisfies.
- * Combined with a harmonic mean so both sides' stated wishes must be met.
+ * Structured partner-fit (saved criteria vs their profile). Soft expectation chips are not scored.
  */
-function preferenceDimension(me, them) {
-  const sideFit = (wants, candidate) => {
-    const tags = Array.isArray(wants) ? wants.map(norm) : [];
-    const checkable = tags.filter((t) => EXPECTATION_CHECKS[t]);
-    if (!checkable.length) return { score: null, met: 0, total: 0 };
-    let met = 0;
-    for (const t of checkable) if (EXPECTATION_CHECKS[t](candidate)) met += 1;
-    return { score: Math.round((met / checkable.length) * 100), met, total: checkable.length };
-  };
-
-  const mine = sideFit(me.expectations, them);
-  const theirs = sideFit(them.expectations, me);
-  const score = harmonic(mine.score, theirs.score);
-  if (score == null) return { score: null, detail: 'No verifiable partner preferences stated.' };
-
-  const score100 = Math.round(score);
-  let detail;
-  if (mine.score != null && theirs.score != null) {
-    detail = `They meet ${mine.met}/${mine.total} of your stated preferences; you meet ${theirs.met}/${theirs.total} of theirs.`;
-  } else if (mine.score != null) {
-    detail = `They meet ${mine.met}/${mine.total} of your stated preferences.`;
-  } else {
-    detail = `You meet ${theirs.met}/${theirs.total} of their stated preferences.`;
+function partnerFitDimension(me, them) {
+  const rows = buildProfileAlignmentRows(me, them);
+  const verifiable = rows.filter((r) => r.verifiable && r.status !== 'unknown');
+  if (!verifiable.length) {
+    return { score: null, detail: 'Set Profile Fit criteria (age, height, income…) to compare.' };
   }
-  return { score: score100, detail };
+  const matched = verifiable.filter((r) => r.status === 'match').length;
+  const score = Math.round((matched / verifiable.length) * 100);
+  return {
+    score,
+    detail: `${matched} of ${verifiable.length} Profile Fit criteria matched.`,
+  };
 }
 
 // ----- public API ----------------------------------------------------------
 
 const DIMENSIONS = [
-  { key: 'preferences', label: 'Partner Preferences', weight: 18, calc: preferenceDimension },
+  { key: 'preferences', label: 'Profile Fit', weight: 18, calc: partnerFitDimension },
   { key: 'lifestyle', label: 'Lifestyle & Habits', weight: 18, calc: lifestyleDimension },
   { key: 'cultural', label: 'Cultural Background', weight: 17, calc: culturalDimension },
   { key: 'education', label: 'Education', weight: 14, calc: educationDimension },
@@ -388,45 +359,260 @@ function fitStatus(score) {
   return score >= 55 ? 'match' : 'miss';
 }
 
-function buildStatedPreferenceRows(them, me) {
-  const tags = Array.isArray(them?.expectations) ? them.expectations : [];
-  const seen = new Set();
-  const rows = [];
+function heightToCm(value) {
+  const raw = String(value ?? '').trim();
+  if (!raw) return null;
+  const asNum = Number(raw);
+  if (Number.isFinite(asNum) && asNum > 50) return asNum;
+  const m = raw.match(/(\d+)\s*'\s*(\d+)/);
+  if (m) return Math.round(Number(m[1]) * 30.48 + Number(m[2]) * 2.54);
+  return null;
+}
 
+function incomeToLpa(profile) {
+  const raw = String(profile?.annualIncome ?? '').trim();
+  if (!raw) return null;
+  const lower = raw.toLowerCase().replace(/,/g, '');
+  const numeric = Number(lower.match(/-?\d+(?:\.\d+)?/)?.[0]);
+  if (!Number.isFinite(numeric)) return null;
+  const markedAsLpa = /\blpa\b|\blakh\b|\blac\b|\blacs\b|\blakhs\b/i.test(lower);
+  const absoluteRupees = !markedAsLpa && Math.abs(numeric) >= 1000;
+  return absoluteRupees ? numeric / 100_000 : numeric;
+}
+
+function profileLocationTokens(profile) {
+  const tokens = new Set();
+  const add = (v) => {
+    const s = norm(v);
+    if (s) tokens.add(s);
+  };
+  add(profile?.currentCity === 'Other' ? profile?.currentCityOther : profile?.currentCity);
+  add(profile?.currentState === 'Other' ? profile?.currentStateOther : profile?.currentState);
+  add(profile?.workCity === 'Other' ? profile?.workCityOther : profile?.workCity);
+  add(profile?.workState === 'Other' ? profile?.workStateOther : profile?.workState);
+  add(profile?.nativePlace);
+  return tokens;
+}
+
+function hasPartnerFitCriteria(profile) {
+  if (!profile) return false;
+  if (profile.prefAgeMin != null || profile.prefAgeMax != null) return true;
+  if (profile.prefHeightMin || profile.prefHeightMax) return true;
+  if (profile.prefIncomeMinLpa != null) return true;
+  if (Array.isArray(profile.prefMaritalStatuses) && profile.prefMaritalStatuses.length) return true;
+  if (Array.isArray(profile.prefEducationLevels) && profile.prefEducationLevels.length) return true;
+  if (Array.isArray(profile.prefLocations) && profile.prefLocations.length) return true;
+  return false;
+}
+
+export { hasPartnerFitCriteria };
+
+function expectationTags(profile) {
+  const tags = Array.isArray(profile?.expectations) ? profile.expectations : [];
+  const seen = new Set();
+  const out = [];
   for (const raw of tags) {
     const value = String(raw || '').trim();
     if (!value || value === 'Other' || seen.has(norm(value))) continue;
     seen.add(norm(value));
-    const checker = EXPECTATION_CHECKS[norm(value)];
-    if (checker) {
-      rows.push({
-        id: `pref-${norm(value)}`,
-        label: 'Stated preference',
-        value,
-        status: me && checker(me) ? 'match' : me ? 'miss' : 'unknown',
-        verifiable: true,
-        group: 'stated',
-      });
-    } else {
-      rows.push({
-        id: `pref-${norm(value)}`,
-        label: 'Stated preference',
-        value,
-        status: 'info',
-        verifiable: false,
-        group: 'stated',
-      });
-    }
+    out.push(value);
+  }
+  return out;
+}
+
+function buildExpectationCompare(me, them) {
+  const mine = expectationTags(me);
+  const theirs = expectationTags(them);
+  const theirSet = new Set(theirs.map(norm));
+  const mySet = new Set(mine.map(norm));
+  const shared = mine.filter((v) => theirSet.has(norm(v)));
+
+  return {
+    mine: mine.map((value) => ({ value, matched: theirSet.has(norm(value)) })),
+    theirs: theirs.map((value) => ({ value, matched: mySet.has(norm(value)) })),
+    shared,
+    notesMine: String(me?.expectationsOther || '').trim() || null,
+    notesTheirs: String(them?.expectationsOther || '').trim() || null,
+  };
+}
+
+function formatAgePref(prefs) {
+  const min = prefs.prefAgeMin != null ? Number(prefs.prefAgeMin) : null;
+  const max = prefs.prefAgeMax != null ? Number(prefs.prefAgeMax) : null;
+  if (min != null && max != null) return min + ' to ' + max;
+  if (min != null) return min + '+';
+  if (max != null) return 'Up to ' + max;
+  return null;
+}
+
+function formatHeightPref(prefs) {
+  const a = prefs.prefHeightMin;
+  const b = prefs.prefHeightMax;
+  if (a && b) return a + ' to ' + b;
+  if (a) return a + '+';
+  if (b) return 'Up to ' + b;
+  return null;
+}
+
+/**
+ * Shaadi-style rows: show owner's preference value; status = does candidate satisfy it.
+ */
+function buildShaadiFitRows(prefsOwner, candidate) {
+  if (!prefsOwner || !candidate || !hasPartnerFitCriteria(prefsOwner)) return [];
+  const rows = [];
+  const prefs = prefsOwner;
+
+  const ageValue = formatAgePref(prefs);
+  if (ageValue) {
+    const age = ageFromDob(candidate.candidateDateOfBirth);
+    const min = prefs.prefAgeMin != null ? Number(prefs.prefAgeMin) : null;
+    const max = prefs.prefAgeMax != null ? Number(prefs.prefAgeMax) : null;
+    const ok = age != null && (min == null || age >= min) && (max == null || age <= max);
+    rows.push({
+      id: 'align-age', label: 'Age', value: ageValue,
+      status: ok ? 'match' : 'miss', verifiable: true, group: 'alignment',
+    });
   }
 
-  const notes = String(them?.expectationsOther || '').trim();
-  if (notes) {
+  const heightValue = formatHeightPref(prefs);
+  if (heightValue) {
+    const h = heightToCm(candidate.height);
+    const min = heightToCm(prefs.prefHeightMin);
+    const max = heightToCm(prefs.prefHeightMax);
+    const ok = h != null && (min == null || h >= min) && (max == null || h <= max);
     rows.push({
-      id: 'pref-notes',
-      label: 'Additional notes',
-      value: notes,
-      status: 'info',
-      verifiable: false,
+      id: 'align-height', label: 'Height', value: heightValue,
+      status: ok ? 'match' : 'miss', verifiable: true, group: 'alignment',
+    });
+  }
+
+  if (prefs.prefIncomeMinLpa != null) {
+    const min = Number(prefs.prefIncomeMinLpa);
+    const lpa = incomeToLpa(candidate);
+    const ok = lpa != null && lpa >= min;
+    rows.push({
+      id: 'align-income', label: 'Annual Income', value: min + '+ LPA',
+      status: ok ? 'match' : 'miss', verifiable: true, group: 'alignment',
+    });
+  }
+
+  if (Array.isArray(prefs.prefMaritalStatuses) && prefs.prefMaritalStatuses.length) {
+    const allowed = new Set(prefs.prefMaritalStatuses.map(norm));
+    const actual = String(candidate.maritalStatus || '').trim();
+    const ok = Boolean(actual && allowed.has(norm(actual)));
+    const shown = ok
+      ? (prefs.prefMaritalStatuses.find((s) => norm(s) === norm(actual)) || prefs.prefMaritalStatuses[0])
+      : prefs.prefMaritalStatuses[0];
+    rows.push({
+      id: 'align-marital', label: 'Marital Status', value: shown,
+      status: ok ? 'match' : 'miss', verifiable: true, group: 'alignment',
+    });
+  }
+
+  if (Array.isArray(prefs.prefEducationLevels) && prefs.prefEducationLevels.length) {
+    const edu = highestEducationLabel(candidate);
+    const rank = highestEducationRank(candidate);
+    const preferredRanks = prefs.prefEducationLevels.map((l) => EDUCATION_RANK[norm(l)]).filter((r) => r != null);
+    const minPref = preferredRanks.length ? Math.min(...preferredRanks) : null;
+    const exact = new Set(prefs.prefEducationLevels.map(norm));
+    const ok = Boolean(edu && (exact.has(norm(edu)) || (minPref != null && rank != null && rank >= minPref)));
+    let shown = prefs.prefEducationLevels[0];
+    if (ok && edu) {
+      const hit = prefs.prefEducationLevels.find((l) => norm(l) === norm(edu));
+      if (hit) shown = hit;
+    }
+    rows.push({
+      id: 'align-education', label: 'Education', value: shown,
+      status: ok ? 'match' : 'miss', verifiable: true, group: 'alignment',
+    });
+  }
+
+  if (Array.isArray(prefs.prefLocations) && prefs.prefLocations.length) {
+    const tokens = profileLocationTokens(candidate);
+    const ok = prefs.prefLocations.some((loc) => tokens.has(norm(loc)));
+    const shown = ok
+      ? (prefs.prefLocations.find((loc) => tokens.has(norm(loc))) || prefs.prefLocations[0])
+      : prefs.prefLocations[0];
+    rows.push({
+      id: 'align-location', label: 'Location', value: shown,
+      status: ok ? 'match' : 'miss', verifiable: true, group: 'alignment',
+    });
+  }
+
+  return rows;
+}
+
+/** @deprecated alias — UI now uses Shaadi single-value rows */
+function buildProfileAlignmentRows(me, them) {
+  // Prefer Shaadi: their prefs vs me. Fallback: my prefs vs them.
+  if (hasPartnerFitCriteria(them)) return buildShaadiFitRows(them, me);
+  if (hasPartnerFitCriteria(me)) return buildShaadiFitRows(me, them);
+  return [];
+}
+
+function buildOwnFitCriteriaRows(profile) {
+  if (!hasPartnerFitCriteria(profile)) return [];
+  const rows = [];
+  const ageValue = formatAgePref(profile);
+  if (ageValue) {
+    rows.push({ id: 'align-age', label: 'Age', value: ageValue, status: 'info', verifiable: false, group: 'alignment' });
+  }
+  const heightValue = formatHeightPref(profile);
+  if (heightValue) {
+    rows.push({ id: 'align-height', label: 'Height', value: heightValue, status: 'info', verifiable: false, group: 'alignment' });
+  }
+  if (profile.prefIncomeMinLpa != null) {
+    rows.push({ id: 'align-income', label: 'Annual Income', value: profile.prefIncomeMinLpa + '+ LPA', status: 'info', verifiable: false, group: 'alignment' });
+  }
+  if (Array.isArray(profile.prefMaritalStatuses) && profile.prefMaritalStatuses.length) {
+    rows.push({ id: 'align-marital', label: 'Marital Status', value: profile.prefMaritalStatuses[0], status: 'info', verifiable: false, group: 'alignment' });
+  }
+  if (Array.isArray(profile.prefEducationLevels) && profile.prefEducationLevels.length) {
+    rows.push({ id: 'align-education', label: 'Education', value: profile.prefEducationLevels[0], status: 'info', verifiable: false, group: 'alignment' });
+  }
+  if (Array.isArray(profile.prefLocations) && profile.prefLocations.length) {
+    rows.push({ id: 'align-location', label: 'Location', value: profile.prefLocations[0], status: 'info', verifiable: false, group: 'alignment' });
+  }
+  return rows;
+}
+
+/** Stated prefs Shaadi-style: their category pick as value; tick if you share it. */
+function buildExpectationRows(me, them) {
+  const mine = expectationTags(me);
+  const theirs = expectationTags(them);
+  const known = new Set();
+  for (const cat of PARTNER_EXPECTATION_CATEGORIES) {
+    for (const opt of cat.options) known.add(norm(opt));
+  }
+
+  const rows = [];
+  for (const cat of PARTNER_EXPECTATION_CATEGORIES) {
+    const optionSet = new Set(cat.options.map(norm));
+    const myTags = mine.filter((t) => optionSet.has(norm(t)));
+    const theirTags = theirs.filter((t) => optionSet.has(norm(t)));
+    if (!theirTags.length) continue;
+    const myNorm = new Set(myTags.map(norm));
+    const shared = theirTags.find((t) => myNorm.has(norm(t)));
+    rows.push({
+      id: 'exp-cat-' + cat.id,
+      label: cat.label,
+      value: shared || theirTags[0],
+      status: shared ? 'match' : 'miss',
+      verifiable: true,
+      group: 'stated',
+    });
+  }
+
+  const theirOther = theirs.filter((t) => !known.has(norm(t)));
+  if (theirOther.length) {
+    const myNorm = new Set(mine.filter((t) => !known.has(norm(t))).map(norm));
+    const shared = theirOther.find((t) => myNorm.has(norm(t)));
+    rows.push({
+      id: 'exp-cat-other',
+      label: 'Other',
+      value: shared || theirOther[0],
+      status: shared ? 'match' : 'miss',
+      verifiable: true,
       group: 'stated',
     });
   }
@@ -434,109 +620,113 @@ function buildStatedPreferenceRows(them, me) {
   return rows;
 }
 
-function buildProfileAlignmentRows(me, them) {
-  if (!me || !them) return [];
-
+function buildOwnExpectationRows(profile) {
+  const mine = expectationTags(profile);
+  if (!mine.length) return [];
+  const known = new Set();
+  for (const cat of PARTNER_EXPECTATION_CATEGORIES) {
+    for (const opt of cat.options) known.add(norm(opt));
+  }
   const rows = [];
-
-  const age = ageDimension(me, them);
-  const aThem = ageFromDob(them.candidateDateOfBirth);
-  if (age.score != null && aThem != null) {
+  for (const cat of PARTNER_EXPECTATION_CATEGORIES) {
+    const optionSet = new Set(cat.options.map(norm));
+    const myTags = mine.filter((t) => optionSet.has(norm(t)));
+    if (!myTags.length) continue;
     rows.push({
-      id: 'align-age',
-      label: 'Age',
-      value: `${aThem} years`,
-      status: fitStatus(age.score),
-      verifiable: true,
-      group: 'alignment',
+      id: 'exp-cat-' + cat.id,
+      label: cat.label,
+      value: myTags[0],
+      status: 'info',
+      verifiable: false,
+      group: 'stated',
     });
   }
-
-  const marital = maritalDimension(me, them);
-  if (marital.score != null && them.maritalStatus) {
+  const myOther = mine.filter((t) => !known.has(norm(t)));
+  if (myOther.length) {
     rows.push({
-      id: 'align-marital',
-      label: 'Marital status',
-      value: String(them.maritalStatus).trim(),
-      status: fitStatus(marital.score),
-      verifiable: true,
-      group: 'alignment',
+      id: 'exp-cat-other',
+      label: 'Other',
+      value: myOther[0],
+      status: 'info',
+      verifiable: false,
+      group: 'stated',
     });
   }
-
-  const commA = norm(me.community);
-  const commB = norm(them.community);
-  if (commA && commB) {
-    rows.push({
-      id: 'align-community',
-      label: 'Community',
-      value: them.community === 'Other' ? (them.communityOther || 'Other') : them.community,
-      status: commA === commB ? 'match' : 'miss',
-      verifiable: true,
-      group: 'alignment',
-    });
-  }
-
-  const mtA = norm(displayMotherTongue(me));
-  const mtB = norm(displayMotherTongue(them));
-  if (mtA && mtB) {
-    rows.push({
-      id: 'align-mother-tongue',
-      label: 'Mother tongue',
-      value: displayMotherTongue(them),
-      status: mtA === mtB ? 'match' : 'miss',
-      verifiable: true,
-      group: 'alignment',
-    });
-  }
-
-  const loc = locationDimension(me, them);
-  const locLabel = displayLocation(them);
-  if (loc.score != null && locLabel) {
-    rows.push({
-      id: 'align-location',
-      label: 'Location',
-      value: locLabel,
-      status: fitStatus(loc.score),
-      verifiable: true,
-      group: 'alignment',
-    });
-  }
-
-  const edu = educationDimension(me, them);
-  const eduLabel = highestEducationLabel(them);
-  if (edu.score != null && eduLabel) {
-    rows.push({
-      id: 'align-education',
-      label: 'Education',
-      value: eduLabel,
-      status: fitStatus(edu.score),
-      verifiable: true,
-      group: 'alignment',
-    });
-  }
-
   return rows;
 }
 
 /**
- * Shaadi-style preference rows: their stated expectations + profile alignment checks.
- * @returns {{ summary: { matched: number, total: number, hasViewer: boolean }, statedRows: object[], alignmentRows: object[], allRows: object[] }}
+ * Profile Fit — Shaadi-style preference checklist.
  */
 export function buildPreferenceMatchRows(me, them) {
-  const statedRows = buildStatedPreferenceRows(them, me);
-  const alignmentRows = buildProfileAlignmentRows(me, them);
-  const verifiable = [...statedRows, ...alignmentRows].filter((r) => r.verifiable);
+  const expectationCompare = buildExpectationCompare(me, them);
+  const isSelf = Boolean(me?.id && them?.id && me.id === them.id);
+
+  // Direction: prefer "their prefs vs you" (Shaadi). Fallback to "your prefs vs them".
+  let alignmentRows;
+  let fitDirection = 'theirs'; // you match their preferences
+  if (isSelf) {
+    alignmentRows = buildOwnFitCriteriaRows(them);
+    fitDirection = 'own';
+  } else if (hasPartnerFitCriteria(them)) {
+    alignmentRows = buildShaadiFitRows(them, me);
+    fitDirection = 'theirs';
+  } else if (hasPartnerFitCriteria(me)) {
+    alignmentRows = buildShaadiFitRows(me, them);
+    fitDirection = 'yours';
+  } else {
+    alignmentRows = [];
+    fitDirection = 'none';
+  }
+
+  const verifiable = alignmentRows.filter((r) => r.verifiable && r.status !== 'unknown');
   const matched = verifiable.filter((r) => r.status === 'match').length;
+
+  const expectationRows = isSelf
+    ? buildOwnExpectationRows(them)
+    : buildExpectationRows(me, them);
+
+  const sharedExpectations = expectationRows.filter((r) => r.status === 'match').length;
+  const expectationTotal = expectationRows.length;
+  const statedNotes = isSelf
+    ? String(them?.expectationsOther || '').trim() || null
+    : String(them?.expectationsOther || '').trim() || null;
+
+  const statedRows = expectationRows.map((row) => ({
+    id: row.id,
+    label: row.label,
+    value: row.value,
+    status: row.status,
+    verifiable: row.verifiable,
+    group: 'stated',
+  }));
+  if (statedNotes) {
+    statedRows.push({
+      id: 'pref-notes',
+      label: 'Additional notes',
+      value: statedNotes,
+      status: 'info',
+      verifiable: false,
+      group: 'stated',
+    });
+  }
 
   return {
     summary: {
-      matched,
-      total: verifiable.length,
+      matched: isSelf ? 0 : matched,
+      total: isSelf ? 0 : verifiable.length,
       hasViewer: Boolean(me),
+      fitDirection,
+      sharedExpectations: isSelf ? 0 : sharedExpectations,
+      expectationTotal,
+      expectationMatched: isSelf ? 0 : sharedExpectations,
     },
     statedRows,
     alignmentRows,
+    expectationRows,
+    expectationCompare: isSelf
+      ? { ...expectationCompare, theirs: expectationCompare.mine, notesTheirs: expectationCompare.notesMine }
+      : expectationCompare,
     allRows: [...statedRows, ...alignmentRows],
   };
 }

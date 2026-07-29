@@ -26,6 +26,7 @@ import {
 	normalizeAllowedValue,
 } from './search.constants';
 import { computeCompatibilityOverall } from './compatibility.util';
+import { normalizeCandidateFullName } from '../interactions/interaction-identity.util';
 
 function getOppositeGender(gender?: string | null): string | null {
 	if (!gender) {
@@ -87,10 +88,11 @@ export class SearchService {
 		});
 
 		const postFiltered = rows.filter((p) => this.passPostFilters(p, query));
+		const deduped = await this.filterShadowedCreatorProfiles(postFiltered);
 		const interactionState = await this.getInteractionState(
 			actor.userId,
 			viewerProfileId,
-			postFiltered.map((profile) => ({
+			deduped.map((profile) => ({
 				id: profile.id,
 				candidateUserId: profile.candidateUserId || null,
 				createdByUserId: profile.createdByUserId || null,
@@ -99,12 +101,12 @@ export class SearchService {
 		const mutualAcceptedIds = await this.getMutualInterestAcceptedProfileIds(
 			actor.userId,
 			viewerProfileId,
-			postFiltered,
+			deduped,
 		);
 
 		// Return both visible and hidden profiles; frontend tabs decide which set to display.
 		// Exclude mutual/accepted chat-ready matches (they appear under Accepted Requests).
-		const mapped = postFiltered
+		const mapped = deduped
 			.filter((p) => !mutualAcceptedIds.has(p.id))
 			.map((p) => {
 			const state = interactionState.get(p.id) || {
@@ -158,6 +160,7 @@ export class SearchService {
 					p.businesses[0]?.businessName ||
 					'',
 				photo: canViewPhoto ? primaryPhotoUrl || fallbackPhotoUrl || '' : '',
+				photoCount: p.photos.filter((x) => x.url?.trim()).length,
 				compatibility,
 				height: p.height || '',
 				gotra: p.gotra || '',
@@ -213,7 +216,11 @@ export class SearchService {
 	private async getMutualInterestAcceptedProfileIds(
 		actorUserId: string,
 		viewerProfileId: string | null,
-		profiles: Array<{ id: string; candidateUserId: string | null }>,
+		profiles: Array<{
+			id: string;
+			candidateUserId: string | null;
+			createdByUserId?: string | null;
+		}>,
 	): Promise<Set<string>> {
 		const accepted = new Set<string>();
 		if (!viewerProfileId || profiles.length === 0) {
@@ -233,11 +240,19 @@ export class SearchService {
 		}
 
 		const outgoingIds = new Set(outgoing.map((row) => row.targetProfileId));
-		const candidateUserIds = profiles
-			.filter((p) => outgoingIds.has(p.id) && p.candidateUserId)
-			.map((p) => p.candidateUserId as string);
+		const relatedUserIds = [
+			...new Set(
+				profiles
+					.filter((p) => outgoingIds.has(p.id))
+					.flatMap((p) =>
+						[p.candidateUserId, p.createdByUserId].filter(
+							(id): id is string => Boolean(id),
+						),
+					),
+			),
+		];
 
-		if (candidateUserIds.length === 0) {
+		if (relatedUserIds.length === 0) {
 			return accepted;
 		}
 
@@ -245,17 +260,19 @@ export class SearchService {
 			where: {
 				targetProfileId: viewerProfileId,
 				type: InteractionType.INTEREST,
-				actorUserId: { in: candidateUserIds },
+				actorUserId: { in: relatedUserIds },
 			},
 			select: { actorUserId: true },
 		});
 		const incomingUserIds = new Set(incoming.map((row) => row.actorUserId));
 
 		for (const profile of profiles) {
+			const related = [profile.candidateUserId, profile.createdByUserId].filter(
+				(id): id is string => Boolean(id),
+			);
 			if (
-				profile.candidateUserId &&
 				outgoingIds.has(profile.id) &&
-				incomingUserIds.has(profile.candidateUserId)
+				related.some((id) => incomingUserIds.has(id))
 			) {
 				accepted.add(profile.id);
 			}
@@ -350,9 +367,11 @@ export class SearchService {
 		if (viewerProfileId) {
 			const otherUserIds = [
 				...new Set(
-					profiles
-						.map((p) => p.candidateUserId || p.createdByUserId)
-						.filter((id): id is string => Boolean(id)),
+					profiles.flatMap((p) =>
+						[p.candidateUserId, p.createdByUserId].filter(
+							(id): id is string => Boolean(id),
+						),
+					),
 				),
 			];
 
@@ -368,14 +387,17 @@ export class SearchService {
 				const incomingActors = new Set(incoming.map((row) => row.actorUserId));
 
 				for (const profile of profiles) {
-					const otherUserId = profile.candidateUserId || profile.createdByUserId;
+					const relatedIds = [profile.candidateUserId, profile.createdByUserId].filter(
+						(id): id is string => Boolean(id),
+					);
 					const current = state.get(profile.id) || empty();
 					current.interestReceived = Boolean(
-						otherUserId &&
-							incomingActors.has(otherUserId) &&
-							!current.skipped &&
-							!current.denied,
+						relatedIds.some((id) => incomingActors.has(id)) && !current.skipped,
 					);
+					// A pending incoming interest reopens the request over a prior deny.
+					if (current.interestReceived) {
+						current.denied = false;
+					}
 					state.set(profile.id, current);
 				}
 			}
@@ -640,6 +662,55 @@ export class SearchService {
 		}
 
 		return where;
+	}
+
+	/**
+	 * When a claimed candidate (candidateUserId set) exists for the same display name,
+	 * hide unclaimed creator-managed duplicates from Discover/Home so interest CTAs
+	 * stay attached to the account that actually sent/received interest.
+	 */
+	private async filterShadowedCreatorProfiles<
+		T extends {
+			id: string;
+			candidateFullName: string | null;
+			candidateUserId: string | null;
+		},
+	>(profiles: T[]): Promise<T[]> {
+		const unclaimedNames = [
+			...new Set(
+				profiles
+					.filter((p) => !p.candidateUserId)
+					.map((p) => normalizeCandidateFullName(p.candidateFullName))
+					.filter(Boolean),
+			),
+		];
+		if (unclaimedNames.length === 0) {
+			return profiles;
+		}
+
+		const claimed = await this.prisma.profile.findMany({
+			where: {
+				candidateUserId: { not: null },
+				verificationStatus: 'APPROVED',
+				OR: unclaimedNames.map((name) => ({
+					candidateFullName: { equals: name, mode: 'insensitive' as const },
+				})),
+			},
+			select: { candidateFullName: true },
+			take: 200,
+		});
+		const claimedNames = new Set(
+			claimed.map((row) => normalizeCandidateFullName(row.candidateFullName)).filter(Boolean),
+		);
+		if (claimedNames.size === 0) {
+			return profiles;
+		}
+
+		return profiles.filter((profile) => {
+			if (profile.candidateUserId) return true;
+			const name = normalizeCandidateFullName(profile.candidateFullName);
+			return !name || !claimedNames.has(name);
+		});
 	}
 
 	private async getBlockedProfileIds(actorUserId: string): Promise<string[]> {

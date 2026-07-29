@@ -25,9 +25,26 @@ describe('signup field helpers', () => {
     expect(getPartnerPreferencesPayload({
       expectations: ['Compatible', 'Family-Oriented'],
       expectationsOther: 'Values education',
+      prefAgeMin: '24',
+      prefAgeMax: '30',
+      prefHeightMin: "5'2\"",
+      prefHeightMax: "5'10\"",
+      prefIncomeMinLpa: '8',
+      prefMaritalStatuses: ['Never Married'],
+      prefEducationLevels: ["Bachelor's (Completed)"],
+      prefLocations: ['Mumbai', 'Other'],
+      prefLocationsOther: 'Nashik',
     })).toEqual({
       expectations: ['Compatible', 'Family-Oriented'],
       expectationsOther: 'Values education',
+      prefAgeMin: 24,
+      prefAgeMax: 30,
+      prefHeightMin: "5'2\"",
+      prefHeightMax: "5'10\"",
+      prefIncomeMinLpa: 8,
+      prefMaritalStatuses: ['Never Married'],
+      prefEducationLevels: ["Bachelor's (Completed)"],
+      prefLocations: ['Mumbai', 'Nashik'],
     });
   });
 });

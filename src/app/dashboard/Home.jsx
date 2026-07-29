@@ -473,7 +473,12 @@ export function HomeScreen() {
       .filter((item, index, arr) => item.profileId && arr.findIndex((x) => x.profileId === item.profileId) === index);
     return pool
       .slice()
-      .sort((a, b) => (Number(b.compatibility) || -1) - (Number(a.compatibility) || -1))[0] || null;
+      .sort((a, b) => {
+        const aPending = a.interestReceived && !a.interestSent ? 1 : 0;
+        const bPending = b.interestReceived && !b.interestSent ? 1 : 0;
+        if (bPending !== aPending) return bPending - aPending;
+        return (Number(b.compatibility) || -1) - (Number(a.compatibility) || -1);
+      })[0] || null;
   }, [dashboard]);
 
   const interestRequests = useMemo(
@@ -1283,7 +1288,30 @@ export function HomeScreen() {
                             </button>
 
                             <div className="mt-auto pt-2.5 w-full">
-                              {interestArm?.id === todayChoice.profileId ? (
+                              {todayChoice.interestReceived && !todayChoice.interestSent ? (
+                                <div className="w-full flex gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={(event) => handleDenyRequest(event, todayChoice)}
+                                    disabled={pendingRequestId === todayChoice.profileId}
+                                    className={`flex-1 h-9 rounded-full text-[12px] font-semibold border border-[#E8DDD4] dark:border-[#414861] ${textBody} disabled:opacity-60`}
+                                  >
+                                    {t('home.interestRequests.deny', { defaultValue: 'Deny' })}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={(event) => handleAcceptRequest(event, todayChoice)}
+                                    disabled={pendingRequestId === todayChoice.profileId}
+                                    className="flex-[1.4] h-9 rounded-full text-[12px] font-semibold text-white inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
+                                    style={{ background: primaryBtnGradient }}
+                                  >
+                                    <Handshake className="w-3.5 h-3.5" strokeWidth={2} />
+                                    {pendingRequestId === todayChoice.profileId
+                                      ? t('home.updating', { defaultValue: 'Updating…' })
+                                      : t('home.interestRequests.accept', { defaultValue: 'Accept Interest' })}
+                                  </button>
+                                </div>
+                              ) : interestArm?.id === todayChoice.profileId ? (
                                 <div className="w-full flex h-9 rounded-full overflow-hidden border border-[#6B1428]/30 dark:border-[#E8D5A3]/25 shadow-[0_4px_12px_rgba(107,20,40,0.14)]">
                                   <button
                                     type="button"

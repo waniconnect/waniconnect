@@ -163,9 +163,9 @@ function userInitial(user) {
   return name.charAt(0).toUpperCase();
 }
 
-/** Tab label under profile avatar — always "Profile" for clarity. */
-function profileTabRoleLabel(_role) {
-  return 'Profile';
+/** Tab label under profile avatar — role name (Candidate / Creator). */
+function profileTabRoleLabel(role) {
+  return formatUserRoleLabel(role);
 }
 
 function ProfileTabButton({ item, active, onClick, user, role }) {

@@ -519,20 +519,81 @@ export function ChatScreen() {
     }
   }, [user?.role]);
 
-  // Keep URL and thread panel in sync without remounting or clearing state.
+  // Keep URL and thread panel in sync. `/chat/:id` may be a conversation id
+  // or a profile id (from profile / home / discover CTAs).
   useEffect(() => {
-    if (id) {
-      if (activeConversationIdRef.current !== id) {
-        setActiveConversationId(id);
-        activeConversationIdRef.current = id;
-      }
-      setShowChat(true);
-      showChatRef.current = true;
-      return;
+    if (!id) {
+      setShowChat(false);
+      showChatRef.current = false;
+      return undefined;
     }
-    setShowChat(false);
-    showChatRef.current = false;
-  }, [id]);
+
+    let cancelled = false;
+    setShowChat(true);
+    showChatRef.current = true;
+
+    const findMatch = (items = []) => (
+      items.find((item) => item.id === id)
+      || items.find((item) => item.otherUser?.profileId === id)
+      || null
+    );
+
+    (async () => {
+      let match = findMatch(conversations);
+      if (!match) {
+        try {
+          const data = await getChatConversations();
+          if (cancelled) return;
+          const items = data || [];
+          setConversations(items);
+          persistConversationCache(items);
+          conversationsLoadedRef.current = true;
+          match = findMatch(items);
+        } catch {
+          // Fall through to ensure-by-profile.
+        }
+      }
+
+      if (match) {
+        if (cancelled) return;
+        if (activeConversationIdRef.current !== match.id) {
+          setActiveConversationId(match.id);
+          activeConversationIdRef.current = match.id;
+        }
+        if (id !== match.id) {
+          navigate(`/chat/${match.id}`, { replace: true });
+        }
+        return;
+      }
+
+      try {
+        const ensured = await ensureConversationForProfile(id);
+        if (cancelled || !ensured?.id) return;
+        setActiveConversationId(ensured.id);
+        activeConversationIdRef.current = ensured.id;
+        if (id !== ensured.id) {
+          navigate(`/chat/${ensured.id}`, { replace: true });
+        }
+        const refreshed = await getChatConversations();
+        if (cancelled) return;
+        const next = refreshed || [];
+        setConversations(next);
+        persistConversationCache(next);
+        conversationsLoadedRef.current = true;
+      } catch (err) {
+        if (cancelled) return;
+        if (handleMatchingFieldsRequiredError(err, navigate)) {
+          setError(getApiErrorMessage(err, 'Finish your profile essentials to use chat.'));
+        } else {
+          setError(getApiErrorMessage(err, 'Failed to open conversation'));
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, navigate]);
 
   useEffect(() => {
     if (!activeConversationId) return;
@@ -616,12 +677,18 @@ export function ChatScreen() {
         return;
       }
 
-      const hasConversation = items.some((item) => item.id === id);
+      const hasConversation = items.some((item) => item.id === id)
+        || items.some((item) => item.otherUser?.profileId === id);
       if (hasConversation) {
-        setActiveConversationId(id);
+        const match = items.find((item) => item.id === id)
+          || items.find((item) => item.otherUser?.profileId === id);
+        setActiveConversationId(match.id);
         setShowChat(true);
         showChatRef.current = true;
-        activeConversationIdRef.current = id;
+        activeConversationIdRef.current = match.id;
+        if (id && id !== match.id) {
+          navigate(`/chat/${match.id}`, { replace: true });
+        }
         return;
       }
 
@@ -630,6 +697,9 @@ export function ChatScreen() {
       setShowChat(true);
       showChatRef.current = true;
       activeConversationIdRef.current = ensured.id;
+      if (id !== ensured.id) {
+        navigate(`/chat/${ensured.id}`, { replace: true });
+      }
 
       if (!items.some((item) => item.id === ensured.id)) {
         const refreshed = await getChatConversations();

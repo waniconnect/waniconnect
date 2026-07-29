@@ -885,14 +885,6 @@ export type EnumBiodataImportStatusFieldUpdateOperationsInput = {
   set?: $Enums.BiodataImportStatus
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type BiodataImportUpdatedetectedLanguagesInput = {
   set?: string[]
   push?: string | string[]

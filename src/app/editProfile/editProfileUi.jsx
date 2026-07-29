@@ -1,6 +1,19 @@
 import { ChevronDown, ChevronRight, Eye, Sparkles } from 'lucide-react';
-import { MultiSelectWithOtherInput } from '../components/ui/select';
-import { PARTNER_PREF_OPTIONS } from './editProfileHelpers';
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  MultiSelectWithOtherInput,
+} from '../components/ui/select';
+import {
+  PARTNER_EXPECTATION_CATEGORIES,
+  PARTNER_FIT_HEIGHT_OPTIONS,
+  PARTNER_FIT_MARITAL_OPTIONS,
+  PARTNER_FIT_EDUCATION_OPTIONS,
+  PARTNER_FIT_LOCATION_OPTIONS,
+  PARTNER_FIT_EDUCATION_MAX,
+  PARTNER_FIT_LOCATION_MAX,
+  toggleCategorisedExpectation,
+  toggleCappedMulti,
+} from './partnerExpectations';
 
 const inputCls = 'w-full min-h-[54px] box-border py-3 px-4 rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] text-base text-[#1A1A1A] dark:text-[#e8e9f3] placeholder:text-[#9CA3AF] dark:placeholder:text-[#8b8fa8] bg-[#F8F9FB] dark:bg-[#252840] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
 
@@ -111,27 +124,189 @@ export function PartnerPreferencesLandingCard({ done, onOpen }) {
 }
 
 export function PartnerPreferencesForm({ f, set, onPreview }) {
+  const expectations = Array.isArray(f.expectations) ? f.expectations : [];
+
+  const toggleChip = (option, category) => {
+    set('expectations', toggleCategorisedExpectation(expectations, option, category));
+  };
+
+  const toggleMulti = (key, value, max = Infinity) => {
+    set(key, toggleCappedMulti(f[key], value, max));
+  };
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="rounded-2xl bg-[#FDF8F3] dark:bg-[#252840] border border-[#E8DDD4] dark:border-[#2d3148] px-4 py-3">
         <p className="text-sm text-[#6B7280] dark:text-[#c8cade] leading-relaxed">
-          This is about the person you hope to meet — not about you. Matches use these preferences alongside compatibility signals.
+          Set what you&apos;re looking for. Soft expectations are shown on your profile;
+          age, height, income and similar criteria power Profile Fit.
         </p>
       </div>
-      <div>
-        <label className="block text-[15px] font-semibold text-[#374151] dark:text-[#c8cade] mb-2">Partner Preferences</label>
-        <MultiSelectWithOtherInput
-          values={Array.isArray(f.expectations) ? f.expectations : []}
-          onValuesChange={(v) => { set('expectations', v); if (!v.includes('Other')) set('expectationsOther', ''); }}
-          options={PARTNER_PREF_OPTIONS}
-          placeholder="Select preferences"
-          otherValue="Other"
-          otherInputValue={f.expectationsOther}
-          onOtherInputChange={(v) => set('expectationsOther', v)}
-          otherInputPlaceholder="Describe what you're looking for..."
-        />
-        <FieldImpact tone="match">Helps us surface compatible profiles in Discover.</FieldImpact>
+
+      <div className="space-y-5">
+        <div>
+          <p className="text-[15px] font-semibold text-[#374151] dark:text-[#c8cade]">Looking for</p>
+          <p className="text-xs text-[#9CA3AF] mt-0.5">Optional qualities — display only, not scored</p>
+        </div>
+        {PARTNER_EXPECTATION_CATEGORIES.map((category) => {
+          const count = expectations.filter((v) => category.options.includes(v)).length;
+          return (
+            <div key={category.id}>
+              <div className="flex items-baseline justify-between gap-2 mb-2">
+                <label className="text-sm font-semibold text-[#374151] dark:text-[#c8cade]">{category.label}</label>
+                <span className="text-[11px] text-[#9CA3AF]">{count}/{category.max}</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {category.options.map((opt) => {
+                  const on = expectations.includes(opt);
+                  const atMax = !on && count >= category.max;
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      disabled={atMax}
+                      onClick={() => toggleChip(opt, category)}
+                      className={`min-h-[40px] px-3 rounded-2xl text-sm font-medium border transition-all ${
+                        on
+                          ? 'bg-[#6B1428] border-[#6B1428] text-white'
+                          : atMax
+                            ? 'opacity-40 border-[#E5E7EB] dark:border-[#2d3148] text-[#9CA3AF]'
+                            : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#4B5563] dark:text-[#c8cade]'
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+        <div>
+          <label className="block text-sm font-semibold text-[#374151] dark:text-[#c8cade] mb-2">Additional notes</label>
+          <input
+            type="text"
+            value={f.expectationsOther || ''}
+            onChange={(e) => set('expectationsOther', e.target.value)}
+            placeholder="Anything else you're looking for…"
+            className={inputCls}
+          />
+        </div>
       </div>
+
+      <div className="border-t border-[#E8DDD4] dark:border-[#2d3148] pt-5 space-y-5">
+        <div>
+          <p className="text-[15px] font-semibold text-[#374151] dark:text-[#c8cade]">Profile Fit criteria</p>
+          <p className="text-xs text-[#9CA3AF] mt-0.5">Used for Profile Alignment (height, age, income, marital, education, location)</p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-sm font-semibold text-[#374151] dark:text-[#c8cade] mb-2">Age from</label>
+            <input type="number" min={18} max={80} value={f.prefAgeMin || ''} onChange={(e) => set('prefAgeMin', e.target.value)} placeholder="e.g. 24" className={inputCls} />
+          </div>
+          <div>
+            <label className="block text-sm font-semibold text-[#374151] dark:text-[#c8cade] mb-2">Age to</label>
+            <input type="number" min={18} max={80} value={f.prefAgeMax || ''} onChange={(e) => set('prefAgeMax', e.target.value)} placeholder="e.g. 30" className={inputCls} />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-sm font-semibold text-[#374151] dark:text-[#c8cade] mb-2">Height from</label>
+            <Select value={f.prefHeightMin || undefined} onValueChange={(v) => set('prefHeightMin', v)}>
+              <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Min" /></SelectTrigger>
+              <SelectContent>
+                {PARTNER_FIT_HEIGHT_OPTIONS.map((h) => <SelectItem key={h} value={h}>{h}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <label className="block text-sm font-semibold text-[#374151] dark:text-[#c8cade] mb-2">Height to</label>
+            <Select value={f.prefHeightMax || undefined} onValueChange={(v) => set('prefHeightMax', v)}>
+              <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Max" /></SelectTrigger>
+              <SelectContent>
+                {PARTNER_FIT_HEIGHT_OPTIONS.map((h) => <SelectItem key={h} value={h}>{h}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-semibold text-[#374151] dark:text-[#c8cade] mb-2">Minimum income (LPA)</label>
+          <input type="number" min={0} step={0.5} value={f.prefIncomeMinLpa || ''} onChange={(e) => set('prefIncomeMinLpa', e.target.value)} placeholder="e.g. 8" className={inputCls} />
+        </div>
+
+        <div>
+          <label className="block text-sm font-semibold text-[#374151] dark:text-[#c8cade] mb-2">Marital status</label>
+          <div className="flex flex-wrap gap-2">
+            {PARTNER_FIT_MARITAL_OPTIONS.map((opt) => {
+              const on = (f.prefMaritalStatuses || []).includes(opt);
+              return (
+                <button key={opt} type="button" onClick={() => toggleMulti('prefMaritalStatuses', opt)}
+                  className={`min-h-[40px] px-3 rounded-2xl text-sm font-medium border ${on ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#4B5563] dark:text-[#c8cade]'}`}>
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
+          <div className="flex items-baseline justify-between gap-2 mb-2">
+            <label className="text-sm font-semibold text-[#374151] dark:text-[#c8cade]">Education</label>
+            <span className="text-[11px] text-[#9CA3AF]">{(f.prefEducationLevels || []).length}/{PARTNER_FIT_EDUCATION_MAX}</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {PARTNER_FIT_EDUCATION_OPTIONS.map((opt) => {
+              const on = (f.prefEducationLevels || []).includes(opt);
+              const atMax = !on && (f.prefEducationLevels || []).length >= PARTNER_FIT_EDUCATION_MAX;
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  disabled={atMax}
+                  onClick={() => toggleMulti('prefEducationLevels', opt, PARTNER_FIT_EDUCATION_MAX)}
+                  className={`min-h-[40px] px-3 rounded-2xl text-sm font-medium border ${
+                    on
+                      ? 'bg-[#6B1428] border-[#6B1428] text-white'
+                      : atMax
+                        ? 'opacity-40 border-[#E5E7EB] dark:border-[#2d3148] text-[#9CA3AF]'
+                        : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#4B5563] dark:text-[#c8cade]'
+                  }`}
+                >
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
+          <div className="flex items-baseline justify-between gap-2 mb-2">
+            <label className="text-sm font-semibold text-[#374151] dark:text-[#c8cade]">Location</label>
+            <span className="text-[11px] text-[#9CA3AF]">{(f.prefLocations || []).filter((v) => v !== 'Other').length}/{PARTNER_FIT_LOCATION_MAX}</span>
+          </div>
+          <MultiSelectWithOtherInput
+            values={Array.isArray(f.prefLocations) ? f.prefLocations : []}
+            onValuesChange={(v) => {
+              const withoutOther = v.filter((x) => x !== 'Other');
+              const capped = withoutOther.slice(0, PARTNER_FIT_LOCATION_MAX);
+              const next = v.includes('Other') ? [...capped, 'Other'] : capped;
+              set('prefLocations', next);
+              if (!v.includes('Other')) set('prefLocationsOther', '');
+            }}
+            options={[...PARTNER_FIT_LOCATION_OPTIONS, 'Other']}
+            placeholder="Preferred cities (max 3)"
+            otherValue="Other"
+            otherInputValue={f.prefLocationsOther || ''}
+            onOtherInputChange={(v) => set('prefLocationsOther', v)}
+            otherInputPlaceholder="Add another city"
+          />
+          <FieldImpact tone="match">Pick up to 3 cities. On profile view we show only the matching city.</FieldImpact>
+        </div>
+      </div>
+
       {onPreview ? (
         <button
           type="button"

@@ -1,7 +1,7 @@
 /**
  * Phase 3 — Profile View layout contract.
- * Compact scroll mirrors biodata: Candidate details (about+astro fields),
- * Preferences, Lifestyle, Family. Career / Match / Milan / Rh are drawers.
+ * Compact scroll: About, Lifestyle, Family.
+ * Sheets: Career + Compatibility hub (prefs / Milan / Rh / match %).
  */
 
 export const PROFILE_SECTION_IDS = Object.freeze([
@@ -19,6 +19,13 @@ export const PROFILE_SHEET_SECTION_IDS = Object.freeze([
   'preferences',
 ]);
 
+/** Hash / jump ids that open the Compatibility hub (not Career / Preferences). */
+export const PROFILE_COMPATIBILITY_HUB_IDS = Object.freeze([
+  'compatibility',
+  'kundaliMilan',
+  'health',
+]);
+
 /** Legacy hash aliases → current section ids. */
 export const PROFILE_SECTION_ALIASES = Object.freeze({
   kundali: 'about',
@@ -29,19 +36,19 @@ export const PROFILE_ESSENTIAL_SECTION_IDS = Object.freeze([
   'about',
 ]);
 
-/** Deeper dossier — always present, collapsed until Expand all / jump / hash. */
+/** Deeper dossier — always present, collapsed until jump / hash. */
 export const PROFILE_DETAIL_SECTION_IDS = Object.freeze([
   'lifestyle',
   'family',
 ]);
 
 export const PROFILE_SECTION_META = Object.freeze({
-  compatibility: { title: 'Match Compatibility', group: 'insights', hint: 'Based on shared answers' },
+  compatibility: { title: 'Compatibility', group: 'insights', hint: 'Match, Milan & blood' },
   kundaliMilan: { title: 'Kundali Milan', group: 'insights', hint: 'Traditional Ashtakoot score' },
   health: { title: 'Rh Blood Group Advisory', group: 'insights', hint: 'Plain-language Rh note' },
-  about: { title: 'Candidate Details', group: 'essentials', hint: 'Bio, birth & basics' },
+  about: { title: 'About', group: 'essentials', hint: 'Bio, birth & basics' },
   career: { title: 'Career and Education', group: 'essentials', hint: 'Work, income & studies' },
-  preferences: { title: 'Partner Preferences', group: 'essentials', hint: 'Looking for' },
+  preferences: { title: 'Preferences', group: 'essentials', hint: 'Profile Fit & looking for' },
   lifestyle: { title: 'Lifestyle', group: 'details', hint: 'Habits & favourites' },
   kundali: { title: 'Kundali & Astrology', group: 'details', hint: 'Birth details as entered' },
   family: { title: 'Family Background', group: 'details', hint: 'Parents, relatives & addresses' },
@@ -89,6 +96,20 @@ export function isSheetSection(sectionId) {
   return PROFILE_SHEET_SECTION_IDS.includes(sectionId);
 }
 
+export function isCompatibilityHubSection(sectionId) {
+  return PROFILE_COMPATIBILITY_HUB_IDS.includes(sectionId);
+}
+
+/**
+ * Map a section / hash id to Compatibility hub tab.
+ * @returns {'match'|'kundali'|'health'}
+ */
+export function compatibilityHubTabForSection(sectionId) {
+  if (sectionId === 'kundaliMilan') return 'kundali';
+  if (sectionId === 'health') return 'health';
+  return 'match';
+}
+
 export function sectionDomId(sectionId) {
   return `section-${sectionId}`;
 }
@@ -99,15 +120,13 @@ export function displayOrPending(value, emptyLabel = 'Not added yet') {
   return clean;
 }
 
+/** Sticky pills — five destinations only. */
 export const PROFILE_JUMP_LINKS = Object.freeze([
-  { id: 'about', label: 'Details' },
+  { id: 'about', label: 'About' },
   { id: 'career', label: 'Career', sheet: true },
-  { id: 'preferences', label: 'Preferences', sheet: true },
-  { id: 'family', label: 'Family' },
   { id: 'lifestyle', label: 'Lifestyle' },
-  { id: 'kundaliMilan', label: 'Astro', sheet: true },
-  { id: 'compatibility', label: 'Match', viewerOnly: true, sheet: true },
-  { id: 'health', label: 'Health', sheet: true },
+  { id: 'family', label: 'Family' },
+  { id: 'compatibility', label: 'Compatibility', sheet: true },
 ]);
 
 /** Sticky tab bar for compact profile view (scroll-to-section / open sheet). */

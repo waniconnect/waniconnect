@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { MATCHING_FIELD_LABELS } from '../profile/matchingRequiredFields';
+import { partnerPreferencesDone } from './partnerExpectations';
 
-export const PARTNER_PREF_OPTIONS = [
-  'Suitable', 'Compatible', 'Graduate', 'Post Graduate', 'Highly Educated', 'Cultured', 'Educated',
-  'Job Oriented', 'Friendly', 'Sociable', 'Amiable', 'Conformist', 'Homely', 'Traditional', 'Modern',
-  'Independent', 'Family-Oriented', 'Career-Oriented', 'Caring & Supportive', 'Spiritual', 'Open-Minded', 'Other',
-];
+export {
+  PARTNER_PREF_OPTIONS,
+  partnerPreferencesDone,
+} from './partnerExpectations';
 
 export function usePersistedTab(storageKey, defaultTab) {
   const [activeTab, setActiveTabState] = useState(() => {
@@ -76,7 +76,7 @@ export function buildWhatsLeftItems(ctx) {
   if (!hobbies?.length) {
     items.push({ id: 'hobbies', label: 'Add hobbies', minutes: 1, action: { view: 'section', step: 1, tab: 'interests' } });
   }
-  if (!(f.expectations?.length > 0)) {
+  if (!partnerPreferencesDone(f)) {
     items.push({ id: 'partner', label: 'Set partner preferences', minutes: 2, action: { view: 'partner' } });
   }
   if (!f.community || !f.gotra) {
@@ -106,10 +106,6 @@ export function buildWhatsLeftItems(ctx) {
 
 export function estimateWhatsLeftMinutes(items) {
   return items.reduce((sum, item) => sum + (item.minutes || 1), 0);
-}
-
-export function partnerPreferencesDone(f) {
-  return Array.isArray(f?.expectations) && f.expectations.length > 0;
 }
 
 export function educationSummary(edu) {

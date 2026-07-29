@@ -793,8 +793,6 @@ export function SignupScreen() {
         favMusicOther: f.favMusicOther || '',
         favSports: Array.isArray(f.favSports) ? f.favSports : [],
         favSportsOther: f.favSportsOther || '',
-        languagesKnown: Array.isArray(f.languagesKnown) ? f.languagesKnown : [],
-        languagesKnownOther: f.languagesKnownOther || '',
         favMovies: Array.isArray(f.favMovies) ? f.favMovies : [],
         favMoviesOther: f.favMoviesOther || '',
         favTravel: Array.isArray(f.favTravel) ? f.favTravel : [],

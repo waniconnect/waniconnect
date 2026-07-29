@@ -2,7 +2,7 @@
 import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Users, SlidersHorizontal, X, LogOut,
+  Users, SlidersHorizontal, X, LogOut, Sparkles,
 } from 'lucide-react';
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar } from '../common/navbar';
@@ -12,6 +12,7 @@ import { useAuthContext } from '../../context/AuthContext';
 import { usePresence } from '../../context/PresenceContext';
 import { setProfileInteraction } from '../../services/interactionsService';
 import { searchProfiles } from '../../services/searchService';
+import { getMyProfile } from '../../services/profileService';
 import { createFilterPreset } from '../../services/searchFilterPresetsService';
 import { getCountryNames } from '../utils/locationData';
 import { buildProfilePath } from '../profile/profileNavPath';
@@ -20,9 +21,8 @@ import { canShowProfilePhotos } from '../profile/profileViewModel';
 import { useIsCompact } from '../components/ui/use-mobile';
 import { MatchCelebration } from './MatchCelebration';
 import { DiscoverGlanceCard } from './DiscoverGlanceCard';
-import { rankDiscoverFeed } from './discoverFeed';
+import { rankDiscoverFeed, filterMatchesByPartnerPrefs, hasPartnerFitCriteria } from './discoverFeed';
 import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
-import toast from 'react-hot-toast';
 import {
   KuldeviOptions,
   MARITAL_STATUS_OPTIONS,
@@ -206,14 +206,18 @@ export function SearchScreen() {
   const [filterPreview,       setFilterPreview]       = useState(null); // { id, title, values, clear }
   const [filtersExpanded,     setFiltersExpanded]     = useState(false);
   const [visibleCount,        setVisibleCount]        = useState(LOAD_MORE_STEP);
-  const [interestArm,         setInterestArm]         = useState(null); // { id, nextActive }
+  const [interestArm,         setInterestArm]         = useState(null); // { id, nextActive, action, armKey }
   const [matchedProfile,      setMatchedProfile]      = useState(null);
   const [activeGlanceIndex,   setActiveGlanceIndex]   = useState(0);
   const [snapPaneHeight,      setSnapPaneHeight]      = useState(0);
+  const [feedMode,            setFeedMode]            = useState('Discover'); // 'Discover' | 'For You'
+  const [myPartnerPrefs,      setMyPartnerPrefs]      = useState(null);
   const isCompact = useIsCompact();
   const feedRef = useRef(null);
   const interestArmTimerRef = useRef(null);
   const commitInterestRef = useRef(null);
+  const acceptInterestRef = useRef(null);
+  const denyInterestRef = useRef(null);
   const interestCommitInFlightRef = useRef(new Set());
 
   const INTEREST_ARM_MS = 4000;
@@ -228,18 +232,44 @@ export function SearchScreen() {
 
   const armInterestConfirm = (match) => {
     if (!match?.id) return;
-    // Incoming request: accept directly (same as ProfileView), don't "send".
-    if (match.interestReceived && !match.interestSent && !match.denied) {
-      acceptIncomingInterest(match);
+    if (match.interestReceived && !match.interestSent) {
+      armAcceptInterest(match);
       return;
     }
     const nextActive = !Boolean(match.interestSent);
     if (interestArmTimerRef.current) clearTimeout(interestArmTimerRef.current);
-    setInterestArm({ id: match.id, nextActive });
+    const armKey = Date.now();
+    setInterestArm({
+      id: match.id,
+      nextActive,
+      action: nextActive ? 'send' : 'revoke',
+      armKey,
+    });
     interestArmTimerRef.current = setTimeout(() => {
       interestArmTimerRef.current = null;
-      // Timer finished with no cancel - commit the intended change.
-      commitInterestRef.current?.(match.id, nextActive);
+      commitInterestRef.current?.(match.id, nextActive, match);
+    }, INTEREST_ARM_MS);
+  };
+
+  const armAcceptInterest = (match) => {
+    if (!match?.id) return;
+    if (interestArmTimerRef.current) clearTimeout(interestArmTimerRef.current);
+    const armKey = Date.now();
+    setInterestArm({ id: match.id, nextActive: true, action: 'accept', armKey });
+    interestArmTimerRef.current = setTimeout(() => {
+      interestArmTimerRef.current = null;
+      acceptInterestRef.current?.(match);
+    }, INTEREST_ARM_MS);
+  };
+
+  const armDenyInterest = (match) => {
+    if (!match?.id) return;
+    if (interestArmTimerRef.current) clearTimeout(interestArmTimerRef.current);
+    const armKey = Date.now();
+    setInterestArm({ id: match.id, nextActive: false, action: 'deny', armKey });
+    interestArmTimerRef.current = setTimeout(() => {
+      interestArmTimerRef.current = null;
+      denyInterestRef.current?.(match);
     }, INTEREST_ARM_MS);
   };
 
@@ -305,6 +335,24 @@ export function SearchScreen() {
   }, [user?.id]);
 
   useEffect(() => {
+    if (!user?.id) {
+      setMyPartnerPrefs(null);
+      return undefined;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const profile = await getMyProfile();
+        if (cancelled) return;
+        setMyPartnerPrefs(profile || null);
+      } catch {
+        if (!cancelled) setMyPartnerPrefs(null);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id]);
+
+  useEffect(() => {
     if (!lastAppliedReady) return;
     let cancelled = false;
 
@@ -347,6 +395,7 @@ export function SearchScreen() {
         const items = (res?.items || []).map((m) => ({
           ...m,
           photo: m.photo || null,
+          photoCount: Number(m.photoCount) || (m.photo ? 1 : 0),
           location: m.location || 'Location not set',
           name: m.name || 'Unnamed Profile',
           occupation: m.occupation || m.employmentStatus || '',
@@ -462,7 +511,10 @@ export function SearchScreen() {
 
   const acceptIncomingInterest = async (match) => {
     if (!match?.id || interestCommitInFlightRef.current.has(match.id)) return;
-    clearInterestArm();
+    if (interestArmTimerRef.current) {
+      clearTimeout(interestArmTimerRef.current);
+      interestArmTimerRef.current = null;
+    }
     interestCommitInFlightRef.current.add(match.id);
     const pendingKey = `${match.id}:INTEREST`;
     setActionError('');
@@ -491,12 +543,17 @@ export function SearchScreen() {
         delete next[pendingKey];
         return next;
       });
+      clearInterestArm();
     }
   };
+  acceptInterestRef.current = acceptIncomingInterest;
 
   const denyIncomingInterest = async (match) => {
     if (!match?.id || interestCommitInFlightRef.current.has(match.id)) return;
-    clearInterestArm();
+    if (interestArmTimerRef.current) {
+      clearTimeout(interestArmTimerRef.current);
+      interestArmTimerRef.current = null;
+    }
     interestCommitInFlightRef.current.add(match.id);
     const pendingKey = `${match.id}:INTEREST`;
     setActionError('');
@@ -522,16 +579,10 @@ export function SearchScreen() {
         delete next[pendingKey];
         return next;
       });
+      clearInterestArm();
     }
   };
-
-  const confirmArmedInterest = (match) => {
-    if (!match?.id) return;
-    const nextActive = interestArm?.id === match.id
-      ? interestArm.nextActive
-      : !Boolean(match.interestSent);
-    commitInterestChange(match.id, nextActive, match);
-  };
+  denyInterestRef.current = denyIncomingInterest;
 
   const toggleShortlist = (match) => {
     clearInterestArm();
@@ -739,15 +790,22 @@ export function SearchScreen() {
     ? Math.max(0, activeFilterChips.length - COLLAPSED_CHIP_SLOTS)
     : 0;
 
+  const hasPartnerPrefs = hasPartnerFitCriteria(myPartnerPrefs);
+
   const displayedMatches = useMemo(() => {
     const eligible = serverMatches.filter((m) => !m.skipped);
+    if (feedMode === 'For You') {
+      const fitted = filterMatchesByPartnerPrefs(myPartnerPrefs, eligible);
+      return rankDiscoverFeed('For You', fitted, getOnlineStatus);
+    }
     return rankDiscoverFeed('Discover', eligible, getOnlineStatus);
-  }, [serverMatches, getOnlineStatus]);
+  }, [serverMatches, getOnlineStatus, feedMode, myPartnerPrefs]);
 
   const showLowMatchNudge = (
     !loading
     && !loadError
     && activeFilterCount > 0
+    && feedMode === 'Discover'
     && displayedMatches.length > 0
     && displayedMatches.length <= LOW_MATCH_NUDGE_MAX
   );
@@ -758,7 +816,7 @@ export function SearchScreen() {
     clearInterestArm();
     setActiveGlanceIndex(0);
     if (feedRef.current) feedRef.current.scrollTop = 0;
-  }, [appliedFilters, displayedMatches.length]);
+  }, [appliedFilters, displayedMatches.length, feedMode]);
 
   const visibleMatches = useMemo(
     () => displayedMatches.slice(0, visibleCount),
@@ -803,15 +861,45 @@ export function SearchScreen() {
           <div className="px-4 pt-[max(0.35rem,env(safe-area-inset-top))] pb-3">
             <div className="flex items-start justify-between gap-3 pt-3">
               <div className="min-w-0 pr-2">
-                <h1 className={`${textHeading} font-semibold text-[2.15rem] leading-none tracking-tight`}>
-                  Discover
-                </h1>
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <h1 className={`${textHeading} font-semibold text-[2.15rem] leading-none tracking-tight`}>
+                    Discover
+                  </h1>
+                  <button
+                    type="button"
+                    aria-pressed={feedMode === 'For You'}
+                    onClick={() => setFeedMode((mode) => (mode === 'For You' ? 'Discover' : 'For You'))}
+                    className={
+                      feedMode === 'For You'
+                        ? 'min-h-[34px] px-3.5 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 bg-[#1A1A1A] text-white dark:bg-[#e8e9f3] dark:text-[#141726] transition-colors'
+                        : 'rounded-full p-[2px] bg-gradient-to-r from-[#FACC15] via-[#EC4899] to-[#A855F7] transition-colors'
+                    }
+                  >
+                    {feedMode === 'For You' ? (
+                      <>
+                        <Sparkles className="w-3.5 h-3.5" strokeWidth={2.25} aria-hidden="true" />
+                        For You
+                      </>
+                    ) : (
+                      <span className="min-h-[30px] px-3.5 rounded-full bg-white dark:bg-[#1c1f2e] text-[#1A1A1A] dark:text-[#e8e9f3] text-[13px] font-semibold inline-flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5" strokeWidth={2.25} aria-hidden="true" />
+                        For You
+                      </span>
+                    )}
+                  </button>
+                </div>
                 <p className={`${textBody} text-xs mt-1.5`}>
                   {loading
                     ? 'Loading your community…'
-                    : displayedMatches.length > 0
-                      ? `${displayedMatches.length} profile${displayedMatches.length === 1 ? '' : 's'} to explore`
-                      : 'Browse people in your community'}
+                    : feedMode === 'For You'
+                      ? (!hasPartnerPrefs
+                        ? 'Set partner preferences to personalise this list'
+                        : displayedMatches.length > 0
+                          ? `${displayedMatches.length} profile${displayedMatches.length === 1 ? '' : 's'} matching your preferences`
+                          : 'No profiles match your preferences right now')
+                      : displayedMatches.length > 0
+                        ? `${displayedMatches.length} profile${displayedMatches.length === 1 ? '' : 's'} to explore`
+                        : 'Browse people in your community'}
                 </p>
               </div>
               <div className="flex items-center gap-0.5 shrink-0">
@@ -931,56 +1019,92 @@ export function SearchScreen() {
           ) : displayedMatches.length === 0 ? (
             <div className={`mx-auto w-full h-full flex flex-col items-center justify-center text-center px-6 ${isCompact ? '' : 'max-w-[520px]'}`}>
               <div className="w-16 h-16 rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] flex items-center justify-center mb-4">
-                <Users className={`w-7 h-7 ${textBrand}`} />
+                {feedMode === 'For You' ? (
+                  <Sparkles className={`w-7 h-7 ${textBrand}`} />
+                ) : (
+                  <Users className={`w-7 h-7 ${textBrand}`} />
+                )}
               </div>
               <p className={`${textHeading} font-semibold text-lg mb-2`}>
-                No one to discover
+                {feedMode === 'For You'
+                  ? (hasPartnerPrefs ? 'No preference matches yet' : 'Set who you are looking for')
+                  : 'No one to discover'}
               </p>
               <p className={`${textBody} text-sm max-w-sm mb-4 leading-relaxed`}>
-                {activeFilterCount > 0
-                  ? 'These filters are too tight for this community pool. Remove one below or widen your search.'
-                  : 'This is a community pool — check back soon for people nearby.'}
+                {feedMode === 'For You'
+                  ? (hasPartnerPrefs
+                    ? 'Nobody in this list fully matches your partner preferences right now. Try All, or update preferences in Edit Profile.'
+                    : 'For You uses the partner preferences you save in Edit Profile (age, height, location, and more).')
+                  : (activeFilterCount > 0
+                    ? 'These filters are too tight for this community pool. Remove one below or widen your search.'
+                    : 'This is a community pool — check back soon for people nearby.')}
               </p>
-              {activeFilterChips.length > 0 ? (
-                <div className="w-full max-w-sm mb-5">
-                  <p className={`text-xs font-semibold ${textHeading} mb-2 text-left`}>
-                    Tap × to remove a filter
-                  </p>
-                  <div className="flex flex-wrap justify-center gap-1.5">
-                    {activeFilterChips.map((chip) => (
-                      <div
-                        key={`empty-${chip.id}`}
-                        className={`inline-flex items-center gap-0.5 min-h-[32px] pl-2.5 pr-1 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#6B1428]/30 dark:border-[#E8D5A3]/35 text-[12px] font-semibold ${textHeading}`}
-                      >
-                        <span className="max-w-[9.5rem] truncate py-1">{chip.title || chip.label}</span>
-                        <button
-                          type="button"
-                          onClick={() => removeActiveChip(chip)}
-                          className="w-6 h-6 rounded-full bg-[#F8ECEF] dark:bg-[#3a2430] inline-flex items-center justify-center text-[#6B1428] dark:text-[#E8D5A3]"
-                          aria-label={`Remove filter ${chip.label}`}
-                        >
-                          <X className="w-3.5 h-3.5" strokeWidth={2.4} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
+              {feedMode === 'For You' ? (
+                <div className="flex flex-col sm:flex-row items-center gap-2.5">
                   <button
                     type="button"
-                    onClick={clearAllAppliedFilters}
-                    className="mt-3 text-xs font-semibold text-[#B91C1C] dark:text-[#FCA5A5]"
+                    onClick={() => navigate('/profile/me/edit')}
+                    className={
+                      hasPartnerPrefs
+                        ? `min-h-[48px] px-6 rounded-full text-sm font-semibold border ${shellBorder} ${textHeading} bg-white dark:bg-[#1c1f2e]`
+                        : 'min-h-[48px] px-6 rounded-full text-sm font-semibold text-white'
+                    }
+                    style={hasPartnerPrefs ? undefined : { background: PRIMARY_BTN_GRADIENT }}
                   >
-                    Clear all filters
+                    {hasPartnerPrefs ? 'Edit preferences' : 'Set partner preferences'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFeedMode('Discover')}
+                    className={`min-h-[48px] px-6 rounded-full text-sm font-semibold ${textBrand}`}
+                  >
+                    Browse All
                   </button>
                 </div>
-              ) : null}
-              <button
-                type="button"
-                onClick={openFilters}
-                className="min-h-[52px] px-7 rounded-full text-sm font-semibold text-white"
-                style={{ background: PRIMARY_BTN_GRADIENT }}
-              >
-                Adjust filters
-              </button>
+              ) : (
+                <>
+                  {activeFilterChips.length > 0 ? (
+                    <div className="w-full max-w-sm mb-5">
+                      <p className={`text-xs font-semibold ${textHeading} mb-2 text-left`}>
+                        Tap × to remove a filter
+                      </p>
+                      <div className="flex flex-wrap justify-center gap-1.5">
+                        {activeFilterChips.map((chip) => (
+                          <div
+                            key={`empty-${chip.id}`}
+                            className={`inline-flex items-center gap-0.5 min-h-[32px] pl-2.5 pr-1 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#6B1428]/30 dark:border-[#E8D5A3]/35 text-[12px] font-semibold ${textHeading}`}
+                          >
+                            <span className="max-w-[9.5rem] truncate py-1">{chip.title || chip.label}</span>
+                            <button
+                              type="button"
+                              onClick={() => removeActiveChip(chip)}
+                              className="w-6 h-6 rounded-full bg-[#F8ECEF] dark:bg-[#3a2430] inline-flex items-center justify-center text-[#6B1428] dark:text-[#E8D5A3]"
+                              aria-label={`Remove filter ${chip.label}`}
+                            >
+                              <X className="w-3.5 h-3.5" strokeWidth={2.4} />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={clearAllAppliedFilters}
+                        className="mt-3 text-xs font-semibold text-[#B91C1C] dark:text-[#FCA5A5]"
+                      >
+                        Clear all filters
+                      </button>
+                    </div>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={openFilters}
+                    className="min-h-[52px] px-7 rounded-full text-sm font-semibold text-white"
+                    style={{ background: PRIMARY_BTN_GRADIENT }}
+                  >
+                    Adjust filters
+                  </button>
+                </>
+              )}
             </div>
           ) : (
             <>
@@ -1014,30 +1138,6 @@ export function SearchScreen() {
                 const matchUserId = match?.candidateUserId || match?.createdByUserId || match?.userId || null;
                 const profileOnline = matchUserId ? getOnlineStatus(matchUserId) : null;
 
-                const shareProfile = async () => {
-                  const path = buildProfilePath(match.name, match.id);
-                  const url = `${window.location.origin}${path}`;
-                  try {
-                    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-                      await navigator.share({ title: match.name, url });
-                      return;
-                    }
-                  } catch {
-                    /* user cancelled share sheet */
-                    return;
-                  }
-                  try {
-                    if (navigator.clipboard?.writeText) {
-                      await navigator.clipboard.writeText(url);
-                      toast.success('Profile link copied');
-                      return;
-                    }
-                  } catch {
-                    /* fall through */
-                  }
-                  openProfile(match.id, match.name, displayedMatches);
-                };
-
                 return (
                   <div
                     key={match.id}
@@ -1054,15 +1154,19 @@ export function SearchScreen() {
                       skipPending={skipPending}
                       interestArm={interestArm}
                       onOpen={() => openProfile(match.id, match.name, displayedMatches)}
-                      onShare={shareProfile}
                       onArmInterest={() => {
                         if (interestPending) return;
                         armInterestConfirm(match);
                       }}
-                      onConfirmInterest={() => confirmArmedInterest(match)}
+                      onArmAcceptInterest={() => {
+                        if (interestPending) return;
+                        armAcceptInterest(match);
+                      }}
+                      onArmDenyInterest={() => {
+                        if (interestPending) return;
+                        armDenyInterest(match);
+                      }}
                       onClearInterestArm={clearInterestArm}
-                      onAcceptInterest={() => acceptIncomingInterest(match)}
-                      onDenyInterest={() => denyIncomingInterest(match)}
                       onToggleShortlist={() => toggleShortlist(match)}
                       onHide={() => requestHideProfile(match)}
                     />

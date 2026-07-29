@@ -2,6 +2,7 @@ import {
   PROFILE_SECTION_IDS,
   PROFILE_ESSENTIAL_SECTION_IDS,
   PROFILE_DETAIL_SECTION_IDS,
+  PROFILE_JUMP_LINKS,
   buildDefaultOpenSections,
   buildCompactPwaOpenSections,
   expandAllSections,
@@ -9,6 +10,8 @@ import {
   normalizeSectionHash,
   sectionDomId,
   displayOrPending,
+  isCompatibilityHubSection,
+  compatibilityHubTabForSection,
 } from './profileViewLayout';
 
 describe('profileViewLayout Phase 3', () => {
@@ -52,5 +55,32 @@ describe('profileViewLayout Phase 3', () => {
     expect(displayOrPending('5\'8"')).toBe('5\'8"');
     expect(displayOrPending('--')).toBe('Not added yet');
     expect(displayOrPending('')).toBe('Not added yet');
+  });
+
+  it('sticky pills are the five destinations', () => {
+    expect(PROFILE_JUMP_LINKS.map((t) => t.id)).toEqual([
+      'about',
+      'career',
+      'lifestyle',
+      'family',
+      'compatibility',
+    ]);
+    expect(PROFILE_JUMP_LINKS.map((t) => t.label)).toEqual([
+      'About',
+      'Career',
+      'Lifestyle',
+      'Family',
+      'Compatibility',
+    ]);
+  });
+
+  it('maps hub section ids to tabs', () => {
+    expect(isCompatibilityHubSection('preferences')).toBe(false);
+    expect(isCompatibilityHubSection('career')).toBe(false);
+    expect(isCompatibilityHubSection('compatibility')).toBe(true);
+    expect(compatibilityHubTabForSection('kundaliMilan')).toBe('kundali');
+    expect(compatibilityHubTabForSection('health')).toBe('health');
+    expect(compatibilityHubTabForSection('preferences')).toBe('match');
+    expect(compatibilityHubTabForSection('compatibility')).toBe('match');
   });
 });

@@ -407,6 +407,16 @@ model Profile {
   expectations         String[] @default([])
   expectationsOther    String?
 
+  // Partner fit criteria (saved for Profile Fit / preference ranking — not Discover session filters)
+  prefAgeMin           Int?
+  prefAgeMax           Int?
+  prefHeightMin        String?
+  prefHeightMax        String?
+  prefIncomeMinLpa     Float?
+  prefMaritalStatuses  String[] @default([])
+  prefEducationLevels  String[] @default([])
+  prefLocations        String[] @default([])
+
   // Step 4: Employment meta fields
   employmentStatus     String?
   workType             String?

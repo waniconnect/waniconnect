@@ -1,4 +1,4 @@
-import { Heart, Users, Star, BookOpen } from 'lucide-react';
+import { Heart, Users, Star } from 'lucide-react';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue, MultiSelectWithOtherInput,
 } from '../../components/ui/select';
@@ -15,10 +15,8 @@ import {
   FAVOURITE_CUISINE_OPTIONS,
   FAVOURITE_MUSIC_OPTIONS,
   FAVOURITE_SPORTS_OPTIONS,
-  LANGUAGES_KNOWN_OPTIONS,
   FAVOURITE_MOVIES_OPTIONS,
   FAVOURITE_TRAVEL_OPTIONS,
-  PARTNER_PREFERENCE_OPTIONS,
 } from '../../../config/constants';
 import { SignupSectionCard } from './SignupSectionCard';
 
@@ -64,11 +62,9 @@ export function SignupStep3({
       || f.favCuisine?.length
       || f.favMusic?.length
       || f.favSports?.length
-      || f.languagesKnown?.length
       || f.favMovies?.length
       || f.favTravel?.length,
   );
-  const preferencesComplete = Boolean(f.expectations?.length);
 
   return (
     <div className="space-y-3">
@@ -267,22 +263,6 @@ export function SignupStep3({
               />
             </div>
             <div>
-              <Label>Languages Known</Label>
-              <MultiSelectWithOtherInput
-                values={Array.isArray(f.languagesKnown) ? f.languagesKnown : []}
-                onValuesChange={(v) => {
-                  set('languagesKnown', v);
-                  if (!v.includes('Other')) set('languagesKnownOther', '');
-                }}
-                options={LANGUAGES_KNOWN_OPTIONS}
-                placeholder="Select languages"
-                otherValue="Other"
-                otherInputValue={f.languagesKnownOther}
-                onOtherInputChange={(v) => set('languagesKnownOther', v)}
-                otherInputPlaceholder="Add other language"
-              />
-            </div>
-            <div>
               <Label>Favourite Movies / Series</Label>
               <MultiSelectWithOtherInput
                 values={Array.isArray(f.favMovies) ? f.favMovies : []}
@@ -314,34 +294,6 @@ export function SignupStep3({
                 otherInputPlaceholder="Add other travel preference"
               />
             </div>
-          </div>
-        </div>
-      </SignupSectionCard>
-
-      {/* ── Partner Preferences ── */}
-      <SignupSectionCard
-        icon={BookOpen}
-        title="Partner preferences"
-        description="Describe the qualities and values you are looking for"
-        summary={preferencesComplete ? `${f.expectations.length} preferences selected` : undefined}
-        complete={preferencesComplete}
-      >
-        <div className="space-y-4">
-          <div>
-            <Label>What kind of partner are you looking for? <span className="text-[#9CA3AF] font-normal">(Select all that apply)</span></Label>
-            <MultiSelectWithOtherInput
-              values={f.expectations}
-              onValuesChange={(v) => {
-                set('expectations', v);
-                if (!v.includes('Other')) set('expectationsOther', '');
-              }}
-              options={PARTNER_PREFERENCE_OPTIONS}
-              placeholder="Select preferences"
-              otherValue="Other"
-              otherInputValue={f.expectationsOther}
-              onOtherInputChange={(v) => set('expectationsOther', v)}
-              otherInputPlaceholder="Describe what you're looking for..."
-            />
           </div>
         </div>
       </SignupSectionCard>

@@ -6,7 +6,9 @@ import {
 } from 'lucide-react';
 
 /**
- * Mobile PWA tab bar — 5 slots with Discover in the center (same style as other tabs).
+ * Mobile PWA tab bar — Discover centered.
+ * Candidates: Home · Matches · Discover · Messages · Candidate (5).
+ * Creators: Home · Matches · Discover · Creator (4; no chat).
  */
 export const MOBILE_TAB_BAR = {
   left: [
@@ -46,7 +48,7 @@ export const MOBILE_TAB_BAR = {
       icon: Bell,
       label: 'Alerts',
       path: '/notifications',
-      roles: ['STAFF', 'CREATOR'],
+      roles: ['STAFF'],
     },
     {
       key: 'profile',

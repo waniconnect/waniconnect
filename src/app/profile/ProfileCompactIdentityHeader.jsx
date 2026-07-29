@@ -29,7 +29,7 @@ function StatAction({ onClick, ariaLabel, className = '', children }) {
 }
 
 /**
- * Compact PWA identity block: name + age + verification, match %, presence, work line.
+ * Compact PWA identity block: name + age + verification, match %, presence, work.
  */
 export function ProfileCompactIdentityHeader({
   fullName,
@@ -90,11 +90,11 @@ export function ProfileCompactIdentityHeader({
         {showCompatibility && typeof compatibilityPercent === 'number' ? (
           <StatAction
             onClick={onCompatibilityClick}
-            ariaLabel={`${Math.round(compatibilityPercent)} percent compatibility. View details`}
+            ariaLabel={`${Math.round(compatibilityPercent)} percent compatible. View details`}
             className="text-[#C4A052] dark:text-[#D4B062]"
           >
             <span className="text-[1.2rem] font-bold tabular-nums tracking-tight">
-              {Math.round(compatibilityPercent)}%
+              {Math.round(compatibilityPercent)}% Compatible
             </span>
           </StatAction>
         ) : null}

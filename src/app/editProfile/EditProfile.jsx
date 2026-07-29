@@ -153,7 +153,6 @@ function sectionCompletion({ f, photos, hobbies, educations, siblings, kakas = [
     Boolean(f.community),
     Boolean(f.gotra),
     Array.isArray(hobbies) && hobbies.length > 0,
-    Array.isArray(f.languagesKnown) && f.languagesKnown.length > 0,
     Boolean(f.birthPlace || f.birthTime),
   ];
   const aboutFilled = aboutFields.filter(Boolean).length;
@@ -368,7 +367,7 @@ function FamilyRelativeSection({ label, items, setItem, addItem, removeItem, com
 
 /* ─────────────────────────────────────────────────────────────────────────────
    Step 1 — About You
-   Who you are: bio, cultural identity, interests & personality
+   Who you are: bio, cultural identity, interests
    (Kundali/birth details moved to Step 4 — Family & Horoscope)
 ───────────────────────────────────────────────────────────────────────────── */
 function Step1Form({ f, set, hobbies, setHobbies, pendingTab, onConsumePendingTab }) {
@@ -409,12 +408,6 @@ function Step1Form({ f, set, hobbies, setHobbies, pendingTab, onConsumePendingTa
       label: 'Horoscope',
       done: Boolean(f.birthPlace) && Boolean(f.birthTime),
       hint: 'Birth details and kundali info',
-    },
-    {
-      id: 'personality',
-      label: 'Personality',
-      done: Array.isArray(f.languagesKnown) && f.languagesKnown.length > 0,
-      hint: 'Languages and identity',
     },
     {
       id: 'interests',
@@ -545,15 +538,6 @@ function Step1Form({ f, set, hobbies, setHobbies, pendingTab, onConsumePendingTa
                 <Label>Birth Time</Label>
                 <BirthTimeInput value={f.birthTime} onChange={(value) => set('birthTime', value)} />
                 <FieldHint>Exact birth time helps calculate precise kundali. Even an approximate time is helpful.</FieldHint>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'personality' && (
-            <div className="space-y-5">
-              <div>
-                <Label>Languages Known</Label>
-                <MultiSelectWithOtherInput values={Array.isArray(f.languagesKnown) ? f.languagesKnown : []} onValuesChange={(v) => { set('languagesKnown', v); if (!v.includes('Other')) set('languagesKnownOther', ''); }} options={['Marathi','Hindi','English','Kashmiri','Gujarati','Punjabi','Bengali','Kannada','Tamil','Telugu','Malayalam','Odia','Sanskrit','Arabic','German','French','Spanish','Other']} placeholder="Select languages" otherValue="Other" otherInputValue={f.languagesKnownOther} onOtherInputChange={(v) => set('languagesKnownOther', v)} otherInputPlaceholder="Add other language" />
               </div>
             </div>
           )}
@@ -1801,6 +1785,9 @@ export function EditProfileScreen() {
     maritalStatus: '', community: '', gotra: '', gotraOther: '', kuldevi: '', kuldeviOther: '',
     ...emptyLocationFields('current'),
     about: '', expectations: [], expectationsOther: '',
+    prefAgeMin: '', prefAgeMax: '', prefHeightMin: '', prefHeightMax: '',
+    prefIncomeMinLpa: '', prefMaritalStatuses: [], prefEducationLevels: [],
+    prefLocations: [], prefLocationsOther: '',
     birthName: '', birthPlace: '', birthLatitude: null, birthLongitude: null, birthTime: '',
     complexion: '', height: '', bloodGroup: '', disability: '', disabilityOther: '',
     diet: '', exercise: '', smoking: '', drinking: '',
@@ -1986,6 +1973,15 @@ export function EditProfileScreen() {
           about:               p.about               || '',
           expectations:        p.expectations        || [],
           expectationsOther:   p.expectationsOther   || '',
+          prefAgeMin:          p.prefAgeMin != null ? String(p.prefAgeMin) : '',
+          prefAgeMax:          p.prefAgeMax != null ? String(p.prefAgeMax) : '',
+          prefHeightMin:       p.prefHeightMin       || '',
+          prefHeightMax:       p.prefHeightMax       || '',
+          prefIncomeMinLpa:    p.prefIncomeMinLpa != null ? String(p.prefIncomeMinLpa) : '',
+          prefMaritalStatuses:  p.prefMaritalStatuses  || [],
+          prefEducationLevels: p.prefEducationLevels || [],
+          prefLocations:       p.prefLocations       || [],
+          prefLocationsOther:  '',
           birthName:           p.birthName           || '',
           birthPlace:          p.birthPlace          || '',
           birthLatitude:       p.birthLatitude != null ? Number(p.birthLatitude) : null,
@@ -2161,8 +2157,6 @@ export function EditProfileScreen() {
           favMusicOther:       f.favMusicOther       || undefined,
           favSports:           f.favSports?.length > 0 ? f.favSports : undefined,
           favSportsOther:      f.favSportsOther      || undefined,
-          languagesKnown:      f.languagesKnown?.length > 0 ? f.languagesKnown : undefined,
-          languagesKnownOther: f.languagesKnownOther || undefined,
           favMovies:           f.favMovies?.length > 0 ? f.favMovies : undefined,
           favMoviesOther:      f.favMoviesOther      || undefined,
           favTravel:           f.favTravel?.length > 0 ? f.favTravel : undefined,

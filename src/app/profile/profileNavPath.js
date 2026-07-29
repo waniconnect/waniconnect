@@ -46,6 +46,31 @@ export function extractProfileIdFromSlugParam(routeSlug) {
   return decodeProfileIdToken(token);
 }
 
+/**
+ * Resolve which profile to load. Prefer the id embedded in the URL so stale
+ * `location.state.profileId` from a previous notification/home navigation cannot
+ * override a different profile in the path.
+ */
+export function resolveSelectedProfileId({
+  routeSlug,
+  stateProfileId = '',
+  fallbackId = '',
+} = {}) {
+  const slug = String(routeSlug || '');
+  if (slug && slug !== 'view') {
+    if (slug.includes('~')) {
+      const fromUrl = extractProfileIdFromSlugParam(slug);
+      if (fromUrl) return fromUrl;
+    } else if (/^[a-z0-9_]+$/i.test(slug)) {
+      // Bare cuid/uuid path (legacy), not a hyphenated name slug like "atharva-wani".
+      return slug;
+    }
+  }
+  if (stateProfileId) return String(stateProfileId);
+  if (fallbackId) return String(fallbackId);
+  return '';
+}
+
 /** In-app path that survives refresh (id embedded when available). */
 export function buildProfilePath(name, profileId) {
   const slug = slugifyProfileName(name);

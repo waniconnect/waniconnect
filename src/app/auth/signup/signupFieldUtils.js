@@ -13,8 +13,24 @@ export function getEffectiveCreatorRelation(data = {}) {
 }
 
 export function getPartnerPreferencesPayload(data = {}) {
+  const locations = Array.isArray(data.prefLocations) ? [...data.prefLocations] : [];
+  const otherLoc = String(data.prefLocationsOther || '').trim();
+  if (otherLoc && !locations.includes(otherLoc)) {
+    const withoutOtherToken = locations.filter((v) => v !== 'Other');
+    withoutOtherToken.push(otherLoc);
+    locations.splice(0, locations.length, ...withoutOtherToken);
+  }
+
   return {
     expectations: Array.isArray(data.expectations) ? data.expectations : [],
     expectationsOther: data.expectationsOther || '',
+    prefAgeMin: data.prefAgeMin === '' || data.prefAgeMin == null ? null : Number(data.prefAgeMin),
+    prefAgeMax: data.prefAgeMax === '' || data.prefAgeMax == null ? null : Number(data.prefAgeMax),
+    prefHeightMin: data.prefHeightMin || null,
+    prefHeightMax: data.prefHeightMax || null,
+    prefIncomeMinLpa: data.prefIncomeMinLpa === '' || data.prefIncomeMinLpa == null ? null : Number(data.prefIncomeMinLpa),
+    prefMaritalStatuses: Array.isArray(data.prefMaritalStatuses) ? data.prefMaritalStatuses : [],
+    prefEducationLevels: (Array.isArray(data.prefEducationLevels) ? data.prefEducationLevels : []).slice(0, 2),
+    prefLocations: locations.filter((v) => v && v !== 'Other').slice(0, 3),
   };
 }

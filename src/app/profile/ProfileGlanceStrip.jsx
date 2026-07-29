@@ -1,10 +1,9 @@
 /**
- * Phase 3 — Tal-style glance strip (stats already on Profile View).
- * Tokens like `>Age</p>` / `>Height</p>` stay in markup for inventory coverage.
- * Diet lives in Lifestyle; Preferences occupies that glance slot (drawer).
+ * Phase 3 — Tal-style glance strip.
+ * Compact embedded: Income · Height · Kundali, then Preferences · Blood Group.
  */
 
-function AstroCell({
+function KundaliCell({
   value,
   onClick,
   cellClass,
@@ -12,9 +11,9 @@ function AstroCell({
   labelClass,
 }) {
   return (
-    <button type="button" onClick={onClick} className={cellClass} aria-label="Open astro compatibility">
+    <button type="button" onClick={onClick} className={cellClass} aria-label="Open kundali compatibility">
       <p className={valueClass}>{value}</p>
-      <p className={labelClass}>Astro</p>
+      <p className={labelClass}>Kundali</p>
     </button>
   );
 }
@@ -68,6 +67,13 @@ export function ProfileGlanceStrip({
     </button>
   );
 
+  const bloodCell = (
+    <button type="button" onClick={onJumpHealth} className={cellClass} aria-label="Open blood group advisory">
+      <p className={valueClass}>{bloodGroup}</p>
+      <p className={labelClass}>Blood Group</p>
+    </button>
+  );
+
   if (compact && embedded) {
     return (
       <div data-profile-story-shell="glance" className="pt-1">
@@ -81,20 +87,17 @@ export function ProfileGlanceStrip({
             <p className={valueClass}>{height}</p>
             <p className={labelClass}>Height</p>
           </button>
-          {preferencesCell}
-        </div>
-        <div className="grid grid-cols-2 divide-x divide-[#E8DDD4] dark:divide-[#2d3148] text-center border-t border-[#E8DDD4] dark:border-[#2d3148] mt-3 pt-3">
-          <AstroCell
+          <KundaliCell
             value={astroValue}
             onClick={onJumpAstro}
             cellClass={cellClass}
             valueClass={valueClass}
             labelClass={labelClass}
           />
-          <button type="button" onClick={onJumpHealth} className={cellClass}>
-            <p className={valueClass}>{bloodGroup}</p>
-            <p className={labelClass}>Blood Group</p>
-          </button>
+        </div>
+        <div className="grid grid-cols-2 divide-x divide-[#E8DDD4] dark:divide-[#2d3148] text-center border-t border-[#E8DDD4] dark:border-[#2d3148] mt-3 pt-3">
+          {preferencesCell}
+          {bloodCell}
         </div>
         {glanceHint ? (
           <p className="text-[11px] text-[#9CA3AF] mt-3 leading-relaxed">{glanceHint}</p>
@@ -126,18 +129,15 @@ export function ProfileGlanceStrip({
             <p className={valueClass}>{height}</p>
             <p className={labelClass}>Height</p>
           </button>
-          {preferencesCell}
-          <AstroCell
+          <KundaliCell
             value={astroValue}
             onClick={onJumpAstro}
             cellClass={cellClass}
             valueClass={valueClass}
             labelClass={labelClass}
           />
-          <button type="button" onClick={onJumpHealth} className={cellClass}>
-            <p className={valueClass}>{bloodGroup}</p>
-            <p className={labelClass}>Blood Group</p>
-          </button>
+          {preferencesCell}
+          {bloodCell}
         </div>
       ) : (
         <>
@@ -150,20 +150,17 @@ export function ProfileGlanceStrip({
               <p className={valueClass}>{height}</p>
               <p className={labelClass}>Height</p>
             </button>
-            {preferencesCell}
-          </div>
-          <div className="grid grid-cols-2 divide-x divide-[#E8DDD4] dark:divide-[#2d3148] text-center border-t border-[#E8DDD4] dark:border-[#2d3148] pt-2">
-            <AstroCell
+            <KundaliCell
               value={astroValue}
               onClick={onJumpAstro}
               cellClass={cellClass}
               valueClass={valueClass}
               labelClass={labelClass}
             />
-            <button type="button" onClick={onJumpHealth} className={cellClass}>
-              <p className={valueClass}>{bloodGroup}</p>
-              <p className={labelClass}>Blood Group</p>
-            </button>
+          </div>
+          <div className="grid grid-cols-2 divide-x divide-[#E8DDD4] dark:divide-[#2d3148] text-center border-t border-[#E8DDD4] dark:border-[#2d3148] pt-2">
+            {preferencesCell}
+            {bloodCell}
           </div>
         </>
       )}
