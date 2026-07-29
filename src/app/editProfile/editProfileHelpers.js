@@ -1,0 +1,143 @@
+import { useState } from 'react';
+import { MATCHING_FIELD_LABELS } from '../profile/matchingRequiredFields';
+
+export const PARTNER_PREF_OPTIONS = [
+  'Suitable', 'Compatible', 'Graduate', 'Post Graduate', 'Highly Educated', 'Cultured', 'Educated',
+  'Job Oriented', 'Friendly', 'Sociable', 'Amiable', 'Conformist', 'Homely', 'Traditional', 'Modern',
+  'Independent', 'Family-Oriented', 'Career-Oriented', 'Caring & Supportive', 'Spiritual', 'Open-Minded', 'Other',
+];
+
+export function usePersistedTab(storageKey, defaultTab) {
+  const [activeTab, setActiveTabState] = useState(() => {
+    try {
+      return localStorage.getItem(storageKey) || defaultTab;
+    } catch {
+      return defaultTab;
+    }
+  });
+  const setActiveTab = (tab) => {
+    setActiveTabState(tab);
+    try {
+      localStorage.setItem(storageKey, tab);
+    } catch {
+      /* ignore */
+    }
+  };
+  return [activeTab, setActiveTab];
+}
+
+export function getSectionMissingLabels(stepId, ctx) {
+  const { f, photos, hobbies, educations, siblings, sectionDone } = ctx;
+  const missing = [];
+  if (stepId === 1) {
+    if (!f.about?.trim()) missing.push('Bio');
+    if (!f.maritalStatus) missing.push('Marital status');
+    if (!f.community) missing.push('Community');
+    if (!f.gotra) missing.push('Gotra');
+    if (!hobbies?.length) missing.push('Hobbies');
+    if (!f.birthPlace && !f.birthTime) missing.push('Horoscope');
+  } else if (stepId === 2) {
+    if (!photos?.length) missing.push('Photos');
+    else if (photos.length < 2) missing.push('More photos');
+    if (!f.height) missing.push('Height');
+    if (!f.diet) missing.push('Diet');
+  } else if (stepId === 3) {
+    if (!f.employmentStatus) missing.push('Employment');
+    if (!educations?.some((e) => e.level || e.degreeType)) missing.push('Education');
+    if (!f.annualIncome && !ctx.incomeSources?.length) missing.push('Income');
+  } else if (stepId === 4) {
+    if (!f.familyType && !f.fatherName) missing.push('Family type');
+    if (!f.motherName) missing.push('Mother');
+    if (!siblings?.length && !ctx.noSiblings) missing.push('Siblings');
+  }
+  if (missing.length === 0) return '';
+  return missing.slice(0, 2).join(', ');
+}
+
+export function buildWhatsLeftItems(ctx) {
+  const {
+    f, photos, hobbies, educations, siblings, sectionDone,
+    contactInfo, verificationStatus, noSiblings,
+  } = ctx;
+  const items = [];
+
+  if ((photos?.length || 0) < 2) {
+    const need = Math.max(0, 2 - (photos?.length || 0));
+    items.push({
+      id: 'photos',
+      label: need === 1 ? 'Add 1 more photo' : `Add ${need} more photos`,
+      minutes: 1,
+      action: { view: 'section', step: 2, tab: 'photos' },
+    });
+  }
+  if (!f.about?.trim()) {
+    items.push({ id: 'bio', label: 'Write your bio', minutes: 2, action: { view: 'section', step: 1, tab: 'basic' } });
+  }
+  if (!hobbies?.length) {
+    items.push({ id: 'hobbies', label: 'Add hobbies', minutes: 1, action: { view: 'section', step: 1, tab: 'interests' } });
+  }
+  if (!(f.expectations?.length > 0)) {
+    items.push({ id: 'partner', label: 'Set partner preferences', minutes: 2, action: { view: 'partner' } });
+  }
+  if (!f.community || !f.gotra) {
+    items.push({ id: 'community', label: 'Add community & gotra', minutes: 2, action: { view: 'section', step: 1, tab: 'community' } });
+  }
+  if (!f.birthPlace || !f.birthTime) {
+    items.push({ id: 'horoscope', label: 'Add birth details', minutes: 2, action: { view: 'section', step: 1, tab: 'horoscope' } });
+  }
+  if (!sectionDone?.careerDone) {
+    items.push({ id: 'career', label: 'Complete career & education', minutes: 4, action: { view: 'section', step: 3, tab: 'education' } });
+  }
+  if (!sectionDone?.familyDone && !noSiblings) {
+    items.push({ id: 'family', label: 'Add family details', minutes: 3, action: { view: 'section', step: 4, tab: 'overview' } });
+  }
+  if (contactInfo?.email && !contactInfo.emailVerified) {
+    items.push({ id: 'email', label: 'Verify email', minutes: 2, action: { view: 'menu', scroll: 'contact' } });
+  }
+  if (contactInfo?.phone && !contactInfo.phoneVerified) {
+    items.push({ id: 'phone', label: 'Verify WhatsApp', minutes: 2, action: { view: 'menu', scroll: 'contact' } });
+  }
+  if (['DOCUMENT_PENDING', 'REJECTED', 'ON_HOLD'].includes(verificationStatus)) {
+    items.push({ id: 'aadhaar', label: 'Verify Aadhaar', minutes: 3, action: { view: 'menu', scroll: 'verification' } });
+  }
+
+  return items.slice(0, 6);
+}
+
+export function estimateWhatsLeftMinutes(items) {
+  return items.reduce((sum, item) => sum + (item.minutes || 1), 0);
+}
+
+export function partnerPreferencesDone(f) {
+  return Array.isArray(f?.expectations) && f.expectations.length > 0;
+}
+
+export function educationSummary(edu) {
+  const bits = [edu.level, edu.degreeType, edu.collegeName].filter(Boolean);
+  return bits.length ? bits.join(' · ') : 'Tap to add education';
+}
+
+export function employmentSummary(emp) {
+  const bits = [emp.designation, emp.companyName].filter(Boolean);
+  return bits.length ? bits.join(' · ') : 'Tap to add employment';
+}
+
+export function incomeSourceSummary(src) {
+  if (src.source) return src.source;
+  if (src.amount) return 'Income source added';
+  return 'Tap to add income source';
+}
+
+export function parseEditProfileSearch(search) {
+  const params = new URLSearchParams(search);
+  return {
+    step: Number(params.get('step')) || null,
+    tab: params.get('tab') || null,
+    sub: params.get('sub') || null,
+    view: params.get('view') || null,
+  };
+}
+
+export function matchingGapLabelList(gaps) {
+  return gaps.map((key) => MATCHING_FIELD_LABELS[key] || key).join(', ');
+}

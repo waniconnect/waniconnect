@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   Heart, Users, Briefcase, Home, ChevronLeft, ChevronRight, Check,
   Settings, Save, LogOut, User, X, Plus, Trash2, GraduationCap, AlertTriangle,
-  BadgeCheck, ShieldAlert, ShieldCheck, Clock3, Camera, ChevronDown,
+  BadgeCheck, ShieldAlert, ShieldCheck, Clock3, Camera, ChevronDown, Eye,
 } from 'lucide-react';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -65,6 +65,31 @@ import {
   getMissingSignupConfirmFields,
   MATCHING_FIELD_LABELS,
 } from '../profile/matchingRequiredFields';
+import { getPartnerPreferencesPayload } from '../auth/signup/signupFieldUtils';
+import { getHomeDashboard } from '../../services/dashboardService';
+import {
+  buildWhatsLeftItems,
+  estimateWhatsLeftMinutes,
+  getSectionMissingLabels,
+  partnerPreferencesDone,
+  usePersistedTab,
+  educationSummary,
+  employmentSummary,
+  incomeSourceSummary,
+  parseEditProfileSearch,
+} from './editProfileHelpers';
+import {
+  CollapsibleBioField,
+  FieldImpact,
+  HoroscopePreview,
+  NextPillButton,
+  PartnerPreferencesForm,
+  PartnerPreferencesLandingCard,
+  PillFormShell,
+  QuickStatsRow,
+  WhatsLeftCard,
+  PHOTO_SLOT_LABELS,
+} from './editProfileUi';
 
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -74,7 +99,7 @@ const STEPS = [
   { id: 1, label: 'About You',            icon: Heart,     desc: 'Bio, community, interests & kundali' },
   { id: 2, label: 'Photos & Lifestyle',   icon: Camera,    desc: 'Photos, appearance & habits' },
   { id: 3, label: 'Career & Education',   icon: Briefcase, desc: 'Job, education & income' },
-  { id: 4, label: 'Family & Horoscope',   icon: Home,      desc: 'Family, relatives & addresses' },
+  { id: 4, label: 'Family',               icon: Home,      desc: 'Parents, siblings & relatives' },
 ];
 
 const inputCls = 'w-full min-h-[54px] box-border py-3 px-4 rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] text-base text-[#1A1A1A] dark:text-[#e8e9f3] placeholder:text-[#9CA3AF] dark:placeholder:text-[#8b8fa8] bg-[#F8F9FB] dark:bg-[#252840] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
@@ -346,13 +371,21 @@ function FamilyRelativeSection({ label, items, setItem, addItem, removeItem, com
    Who you are: bio, cultural identity, interests & personality
    (Kundali/birth details moved to Step 4 — Family & Horoscope)
 ───────────────────────────────────────────────────────────────────────────── */
-function Step1Form({ f, set, hobbies, setHobbies }) {
+function Step1Form({ f, set, hobbies, setHobbies, pendingTab, onConsumePendingTab }) {
   const MARITAL_OPTIONS = MARITAL_STATUS_OPTIONS;
   const [otherHobbyInput, setOtherHobbyInput] = useState('');
   const [showOtherHobby, setShowOtherHobby] = useState(false);
   const [showAllHobbies, setShowAllHobbies] = useState(false);
-  const [activeTab, setActiveTab] = useState('basic');
+  const [bioExpanded, setBioExpanded] = useState(false);
+  const [activeTab, setActiveTab] = usePersistedTab('wc-edit-step1-tab', 'basic');
   const toggleHobby = (h) => setHobbies((prev) => prev.includes(h) ? prev.filter((x) => x !== h) : [...prev, h]);
+
+  useEffect(() => {
+    if (pendingTab) {
+      setActiveTab(pendingTab);
+      onConsumePendingTab?.();
+    }
+  }, [pendingTab, onConsumePendingTab, setActiveTab]);
 
   const SUGGESTED_HOBBIES = PRESET_HOBBIES.slice(0, 8);
   const EXTRA_HOBBIES = PRESET_HOBBIES.slice(8);
@@ -363,7 +396,7 @@ function Step1Form({ f, set, hobbies, setHobbies }) {
       id: 'basic',
       label: 'Basic',
       done: Boolean(f.about) && Boolean(f.maritalStatus),
-      hint: 'Bio, marital status, partner expectations',
+      hint: 'Bio and marital status',
     },
     {
       id: 'community',
@@ -391,8 +424,10 @@ function Step1Form({ f, set, hobbies, setHobbies }) {
     },
   ];
 
+  const nextTab = aboutTabs[aboutTabs.findIndex((tab) => tab.id === activeTab) + 1];
+
   return (
-    <div className="space-y-7">
+    <div className="space-y-4">
       <div className="space-y-4">
         <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-[#F7F3EE]/95 dark:bg-[#141726]/95 backdrop-blur supports-[backdrop-filter]:bg-[#F7F3EE]/85">
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -415,29 +450,19 @@ function Step1Form({ f, set, hobbies, setHobbies }) {
           </div>
         </div>
 
-        <div className="rounded-[28px] border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] px-4 py-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none">
-          <div className="mb-5">
-            <p className="text-[17px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">
-              {aboutTabs.find((tab) => tab.id === activeTab)?.label}
-            </p>
-            <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] mt-1">
-              {aboutTabs.find((tab) => tab.id === activeTab)?.hint}
-            </p>
-          </div>
-
+        <PillFormShell
+          tabs={aboutTabs}
+          activeTab={activeTab}
+          footer={nextTab ? <NextPillButton label={nextTab.label} onClick={() => setActiveTab(nextTab.id)} /> : null}
+        >
           {activeTab === 'basic' && (
             <div className="space-y-5">
-              <div>
-                <Label>Bio / About Yourself</Label>
-                <textarea
-                  value={f.about}
-                  onChange={(e) => set('about', e.target.value)}
-                  rows={5}
-                  placeholder="Tell potential matches about yourself — your personality, values, what you enjoy..."
-                  className={`${inputCls} resize-none min-h-[120px]`}
-                />
-                <FieldHint>This is what matches will read first. A few sentences about yourself go a long way.</FieldHint>
-              </div>
+              <CollapsibleBioField
+                value={f.about}
+                onChange={(e) => set('about', e.target.value)}
+                expanded={bioExpanded}
+                onToggleExpand={() => setBioExpanded((v) => !v)}
+              />
 
               <div>
                 <Label>Marital Status</Label>
@@ -445,18 +470,7 @@ function Step1Form({ f, set, hobbies, setHobbies }) {
                   <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select status" /></SelectTrigger>
                   <SelectContent>{MARITAL_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
                 </Select>
-              </div>
-
-              <div>
-                <Label>Partner Preferences</Label>
-                <MultiSelectWithOtherInput
-                  values={Array.isArray(f.expectations) ? f.expectations : []}
-                  onValuesChange={(v) => { set('expectations', v); if (!v.includes('Other')) set('expectationsOther', ''); }}
-                  options={['Suitable','Compatible','Graduate','Post Graduate','Highly Educated','Cultured','Educated','Job Oriented','Friendly','Sociable','Amiable','Conformist','Homely','Traditional','Modern','Independent','Family-Oriented','Career-Oriented','Caring & Supportive','Spiritual','Open-Minded','Other']}
-                  placeholder="Select preferences" otherValue="Other" otherInputValue={f.expectationsOther}
-                  onOtherInputChange={(v) => set('expectationsOther', v)} otherInputPlaceholder="Describe what you're looking for..."
-                />
-                <FieldHint>Select qualities you value in a life partner. You can pick multiple.</FieldHint>
+                <FieldImpact tone="match">Used for compatible match suggestions.</FieldImpact>
               </div>
             </div>
           )}
@@ -470,6 +484,7 @@ function Step1Form({ f, set, hobbies, setHobbies }) {
                   <SelectContent>{COMMUNITY_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
                 </Select>
                 <FieldHint>Your caste/community — used for matching compatibility.</FieldHint>
+                <FieldImpact tone="match">Helps matching compatibility.</FieldImpact>
               </div>
 
               <div>
@@ -498,6 +513,7 @@ function Step1Form({ f, set, hobbies, setHobbies }) {
 
           {activeTab === 'horoscope' && (
             <div className="space-y-5">
+              <HoroscopePreview f={f} />
               <div className="bg-[#FFF7ED] dark:bg-[#2a2218] rounded-2xl px-4 py-3 border border-[#FDBA74]/40">
                 <p className="text-sm text-[#B45309] dark:text-[#FCD34D] leading-relaxed">
                   Rashi, Nakshatra and Manglik status are calculated automatically from your date of birth, birth place, and exact birth time.
@@ -588,7 +604,7 @@ function Step1Form({ f, set, hobbies, setHobbies }) {
               <div><Label>Favourite Travel Destinations</Label><MultiSelectWithOtherInput values={Array.isArray(f.favTravel) ? f.favTravel : []} onValuesChange={(v) => { set('favTravel', v); if (!v.includes('Other')) set('favTravelOther', ''); }} options={['Mountains','Beaches','Pilgrimage Sites','Nature / Wildlife','Adventure Destinations','Heritage Places','International Travel','Road Trips','Staycations','Hill Stations','Cultural Festivals','Other']} placeholder="Select travel preferences" otherValue="Other" otherInputValue={f.favTravelOther} onOtherInputChange={(v) => set('favTravelOther', v)} otherInputPlaceholder="Add other preference" /></div>
             </div>
           )}
-        </div>
+        </PillFormShell>
       </div>
     </div>
   );
@@ -604,8 +620,6 @@ function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain })
 
   return (
     <div>
-      <SectionHeader icon={Camera} title="Profile Photos" />
-
       {/* Progress bar */}
       <div className="flex items-center gap-3 mb-4">
         <div className="flex gap-1.5 flex-1">
@@ -651,7 +665,7 @@ function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain })
             <img src={mainPhoto.url} alt={mainPhoto.caption || 'Main photo'} className="w-full h-full object-cover" />
             {/* Main badge */}
             <div className="absolute top-3 left-3 bg-[#6B1428] text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md">
-              ✦ Main Photo
+              ✦ {PHOTO_SLOT_LABELS[0]}
             </div>
             {/* Remove button */}
             <button type="button" onClick={() => onPhotoRemove(0)}
@@ -664,9 +678,13 @@ function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain })
           <div className="grid grid-cols-3 gap-2">
             {extraPhotos.map((photo, i) => {
               const realIdx = i + 1;
+              const slotLabel = PHOTO_SLOT_LABELS[realIdx] || `Photo ${realIdx + 1}`;
               return (
                 <div key={photo.id || `${photo.name || 'photo'}-${realIdx}`} className="relative rounded-2xl overflow-hidden border border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#252840] group" style={{ aspectRatio: '1/1' }}>
-                  <img src={photo.url} alt={photo.caption || `Photo ${realIdx + 1}`} className="w-full h-full object-cover" />
+                  <img src={photo.url} alt={photo.caption || slotLabel} className="w-full h-full object-cover" />
+                  <div className="absolute top-1.5 left-1.5 bg-black/55 text-white text-[9px] font-bold px-2 py-0.5 rounded-full max-w-[90%] truncate">
+                    {slotLabel}
+                  </div>
                   {/* Set as main overlay */}
                   <button
                     type="button"
@@ -689,11 +707,13 @@ function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain })
 
             {/* Add more tile — only if slots remain */}
             {remainingSlots > 0 && (
-              <label className="rounded-2xl border-2 border-dashed border-[#D1D5DB] dark:border-[#3c425e] hover:border-[#6B1428] hover:bg-[#FDF8F3] dark:hover:bg-[#252840] active:bg-[#FDF8F3] transition-colors cursor-pointer flex flex-col items-center justify-center gap-1.5" style={{ aspectRatio: '1/1' }}>
+              <label className="rounded-2xl border-2 border-dashed border-[#D1D5DB] dark:border-[#3c425e] hover:border-[#6B1428] hover:bg-[#FDF8F3] dark:hover:bg-[#252840] active:bg-[#FDF8F3] transition-colors cursor-pointer flex flex-col items-center justify-center gap-1.5 px-1" style={{ aspectRatio: '1/1' }}>
                 <input type="file" accept=".jpg,.jpeg,.png" multiple className="hidden"
                   onChange={(e) => { onPhotoAdd(e.target.files); e.target.value = ''; }} />
                 <Plus className="w-6 h-6 text-[#9CA3AF]" />
-                <span className="text-[10px] font-semibold text-[#9CA3AF]">Add</span>
+                <span className="text-[9px] font-semibold text-[#9CA3AF] text-center leading-tight px-1">
+                  {PHOTO_SLOT_LABELS[photos.length] || 'Add'}
+                </span>
               </label>
             )}
           </div>
@@ -725,8 +745,14 @@ function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain })
   );
 }
 
-function Step2Form({ f, set, photos, setPhotos, photoError, onPhotoAdd, onPhotoRemove }) {
-  const [activeTab, setActiveTab] = useState('photos');
+function Step2Form({ f, set, photos, setPhotos, photoError, onPhotoAdd, onPhotoRemove, pendingTab, onConsumePendingTab }) {
+  const [activeTab, setActiveTab] = usePersistedTab('wc-edit-step2-tab', 'photos');
+  useEffect(() => {
+    if (pendingTab) {
+      setActiveTab(pendingTab);
+      onConsumePendingTab?.();
+    }
+  }, [pendingTab, onConsumePendingTab, setActiveTab]);
   const handleSetMain = (idx) => {
     setPhotos((prev) => {
       const next = [...prev];
@@ -756,8 +782,10 @@ function Step2Form({ f, set, photos, setPhotos, photoError, onPhotoAdd, onPhotoR
     },
   ];
 
+  const nextTab = sectionTabs[sectionTabs.findIndex((tab) => tab.id === activeTab) + 1];
+
   return (
-    <div className="space-y-7">
+    <div className="space-y-4">
       <div className="space-y-4">
         <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-[#F7F3EE]/95 dark:bg-[#141726]/95 backdrop-blur supports-[backdrop-filter]:bg-[#F7F3EE]/85">
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -780,15 +808,11 @@ function Step2Form({ f, set, photos, setPhotos, photoError, onPhotoAdd, onPhotoR
           </div>
         </div>
 
-        <div className="rounded-[28px] border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] px-4 py-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none">
-          <div className="mb-5">
-            <p className="text-[17px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">
-              {sectionTabs.find((tab) => tab.id === activeTab)?.label}
-            </p>
-            <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] mt-1">
-              {sectionTabs.find((tab) => tab.id === activeTab)?.hint}
-            </p>
-          </div>
+        <PillFormShell
+          tabs={sectionTabs}
+          activeTab={activeTab}
+          footer={nextTab ? <NextPillButton label={nextTab.label} onClick={() => setActiveTab(nextTab.id)} /> : null}
+        >
 
           {activeTab === 'photos' && (
             <PhotoGrid
@@ -853,7 +877,7 @@ function Step2Form({ f, set, photos, setPhotos, photoError, onPhotoAdd, onPhotoR
               </div>
             </div>
           )}
-        </div>
+        </PillFormShell>
       </div>
     </div>
   );
@@ -862,8 +886,14 @@ function Step2Form({ f, set, photos, setPhotos, photoError, onPhotoAdd, onPhotoR
 /* ─────────────────────────────────────────────────────────────────────────────
    Step 3 — Career & Education
 ───────────────────────────────────────────────────────────────────────────── */
-function Step3Form({ f, set, educations, setEducations, employments, setEmployments, businesses, setBusinesses, incomeSources, setIncomeSources }) {
-  const [activeTab, setActiveTab] = useState('education');
+function Step3Form({ f, set, educations, setEducations, employments, setEmployments, businesses, setBusinesses, incomeSources, setIncomeSources, pendingTab, onConsumePendingTab }) {
+  const [activeTab, setActiveTab] = usePersistedTab('wc-edit-step3-tab', 'education');
+  useEffect(() => {
+    if (pendingTab) {
+      setActiveTab(pendingTab);
+      onConsumePendingTab?.();
+    }
+  }, [pendingTab, onConsumePendingTab, setActiveTab]);
   const setEdu = (i, k, v) => setEducations((p)  => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
   const setEmp = (i, k, v) => setEmployments((p) => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
   const setBiz = (i, k, v) => setBusinesses((p)  => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
@@ -926,17 +956,25 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
 
       {activeTab === 'education' && (
       <div>
-        <div className="flex items-center justify-between mb-4">
-          <SectionHeader icon={GraduationCap} title="Education" />
-          <button type="button" onClick={() => setEducations((p) => [...p, { ...EMPTY_EDUCATION }])} className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-4 py-2.5 rounded-xl transition-colors"><Plus className="w-4 h-4" /> Add More</button>
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-sm font-semibold text-[#4A0D1C] dark:text-[#e8e9f3]">Education history</p>
+          <button type="button" onClick={() => setEducations((p) => [...p, { ...EMPTY_EDUCATION }])} className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-2 rounded-xl transition-colors"><Plus className="w-4 h-4" /> Add</button>
         </div>
-        <div className="space-y-4">
+        <div className="space-y-2">
           {educations.map((edu, idx) => (
-            <div key={idx} className="relative border border-[#E5E7EB] dark:border-[#2d3148] rounded-xl p-4 bg-[#FAFAFA] dark:bg-[#1c1f2e]">
+            <CollapsibleFormSection
+              key={idx}
+              title={`Education ${idx + 1}`}
+              summary={educationSummary(edu)}
+              defaultOpen={idx === educations.length - 1}
+              done={Boolean(edu.level || edu.collegeName)}
+            >
+              <div className="pt-3 space-y-4">
               {educations.length > 1 && (
-                <button type="button" onClick={() => setEducations((p) => p.filter((_, j) => j !== idx))} className="absolute top-3 right-3 w-6 h-6 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
+                <div className="flex justify-end -mt-1 mb-1">
+                  <button type="button" onClick={() => setEducations((p) => p.filter((_, j) => j !== idx))} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>
+                </div>
               )}
-              {educations.length > 1 && <p className="text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF] mb-3">{edu.level || `Education ${idx + 1}`}</p>}
               <div className="space-y-4">
                 <div>
                   <Label>Qualification Level</Label>
@@ -967,7 +1005,8 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                 </div>
                 <div><Label>Percentage / CGPA</Label><input type="text" value={edu.cgpa} onChange={(e) => setEdu(idx, 'cgpa', e.target.value)} placeholder="e.g. 8.4 CGPA" className={inputCls} /></div>
               </div>
-            </div>
+              </div>
+            </CollapsibleFormSection>
           ))}
         </div>
       </div>
@@ -1021,11 +1060,18 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
           </div>
         )}
         {f.employmentStatus === 'Employed' && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {employments.map((emp, idx) => (
-              <div key={idx} className="relative border border-[#E5E7EB] dark:border-[#2d3148] rounded-2xl p-4 bg-[#FAFAFA] dark:bg-[#1c1f2e]">
-                <div className="flex items-center justify-between mb-4">
-                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${emp.isCurrent ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#F3F4F6] dark:bg-[#252840] text-[#9CA3AF]'}`}>{emp.isCurrent ? 'Current' : `Previous ${idx}`}</span>
+              <CollapsibleFormSection
+                key={idx}
+                title={emp.isCurrent !== false ? 'Current job' : `Previous job ${idx}`}
+                summary={employmentSummary(emp)}
+                defaultOpen={idx === 0}
+                done={Boolean(emp.designation || emp.companyName)}
+              >
+              <div className="pt-3 space-y-4">
+                <div className="flex items-center justify-between mb-1">
+                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${emp.isCurrent ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#F3F4F6] dark:bg-[#252840] text-[#9CA3AF]'}`}>{emp.isCurrent !== false ? 'Current' : 'Previous'}</span>
                   {employments.length > 1 && <button type="button" onClick={() => setEmployments((p) => p.filter((_, j) => j !== idx))} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>}
                 </div>
                 <div className="space-y-4">
@@ -1053,6 +1099,7 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                   </div>
                 </div>
               </div>
+              </CollapsibleFormSection>
             ))}
             <button type="button" onClick={() => setEmployments((p) => [...p, { ...EMPTY_EMPLOYMENT, isCurrent: false }])} className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-dashed border-[#E8D5A3] hover:bg-[#F5E6D3] min-h-[52px] rounded-2xl transition-colors"><Plus className="w-4 h-4" /> Add Previous Organisation</button>
           </div>
@@ -1138,11 +1185,20 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
             {incomeSources.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#1c1f2e] py-5 text-center"><p className="text-sm text-[#9CA3AF]">No additional income sources added</p></div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {incomeSources.map((src, idx) => (
-                  <div key={idx} className="relative border border-[#E5E7EB] dark:border-[#2d3148] rounded-2xl p-4 bg-[#FAFAFA] dark:bg-[#1c1f2e]">
-                    <button type="button" onClick={() => setIncomeSources((p) => p.filter((_, j) => j !== idx))} className="absolute top-3 right-3 w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>
-                    <div className="space-y-4 pr-10">
+                  <CollapsibleFormSection
+                    key={idx}
+                    title={`Income source ${idx + 1}`}
+                    summary={incomeSourceSummary(src)}
+                    defaultOpen={idx === incomeSources.length - 1}
+                    done={Boolean(src.source)}
+                  >
+                  <div className="pt-3 space-y-4">
+                    <div className="flex justify-end -mt-1 mb-1">
+                      <button type="button" onClick={() => setIncomeSources((p) => p.filter((_, j) => j !== idx))} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>
+                    </div>
+                    <div className="space-y-4">
                       <div>
                         <Label>Source Type</Label>
                         <Select value={src.source} onValueChange={(v) => setSrc(idx, 'source', v)}>
@@ -1154,6 +1210,7 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                       <IncomeInput label="Amount (per year)" amount={src.amount} currency={src.amountCurrency || 'INR'} onAmountChange={(v) => setSrc(idx, 'amount', v)} onCurrencyChange={(v) => setSrc(idx, 'amountCurrency', v)} placeholder="e.g. 120000" />
                     </div>
                   </div>
+                  </CollapsibleFormSection>
                 ))}
               </div>
             )}
@@ -1170,11 +1227,26 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
 /* ─────────────────────────────────────────────────────────────────────────────
    Step 4 — Family Background
 ───────────────────────────────────────────────────────────────────────────── */
-function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setMamas, fuvas, setFuvas, mavsas, setMavsas, customRelatives, setCustomRelatives, addresses, setAddresses }) {
-  const [activeTab, setActiveTab] = useState('overview');
-  const [parentsSubTab, setParentsSubTab] = useState('father');
-  const [relativesSubTab, setRelativesSubTab] = useState('kaka');
-  const [grandparentsSubTab, setGrandparentsSubTab] = useState('paternal');
+function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setMamas, fuvas, setFuvas, mavsas, setMavsas, customRelatives, setCustomRelatives, addresses, setAddresses, noSiblings, setNoSiblings, pendingTab, pendingSubTab, onConsumePendingTab }) {
+  const [activeTab, setActiveTab] = usePersistedTab('wc-edit-step4-tab', 'overview');
+  const [parentsSubTab, setParentsSubTab] = usePersistedTab('wc-edit-step4-parents-tab', 'father');
+  const [relativesSubTab, setRelativesSubTab] = usePersistedTab('wc-edit-step4-relatives-tab', 'kaka');
+  const [grandparentsSubTab, setGrandparentsSubTab] = usePersistedTab('wc-edit-step4-grandparents-tab', 'paternal');
+
+  useEffect(() => {
+    if (pendingTab) {
+      setActiveTab(pendingTab);
+      onConsumePendingTab?.();
+    }
+  }, [pendingTab, onConsumePendingTab, setActiveTab]);
+
+  useEffect(() => {
+    if (pendingSubTab) {
+      if (['father', 'mother', 'addresses'].includes(pendingSubTab)) setParentsSubTab(pendingSubTab);
+      else if (['kaka', 'mama', 'fuva', 'mavsa'].includes(pendingSubTab)) setRelativesSubTab(pendingSubTab);
+      else if (['paternal', 'maternal'].includes(pendingSubTab)) setGrandparentsSubTab(pendingSubTab);
+    }
+  }, [pendingSubTab, setParentsSubTab, setRelativesSubTab, setGrandparentsSubTab]);
   const setSib   = (i, k, v) => setSiblings((p) => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
   const setKaka  = (i, k, v) => setKakas((p) => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
   const setMama  = (i, k, v) => setMamas((p) => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
@@ -1355,11 +1427,22 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
             <div>
               <div className="flex items-center justify-between mb-3">
                 <p className="text-sm font-semibold text-[#4A0D1C] dark:text-[#e8e9f3]">Brothers & Sisters</p>
-                <button type="button" onClick={addSibling} className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-2 rounded-xl transition-colors"><Plus className="w-4 h-4" /> Add</button>
+                {!noSiblings && (
+                  <button type="button" onClick={addSibling} className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-2 rounded-xl transition-colors"><Plus className="w-4 h-4" /> Add</button>
+                )}
               </div>
-              {siblings.length === 0 ? (
+              <button
+                type="button"
+                onClick={() => { setNoSiblings((v) => !v); if (!noSiblings) setSiblings([]); }}
+                className={`w-full min-h-[48px] mb-3 flex items-center justify-between px-4 rounded-2xl border transition-all ${noSiblings ? 'bg-[#FDF8F3] dark:bg-[#2a1f14] border-[#6B1428]' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148]'}`}
+              >
+                <span className={`text-sm font-semibold ${noSiblings ? 'text-[#6B1428]' : 'text-[#374151] dark:text-[#c8cade]'}`}>I have no siblings</span>
+                <span className={`text-xs font-bold ${noSiblings ? 'text-[#6B1428]' : 'text-[#9CA3AF]'}`}>{noSiblings ? '✓' : ''}</span>
+              </button>
+              {!noSiblings && siblings.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#1c1f2e] py-4 text-center"><p className="text-xs text-[#9CA3AF]">No siblings added yet</p></div>
-              ) : (
+              ) : null}
+              {!noSiblings && siblings.length > 0 ? (
                 <div className="space-y-2">
                   {siblings.map((sib, idx) => (
                     <CollapsibleFormSection
@@ -1456,7 +1539,7 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
                     </CollapsibleFormSection>
                   ))}
                 </div>
-              )}
+              ) : null}
             </div>
           )}
 
@@ -1464,7 +1547,10 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
             <div className="space-y-4">
               <SubPillRow tabs={relativesSubTabs} activeId={relativesSubTab} onChange={setRelativesSubTab} />
               {relativesSubTab === 'kaka' && (
-                <FamilyRelativeSection compact label="Kaka (Paternal Uncle)" items={kakas} setItem={setKaka} addItem={() => setKakas((p) => [...p, { ...EMPTY_RELATIVE }])} removeItem={(i) => setKakas((p) => p.filter((_, j) => j !== i))} />
+                <>
+                  <FamilyRelativeSection compact label="Kaka (Paternal Uncle)" items={kakas} setItem={setKaka} addItem={() => setKakas((p) => [...p, { ...EMPTY_RELATIVE }])} removeItem={(i) => setKakas((p) => p.filter((_, j) => j !== i))} />
+                  {kakas.length === 0 && <p className="text-xs text-center text-[#9CA3AF]">Don&apos;t have this relative? You can skip.</p>}
+                </>
               )}
               {relativesSubTab === 'mama' && (
                 <FamilyRelativeSection compact label="Mama (Maternal Uncle)" items={mamas} setItem={setMama} addItem={() => setMamas((p) => [...p, { ...EMPTY_RELATIVE }])} removeItem={(i) => setMamas((p) => p.filter((_, j) => j !== i))} />
@@ -1679,7 +1765,7 @@ export function EditProfileScreen() {
   const displayInitials = displayName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
   const [step,            setStep]            = useState(1);
-  // PWA section menu: true = show the section card menu, false = inside a specific section
+  const [landingView,     setLandingView]     = useState('menu');
   const [sectionMenuOpen, setSectionMenuOpen] = useState(true);
   const [profileReloadKey, setProfileReloadKey] = useState(0);
   const [loading,         setLoading]         = useState(true);
@@ -1687,6 +1773,12 @@ export function EditProfileScreen() {
   const [loadError,       setLoadError]       = useState(null);
   const [saveError,       setSaveError]       = useState('');
   const [savedStep,       setSavedStep]       = useState(null);
+  const [savedPartner,    setSavedPartner]    = useState(false);
+  const [formDirty,       setFormDirty]       = useState(false);
+  const [pendingTab,      setPendingTab]      = useState(null);
+  const [pendingSubTab,   setPendingSubTab]   = useState(null);
+  const [noSiblings,      setNoSiblings]      = useState(false);
+  const [dashboardStats,  setDashboardStats]  = useState(null);
   const [showLogout,      setShowLogout]      = useState(false);
   const contactSectionRef = useRef(null);
   const verificationSectionRef = useRef(null);
@@ -1725,7 +1817,10 @@ export function EditProfileScreen() {
     paternalGrandTitle: '', paternalGrandName: '', paternalGrandOccupation: '', paternalGrandMobile: '', paternalGrandCity: '', paternalGrandIsDeceased: false,
     maternalGrandTitle: '', maternalGrandName: '', maternalGrandOccupation: '', maternalGrandMobile: '', maternalGrandCity: '', maternalGrandIsDeceased: false,
   });
-  const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
+  const set = (k, v) => {
+    setFormDirty(true);
+    setF((p) => ({ ...p, [k]: v }));
+  };
 
   /* ── Array state ── */
   const [hobbies,         setHobbies]         = useState([]);
@@ -1742,12 +1837,26 @@ export function EditProfileScreen() {
   const [addresses,       setAddresses]        = useState([]);
 
   useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const requestedStep = Number(params.get('step'));
-    if (Number.isInteger(requestedStep) && requestedStep >= 1 && requestedStep <= STEPS.length) {
-      setStep(requestedStep);
+    const parsed = parseEditProfileSearch(location.search);
+    if (parsed.view === 'partner') {
+      setLandingView('partner');
+      setSectionMenuOpen(false);
+    } else if (parsed.step) {
+      setStep(parsed.step);
+      setLandingView('section');
+      setSectionMenuOpen(false);
+      if (parsed.tab) setPendingTab(parsed.tab);
+      if (parsed.sub) setPendingSubTab(parsed.sub);
     }
   }, [location.search]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getHomeDashboard()
+      .then((data) => { if (!cancelled) setDashboardStats(data); })
+      .catch(() => { if (!cancelled) setDashboardStats(null); });
+    return () => { cancelled = true; };
+  }, [profileReloadKey]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1966,6 +2075,8 @@ export function EditProfileScreen() {
         setMavsas(collections.mavsas);
         setCustomRelatives(collections.customRelatives);
         setAddresses(collections.addresses);
+        setNoSiblings(collections.siblings.length === 0);
+        setFormDirty(false);
         setLoading(false);
       } catch (err) {
         if (!cancelled) { setLoadError(err?.response?.data?.message || 'Failed to load profile'); setLoading(false); }
@@ -2160,6 +2271,7 @@ export function EditProfileScreen() {
         });
       }
       setSavedStep(step);
+      setFormDirty(false);
       setTimeout(() => setSavedStep(null), 2500);
     } catch (err) {
       setSaveError(err?.response?.data?.message || 'Save failed. Please try again.');
@@ -2168,9 +2280,60 @@ export function EditProfileScreen() {
     }
   };
 
-  const openSection = (stepId) => {
+  const handleSavePartner = async () => {
+    if (!profileId) return;
+    setSaving(true);
+    setSaveError('');
+    try {
+      await updateStep2(profileId, getPartnerPreferencesPayload(f));
+      setSavedPartner(true);
+      setFormDirty(false);
+      setTimeout(() => setSavedPartner(false), 2500);
+    } catch (err) {
+      setSaveError(err?.response?.data?.message || 'Save failed. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const consumePendingTab = () => {
+    setPendingTab(null);
+    setPendingSubTab(null);
+  };
+
+  const openSection = (stepId, tab = null, sub = null) => {
     setStep(stepId);
+    setLandingView('section');
     setSectionMenuOpen(false);
+    if (tab) setPendingTab(tab);
+    if (sub) setPendingSubTab(sub);
+  };
+
+  const openPartnerPreferences = () => {
+    setLandingView('partner');
+    setSectionMenuOpen(false);
+  };
+
+  const goBackFromEdit = () => {
+    if (formDirty && !window.confirm('You have unsaved changes. Leave without saving?')) return;
+    if (landingView === 'section' || landingView === 'partner') {
+      setLandingView('menu');
+      setSectionMenuOpen(true);
+      return;
+    }
+    navigate('/profile/me/view');
+  };
+
+  const handleWhatsLeftAction = (action) => {
+    if (!action) return;
+    if (action.view === 'partner') openPartnerPreferences();
+    else if (action.view === 'section') openSection(action.step, action.tab, action.sub);
+    else if (action.view === 'menu') {
+      setLandingView('menu');
+      setSectionMenuOpen(true);
+      if (action.scroll === 'contact') setTimeout(scrollToContact, 150);
+      if (action.scroll === 'verification') setTimeout(scrollToVerification, 150);
+    }
   };
 
   const scrollToContact = () => {
@@ -2181,11 +2344,17 @@ export function EditProfileScreen() {
     verificationSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const stepTitles = ['About You', 'Photos & Lifestyle', 'Career & Education', 'Family & Horoscope'];
-  const stepDescs  = ['Who you are — bio, community, interests & kundali', 'How you look and how you live', 'Education, employment & income', 'Family background, relatives & support system'];
+  const stepTitles = ['About You', 'Photos & Lifestyle', 'Career & Education', 'Family'];
+  const stepDescs  = ['Who you are — bio, community, interests & kundali', 'How you look and how you live', 'Education, employment & income', 'Parents, siblings, relatives & addresses'];
   const completionPct = estimateEditCompletion({ f, photos, hobbies, educations, siblings, kakas, mamas, fuvas, mavsas, customRelatives, contactInfo });
   const sectionDone   = sectionCompletion({ f, photos, hobbies, educations, siblings, kakas, mamas, fuvas, mavsas, customRelatives });
   const sectionCounts = sectionDone.counts;
+  const partnerDone = partnerPreferencesDone(f);
+  const whatsLeftItems = buildWhatsLeftItems({
+    f, photos, hobbies, educations, siblings, sectionDone, contactInfo, verificationStatus, noSiblings,
+  });
+  const whatsLeftMinutes = estimateWhatsLeftMinutes(whatsLeftItems);
+  const sectionGridCtx = { f, photos, hobbies, educations, siblings, incomeSources, noSiblings, sectionDone };
   const matchingGaps = getMissingSignupConfirmFields(f);
   const matchingGapLabels = matchingGaps
     .map((key) => MATCHING_FIELD_LABELS[key] || key)
@@ -2299,10 +2468,7 @@ export function EditProfileScreen() {
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
-              onClick={() => {
-                if (!sectionMenuOpen) setSectionMenuOpen(true);
-                else navigate('/profile/me/view');
-              }}
+              onClick={goBackFromEdit}
               className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#6B7280] dark:text-[#8b8fa8] hover:bg-black/[0.06] dark:hover:bg-white/10 flex-shrink-0"
               aria-label={sectionMenuOpen ? 'Back to profile' : 'Back to sections'}
             >
@@ -2312,13 +2478,21 @@ export function EditProfileScreen() {
               <h1 className="text-[#4A0D1C] dark:text-[#e8e9f3] font-bold text-lg leading-tight truncate">Edit Profile</h1>
               {!sectionMenuOpen && (
                 <p className="text-[11px] text-[#8B7355] dark:text-[#8b8fa8] mt-0.5 truncate">
-                  {STEPS.find((s) => s.id === step)?.label}
+                  {landingView === 'partner' ? 'Partner Preferences' : STEPS.find((s) => s.id === step)?.label}
                 </p>
               )}
             </div>
           </div>
-          {/* Right: View on menu, Save inside section */}
           <div className="flex items-center gap-1 flex-shrink-0">
+            {!sectionMenuOpen && landingView === 'section' ? (
+              <button
+                type="button"
+                onClick={() => navigate('/profile/me/view')}
+                className="min-h-[40px] px-3 rounded-full text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] inline-flex items-center gap-1"
+              >
+                <Eye className="w-4 h-4" /> Preview
+              </button>
+            ) : null}
             {sectionMenuOpen ? (
               <button
                 type="button"
@@ -2330,13 +2504,13 @@ export function EditProfileScreen() {
             ) : (
               <button
                 type="button"
-                onClick={handleSave}
+                onClick={landingView === 'partner' ? handleSavePartner : handleSave}
                 disabled={saving}
                 className="min-h-[40px] px-3.5 rounded-full text-sm font-semibold text-white bg-[#6B1428] hover:bg-[#5A1020] disabled:opacity-60 transition-colors inline-flex items-center gap-1.5"
               >
                 {saving
                   ? <><div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" /> Saving</>
-                  : savedStep === step
+                  : (landingView === 'partner' ? savedPartner : savedStep === step)
                     ? <><Check className="w-3.5 h-3.5" /> Saved</>
                     : <><Save className="w-3.5 h-3.5" /> Save</>
                 }
@@ -2379,30 +2553,27 @@ export function EditProfileScreen() {
                     {/* ── Hero card: photo + name + progress ── */}
                     <div className="bg-white dark:bg-[#1c1f2e] rounded-3xl shadow-[0_2px_16px_rgba(0,0,0,0.07)] dark:shadow-none border border-[#E8DDD4] dark:border-[#2d3148] overflow-hidden">
                       <div className="flex items-center gap-4 px-5 py-5">
-                        {/* Profile photo / avatar */}
-                        <div className="relative flex-shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => openSection(2, 'photos')}
+                          className="relative flex-shrink-0 active:scale-[0.97] transition-transform"
+                        >
                           {photos.length > 0 ? (
                             <div className="w-[72px] h-[72px] rounded-2xl overflow-hidden border-2 border-[#6B1428]/30">
                               <img src={photos[0].url} alt="Profile" className="w-full h-full object-cover" />
                             </div>
                           ) : (
-                            <button
-                              type="button"
-                              onClick={() => openSection(2)}
-                              className="w-[72px] h-[72px] rounded-2xl bg-[#6B142812] dark:bg-[#E8D5A325] border-2 border-dashed border-[#6B1428]/30 flex flex-col items-center justify-center gap-1 active:scale-[0.97] transition-transform"
-                            >
+                            <div className="w-[72px] h-[72px] rounded-2xl bg-[#6B142812] dark:bg-[#E8D5A325] border-2 border-dashed border-[#6B1428]/30 flex flex-col items-center justify-center gap-1">
                               <Camera className="w-7 h-7 text-[#6B1428] dark:text-[#E8D5A3]" />
                               <span className="text-[9px] font-bold text-[#6B1428] dark:text-[#E8D5A3] leading-none">Add photo</span>
-                            </button>
+                            </div>
                           )}
-                          {/* Completion dot */}
                           <div className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full border-2 border-white dark:border-[#1c1f2e] flex items-center justify-center text-[9px] font-bold ${completionPct >= 100 ? 'bg-[#22C55E] text-white' : 'bg-[#6B1428] text-white'}`}>
                             {completionPct >= 100 ? '✓' : `${completionPct}`}
                           </div>
-                        </div>
+                        </button>
 
-                        {/* Name + progress */}
-                        <div className="flex-1 min-w-0">
+                        <button type="button" onClick={() => openSection(1, 'basic')} className="flex-1 min-w-0 text-left active:opacity-80">
                           <p className="text-[17px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3] truncate">{displayName}</p>
                           {/* Progress bar */}
                           <div className="flex items-center gap-2 mt-1.5 mb-1">
@@ -2429,10 +2600,15 @@ export function EditProfileScreen() {
                                 })()
                             }
                           </p>
-                        </div>
+                        </button>
                       </div>
 
-                      {/* Inline gap warning — only if critical fields missing */}
+                      <QuickStatsRow
+                        profileViews={dashboardStats?.stats?.profileViews ?? dashboardStats?.statSignals?.profileViews?.value ?? '—'}
+                        interestsSent={dashboardStats?.stats?.interestsSent ?? dashboardStats?.statSignals?.interestsSent?.value ?? '—'}
+                        verifiedLabel={isVerifiedReady ? 'Yes' : (aadhaarApproved ? 'Partial' : 'No')}
+                      />
+
                       {matchingGaps.length > 0 && (
                         <button
                           type="button"
@@ -2447,6 +2623,14 @@ export function EditProfileScreen() {
                         </button>
                       )}
                     </div>
+
+                    <WhatsLeftCard
+                      items={whatsLeftItems}
+                      minutes={whatsLeftMinutes}
+                      onSelect={handleWhatsLeftAction}
+                    />
+
+                    <PartnerPreferencesLandingCard done={partnerDone} onOpen={openPartnerPreferences} />
 
                     {/* ── 2×2 section pill grid ── */}
                     {[
@@ -2480,8 +2664,8 @@ export function EditProfileScreen() {
                       {
                         stepId: 4,
                         icon: Home,
-                        label: 'Family & Horoscope',
-                        hint: 'Parents · Siblings · Kundali',
+                        label: 'Family',
+                        hint: 'Parents · Siblings · Relatives',
                         done: sectionDone.familyDone,
                         partial: sectionCounts.family.filled > 0 && !sectionDone.familyDone,
                         count: sectionCounts.family,
@@ -2517,7 +2701,7 @@ export function EditProfileScreen() {
                             <div className="flex-1 min-w-0">
                               <p className="text-[14px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3] leading-tight">{label}</p>
                               <p className="text-[11px] text-[#9CA3AF] dark:text-[#6b7280] mt-0.5 leading-snug">
-                                {count.filled} of {count.total} filled
+                                {done ? `${count.filled} of ${count.total} filled` : (partial ? `Missing: ${getSectionMissingLabels(stepId, sectionGridCtx)}` : `${count.filled} of ${count.total} filled`)}
                               </p>
                             </div>
 
@@ -2537,14 +2721,16 @@ export function EditProfileScreen() {
                     ))}
 
                     {/* ── Biodata import + Account accordion ── */}
-                    <div className="flex items-center justify-center pt-1">
+                    <div className="flex items-center justify-center pt-1 pb-1">
                       <BiodataImportButton
                         profileId={profileId}
+                        compact
+                        label="Have a biodata PDF? Import instead →"
+                        className="border-0 bg-transparent shadow-none text-xs font-semibold text-[#6B1428] dark:text-[#E8D5A3] hover:underline px-2 min-h-0"
                         onApplied={(result) => {
                           const firstSection = Math.min(...(result?.affectedSections || [1]));
-                          setStep(Math.min(4, Math.max(1, firstSection)));
+                          openSection(Math.min(4, Math.max(1, firstSection)));
                           setProfileReloadKey((value) => value + 1);
-                          setSectionMenuOpen(false);
                         }}
                       />
                     </div>
@@ -2584,13 +2770,27 @@ export function EditProfileScreen() {
                       contactSectionRef={contactSectionRef}
                     />
                   </div>
+                ) : landingView === 'partner' ? (
+                  <div className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-visible border border-transparent dark:border-[#2d3148]">
+                    <div className="px-5 pt-5 pb-4 border-b border-[#F3F4F6] dark:border-[#2d3148]">
+                      <h2 className="text-[17px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">Partner Preferences</h2>
+                      <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8] mt-0.5">Who you&apos;re looking for in a life partner</p>
+                    </div>
+                    <div className="px-5 py-5">
+                      <PartnerPreferencesForm f={f} set={set} onPreview={() => navigate('/profile/me/view')} />
+                    </div>
+                  </div>
                 ) : (
                   /* ── PWA Section form view ── */
                   <div className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-visible border border-transparent dark:border-[#2d3148]">
                     <div className="px-5 pt-5 pb-4 border-b border-[#F3F4F6] dark:border-[#2d3148]">
                       {/* Step chips */}
                       <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-4">
-                        {STEPS.map((s) => (
+                        {STEPS.map((s) => {
+                          const doneKey = ['aboutDone', 'photoDone', 'careerDone', 'familyDone'][s.id - 1];
+                          const isDone = sectionDone[doneKey];
+                          const isPartial = !isDone && sectionCounts[['about', 'photo', 'career', 'family'][s.id - 1]].filled > 0;
+                          return (
                           <button
                             key={s.id}
                             type="button"
@@ -2602,10 +2802,11 @@ export function EditProfileScreen() {
                             }`}
                             aria-label={s.label}
                           >
+                            <span className={`w-2 h-2 rounded-full ${isDone ? 'bg-[#22C55E]' : isPartial ? 'bg-[#F59E0B]' : 'bg-[#D1D5DB] dark:bg-[#4b5563]'}`} />
                             <s.icon className="w-3.5 h-3.5" />
                             <span>{s.label}</span>
                           </button>
-                        ))}
+                        );})}
                       </div>
                       {/* Section title with icon */}
                       <div className="flex items-center gap-3">
@@ -2621,10 +2822,10 @@ export function EditProfileScreen() {
                       </div>
                     </div>
                     <div className="px-5 py-5">
-                      {step === 1 && <Step1Form f={f} set={set} hobbies={hobbies} setHobbies={setHobbies} />}
-                      {step === 2 && <Step2Form f={f} set={set} photos={photos} setPhotos={setPhotos} photoError={photoError} onPhotoAdd={handlePhotoAdd} onPhotoRemove={handlePhotoRemove} />}
-                      {step === 3 && <Step3Form f={f} set={set} educations={educations} setEducations={setEducations} employments={employments} setEmployments={setEmployments} businesses={businesses} setBusinesses={setBusinesses} incomeSources={incomeSources} setIncomeSources={setIncomeSources} />}
-                      {step === 4 && <Step4Form f={f} set={set} siblings={siblings} setSiblings={setSiblings} kakas={kakas} setKakas={setKakas} mamas={mamas} setMamas={setMamas} fuvas={fuvas} setFuvas={setFuvas} mavsas={mavsas} setMavsas={setMavsas} customRelatives={customRelatives} setCustomRelatives={setCustomRelatives} addresses={addresses} setAddresses={setAddresses} />}
+                      {step === 1 && <Step1Form f={f} set={set} hobbies={hobbies} setHobbies={setHobbies} pendingTab={pendingTab} onConsumePendingTab={consumePendingTab} />}
+                      {step === 2 && <Step2Form f={f} set={set} photos={photos} setPhotos={setPhotos} photoError={photoError} onPhotoAdd={handlePhotoAdd} onPhotoRemove={handlePhotoRemove} pendingTab={pendingTab} onConsumePendingTab={consumePendingTab} />}
+                      {step === 3 && <Step3Form f={f} set={set} educations={educations} setEducations={setEducations} employments={employments} setEmployments={setEmployments} businesses={businesses} setBusinesses={setBusinesses} incomeSources={incomeSources} setIncomeSources={setIncomeSources} pendingTab={pendingTab} onConsumePendingTab={consumePendingTab} />}
+                      {step === 4 && <Step4Form f={f} set={set} siblings={siblings} setSiblings={setSiblings} kakas={kakas} setKakas={setKakas} mamas={mamas} setMamas={setMamas} fuvas={fuvas} setFuvas={setFuvas} mavsas={mavsas} setMavsas={setMavsas} customRelatives={customRelatives} setCustomRelatives={setCustomRelatives} addresses={addresses} setAddresses={setAddresses} noSiblings={noSiblings} setNoSiblings={setNoSiblings} pendingTab={pendingTab} pendingSubTab={pendingSubTab} onConsumePendingTab={consumePendingTab} />}
                     </div>
                   </div>
                 )}
