@@ -147,18 +147,25 @@ export function NavbarUtils() {
   );
 }
 
+/** Minimal header utils for edit screens — dark mode + notifications only, no language. */
+export function EditHeaderUtils() {
+  return (
+    <div className="flex items-center gap-1">
+      <DarkModeToggle />
+      <NotificationsPopup />
+    </div>
+  );
+}
+
 function userInitial(user) {
   const name = String(user?.fullName || user?.name || '').trim();
   if (!name) return 'P';
   return name.charAt(0).toUpperCase();
 }
 
-/** Tab label under profile avatar — Candidate, Creator, or Staff. */
-function profileTabRoleLabel(role) {
-  const r = String(role || 'CANDIDATE').toUpperCase();
-  if (r === 'CREATOR') return 'Creator';
-  if (r === 'STAFF') return 'Staff';
-  return 'Candidate';
+/** Tab label under profile avatar — always "Profile" for clarity. */
+function profileTabRoleLabel(_role) {
+  return 'Profile';
 }
 
 function ProfileTabButton({ item, active, onClick, user, role }) {

@@ -232,6 +232,13 @@ export class DashboardService {
                 { createdByUser: { isNot: { settings: { is: { profileVisible: false } } } } },
               ],
             },
+				{
+					OR: [
+						{ candidateUser: { isNot: { settings: { is: { accountPaused: true } } } } },
+						{ candidateUser: { is: null } },
+						{ createdByUser: { isNot: { settings: { is: { accountPaused: true } } } } },
+					],
+				},
           ],
         },
       }),

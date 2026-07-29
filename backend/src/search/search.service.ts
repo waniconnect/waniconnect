@@ -453,6 +453,25 @@ export class SearchService {
 			],
 		});
 
+		// Filter out profiles where the owner has paused their account
+		andFilters.push({
+			OR: [
+				{
+					candidateUser: {
+						isNot: { settings: { is: { accountPaused: true } } },
+					},
+				},
+				{
+					candidateUser: { is: null },
+				},
+				{
+					createdByUser: {
+						isNot: { settings: { is: { accountPaused: true } } },
+					},
+				},
+			],
+		});
+
 		const q = query.q?.trim();
 		if (q) {
 			where.OR = [

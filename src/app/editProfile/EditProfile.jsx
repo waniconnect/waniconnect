@@ -4,14 +4,15 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   Heart, Users, Briefcase, Home, ChevronLeft, ChevronRight, Check,
   Settings, Save, LogOut, User, X, Plus, Trash2, GraduationCap, AlertTriangle,
-  BadgeCheck, ShieldAlert, ShieldCheck, Clock3,
+  BadgeCheck, ShieldAlert, ShieldCheck, Clock3, Camera, ChevronDown,
 } from 'lucide-react';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   MultiSelectWithOtherInput,
 } from '../components/ui/select';
 import { AppSidebar } from '../common/sidebar';
-import { AppNavbar, NavbarUtils, HeaderUserAvatar, formatUserRoleLabel } from '../common/navbar';
+import { AppNavbar } from '../common/navbar';
+import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
 import { useAuthContext } from '../../context/AuthContext';
 import {
   getMyProfile, updateStep2, updateStep3, updateStep4, updateStep5,
@@ -70,13 +71,13 @@ import {
    Constants
 ───────────────────────────────────────────────────────────────────────────── */
 const STEPS = [
-  { id: 1, label: 'About',    icon: Heart,     desc: 'About yourself' },
-  { id: 2, label: 'Personal', icon: Users,     desc: 'Personal details' },
-  { id: 3, label: 'Career',   icon: Briefcase, desc: 'Education & career' },
-  { id: 4, label: 'Family',   icon: Home,      desc: 'Family background' },
+  { id: 1, label: 'About You',            icon: Heart,     desc: 'Bio, community, interests & kundali' },
+  { id: 2, label: 'Photos & Lifestyle',   icon: Camera,    desc: 'Photos, appearance & habits' },
+  { id: 3, label: 'Career & Education',   icon: Briefcase, desc: 'Job, education & income' },
+  { id: 4, label: 'Family & Horoscope',   icon: Home,      desc: 'Family, relatives & addresses' },
 ];
 
-const inputCls = 'w-full h-[46px] box-border py-0 px-4 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] text-sm text-[#1A1A1A] dark:text-[#e8e9f3] placeholder:text-[#9CA3AF] dark:placeholder:text-[#8b8fa8] bg-[#F8F9FB] dark:bg-[#252840] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
+const inputCls = 'w-full min-h-[54px] box-border py-3 px-4 rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] text-base text-[#1A1A1A] dark:text-[#e8e9f3] placeholder:text-[#9CA3AF] dark:placeholder:text-[#8b8fa8] bg-[#F8F9FB] dark:bg-[#252840] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
 
 const titleSelectDarkCls = 'dark:border-[#2d3148] dark:bg-[#252840] dark:text-[#e8e9f3] dark:hover:border-[#E8D5A3] dark:focus-visible:border-[#E8D5A3] dark:focus-visible:ring-[#E8D5A3]/20 dark:data-[placeholder]:text-[#8b8fa8]';
 
@@ -98,15 +99,20 @@ function loadImageDimensions(objectUrl) {
    Reusable micro-components
 ───────────────────────────────────────────────────────────────────────────── */
 function Label({ children }) {
-  return <label className="block text-sm font-semibold text-[#374151] dark:text-[#c8cade] mb-1.5">{children}</label>;
+  return <label className="block text-[15px] font-semibold text-[#374151] dark:text-[#c8cade] mb-2">{children}</label>;
+}
+
+function FieldHint({ children }) {
+  return <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] mt-1.5 leading-relaxed">{children}</p>;
 }
 
 function ButtonGroup({ options, value, onChange }) {
+  const isFew = options.length <= 4;
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className={`grid gap-2 ${isFew ? 'grid-cols-2 sm:flex sm:flex-wrap' : 'flex flex-wrap'}`}>
       {options.map((opt) => (
         <button key={opt} type="button" onClick={() => onChange(value === opt ? '' : opt)}
-          className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium transition-all border ${value === opt ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B7280] dark:text-[#8b8fa8] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>
+          className={`min-h-[52px] px-4 py-3 rounded-2xl text-[15px] font-medium transition-all border flex items-center justify-center text-center leading-tight ${value === opt ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#4B5563] dark:text-[#c8cade] hover:border-[#6B1428] hover:text-[#6B1428] dark:hover:border-[#E8D5A3] dark:hover:text-[#E8D5A3]'}`}>
           {opt}
         </button>
       ))}
@@ -114,23 +120,148 @@ function ButtonGroup({ options, value, onChange }) {
   );
 }
 
-function estimateEditCompletion({ f, photos, hobbies, educations, siblings, contactInfo }) {
-  const aboutDone = Boolean(f.about || f.maritalStatus || f.community || f.gotra);
-  const photoDone = Array.isArray(photos) && photos.length > 0;
-  const personalDone = Boolean(f.height || f.diet || f.complexion || (Array.isArray(hobbies) && hobbies.length > 0));
-  const careerDone = Boolean(
-    f.employmentStatus ||
-    f.occupation ||
-    (Array.isArray(educations) && educations.some((e) => e.level || e.degreeType)),
-  );
-  const familyDone = Boolean(
-    f.familyType || f.fatherName || f.motherName || (Array.isArray(siblings) && siblings.length > 0),
-  );
+function sectionCompletion({ f, photos, hobbies, educations, siblings, kakas = [], mamas = [], fuvas = [], mavsas = [], customRelatives = [] }) {
+  // About You — 6 key fields
+  const aboutFields = [
+    Boolean(f.about),
+    Boolean(f.maritalStatus),
+    Boolean(f.community),
+    Boolean(f.gotra),
+    Array.isArray(hobbies) && hobbies.length > 0,
+    Array.isArray(f.languagesKnown) && f.languagesKnown.length > 0,
+    Boolean(f.birthPlace || f.birthTime),
+  ];
+  const aboutFilled = aboutFields.filter(Boolean).length;
+  const aboutTotal = aboutFields.length;
+  const aboutDone = aboutFilled >= Math.ceil(aboutTotal * 0.75);
+
+  // Photos & Lifestyle — 6 key fields
+  const photoFields = [
+    Array.isArray(photos) && photos.length > 0,
+    Array.isArray(photos) && photos.length >= 2,
+    Boolean(f.height),
+    Boolean(f.complexion),
+    Boolean(f.diet),
+    Boolean(f.exercise),
+  ];
+  const photoFilled = photoFields.filter(Boolean).length;
+  const photoTotal = photoFields.length;
+  const photoDone = photoFilled >= 4;
+  const personalDone = photoDone;
+
+  // Career & Education — 4 key fields
+  const careerFields = [
+    Boolean(f.employmentStatus),
+    Boolean(f.occupation) || Boolean(f.workCity),
+    Array.isArray(educations) && educations.some((e) => e.level || e.degreeType),
+    Boolean(f.annualIncome) || Boolean(f.incomeValue),
+  ];
+  const careerFilled = careerFields.filter(Boolean).length;
+  const careerTotal = careerFields.length;
+  const careerDone = careerFilled >= 2;
+
+  // Family & Horoscope — 4 key fields
+  const familyFields = [
+    Boolean(f.familyType || f.fatherName),
+    Boolean(f.motherName),
+    Array.isArray(siblings) && siblings.length > 0,
+    Boolean(f.paternalGrandName || f.maternalGrandName || kakas?.length || mamas?.length || fuvas?.length || mavsas?.length || customRelatives?.length),
+  ];
+  const familyFilled = familyFields.filter(Boolean).length;
+  const familyTotal = familyFields.length;
+  const familyDone = familyFilled >= 2;
+
+  return {
+    photoDone, aboutDone, personalDone, careerDone, familyDone,
+    counts: {
+      about: { filled: aboutFilled, total: aboutTotal },
+      photo: { filled: photoFilled, total: photoTotal },
+      career: { filled: careerFilled, total: careerTotal },
+      family: { filled: familyFilled, total: familyTotal },
+    },
+  };
+}
+
+function estimateEditCompletion({ f, photos, hobbies, educations, siblings, kakas = [], mamas = [], fuvas = [], mavsas = [], customRelatives = [], contactInfo }) {
+  const { photoDone, aboutDone, personalDone, careerDone, familyDone } =
+    sectionCompletion({ f, photos, hobbies, educations, siblings, kakas, mamas, fuvas, mavsas, customRelatives });
   const done = [aboutDone, photoDone, personalDone, careerDone, familyDone].filter(Boolean).length;
   return Math.round((done / 5) * 100);
 }
 
 function Divider() { return <div className="h-px bg-[#F3F4F6] dark:bg-[#2d3148]" />; }
+
+function SubPillRow({ tabs, activeId, onChange }) {
+  return (
+    <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-0.5 px-0.5">
+      {tabs.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          onClick={() => onChange(tab.id)}
+          className={`flex-shrink-0 min-h-[40px] px-3 rounded-xl border text-xs font-semibold transition-all ${
+            activeId === tab.id
+              ? 'bg-[#6B1428] border-[#6B1428] text-white'
+              : tab.done
+                ? 'bg-[#FDF1E8] border-[#E8C9A9] text-[#6B1428]'
+                : 'bg-[#F8F9FB] dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B7280] dark:text-[#c8cade]'
+          }`}
+        >
+          {tab.done ? `✓ ${tab.label}` : tab.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function CollapsibleFormSection({ title, summary, defaultOpen = false, done = false, children }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className={`rounded-2xl border ${open ? 'border-[#6B1428]/30 dark:border-[#E8D5A3]/30' : 'border-[#E5E7EB] dark:border-[#2d3148]'} bg-[#FAFAFA] dark:bg-[#1c1f2e] overflow-hidden`}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center gap-3 px-4 py-3 text-left min-h-[48px]"
+        aria-expanded={open}
+      >
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">{title}</p>
+          {!open && summary ? (
+            <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] truncate mt-0.5">{summary}</p>
+          ) : null}
+        </div>
+        {done && !open ? <span className="text-[11px] text-[#166534] dark:text-[#86EFAC] font-semibold">Done</span> : null}
+        <ChevronDown className={`w-4 h-4 text-[#9CA3AF] flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open ? <div className="px-4 pb-4 border-t border-[#F3F4F6] dark:border-[#2d3148]">{children}</div> : null}
+    </div>
+  );
+}
+
+function siblingCardSummary(sib, idx) {
+  const name = sib.name?.trim();
+  const bits = [sib.type || 'Sibling', name || `#${idx + 1}`];
+  if (sib.city?.trim()) bits.push(sib.city.trim());
+  if (sib.isMarried) bits.push('Married');
+  return bits.join(' · ');
+}
+
+function relativeCardSummary(r) {
+  const name = r.name?.trim();
+  if (name) return name;
+  if (r.occupation?.trim()) return r.occupation.trim();
+  if (r.city?.trim()) return r.city.trim();
+  return 'Tap to add details';
+}
+
+function addressCardSummary(addr, idx) {
+  const label = addr.label?.trim();
+  const city = addr.city?.trim();
+  if (label && city) return `${label} · ${city}`;
+  if (label) return label;
+  if (city) return city;
+  return `Address ${idx + 1}`;
+}
 
 function SectionHeader({ icon: Icon, title }) {
   return (
@@ -146,50 +277,63 @@ function SectionHeader({ icon: Icon, title }) {
 function FamilyParentBlock({ f, set, prefix, title }) {
   const isDeceased = Boolean(f[`${prefix}IsDeceased`]);
   return (
-    <div>
+    <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <SectionHeader icon={User} title={title} />
         <DeceasedToggle checked={isDeceased} onChange={(checked) => setDeceasedWithLateTitle(set, `${prefix}Title`, `${prefix}IsDeceased`, checked)} />
       </div>
-      <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
+      <div className="grid grid-cols-[100px_1fr] gap-3">
         <div><Label>Title</Label><TitleSelect value={f[`${prefix}Title`]} onChange={(v) => set(`${prefix}Title`, v)} disabled={isDeceased} className={titleSelectDarkCls} /></div>
         <div><Label>Full Name</Label><input type="text" value={f[`${prefix}Name`]} onChange={(e) => set(`${prefix}Name`, e.target.value)} placeholder="Full name" className={inputCls} /></div>
-        <div><Label>Occupation</Label><input type="text" value={f[`${prefix}Occupation`]} onChange={(e) => set(`${prefix}Occupation`, e.target.value)} placeholder="e.g. Business" className={inputCls} /></div>
-        {!isDeceased && <div className="col-span-2"><StoredPhoneInput label="Mobile Number" value={f[`${prefix}Mobile`]} onChange={(v) => set(`${prefix}Mobile`, v)} placeholder="Phone number" /></div>}
-        <div><Label>City</Label><input type="text" value={f[`${prefix}City`]} onChange={(e) => set(`${prefix}City`, e.target.value)} placeholder="e.g. Pune" className={inputCls} /></div>
       </div>
+      <div><Label>Occupation</Label><input type="text" value={f[`${prefix}Occupation`]} onChange={(e) => set(`${prefix}Occupation`, e.target.value)} placeholder="e.g. Business, Retired, Farming" className={inputCls} /></div>
+      {!isDeceased && <StoredPhoneInput label="Mobile Number" value={f[`${prefix}Mobile`]} onChange={(v) => set(`${prefix}Mobile`, v)} placeholder="Phone number" />}
+      <div><Label>City</Label><input type="text" value={f[`${prefix}City`]} onChange={(e) => set(`${prefix}City`, e.target.value)} placeholder="e.g. Pune" className={inputCls} /></div>
     </div>
   );
 }
 
-function FamilyRelativeSection({ label, items, setItem, addItem, removeItem }) {
+function FamilyRelativeSection({ label, items, setItem, addItem, removeItem, compact = false }) {
+  const shortLabel = label.split(' ')[0];
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
-        <SectionHeader icon={User} title={label} />
-        <button type="button" onClick={addItem} className="flex items-center gap-1.5 text-xs font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-1.5 rounded-lg transition-colors"><Plus className="w-3.5 h-3.5" /> Add More</button>
+      <div className="flex items-center justify-between mb-3">
+        {!compact ? <SectionHeader icon={User} title={label} /> : <p className="text-sm font-semibold text-[#4A0D1C] dark:text-[#e8e9f3]">{label}</p>}
+        <button type="button" onClick={addItem} className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-2 rounded-xl transition-colors"><Plus className="w-4 h-4" /> Add</button>
       </div>
       {items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#1c1f2e] py-5 text-center"><p className="text-xs text-[#9CA3AF]">None added yet</p></div>
+        <button
+          type="button"
+          onClick={addItem}
+          className="w-full rounded-2xl border-2 border-dashed border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#1c1f2e] py-4 flex flex-col items-center gap-1.5 text-[#9CA3AF] hover:border-[#6B1428] hover:text-[#6B1428] transition-colors"
+        >
+          <Plus className="w-5 h-5" />
+          <span className="text-sm font-medium">Add {shortLabel}</span>
+        </button>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {items.map((r, idx) => (
-            <div key={idx} className="border border-[#E5E7EB] dark:border-[#2d3148] rounded-xl p-4 bg-[#FAFAFA] dark:bg-[#1c1f2e]">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF]">#{idx + 1}</span>
-                <div className="flex items-center gap-3">
+            <CollapsibleFormSection
+              key={idx}
+              title={`${shortLabel} ${idx + 1}`}
+              summary={relativeCardSummary(r)}
+              defaultOpen={idx === items.length - 1}
+              done={Boolean(r.name?.trim())}
+            >
+              <div className="pt-3 space-y-4">
+                <div className="flex items-center justify-end gap-2 -mt-1 mb-1">
                   <DeceasedToggle compact checked={Boolean(r.isDeceased)} onChange={(checked) => setDeceasedWithLateTitle((field, value) => setItem(idx, field, value), 'title', 'isDeceased', checked)} />
-                  <button type="button" onClick={() => removeItem(idx)} className="w-6 h-6 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
+                  <button type="button" onClick={() => removeItem(idx)} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>
                 </div>
-              </div>
-              <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
-                <div><Label>Title</Label><TitleSelect value={r.title} onChange={(v) => setItem(idx, 'title', v)} disabled={r.isDeceased} className={titleSelectDarkCls} /></div>
-                <div><Label>Full Name</Label><input type="text" value={r.name} onChange={(e) => setItem(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} /></div>
-                <div><Label>Occupation</Label><input type="text" value={r.occupation} onChange={(e) => setItem(idx, 'occupation', e.target.value)} placeholder="e.g. Retired Farmer" className={inputCls} /></div>
-                {!r.isDeceased && <div className="col-span-2"><StoredPhoneInput label="Mobile Number" value={r.mobile} onChange={(v) => setItem(idx, 'mobile', v)} placeholder="Phone number" /></div>}
+                <div className="grid grid-cols-[100px_1fr] gap-3">
+                  <div><Label>Title</Label><TitleSelect value={r.title} onChange={(v) => setItem(idx, 'title', v)} disabled={r.isDeceased} className={titleSelectDarkCls} /></div>
+                  <div><Label>Full Name</Label><input type="text" value={r.name} onChange={(e) => setItem(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} /></div>
+                </div>
+                <div><Label>Occupation</Label><input type="text" value={r.occupation} onChange={(e) => setItem(idx, 'occupation', e.target.value)} placeholder="e.g. Retired, Farming, Business" className={inputCls} /></div>
+                {!r.isDeceased && <StoredPhoneInput label="Mobile Number" value={r.mobile} onChange={(v) => setItem(idx, 'mobile', v)} placeholder="Phone number" />}
                 <div><Label>City</Label><input type="text" value={r.city || ''} onChange={(e) => setItem(idx, 'city', e.target.value)} placeholder="e.g. Nashik" className={inputCls} /></div>
               </div>
-            </div>
+            </CollapsibleFormSection>
           ))}
         </div>
       )}
@@ -198,96 +342,253 @@ function FamilyRelativeSection({ label, items, setItem, addItem, removeItem }) {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   Step 1 — About Yourself
+   Step 1 — About You
+   Who you are: bio, cultural identity, interests & personality
+   (Kundali/birth details moved to Step 4 — Family & Horoscope)
 ───────────────────────────────────────────────────────────────────────────── */
-function Step1Form({ f, set }) {
+function Step1Form({ f, set, hobbies, setHobbies }) {
   const MARITAL_OPTIONS = MARITAL_STATUS_OPTIONS;
+  const [otherHobbyInput, setOtherHobbyInput] = useState('');
+  const [showOtherHobby, setShowOtherHobby] = useState(false);
+  const [showAllHobbies, setShowAllHobbies] = useState(false);
+  const [activeTab, setActiveTab] = useState('basic');
+  const toggleHobby = (h) => setHobbies((prev) => prev.includes(h) ? prev.filter((x) => x !== h) : [...prev, h]);
+
+  const SUGGESTED_HOBBIES = PRESET_HOBBIES.slice(0, 8);
+  const EXTRA_HOBBIES = PRESET_HOBBIES.slice(8);
+  const visiblePreset = showAllHobbies ? PRESET_HOBBIES : SUGGESTED_HOBBIES;
+
+  const aboutTabs = [
+    {
+      id: 'basic',
+      label: 'Basic',
+      done: Boolean(f.about) && Boolean(f.maritalStatus),
+      hint: 'Bio, marital status, partner expectations',
+    },
+    {
+      id: 'community',
+      label: 'Community',
+      done: Boolean(f.community) && Boolean(f.gotra),
+      hint: 'Community, gotra, kuldevi',
+    },
+    {
+      id: 'horoscope',
+      label: 'Horoscope',
+      done: Boolean(f.birthPlace) && Boolean(f.birthTime),
+      hint: 'Birth details and kundali info',
+    },
+    {
+      id: 'personality',
+      label: 'Personality',
+      done: Array.isArray(f.languagesKnown) && f.languagesKnown.length > 0,
+      hint: 'Languages and identity',
+    },
+    {
+      id: 'interests',
+      label: 'Interests',
+      done: hobbies.length > 0 || (Array.isArray(f.favCuisine) && f.favCuisine.length > 0),
+      hint: 'Hobbies, music, cuisine, movies',
+    },
+  ];
 
   return (
-    <div className="space-y-6">
-      <div>
-        <SectionHeader icon={Heart} title="Cultural Identity" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <Label>Marital Status</Label>
-            <Select value={f.maritalStatus} onValueChange={(v) => set('maritalStatus', v)}>
-              <SelectTrigger><SelectValue placeholder="Select status" /></SelectTrigger>
-              <SelectContent>{MARITAL_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label>Community</Label>
-            <Select value={f.community} onValueChange={(v) => set('community', v)}>
-              <SelectTrigger><SelectValue placeholder="Select community" /></SelectTrigger>
-              <SelectContent>{COMMUNITY_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label>Gotra</Label>
-            <Select value={f.gotra} onValueChange={(v) => set('gotra', v)}>
-              <SelectTrigger><SelectValue placeholder="Select Gotra" /></SelectTrigger>
-              <SelectContent>{GOTRA_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-            </Select>
-            {f.gotra === 'Other' && <input type="text" value={f.gotraOther} onChange={(e) => set('gotraOther', e.target.value)} placeholder="Enter your gotra" className={`${inputCls} mt-2`} />}
-          </div>
-          <div>
-            <Label>Kuldevi</Label>
-            <Select value={f.kuldevi} onValueChange={(v) => set('kuldevi', v)}>
-              <SelectTrigger><SelectValue placeholder="Select Kuldevi" /></SelectTrigger>
-              <SelectContent>
-                {KuldeviOptions.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-                <SelectItem value="Other">Other</SelectItem>
-              </SelectContent>
-            </Select>
-            {f.kuldevi === 'Other' && <input type="text" value={f.kuldeviOther} onChange={(e) => set('kuldeviOther', e.target.value)} placeholder="Enter your kuldevi" className={`${inputCls} mt-2`} />}
+    <div className="space-y-7">
+      <div className="space-y-4">
+        <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-[#F7F3EE]/95 dark:bg-[#141726]/95 backdrop-blur supports-[backdrop-filter]:bg-[#F7F3EE]/85">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            {aboutTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex-shrink-0 min-h-[44px] px-4 rounded-2xl border text-sm font-semibold transition-all ${
+                  activeTab === tab.id
+                    ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm'
+                    : tab.done
+                      ? 'bg-[#FDF1E8] border-[#E8C9A9] text-[#6B1428]'
+                      : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B1428] dark:text-[#E8D5A3]'
+                }`}
+              >
+                {tab.done ? `✓ ${tab.label}` : tab.label}
+              </button>
+            ))}
           </div>
         </div>
-      </div>
-      <Divider />
-      <div>
-        <SectionHeader icon={Users} title="About You" />
-        <div>
-          <Label>Bio / About Yourself</Label>
-          <textarea value={f.about} onChange={(e) => set('about', e.target.value)} rows={4} placeholder="Tell potential matches about yourself..." className={`${inputCls} resize-none`} />
-        </div>
-        <div className="mt-4">
-          <Label>Partner Preferences</Label>
-          <MultiSelectWithOtherInput
-            values={Array.isArray(f.expectations) ? f.expectations : []}
-            onValuesChange={(v) => { set('expectations', v); if (!v.includes('Other')) set('expectationsOther', ''); }}
-            options={['Suitable','Compatible','Graduate','Post Graduate','Highly Educated','Cultured','Educated','Job Oriented','Friendly','Sociable','Amiable','Conformist','Homely','Traditional','Modern','Independent','Family-Oriented','Career-Oriented','Caring & Supportive','Spiritual','Open-Minded','Other']}
-            placeholder="Select preferences" otherValue="Other" otherInputValue={f.expectationsOther}
-            onOtherInputChange={(v) => set('expectationsOther', v)} otherInputPlaceholder="Describe what you're looking for..."
-          />
-        </div>
-      </div>
-      <Divider />
-      <div>
-        <SectionHeader icon={Heart} title="Birth Details for Kundali" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div><Label>Birth Name (on Kundali)</Label><input type="text" value={f.birthName} onChange={(e) => set('birthName', e.target.value)} placeholder="Name as on kundali" className={inputCls} /></div>
-          <div>
-            <Label>Birth Place</Label>
-            <BirthPlaceAutocomplete
-              value={f.birthPlace}
-              latitude={f.birthLatitude}
-              longitude={f.birthLongitude}
-              onChange={({ birthPlace, birthLatitude, birthLongitude }) => {
-                set('birthPlace', birthPlace);
-                set('birthLatitude', birthLatitude);
-                set('birthLongitude', birthLongitude);
-              }}
-            />
+
+        <div className="rounded-[28px] border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] px-4 py-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none">
+          <div className="mb-5">
+            <p className="text-[17px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">
+              {aboutTabs.find((tab) => tab.id === activeTab)?.label}
+            </p>
+            <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] mt-1">
+              {aboutTabs.find((tab) => tab.id === activeTab)?.hint}
+            </p>
           </div>
-          <div className="sm:col-span-2">
-            <Label>Birth Time</Label>
-            <BirthTimeInput value={f.birthTime} onChange={(value) => set('birthTime', value)} />
-          </div>
+
+          {activeTab === 'basic' && (
+            <div className="space-y-5">
+              <div>
+                <Label>Bio / About Yourself</Label>
+                <textarea
+                  value={f.about}
+                  onChange={(e) => set('about', e.target.value)}
+                  rows={5}
+                  placeholder="Tell potential matches about yourself — your personality, values, what you enjoy..."
+                  className={`${inputCls} resize-none min-h-[120px]`}
+                />
+                <FieldHint>This is what matches will read first. A few sentences about yourself go a long way.</FieldHint>
+              </div>
+
+              <div>
+                <Label>Marital Status</Label>
+                <Select value={f.maritalStatus} onValueChange={(v) => set('maritalStatus', v)}>
+                  <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select status" /></SelectTrigger>
+                  <SelectContent>{MARITAL_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label>Partner Preferences</Label>
+                <MultiSelectWithOtherInput
+                  values={Array.isArray(f.expectations) ? f.expectations : []}
+                  onValuesChange={(v) => { set('expectations', v); if (!v.includes('Other')) set('expectationsOther', ''); }}
+                  options={['Suitable','Compatible','Graduate','Post Graduate','Highly Educated','Cultured','Educated','Job Oriented','Friendly','Sociable','Amiable','Conformist','Homely','Traditional','Modern','Independent','Family-Oriented','Career-Oriented','Caring & Supportive','Spiritual','Open-Minded','Other']}
+                  placeholder="Select preferences" otherValue="Other" otherInputValue={f.expectationsOther}
+                  onOtherInputChange={(v) => set('expectationsOther', v)} otherInputPlaceholder="Describe what you're looking for..."
+                />
+                <FieldHint>Select qualities you value in a life partner. You can pick multiple.</FieldHint>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'community' && (
+            <div className="space-y-5">
+              <div>
+                <Label>Community</Label>
+                <Select value={f.community} onValueChange={(v) => set('community', v)}>
+                  <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select community" /></SelectTrigger>
+                  <SelectContent>{COMMUNITY_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+                </Select>
+                <FieldHint>Your caste/community — used for matching compatibility.</FieldHint>
+              </div>
+
+              <div>
+                <Label>Gotra</Label>
+                <Select value={f.gotra} onValueChange={(v) => set('gotra', v)}>
+                  <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select Gotra" /></SelectTrigger>
+                  <SelectContent>{GOTRA_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+                </Select>
+                {f.gotra === 'Other' && <input type="text" value={f.gotraOther} onChange={(e) => set('gotraOther', e.target.value)} placeholder="Enter your gotra" className={`${inputCls} mt-2`} />}
+                <FieldHint>Your family gotra — important for traditional matching rules.</FieldHint>
+              </div>
+
+              <div>
+                <Label>Kuldevi</Label>
+                <Select value={f.kuldevi} onValueChange={(v) => set('kuldevi', v)}>
+                  <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select Kuldevi" /></SelectTrigger>
+                  <SelectContent>
+                    {KuldeviOptions.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                    <SelectItem value="Other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+                {f.kuldevi === 'Other' && <input type="text" value={f.kuldeviOther} onChange={(e) => set('kuldeviOther', e.target.value)} placeholder="Enter your kuldevi" className={`${inputCls} mt-2`} />}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'horoscope' && (
+            <div className="space-y-5">
+              <div className="bg-[#FFF7ED] dark:bg-[#2a2218] rounded-2xl px-4 py-3 border border-[#FDBA74]/40">
+                <p className="text-sm text-[#B45309] dark:text-[#FCD34D] leading-relaxed">
+                  Rashi, Nakshatra and Manglik status are calculated automatically from your date of birth, birth place, and exact birth time.
+                </p>
+              </div>
+
+              <div>
+                <Label>Birth Name (as on Kundali)</Label>
+                <input type="text" value={f.birthName} onChange={(e) => set('birthName', e.target.value)} placeholder="Name as written on your kundali" className={inputCls} />
+                <FieldHint>This may differ from your everyday name. Check your kundali document if unsure.</FieldHint>
+              </div>
+
+              <div>
+                <Label>Birth Place</Label>
+                <BirthPlaceAutocomplete
+                  value={f.birthPlace}
+                  latitude={f.birthLatitude}
+                  longitude={f.birthLongitude}
+                  onChange={({ birthPlace, birthLatitude, birthLongitude }) => {
+                    set('birthPlace', birthPlace);
+                    set('birthLatitude', birthLatitude);
+                    set('birthLongitude', birthLongitude);
+                  }}
+                />
+                <FieldHint>The city or village where you were born. Start typing to search.</FieldHint>
+              </div>
+
+              <div>
+                <Label>Birth Time</Label>
+                <BirthTimeInput value={f.birthTime} onChange={(value) => set('birthTime', value)} />
+                <FieldHint>Exact birth time helps calculate precise kundali. Even an approximate time is helpful.</FieldHint>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'personality' && (
+            <div className="space-y-5">
+              <div>
+                <Label>Languages Known</Label>
+                <MultiSelectWithOtherInput values={Array.isArray(f.languagesKnown) ? f.languagesKnown : []} onValuesChange={(v) => { set('languagesKnown', v); if (!v.includes('Other')) set('languagesKnownOther', ''); }} options={['Marathi','Hindi','English','Kashmiri','Gujarati','Punjabi','Bengali','Kannada','Tamil','Telugu','Malayalam','Odia','Sanskrit','Arabic','German','French','Spanish','Other']} placeholder="Select languages" otherValue="Other" otherInputValue={f.languagesKnownOther} onOtherInputChange={(v) => set('languagesKnownOther', v)} otherInputPlaceholder="Add other language" />
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'interests' && (
+            <div className="space-y-5">
+              <div>
+                <Label>Hobbies <span className="text-[#9CA3AF] font-normal">(tap to select)</span></Label>
+                <FieldHint>Select all that apply — shown on your profile to matches.</FieldHint>
+                <div className="flex flex-wrap gap-2 mt-3">
+                  {visiblePreset.map((h) => (
+                    <button key={h} type="button" onClick={() => toggleHobby(h)}
+                      className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-medium border transition-all ${hobbies.includes(h) ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#4B5563] dark:text-[#c8cade] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>
+                      {h}
+                    </button>
+                  ))}
+                  {!showAllHobbies && EXTRA_HOBBIES.length > 0 && (
+                    <button type="button" onClick={() => setShowAllHobbies(true)}
+                      className="min-h-[44px] px-4 py-2 rounded-2xl text-sm font-medium border border-dashed border-[#9CA3AF] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428] transition-all">
+                      Show all →
+                    </button>
+                  )}
+                  {hobbies.filter((h) => !PRESET_HOBBIES.includes(h)).map((h) => (
+                    <span key={h} className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-2xl text-sm font-medium bg-[#6B1428] border border-[#6B1428] text-white">
+                      {h}<button type="button" onClick={() => setHobbies((p) => p.filter((x) => x !== h))} className="hover:opacity-70 text-lg leading-none">×</button>
+                    </span>
+                  ))}
+                  <button type="button" onClick={() => setShowOtherHobby((v) => !v)}
+                    className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-medium border transition-all ${showOtherHobby ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] border-dashed border-[#9CA3AF] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>
+                    + Add other
+                  </button>
+                </div>
+                {showOtherHobby && (
+                  <div className="flex gap-2 mt-3">
+                    <input type="text" value={otherHobbyInput} onChange={(e) => setOtherHobbyInput(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' && otherHobbyInput.trim()) { e.preventDefault(); const v = otherHobbyInput.trim(); setHobbies((p) => p.includes(v) ? p : [...p, v]); setOtherHobbyInput(''); }}}
+                      placeholder="Type a hobby and press Add or Enter" className={`${inputCls} flex-1`} />
+                    <button type="button" onClick={() => { const v = otherHobbyInput.trim(); if (v) { setHobbies((p) => p.includes(v) ? p : [...p, v]); setOtherHobbyInput(''); }}}
+                      className="min-h-[54px] px-5 rounded-2xl text-sm font-semibold text-white bg-[#6B1428] hover:opacity-90 transition-opacity flex-shrink-0">Add</button>
+                  </div>
+                )}
+              </div>
+
+              <div><Label>Favourite Cuisine</Label><MultiSelectWithOtherInput values={Array.isArray(f.favCuisine) ? f.favCuisine : []} onValuesChange={(v) => { set('favCuisine', v); if (!v.includes('Other')) set('favCuisineOther', ''); }} options={['Maharashtrian','North Indian','South Indian','Kashmiri','Punjabi','Gujarati','Rajasthani','Mughlai','Chinese','Italian','Mexican','Continental','Japanese','Thai','Street Food','Seafood','Vegan','Desserts','Other']} placeholder="Select cuisines" otherValue="Other" otherInputValue={f.favCuisineOther} onOtherInputChange={(v) => set('favCuisineOther', v)} otherInputPlaceholder="Add other cuisine" /></div>
+              <div><Label>Favourite Music Genre</Label><MultiSelectWithOtherInput values={Array.isArray(f.favMusic) ? f.favMusic : []} onValuesChange={(v) => { set('favMusic', v); if (!v.includes('Other')) set('favMusicOther', ''); }} options={['Classical','Sufi','Bollywood','Ghazal','Qawwali','Pop','Rock','Jazz','Hip-Hop','EDM','Indie','Folk','Bhajans / Devotional','Instrumental','Lo-fi','Retro','Other']} placeholder="Select music genres" otherValue="Other" otherInputValue={f.favMusicOther} onOtherInputChange={(v) => set('favMusicOther', v)} otherInputPlaceholder="Add other music genre" /></div>
+              <div><Label>Favourite Sports / Activity</Label><MultiSelectWithOtherInput values={Array.isArray(f.favSports) ? f.favSports : []} onValuesChange={(v) => { set('favSports', v); if (!v.includes('Other')) set('favSportsOther', ''); }} options={['Cricket','Football','Badminton','Tennis','Table Tennis','Kabaddi','Volleyball','Basketball','Running','Gym / Fitness','Yoga','Trekking','Cycling','Swimming','Martial Arts','Chess','Other']} placeholder="Select sports" otherValue="Other" otherInputValue={f.favSportsOther} onOtherInputChange={(v) => set('favSportsOther', v)} otherInputPlaceholder="Add other sport" /></div>
+              <div><Label>Favourite Movies / Series</Label><MultiSelectWithOtherInput values={Array.isArray(f.favMovies) ? f.favMovies : []} onValuesChange={(v) => { set('favMovies', v); if (!v.includes('Other')) set('favMoviesOther', ''); }} options={['Drama','Romance','Comedy','Action','Thriller','Sci-Fi','Mystery','Biography','Historical','Documentary','Anime','Regional Cinema','Bollywood','Hollywood','Web Series','Other']} placeholder="Select movie types" otherValue="Other" otherInputValue={f.favMoviesOther} onOtherInputChange={(v) => set('favMoviesOther', v)} otherInputPlaceholder="Add other preference" /></div>
+              <div><Label>Favourite Travel Destinations</Label><MultiSelectWithOtherInput values={Array.isArray(f.favTravel) ? f.favTravel : []} onValuesChange={(v) => { set('favTravel', v); if (!v.includes('Other')) set('favTravelOther', ''); }} options={['Mountains','Beaches','Pilgrimage Sites','Nature / Wildlife','Adventure Destinations','Heritage Places','International Travel','Road Trips','Staycations','Hill Stations','Cultural Festivals','Other']} placeholder="Select travel preferences" otherValue="Other" otherInputValue={f.favTravelOther} onOtherInputChange={(v) => set('favTravelOther', v)} otherInputPlaceholder="Add other preference" /></div>
+            </div>
+          )}
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-[#6B7280] dark:text-[#8b8fa8]">
-          Rashi, Nakshatra and Manglik status are calculated automatically from date,
-          selected birth place and exact birth time.
-        </p>
       </div>
     </div>
   );
@@ -296,139 +597,262 @@ function Step1Form({ f, set }) {
 /* ─────────────────────────────────────────────────────────────────────────────
    Step 2 — Personal Details
 ───────────────────────────────────────────────────────────────────────────── */
-function Step2Form({ f, set, hobbies, setHobbies, photos, photoError, onPhotoAdd, onPhotoRemove }) {
-  const [otherHobbyInput, setOtherHobbyInput] = useState('');
-  const [showOtherHobby, setShowOtherHobby] = useState(false);
-  const toggleHobby = (h) => setHobbies((prev) => prev.includes(h) ? prev.filter((x) => x !== h) : [...prev, h]);
+function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain }) {
+  const mainPhoto = photos[0] || null;
+  const extraPhotos = photos.slice(1);
+  const remainingSlots = PHOTO_MAX - photos.length;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <SectionHeader icon={Heart} title="Profile Photos" />
-        <label className="block text-xs font-semibold text-[#374151] dark:text-[#c8cade] mb-1.5">
-          Your Photos <span className="text-[#9CA3AF] font-normal">(up to 4)</span>
-        </label>
-        <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8] mb-3">
-          Add clear, recent photos. The first photo becomes your profile picture.
-        </p>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {photos.map((photo, index) => (
-            <div key={photo.id || `${photo.name || 'photo'}-${index}`} className="relative aspect-square rounded-xl overflow-hidden border-2 border-[#6B1428] group bg-[#F8F9FB] dark:bg-[#252840]">
-              <img src={photo.url} alt={photo.caption || `Photo ${index + 1}`} className="w-full h-full object-cover" />
-              {index === 0 && (
-                <span className="absolute top-1.5 left-1.5 bg-[#6B1428] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
-                  Main
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={() => onPhotoRemove(index)}
-                className="absolute top-1.5 right-1.5 w-6 h-6 bg-[#EF4444] text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
+    <div>
+      <SectionHeader icon={Camera} title="Profile Photos" />
+
+      {/* Progress bar */}
+      <div className="flex items-center gap-3 mb-4">
+        <div className="flex gap-1.5 flex-1">
+          {Array.from({ length: PHOTO_MAX }).map((_, i) => (
+            <div
+              key={i}
+              className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${i < photos.length ? 'bg-[#6B1428]' : 'bg-[#E5E7EB] dark:bg-[#2d3148]'}`}
+            />
           ))}
-          {photos.length < PHOTO_MAX && (
-            <label className="aspect-square rounded-xl border-2 border-dashed border-[#D1D5DB] dark:border-[#3c425e] hover:border-[#6B1428] hover:bg-[#FDF8F3] dark:hover:bg-[#252840] transition-colors cursor-pointer flex flex-col items-center justify-center gap-1.5">
-              <input
-                type="file"
-                accept=".jpg,.jpeg,.png"
-                multiple
-                className="hidden"
-                onChange={(e) => { onPhotoAdd(e.target.files); e.target.value = ''; }}
-              />
-              <div className="w-8 h-8 rounded-full bg-[#F3F4F6] dark:bg-[#2d3148] flex items-center justify-center">
-                <Plus className="w-4 h-4 text-[#9CA3AF]" />
-              </div>
-              <span className="text-xs text-[#9CA3AF]">Add Photo</span>
-              <span className="text-[10px] text-[#C4C9D4]">{photos.length}/{PHOTO_MAX}</span>
-            </label>
-          )}
         </div>
-        <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
-          <span className="text-[11px] text-[#9CA3AF]">• JPG or PNG only</span>
-          <span className="text-[11px] text-[#9CA3AF]">• Max 5MB per photo</span>
-          <span className="text-[11px] text-[#9CA3AF]">• Min 200×200px</span>
-          <span className="text-[11px] text-[#9CA3AF]">• Up to 4 photos</span>
-        </div>
-        {photoError && (
-          <p className="mt-2 text-xs text-[#EF4444] flex items-center gap-1.5">
-            <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" /> {photoError}
-          </p>
-        )}
+        <span className="text-xs font-semibold text-[#6B7280] dark:text-[#8b8fa8] flex-shrink-0 tabular-nums">
+          {photos.length} / {PHOTO_MAX}
+        </span>
       </div>
-      <Divider />
-      <div>
-        <SectionHeader icon={Users} title="Physical Attributes" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <div><Label>Complexion</Label><ButtonGroup options={['Very Fair','Fair','Wheatish','Olive','Dusky']} value={f.complexion} onChange={(v) => set('complexion', v)} /></div>
-          <div>
-            <Label>Height</Label>
-            <Select value={f.height} onValueChange={(v) => set('height', v)}>
-              <SelectTrigger><SelectValue placeholder="Select height" /></SelectTrigger>
-              <SelectContent>{HEIGHTS.map((h) => <SelectItem key={h} value={h}>{h}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
-          <div><Label>Blood Group</Label><ButtonGroup options={['A+','A-','B+','B-','AB+','AB-','O+','O-']} value={f.bloodGroup} onChange={(v) => set('bloodGroup', v)} /></div>
-          <div>
-            <Label>Any Disability</Label>
-            <ButtonGroup options={['None','Hearing','Vision','Physical','Other']} value={f.disability} onChange={(v) => { set('disability', v); if (v !== 'Other') set('disabilityOther', ''); }} />
-            {f.disability === 'Other' && <input type="text" value={f.disabilityOther || ''} onChange={(e) => set('disabilityOther', e.target.value)} placeholder="Please specify" className={`${inputCls} mt-2`} />}
-          </div>
-        </div>
-      </div>
-      <Divider />
-      <div>
-        <SectionHeader icon={Heart} title="Lifestyle & Habits" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <div><Label>Diet</Label><ButtonGroup options={['Vegetarian','Non-Veg','Eggetarian']} value={f.diet} onChange={(v) => set('diet', v)} /></div>
-          <div><Label>Exercise / Fitness</Label><ButtonGroup options={['Never','Sometimes','Regularly']} value={f.exercise} onChange={(v) => set('exercise', v)} /></div>
-          <div><Label>Smoking</Label><ButtonGroup options={['Non-Smoker','Occasionally','Regular Smoker']} value={f.smoking} onChange={(v) => set('smoking', v)} /></div>
-          <div><Label>Drinking</Label><ButtonGroup options={['Non-Drinker','Occasionally','Regular Drinker']} value={f.drinking} onChange={(v) => set('drinking', v)} /></div>
-        </div>
-      </div>
-      <Divider />
-      <div>
-        <SectionHeader icon={Heart} title="Hobbies & Interests" />
-        <div className="space-y-4">
-          <div>
-            <Label>Hobbies <span className="text-[#9CA3AF] font-normal">(select all that apply)</span></Label>
-            <div className="flex flex-wrap gap-2 mt-1.5">
-              {PRESET_HOBBIES.map((h) => (
-                <button key={h} type="button" onClick={() => toggleHobby(h)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${hobbies.includes(h) ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B7280] dark:text-[#8b8fa8] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>
-                  {h}
-                </button>
-              ))}
-              {hobbies.filter((h) => !PRESET_HOBBIES.includes(h)).map((h) => (
-                <span key={h} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#6B1428] border border-[#6B1428] text-white">
-                  {h}<button type="button" onClick={() => setHobbies((p) => p.filter((x) => x !== h))} className="hover:opacity-70">×</button>
-                </span>
-              ))}
-              <button type="button" onClick={() => setShowOtherHobby((v) => !v)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${showOtherHobby ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] border-dashed border-[#9CA3AF] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>
-                + Other
-              </button>
+
+      {photos.length === 0 ? (
+        /* ── Empty state: big prominent CTA ── */
+        <label className="block w-full cursor-pointer">
+          <input type="file" accept=".jpg,.jpeg,.png" multiple className="hidden"
+            onChange={(e) => { onPhotoAdd(e.target.files); e.target.value = ''; }} />
+          <div className="rounded-3xl border-2 border-dashed border-[#6B1428]/30 bg-[#FDF8F3] dark:bg-[#2a1f14] hover:border-[#6B1428] hover:bg-[#F5E6D3] dark:hover:bg-[#3a2a1a] active:scale-[0.99] transition-all flex flex-col items-center justify-center gap-4 py-12 px-6 text-center">
+            <div className="w-20 h-20 rounded-3xl bg-[#6B142815] dark:bg-[#E8D5A325] flex items-center justify-center">
+              <Camera className="w-10 h-10 text-[#6B1428] dark:text-[#E8D5A3]" />
             </div>
-            {showOtherHobby && (
-              <div className="flex gap-2 mt-2">
-                <input type="text" value={otherHobbyInput} onChange={(e) => setOtherHobbyInput(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' && otherHobbyInput.trim()) { e.preventDefault(); const v = otherHobbyInput.trim(); setHobbies((p) => p.includes(v) ? p : [...p, v]); setOtherHobbyInput(''); }}}
-                  placeholder="Type a hobby and press Add or Enter" className={`${inputCls} flex-1`} />
-                <button type="button" onClick={() => { const v = otherHobbyInput.trim(); if (v) { setHobbies((p) => p.includes(v) ? p : [...p, v]); setOtherHobbyInput(''); }}}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#6B1428] hover:opacity-90 transition-opacity flex-shrink-0">Add</button>
-              </div>
+            <div>
+              <p className="text-[17px] font-bold text-[#4A0D1C] dark:text-[#e8e9f3]">Add your photos</p>
+              <p className="text-sm text-[#6B7280] dark:text-[#8b8fa8] mt-1 leading-relaxed">
+                Profiles with photos get <span className="font-semibold text-[#6B1428] dark:text-[#E8D5A3]">3× more interest.</span><br />
+                Add up to {PHOTO_MAX} photos.
+              </p>
+            </div>
+            <span className="min-h-[52px] flex items-center gap-2 px-6 bg-[#6B1428] text-white rounded-2xl text-[15px] font-semibold shadow-md">
+              <Camera className="w-5 h-5" /> Choose Photos
+            </span>
+            <p className="text-xs text-[#9CA3AF]">JPG or PNG · Max 5MB each · Min 200×200px</p>
+          </div>
+        </label>
+      ) : (
+        /* ── Photo grid: big main + smaller extras ── */
+        <div className="space-y-3">
+          {/* Main photo — full width, tall */}
+          <div className="relative rounded-3xl overflow-hidden border-2 border-[#6B1428] bg-[#F8F9FB] dark:bg-[#252840]" style={{ aspectRatio: '4/5' }}>
+            <img src={mainPhoto.url} alt={mainPhoto.caption || 'Main photo'} className="w-full h-full object-cover" />
+            {/* Main badge */}
+            <div className="absolute top-3 left-3 bg-[#6B1428] text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md">
+              ✦ Main Photo
+            </div>
+            {/* Remove button */}
+            <button type="button" onClick={() => onPhotoRemove(0)}
+              className="absolute top-3 right-3 w-9 h-9 bg-black/50 text-white rounded-full flex items-center justify-center backdrop-blur-sm active:opacity-80">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Secondary photos row */}
+          <div className="grid grid-cols-3 gap-2">
+            {extraPhotos.map((photo, i) => {
+              const realIdx = i + 1;
+              return (
+                <div key={photo.id || `${photo.name || 'photo'}-${realIdx}`} className="relative rounded-2xl overflow-hidden border border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#252840] group" style={{ aspectRatio: '1/1' }}>
+                  <img src={photo.url} alt={photo.caption || `Photo ${realIdx + 1}`} className="w-full h-full object-cover" />
+                  {/* Set as main overlay */}
+                  <button
+                    type="button"
+                    onClick={() => onSetMain(realIdx)}
+                    className="absolute inset-0 bg-black/0 group-active:bg-black/30 flex items-end justify-center pb-2 transition-colors"
+                    aria-label="Set as main photo"
+                  >
+                    <span className="text-[10px] font-bold text-white bg-black/50 px-2 py-0.5 rounded-full opacity-0 group-active:opacity-100 transition-opacity">
+                      Set as main
+                    </span>
+                  </button>
+                  {/* Remove button */}
+                  <button type="button" onClick={(e) => { e.stopPropagation(); onPhotoRemove(realIdx); }}
+                    className="absolute top-1.5 right-1.5 w-7 h-7 bg-black/50 text-white rounded-full flex items-center justify-center active:opacity-80">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              );
+            })}
+
+            {/* Add more tile — only if slots remain */}
+            {remainingSlots > 0 && (
+              <label className="rounded-2xl border-2 border-dashed border-[#D1D5DB] dark:border-[#3c425e] hover:border-[#6B1428] hover:bg-[#FDF8F3] dark:hover:bg-[#252840] active:bg-[#FDF8F3] transition-colors cursor-pointer flex flex-col items-center justify-center gap-1.5" style={{ aspectRatio: '1/1' }}>
+                <input type="file" accept=".jpg,.jpeg,.png" multiple className="hidden"
+                  onChange={(e) => { onPhotoAdd(e.target.files); e.target.value = ''; }} />
+                <Plus className="w-6 h-6 text-[#9CA3AF]" />
+                <span className="text-[10px] font-semibold text-[#9CA3AF]">Add</span>
+              </label>
             )}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div><Label>Favourite Cuisine</Label><MultiSelectWithOtherInput values={Array.isArray(f.favCuisine) ? f.favCuisine : []} onValuesChange={(v) => { set('favCuisine', v); if (!v.includes('Other')) set('favCuisineOther', ''); }} options={['Maharashtrian','North Indian','South Indian','Kashmiri','Punjabi','Gujarati','Rajasthani','Mughlai','Chinese','Italian','Mexican','Continental','Japanese','Thai','Street Food','Seafood','Vegan','Desserts','Other']} placeholder="Select cuisines" otherValue="Other" otherInputValue={f.favCuisineOther} onOtherInputChange={(v) => set('favCuisineOther', v)} otherInputPlaceholder="Add other cuisine" /></div>
-            <div><Label>Favourite Music Genre</Label><MultiSelectWithOtherInput values={Array.isArray(f.favMusic) ? f.favMusic : []} onValuesChange={(v) => { set('favMusic', v); if (!v.includes('Other')) set('favMusicOther', ''); }} options={['Classical','Sufi','Bollywood','Ghazal','Qawwali','Pop','Rock','Jazz','Hip-Hop','EDM','Indie','Folk','Bhajans / Devotional','Instrumental','Lo-fi','Retro','Other']} placeholder="Select music genres" otherValue="Other" otherInputValue={f.favMusicOther} onOtherInputChange={(v) => set('favMusicOther', v)} otherInputPlaceholder="Add other music genre" /></div>
-            <div><Label>Favourite Sports / Activity</Label><MultiSelectWithOtherInput values={Array.isArray(f.favSports) ? f.favSports : []} onValuesChange={(v) => { set('favSports', v); if (!v.includes('Other')) set('favSportsOther', ''); }} options={['Cricket','Football','Badminton','Tennis','Table Tennis','Kabaddi','Volleyball','Basketball','Running','Gym / Fitness','Yoga','Trekking','Cycling','Swimming','Martial Arts','Chess','Other']} placeholder="Select sports" otherValue="Other" otherInputValue={f.favSportsOther} onOtherInputChange={(v) => set('favSportsOther', v)} otherInputPlaceholder="Add other sport" /></div>
-            <div><Label>Languages Known</Label><MultiSelectWithOtherInput values={Array.isArray(f.languagesKnown) ? f.languagesKnown : []} onValuesChange={(v) => { set('languagesKnown', v); if (!v.includes('Other')) set('languagesKnownOther', ''); }} options={['Marathi','Hindi','English','Kashmiri','Gujarati','Punjabi','Bengali','Kannada','Tamil','Telugu','Malayalam','Odia','Sanskrit','Arabic','German','French','Spanish','Other']} placeholder="Select languages" otherValue="Other" otherInputValue={f.languagesKnownOther} onOtherInputChange={(v) => set('languagesKnownOther', v)} otherInputPlaceholder="Add other language" /></div>
-            <div><Label>Favourite Movies / Series</Label><MultiSelectWithOtherInput values={Array.isArray(f.favMovies) ? f.favMovies : []} onValuesChange={(v) => { set('favMovies', v); if (!v.includes('Other')) set('favMoviesOther', ''); }} options={['Drama','Romance','Comedy','Action','Thriller','Sci-Fi','Mystery','Biography','Historical','Documentary','Anime','Regional Cinema','Bollywood','Hollywood','Web Series','Other']} placeholder="Select movie types" otherValue="Other" otherInputValue={f.favMoviesOther} onOtherInputChange={(v) => set('favMoviesOther', v)} otherInputPlaceholder="Add other preference" /></div>
-            <div><Label>Favourite Travel Destinations</Label><MultiSelectWithOtherInput values={Array.isArray(f.favTravel) ? f.favTravel : []} onValuesChange={(v) => { set('favTravel', v); if (!v.includes('Other')) set('favTravelOther', ''); }} options={['Mountains','Beaches','Pilgrimage Sites','Nature / Wildlife','Adventure Destinations','Heritage Places','International Travel','Road Trips','Staycations','Hill Stations','Cultural Festivals','Other']} placeholder="Select travel preferences" otherValue="Other" otherInputValue={f.favTravelOther} onOtherInputChange={(v) => set('favTravelOther', v)} otherInputPlaceholder="Add other preference" /></div>
+
+          {/* Hint: tap secondary to set as main */}
+          {extraPhotos.length > 0 && (
+            <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] text-center">
+              Tap a smaller photo to set it as your main photo
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Add more button when photos exist but slots remain */}
+      {photos.length > 0 && remainingSlots > 0 && (
+        <label className="mt-3 flex items-center justify-center gap-2 w-full min-h-[48px] rounded-2xl border border-dashed border-[#6B1428]/40 text-[#6B1428] dark:text-[#E8D5A3] text-sm font-semibold hover:bg-[#FDF8F3] dark:hover:bg-[#252840] transition-colors cursor-pointer">
+          <input type="file" accept=".jpg,.jpeg,.png" multiple className="hidden"
+            onChange={(e) => { onPhotoAdd(e.target.files); e.target.value = ''; }} />
+          <Plus className="w-4 h-4" /> Add more photos ({remainingSlots} left)
+        </label>
+      )}
+
+      {photoError && (
+        <p className="mt-3 text-sm text-[#EF4444] flex items-center gap-1.5">
+          <AlertTriangle className="w-4 h-4 flex-shrink-0" /> {photoError}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Step2Form({ f, set, photos, setPhotos, photoError, onPhotoAdd, onPhotoRemove }) {
+  const [activeTab, setActiveTab] = useState('photos');
+  const handleSetMain = (idx) => {
+    setPhotos((prev) => {
+      const next = [...prev];
+      const [selected] = next.splice(idx, 1);
+      return [selected, ...next];
+    });
+  };
+
+  const sectionTabs = [
+    {
+      id: 'photos',
+      label: 'Photos',
+      done: photos.length > 0,
+      hint: 'Main photo and gallery',
+    },
+    {
+      id: 'physical',
+      label: 'Physical',
+      done: Boolean(f.complexion) && Boolean(f.height),
+      hint: 'Height, complexion, blood group',
+    },
+    {
+      id: 'lifestyle',
+      label: 'Lifestyle',
+      done: Boolean(f.diet) && Boolean(f.exercise),
+      hint: 'Diet, exercise, smoking, drinking',
+    },
+  ];
+
+  return (
+    <div className="space-y-7">
+      <div className="space-y-4">
+        <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-[#F7F3EE]/95 dark:bg-[#141726]/95 backdrop-blur supports-[backdrop-filter]:bg-[#F7F3EE]/85">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            {sectionTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex-shrink-0 min-h-[44px] px-4 rounded-2xl border text-sm font-semibold transition-all ${
+                  activeTab === tab.id
+                    ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm'
+                    : tab.done
+                      ? 'bg-[#FDF1E8] border-[#E8C9A9] text-[#6B1428]'
+                      : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B1428] dark:text-[#E8D5A3]'
+                }`}
+              >
+                {tab.done ? `✓ ${tab.label}` : tab.label}
+              </button>
+            ))}
           </div>
+        </div>
+
+        <div className="rounded-[28px] border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] px-4 py-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none">
+          <div className="mb-5">
+            <p className="text-[17px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">
+              {sectionTabs.find((tab) => tab.id === activeTab)?.label}
+            </p>
+            <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] mt-1">
+              {sectionTabs.find((tab) => tab.id === activeTab)?.hint}
+            </p>
+          </div>
+
+          {activeTab === 'photos' && (
+            <PhotoGrid
+              photos={photos}
+              photoError={photoError}
+              onPhotoAdd={onPhotoAdd}
+              onPhotoRemove={onPhotoRemove}
+              onSetMain={handleSetMain}
+            />
+          )}
+
+          {activeTab === 'physical' && (
+            <div className="space-y-5">
+              <div>
+                <Label>Complexion</Label>
+                <ButtonGroup options={['Very Fair','Fair','Wheatish','Olive','Dusky']} value={f.complexion} onChange={(v) => set('complexion', v)} />
+              </div>
+
+              <div>
+                <Label>Height</Label>
+                <Select value={f.height} onValueChange={(v) => set('height', v)}>
+                  <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select your height" /></SelectTrigger>
+                  <SelectContent>{HEIGHTS.map((h) => <SelectItem key={h} value={h}>{h}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label>Blood Group</Label>
+                <ButtonGroup options={['A+','A-','B+','B-','AB+','AB-','O+','O-']} value={f.bloodGroup} onChange={(v) => set('bloodGroup', v)} />
+                <FieldHint>Optional — some families consider this for matching.</FieldHint>
+              </div>
+
+              <div>
+                <Label>Any Disability</Label>
+                <ButtonGroup options={['None','Hearing','Vision','Physical','Other']} value={f.disability} onChange={(v) => { set('disability', v); if (v !== 'Other') set('disabilityOther', ''); }} />
+                {f.disability === 'Other' && <input type="text" value={f.disabilityOther || ''} onChange={(e) => set('disabilityOther', e.target.value)} placeholder="Please specify" className={`${inputCls} mt-2`} />}
+                <FieldHint>This information is private and shared only with matched profiles you accept.</FieldHint>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'lifestyle' && (
+            <div className="space-y-5">
+              <div>
+                <Label>Diet</Label>
+                <ButtonGroup options={['Vegetarian','Non-Veg','Eggetarian']} value={f.diet} onChange={(v) => set('diet', v)} />
+              </div>
+
+              <div>
+                <Label>Exercise / Fitness</Label>
+                <ButtonGroup options={['Never','Sometimes','Regularly']} value={f.exercise} onChange={(v) => set('exercise', v)} />
+              </div>
+
+              <div>
+                <Label>Smoking</Label>
+                <ButtonGroup options={['Non-Smoker','Occasionally','Regular Smoker']} value={f.smoking} onChange={(v) => set('smoking', v)} />
+              </div>
+
+              <div>
+                <Label>Drinking</Label>
+                <ButtonGroup options={['Non-Drinker','Occasionally','Regular Drinker']} value={f.drinking} onChange={(v) => set('drinking', v)} />
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -439,17 +863,72 @@ function Step2Form({ f, set, hobbies, setHobbies, photos, photoError, onPhotoAdd
    Step 3 — Career & Education
 ───────────────────────────────────────────────────────────────────────────── */
 function Step3Form({ f, set, educations, setEducations, employments, setEmployments, businesses, setBusinesses, incomeSources, setIncomeSources }) {
+  const [activeTab, setActiveTab] = useState('education');
   const setEdu = (i, k, v) => setEducations((p)  => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
   const setEmp = (i, k, v) => setEmployments((p) => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
   const setBiz = (i, k, v) => setBusinesses((p)  => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
   const setSrc = (i, k, v) => setIncomeSources((p) => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
 
+  const sectionTabs = [
+    {
+      id: 'education',
+      label: 'Education',
+      done: educations.some((e) => e.level || e.degreeType || e.collegeName),
+      hint: 'Qualifications, college, location',
+    },
+    {
+      id: 'work',
+      label: 'Work',
+      done: Boolean(f.employmentStatus),
+      hint: 'Job, business, student or current status',
+    },
+    {
+      id: 'income',
+      label: 'Income',
+      done: Boolean(f.annualIncome) || incomeSources.some((src) => src.source || src.amount),
+      hint: 'Annual income and additional sources',
+    },
+  ];
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
+      <div className="space-y-4">
+        <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-[#F7F3EE]/95 dark:bg-[#141726]/95 backdrop-blur supports-[backdrop-filter]:bg-[#F7F3EE]/85">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            {sectionTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex-shrink-0 min-h-[44px] px-4 rounded-2xl border text-sm font-semibold transition-all ${
+                  activeTab === tab.id
+                    ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm'
+                    : tab.done
+                      ? 'bg-[#FDF1E8] border-[#E8C9A9] text-[#6B1428]'
+                      : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B1428] dark:text-[#E8D5A3]'
+                }`}
+              >
+                {tab.done ? `✓ ${tab.label}` : tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-[28px] border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] px-4 py-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none">
+          <div className="mb-5">
+            <p className="text-[17px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">
+              {sectionTabs.find((tab) => tab.id === activeTab)?.label}
+            </p>
+            <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] mt-1">
+              {sectionTabs.find((tab) => tab.id === activeTab)?.hint}
+            </p>
+          </div>
+
+      {activeTab === 'education' && (
       <div>
         <div className="flex items-center justify-between mb-4">
           <SectionHeader icon={GraduationCap} title="Education" />
-          <button type="button" onClick={() => setEducations((p) => [...p, { ...EMPTY_EDUCATION }])} className="flex items-center gap-1.5 text-xs font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-1.5 rounded-lg transition-colors"><Plus className="w-3.5 h-3.5" /> Add More</button>
+          <button type="button" onClick={() => setEducations((p) => [...p, { ...EMPTY_EDUCATION }])} className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-4 py-2.5 rounded-xl transition-colors"><Plus className="w-4 h-4" /> Add More</button>
         </div>
         <div className="space-y-4">
           {educations.map((edu, idx) => (
@@ -458,21 +937,21 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                 <button type="button" onClick={() => setEducations((p) => p.filter((_, j) => j !== idx))} className="absolute top-3 right-3 w-6 h-6 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
               )}
               {educations.length > 1 && <p className="text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF] mb-3">{edu.level || `Education ${idx + 1}`}</p>}
-              <div className="space-y-3">
+              <div className="space-y-4">
                 <div>
                   <Label>Qualification Level</Label>
                   <Select value={edu.level} onValueChange={(v) => setEdu(idx, 'level', v)}>
-                    <SelectTrigger><SelectValue placeholder="Select level" /></SelectTrigger>
+                    <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select level" /></SelectTrigger>
                     <SelectContent>{EDUCATION_LEVEL_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
                   </Select>
                   {edu.level === 'Other' && <input type="text" value={edu.levelOther} onChange={(e) => setEdu(idx, 'levelOther', e.target.value)} placeholder="Enter your qualification" className={`${inputCls} mt-2`} />}
                 </div>
                 {edu.level && !['10th (SSC)','12th (HSC)','Diploma'].includes(edu.level) && (
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-4">
                     <div>
                       <Label>Degree Name</Label>
                       <Select value={edu.degreeType} onValueChange={(v) => setEdu(idx, 'degreeType', v)}>
-                        <SelectTrigger><SelectValue placeholder="e.g. B.E., B.Tech" /></SelectTrigger>
+                        <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="e.g. B.E., B.Tech" /></SelectTrigger>
                         <SelectContent>{DEGREE_TYPE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
                       </Select>
                       {edu.degreeType === 'Other' && <input type="text" value={edu.degreeTypeOther} onChange={(e) => setEdu(idx, 'degreeTypeOther', e.target.value)} placeholder="Enter degree name" className={`${inputCls} mt-2`} />}
@@ -480,31 +959,29 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                     <div><Label>Field / Specialisation</Label><input type="text" value={edu.fieldOfStudy} onChange={(e) => setEdu(idx, 'fieldOfStudy', e.target.value)} placeholder="e.g. Computer Science" className={inputCls} /></div>
                   </div>
                 )}
-                <div className="grid grid-cols-2 gap-3">
-                  <div><Label>College / Institute</Label><input type="text" value={edu.collegeName} onChange={(e) => setEdu(idx, 'collegeName', e.target.value)} placeholder="e.g. COEP" className={inputCls} /></div>
-                  <div><Label>University / Board</Label><input type="text" value={edu.universityName} onChange={(e) => setEdu(idx, 'universityName', e.target.value)} placeholder="e.g. Pune University" className={inputCls} /></div>
+                <div><Label>College / Institute</Label><input type="text" value={edu.collegeName} onChange={(e) => setEdu(idx, 'collegeName', e.target.value)} placeholder="e.g. COEP" className={inputCls} /></div>
+                <div><Label>University / Board</Label><input type="text" value={edu.universityName} onChange={(e) => setEdu(idx, 'universityName', e.target.value)} placeholder="e.g. Pune University" className={inputCls} /></div>
+                <div>
+                  <Label>College Location</Label>
+                  <LocationSelect prefix="college" values={edu} onChange={(field, value) => setEdu(idx, field, value)} />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="col-span-2">
-                    <Label>College Location</Label>
-                    <LocationSelect prefix="college" values={edu} onChange={(field, value) => setEdu(idx, field, value)} />
-                  </div>
-                  <div><Label>Percentage / CGPA</Label><input type="text" value={edu.cgpa} onChange={(e) => setEdu(idx, 'cgpa', e.target.value)} placeholder="e.g. 8.4 CGPA" className={inputCls} /></div>
-                </div>
+                <div><Label>Percentage / CGPA</Label><input type="text" value={edu.cgpa} onChange={(e) => setEdu(idx, 'cgpa', e.target.value)} placeholder="e.g. 8.4 CGPA" className={inputCls} /></div>
               </div>
             </div>
           ))}
         </div>
       </div>
-      <Divider />
+      )}
+      {activeTab === 'work' && (
       <div>
         <SectionHeader icon={Briefcase} title="Employment" />
-        <div className="mb-5">
+        <div className="mb-6">
           <Label>Employment Status</Label>
           <ButtonGroup options={[...EMPLOYMENT_STATUS_OPTIONS]} value={f.employmentStatus} onChange={(v) => set('employmentStatus', v)} />
+          <FieldHint>Choose the option that best describes your current situation.</FieldHint>
         </div>
         {(f.employmentStatus === 'Employed' || f.employmentStatus === 'Business Owner' || f.employmentStatus === 'Self-Employed') && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+          <div className="space-y-5 mb-6">
             <div><Label>Work Type</Label><ButtonGroup options={[...WORK_TYPE_OPTIONS]} value={f.workType} onChange={(v) => set('workType', v)} /></div>
             <div>
               <Label>Weekly Off Days</Label>
@@ -525,10 +1002,10 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
           </div>
         )}
         {f.employmentStatus === 'Student' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+          <div className="space-y-4 mb-6">
             <div><Label>Course / Programme</Label><input type="text" value={f.studentCourse} onChange={(e) => set('studentCourse', e.target.value)} placeholder="e.g. MBA at IIM Ahmedabad" className={inputCls} /></div>
             <div><Label>Expected Completion Year</Label><input type="text" value={f.expectedYear} onChange={(e) => set('expectedYear', e.target.value)} placeholder="e.g. 2026" className={inputCls} /></div>
-            <div className="sm:col-span-2">
+            <div>
               <Label>Current residence</Label>
               <LocationSelect prefix="current" values={f} onChange={(field, value) => set(field, value)} placeholder="Where you live / study from" />
             </div>
@@ -546,14 +1023,14 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
         {f.employmentStatus === 'Employed' && (
           <div className="space-y-3">
             {employments.map((emp, idx) => (
-              <div key={idx} className="relative border border-[#E5E7EB] dark:border-[#2d3148] rounded-xl p-4 bg-[#FAFAFA] dark:bg-[#1c1f2e]">
-                <div className="flex items-center justify-between mb-3">
-                  <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md ${emp.isCurrent ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#F3F4F6] dark:bg-[#252840] text-[#9CA3AF]'}`}>{emp.isCurrent ? 'Current' : `Previous ${idx}`}</span>
-                  {employments.length > 1 && <button type="button" onClick={() => setEmployments((p) => p.filter((_, j) => j !== idx))} className="w-6 h-6 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>}
+              <div key={idx} className="relative border border-[#E5E7EB] dark:border-[#2d3148] rounded-2xl p-4 bg-[#FAFAFA] dark:bg-[#1c1f2e]">
+                <div className="flex items-center justify-between mb-4">
+                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${emp.isCurrent ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#F3F4F6] dark:bg-[#252840] text-[#9CA3AF]'}`}>{emp.isCurrent ? 'Current' : `Previous ${idx}`}</span>
+                  {employments.length > 1 && <button type="button" onClick={() => setEmployments((p) => p.filter((_, j) => j !== idx))} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>}
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-4">
                   <div><Label>Designation</Label><input type="text" value={emp.designation} onChange={(e) => setEmp(idx, 'designation', e.target.value)} placeholder="e.g. Software Engineer" className={inputCls} /></div>
-                  <div><Label>Employer Type</Label><Select value={emp.employerType} onValueChange={(v) => setEmp(idx, 'employerType', v)}><SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger><SelectContent>{EMPLOYER_TYPE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select></div>
+                  <div><Label>Employer Type</Label><Select value={emp.employerType} onValueChange={(v) => setEmp(idx, 'employerType', v)}><SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select type" /></SelectTrigger><SelectContent>{EMPLOYER_TYPE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select></div>
                   <div><Label>Company Name</Label><input type="text" value={emp.companyName} onChange={(e) => setEmp(idx, 'companyName', e.target.value)} placeholder="e.g. Amazon" className={inputCls} /></div>
                   <div><Label>Company Address</Label><input type="text" value={emp.companyAddress} onChange={(e) => setEmp(idx, 'companyAddress', e.target.value)} placeholder="e.g. Electronic City" className={inputCls} /></div>
                   <IncomeInput label="Annual Income" amount={emp.annualIncome} currency={emp.annualIncomeCurrency || 'INR'} onAmountChange={(v) => setEmp(idx, 'annualIncome', v)} onCurrencyChange={(v) => setEmp(idx, 'annualIncomeCurrency', v)} />
@@ -577,18 +1054,18 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                 </div>
               </div>
             ))}
-            <button type="button" onClick={() => setEmployments((p) => [...p, { ...EMPTY_EMPLOYMENT, isCurrent: false }])} className="w-full flex items-center justify-center gap-2 text-xs font-semibold text-[#6B1428] bg-[#FDF8F3] border border-dashed border-[#E8D5A3] hover:bg-[#F5E6D3] py-2.5 rounded-xl transition-colors"><Plus className="w-3.5 h-3.5" /> Add Previous Organisation</button>
+            <button type="button" onClick={() => setEmployments((p) => [...p, { ...EMPTY_EMPLOYMENT, isCurrent: false }])} className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-dashed border-[#E8D5A3] hover:bg-[#F5E6D3] min-h-[52px] rounded-2xl transition-colors"><Plus className="w-4 h-4" /> Add Previous Organisation</button>
           </div>
         )}
         {f.employmentStatus === 'Business Owner' && (
           <div className="space-y-3">
             {businesses.map((biz, idx) => (
-              <div key={idx} className="relative border border-[#E5E7EB] dark:border-[#2d3148] rounded-xl p-4 bg-[#FAFAFA] dark:bg-[#1c1f2e]">
-                <div className="flex items-center justify-between mb-3">
-                  <span className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md ${biz.isCurrent ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#F3F4F6] dark:bg-[#252840] text-[#9CA3AF]'}`}>{biz.isCurrent ? 'Current' : `Previous ${idx}`}</span>
-                  {businesses.length > 1 && <button type="button" onClick={() => setBusinesses((p) => p.filter((_, j) => j !== idx))} className="w-6 h-6 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>}
+              <div key={idx} className="relative border border-[#E5E7EB] dark:border-[#2d3148] rounded-2xl p-4 bg-[#FAFAFA] dark:bg-[#1c1f2e]">
+                <div className="flex items-center justify-between mb-4">
+                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${biz.isCurrent ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#F3F4F6] dark:bg-[#252840] text-[#9CA3AF]'}`}>{biz.isCurrent ? 'Current' : `Previous ${idx}`}</span>
+                  {businesses.length > 1 && <button type="button" onClick={() => setBusinesses((p) => p.filter((_, j) => j !== idx))} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>}
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-4">
                   <div><Label>Business Name</Label><input type="text" value={biz.businessName} onChange={(e) => setBiz(idx, 'businessName', e.target.value)} placeholder="e.g. Pooja Enterprises" className={inputCls} /></div>
                   <div><Label>Business Address</Label><input type="text" value={biz.businessAddress} onChange={(e) => setBiz(idx, 'businessAddress', e.target.value)} placeholder="e.g. Cuff Parade, Mumbai" className={inputCls} /></div>
                   <div>
@@ -597,7 +1074,7 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                       setBiz(idx, 'businessType', v);
                       if (v !== 'Other') setBiz(idx, 'businessTypeOther', '');
                     }}>
-                      <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
+                      <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select type" /></SelectTrigger>
                       <SelectContent>{['Trading / Retail','Manufacturing','Services','Technology / IT','Food & Restaurant','Real Estate','Healthcare','Education','Transport / Logistics','Other'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
                     </Select>
                     {biz.businessType === 'Other' && (
@@ -610,7 +1087,7 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                 </div>
               </div>
             ))}
-            <button type="button" onClick={() => setBusinesses((p) => [...p, { ...EMPTY_BUSINESS, isCurrent: false }])} className="w-full flex items-center justify-center gap-2 text-xs font-semibold text-[#6B1428] bg-[#FDF8F3] border border-dashed border-[#E8D5A3] hover:bg-[#F5E6D3] py-2.5 rounded-xl transition-colors"><Plus className="w-3.5 h-3.5" /> Add Another Business</button>
+            <button type="button" onClick={() => setBusinesses((p) => [...p, { ...EMPTY_BUSINESS, isCurrent: false }])} className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-dashed border-[#E8D5A3] hover:bg-[#F5E6D3] min-h-[52px] rounded-2xl transition-colors"><Plus className="w-4 h-4" /> Add Another Business</button>
             <div className="rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] p-4 bg-[#FAFAFA] dark:bg-[#1c1f2e]">
               <WorkLocationWithSameResidence
                 workType={f.workType}
@@ -626,13 +1103,13 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
           </div>
         )}
         {f.employmentStatus === 'Self-Employed' && (
-          <div className="grid grid-cols-2 gap-4 mb-5">
-            <div className="col-span-2">
+          <div className="space-y-4 mb-6">
+            <div>
               <Label>Profession / What do you do?</Label>
               <input type="text" value={f.occupation} onChange={(e) => set('occupation', e.target.value)} placeholder="e.g. Freelance Designer, Consultant, Doctor" className={inputCls} />
             </div>
             <IncomeInput label="Annual Income" amount={f.annualIncome} currency={f.annualIncomeCurrency || 'INR'} onAmountChange={(v) => set('annualIncome', v)} onCurrencyChange={(v) => set('annualIncomeCurrency', v)} placeholder="e.g. 600000" />
-            <div className="col-span-2">
+            <div>
               <WorkLocationWithSameResidence
                 workType={f.workType}
                 workSource={f}
@@ -645,21 +1122,35 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
             </div>
           </div>
         )}
-        {(f.employmentStatus === 'Employed' || f.employmentStatus === 'Business Owner' || f.employmentStatus === 'Self-Employed' || incomeSources.length > 0) && (
-          <div className="mt-5">
+      </div>
+      )}
+      {activeTab === 'income' && (
+      <div>
+        {(f.employmentStatus === 'Employed' || f.employmentStatus === 'Business Owner' || f.employmentStatus === 'Self-Employed' || incomeSources.length > 0 || f.annualIncome) && (
+          <div className="mt-6">
             <div className="flex items-center justify-between mb-3">
-              <Label>Additional Income Sources</Label>
-              <button type="button" onClick={() => setIncomeSources((p) => [...p, { ...EMPTY_INCOME_SRC }])} className="flex items-center gap-1.5 text-xs font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-1.5 rounded-lg transition-colors"><Plus className="w-3.5 h-3.5" /> Add</button>
+              <div>
+                <Label>Additional Income Sources</Label>
+                <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] -mt-1">Rental, investment, farming, etc.</p>
+              </div>
+              <button type="button" onClick={() => setIncomeSources((p) => [...p, { ...EMPTY_INCOME_SRC }])} className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-4 py-2.5 rounded-xl transition-colors flex-shrink-0"><Plus className="w-4 h-4" /> Add</button>
             </div>
             {incomeSources.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#1c1f2e] py-4 text-center"><p className="text-xs text-[#9CA3AF]">No additional income sources added</p></div>
+              <div className="rounded-2xl border border-dashed border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#1c1f2e] py-5 text-center"><p className="text-sm text-[#9CA3AF]">No additional income sources added</p></div>
             ) : (
               <div className="space-y-3">
                 {incomeSources.map((src, idx) => (
-                  <div key={idx} className="relative border border-[#E5E7EB] dark:border-[#2d3148] rounded-xl p-4 bg-[#FAFAFA] dark:bg-[#1c1f2e]">
-                    <button type="button" onClick={() => setIncomeSources((p) => p.filter((_, j) => j !== idx))} className="absolute top-3 right-3 w-6 h-6 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div><Label>Source Type</Label><Select value={src.source} onValueChange={(v) => setSrc(idx, 'source', v)}><SelectTrigger><SelectValue placeholder="Select source" /></SelectTrigger><SelectContent>{INCOME_SOURCE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select>{src.source === 'Other' && <input type="text" value={src.sourceOther} onChange={(e) => setSrc(idx, 'sourceOther', e.target.value)} placeholder="Specify source" className={`${inputCls} mt-2`} />}</div>
+                  <div key={idx} className="relative border border-[#E5E7EB] dark:border-[#2d3148] rounded-2xl p-4 bg-[#FAFAFA] dark:bg-[#1c1f2e]">
+                    <button type="button" onClick={() => setIncomeSources((p) => p.filter((_, j) => j !== idx))} className="absolute top-3 right-3 w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>
+                    <div className="space-y-4 pr-10">
+                      <div>
+                        <Label>Source Type</Label>
+                        <Select value={src.source} onValueChange={(v) => setSrc(idx, 'source', v)}>
+                          <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select source" /></SelectTrigger>
+                          <SelectContent>{INCOME_SOURCE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+                        </Select>
+                        {src.source === 'Other' && <input type="text" value={src.sourceOther} onChange={(e) => setSrc(idx, 'sourceOther', e.target.value)} placeholder="Specify source" className={`${inputCls} mt-2`} />}
+                      </div>
                       <IncomeInput label="Amount (per year)" amount={src.amount} currency={src.amountCurrency || 'INR'} onAmountChange={(v) => setSrc(idx, 'amount', v)} onCurrencyChange={(v) => setSrc(idx, 'amountCurrency', v)} placeholder="e.g. 120000" />
                     </div>
                   </div>
@@ -669,6 +1160,9 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
           </div>
         )}
       </div>
+      )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -677,6 +1171,10 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
    Step 4 — Family Background
 ───────────────────────────────────────────────────────────────────────────── */
 function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setMamas, fuvas, setFuvas, mavsas, setMavsas, customRelatives, setCustomRelatives, addresses, setAddresses }) {
+  const [activeTab, setActiveTab] = useState('overview');
+  const [parentsSubTab, setParentsSubTab] = useState('father');
+  const [relativesSubTab, setRelativesSubTab] = useState('kaka');
+  const [grandparentsSubTab, setGrandparentsSubTab] = useState('paternal');
   const setSib   = (i, k, v) => setSiblings((p) => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
   const setKaka  = (i, k, v) => setKakas((p) => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
   const setMama  = (i, k, v) => setMamas((p) => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
@@ -691,139 +1189,479 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
     return { ...x, [fieldOrPatch]: v };
   }));
 
+  const sectionTabs = [
+    {
+      id: 'overview',
+      label: 'Overview',
+      done: Boolean(f.familyType),
+      hint: 'Family type and high-level details',
+    },
+    {
+      id: 'parents',
+      label: 'Parents',
+      done: Boolean(f.fatherName) || Boolean(f.motherName) || addresses.length > 0,
+      hint: 'Father, mother, and addresses',
+    },
+    {
+      id: 'siblings',
+      label: 'Siblings',
+      done: siblings.length > 0,
+      hint: 'Brother and sister details',
+    },
+    {
+      id: 'relatives',
+      label: 'Relatives',
+      done: kakas.length > 0 || mamas.length > 0 || fuvas.length > 0 || mavsas.length > 0,
+      hint: 'Kaka, mama, fuva, mavsa',
+    },
+    {
+      id: 'other-relatives',
+      label: 'Other Relatives',
+      done: customRelatives.length > 0,
+      hint: 'Family connections outside the standard groups',
+    },
+    {
+      id: 'grandparents',
+      label: 'Grandparents',
+      done: Boolean(f.paternalGrandName) || Boolean(f.maternalGrandName),
+      hint: 'Paternal and maternal grandfather',
+    },
+  ];
+
+  const parentsSubTabs = [
+    { id: 'father', label: 'Father', done: Boolean(f.fatherName) },
+    { id: 'mother', label: 'Mother', done: Boolean(f.motherName) },
+    { id: 'addresses', label: 'Addresses', done: addresses.length > 0 },
+  ];
+
+  const relativesSubTabs = [
+    { id: 'kaka', label: 'Kaka', done: kakas.length > 0 },
+    { id: 'mama', label: 'Mama', done: mamas.length > 0 },
+    { id: 'fuva', label: 'Fuva', done: fuvas.length > 0 },
+    { id: 'mavsa', label: 'Mavsa', done: mavsas.length > 0 },
+  ];
+
+  const grandparentsSubTabs = [
+    { id: 'paternal', label: 'Paternal', done: Boolean(f.paternalGrandName) },
+    { id: 'maternal', label: 'Maternal', done: Boolean(f.maternalGrandName) },
+  ];
+
+  const addSibling = () => setSiblings((p) => [...p, { ...EMPTY_SIBLING }]);
+
   return (
-    <div className="space-y-6">
-      <div>
-        <SectionHeader icon={Home} title="Family Overview" />
-        <div><Label>Family Type</Label><ButtonGroup options={['Nuclear','Joint','Extended']} value={f.familyType} onChange={(v) => set('familyType', v)} /></div>
-      </div>
-      <Divider />
-      <FamilyParentBlock f={f} set={set} prefix="father" title="Father's Details" />
-      <Divider />
-      <FamilyParentBlock f={f} set={set} prefix="mother" title="Mother's Details" />
-      <Divider />
-      <GrandparentBlock f={f} set={set} prefix="paternalGrand" title="Paternal Grandfather" />
-      <Divider />
-      <GrandparentBlock f={f} set={set} prefix="maternalGrand" title="Maternal Grandfather" />
-      <Divider />
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <SectionHeader icon={Users} title="Siblings" />
-          <button type="button" onClick={() => setSiblings((p) => [...p, { ...EMPTY_SIBLING }])} className="flex items-center gap-1.5 text-xs font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-1.5 rounded-lg transition-colors"><Plus className="w-3.5 h-3.5" /> Add Sibling</button>
+    <div className="space-y-4">
+      <div className="space-y-4">
+        <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-[#F7F3EE]/95 dark:bg-[#141726]/95 backdrop-blur supports-[backdrop-filter]:bg-[#F7F3EE]/85">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            {sectionTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex-shrink-0 min-h-[44px] px-4 rounded-2xl border text-sm font-semibold transition-all ${
+                  activeTab === tab.id
+                    ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm'
+                    : tab.done
+                      ? 'bg-[#FDF1E8] border-[#E8C9A9] text-[#6B1428]'
+                      : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B1428] dark:text-[#E8D5A3]'
+                }`}
+              >
+                {tab.done ? `✓ ${tab.label}` : tab.label}
+              </button>
+            ))}
+          </div>
         </div>
-        {siblings.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#1c1f2e] py-5 text-center"><p className="text-xs text-[#9CA3AF]">No siblings added yet</p></div>
-        ) : (
-          <div className="space-y-4">
-            {siblings.map((sib, idx) => (
-              <div key={idx} className="border border-[#E5E7EB] dark:border-[#2d3148] rounded-xl p-4 bg-[#FAFAFA] dark:bg-[#1c1f2e] space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="flex border border-[#E5E7EB] dark:border-[#2d3148] rounded-lg overflow-hidden text-xs font-semibold">
-                      {['Brother','Sister'].map((t) => (
-                        <button key={t} type="button" onClick={() => setSib(idx, 'type', t)} className={`px-3 py-1.5 transition-colors ${sib.type === t ? 'bg-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] text-[#6B7280] hover:text-[#6B1428]'}`}>{t}</button>
+
+        <div className="rounded-[28px] border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] px-4 py-4 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none">
+          <div className="mb-3">
+            <p className="text-[17px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">
+              {sectionTabs.find((tab) => tab.id === activeTab)?.label}
+            </p>
+            <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] mt-0.5">
+              {sectionTabs.find((tab) => tab.id === activeTab)?.hint}
+            </p>
+          </div>
+
+          {activeTab === 'overview' && (
+            <div>
+              <Label>Family Type</Label>
+              <ButtonGroup options={['Nuclear','Joint','Extended']} value={f.familyType} onChange={(v) => set('familyType', v)} />
+              <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] mt-1.5">Nuclear = you + parents/spouse. Joint = multiple generations together. Extended = includes grandparents or relatives.</p>
+            </div>
+          )}
+
+          {activeTab === 'parents' && (
+            <div className="space-y-4">
+              <SubPillRow tabs={parentsSubTabs} activeId={parentsSubTab} onChange={setParentsSubTab} />
+
+              {parentsSubTab === 'father' && (
+                <FamilyParentBlock f={f} set={set} prefix="father" title="Father's Details" />
+              )}
+
+              {parentsSubTab === 'mother' && (
+                <FamilyParentBlock f={f} set={set} prefix="mother" title="Mother's Details" />
+              )}
+
+              {parentsSubTab === 'addresses' && (
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <p className="text-sm font-semibold text-[#4A0D1C] dark:text-[#e8e9f3]">Family Addresses</p>
+                    <button type="button" onClick={() => setAddresses((p) => [...p, { ...EMPTY_ADDRESS }])} className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-2 rounded-xl transition-colors"><Plus className="w-4 h-4" /> Add</button>
+                  </div>
+                  {addresses.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#1c1f2e] py-4 text-center"><p className="text-xs text-[#9CA3AF]">No addresses added yet</p></div>
+                  ) : (
+                    <div className="space-y-2">
+                      {addresses.map((addr, idx) => (
+                        <CollapsibleFormSection
+                          key={idx}
+                          title={`Address ${idx + 1}`}
+                          summary={addressCardSummary(addr, idx)}
+                          defaultOpen={idx === addresses.length - 1}
+                          done={Boolean(addr.line1?.trim() || addr.city?.trim())}
+                        >
+                          <div className="pt-3 space-y-4">
+                            <div className="flex justify-end -mt-1 mb-1">
+                              <button type="button" onClick={() => setAddresses((p) => p.filter((_, j) => j !== idx))} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>
+                            </div>
+                            <div><Label>Label</Label><input type="text" value={addr.label} onChange={(e) => setAddr(idx, 'label', e.target.value)} placeholder="e.g. Home, Native Place, Office" className={inputCls} /></div>
+                            <div><Label>Address Line</Label><input type="text" value={addr.line1} onChange={(e) => setAddr(idx, 'line1', e.target.value)} placeholder="Street / Building / Area / Village" className={inputCls} /></div>
+                            <div>
+                              <Label>City</Label>
+                              <CityOnlyAutocomplete
+                                value={addr.city || ''}
+                                placeholder="e.g. Pune"
+                                ariaLabel="City"
+                                onChange={(city, meta) => {
+                                  setAddr(idx, {
+                                    city,
+                                    state: meta?.state || '',
+                                  });
+                                }}
+                              />
+                            </div>
+                            <div><Label>Pincode</Label><input type="text" value={addr.pincode} onChange={(e) => setAddr(idx, 'pincode', e.target.value)} placeholder="e.g. 411001" className={inputCls} inputMode="numeric" /></div>
+                          </div>
+                        </CollapsibleFormSection>
                       ))}
                     </div>
-                    <span className="text-xs text-[#9CA3AF]">#{idx + 1}</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <DeceasedToggle compact checked={Boolean(sib.isDeceased)} onChange={(checked) => setDeceasedWithLateTitle((field, value) => setSib(idx, field, value), 'title', 'isDeceased', checked)} />
-                    <button type="button" onClick={() => setSiblings((p) => p.filter((_, j) => j !== idx))} className="w-6 h-6 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
-                  </div>
+                  )}
                 </div>
-                <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
-                  <div><Label>Title</Label><TitleSelect value={sib.title} onChange={(v) => setSib(idx, 'title', v)} disabled={sib.isDeceased} className={titleSelectDarkCls} /></div>
-                  <div><Label>Full Name</Label><input type="text" value={sib.name} onChange={(e) => setSib(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} /></div>
-                  <div><Label>Occupation</Label><input type="text" value={sib.occupation} onChange={(e) => setSib(idx, 'occupation', e.target.value)} placeholder="e.g. Engineer at TCS" className={inputCls} /></div>
-                  {!sib.isDeceased && <div className="col-span-2"><StoredPhoneInput label="Mobile Number" value={sib.mobile} onChange={(v) => setSib(idx, 'mobile', v)} placeholder="Phone number" /></div>}
-                  <div><Label>City</Label><input type="text" value={sib.city || ''} onChange={(e) => setSib(idx, 'city', e.target.value)} placeholder="e.g. Mumbai" className={inputCls} /></div>
-                  <div className="col-span-3"><Label>Education</Label><input type="text" value={sib.education} onChange={(e) => setSib(idx, 'education', e.target.value)} placeholder="e.g. B.Tech" className={inputCls} /></div>
-                </div>
-                <div className="flex items-center gap-3 pt-3 border-t border-[#F3F4F6] dark:border-[#2d3148]">
-                  <span className="text-xs font-semibold text-[#374151] dark:text-[#c8cade]">Married?</span>
-                  <button type="button" onClick={() => setSib(idx, 'isMarried', !sib.isMarried)} className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${sib.isMarried ? 'bg-[#6B1428]' : 'bg-[#E5E7EB]'}`}>
-                    <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-sm transition-transform ${sib.isMarried ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
-                  </button>
-                  <span className={`text-xs font-semibold ${sib.isMarried ? 'text-[#6B1428]' : 'text-[#9CA3AF]'}`}>{sib.isMarried ? 'Yes' : 'No'}</span>
-                </div>
-                {sib.isMarried && (
-                  <div className="space-y-3 pt-3 border-t border-[#F3F4F6] dark:border-[#2d3148]">
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF]">{sib.type === 'Brother' ? "Brother's Wife" : "Sister's Husband"}</p>
-                      <DeceasedToggle compact checked={Boolean(sib.spouseIsDeceased)} onChange={(checked) => setDeceasedWithLateTitle((field, value) => setSib(idx, field, value), 'spouseTitle', 'spouseIsDeceased', checked)} />
-                    </div>
-                    <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
-                      <div><Label>Title</Label><TitleSelect value={sib.spouseTitle} onChange={(v) => setSib(idx, 'spouseTitle', v)} disabled={sib.spouseIsDeceased} className={titleSelectDarkCls} /></div>
-                      <div><Label>Spouse Name</Label><input type="text" value={sib.spouseName} onChange={(e) => setSib(idx, 'spouseName', e.target.value)} placeholder="Full name" className={inputCls} /></div>
-                      <div><Label>Occupation</Label><input type="text" value={sib.spouseOccupation} onChange={(e) => setSib(idx, 'spouseOccupation', e.target.value)} placeholder="e.g. Doctor" className={inputCls} /></div>
-                      {!sib.spouseIsDeceased && <div className="col-span-2"><StoredPhoneInput label="Spouse Mobile" value={sib.spouseMobile} onChange={(v) => setSib(idx, 'spouseMobile', v)} placeholder="Phone number" /></div>}
-                      <div><Label>Spouse City</Label><input type="text" value={sib.spouseCity || ''} onChange={(e) => setSib(idx, 'spouseCity', e.target.value)} placeholder="e.g. Pune" className={inputCls} /></div>
-                      <div className="col-span-3"><Label>Spouse Education</Label><input type="text" value={sib.spouseEducation} onChange={(e) => setSib(idx, 'spouseEducation', e.target.value)} placeholder="e.g. MBBS" className={inputCls} /></div>
-                    </div>
-                    <div className="mt-1 flex items-center justify-between gap-3">
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF]">Father-in-Law</p>
-                      <DeceasedToggle compact checked={Boolean(sib.filIsDeceased)} onChange={(checked) => setDeceasedWithLateTitle((field, value) => setSib(idx, field, value), 'filTitle', 'filIsDeceased', checked)} />
-                    </div>
-                    <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
-                      <div><Label>Title</Label><TitleSelect value={sib.filTitle} onChange={(v) => setSib(idx, 'filTitle', v)} disabled={sib.filIsDeceased} className={titleSelectDarkCls} /></div>
-                      <div><Label>Full Name</Label><input type="text" value={sib.filName} onChange={(e) => setSib(idx, 'filName', e.target.value)} placeholder="Full name" className={inputCls} /></div>
-                      <div><Label>Occupation</Label><input type="text" value={sib.filOccupation} onChange={(e) => setSib(idx, 'filOccupation', e.target.value)} placeholder="e.g. Retired Government Officer" className={inputCls} /></div>
-                      {!sib.filIsDeceased && <div className="col-span-2"><StoredPhoneInput label="Mobile Number" value={sib.filMobile} onChange={(v) => setSib(idx, 'filMobile', v)} placeholder="Phone number" /></div>}
-                      <div><Label>City</Label><input type="text" value={sib.filCity || ''} onChange={(e) => setSib(idx, 'filCity', e.target.value)} placeholder="e.g. Delhi" className={inputCls} /></div>
-                    </div>
-                  </div>
-                )}
+              )}
+            </div>
+          )}
+
+          {activeTab === 'siblings' && (
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-sm font-semibold text-[#4A0D1C] dark:text-[#e8e9f3]">Brothers & Sisters</p>
+                <button type="button" onClick={addSibling} className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-2 rounded-xl transition-colors"><Plus className="w-4 h-4" /> Add</button>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
-      <Divider />
-      <FamilyRelativeSection label="Kaka (Paternal Uncle)" items={kakas} setItem={setKaka} addItem={() => setKakas((p) => [...p, { ...EMPTY_RELATIVE }])} removeItem={(i) => setKakas((p) => p.filter((_, j) => j !== i))} />
-      <Divider />
-      <FamilyRelativeSection label="Mama (Maternal Uncle)" items={mamas} setItem={setMama} addItem={() => setMamas((p) => [...p, { ...EMPTY_RELATIVE }])} removeItem={(i) => setMamas((p) => p.filter((_, j) => j !== i))} />
-      <Divider />
-      <FamilyRelativeSection label="Fuva (Father's Sister's Husband)" items={fuvas} setItem={setFuva} addItem={() => setFuvas((p) => [...p, { ...EMPTY_RELATIVE }])} removeItem={(i) => setFuvas((p) => p.filter((_, j) => j !== i))} />
-      <Divider />
-      <FamilyRelativeSection label="Mavsa (Mother's Sister's Husband)" items={mavsas} setItem={setMavsa} addItem={() => setMavsas((p) => [...p, { ...EMPTY_RELATIVE }])} removeItem={(i) => setMavsas((p) => p.filter((_, j) => j !== i))} />
-      <Divider />
-      <FamilyRelativeSection label="Other Relatives" items={customRelatives} setItem={setCust} addItem={() => setCustomRelatives((p) => [...p, { ...EMPTY_RELATIVE }])} removeItem={(i) => setCustomRelatives((p) => p.filter((_, j) => j !== i))} />
-      <Divider />
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <SectionHeader icon={Home} title="Addresses" />
-          <button type="button" onClick={() => setAddresses((p) => [...p, { ...EMPTY_ADDRESS }])} className="flex items-center gap-1.5 text-xs font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-1.5 rounded-lg transition-colors"><Plus className="w-3.5 h-3.5" /> Add Address</button>
+              {siblings.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#1c1f2e] py-4 text-center"><p className="text-xs text-[#9CA3AF]">No siblings added yet</p></div>
+              ) : (
+                <div className="space-y-2">
+                  {siblings.map((sib, idx) => (
+                    <CollapsibleFormSection
+                      key={idx}
+                      title={`Sibling ${idx + 1}`}
+                      summary={siblingCardSummary(sib, idx)}
+                      defaultOpen={idx === siblings.length - 1}
+                      done={Boolean(sib.name?.trim())}
+                    >
+                      <div className="pt-3 space-y-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex border border-[#E5E7EB] dark:border-[#2d3148] rounded-2xl overflow-hidden text-sm font-semibold flex-shrink-0">
+                            {['Brother','Sister'].map((t) => (
+                              <button key={t} type="button" onClick={() => setSib(idx, 'type', t)} className={`min-h-[44px] px-5 transition-colors ${sib.type === t ? 'bg-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] text-[#6B7280] hover:text-[#6B1428]'}`}>{t}</button>
+                            ))}
+                          </div>
+                          <div className="flex items-center gap-2 ml-auto">
+                            <DeceasedToggle compact checked={Boolean(sib.isDeceased)} onChange={(checked) => setDeceasedWithLateTitle((field, value) => setSib(idx, field, value), 'title', 'isDeceased', checked)} />
+                            <button type="button" onClick={() => setSiblings((p) => p.filter((_, j) => j !== idx))} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>
+                          </div>
+                        </div>
+
+                        <div className="space-y-4">
+                          <div className="grid grid-cols-[100px_1fr] gap-3">
+                            <div><Label>Title</Label><TitleSelect value={sib.title} onChange={(v) => setSib(idx, 'title', v)} disabled={sib.isDeceased} className={titleSelectDarkCls} /></div>
+                            <div><Label>Full Name</Label><input type="text" value={sib.name} onChange={(e) => setSib(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} /></div>
+                          </div>
+                          <div><Label>Occupation</Label><input type="text" value={sib.occupation} onChange={(e) => setSib(idx, 'occupation', e.target.value)} placeholder="e.g. Engineer at TCS" className={inputCls} /></div>
+                          {!sib.isDeceased && <StoredPhoneInput label="Mobile Number" value={sib.mobile} onChange={(v) => setSib(idx, 'mobile', v)} placeholder="Phone number" />}
+                          <div><Label>City</Label><input type="text" value={sib.city || ''} onChange={(e) => setSib(idx, 'city', e.target.value)} placeholder="e.g. Mumbai" className={inputCls} /></div>
+                          <div><Label>Education</Label><input type="text" value={sib.education} onChange={(e) => setSib(idx, 'education', e.target.value)} placeholder="e.g. B.Tech" className={inputCls} /></div>
+                        </div>
+
+                        <div className="pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setSib(idx, 'isMarried', !sib.isMarried)}
+                            className={`w-full min-h-[48px] flex items-center justify-between px-4 rounded-2xl border transition-all ${sib.isMarried ? 'bg-[#FDF8F3] dark:bg-[#2a1f14] border-[#6B1428]' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148]'}`}
+                          >
+                            <span className={`text-sm font-semibold ${sib.isMarried ? 'text-[#6B1428]' : 'text-[#374151] dark:text-[#c8cade]'}`}>
+                              {sib.isMarried ? '✓ Married' : 'Married?'}
+                            </span>
+                            <div className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors ${sib.isMarried ? 'bg-[#6B1428]' : 'bg-[#E5E7EB] dark:bg-[#3c425e]'}`}>
+                              <span className={`inline-block transform rounded-full bg-white shadow-sm transition-transform ${sib.isMarried ? 'translate-x-[22px]' : 'translate-x-1'}`} style={{ width: '18px', height: '18px' }} />
+                            </div>
+                          </button>
+                        </div>
+
+                        {sib.isMarried && (
+                          <div className="space-y-3">
+                            <CollapsibleFormSection
+                              title={sib.type === 'Brother' ? "Brother's Wife" : "Sister's Husband"}
+                              summary={sib.spouseName?.trim() || 'Add spouse details'}
+                              defaultOpen={Boolean(sib.spouseName?.trim())}
+                              done={Boolean(sib.spouseName?.trim())}
+                            >
+                              <div className="pt-3 space-y-4">
+                                <div className="flex items-center justify-end gap-2 -mt-1 mb-1">
+                                  <DeceasedToggle compact checked={Boolean(sib.spouseIsDeceased)} onChange={(checked) => setDeceasedWithLateTitle((field, value) => setSib(idx, field, value), 'spouseTitle', 'spouseIsDeceased', checked)} />
+                                </div>
+                                <div className="grid grid-cols-[100px_1fr] gap-3">
+                                  <div><Label>Title</Label><TitleSelect value={sib.spouseTitle} onChange={(v) => setSib(idx, 'spouseTitle', v)} disabled={sib.spouseIsDeceased} className={titleSelectDarkCls} /></div>
+                                  <div><Label>Spouse Name</Label><input type="text" value={sib.spouseName} onChange={(e) => setSib(idx, 'spouseName', e.target.value)} placeholder="Full name" className={inputCls} /></div>
+                                </div>
+                                <div><Label>Occupation</Label><input type="text" value={sib.spouseOccupation} onChange={(e) => setSib(idx, 'spouseOccupation', e.target.value)} placeholder="e.g. Doctor" className={inputCls} /></div>
+                                {!sib.spouseIsDeceased && <StoredPhoneInput label="Spouse Mobile" value={sib.spouseMobile} onChange={(v) => setSib(idx, 'spouseMobile', v)} placeholder="Phone number" />}
+                                <div><Label>Spouse City</Label><input type="text" value={sib.spouseCity || ''} onChange={(e) => setSib(idx, 'spouseCity', e.target.value)} placeholder="e.g. Pune" className={inputCls} /></div>
+                                <div><Label>Spouse Education</Label><input type="text" value={sib.spouseEducation} onChange={(e) => setSib(idx, 'spouseEducation', e.target.value)} placeholder="e.g. MBBS" className={inputCls} /></div>
+                              </div>
+                            </CollapsibleFormSection>
+
+                            <CollapsibleFormSection
+                              title="Father-in-Law"
+                              summary={sib.filName?.trim() || 'Add father-in-law details'}
+                              defaultOpen={Boolean(sib.filName?.trim())}
+                              done={Boolean(sib.filName?.trim())}
+                            >
+                              <div className="pt-3 space-y-4">
+                                <div className="flex items-center justify-end gap-2 -mt-1 mb-1">
+                                  <DeceasedToggle compact checked={Boolean(sib.filIsDeceased)} onChange={(checked) => setDeceasedWithLateTitle((field, value) => setSib(idx, field, value), 'filTitle', 'filIsDeceased', checked)} />
+                                </div>
+                                <div className="grid grid-cols-[100px_1fr] gap-3">
+                                  <div><Label>Title</Label><TitleSelect value={sib.filTitle} onChange={(v) => setSib(idx, 'filTitle', v)} disabled={sib.filIsDeceased} className={titleSelectDarkCls} /></div>
+                                  <div><Label>Full Name</Label><input type="text" value={sib.filName} onChange={(e) => setSib(idx, 'filName', e.target.value)} placeholder="Full name" className={inputCls} /></div>
+                                </div>
+                                <div><Label>Occupation</Label><input type="text" value={sib.filOccupation} onChange={(e) => setSib(idx, 'filOccupation', e.target.value)} placeholder="e.g. Retired Government Officer" className={inputCls} /></div>
+                                {!sib.filIsDeceased && <StoredPhoneInput label="Mobile Number" value={sib.filMobile} onChange={(v) => setSib(idx, 'filMobile', v)} placeholder="Phone number" />}
+                                <div><Label>City</Label><input type="text" value={sib.filCity || ''} onChange={(e) => setSib(idx, 'filCity', e.target.value)} placeholder="e.g. Delhi" className={inputCls} /></div>
+                              </div>
+                            </CollapsibleFormSection>
+                          </div>
+                        )}
+                      </div>
+                    </CollapsibleFormSection>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'relatives' && (
+            <div className="space-y-4">
+              <SubPillRow tabs={relativesSubTabs} activeId={relativesSubTab} onChange={setRelativesSubTab} />
+              {relativesSubTab === 'kaka' && (
+                <FamilyRelativeSection compact label="Kaka (Paternal Uncle)" items={kakas} setItem={setKaka} addItem={() => setKakas((p) => [...p, { ...EMPTY_RELATIVE }])} removeItem={(i) => setKakas((p) => p.filter((_, j) => j !== i))} />
+              )}
+              {relativesSubTab === 'mama' && (
+                <FamilyRelativeSection compact label="Mama (Maternal Uncle)" items={mamas} setItem={setMama} addItem={() => setMamas((p) => [...p, { ...EMPTY_RELATIVE }])} removeItem={(i) => setMamas((p) => p.filter((_, j) => j !== i))} />
+              )}
+              {relativesSubTab === 'fuva' && (
+                <FamilyRelativeSection compact label="Fuva (Father's Sister's Husband)" items={fuvas} setItem={setFuva} addItem={() => setFuvas((p) => [...p, { ...EMPTY_RELATIVE }])} removeItem={(i) => setFuvas((p) => p.filter((_, j) => j !== i))} />
+              )}
+              {relativesSubTab === 'mavsa' && (
+                <FamilyRelativeSection compact label="Mavsa (Mother's Sister's Husband)" items={mavsas} setItem={setMavsa} addItem={() => setMavsas((p) => [...p, { ...EMPTY_RELATIVE }])} removeItem={(i) => setMavsas((p) => p.filter((_, j) => j !== i))} />
+              )}
+            </div>
+          )}
+
+          {activeTab === 'other-relatives' && (
+            <FamilyRelativeSection compact label="Other Relatives" items={customRelatives} setItem={setCust} addItem={() => setCustomRelatives((p) => [...p, { ...EMPTY_RELATIVE }])} removeItem={(i) => setCustomRelatives((p) => p.filter((_, j) => j !== i))} />
+          )}
+
+          {activeTab === 'grandparents' && (
+            <div className="space-y-4">
+              <SubPillRow tabs={grandparentsSubTabs} activeId={grandparentsSubTab} onChange={setGrandparentsSubTab} />
+              {grandparentsSubTab === 'paternal' && (
+                <GrandparentBlock f={f} set={set} prefix="paternalGrand" title="Paternal Grandfather" />
+              )}
+              {grandparentsSubTab === 'maternal' && (
+                <GrandparentBlock f={f} set={set} prefix="maternalGrand" title="Maternal Grandfather" />
+              )}
+            </div>
+          )}
         </div>
-        {addresses.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#1c1f2e] py-5 text-center"><p className="text-xs text-[#9CA3AF]">No addresses added yet</p></div>
-        ) : (
-          <div className="space-y-3">
-            {addresses.map((addr, idx) => (
-              <div key={idx} className="relative border border-[#E5E7EB] dark:border-[#2d3148] rounded-xl p-4 bg-[#FAFAFA] dark:bg-[#1c1f2e]">
-                <button type="button" onClick={() => setAddresses((p) => p.filter((_, j) => j !== idx))} className="absolute top-3 right-3 w-6 h-6 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
-                <div className="grid grid-cols-2 gap-3">
-                  <div><Label>Label</Label><input type="text" value={addr.label} onChange={(e) => setAddr(idx, 'label', e.target.value)} placeholder="e.g. Home, Office" className={inputCls} /></div>
-                  <div><Label>Pincode</Label><input type="text" value={addr.pincode} onChange={(e) => setAddr(idx, 'pincode', e.target.value)} placeholder="e.g. 411001" className={inputCls} /></div>
-                  <div className="col-span-2"><Label>Address Line</Label><input type="text" value={addr.line1} onChange={(e) => setAddr(idx, 'line1', e.target.value)} placeholder="Street / Building / Area" className={inputCls} /></div>
-                  <div className="col-span-2">
-                    <Label>City</Label>
-                    <CityOnlyAutocomplete
-                      value={addr.city || ''}
-                      placeholder="e.g. Pune"
-                      ariaLabel="City"
-                      onChange={(city, meta) => {
-                        setAddr(idx, {
-                          city,
-                          state: meta?.state || '',
-                        });
-                      }}
-                    />
-                  </div>
-                </div>
-              </div>
-            ))}
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Contact Details accordion — collapsed by default.
+   Shows email/phone verification status at a glance; expand to manage.
+───────────────────────────────────────────────────────────────────────────── */
+function CollapsibleContactCard({ contactInfo, onUpdated, contactSectionRef }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div ref={contactSectionRef} className="border-t border-[#F3F4F6] dark:border-[#2d3148]">
+      {/* Collapsed header — always visible */}
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center gap-3 px-4 py-3 text-left"
+        aria-expanded={open}
+      >
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">Contact Details</p>
+          <div className="flex items-center gap-3 mt-0.5">
+            <span className={`text-xs flex items-center gap-1 ${contactInfo.emailVerified ? 'text-[#166534] dark:text-[#86EFAC]' : 'text-[#B45309] dark:text-[#FCD34D]'}`}>
+              {contactInfo.emailVerified ? '✓' : '!'} Email {contactInfo.emailVerified ? 'verified' : 'unverified'}
+            </span>
+            <span className={`text-xs flex items-center gap-1 ${contactInfo.phoneVerified ? 'text-[#166534] dark:text-[#86EFAC]' : 'text-[#B45309] dark:text-[#FCD34D]'}`}>
+              {contactInfo.phoneVerified ? '✓' : '!'} WhatsApp {contactInfo.phoneVerified ? 'verified' : 'unverified'}
+            </span>
+          </div>
+        </div>
+        <span className="text-xs font-semibold text-[#6B1428] dark:text-[#E8D5A3] pr-1">
+          {open ? 'Close' : 'Manage →'}
+        </span>
+      </button>
+      {/* Expanded form */}
+      {open && (
+        <div className="px-4 pb-4">
+          <ContactUpdateCard
+            email={contactInfo.email}
+            phone={contactInfo.phone}
+            phoneCountryCode={contactInfo.phoneCountryCode}
+            emailVerified={contactInfo.emailVerified}
+            phoneVerified={contactInfo.phoneVerified}
+            onUpdated={onUpdated}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Profile Strength + Verification accordion card
+   On mobile: collapsed by default to keep section menu visible immediately.
+   On desktop (sm+): always expanded.
+───────────────────────────────────────────────────────────────────────────── */
+function ProfileStrengthAndVerification({
+  completionPct, isVerifiedReady, needsEmailVerify, needsPhoneVerify,
+  aadhaarNeedsUpload, aadhaarUnderReview, verificationStatus, photos,
+  contactInfo, token, profileId, ctxProfileId, login,
+  scrollToContact, scrollToVerification, onSetStep, onStatusChange, onContactUpdated,
+  verificationSectionRef, contactSectionRef,
+}) {
+  const [open, setOpen] = useState(false);
+
+  const hasAlert = needsEmailVerify || needsPhoneVerify || aadhaarNeedsUpload || photos.length === 0;
+  const alertCount = [needsEmailVerify || needsPhoneVerify, aadhaarNeedsUpload, photos.length === 0].filter(Boolean).length;
+
+  return (
+    <div className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] border border-transparent dark:border-[#2d3148] overflow-hidden">
+      {/* Summary row — always visible, tap to toggle on mobile */}
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center gap-3 px-4 py-4 text-left sm:cursor-default"
+        aria-expanded={open}
+      >
+        {/* Progress ring summary */}
+        <div className="relative w-12 h-12 flex-shrink-0">
+          <svg viewBox="0 0 44 44" className="w-full h-full -rotate-90">
+            <circle cx="22" cy="22" r="18" fill="none" stroke="#F3F4F6" strokeWidth="4" className="dark:stroke-[#252840]" />
+            <circle cx="22" cy="22" r="18" fill="none" stroke="#6B1428" strokeWidth="4"
+              strokeDasharray={`${2 * Math.PI * 18}`}
+              strokeDashoffset={`${2 * Math.PI * 18 * (1 - completionPct / 100)}`}
+              strokeLinecap="round"
+              className="transition-all duration-500"
+            />
+          </svg>
+          <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-[#6B1428] dark:text-[#E8D5A3]">{completionPct}%</span>
+        </div>
+
+        <div className="flex-1 min-w-0">
+          {isVerifiedReady ? (
+            <p className="text-sm font-semibold text-[#166534] dark:text-[#86EFAC] flex items-center gap-1.5">
+              <BadgeCheck className="w-4 h-4" /> Profile fully verified
+            </p>
+          ) : (
+            <p className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">Profile strength</p>
+          )}
+          <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8] mt-0.5">
+            {hasAlert ? `${alertCount} action${alertCount > 1 ? 's' : ''} needed` : 'Looking good!'}
+          </p>
+        </div>
+
+        {/* Expand/collapse chevron — mobile only */}
+        <div className={`sm:hidden w-8 h-8 rounded-full flex items-center justify-center bg-[#F3F4F6] dark:bg-[#252840] transition-transform flex-shrink-0 ${open ? 'rotate-180' : ''}`}>
+          <ChevronDown className="w-4 h-4 text-[#6B7280]" />
+        </div>
+      </button>
+
+      {/* Expandable body */}
+      <div className={`${open ? 'block' : 'hidden'} sm:block border-t border-[#F3F4F6] dark:border-[#2d3148]`}>
+        {/* Progress bar */}
+        <div className="px-4 pt-4 pb-2">
+          <div className="h-2 rounded-full bg-[#F3F4F6] dark:bg-[#252840] overflow-hidden">
+            <div className="h-full rounded-full bg-[#6B1428] transition-all duration-500" style={{ width: `${completionPct}%` }} />
+          </div>
+          <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8] mt-2 leading-relaxed">
+            Complete all sections, verify contact details, and finish Aadhaar verification so families trust your profile.
+          </p>
+        </div>
+
+        {/* Action buttons */}
+        {!isVerifiedReady && (
+          <div className="flex flex-wrap gap-2 px-4 pb-3">
+            {(needsEmailVerify || needsPhoneVerify) && (
+              <button type="button" onClick={scrollToContact}
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl text-sm font-semibold border border-[#F59E0B]/50 bg-[#FFFBEB] text-[#B45309] hover:bg-[#FEF3C7] transition-colors">
+                <ShieldAlert className="w-4 h-4" />
+                {needsEmailVerify && needsPhoneVerify ? 'Verify email & phone' : needsEmailVerify ? 'Verify email' : 'Verify phone'}
+              </button>
+            )}
+            {aadhaarNeedsUpload && (
+              <button type="button" onClick={scrollToVerification}
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl text-sm font-semibold border border-[#F59E0B]/50 bg-[#FFFBEB] text-[#B45309] hover:bg-[#FEF3C7] transition-colors">
+                <ShieldCheck className="w-4 h-4" />
+                {verificationStatus === 'REJECTED' ? 'Re-upload Aadhaar' : 'Upload Aadhaar'}
+              </button>
+            )}
+            {aadhaarUnderReview && (
+              <span className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full text-sm font-medium bg-[#DBEAFE] text-[#1E40AF]">
+                <Clock3 className="w-4 h-4" /> Aadhaar under review
+              </span>
+            )}
+            {photos.length === 0 && (
+              <button type="button" onClick={() => onSetStep(2)}
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl text-sm font-semibold border border-[#6B1428]/30 text-[#6B1428] dark:text-[#E8D5A3] hover:bg-[#FDF8F3] dark:hover:bg-[#252840] transition-colors">
+                Add photos
+              </button>
+            )}
           </div>
         )}
+
+        {/* Verification card */}
+        <div ref={verificationSectionRef} className="px-4 pb-3">
+          <ProfileVerificationCard
+            className="mb-0"
+            onStatusChange={onStatusChange}
+          />
+        </div>
+
+        {/* Contact card — collapsed by default, tap to manage */}
+        <CollapsibleContactCard
+          contactInfo={contactInfo}
+          onUpdated={onContactUpdated}
+          contactSectionRef={contactSectionRef}
+        />
       </div>
     </div>
   );
@@ -841,6 +1679,8 @@ export function EditProfileScreen() {
   const displayInitials = displayName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
   const [step,            setStep]            = useState(1);
+  // PWA section menu: true = show the section card menu, false = inside a specific section
+  const [sectionMenuOpen, setSectionMenuOpen] = useState(true);
   const [profileReloadKey, setProfileReloadKey] = useState(0);
   const [loading,         setLoading]         = useState(true);
   const [saving,          setSaving]          = useState(false);
@@ -848,8 +1688,6 @@ export function EditProfileScreen() {
   const [saveError,       setSaveError]       = useState('');
   const [savedStep,       setSavedStep]       = useState(null);
   const [showLogout,      setShowLogout]      = useState(false);
-  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const profileMenuRef = useRef(null);
   const contactSectionRef = useRef(null);
   const verificationSectionRef = useRef(null);
   const photosRef = useRef([]);
@@ -923,14 +1761,6 @@ export function EditProfileScreen() {
     return () => { cancelled = true; };
   }, []);
 
-  /* ── Close profile menu on outside click ── */
-  useEffect(() => {
-    const handler = (e) => {
-      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) setProfileMenuOpen(false);
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
 
   useEffect(() => {
     photosRef.current = photos;
@@ -1338,6 +2168,11 @@ export function EditProfileScreen() {
     }
   };
 
+  const openSection = (stepId) => {
+    setStep(stepId);
+    setSectionMenuOpen(false);
+  };
+
   const scrollToContact = () => {
     contactSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -1346,9 +2181,11 @@ export function EditProfileScreen() {
     verificationSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const stepTitles = ['Tell Us About Yourself', 'Personal Details', 'Career & Education', 'Family Background'];
-  const stepDescs  = ['Cultural identity, kundali, bio & partner preferences', 'Physical, lifestyle, hobbies & interests', 'Education, employment & income', 'Parents, grandparents, siblings & relatives'];
-  const completionPct = estimateEditCompletion({ f, photos, hobbies, educations, siblings, contactInfo });
+  const stepTitles = ['About You', 'Photos & Lifestyle', 'Career & Education', 'Family & Horoscope'];
+  const stepDescs  = ['Who you are — bio, community, interests & kundali', 'How you look and how you live', 'Education, employment & income', 'Family background, relatives & support system'];
+  const completionPct = estimateEditCompletion({ f, photos, hobbies, educations, siblings, kakas, mamas, fuvas, mavsas, customRelatives, contactInfo });
+  const sectionDone   = sectionCompletion({ f, photos, hobbies, educations, siblings, kakas, mamas, fuvas, mavsas, customRelatives });
+  const sectionCounts = sectionDone.counts;
   const matchingGaps = getMissingSignupConfirmFields(f);
   const matchingGapLabels = matchingGaps
     .map((key) => MATCHING_FIELD_LABELS[key] || key)
@@ -1367,7 +2204,7 @@ export function EditProfileScreen() {
 
   /* ── Loading / error screens ── */
   if (loading) return (
-    <div className="flex h-screen items-center justify-center bg-[#F8F9FB] dark:bg-[#0f1117]">
+    <div className="flex min-h-[100dvh] items-center justify-center bg-[#F7F3EE] dark:bg-[#141726]">
       <div className="flex flex-col items-center gap-3">
         <div className="w-10 h-10 border-4 border-[#6B1428] border-t-transparent rounded-full animate-spin" />
         <p className="text-sm text-[#6B7280] dark:text-[#8b8fa8]">Loading your profile...</p>
@@ -1376,7 +2213,7 @@ export function EditProfileScreen() {
   );
 
   if (loadError) return (
-    <div className="flex h-screen items-center justify-center bg-[#F8F9FB] dark:bg-[#0f1117] px-4">
+    <div className="flex min-h-[100dvh] items-center justify-center bg-[#F7F3EE] dark:bg-[#141726] px-4">
       <div className="text-center">
         <p className="text-[#EF4444] font-semibold mb-2">{loadError}</p>
         <button type="button" onClick={() => window.location.reload()} className="text-sm text-[#6B1428] underline">Retry</button>
@@ -1384,7 +2221,8 @@ export function EditProfileScreen() {
     </div>
   );
 
-  const saveBar = (
+  /* ── Desktop save bar (unchanged layout) ── */
+  const desktopSaveBar = (
     <div className="flex items-center justify-between gap-3 w-full">
       <div className="min-w-0">
         {step > 1 ? (
@@ -1400,15 +2238,15 @@ export function EditProfileScreen() {
         )}
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">
-        {saveError ? <p className="hidden sm:block text-xs text-[#EF4444] max-w-[140px] truncate">{saveError}</p> : null}
+        {saveError ? <p className="text-xs text-[#EF4444] max-w-[140px] truncate">{saveError}</p> : null}
         {savedStep === step ? (
-          <span className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-[#22C55E]"><Check className="w-3.5 h-3.5" /> Saved</span>
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#22C55E]"><Check className="w-3.5 h-3.5" /> Saved</span>
         ) : null}
         <button
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-semibold text-white bg-[#6B1428] px-4 sm:px-5 rounded-xl hover:bg-[#5A1020] disabled:opacity-60 transition-colors"
+          className="min-h-[44px] inline-flex items-center gap-2 text-sm font-semibold text-white bg-[#6B1428] px-5 rounded-xl hover:bg-[#5A1020] disabled:opacity-60 transition-colors"
         >
           {saving ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Save className="w-4 h-4" />}
           {saving ? 'Saving…' : 'Save'}
@@ -1426,60 +2264,89 @@ export function EditProfileScreen() {
     </div>
   );
 
+  /* ── Mobile save action moved into header; no bottom sticky bar needed ── */
+  const mobileSaveBarContent = (
+    <div className="flex flex-col items-end gap-2 w-full">
+      {saveError ? <p className="text-xs text-[#EF4444] px-1 self-stretch">{saveError}</p> : null}
+      <div className="flex items-center justify-end w-full">
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={saving}
+          className="min-h-[46px] min-w-[148px] px-5 inline-flex items-center justify-center gap-2 text-[15px] font-semibold text-white bg-[#6B1428] rounded-2xl hover:bg-[#5A1020] active:scale-[0.98] disabled:opacity-60 transition-all shadow-md"
+        >
+          {saving
+            ? <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> Saving…</>
+            : savedStep === step
+              ? <><Check className="w-4 h-4" /> Saved</>
+              : <><Save className="w-4 h-4" /> Save</>
+          }
+        </button>
+      </div>
+    </div>
+  );
+
+  const mobileSaveBarBottom = `calc(${PROFILE_PWA_TAB_NAV_HEIGHT} + env(safe-area-inset-bottom))`;
+
   return (
-    <div className="flex h-screen bg-[#F8F9FB] dark:bg-[#0f1117] overflow-hidden">
+    <div className="flex min-h-[100dvh] max-h-[100dvh] bg-[#F7F3EE] dark:bg-[#141726] overflow-hidden">
       <div className="hidden lg:flex h-full flex-shrink-0"><AppSidebar /></div>
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
 
-        {/* Header */}
-        <header className="bg-white dark:bg-[#1c1f2e] border-b border-[#E5E7EB] dark:border-[#2d3148] px-4 sm:px-6 h-[57px] box-border flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <button type="button" onClick={() => navigate(-1)} className="lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[#6B7280] dark:text-[#8b8fa8] hover:text-[#1A1A1A]"><ChevronLeft className="w-5 h-5" /></button>
-            <h1 className="text-[#1A1A1A] dark:text-[#e8e9f3] font-semibold text-base sm:text-xl truncate">Edit Profile</h1>
-          </div>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <BiodataImportButton
-              profileId={profileId}
-              onApplied={(result) => {
-                const firstSection = Math.min(...(result?.affectedSections || [1]));
-                setStep(Math.min(4, Math.max(1, firstSection)));
-                setProfileReloadKey((value) => value + 1);
+        {/* Header — clean, minimal */}
+        <header className="shrink-0 border-b border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7F3EE] dark:bg-[#141726] px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3 sm:px-6 flex items-center justify-between gap-3">
+          {/* Left: back + title */}
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                if (!sectionMenuOpen) setSectionMenuOpen(true);
+                else navigate('/profile/me/view');
               }}
-            />
-            <button type="button" onClick={() => navigate('/profile/me/view')} className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-[#6B1428] dark:text-[#E8D5A3] px-3 sm:px-4 rounded-xl border border-[#6B1428]/40 dark:border-[#E8D5A350] hover:bg-[#FDF8F3] dark:hover:bg-[#252840] transition-colors">View Profile</button>
-            <NavbarUtils />
-            <div className="hidden sm:flex items-center pl-3 border-l border-[#E5E7EB] dark:border-[#2d3148] relative" ref={profileMenuRef}>
-              <button type="button" onClick={() => setProfileMenuOpen((v) => !v)} className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
-                <HeaderUserAvatar initials={displayInitials} />
-                <div className="text-left leading-tight">
-                  <p className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">{displayName}</p>
-                  <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8]">{formatUserRoleLabel(user?.role)}</p>
-                </div>
-              </button>
-              <AnimatePresence>
-                {profileMenuOpen && (
-                  <motion.div initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.97 }} transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-full mt-2 w-52 bg-white dark:bg-[#1c1f2e] border border-[#E5E7EB] dark:border-[#2d3148] rounded-2xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] overflow-hidden z-40">
-                    <div className="px-4 py-3 border-b border-[#E5E7EB] dark:border-[#2d3148]">
-                      <p className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">{displayName}</p>
-                      <p className="text-xs text-[#6B7280] dark:text-[#8b8fa8]">{user?.email || ''}</p>
-                    </div>
-                    <div className="py-1">
-                      <button type="button" onClick={() => { setProfileMenuOpen(false); navigate('/profile/me/view'); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-[#F8F9FB] dark:hover:bg-[#252840] transition-colors"><User className="w-4 h-4 text-[#6B7280]" /> View Profile</button>
-                      <button type="button" onClick={() => { setProfileMenuOpen(false); navigate('/settings'); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-[#F8F9FB] dark:hover:bg-[#252840] transition-colors"><Settings className="w-4 h-4 text-[#6B7280]" /> Settings</button>
-                    </div>
-                    <div className="border-t border-[#E5E7EB] dark:border-[#2d3148] py-1">
-                      <button type="button" onClick={() => { setProfileMenuOpen(false); setShowLogout(true); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><LogOut className="w-4 h-4" /> Log Out</button>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#6B7280] dark:text-[#8b8fa8] hover:bg-black/[0.06] dark:hover:bg-white/10 flex-shrink-0"
+              aria-label={sectionMenuOpen ? 'Back to profile' : 'Back to sections'}
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <div className="min-w-0">
+              <h1 className="text-[#4A0D1C] dark:text-[#e8e9f3] font-bold text-lg leading-tight truncate">Edit Profile</h1>
+              {!sectionMenuOpen && (
+                <p className="text-[11px] text-[#8B7355] dark:text-[#8b8fa8] mt-0.5 truncate">
+                  {STEPS.find((s) => s.id === step)?.label}
+                </p>
+              )}
             </div>
+          </div>
+          {/* Right: View on menu, Save inside section */}
+          <div className="flex items-center gap-1 flex-shrink-0">
+            {sectionMenuOpen ? (
+              <button
+                type="button"
+                onClick={() => navigate('/profile/me/view')}
+                className="min-h-[40px] px-3.5 rounded-full text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A320] hover:bg-[#6B142822] dark:hover:bg-[#E8D5A335] transition-colors"
+              >
+                View
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={saving}
+                className="min-h-[40px] px-3.5 rounded-full text-sm font-semibold text-white bg-[#6B1428] hover:bg-[#5A1020] disabled:opacity-60 transition-colors inline-flex items-center gap-1.5"
+              >
+                {saving
+                  ? <><div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" /> Saving</>
+                  : savedStep === step
+                    ? <><Check className="w-3.5 h-3.5" /> Saved</>
+                    : <><Save className="w-3.5 h-3.5" /> Save</>
+                }
+              </button>
+            )}
           </div>
         </header>
 
         {/* Content */}
-        <main className="flex-1 overflow-y-auto px-3 pt-4 sm:px-6 sm:pt-6 pb-36 lg:pb-8">
+        <main className={`flex-1 overflow-y-auto px-3 pt-4 sm:px-6 sm:pt-6 lg:pb-8 pb-[calc(3.75rem+env(safe-area-inset-bottom)+1rem)]`}>
           <div className="flex gap-5 lg:gap-6 items-start">
 
             {/* Desktop step sidebar */}
@@ -1503,160 +2370,288 @@ export function EditProfileScreen() {
 
             {/* Form column */}
             <div className="flex-1 min-w-0 space-y-4">
-              {matchingGaps.length > 0 && (
-                <div className="bg-[#FFF7ED] dark:bg-[#2a2218] rounded-2xl p-4 sm:p-5 border border-[#FDBA74]/60 dark:border-[#7c4a1e]">
-                  <p className="text-sm font-semibold text-[#9A3412] dark:text-[#fdba74]">Finish your profile</p>
-                  <p className="mt-1 text-sm text-[#B45309] dark:text-[#fcd9a8]">
-                    Add {matchingGapLabels} so matching and kundali can work. Step 1 (About) covers these fields.
-                  </p>
-                  {step !== 1 && (
-                    <button
-                      type="button"
-                      onClick={() => setStep(1)}
-                      className="mt-3 min-h-[40px] px-3.5 rounded-xl text-sm font-semibold text-white bg-[#6B1428]"
-                    >
-                      Continue setup
-                    </button>
-                  )}
-                </div>
-              )}
-              {/* Completion / verify banner */}
-              <div className="bg-white dark:bg-[#1c1f2e] rounded-2xl p-4 sm:p-5 shadow-[0_4px_24px_rgba(0,0,0,0.06)] border border-transparent dark:border-[#2d3148]">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <p className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">Profile strength</p>
-                      <span className="text-sm font-bold text-[#6B1428] dark:text-[#E8D5A3]">{completionPct}%</span>
-                    </div>
-                    <div className="h-2.5 rounded-full bg-[#F3F4F6] dark:bg-[#252840] overflow-hidden">
-                      <div className="h-full rounded-full bg-[#6B1428] transition-all duration-500" style={{ width: `${completionPct}%` }} />
-                    </div>
-                    <p className="text-xs sm:text-sm text-[#7A5C20] dark:text-[#8b8fa8] mt-2">
-                      Complete sections, verify contact details, and finish Aadhaar verification so families trust your profile.
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2 sm:justify-end">
-                    {isVerifiedReady ? (
-                      <span className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full text-sm font-medium bg-[#DCFCE7] text-[#166534]">
-                        <BadgeCheck className="w-4 h-4" /> Verified ready
-                      </span>
-                    ) : (
-                      <>
-                        {(needsEmailVerify || needsPhoneVerify) && (
-                          <button
-                            type="button"
-                            onClick={scrollToContact}
-                            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl text-sm font-semibold border border-[#F59E0B]/50 bg-[#FFFBEB] text-[#B45309] hover:bg-[#FEF3C7] transition-colors"
-                          >
-                            <ShieldAlert className="w-4 h-4" />
-                            {needsEmailVerify && needsPhoneVerify ? 'Verify email & phone' : needsEmailVerify ? 'Verify email' : 'Verify phone'}
-                          </button>
-                        )}
-                        {aadhaarNeedsUpload && (
-                          <button
-                            type="button"
-                            onClick={scrollToVerification}
-                            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl text-sm font-semibold border border-[#F59E0B]/50 bg-[#FFFBEB] text-[#B45309] hover:bg-[#FEF3C7] transition-colors"
-                          >
-                            <ShieldCheck className="w-4 h-4" />
-                            {verificationStatus === 'REJECTED' ? 'Re-upload Aadhaar' : 'Upload Aadhaar'}
-                          </button>
-                        )}
-                        {aadhaarUnderReview && (
-                          <span className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full text-sm font-medium bg-[#DBEAFE] text-[#1E40AF]">
-                            <Clock3 className="w-4 h-4" /> Aadhaar under review
+
+              {/* ── PWA Section Card Menu (mobile only, shown when sectionMenuOpen) ── */}
+              <div className="lg:hidden">
+                {sectionMenuOpen ? (
+                  <div className="space-y-4">
+
+                    {/* ── Hero card: photo + name + progress ── */}
+                    <div className="bg-white dark:bg-[#1c1f2e] rounded-3xl shadow-[0_2px_16px_rgba(0,0,0,0.07)] dark:shadow-none border border-[#E8DDD4] dark:border-[#2d3148] overflow-hidden">
+                      <div className="flex items-center gap-4 px-5 py-5">
+                        {/* Profile photo / avatar */}
+                        <div className="relative flex-shrink-0">
+                          {photos.length > 0 ? (
+                            <div className="w-[72px] h-[72px] rounded-2xl overflow-hidden border-2 border-[#6B1428]/30">
+                              <img src={photos[0].url} alt="Profile" className="w-full h-full object-cover" />
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => openSection(2)}
+                              className="w-[72px] h-[72px] rounded-2xl bg-[#6B142812] dark:bg-[#E8D5A325] border-2 border-dashed border-[#6B1428]/30 flex flex-col items-center justify-center gap-1 active:scale-[0.97] transition-transform"
+                            >
+                              <Camera className="w-7 h-7 text-[#6B1428] dark:text-[#E8D5A3]" />
+                              <span className="text-[9px] font-bold text-[#6B1428] dark:text-[#E8D5A3] leading-none">Add photo</span>
+                            </button>
+                          )}
+                          {/* Completion dot */}
+                          <div className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full border-2 border-white dark:border-[#1c1f2e] flex items-center justify-center text-[9px] font-bold ${completionPct >= 100 ? 'bg-[#22C55E] text-white' : 'bg-[#6B1428] text-white'}`}>
+                            {completionPct >= 100 ? '✓' : `${completionPct}`}
+                          </div>
+                        </div>
+
+                        {/* Name + progress */}
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[17px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3] truncate">{displayName}</p>
+                          {/* Progress bar */}
+                          <div className="flex items-center gap-2 mt-1.5 mb-1">
+                            <div className="flex-1 h-2 rounded-full bg-[#F3F4F6] dark:bg-[#252840] overflow-hidden">
+                              <div
+                                className={`h-full rounded-full transition-all duration-500 ${completionPct >= 100 ? 'bg-[#22C55E]' : 'bg-[#6B1428]'}`}
+                                style={{ width: `${completionPct}%` }}
+                              />
+                            </div>
+                            <span className={`text-xs font-bold flex-shrink-0 ${completionPct >= 100 ? 'text-[#22C55E]' : 'text-[#6B1428] dark:text-[#E8D5A3]'}`}>
+                              {completionPct}%
+                            </span>
+                          </div>
+                          {/* Actionable next step hint */}
+                          <p className="text-[11px] text-[#7A5C20] dark:text-[#8b8fa8] leading-snug">
+                            {completionPct >= 100
+                              ? 'Profile complete ✓'
+                              : (() => {
+                                  if (!sectionDone.photoDone) return 'Add photos to reach ' + Math.min(100, completionPct + 20) + '%';
+                                  if (!sectionDone.aboutDone) return 'Complete About You to reach ' + Math.min(100, completionPct + 20) + '%';
+                                  if (!sectionDone.careerDone) return 'Add career details to reach ' + Math.min(100, completionPct + 20) + '%';
+                                  if (!sectionDone.familyDone) return 'Add family details to reach ' + Math.min(100, completionPct + 20) + '%';
+                                  return 'Almost there — finish remaining sections';
+                                })()
+                            }
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Inline gap warning — only if critical fields missing */}
+                      {matchingGaps.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => openSection(1)}
+                          className="w-full flex items-center gap-2.5 px-5 py-3 bg-[#FFF7ED] dark:bg-[#2a2218] border-t border-[#FDBA74]/40 text-left"
+                        >
+                          <ShieldAlert className="w-4 h-4 text-[#B45309] flex-shrink-0" />
+                          <span className="text-xs font-medium text-[#B45309] dark:text-[#FCD34D] flex-1 min-w-0 truncate">
+                            Add {matchingGapLabels} to enable matching
                           </span>
-                        )}
-                        {photos.length === 0 && (
+                          <ChevronDown className="w-3.5 h-3.5 text-[#B45309] -rotate-90 flex-shrink-0" />
+                        </button>
+                      )}
+                    </div>
+
+                    {/* ── 2×2 section pill grid ── */}
+                    {[
+                      {
+                        stepId: 1,
+                        icon: Heart,
+                        label: 'About You',
+                        hint: 'Bio · Community · Interests',
+                        done: sectionDone.aboutDone,
+                        partial: sectionCounts.about.filled > 0 && !sectionDone.aboutDone,
+                        count: sectionCounts.about,
+                      },
+                      {
+                        stepId: 2,
+                        icon: Camera,
+                        label: 'Photos & Lifestyle',
+                        hint: 'Photos · Height · Habits',
+                        done: sectionDone.photoDone,
+                        partial: sectionCounts.photo.filled > 0 && !sectionDone.photoDone,
+                        count: sectionCounts.photo,
+                      },
+                      {
+                        stepId: 3,
+                        icon: Briefcase,
+                        label: 'Career & Education',
+                        hint: 'Job · Degree · Income',
+                        done: sectionDone.careerDone,
+                        partial: sectionCounts.career.filled > 0 && !sectionDone.careerDone,
+                        count: sectionCounts.career,
+                      },
+                      {
+                        stepId: 4,
+                        icon: Home,
+                        label: 'Family & Horoscope',
+                        hint: 'Parents · Siblings · Kundali',
+                        done: sectionDone.familyDone,
+                        partial: sectionCounts.family.filled > 0 && !sectionDone.familyDone,
+                        count: sectionCounts.family,
+                      },
+                    ].reduce((rows, item, i) => {
+                      if (i % 2 === 0) rows.push([]);
+                      rows[rows.length - 1].push(item);
+                      return rows;
+                    }, []).map((row, rowIdx) => (
+                      <div key={rowIdx} className="grid grid-cols-2 gap-3">
+                        {row.map(({ stepId, icon: Icon, label, hint, done, partial, count }) => (
                           <button
+                            key={stepId}
                             type="button"
-                            onClick={() => setStep(2)}
-                            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl text-sm font-semibold border border-[#6B1428]/30 text-[#6B1428] dark:text-[#E8D5A3] hover:bg-[#FDF8F3] dark:hover:bg-[#252840] transition-colors"
+                            onClick={() => openSection(stepId)}
+                            className={`relative flex flex-col items-start gap-3 bg-white dark:bg-[#1c1f2e] rounded-3xl px-4 pt-5 pb-4 border shadow-[0_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none active:scale-[0.97] transition-transform text-left overflow-hidden ${
+                              done
+                                ? 'border-[#E8DDD4] dark:border-[#2d3148]'
+                                : partial
+                                  ? 'border-[#FDBA74]/60 dark:border-[#B45309]/40'
+                                  : 'border-[#6B1428]/20 dark:border-[#E8D5A3]/20'
+                            }`}
                           >
-                            Add photos
+                            {/* Status dot in top-right corner */}
+                            <div className={`absolute top-3 right-3 w-2.5 h-2.5 rounded-full ${done ? 'bg-[#22C55E]' : partial ? 'bg-[#F59E0B]' : 'bg-[#E5E7EB] dark:bg-[#3c425e]'}`} />
+
+                            {/* Icon */}
+                            <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${done ? 'bg-[#DCFCE7] dark:bg-[#163227]' : partial ? 'bg-[#FFF7ED] dark:bg-[#2a2218]' : 'bg-[#6B142812] dark:bg-[#E8D5A325]'}`}>
+                              <Icon className={`w-5 h-5 ${done ? 'text-[#16A34A]' : partial ? 'text-[#B45309] dark:text-[#FCD34D]' : 'text-[#6B1428] dark:text-[#E8D5A3]'}`} />
+                            </div>
+
+                            {/* Label + count */}
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[14px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3] leading-tight">{label}</p>
+                              <p className="text-[11px] text-[#9CA3AF] dark:text-[#6b7280] mt-0.5 leading-snug">
+                                {count.filled} of {count.total} filled
+                              </p>
+                            </div>
+
+                            {/* Status badge */}
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                              done
+                                ? 'text-[#16A34A] bg-[#DCFCE7] dark:bg-[#163227] dark:text-[#86EFAC]'
+                                : partial
+                                  ? 'text-[#B45309] bg-[#FFF7ED] dark:bg-[#2a2218] dark:text-[#FCD34D]'
+                                  : 'text-[#6B1428] dark:text-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325]'
+                            }`}>
+                              {done ? '✓ Done' : partial ? 'In progress' : '+ Start'}
+                            </span>
                           </button>
-                        )}
-                      </>
-                    )}
+                        ))}
+                      </div>
+                    ))}
+
+                    {/* ── Biodata import + Account accordion ── */}
+                    <div className="flex items-center justify-center pt-1">
+                      <BiodataImportButton
+                        profileId={profileId}
+                        onApplied={(result) => {
+                          const firstSection = Math.min(...(result?.affectedSections || [1]));
+                          setStep(Math.min(4, Math.max(1, firstSection)));
+                          setProfileReloadKey((value) => value + 1);
+                          setSectionMenuOpen(false);
+                        }}
+                      />
+                    </div>
+
+                    {/* ── Account & Verification accordion ── */}
+                    <ProfileStrengthAndVerification
+                      completionPct={completionPct}
+                      isVerifiedReady={isVerifiedReady}
+                      needsEmailVerify={needsEmailVerify}
+                      needsPhoneVerify={needsPhoneVerify}
+                      aadhaarNeedsUpload={aadhaarNeedsUpload}
+                      aadhaarUnderReview={aadhaarUnderReview}
+                      verificationStatus={verificationStatus}
+                      photos={photos}
+                      contactInfo={contactInfo}
+                      token={token}
+                      profileId={profileId}
+                      ctxProfileId={ctxProfileId}
+                      login={login}
+                      scrollToContact={scrollToContact}
+                      scrollToVerification={scrollToVerification}
+                      onSetStep={setStep}
+                      onStatusChange={(next) => setVerificationStatus(next?.verificationStatus || null)}
+                      onContactUpdated={(res) => {
+                        const u = res?.user;
+                        if (!u) return;
+                        setContactInfo({
+                          email: u.email || '',
+                          phone: u.phone || '',
+                          phoneCountryCode: u.phoneCountryCode || '91',
+                          emailVerified: Boolean(u.emailVerified),
+                          phoneVerified: Boolean(u.phoneVerified),
+                        });
+                        if (token) login(token, u, res.profileId || profileId || ctxProfileId || null);
+                      }}
+                      verificationSectionRef={verificationSectionRef}
+                      contactSectionRef={contactSectionRef}
+                    />
                   </div>
-                </div>
+                ) : (
+                  /* ── PWA Section form view ── */
+                  <div className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-visible border border-transparent dark:border-[#2d3148]">
+                    <div className="px-5 pt-5 pb-4 border-b border-[#F3F4F6] dark:border-[#2d3148]">
+                      {/* Step chips */}
+                      <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-4">
+                        {STEPS.map((s) => (
+                          <button
+                            key={s.id}
+                            type="button"
+                            onClick={() => setStep(s.id)}
+                            className={`flex-shrink-0 min-h-[40px] px-3 rounded-2xl border text-xs font-semibold transition-all inline-flex items-center gap-2 ${
+                              step === s.id
+                                ? 'bg-[#6B1428] border-[#6B1428] text-white'
+                                : 'bg-[#FDF8F3] dark:bg-[#181b27] border-[#E8DDD4] dark:border-[#2d3148] text-[#6B1428] dark:text-[#E8D5A3]'
+                            }`}
+                            aria-label={s.label}
+                          >
+                            <s.icon className="w-3.5 h-3.5" />
+                            <span>{s.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                      {/* Section title with icon */}
+                      <div className="flex items-center gap-3">
+                        {(() => { const s = STEPS.find((x) => x.id === step); return s ? (
+                          <div className="w-10 h-10 rounded-2xl bg-[#6B142812] dark:bg-[#E8D5A325] flex items-center justify-center flex-shrink-0">
+                            <s.icon className="w-5 h-5 text-[#6B1428] dark:text-[#E8D5A3]" />
+                          </div>
+                        ) : null; })()}
+                        <div className="min-w-0">
+                          <h2 className="text-[17px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3] leading-tight">{stepTitles[step - 1]}</h2>
+                          <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8] mt-0.5 leading-snug">{stepDescs[step - 1]}</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="px-5 py-5">
+                      {step === 1 && <Step1Form f={f} set={set} hobbies={hobbies} setHobbies={setHobbies} />}
+                      {step === 2 && <Step2Form f={f} set={set} photos={photos} setPhotos={setPhotos} photoError={photoError} onPhotoAdd={handlePhotoAdd} onPhotoRemove={handlePhotoRemove} />}
+                      {step === 3 && <Step3Form f={f} set={set} educations={educations} setEducations={setEducations} employments={employments} setEmployments={setEmployments} businesses={businesses} setBusinesses={setBusinesses} incomeSources={incomeSources} setIncomeSources={setIncomeSources} />}
+                      {step === 4 && <Step4Form f={f} set={set} siblings={siblings} setSiblings={setSiblings} kakas={kakas} setKakas={setKakas} mamas={mamas} setMamas={setMamas} fuvas={fuvas} setFuvas={setFuvas} mavsas={mavsas} setMavsas={setMavsas} customRelatives={customRelatives} setCustomRelatives={setCustomRelatives} addresses={addresses} setAddresses={setAddresses} />}
+                    </div>
+                  </div>
+                )}
               </div>
 
-              <div ref={verificationSectionRef}>
-                <ProfileVerificationCard
-                  className="mb-0"
-                  onStatusChange={(next) => setVerificationStatus(next?.verificationStatus || null)}
-                />
-              </div>
-
-              <div ref={contactSectionRef}>
-                <ContactUpdateCard
-                  email={contactInfo.email}
-                  phone={contactInfo.phone}
-                  phoneCountryCode={contactInfo.phoneCountryCode}
-                  emailVerified={contactInfo.emailVerified}
-                  phoneVerified={contactInfo.phoneVerified}
-                  onUpdated={(res) => {
-                    const u = res?.user;
-                    if (!u) return;
-                    setContactInfo({
-                      email: u.email || '',
-                      phone: u.phone || '',
-                      phoneCountryCode: u.phoneCountryCode || '91',
-                      emailVerified: Boolean(u.emailVerified),
-                      phoneVerified: Boolean(u.phoneVerified),
-                    });
-                    if (token) {
-                      login(token, u, res.profileId || profileId || ctxProfileId || null);
-                    }
-                  }}
-                />
-              </div>
-
-              {/* Mobile step tabs — larger for 18–60 usability */}
-              <div className="flex lg:hidden gap-1.5 bg-white dark:bg-[#1c1f2e] rounded-2xl p-1.5 shadow-[0_4px_24px_rgba(0,0,0,0.06)] border border-transparent dark:border-[#2d3148]">
-                {STEPS.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setStep(s.id)}
-                    className={`flex-1 min-h-[52px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-center transition-colors ${step === s.id ? 'bg-[#6B1428] text-white shadow-sm' : 'text-[#6B7280] dark:text-[#8b8fa8] hover:text-[#6B1428] hover:bg-[#FDF8F3] dark:hover:bg-[#252840]'}`}
-                  >
-                    <s.icon className="w-4 h-4" />
-                    <span className="text-xs font-semibold leading-tight">{s.label}</span>
-                    <span className={`text-[10px] ${step === s.id ? 'text-white/80' : 'text-[#9CA3AF]'}`}>{s.id}/4</span>
-                  </button>
-                ))}
-              </div>
-
-              <div className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-hidden border border-transparent dark:border-[#2d3148]">
+              {/* ── Desktop form (unchanged) ── */}
+              <div className="hidden lg:block bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-hidden border border-transparent dark:border-[#2d3148]">
                 <div className="px-5 sm:px-6 py-4 sm:py-5 border-b border-[#F3F4F6] dark:border-[#2d3148]">
                   <p className="text-xs font-semibold uppercase tracking-wide text-[#6B1428] dark:text-[#E8D5A3] mb-1">Step {step} of 4</p>
                   <h2 className="text-base sm:text-lg font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">{stepTitles[step - 1]}</h2>
                   <p className="text-sm text-[#7A5C20] dark:text-[#8b8fa8] mt-0.5">{stepDescs[step - 1]}</p>
                 </div>
                 <div className="px-5 sm:px-6 py-5 sm:py-6">
-                  {step === 1 && <Step1Form f={f} set={set} />}
-                  {step === 2 && <Step2Form f={f} set={set} hobbies={hobbies} setHobbies={setHobbies} photos={photos} photoError={photoError} onPhotoAdd={handlePhotoAdd} onPhotoRemove={handlePhotoRemove} />}
+                  {step === 1 && <Step1Form f={f} set={set} hobbies={hobbies} setHobbies={setHobbies} />}
+                  {step === 2 && <Step2Form f={f} set={set} photos={photos} setPhotos={setPhotos} photoError={photoError} onPhotoAdd={handlePhotoAdd} onPhotoRemove={handlePhotoRemove} />}
                   {step === 3 && <Step3Form f={f} set={set} educations={educations} setEducations={setEducations} employments={employments} setEmployments={setEmployments} businesses={businesses} setBusinesses={setBusinesses} incomeSources={incomeSources} setIncomeSources={setIncomeSources} />}
                   {step === 4 && <Step4Form f={f} set={set} siblings={siblings} setSiblings={setSiblings} kakas={kakas} setKakas={setKakas} mamas={mamas} setMamas={setMamas} fuvas={fuvas} setFuvas={setFuvas} mavsas={mavsas} setMavsas={setMavsas} customRelatives={customRelatives} setCustomRelatives={setCustomRelatives} addresses={addresses} setAddresses={setAddresses} />}
                 </div>
                 {/* Desktop / tablet footer inside card */}
-                <div className="hidden lg:flex px-6 py-4 border-t border-[#F3F4F6] dark:border-[#2d3148] bg-[#FAFBFC] dark:bg-[#181b27]">
-                  {saveBar}
+                <div className="flex px-6 py-4 border-t border-[#F3F4F6] dark:border-[#2d3148] bg-[#FAFBFC] dark:bg-[#181b27]">
+                  {desktopSaveBar}
                 </div>
               </div>
             </div>
           </div>
         </main>
 
-        {/* Sticky save bar (mobile) — always visible above bottom nav */}
-        <div className="lg:hidden fixed left-0 right-0 bottom-[64px] z-30 px-3 pb-2 pointer-events-none">
-          <div className="pointer-events-auto max-w-3xl mx-auto rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] bg-white/95 dark:bg-[#1c1f2e]/95 backdrop-blur-md shadow-[0_-8px_32px_rgba(0,0,0,0.12)] px-3 py-2.5">
-            {saveError ? <p className="text-xs text-[#EF4444] mb-1.5 px-1">{saveError}</p> : null}
-            {saveBar}
-          </div>
-        </div>
       </div>
 
       <AppNavbar />

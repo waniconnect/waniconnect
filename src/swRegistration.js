@@ -8,8 +8,34 @@ function isLocalhost() {
   );
 }
 
+function shouldDisableServiceWorkerInDev() {
+  const devOverride = process.env.REACT_APP_ENABLE_SW_DEV;
+  if (devOverride === 'true') return false;
+  return process.env.NODE_ENV === 'development';
+}
+
+function unregisterAllServiceWorkers() {
+  if (!('serviceWorker' in navigator)) return Promise.resolve();
+  return navigator.serviceWorker.getRegistrations().then((registrations) => (
+    Promise.all(registrations.map((registration) => registration.unregister()))
+  ));
+}
+
 export function register(config) {
   if (!('serviceWorker' in navigator)) return;
+
+  // In normal local development, a stale SW can trap the app behind offline/cache
+  // state and cause misleading network failures. Keep SW off unless explicitly opted in.
+  if (shouldDisableServiceWorkerInDev()) {
+    unregisterAllServiceWorkers()
+      .then(() => {
+        console.log('[SW] Disabled in development. Existing registrations were removed.');
+      })
+      .catch((error) => {
+        console.warn('[SW] Failed to unregister development service workers:', error);
+      });
+    return;
+  }
 
   const isSecure = window.location.protocol === 'https:' || isLocalhost();
   if (!isSecure) {
@@ -59,7 +85,7 @@ export function register(config) {
 
 export function unregister() {
   if (!('serviceWorker' in navigator)) return;
-  navigator.serviceWorker.ready.then((registration) => {
-    registration.unregister();
+  unregisterAllServiceWorkers().catch(() => {
+    // ignore
   });
 }

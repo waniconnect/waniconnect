@@ -1,2 +1,2 @@
-export { SettingsScreen } from './SettingsLive';
+export { SettingsScreen } from './SettingsSimple';
 

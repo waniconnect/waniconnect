@@ -1,12 +1,11 @@
 import { useNavigate } from 'react-router';
-import { ChevronLeft } from 'lucide-react';
-import { BrandNavMark } from '../common/navbar';
+import { ArrowLeft } from 'lucide-react';
 
-const LAST_UPDATED = 'April 18, 2026';
+const LAST_UPDATED = 'July 29, 2026';
 const APP_NAME = 'Wani Connect';
 const CONTACT_EMAIL = 'privacy@waniconnect.in';
 
-const shellBorder = 'border-[#E5E7EB] dark:border-[#2d3148]';
+const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
 const surfaceCard = `bg-white dark:bg-[#1c1f2e] border ${shellBorder}`;
 const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
 const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
@@ -40,36 +39,31 @@ export function PrivacyPolicyScreen() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#141824]">
-      <header
-        className={`sticky top-0 z-10 bg-white/95 dark:bg-[#1c1f2e]/95 backdrop-blur-sm border-b ${shellBorder} px-4 sm:px-6 h-[57px] flex items-center gap-3 sm:gap-4`}
-      >
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className={`flex items-center gap-1.5 min-h-[40px] px-2 text-sm font-medium ${textBody} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] transition-colors rounded-lg hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]`}
-        >
-          <ChevronLeft className="w-4 h-4" />
-          Back
-        </button>
-        <div className={`hidden sm:block h-5 w-px bg-[#E5E7EB] dark:bg-[#2d3148]`} />
-        <div className="flex items-center gap-2.5 min-w-0">
-          <BrandNavMark className="h-7 w-7" onClick={() => navigate('/')} />
+    <div className="min-h-[100dvh] bg-[#F7F3EE] dark:bg-[#141726]">
+      <header className="sticky top-0 z-10 border-b border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7F3EE]/95 dark:bg-[#141726]/95 backdrop-blur-sm px-4 pt-[max(0.35rem,env(safe-area-inset-top))] pb-3 sm:px-6">
+        <div className="mx-auto flex w-full max-w-3xl items-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className={`flex items-center gap-1.5 min-h-[44px] min-w-[44px] justify-center rounded-full text-sm font-medium ${textBody} hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors`}
+            aria-label="Go back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
           <div className="min-w-0">
-            <p className={`font-semibold ${textHeading} text-sm leading-tight truncate`}>{APP_NAME}</p>
-            <p className={`text-xs ${textBody} leading-tight`}>Privacy Policy</p>
+            <p className={`text-xs font-semibold uppercase tracking-wider ${textBody}`}>Legal</p>
+            <h1 className={`font-semibold text-[1.35rem] leading-tight ${textHeading}`}>Privacy Policy</h1>
           </div>
         </div>
       </header>
 
-      <main className="w-full px-4 sm:px-6 py-6 sm:py-8 pb-16">
-        <div className="mb-6">
-          <p className={`text-xs font-semibold uppercase tracking-wider ${textBody} mb-2`}>Legal</p>
-          <h1 className={`text-2xl sm:text-3xl font-bold ${textHeading} mb-2`}>Privacy Policy</h1>
-          <p className={`text-sm ${textMuted}`}>Last updated: {LAST_UPDATED}</p>
-        </div>
+      <main
+        className="mx-auto w-full max-w-3xl px-4 sm:px-6 py-6 sm:py-8"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 2rem)' }}
+      >
+        <p className={`text-sm ${textMuted} mb-6`}>Last updated: {LAST_UPDATED}</p>
 
-        <div className={`${surfaceCard} rounded-2xl p-5 sm:p-8 shadow-[0_4px_24px_rgba(0,0,0,0.04)] dark:shadow-none`}>
+        <div className={`${surfaceCard} rounded-[24px] p-5 sm:p-8 shadow-[0_4px_24px_rgba(0,0,0,0.04)] dark:shadow-none`}>
           <Section title="1. Introduction">
             <P>
               {APP_NAME} is committed to protecting the privacy and personal data of our users. This Privacy Policy
@@ -96,20 +90,10 @@ export function PrivacyPolicyScreen() {
             <P>
               <strong className={textHeading}>Usage Information:</strong>
             </P>
-            <ul className="space-y-2 mt-1 mb-4">
+            <ul className="space-y-2 mt-1">
               <Li>Device type, browser, IP address, and operating system.</Li>
               <Li>Pages visited, features used, and time spent on the platform.</Li>
-              <Li>Communication logs (who you contacted, when — not the content of messages).</Li>
-            </ul>
-            <P>
-              <strong className={textHeading}>Payment Information:</strong>
-            </P>
-            <ul className="space-y-2 mt-1">
-              <Li>
-                We do not store card numbers directly. Payments are processed through PCI-DSS compliant third-party
-                gateways.
-              </Li>
-              <Li>Transaction IDs and subscription status are stored for account management.</Li>
+              <Li>Communication metadata (who you contacted, when — not the content of encrypted messages).</Li>
             </ul>
           </Section>
 
@@ -133,7 +117,7 @@ export function PrivacyPolicyScreen() {
           <Section title="4. Data Sharing">
             <P>
               Your profile information (name, age, profession, photo, etc.) is visible to other registered members as part
-              of normal platform use. We share data only in these limited cases:
+              of normal platform use, subject to your privacy settings. We share data only in these limited cases:
             </P>
             <ul className="space-y-2 mt-1">
               <Li>
@@ -141,8 +125,8 @@ export function PrivacyPolicyScreen() {
                 with another member.
               </Li>
               <Li>
-                <strong className={textHeading}>Service providers:</strong> Hosting, analytics, and payment partners who
-                process data on our behalf under strict confidentiality agreements.
+                <strong className={textHeading}>Service providers:</strong> Hosting, analytics, email, SMS, and push
+                notification partners who process data on our behalf under strict confidentiality agreements.
               </Li>
               <Li>
                 <strong className={textHeading}>Legal requirements:</strong> When required by law, court order, or to
@@ -172,9 +156,12 @@ export function PrivacyPolicyScreen() {
             </P>
             <ul className="space-y-2 mt-1">
               <Li>Your profile is removed from public view immediately.</Li>
-              <Li>Personal data is permanently deleted within 30 days.</Li>
+              <Li>Your login is deactivated and contact identifiers may be scrambled to prevent reuse.</Li>
+              <Li>
+                We may retain certain records for up to 60 days for security, fraud prevention, and legal compliance
+                before permanent removal, unless you log back in during that period.
+              </Li>
               <Li>Some anonymized aggregate data may be retained for analytics.</Li>
-              <Li>Legal or compliance-required records may be retained for up to 3 years.</Li>
             </ul>
           </Section>
 
@@ -185,7 +172,7 @@ export function PrivacyPolicyScreen() {
               <Li>Passwords stored as salted hashes — never in plaintext.</Li>
               <Li>OTP-based verification for sensitive actions (login, account recovery).</Li>
               <Li>Role-based access controls (RBAC) limiting data access within our systems.</Li>
-              <Li>Regular security audits and vulnerability assessments.</Li>
+              <Li>End-to-end encrypted chat message storage.</Li>
             </ul>
           </Section>
 
@@ -207,7 +194,7 @@ export function PrivacyPolicyScreen() {
               </Li>
               <Li>
                 <strong className={textHeading}>Opt-out:</strong> Unsubscribe from non-essential notifications at any
-                time.
+                time from Settings.
               </Li>
             </ul>
             <P className="mt-2">
@@ -215,11 +202,11 @@ export function PrivacyPolicyScreen() {
             </P>
           </Section>
 
-          <Section title="9. Cookies">
+          <Section title="9. Cookies & PWA">
             <P>
-              We use essential cookies to maintain your session and remember your preferences. We do not use third-party
-              advertising cookies. You can control cookies through your browser settings, though disabling them may affect
-              platform functionality.
+              We use essential cookies and local storage to maintain your session, remember your preferences, and support
+              installed PWA behavior. We do not use third-party advertising cookies. You can control cookies through your
+              browser settings, though disabling them may affect platform functionality.
             </P>
           </Section>
 

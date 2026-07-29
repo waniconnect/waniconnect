@@ -1,4 +1,27 @@
 /* global importScripts, workbox */
+const isLocalDevHost =
+  self.location.hostname === 'localhost' ||
+  self.location.hostname === '127.0.0.1' ||
+  /^\d{1,3}(\.\d{1,3}){3}$/.test(self.location.hostname);
+
+if (isLocalDevHost) {
+  self.addEventListener('install', () => {
+    self.skipWaiting();
+  });
+
+  self.addEventListener('activate', (event) => {
+    event.waitUntil(
+      (async () => {
+        const registrations = await self.registration.unregister();
+        const keys = await caches.keys();
+        await Promise.all(keys.map((key) => caches.delete(key)));
+        const clientsList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        await Promise.all(clientsList.map((client) => client.navigate(client.url)));
+        return registrations;
+      })()
+    );
+  });
+} else {
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.3.0/workbox-sw.js');
 
 // ─── Workbox Configuration ─────────────────────────────────────────────────────
@@ -195,3 +218,4 @@ self.addEventListener('message', (event) => {
     self.skipWaiting();
   }
 });
+}

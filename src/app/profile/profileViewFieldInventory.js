@@ -194,7 +194,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     id: 'shell.likeFeedback',
     section: 'identity',
     label: 'Like spring feedback + undo toast',
-    tokens: ['likeBurst', 'profileView.liked', 'profileView.undo', 'notifyWithUndo'],
+    tokens: ['setLiked', 'liked', 'profileView.undo', 'notifyWithUndo'],
   },
   {
     id: 'shell.themeColor',

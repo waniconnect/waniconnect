@@ -439,7 +439,7 @@ const faqs = [
     accent: brandGold,
     badge: 'Most Asked',
     q: 'Is Wani Connect free to use?',
-    a: 'Yes! Creating a profile and browsing matches is completely free with no hidden charges. Premium membership unlocks additional features like direct messaging and priority visibility.',
+    a: 'Yes! Creating a profile, browsing matches, sending interests, and messaging are free with no hidden charges.',
   },
   {
     icon: Cpu,
@@ -662,7 +662,7 @@ const howItWorksSteps = [
     icon: MessageCircle,
     num: '03',
     title: 'Start Conversations',
-    desc: 'Become a Premium Member and start chatting with your matches. Take the next step together.',
+    desc: 'When you and a match connect, start conversations securely inside Wani Connect and take the next step together.',
     iconGradient: `linear-gradient(135deg, ${brandMaroonLight}, ${brandGoldDark})`,
     featured: false,
   },

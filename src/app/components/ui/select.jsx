@@ -270,6 +270,8 @@ function MultiSelectWithOtherInput({
 }) {
   const [open, setOpen] = React.useState(false);
   const ref = React.useRef(null);
+  const triggerRef = React.useRef(null);
+  const [menuStyle, setMenuStyle] = React.useState(null);
 
   React.useEffect(() => {
     const handler = (e) => {
@@ -278,6 +280,30 @@ function MultiSelectWithOtherInput({
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
+
+  React.useEffect(() => {
+    if (!open || !triggerRef.current) return;
+
+    const updatePosition = () => {
+      const rect = triggerRef.current.getBoundingClientRect();
+      const viewportPadding = 12;
+      const width = Math.min(Math.max(rect.width, 240), window.innerWidth - viewportPadding * 2);
+      setMenuStyle({
+        position: "fixed",
+        top: Math.min(rect.bottom + 8, window.innerHeight - 320),
+        left: Math.min(rect.left, window.innerWidth - width - viewportPadding),
+        width,
+      });
+    };
+
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+    };
+  }, [open]);
 
   const toggle = (opt) => {
     if (values.includes(opt)) {
@@ -299,17 +325,21 @@ function MultiSelectWithOtherInput({
     <div className={cn("flex w-full items-stretch gap-2", className)} ref={ref}>
       <div className={cn("min-w-0 relative", isOtherSelected ? "sm:min-w-[160px] sm:flex-[0_0_45%]" : "flex-1")}>
         <button
+          ref={triggerRef}
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="flex w-full items-center justify-between gap-2 rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] px-4 py-3 text-sm text-left transition-all outline-none cursor-pointer hover:border-[#6C5CE7] focus-visible:border-[#6C5CE7] focus-visible:ring-2 focus-visible:ring-[#6C5CE7]/10"
+          className="flex w-full items-center justify-between gap-2 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#11131f] px-4 py-3 text-sm text-left text-[#1A1A1A] dark:text-[#e8e9f3] transition-all outline-none cursor-pointer hover:border-[#6B1428] focus-visible:border-[#6B1428] focus-visible:ring-2 focus-visible:ring-[#6B1428]/10"
         >
-          <span className={cn("flex-1 min-w-0 truncate", values.length === 0 && "text-[#9CA3AF]")}>
+          <span className={cn("flex-1 min-w-0 truncate", values.length === 0 && "text-[#9CA3AF] dark:text-[#8b8fa8]")}>
             {values.length === 0 ? placeholder : displayText}
           </span>
-          <ChevronDownIcon className={cn("size-4 text-[#9CA3AF] flex-shrink-0 transition-transform duration-150", open && "rotate-180")} />
+          <ChevronDownIcon className={cn("size-4 text-[#9CA3AF] dark:text-[#8b8fa8] flex-shrink-0 transition-transform duration-150", open && "rotate-180")} />
         </button>
         {open && (
-          <div className="absolute z-50 mt-1 w-full min-w-[220px] overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
+          <div
+            style={menuStyle || undefined}
+            className="z-[260] overflow-hidden rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] bg-white dark:bg-[#1b1e2d] shadow-[0_14px_40px_rgba(0,0,0,0.28)]"
+          >
             <div className="p-1.5 max-h-[260px] overflow-y-auto">
               {options.map((opt) => {
                 const checked = values.includes(opt);
@@ -318,12 +348,12 @@ function MultiSelectWithOtherInput({
                     key={opt}
                     type="button"
                     onClick={() => toggle(opt)}
-                    className="flex w-full items-center gap-3 rounded-xl py-2.5 px-3 text-sm font-medium text-[#1A1A1A] transition-colors hover:bg-[#F5F3FF] hover:text-[#6C5CE7] cursor-pointer text-left"
+                    className="flex w-full items-center gap-3 rounded-xl py-2.5 px-3 text-sm font-medium text-[#1A1A1A] dark:text-[#e8e9f3] transition-colors hover:bg-[#FDF1E8] dark:hover:bg-[#252840] hover:text-[#6B1428] dark:hover:text-[#E8D5A3] cursor-pointer text-left"
                   >
                     <span
                       className={cn(
                         "flex size-4 flex-shrink-0 items-center justify-center rounded border transition-colors",
-                        checked ? "bg-[#6C5CE7] border-[#6C5CE7]" : "border-[#D1D5DB] bg-white",
+                        checked ? "bg-[#6B1428] border-[#6B1428]" : "border-[#D1D5DB] dark:border-[#4b516c] bg-white dark:bg-[#11131f]",
                       )}
                     >
                       {checked && <CheckIcon className="size-3 text-white" />}
@@ -342,7 +372,7 @@ function MultiSelectWithOtherInput({
           value={otherInputValue ?? ""}
           onChange={(e) => onOtherInputChange?.(e.target.value)}
           placeholder={otherInputPlaceholder}
-          className="flex-1 min-w-0 rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] px-4 py-3 text-sm text-[#1A1A1A] transition-all outline-none placeholder:text-[#9CA3AF] hover:border-[#6C5CE7] focus-visible:border-[#6C5CE7] focus-visible:ring-2 focus-visible:ring-[#6C5CE7]/10"
+          className="flex-1 min-w-0 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#11131f] px-4 py-3 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] transition-all outline-none placeholder:text-[#9CA3AF] dark:placeholder:text-[#8b8fa8] hover:border-[#6B1428] focus-visible:border-[#6B1428] focus-visible:ring-2 focus-visible:ring-[#6B1428]/10"
         />
       )}
     </div>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   BadgeCheck, BookmarkPlus, Briefcase, Camera, ChevronLeft, ChevronRight,
-  GraduationCap, MapPin, RotateCcw, Share2,
+  GraduationCap, MapPin, RotateCcw, Settings, Share2, UserPen,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
@@ -46,8 +46,10 @@ export function ProfilePhotoHero({
   shortlistDisabled = false,
   isOwnProfile = false,
   onEdit = null,
+  onSettings = null,
   goBackLabel = 'Go back',
   editLabel = 'Edit',
+  settingsLabel = 'Settings',
 }) {
   const touchStartX = useRef(null);
   const didSwipeRef = useRef(false);
@@ -253,16 +255,28 @@ export function ProfilePhotoHero({
 
             <div className="flex items-center gap-2 pointer-events-auto">
               {isOwnProfile ? (
-                onEdit ? (
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); onEdit(); }}
-                    className="min-h-[40px] px-3.5 rounded-full text-sm font-semibold text-white shadow-[0_4px_16px_rgba(0,0,0,0.18)]"
-                    style={{ background: 'linear-gradient(135deg, #6B1428, #8B2540)' }}
-                  >
-                    {editLabel}
-                  </button>
-                ) : null
+                <>
+                  {onEdit ? (
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); onEdit(); }}
+                      className={frostBtn}
+                      aria-label={editLabel}
+                    >
+                      <UserPen className="w-5 h-5" />
+                    </button>
+                  ) : null}
+                  {onSettings ? (
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); onSettings(); }}
+                      className={frostBtn}
+                      aria-label={settingsLabel}
+                    >
+                      <Settings className="w-5 h-5" />
+                    </button>
+                  ) : null}
+                </>
               ) : (
                 <>
                   {onShortlist ? (

@@ -1,12 +1,11 @@
 import { useNavigate } from 'react-router';
-import { ChevronLeft } from 'lucide-react';
-import { BrandNavMark } from '../common/navbar';
+import { ArrowLeft } from 'lucide-react';
 
-const LAST_UPDATED = 'April 18, 2026';
+const LAST_UPDATED = 'July 29, 2026';
 const APP_NAME = 'Wani Connect';
 const CONTACT_EMAIL = 'legal@waniconnect.in';
 
-const shellBorder = 'border-[#E5E7EB] dark:border-[#2d3148]';
+const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
 const surfaceCard = `bg-white dark:bg-[#1c1f2e] border ${shellBorder}`;
 const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
 const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
@@ -40,36 +39,31 @@ export function TermsScreen() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#141824]">
-      <header
-        className={`sticky top-0 z-10 bg-white/95 dark:bg-[#1c1f2e]/95 backdrop-blur-sm border-b ${shellBorder} px-4 sm:px-6 h-[57px] flex items-center gap-3 sm:gap-4`}
-      >
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className={`flex items-center gap-1.5 min-h-[40px] px-2 text-sm font-medium ${textBody} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] transition-colors rounded-lg hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]`}
-        >
-          <ChevronLeft className="w-4 h-4" />
-          Back
-        </button>
-        <div className={`hidden sm:block h-5 w-px bg-[#E5E7EB] dark:bg-[#2d3148]`} />
-        <div className="flex items-center gap-2.5 min-w-0">
-          <BrandNavMark className="h-7 w-7" onClick={() => navigate('/')} />
+    <div className="min-h-[100dvh] bg-[#F7F3EE] dark:bg-[#141726]">
+      <header className="sticky top-0 z-10 border-b border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7F3EE]/95 dark:bg-[#141726]/95 backdrop-blur-sm px-4 pt-[max(0.35rem,env(safe-area-inset-top))] pb-3 sm:px-6">
+        <div className="mx-auto flex w-full max-w-3xl items-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className={`flex items-center gap-1.5 min-h-[44px] min-w-[44px] justify-center rounded-full text-sm font-medium ${textBody} hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors`}
+            aria-label="Go back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
           <div className="min-w-0">
-            <p className={`font-semibold ${textHeading} text-sm leading-tight truncate`}>{APP_NAME}</p>
-            <p className={`text-xs ${textBody} leading-tight`}>Terms of Use</p>
+            <p className={`text-xs font-semibold uppercase tracking-wider ${textBody}`}>Legal</p>
+            <h1 className={`font-semibold text-[1.35rem] leading-tight ${textHeading}`}>Terms of Use</h1>
           </div>
         </div>
       </header>
 
-      <main className="w-full px-4 sm:px-6 py-6 sm:py-8 pb-16">
-        <div className="mb-6">
-          <p className={`text-xs font-semibold uppercase tracking-wider ${textBody} mb-2`}>Legal</p>
-          <h1 className={`text-2xl sm:text-3xl font-bold ${textHeading} mb-2`}>Terms of Use</h1>
-          <p className={`text-sm ${textMuted}`}>Last updated: {LAST_UPDATED}</p>
-        </div>
+      <main
+        className="mx-auto w-full max-w-3xl px-4 sm:px-6 py-6 sm:py-8"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 2rem)' }}
+      >
+        <p className={`text-sm ${textMuted} mb-6`}>Last updated: {LAST_UPDATED}</p>
 
-        <div className={`${surfaceCard} rounded-2xl p-5 sm:p-8 shadow-[0_4px_24px_rgba(0,0,0,0.04)] dark:shadow-none`}>
+        <div className={`${surfaceCard} rounded-[24px] p-5 sm:p-8 shadow-[0_4px_24px_rgba(0,0,0,0.04)] dark:shadow-none`}>
           <Section title="1. Acceptance of Terms">
             <P>
               By registering or using {APP_NAME}, you agree to be bound by these Terms of Use (&quot;Terms&quot;). If you do
@@ -146,13 +140,15 @@ export function TermsScreen() {
             </P>
           </Section>
 
-          <Section title="7. Subscription & Payments">
-            <P>Certain features of {APP_NAME} require a paid subscription. By subscribing:</P>
-            <ul className="space-y-2 mt-1">
-              <Li>You authorize us to charge the applicable fees to your selected payment method.</Li>
-              <Li>Subscriptions are non-refundable unless otherwise required by applicable law.</Li>
-              <Li>We reserve the right to change pricing with reasonable prior notice.</Li>
-            </ul>
+          <Section title="7. Free Service">
+            <P>
+              {APP_NAME} is currently offered as a free matrimony platform. Core features such as profile creation,
+              discovery, matching, and messaging are available without a paid subscription.
+            </P>
+            <P>
+              We may introduce optional paid features in the future. If that happens, we will update these Terms and
+              notify users before any charges apply.
+            </P>
           </Section>
 
           <Section title="8. Intellectual Property">
@@ -174,7 +170,12 @@ export function TermsScreen() {
           <Section title="10. Termination">
             <P>
               We reserve the right to suspend or terminate your account at any time if you violate these Terms, without
-              prior notice. You may also delete your account at any time from the Settings screen.
+              prior notice. You may also delete your account at any time from Settings.
+            </P>
+            <P>
+              When you delete your account, your profile is hidden immediately and your login credentials are deactivated.
+              Some data may be retained for a limited period for security, fraud prevention, and legal compliance before
+              permanent removal.
             </P>
           </Section>
 

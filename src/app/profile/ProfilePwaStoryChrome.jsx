@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { BookmarkPlus, ChevronLeft, EllipsisVertical, Eye, Handshake, MessageCircle, Share2, Check, X } from 'lucide-react';
+import { BookmarkPlus, ChevronLeft, EllipsisVertical, Eye, Handshake, MessageCircle, Share2, Check, Settings, UserPen, X } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { PROFILE_PWA_DOCK_BOTTOM } from './profilePwaChrome';
 
@@ -92,6 +92,7 @@ export function ProfilePwaStickyHeader({
   visible = true,
   onBack,
   onEdit,
+  onSettings = null,
   onShare,
   onShortlist,
   onMessage = null,
@@ -101,6 +102,7 @@ export function ProfilePwaStickyHeader({
   shortlistDisabled = false,
   goBackLabel = 'Go back',
   editLabel = 'Edit',
+  settingsLabel = 'Settings',
 }) {
   const initials = initialsFromName(fullName);
 
@@ -161,15 +163,31 @@ export function ProfilePwaStickyHeader({
 
       <div className="flex items-center gap-1.5 flex-shrink-0 pl-2">
         {isOwnProfile ? (
-          <button
-            type="button"
-            onClick={onEdit}
-            tabIndex={visible ? 0 : -1}
-            className="flex items-center gap-2 text-sm font-semibold text-white min-h-[40px] px-3 py-2 rounded-full hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
-            style={{ background: PRIMARY_BTN_GRADIENT }}
-          >
-            {editLabel}
-          </button>
+          <>
+            {onEdit ? (
+              <button
+                type="button"
+                onClick={onEdit}
+                tabIndex={visible ? 0 : -1}
+                aria-label={editLabel}
+                className="min-h-[44px] min-w-[44px] rounded-full inline-flex items-center justify-center text-white"
+                style={{ background: PRIMARY_BTN_GRADIENT }}
+              >
+                <UserPen className="w-5 h-5" />
+              </button>
+            ) : null}
+            {onSettings ? (
+              <button
+                type="button"
+                onClick={onSettings}
+                tabIndex={visible ? 0 : -1}
+                aria-label={settingsLabel}
+                className="min-h-[44px] min-w-[44px] rounded-full border border-[#E5E7EB] dark:border-[#2d3148] bg-white dark:bg-[#252a3f] text-[#374151] dark:text-[#9CA3AF] inline-flex items-center justify-center"
+              >
+                <Settings className="w-5 h-5" />
+              </button>
+            ) : null}
+          </>
         ) : (
           <>
             {showMessage && onMessage ? (

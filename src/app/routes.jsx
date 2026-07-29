@@ -16,7 +16,6 @@ import { InviteAcceptScreen } from './auth/InviteAcceptScreen';
 import { TermsScreen } from './settings/TermsScreen';
 import { PrivacyPolicyScreen } from './settings/PrivacyPolicyScreen';
 import { EditProfileScreen } from './editProfile/EditProfile';
-import { ViewProfileScreen } from './editProfile/PreviewProfile';
 import { PrivateRoute } from './auth/PrivateRoute';
 import { ShareProfile } from './profile/ShareProfile';
 import { AccessDeniedScreen } from './auth/AccessDeniedScreen';
@@ -68,7 +67,7 @@ export const router = createBrowserRouter([
       { path: '/notifications',   Component: NotificationsScreen },
       { path: '/settings',        Component: SettingsScreen },
       { path: '/forbidden',       Component: AccessDeniedScreen },
-      { path: '/profile/me/view', Component: ViewProfileScreen },
+      { path: '/profile/me/view', Component: ProfileViewScreen },
       { path: '/profile/me/edit', Component: EditProfileScreen },
       {
         Component: ProfileVerificationRoute,

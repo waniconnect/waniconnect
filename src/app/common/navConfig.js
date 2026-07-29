@@ -51,7 +51,7 @@ export const MOBILE_TAB_BAR = {
     {
       key: 'profile',
       label: 'Profile',
-      path: '/settings',
+      path: '/profile/me/view',
       /** YouTube-style tab: circle initial + role label (Candidate / Creator). */
       profileTab: true,
       roles: ['STAFF', 'CREATOR', 'CANDIDATE'],
@@ -74,6 +74,7 @@ export function isMobileNavActive(pathname, path) {
   if (path.startsWith('/chat')) return pathname.startsWith('/chat');
   if (path === '/search') return pathname.startsWith('/search');
   if (path === '/matches') return pathname.startsWith('/matches') || pathname.startsWith('/network');
+  if (path === '/profile/me/view') return pathname.startsWith('/profile/me/view') || pathname.startsWith('/settings');
   if (path === '/settings') return pathname.startsWith('/settings');
   if (path === '/notifications') return pathname.startsWith('/notifications');
   if (path === '/home') return pathname === '/home' || pathname === '/';

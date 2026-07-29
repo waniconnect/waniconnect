@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import {
   MapPin, Briefcase, GraduationCap,
   LogOut, Settings, Sparkles, Share2, Flag, MoreHorizontal, BookmarkPlus,
-  X, UserX, ChevronLeft, ChevronDown, Eye, Handshake,
+  X, UserX, UserPen, ChevronLeft, ChevronDown, Eye, Handshake,
   User, Check, BadgeCheck, MessageCircle, ShieldCheck,
 } from 'lucide-react';
 import { AppSidebar } from '../common/sidebar';
@@ -501,7 +501,11 @@ export function ProfileViewScreen() {
   const [conversationPresenceUserId, setConversationPresenceUserId] = useState(null);
   const [similarProfiles, setSimilarProfiles] = useState([]);
   const [similarLoading, setSimilarLoading] = useState(false);
-  const selectedProfileId = location.state?.profileId || extractProfileIdFromSlugParam(slug);
+  const isSelfPreviewRoute = location.pathname === '/profile/me/view';
+  const selectedProfileId =
+    location.state?.profileId
+    || extractProfileIdFromSlugParam(slug)
+    || (isSelfPreviewRoute ? ctxProfileId : null);
 
   useEffect(() => {
     setOpenSections(isCompact ? buildCompactPwaOpenSections() : buildDefaultOpenSections());
@@ -1380,6 +1384,7 @@ export function ProfileViewScreen() {
             visible={stickyHeaderVisible}
             onBack={handleBackFromProfile}
             onEdit={() => navigate('/profile/me/edit')}
+            onSettings={() => navigate('/settings')}
             onShare={handleShareProfile}
             onShortlist={handleShortlist}
             onMessage={chatUnlocked ? () => navigate(`/chat/${profile.id}`) : null}
@@ -1403,12 +1408,36 @@ export function ProfileViewScreen() {
             >
               <ChevronLeft className='w-6 h-6' />
             </button>
+
             <h1 className='text-[#1A1A1A] dark:text-[#e8e9f3] font-semibold truncate text-base sm:text-lg'>
               {`${derived.title} ${derived.fullName} Profile`}
             </h1>
           </div>
 
           <div className='flex items-center gap-2 sm:gap-3'>
+            {isOwnProfile && (
+              <>
+                <button
+                  type='button'
+                  onClick={() => navigate('/profile/me/edit')}
+                  className='min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full text-white hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
+                  style={{ background: PRIMARY_BTN_GRADIENT }}
+                  aria-label={t('profileView.editProfile')}
+                >
+                  <UserPen className='w-5 h-5' />
+                </button>
+
+                <button
+                  type='button'
+                  onClick={() => navigate('/settings')}
+                  className='min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full text-[#4B5563] dark:text-[#9CA3AF] hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
+                  aria-label='Settings'
+                >
+                  <Settings className='w-5 h-5' />
+                </button>
+              </>
+            )}
+
             <button
               type='button'
               onClick={handleShareProfile}
@@ -1418,16 +1447,6 @@ export function ProfileViewScreen() {
             >
               <Share2 className='w-5 h-5' />
             </button>
-            {isOwnProfile && (
-              <button
-                type='button'
-                onClick={() => navigate('/profile/me/edit')}
-                className='flex items-center gap-2 text-sm font-semibold text-white min-h-[40px] px-3 sm:px-4 py-2 rounded-full hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
-                style={{ background: PRIMARY_BTN_GRADIENT }}
-              >
-                {t('profileView.editProfile')}
-              </button>
-            )}
             <NavbarUtils />
             <div className='hidden sm:flex items-center pl-3 border-l border-[#E5E7EB] dark:border-[#2d3148] relative' ref={profileMenuRef}>
               <button onClick={() => setProfileMenuOpen((v) => !v)} className='flex items-center gap-2.5 hover:opacity-80 transition-opacity'>
@@ -1487,7 +1506,9 @@ export function ProfileViewScreen() {
           ref={mainScrollRef}
           className={`flex-1 overflow-y-auto overscroll-y-contain lg:pb-6 ${
             isCompact
-              ? 'px-0 pt-0 pb-[max(8.5rem,calc(6.5rem+env(safe-area-inset-bottom)))] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden'
+              ? (isSelfPreviewRoute
+                ? 'px-0 pt-0 pb-[calc(3.75rem+max(8.5rem,calc(6.5rem+env(safe-area-inset-bottom))))] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden'
+                : 'px-0 pt-0 pb-[max(8.5rem,calc(6.5rem+env(safe-area-inset-bottom)))] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden')
               : 'p-3 sm:p-6 pb-[max(8rem,calc(6.5rem+env(safe-area-inset-bottom)))]'
           }`}
           initial={reducedMotion ? false : { opacity: 0, y: 8 }}
@@ -1554,8 +1575,10 @@ export function ProfileViewScreen() {
                 shortlistDisabled={interactionLoading || hidden || blocked}
                 isOwnProfile={isOwnProfile}
                 onEdit={isCompact ? () => navigate('/profile/me/edit') : null}
+                onSettings={isCompact && isOwnProfile ? () => navigate('/settings') : null}
                 goBackLabel={t('profileView.goBack')}
                 editLabel={t('profileView.editProfile')}
+                settingsLabel='Settings'
               />
               {isCompact ? (
                 <div ref={heroSentinelRef} className="absolute bottom-8 left-0 right-0 h-px pointer-events-none" aria-hidden="true" />
