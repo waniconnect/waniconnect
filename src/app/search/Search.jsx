@@ -1,11 +1,12 @@
 ﻿import { useState, useRef, useEffect, useMemo } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Users, SlidersHorizontal, X, LogOut,
 } from 'lucide-react';
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar } from '../common/navbar';
+import { NotificationsPopup } from '../components/NotificationsPopup';
 import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
 import { useAuthContext } from '../../context/AuthContext';
 import { usePresence } from '../../context/PresenceContext';
@@ -79,76 +80,72 @@ const hobbiesOptions          = PRESET_HOBBIES;
 const familyTypeOptions       = FAMILY_TYPE_OPTIONS;
 
 const LOAD_MORE_STEP = 12;
+/** Collapsed: show this many chips, then “+N more” (flex-wrap, content-sized). */
+const COLLAPSED_CHIP_SLOTS = 2;
+/** Soft nudge when results are this low (and filters are on). */
+const LOW_MATCH_NUDGE_MAX = 3;
 const BRAND_MAROON = '#6B1428';
 const BRAND_MAROON_LIGHT = '#8B2540';
 const PRIMARY_BTN_GRADIENT = `linear-gradient(135deg, ${BRAND_MAROON}, ${BRAND_MAROON_LIGHT})`;
 
-const shellBorder = 'border-[#E5E7EB] dark:border-[#2d3148]';
+const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
 const surfaceCard = `bg-white dark:bg-[#1c1f2e] border ${shellBorder}`;
 const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
 const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
 const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
-const innerWell = 'bg-[#F8F9FB] dark:bg-[#252a3f]';
+const textMuted = 'text-[#6B7280] dark:text-[#8b8fa8]';
+const headerSurface = 'bg-[#F7F3EE] dark:bg-[#141726]';
+const innerWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
 const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]';
 const brandChipActive = 'bg-[#6B1428] dark:bg-[#8B2540] text-white border-[#6B1428] dark:border-[#8B2540]';
-const brandChipIdle = `${innerWell} ${textBody} border-[#E5E7EB] dark:border-[#2d3148] hover:border-[#6B1428] dark:hover:border-[#E8D5A3] hover:text-[#6B1428] dark:hover:text-[#E8D5A3]`;
+const brandChipIdle = `${innerWell} ${textBody} border-[#E8DDD4] dark:border-[#2d3148] hover:border-[#6B1428] dark:hover:border-[#E8D5A3] hover:text-[#6B1428] dark:hover:text-[#E8D5A3]`;
 
-const FEED_TABS = ['Discover', 'For You'];
-
-function normalizeFeedTab(raw) {
-  if (raw === 'For You' || raw === 'for_you' || raw === 'ForYou') return 'For You';
-  if (
-    raw === 'Discover'
-    || raw === 'All Matches'
-    || raw === 'Liked'
-    || raw === 'Interested'
-    || raw === 'Shortlisted'
-    || raw === 'Hidden'
-  ) return 'Discover';
-  return null;
+/** Compact removable chips — one per filter field (multi-select collapsed). */
+function summarizeMultiSelect(values) {
+  if (!values.length) return '';
+  if (values.length === 1) return String(values[0]);
+  if (values.length === 2) return `${values[0]}, ${values[1]}`;
+  return `${values[0]} +${values.length - 1}`;
 }
 
-function buildActiveFilterEntries(appliedFilters, searchText) {
-  const entries = [];
-  if (searchText?.trim()) {
-    entries.push({
-      kind: 'chip',
-      id: 'search',
-      label: `Search: ${searchText.trim()}`,
-      clear: { type: 'search' },
-    });
-  }
+function buildActiveFilterChips(appliedFilters) {
+  const chips = [];
+
   if (appliedFilters.ageMin || appliedFilters.ageMax) {
-    entries.push({
-      kind: 'chip',
+    const label = `Age ${appliedFilters.ageMin || 'Any'}–${appliedFilters.ageMax || 'Any'}`;
+    chips.push({
       id: 'age',
-      label: `Age: ${appliedFilters.ageMin || 'Any'}-${appliedFilters.ageMax || 'Any'}`,
+      title: 'Age',
+      label,
+      values: [label],
       clear: { type: 'fields', fields: { ageMin: '', ageMax: '' } },
     });
   }
   if (appliedFilters.heightMin || appliedFilters.heightMax) {
     const minOpt = heightOptions.find((h) => h.value === appliedFilters.heightMin);
     const maxOpt = heightOptions.find((h) => h.value === appliedFilters.heightMax);
-    entries.push({
-      kind: 'chip',
+    const label = `Height ${minOpt?.label || 'Any'}–${maxOpt?.label || 'Any'}`;
+    chips.push({
       id: 'height',
-      label: `Height: ${minOpt?.label || 'Any'}-${maxOpt?.label || 'Any'}`,
+      title: 'Height',
+      label,
+      values: [label],
       clear: { type: 'fields', fields: { heightMin: '', heightMax: '' } },
     });
   }
 
   const arrayFields = [
-    ['locations', 'Lives / works'],
+    ['locations', 'City'],
     ['invitationCities', 'Invitation'],
-    ['workType', 'Work from'],
+    ['workType', 'Work'],
     ['countries', 'Country'],
     ['marital', 'Marital'],
     ['gotra', 'Gotra'],
     ['kuldevi', 'Kuldevi'],
-    ['complexion', 'Complexion'],
+    ['complexion', 'Look'],
     ['bloodGroup', 'Blood'],
     ['education', 'Education'],
-    ['empStatus', 'Employment'],
+    ['empStatus', 'Job'],
     ['diet', 'Diet'],
     ['hobbies', 'Hobby'],
     ['familyType', 'Family'],
@@ -157,7 +154,13 @@ function buildActiveFilterEntries(appliedFilters, searchText) {
   for (const [key, prefix] of arrayFields) {
     const values = appliedFilters[key] || [];
     if (!values.length) continue;
-    entries.push({ kind: 'array', id: key, key, prefix, values });
+    chips.push({
+      id: key,
+      title: prefix,
+      label: `${prefix}: ${summarizeMultiSelect(values)}`,
+      values: values.map(String),
+      clear: { type: 'arrayField', key },
+    });
   }
 
   const singles = [
@@ -168,26 +171,25 @@ function buildActiveFilterEntries(appliedFilters, searchText) {
   ];
   for (const [key, prefix] of singles) {
     if (appliedFilters[key]) {
-      entries.push({
-        kind: 'chip',
+      chips.push({
         id: key,
+        title: prefix,
         label: `${prefix}: ${appliedFilters[key]}`,
+        values: [String(appliedFilters[key])],
         clear: { type: 'fields', fields: { [key]: '' } },
       });
     }
   }
 
-  return entries;
+  return chips;
 }
 
 /* --- Main screen ----------------------------------------------------------- */
 export function SearchScreen() {
   const navigate    = useNavigate();
-  const location = useLocation();
   const { user, logout } = useAuthContext();
   const { getOnlineStatus } = usePresence();
 
-  const [activeTab,           setActiveTab]           = useState('Discover');
   const [showFilterPanel,     setShowFilterPanel]     = useState(false);
   const [showMyFilters,       setShowMyFilters]       = useState(false);
   const [savedFilters,        setSavedFilters]        = useState(EMPTY_FILTERS);
@@ -201,6 +203,8 @@ export function SearchScreen() {
   const [pendingInteractions, setPendingInteractions] = useState({});
   const [retryTick,           setRetryTick]           = useState(0);
   const [hideConfirmTarget,   setHideConfirmTarget]   = useState(null);
+  const [filterPreview,       setFilterPreview]       = useState(null); // { id, title, values, clear }
+  const [filtersExpanded,     setFiltersExpanded]     = useState(false);
   const [visibleCount,        setVisibleCount]        = useState(LOAD_MORE_STEP);
   const [interestArm,         setInterestArm]         = useState(null); // { id, nextActive }
   const [matchedProfile,      setMatchedProfile]      = useState(null);
@@ -382,19 +386,6 @@ export function SearchScreen() {
       cancelled = true;
     };
   }, [appliedFilters, retryTick, lastAppliedReady, navigate]);
-
-  useEffect(() => {
-    const fromState = normalizeFeedTab(location.state?.activeTab);
-    if (fromState) {
-      setActiveTab(fromState);
-      return;
-    }
-    const fromSession = normalizeFeedTab(sessionStorage.getItem('wani_search_tab'));
-    if (fromSession) {
-      setActiveTab(fromSession);
-      sessionStorage.removeItem('wani_search_tab');
-    }
-  }, [location.state]);
 
   const setMatchInteractionState = (profileId, patch) => {
     setServerMatches((prev) => prev.map((match) => (
@@ -589,31 +580,69 @@ export function SearchScreen() {
   };
 
   const removeActiveChip = (chip) => {
-    if (chip.clear.type === 'search') {
+    setAppliedFilters((prev) => {
+      let next = prev;
+      if (chip.clear.type === 'fields') {
+        next = { ...prev, ...chip.clear.fields };
+      } else if (chip.clear.type === 'arrayItem') {
+        next = {
+          ...prev,
+          [chip.clear.key]: (prev[chip.clear.key] || []).filter((v) => v !== chip.clear.value),
+        };
+      } else if (chip.clear.type === 'arrayField') {
+        next = {
+          ...prev,
+          [chip.clear.key]: [],
+        };
+      }
+      const sanitized = sanitizeFilters(next);
+      if (user?.id) saveLastAppliedFilters(user.id, sanitized);
+      return sanitized;
+    });
+  };
+
+  const removePreviewValue = (value) => {
+    if (!filterPreview) return;
+    if (filterPreview.clear.type === 'arrayField') {
+      const key = filterPreview.clear.key;
+      setAppliedFilters((prev) => {
+        const nextValues = (prev[key] || []).filter((v) => String(v) !== String(value));
+        const next = { ...prev, [key]: nextValues };
+        const sanitized = sanitizeFilters(next);
+        if (user?.id) saveLastAppliedFilters(user.id, sanitized);
+        return sanitized;
+      });
+      setFilterPreview((prev) => {
+        if (!prev) return null;
+        const nextValues = (prev.values || []).filter((v) => String(v) !== String(value));
+        if (!nextValues.length) return null;
+        return {
+          ...prev,
+          values: nextValues,
+          label: `${prev.title}: ${summarizeMultiSelect(nextValues)}`,
+        };
+      });
       return;
     }
-    if (chip.clear.type === 'fields') {
-      setAppliedFilters((prev) => ({ ...prev, ...chip.clear.fields }));
-      return;
-    }
-    if (chip.clear.type === 'arrayItem') {
-      setAppliedFilters((prev) => ({
-        ...prev,
-        [chip.clear.key]: (prev[chip.clear.key] || []).filter((v) => v !== chip.clear.value),
-      }));
-      return;
-    }
-    if (chip.clear.type === 'arrayField') {
-      setAppliedFilters((prev) => ({
-        ...prev,
-        [chip.clear.key]: [],
-      }));
-    }
+    // Age / height / single fields — remove clears the whole filter.
+    removeActiveChip(filterPreview);
+    setFilterPreview(null);
+  };
+
+  const openFilterPreview = (chip) => {
+    setFilterPreview({
+      id: chip.id,
+      title: chip.title || chip.label,
+      values: Array.isArray(chip.values) ? chip.values : [chip.label],
+      clear: chip.clear,
+      label: chip.label,
+    });
   };
 
   const clearAllAppliedFilters = () => {
     setAppliedFilters({ ...EMPTY_FILTERS });
     setFilterDraft({ ...EMPTY_FILTERS });
+    setFilterPreview(null);
     if (user?.id) clearLastAppliedFilters(user.id);
   };
 
@@ -688,23 +717,40 @@ export function SearchScreen() {
   const rememberDefault = filtersAreEqual(sanitizeFilters(filterDraft), sanitizeFilters(savedFilters))
     && !isFiltersEmpty(savedFilters);
 
-  const activeFilterCount = [
-    appliedFilters.ageMin || appliedFilters.ageMax ? 1 : 0,
-    appliedFilters.heightMin || appliedFilters.heightMax ? 1 : 0,
-    appliedFilters.locations.length, appliedFilters.invitationCities.length, appliedFilters.workType.length, appliedFilters.countries.length,
-    appliedFilters.marital.length, appliedFilters.gotra.length,
-    appliedFilters.kuldevi.length,
-    appliedFilters.complexion.length, appliedFilters.bloodGroup.length, appliedFilters.education.length,
-    appliedFilters.empStatus.length, appliedFilters.income ? 1 : 0,
-    appliedFilters.diet.length, appliedFilters.smoking ? 1 : 0, appliedFilters.drinking ? 1 : 0,
-    appliedFilters.exercise ? 1 : 0, appliedFilters.hobbies.length, appliedFilters.familyType.length,
-  ].reduce((a, b) => a + b, 0);
+  const activeFilterChips = useMemo(
+    () => buildActiveFilterChips(appliedFilters),
+    [appliedFilters],
+  );
+
+  /** Badge / header count = filter fields (chips), not every multi-select value. */
+  const activeFilterCount = activeFilterChips.length;
+
+  useEffect(() => {
+    if (activeFilterChips.length <= COLLAPSED_CHIP_SLOTS + 1) {
+      setFiltersExpanded(false);
+    }
+  }, [activeFilterChips.length]);
+
+  const chipsNeedCollapse = activeFilterChips.length > COLLAPSED_CHIP_SLOTS + 1;
+  const visibleFilterChips = (!filtersExpanded && chipsNeedCollapse)
+    ? activeFilterChips.slice(0, COLLAPSED_CHIP_SLOTS)
+    : activeFilterChips;
+  const hiddenFilterChipCount = chipsNeedCollapse
+    ? Math.max(0, activeFilterChips.length - COLLAPSED_CHIP_SLOTS)
+    : 0;
 
   const displayedMatches = useMemo(() => {
     const eligible = serverMatches.filter((m) => !m.skipped);
-    return rankDiscoverFeed(activeTab === 'For You' ? 'For You' : 'Discover', eligible, getOnlineStatus);
-  }, [activeTab, serverMatches, getOnlineStatus]);
+    return rankDiscoverFeed('Discover', eligible, getOnlineStatus);
+  }, [serverMatches, getOnlineStatus]);
 
+  const showLowMatchNudge = (
+    !loading
+    && !loadError
+    && activeFilterCount > 0
+    && displayedMatches.length > 0
+    && displayedMatches.length <= LOW_MATCH_NUDGE_MAX
+  );
   useEffect(() => {
     // Small community pools: show everyone at once so browse never feels "empty after a few cards".
     const total = displayedMatches.length;
@@ -712,7 +758,7 @@ export function SearchScreen() {
     clearInterestArm();
     setActiveGlanceIndex(0);
     if (feedRef.current) feedRef.current.scrollTop = 0;
-  }, [activeTab, appliedFilters, displayedMatches.length]);
+  }, [appliedFilters, displayedMatches.length]);
 
   const visibleMatches = useMemo(
     () => displayedMatches.slice(0, visibleCount),
@@ -753,60 +799,114 @@ export function SearchScreen() {
             : undefined
         }
       >
-        {/* In-flow chrome so name/identity are never covered */}
-        <header className="shrink-0 z-30 bg-[#F7F3EE] dark:bg-[#141726] border-b border-[#E8DDD4]/80 dark:border-[#2d3148] pt-[max(0.35rem,env(safe-area-inset-top))]">
-          <div className="mx-auto max-w-[520px] px-4 py-2.5 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 min-w-0">
-              {FEED_TABS.map((tab) => {
-                const active = activeTab === tab;
-                return (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setActiveTab(tab)}
-                    className={`min-h-[40px] px-4 rounded-full text-sm font-semibold transition-colors ${
-                      active
-                        ? 'bg-[#1A1A1A] text-white dark:bg-[#F3F0EA] dark:text-[#141726]'
-                        : 'bg-transparent text-[#1A1A1A] dark:text-[#e8e9f3] border border-[#E8DDD4] dark:border-[#3d4460]'
-                    }`}
-                  >
-                    {tab}
-                  </button>
-                );
-              })}
+        <header className={`shrink-0 z-30 ${headerSurface} border-b ${shellBorder}`}>
+          <div className="px-4 pt-[max(0.35rem,env(safe-area-inset-top))] pb-3">
+            <div className="flex items-start justify-between gap-3 pt-3">
+              <div className="min-w-0 pr-2">
+                <h1 className={`${textHeading} font-semibold text-[2.15rem] leading-none tracking-tight`}>
+                  Discover
+                </h1>
+                <p className={`${textBody} text-xs mt-1.5`}>
+                  {loading
+                    ? 'Loading your community…'
+                    : displayedMatches.length > 0
+                      ? `${displayedMatches.length} profile${displayedMatches.length === 1 ? '' : 's'} to explore`
+                      : 'Browse people in your community'}
+                </p>
+              </div>
+              <div className="flex items-center gap-0.5 shrink-0">
+                <NotificationsPopup />
+                <button
+                  type="button"
+                  onClick={openFilters}
+                  className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
+                    showFilterPanel || activeFilterCount > 0
+                      ? 'bg-[#6B1428] text-white dark:bg-[#E8D5A3] dark:text-[#1A1A1A]'
+                      : `${textHeading} hover:bg-black/[0.06] dark:hover:bg-white/10`
+                  }`}
+                  aria-label="Filters"
+                >
+                  <SlidersHorizontal className="w-5 h-5" strokeWidth={1.8} />
+                  {activeFilterCount > 0 ? (
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#C4A052] text-[10px] font-bold text-[#1A1A1A] inline-flex items-center justify-center">
+                      {activeFilterCount}
+                    </span>
+                  ) : null}
+                </button>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={openFilters}
-              className={`relative min-h-[44px] min-w-[44px] rounded-full inline-flex items-center justify-center transition-colors ${
-                showFilterPanel || activeFilterCount > 0
-                  ? 'bg-[#6B1428] text-white dark:bg-[#E8D5A3] dark:text-[#1A1A1A]'
-                  : 'text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-black/5 dark:hover:bg-white/5'
-              }`}
-              aria-label="Filters"
-            >
-              <SlidersHorizontal className="w-5 h-5" />
-              {activeFilterCount > 0 ? (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#C4A052] text-[10px] font-bold text-[#1A1A1A] inline-flex items-center justify-center">
-                  {activeFilterCount}
-                </span>
-              ) : null}
-            </button>
+            {activeFilterChips.length > 0 ? (
+              <div className={`mt-3 rounded-2xl border ${shellBorder} ${innerWell} px-2.5 py-2.5`}>
+                <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <p className={`text-[15px] font-semibold leading-none ${textHeading}`}>
+                    Your filters · {activeFilterChips.length}
+                  </p>
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    {filtersExpanded && chipsNeedCollapse ? (
+                      <button
+                        type="button"
+                        onClick={() => setFiltersExpanded(false)}
+                        className={`min-h-[32px] px-2.5 rounded-full text-sm font-semibold ${textMuted}`}
+                      >
+                        Less
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={openFilters}
+                      className={`min-h-[32px] px-2.5 rounded-full text-sm font-semibold ${textBrand}`}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={clearAllAppliedFilters}
+                      className="min-h-[32px] px-2.5 rounded-full text-sm font-semibold text-[#B91C1C] dark:text-[#FCA5A5]"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5 content-start">
+                  {visibleFilterChips.map((chip) => (
+                    <div
+                      key={chip.id}
+                      className={`inline-flex items-center gap-1 h-[34px] pl-2.5 pr-1 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#6B1428]/30 dark:border-[#E8D5A3]/35 text-[12px] font-semibold ${textHeading}`}
+                      style={{ width: 'max-content', maxWidth: '100%' }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => openFilterPreview(chip)}
+                        className="truncate text-left leading-none"
+                        style={{ maxWidth: '9.5rem' }}
+                        aria-label={`Preview ${chip.title || chip.label}`}
+                      >
+                        {chip.label}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeActiveChip(chip)}
+                        className="w-6 h-6 shrink-0 rounded-full bg-[#F8ECEF] dark:bg-[#3a2430] inline-flex items-center justify-center text-[#6B1428] dark:text-[#E8D5A3]"
+                        aria-label={`Remove filter ${chip.label}`}
+                      >
+                        <X className="w-3.5 h-3.5" strokeWidth={2.4} />
+                      </button>
+                    </div>
+                  ))}
+                  {!filtersExpanded && hiddenFilterChipCount > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => setFiltersExpanded(true)}
+                      className={`inline-flex items-center justify-center h-[34px] px-2.5 rounded-full border ${shellBorder} text-[12px] font-semibold ${textBrand} bg-white dark:bg-[#1c1f2e]`}
+                      style={{ width: 'max-content' }}
+                    >
+                      +{hiddenFilterChipCount} more
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
           </div>
-          {activeFilterCount > 0 ? (
-            <div className="mx-auto max-w-[520px] px-4 pb-2 flex items-center gap-2 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
-              <button
-                type="button"
-                onClick={clearAllAppliedFilters}
-                className="flex-shrink-0 text-xs font-semibold text-[#6B1428] dark:text-[#E8D5A3]"
-              >
-                Clear filters
-              </button>
-              <span className="flex-shrink-0 text-xs text-[#7A5C20] dark:text-[#8b8fa8]">
-                {activeFilterCount} active · {activeTab === 'For You' ? 'ranked for you' : 'browse order'}
-              </span>
-            </div>
-          ) : null}
         </header>
 
         <main
@@ -818,7 +918,7 @@ export function SearchScreen() {
             <div className={`mx-auto w-full h-full flex flex-col items-center justify-center text-center px-6 ${isCompact ? '' : 'max-w-[520px]'}`}>
               <div className="w-11 h-11 border-4 border-[#6B1428] dark:border-[#E8D5A3] border-t-transparent rounded-full animate-spin mb-4" />
               <p className={`${textBody} text-sm`}>
-                {activeTab === 'For You' ? 'Finding people for you…' : 'Loading your community…'}
+                Loading your community…
               </p>
             </div>
           ) : loadError ? (
@@ -829,16 +929,50 @@ export function SearchScreen() {
               </button>
             </div>
           ) : displayedMatches.length === 0 ? (
-            <div className={`mx-auto w-full h-full flex flex-col items-center justify-center text-center px-8 ${isCompact ? '' : 'max-w-[520px]'}`}>
+            <div className={`mx-auto w-full h-full flex flex-col items-center justify-center text-center px-6 ${isCompact ? '' : 'max-w-[520px]'}`}>
               <div className="w-16 h-16 rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] flex items-center justify-center mb-4">
                 <Users className={`w-7 h-7 ${textBrand}`} />
               </div>
               <p className={`${textHeading} font-semibold text-lg mb-2`}>
-                {activeTab === 'For You' ? 'No recommendations yet' : 'No one to discover'}
+                No one to discover
               </p>
-              <p className={`${textBody} text-sm max-w-sm mb-6 leading-relaxed`}>
-                This is a community pool — widen filters so you don’t miss people nearby.
+              <p className={`${textBody} text-sm max-w-sm mb-4 leading-relaxed`}>
+                {activeFilterCount > 0
+                  ? 'These filters are too tight for this community pool. Remove one below or widen your search.'
+                  : 'This is a community pool — check back soon for people nearby.'}
               </p>
+              {activeFilterChips.length > 0 ? (
+                <div className="w-full max-w-sm mb-5">
+                  <p className={`text-xs font-semibold ${textHeading} mb-2 text-left`}>
+                    Tap × to remove a filter
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-1.5">
+                    {activeFilterChips.map((chip) => (
+                      <div
+                        key={`empty-${chip.id}`}
+                        className={`inline-flex items-center gap-0.5 min-h-[32px] pl-2.5 pr-1 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#6B1428]/30 dark:border-[#E8D5A3]/35 text-[12px] font-semibold ${textHeading}`}
+                      >
+                        <span className="max-w-[9.5rem] truncate py-1">{chip.title || chip.label}</span>
+                        <button
+                          type="button"
+                          onClick={() => removeActiveChip(chip)}
+                          className="w-6 h-6 rounded-full bg-[#F8ECEF] dark:bg-[#3a2430] inline-flex items-center justify-center text-[#6B1428] dark:text-[#E8D5A3]"
+                          aria-label={`Remove filter ${chip.label}`}
+                        >
+                          <X className="w-3.5 h-3.5" strokeWidth={2.4} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={clearAllAppliedFilters}
+                    className="mt-3 text-xs font-semibold text-[#B91C1C] dark:text-[#FCA5A5]"
+                  >
+                    Clear all filters
+                  </button>
+                </div>
+              ) : null}
               <button
                 type="button"
                 onClick={openFilters}
@@ -850,6 +984,22 @@ export function SearchScreen() {
             </div>
           ) : (
             <>
+              {showLowMatchNudge ? (
+                <div className={`mx-auto w-full px-4 pt-3 ${isCompact ? '' : 'max-w-[520px]'}`}>
+                  <div className={`rounded-2xl border border-[#E8C9A0] bg-[#FFF8EE] dark:bg-[#2a2418] dark:border-[#5a4a30] px-4 py-3 flex items-start justify-between gap-3`}>
+                    <p className={`text-sm ${textHeading} text-left leading-snug`}>
+                      Only {displayedMatches.length} profile{displayedMatches.length === 1 ? '' : 's'} match — loosen a filter to see more people.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={openFilters}
+                      className={`shrink-0 text-xs font-semibold ${textBrand} underline underline-offset-2`}
+                    >
+                      Edit
+                    </button>
+                  </div>
+                </div>
+              ) : null}
               {actionError ? (
                 <div className={`mx-auto w-full px-4 pt-3 ${isCompact ? '' : 'max-w-[520px]'}`}>
                   <div className="rounded-2xl border border-[#FCA5A5] bg-[#FEF2F2] dark:bg-[#3a1f1f] px-4 py-2.5 text-sm text-[#B91C1C] dark:text-[#fca5a5]">
@@ -987,6 +1137,86 @@ export function SearchScreen() {
       ) : null}
 
       {/* Logout modal */}
+      <AnimatePresence>
+        {filterPreview ? (
+          <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/40">
+            <button
+              type="button"
+              className="absolute inset-0"
+              aria-label="Close filter preview"
+              onClick={() => setFilterPreview(null)}
+            />
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 24 }}
+              transition={{ duration: 0.16 }}
+              className={`relative w-full max-w-lg ${surfaceCard} rounded-t-[24px] sm:rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]`}
+            >
+              <div className="flex justify-center pb-2 sm:hidden">
+                <span className="w-10 h-1 rounded-full bg-[#D6CBBF] dark:bg-[#4b5168]" />
+              </div>
+              <div className="flex items-start justify-between gap-3 mb-3">
+                <div className="min-w-0">
+                  <h3 className={`text-lg font-semibold ${textHeading}`}>{filterPreview.title}</h3>
+                  <p className={`text-sm ${textBody} mt-0.5`}>
+                    {filterPreview.values.length} selected
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFilterPreview(null)}
+                  className={`w-10 h-10 rounded-full ${innerWell} inline-flex items-center justify-center ${textMuted}`}
+                  aria-label="Close"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <ul className="max-h-[50vh] overflow-y-auto space-y-2 mb-4">
+                {filterPreview.values.map((value) => (
+                  <li
+                    key={String(value)}
+                    className={`flex items-center justify-between gap-3 min-h-[48px] px-3 rounded-xl border ${shellBorder} bg-[#FBF7F2] dark:bg-[#252a3f]`}
+                  >
+                    <span className={`text-[15px] font-medium ${textHeading} break-words`}>{value}</span>
+                    <button
+                      type="button"
+                      onClick={() => removePreviewValue(value)}
+                      className="shrink-0 min-h-[40px] px-3 rounded-full text-sm font-semibold text-[#B91C1C] dark:text-[#FCA5A5]"
+                    >
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    removeActiveChip(filterPreview);
+                    setFilterPreview(null);
+                  }}
+                  className={`flex-1 min-h-[48px] rounded-full border ${shellBorder} text-sm font-semibold ${textHeading}`}
+                >
+                  Clear this filter
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterPreview(null);
+                    openFilters();
+                  }}
+                  className="flex-1 min-h-[48px] rounded-full text-sm font-semibold text-white"
+                  style={{ background: PRIMARY_BTN_GRADIENT }}
+                >
+                  Edit filters
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        ) : null}
+      </AnimatePresence>
+
       <AnimatePresence>
         {hideConfirmTarget && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">

@@ -25,10 +25,10 @@ const actionCircle =
   'h-[48px] w-[48px] sm:h-[52px] sm:w-[52px] rounded-full bg-white dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_4px_16px_rgba(0,0,0,0.10)] inline-flex items-center justify-center disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] active:scale-[0.96] transition-transform';
 
 const shareBtn =
-  'h-10 w-10 sm:h-11 sm:w-11 rounded-full inline-flex items-center justify-center flex-shrink-0 text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-black/5 dark:hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] active:scale-[0.96] transition-transform';
+  'h-10 w-10 sm:h-11 sm:w-11 rounded-full inline-flex items-center justify-center flex-shrink-0 text-[#4A0D1C] dark:text-[#e8e9f3] hover:bg-black/5 dark:hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] active:scale-[0.96] transition-transform';
 
 const metaRow =
-  'mt-1 text-[13px] sm:text-[14px] text-[#4B5563] dark:text-[#9CA3AF] leading-snug flex items-center gap-1.5 min-w-0';
+  'mt-1 text-[13px] sm:text-[14px] text-[#7A5C20] dark:text-[#8b8fa8] leading-snug flex items-center gap-1.5 min-w-0';
 
 /**
  * Discover glance: photo on top (corner badges), name + work/location below.
@@ -182,7 +182,7 @@ export function DiscoverGlanceCard({
       <div className={`shrink-0 ${isHome ? 'mt-3 px-0.5' : 'mt-2.5'}`}>
         <div className="flex items-center gap-2">
           <button type="button" onClick={onOpen} className="min-w-0 flex-1 text-left">
-            <h2 className={`${isHome ? 'text-[1.25rem] sm:text-[1.4rem]' : 'text-[1.4rem] sm:text-[1.65rem]'} font-bold text-[#1A1A1A] dark:text-[#e8e9f3] leading-[1.15] truncate`}>
+            <h2 className={`${isHome ? 'text-[1.25rem] sm:text-[1.4rem]' : 'text-[1.4rem] sm:text-[1.65rem]'} font-semibold text-[#4A0D1C] dark:text-[#e8e9f3] leading-[1.15] tracking-tight truncate`}>
               {displayName}{match.age != null ? `, ${match.age}` : ''}
             </h2>
           </button>
@@ -199,7 +199,7 @@ export function DiscoverGlanceCard({
         {workLine ? (
           <p className={metaRow}>
             <Briefcase className="w-3.5 h-3.5 flex-shrink-0 text-[#6B1428] dark:text-[#E8D5A3]" aria-hidden="true" />
-            <span className="truncate text-[#1A1A1A] dark:text-[#e8e9f3] font-medium">{workLine}</span>
+            <span className="truncate text-[#4A0D1C] dark:text-[#e8e9f3] font-medium">{workLine}</span>
           </p>
         ) : null}
 
@@ -228,7 +228,7 @@ export function DiscoverGlanceCard({
             type="button"
             disabled={skipPending}
             onClick={onHide}
-            className="flex-1 min-h-[48px] sm:min-h-[52px] rounded-full text-sm font-semibold border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] text-[#1A1A1A] dark:text-[#e8e9f3]"
+            className="flex-1 min-h-[48px] sm:min-h-[52px] rounded-full text-sm font-semibold border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] text-[#4A0D1C] dark:text-[#e8e9f3]"
           >
             Unhide profile
           </button>

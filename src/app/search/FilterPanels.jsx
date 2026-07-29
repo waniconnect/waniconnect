@@ -766,6 +766,21 @@ function MultiPicker({
   );
 }
 
+function countBasic(filters) {
+  return (
+    (filters.ageMin || filters.ageMax ? 1 : 0) +
+    (filters.heightMin || filters.heightMax ? 1 : 0) +
+    (filters.income ? 1 : 0) +
+    (filters.education?.length || 0) +
+    (filters.empStatus?.length || 0) +
+    (filters.locations?.length || 0) +
+    (filters.invitationCities?.length || 0) +
+    (filters.countries?.length || 0) +
+    (filters.marital?.length || 0) +
+    (filters.workType?.length || 0)
+  );
+}
+
 function countAdvanced(filters) {
   return (
     (filters.gotra?.length || 0) +
@@ -852,6 +867,7 @@ export function FilterModal({
     ? indiaCityNames
     : (lazyIndiaCities.length ? lazyIndiaCities : indianCities);
 
+  const basicCount = countBasic(filters);
   const advancedCount = countAdvanced(filters);
 
   const ageNums = useMemo(
@@ -894,10 +910,20 @@ export function FilterModal({
                 <h2 className={`text-[1.35rem] sm:text-[1.55rem] font-bold leading-tight ${textHeading}`}>
                   Filter for what matters
                 </h2>
-                <p className={`text-sm ${textMuted} mt-1`}>
-                  {typeof totalCount === 'number'
-                    ? `${totalCount} profiles match right now`
-                    : 'Narrow your search'}
+                <p className={`text-sm mt-1 ${
+                  typeof totalCount === 'number' && totalCount === 0
+                    ? 'text-[#B45309] dark:text-[#FBBF24]'
+                    : typeof totalCount === 'number' && totalCount <= 3
+                      ? 'text-[#B45309] dark:text-[#FBBF24]'
+                      : textMuted
+                }`}>
+                  {typeof totalCount !== 'number'
+                    ? 'Narrow your search'
+                    : totalCount === 0
+                      ? 'No profiles match right now — loosen something'
+                      : totalCount <= 3
+                        ? `Only ${totalCount} profile${totalCount === 1 ? '' : 's'} match — try loosening a filter`
+                        : `${totalCount} profiles match right now`}
                 </p>
               </div>
               <button
@@ -931,6 +957,11 @@ export function FilterModal({
                 }`}
               >
                 {t.label}
+                {t.id === 'basic' && basicCount > 0 ? (
+                  <span className="ml-1.5 inline-flex min-w-[1.25rem] h-5 px-1 items-center justify-center rounded-full bg-[#6B1428] text-white text-[11px]">
+                    {basicCount}
+                  </span>
+                ) : null}
                 {t.id === 'advanced' && advancedCount > 0 ? (
                   <span className="ml-1.5 inline-flex min-w-[1.25rem] h-5 px-1 items-center justify-center rounded-full bg-[#6B1428] text-white text-[11px]">
                     {advancedCount}
@@ -1179,6 +1210,15 @@ export function FilterModal({
           </div>
 
           <div className={`shrink-0 px-5 py-3 sm:py-4 border-t ${shellBorder} bg-[#FBF7F2] dark:bg-[#1c1f2e] space-y-3`}>
+          {typeof totalCount === 'number' && totalCount <= 3 && !isFiltersEmpty(filters) ? (
+            <div className="rounded-2xl border border-[#E8C9A0] bg-[#FFF8EE] dark:bg-[#2a2418] dark:border-[#5a4a30] px-3.5 py-2.5">
+              <p className={`text-xs leading-snug ${textHeading}`}>
+                {totalCount === 0
+                  ? 'Very tight filters — clear a few fields so people can show up.'
+                  : 'Few matches left in this pool. Loosen age, city, or gotra if the list feels empty.'}
+              </p>
+            </div>
+          ) : null}
           <label
               className={`flex items-start gap-3 rounded-2xl border-2 px-4 py-3 sm:py-3.5 transition-colors ${
               isFiltersEmpty(filters)
@@ -1219,7 +1259,9 @@ export function FilterModal({
                 {busy
                   ? 'Updating…'
                   : typeof totalCount === 'number'
-                    ? `Show ${totalCount} matches`
+                    ? totalCount === 0
+                      ? 'Show anyway'
+                      : `Show ${totalCount} matches`
                     : 'Show matches'}
               </button>
             </div>
