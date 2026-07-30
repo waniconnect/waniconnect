@@ -2,6 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuthContext } from '../../context/AuthContext';
 import { isAllowedMobileAppDevice } from '../utils/deviceAccess';
 import { MobileAppOnlyScreen } from './MobileAppOnlyScreen';
+import { AppHistoryGuard } from '../common/AppHistoryGuard';
 
 const DESKTOP_CONSOLE_ROLES = new Set(['ADMIN', 'STAFF', 'COMMUNITY_MANAGER']);
 
@@ -45,5 +46,10 @@ export function PrivateRoute() {
     return <MobileAppOnlyScreen variant="app" />;
   }
 
-  return <Outlet />;
+  return (
+    <>
+      <AppHistoryGuard />
+      <Outlet />
+    </>
+  );
 }
