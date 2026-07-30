@@ -47,19 +47,20 @@ function createFakeHistory(initialPath = '/home') {
   };
 }
 
-/** leaveDrillIn: pop, replace tip, push to discard forward drill-in. */
+/** leaveDrillIn: pop, replace tip, push (hash bump) to discard forward. */
 function simulateLeaveDrillInDiscardForward() {
   const h = createFakeHistory('/home');
   h.replace('/profile/me/view');
   h.push('/settings');
   h.go(-1); // → Candidate; Settings in forward
   h.replace('/matches'); // tip Matches; Settings still forward
-  h.push('/matches'); // discard-forward
+  h.push('/matches#wani-discard'); // discard-forward (URL must change for WebKit)
+  h.replace('/matches');
   return {
     finalStack: h.stack,
     finalPath: h.path,
     forward: h.forward,
-    settingsStillInStack: h.stack.includes('/settings'),
+    settingsStillInStack: h.stack.some((p) => p.includes('settings')),
     edgeSwipeBackWouldReveal: h.stack[h.index - 1] || null,
   };
 }

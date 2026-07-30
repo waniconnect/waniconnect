@@ -262,27 +262,40 @@ async function leaveDrillInForTab(navigate, to) {
 
   await Promise.resolve();
 
-  // Drop abandoned drill-in from forward (proven dump: pop+replace left
-  // Notifications at idx 1 while tip was Home at idx 0).
+  // Product rule: after intentional tab-bar leave, abandoned Settings /
+  // Notifications must not be reachable by Safari gestures. pop+replace leaves
+  // them in *forward*; only a new history entry truncates forward. A same-URL
+  // push is unreliable on WebKit — bump with a transient hash, then replace
+  // clean so the tip URL stays the tab root.
   let canGoForward = false;
   try {
     canGoForward = window.navigation?.canGoForward === true;
   } catch {
     // ignore
   }
+  // iOS often has no Navigation API; if we popped a drill-in, assume forward junk.
   if (popped > 0 || canGoForward) {
     histSnap('before-discard-forward', { destination: to, popped, canGoForward });
     tagNav(`leaveDrillInForTab:discard-forward→${to}`);
-    navigate(to, {
-      replace: false,
-      state: { ...TAB_LOCATION_STATE, __waniDiscardForward: true },
-    });
+    navigate(
+      { pathname: to, hash: '#wani-discard' },
+      { replace: false, state: { ...TAB_LOCATION_STATE, __waniDiscardForward: true } },
+    );
+    await Promise.resolve();
+    navigate(to, { replace: true, state: TAB_LOCATION_STATE });
     await Promise.resolve();
   }
 
+  let canGoForwardAfter = false;
+  try {
+    canGoForwardAfter = window.navigation?.canGoForward === true;
+  } catch {
+    // ignore
+  }
   histSnap('after-replace', {
     destination: to,
     popped,
+    canGoForwardAfter,
     finalPathname: normalizeAppPath(
       typeof window !== 'undefined' ? window.location.pathname : '',
     ),
