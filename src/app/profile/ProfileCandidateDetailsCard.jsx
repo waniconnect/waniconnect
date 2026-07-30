@@ -9,13 +9,13 @@ function DetailRow({ label, value, tone = 'default' }) {
       ? 'text-[11px] font-semibold uppercase tracking-wide text-[#7A5C20] dark:text-[#C4A882] mb-0.5'
       : tone === 'lineage'
         ? 'text-[11px] font-semibold uppercase tracking-wide text-[#6B1428] dark:text-[#E8D5A3] mb-0.5'
-        : 'text-xs font-medium text-[#9CA3AF] mb-0.5';
+        : 'text-xs font-medium text-[#9CA3AF] dark:text-[#A8A8A8] mb-0.5';
   const valueClass =
     tone === 'birth'
-      ? 'text-[1.05rem] font-semibold text-[#4A0D1C] dark:text-[#e8e9f3] leading-snug break-words'
+      ? 'text-[1.05rem] font-semibold text-[#4A0D1C] dark:text-[#FAFAFA] leading-snug break-words'
       : tone === 'lineage'
         ? 'text-[1.05rem] font-semibold text-[#6B1428] dark:text-[#E8D5A3] leading-snug break-words'
-        : 'text-base font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] leading-snug break-words';
+        : 'text-base font-semibold text-[#1A1A1A] dark:text-[#FAFAFA] leading-snug break-words';
 
   return (
     <div className="min-w-0">
@@ -30,17 +30,17 @@ function DetailGroup({ title, tone, children, empty }) {
 
   const shell =
     tone === 'birth'
-      ? 'rounded-2xl border border-[#E8D5A380] dark:border-[#3d4460] bg-[#F7EFE6] dark:bg-[#1c1f2e]/60 p-3.5 sm:p-4'
+      ? 'rounded-2xl border border-[#E8D5A380] dark:border-[#3F3F3F] bg-[#F7EFE6] dark:bg-[#121212] p-3.5 sm:p-4'
       : tone === 'lineage'
         ? 'rounded-2xl border border-[#6B142825] dark:border-[#E8D5A340] bg-[#6B142808] dark:bg-[#E8D5A312] p-3.5 sm:p-4'
-        : 'rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#1c1f2e]/40 p-3.5 sm:p-4';
+        : 'rounded-2xl border border-[#E8DDD4] dark:border-[#3F3F3F] bg-[#F7EFE6] dark:bg-[#121212] p-3.5 sm:p-4';
 
   const titleClass =
     tone === 'birth'
       ? 'text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7A5C20] dark:text-[#C4A882] mb-3'
       : tone === 'lineage'
         ? 'text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6B1428] dark:text-[#E8D5A3] mb-3'
-        : 'text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9CA3AF] mb-3';
+        : 'text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9CA3AF] dark:text-[#A8A8A8] mb-3';
 
   return (
     <div className={shell}>
@@ -90,7 +90,7 @@ export function ProfileCandidateDetailsCard({
       id={id}
       data-story-prompt="candidate-details"
       data-profile-section="about"
-      className="rounded-[28px] border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] p-5 sm:p-6 shadow-[0px_2px_16px_rgba(107,20,40,0.05)] scroll-mt-24"
+      className="rounded-[28px] border border-[#E8DDD4] dark:border-[#3F3F3F] bg-[#FDF8F3] dark:bg-[#1A1A1A] p-5 sm:p-6 shadow-[0px_2px_16px_rgba(107,20,40,0.05)] scroll-mt-24"
     >
       <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9CA3AF] mb-4">
         Candidate details
@@ -127,7 +127,7 @@ export function ProfileCandidateDetailsCard({
           </DetailGroup>
         </div>
       ) : (
-        <p className="text-base font-medium text-[#6B7280] dark:text-[#9CA3AF]">
+        <p className="text-base font-medium text-muted-foreground">
           Birth and personal details have not been added yet.
         </p>
       )}

@@ -12,8 +12,8 @@ export const BIODATA_REVIEW_STEPS = [
   { id: 3, label: 'Family', short: 'Family' },
 ];
 
-const inputCls = 'min-h-11 w-full rounded-xl border border-[#DCCFC5] bg-white px-3 py-2.5 text-[15px] text-[#1A1A1A] outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 dark:border-[#3a3d5c] dark:bg-[#202334] dark:text-[#e8e9f3]';
-const inputDenseCls = 'min-h-10 w-full rounded-lg border border-[#DCCFC5] bg-white px-2.5 py-2 text-[15px] text-[#1A1A1A] outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 dark:border-[#3a3d5c] dark:bg-[#202334] dark:text-[#e8e9f3]';
+const inputCls = 'min-h-11 w-full rounded-xl border border-[#DCCFC5] bg-white px-3 py-2.5 text-[15px] text-[#1A1A1A] outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 dark:border-border dark:bg-card dark:text-foreground';
+const inputDenseCls = 'min-h-10 w-full rounded-lg border border-[#DCCFC5] bg-white px-2.5 py-2 text-[15px] text-[#1A1A1A] outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 dark:border-border dark:bg-card dark:text-foreground';
 
 const RELATIVE_SECTION_META = [
   { category: 'KAKA', title: 'Kaka (Paternal Uncle)', short: 'Kaka' },
@@ -363,7 +363,7 @@ function ToggleSwitch({ enabled, onToggle, label }) {
       aria-label={label}
       onClick={onToggle}
       className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors ${
-        enabled ? 'bg-[#6B1428]' : 'bg-[#D1D5DB] dark:bg-[#3a3d5c]'
+        enabled ? 'bg-[#6B1428]' : 'bg-[#D1D5DB] dark:bg-elevated'
       }`}
     >
       <span
@@ -436,7 +436,7 @@ function FieldControl({ proposal, value, onChange, onLocationChange, compact = f
             className={`min-h-10 rounded-lg border px-3 text-sm font-semibold ${
               value === option
                 ? 'border-[#6B1428] bg-[#F8ECEF] text-[#6B1428] dark:text-[#E8D5A3]'
-                : 'border-[#D1D5DB] text-[#6B7280] dark:border-[#3a3d5c]'
+                : 'border-[#D1D5DB] text-[#6B7280] dark:border-border'
             }`}
           >
             {optionLabel(option)}
@@ -503,7 +503,7 @@ function FieldControl({ proposal, value, onChange, onLocationChange, compact = f
             className={`min-h-9 rounded-full border px-3 text-xs font-semibold ${
               selectedOptions.has(option)
                 ? 'border-[#6B1428] bg-[#6B1428] text-white'
-                : 'border-[#D1D5DB] text-[#6B7280] dark:border-[#3a3d5c]'
+                : 'border-[#D1D5DB] text-[#6B7280] dark:border-border'
             }`}
           >
             {selectedOptions.has(option) && <Check className="mr-1 inline size-3" />}
@@ -634,11 +634,11 @@ function DetectedField({ proposal, selected, value, onToggle, onChange, onLocati
   }
 
   return (
-    <div className={`rounded-2xl border p-4 ${selected ? 'border-[#6B1428]/35 bg-white dark:border-[#E8D5A340] dark:bg-[#1c1f2e]' : 'border-[#E5E7EB] bg-[#FAF7F4] dark:border-[#2d3148] dark:bg-[#181b27]'}`}>
+    <div className={`rounded-2xl border p-4 ${selected ? 'border-[#6B1428]/35 bg-white dark:border-[#E8D5A340] dark:bg-card' : 'border-[#E5E7EB] bg-[#FAF7F4] dark:border-border dark:bg-card'}`}>
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <label className="text-sm font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">{label}</label>
+            <label className="text-sm font-bold text-foreground">{label}</label>
             {changed && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[#F8ECEF] px-2 py-0.5 text-[10px] font-bold text-[#8B2540] dark:bg-[#2a1d26] dark:text-[#E8D5A3]">
                 <Sparkles className="size-3" /> Detected
@@ -682,12 +682,12 @@ function DetectedField({ proposal, selected, value, onToggle, onChange, onLocati
 function ExistingRows({ rows, label }) {
   if (!rows?.length) return null;
   return (
-    <div className="mb-3 rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] p-3 dark:border-[#2d3148] dark:bg-[#181b27]">
+    <div className="mb-3 rounded-2xl border border-[#E5E7EB] bg-[#FAFAFA] p-3 dark:border-border dark:bg-card">
       <p className="text-xs font-bold uppercase tracking-wide text-[#6B7280]">Already in your profile</p>
       <div className="mt-2 grid gap-2 sm:grid-cols-2">
         {rows.map((row, index) => (
-          <div key={row.id || index} className="rounded-xl bg-white p-3 text-sm dark:bg-[#202334]">
-            <p className="font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">
+          <div key={row.id || index} className="rounded-xl bg-white p-3 text-sm dark:bg-card">
+            <p className="font-semibold text-foreground">
               {row.degreeType || row.designation || row.businessName || row.name || row.label || row.source || `${label} ${index + 1}`}
             </p>
             <p className="mt-0.5 line-clamp-2 text-xs text-[#6B7280]">
@@ -995,7 +995,7 @@ function PersonBundle({
   );
 
   return (
-    <article className="rounded-2xl border border-[#E8DDD4] bg-white p-2.5 dark:border-[#2d3148] dark:bg-[#181b27]">
+    <article className="rounded-2xl border border-[#E8DDD4] bg-white p-2.5 dark:border-border dark:bg-card">
       <div className={`flex flex-wrap items-center justify-between gap-2 ${expanded ? 'mb-2' : ''}`}>
         <button
           type="button"
@@ -1005,11 +1005,11 @@ function PersonBundle({
         >
           <ChevronDown className={`size-4 shrink-0 text-[#6B1428] transition-transform ${expanded ? 'rotate-180' : ''}`} />
           <span className="min-w-0">
-            <span className="block truncate text-sm font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">{person.title}</span>
+            <span className="block truncate text-sm font-bold text-foreground">{person.title}</span>
             <span className="block text-[11px] text-[#6B7280]">{selectedCount}/{visibleFields.length} kept · {expanded ? 'Hide' : 'Review'}</span>
           </span>
         </button>
-        <label className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FAF7F4] px-2.5 text-[11px] font-semibold text-[#6B5344] dark:border-[#3a3d5c] dark:bg-[#202334]">
+        <label className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#FAF7F4] px-2.5 text-[11px] font-semibold text-[#6B5344] dark:border-border dark:bg-card">
           <input
             type="checkbox"
             checked={allUsableSelected}
@@ -1055,13 +1055,13 @@ function PersonBundle({
       )}
       {renderDenseGrid(coreFields)}
       {isMarried && spouseFields.length > 0 && (
-        <div className="mt-2 border-t border-[#F0E7E0] pt-2 dark:border-[#2d3148]">
+        <div className="mt-2 border-t border-[#F0E7E0] pt-2 dark:border-border">
           <p className="mb-1.5 text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF]">Spouse</p>
           {renderDenseGrid(spouseFields)}
         </div>
       )}
       {isMarried && filFields.length > 0 && (
-        <div className="mt-2 border-t border-[#F0E7E0] pt-2 dark:border-[#2d3148]">
+        <div className="mt-2 border-t border-[#F0E7E0] pt-2 dark:border-border">
           <p className="mb-1.5 text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF]">Father-in-law</p>
           {renderDenseGrid(filFields)}
         </div>
@@ -1100,14 +1100,14 @@ export function BiodataReviewWizard({
 
   return (
     <div>
-      <nav className="mb-4 grid grid-cols-3 gap-1 rounded-2xl bg-[#F8F1ED] p-1 dark:bg-[#252840]" aria-label="Biodata review steps">
+      <nav className="mb-4 grid grid-cols-3 gap-1 rounded-2xl bg-[#F8F1ED] p-1 dark:bg-muted" aria-label="Biodata review steps">
         {BIODATA_REVIEW_STEPS.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => onStepChange(item.id)}
             className={`min-h-10 rounded-xl px-2 text-xs font-bold transition-colors sm:text-sm ${
-              step === item.id ? 'bg-white text-[#6B1428] shadow-sm dark:bg-[#1c1f2e] dark:text-[#E8D5A3]' : 'text-[#6B7280]'
+              step === item.id ? 'bg-white text-[#6B1428] shadow-sm dark:bg-card dark:text-[#E8D5A3]' : 'text-[#6B7280]'
             }`}
           >
             <span className="mr-1 hidden sm:inline">{item.id}.</span>{item.short}
@@ -1118,7 +1118,7 @@ export function BiodataReviewWizard({
       <div className="mb-3 flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#8B2540] dark:text-[#E8D5A3]">Step {step} of {BIODATA_REVIEW_STEPS.length}</p>
-          <h3 className="mt-0.5 text-lg font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">{BIODATA_REVIEW_STEPS[step - 1].label}</h3>
+          <h3 className="mt-0.5 text-lg font-bold text-foreground">{BIODATA_REVIEW_STEPS[step - 1].label}</h3>
         </div>
         <span className="shrink-0 rounded-full bg-green-50 px-2.5 py-1 text-[11px] font-bold text-green-700 dark:bg-green-950/30 dark:text-green-300">{selectedInStep} kept</span>
       </div>
@@ -1200,9 +1200,9 @@ export function BiodataReviewWizard({
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-[#D7C6BA] px-5 py-12 text-center dark:border-[#3a3d5c]">
+          <div className="rounded-2xl border border-dashed border-[#D7C6BA] px-5 py-12 text-center dark:border-border">
             <Check className="mx-auto size-8 text-green-600" />
-            <p className="mt-3 font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">No new family details detected</p>
+            <p className="mt-3 font-bold text-foreground">No new family details detected</p>
             <p className="mt-1 text-sm text-[#6B7280]">Your existing profile information will remain unchanged.</p>
           </div>
         )
@@ -1240,9 +1240,9 @@ export function BiodataReviewWizard({
           ))}
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed border-[#D7C6BA] px-5 py-12 text-center dark:border-[#3a3d5c]">
+        <div className="rounded-2xl border border-dashed border-[#D7C6BA] px-5 py-12 text-center dark:border-border">
           <Check className="mx-auto size-8 text-green-600" />
-          <p className="mt-3 font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">No new details detected in this section</p>
+          <p className="mt-3 font-bold text-foreground">No new details detected in this section</p>
           <p className="mt-1 text-sm text-[#6B7280]">Your existing profile information will remain unchanged.</p>
         </div>
       )}
@@ -1254,15 +1254,15 @@ export function BiodataReviewSummary({ proposals = [], selected, values }) {
   return (
     <div>
       <p className="text-xs font-bold uppercase tracking-wider text-[#8B2540] dark:text-[#E8D5A3]">Final check</p>
-      <h3 className="mt-1 text-xl font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">Ready to update your profile</h3>
+      <h3 className="mt-1 text-xl font-bold text-foreground">Ready to update your profile</h3>
       <p className="mt-1 text-sm text-[#6B7280]">Only the confirmed details below will be saved. You can go back to any section.</p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         {BIODATA_REVIEW_STEPS.map((item) => {
           const fields = proposals.filter((proposal) => proposal.section === item.id && selected.has(proposal.path));
           return (
-            <div key={item.id} className="rounded-2xl border border-[#E5E7EB] p-4 dark:border-[#2d3148]">
+            <div key={item.id} className="rounded-2xl border border-[#E5E7EB] p-4 dark:border-border">
               <div>
-                <p className="font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">{item.label}</p>
+                <p className="font-bold text-foreground">{item.label}</p>
                 <p className="mt-1 text-xs text-[#6B7280]">{fields.length} confirmed {fields.length === 1 ? 'detail' : 'details'}</p>
               </div>
               {fields.length > 0 && (

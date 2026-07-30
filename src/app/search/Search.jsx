@@ -89,17 +89,17 @@ const BRAND_MAROON = '#6B1428';
 const BRAND_MAROON_LIGHT = '#8B2540';
 const PRIMARY_BTN_GRADIENT = `linear-gradient(135deg, ${BRAND_MAROON}, ${BRAND_MAROON_LIGHT})`;
 
-const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
-const surfaceCard = `bg-white dark:bg-[#1c1f2e] border ${shellBorder}`;
-const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
-const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
+const shellBorder = 'border-[#E8DDD4] dark:border-border';
+const surfaceCard = `bg-card border ${shellBorder}`;
+const textHeading = 'text-[#4A0D1C] dark:text-foreground';
+const textBody = 'text-[#7A5C20] dark:text-muted-foreground';
 const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
-const textMuted = 'text-[#6B7280] dark:text-[#8b8fa8]';
-const headerSurface = 'bg-[#F7F3EE] dark:bg-[#141726]';
-const innerWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
-const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]';
+const textMuted = 'text-muted-foreground';
+const headerSurface = 'bg-background';
+const innerWell = 'bg-[#FDF8F3] dark:bg-muted';
+const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-muted';
 const brandChipActive = 'bg-[#6B1428] dark:bg-[#8B2540] text-white border-[#6B1428] dark:border-[#8B2540]';
-const brandChipIdle = `${innerWell} ${textBody} border-[#E8DDD4] dark:border-[#2d3148] hover:border-[#6B1428] dark:hover:border-[#E8D5A3] hover:text-[#6B1428] dark:hover:text-[#E8D5A3]`;
+const brandChipIdle = `${innerWell} ${textBody} border-[#E8DDD4] dark:border-border hover:border-[#6B1428] dark:hover:border-[#E8D5A3] hover:text-[#6B1428] dark:hover:text-[#E8D5A3]`;
 
 /** Compact removable chips — one per filter field (multi-select collapsed). */
 function summarizeMultiSelect(values) {
@@ -854,7 +854,7 @@ export function SearchScreen() {
   };
 
   return (
-    <div className="flex min-h-[100dvh] h-[100dvh] bg-[#F7F3EE] dark:bg-[#141726] overflow-hidden">
+    <div className="flex min-h-[100dvh] h-[100dvh] bg-background overflow-hidden">
       <div className="hidden lg:flex h-full flex-shrink-0">
         <AppSidebar />
       </div>
@@ -881,7 +881,7 @@ export function SearchScreen() {
                     onClick={() => setFeedMode((mode) => (mode === 'For You' ? 'Discover' : 'For You'))}
                     className={
                       feedMode === 'For You'
-                        ? 'min-h-[34px] px-3.5 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 bg-[#1A1A1A] text-white dark:bg-[#e8e9f3] dark:text-[#141726] transition-colors'
+                        ? 'min-h-[34px] px-3.5 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 bg-[#1A1A1A] text-white dark:bg-foreground dark:text-background transition-colors'
                         : 'rounded-full p-[2px] bg-gradient-to-r from-[#FACC15] via-[#EC4899] to-[#A855F7] transition-colors'
                     }
                   >
@@ -891,7 +891,7 @@ export function SearchScreen() {
                         For You
                       </>
                     ) : (
-                      <span className="min-h-[30px] px-3.5 rounded-full bg-white dark:bg-[#1c1f2e] text-[#1A1A1A] dark:text-[#e8e9f3] text-[13px] font-semibold inline-flex items-center gap-1.5">
+                      <span className="min-h-[30px] px-3.5 rounded-full bg-card text-foreground text-[13px] font-semibold inline-flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5" strokeWidth={2.25} aria-hidden="true" />
                         For You
                       </span>
@@ -924,7 +924,7 @@ export function SearchScreen() {
                   }}
                   className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
                     showFilterPanel || (feedMode === 'Discover' && activeFilterCount > 0)
-                      ? 'bg-[#6B1428] text-white dark:bg-[#E8D5A3] dark:text-[#1A1A1A]'
+                      ? 'bg-[#6B1428] text-white dark:bg-[#E8D5A3] dark:text-background'
                       : `${textHeading} hover:bg-black/[0.06] dark:hover:bg-white/10`
                   }`}
                   aria-label="Filters"
@@ -974,7 +974,7 @@ export function SearchScreen() {
                   {visibleFilterChips.map((chip) => (
                     <div
                       key={chip.id}
-                      className={`inline-flex items-center gap-1 h-[34px] pl-2.5 pr-1 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#6B1428]/30 dark:border-[#E8D5A3]/35 text-[12px] font-semibold ${textHeading}`}
+                      className={`inline-flex items-center gap-1 h-[34px] pl-2.5 pr-1 rounded-full bg-card border border-[#6B1428]/30 dark:border-[#E8D5A3]/35 text-[12px] font-semibold ${textHeading}`}
                       style={{ width: 'max-content', maxWidth: '100%' }}
                     >
                       <button
@@ -1000,7 +1000,7 @@ export function SearchScreen() {
                     <button
                       type="button"
                       onClick={() => setFiltersExpanded(true)}
-                      className={`inline-flex items-center justify-center h-[34px] px-2.5 rounded-full border ${shellBorder} text-[12px] font-semibold ${textBrand} bg-white dark:bg-[#1c1f2e]`}
+                      className={`inline-flex items-center justify-center h-[34px] px-2.5 rounded-full border ${shellBorder} text-[12px] font-semibold ${textBrand} bg-card`}
                       style={{ width: 'max-content' }}
                     >
                       +{hiddenFilterChipCount} more
@@ -1056,7 +1056,7 @@ export function SearchScreen() {
                     onClick={() => navigate('/profile/me/edit')}
                     className={
                       hasPartnerPrefs
-                        ? `min-h-[48px] px-6 rounded-full text-sm font-semibold border ${shellBorder} ${textHeading} bg-white dark:bg-[#1c1f2e]`
+                        ? `min-h-[48px] px-6 rounded-full text-sm font-semibold border ${shellBorder} ${textHeading} bg-card`
                         : 'min-h-[48px] px-6 rounded-full text-sm font-semibold text-white'
                     }
                     style={hasPartnerPrefs ? undefined : { background: PRIMARY_BTN_GRADIENT }}
@@ -1082,7 +1082,7 @@ export function SearchScreen() {
                         {activeFilterChips.map((chip) => (
                           <div
                             key={`empty-${chip.id}`}
-                            className={`inline-flex items-center gap-0.5 min-h-[32px] pl-2.5 pr-1 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#6B1428]/30 dark:border-[#E8D5A3]/35 text-[12px] font-semibold ${textHeading}`}
+                            className={`inline-flex items-center gap-0.5 min-h-[32px] pl-2.5 pr-1 rounded-full bg-card border border-[#6B1428]/30 dark:border-[#E8D5A3]/35 text-[12px] font-semibold ${textHeading}`}
                           >
                             <span className="max-w-[9.5rem] truncate py-1">{chip.title || chip.label}</span>
                             <button
@@ -1268,7 +1268,7 @@ export function SearchScreen() {
               className={`relative w-full max-w-lg ${surfaceCard} rounded-t-[24px] sm:rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]`}
             >
               <div className="flex justify-center pb-2 sm:hidden">
-                <span className="w-10 h-1 rounded-full bg-[#D6CBBF] dark:bg-[#4b5168]" />
+                <span className="w-10 h-1 rounded-full bg-[#D6CBBF] dark:bg-elevated" />
               </div>
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div className="min-w-0">
@@ -1290,7 +1290,7 @@ export function SearchScreen() {
                 {filterPreview.values.map((value) => (
                   <li
                     key={String(value)}
-                    className={`flex items-center justify-between gap-3 min-h-[48px] px-3 rounded-xl border ${shellBorder} bg-[#FBF7F2] dark:bg-[#252a3f]`}
+                    className={`flex items-center justify-between gap-3 min-h-[48px] px-3 rounded-xl border ${shellBorder} bg-[#FBF7F2] dark:bg-muted`}
                   >
                     <span className={`text-[15px] font-medium ${textHeading} break-words`}>{value}</span>
                     <button
@@ -1345,7 +1345,7 @@ export function SearchScreen() {
                 <h3 className={`${textHeading} font-semibold text-base`}>Hide this profile?</h3>
                 <button
                   onClick={() => setHideConfirmTarget(null)}
-                  className={`${textBody} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] transition-colors`}
+                  className={`${textBody} hover:text-[#4A0D1C] dark:hover:text-foreground transition-colors`}
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1390,7 +1390,7 @@ export function SearchScreen() {
                 <div className="w-11 h-11 bg-[#FEF2F2] dark:bg-[#3a1f1f] rounded-xl flex items-center justify-center">
                   <LogOut className="w-5 h-5 text-[#EF4444]" />
                 </div>
-                <button onClick={() => setShowLogout(false)} className={`${textBody} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] transition-colors`}>
+                <button onClick={() => setShowLogout(false)} className={`${textBody} hover:text-[#4A0D1C] dark:hover:text-foreground transition-colors`}>
                   <X className="w-5 h-5" />
                 </button>
               </div>

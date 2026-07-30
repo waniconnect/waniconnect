@@ -56,7 +56,7 @@ export function ProfileCompactIdentityHeader({
   return (
     <div className="flex flex-col gap-2.5" data-profile-story-shell="identity-header">
       <div className="flex items-center gap-2 min-w-0">
-        <h2 className="text-[1.65rem] font-bold text-[#1A1A1A] dark:text-[#e8e9f3] leading-tight truncate min-w-0">
+        <h2 className="text-[1.65rem] font-bold text-foreground leading-tight truncate min-w-0">
           {fullName}
           {age != null ? (
             <>
@@ -104,7 +104,7 @@ export function ProfileCompactIdentityHeader({
             className={
               online
                 ? 'bg-[#22C55E14] text-[#166534] dark:bg-[#163227] dark:text-[#86EFAC] border border-[#22C55E]/25'
-                : 'bg-[#F7EFE6] text-[#6B7280] dark:bg-[#2d3148] dark:text-[#9CA3AF] border border-[#E8DDD4] dark:border-[#3d4460]'
+                : 'bg-[#F7EFE6] text-[#6B7280] dark:bg-elevated dark:text-muted-foreground border border-[#E8DDD4] dark:border-border'
             }
             ariaLabel={online ? 'Active now' : `Last active ${presenceText}`}
           >
@@ -118,13 +118,13 @@ export function ProfileCompactIdentityHeader({
       </div>
 
       {roleLine ? (
-        <p className="text-[16px] font-medium text-[#1A1A1A] dark:text-[#e8e9f3] leading-snug">
+        <p className="text-[16px] font-medium text-foreground leading-snug">
           {roleLine}
         </p>
       ) : null}
 
       {workLocation ? (
-        <p className="text-[15px] text-[#4B5563] dark:text-[#9CA3AF] leading-snug flex items-start gap-1.5">
+        <p className="text-[15px] text-[#4B5563] dark:text-muted-foreground leading-snug flex items-start gap-1.5">
           <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <span>{workLocation}</span>
         </p>

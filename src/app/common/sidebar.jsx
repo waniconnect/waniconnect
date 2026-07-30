@@ -29,23 +29,23 @@ export function AppSidebar() {
 
   return (
     <aside
-      className="flex flex-col h-full bg-white dark:bg-[#1c1f2e] border-r border-[#E5E7EB] dark:border-[#2d3148]"
+      className="flex flex-col h-full bg-card border-r border-[#E5E7EB] dark:border-border"
       style={{ width: sidebarOpen ? 256 : 60, transition: 'width 0.25s ease' }}
     >
       {/* Toggle — height aligns with page header for seamless border */}
       <button
         onClick={() => setSidebarOpen((v) => !v)}
-        className="flex items-center gap-3 px-5 h-[57px] box-border border-b border-[#E5E7EB] dark:border-[#2d3148] w-full shrink-0 hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f] transition-colors text-left"
+        className="flex items-center gap-3 px-5 h-[57px] box-border border-b border-[#E5E7EB] dark:border-border w-full shrink-0 hover:bg-[#F8F9FB] dark:hover:bg-muted transition-colors text-left"
       >
         <div className="w-9 h-9 flex items-center justify-center flex-shrink-0">
           {sidebarOpen ? (
-            <Menu className="w-5 h-5 text-[#6B7280] dark:text-[#8b8fa8]" />
+            <Menu className="w-5 h-5 text-muted-foreground" />
           ) : (
             <img src={brandLogoMark} alt="" className="w-7 h-7 object-contain" width={28} height={28} decoding="async" />
           )}
         </div>
         {sidebarOpen && (
-          <span className="font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] text-lg whitespace-nowrap">
+          <span className="font-semibold text-foreground text-lg whitespace-nowrap">
             वाणी Connect
           </span>
         )}
@@ -71,7 +71,7 @@ export function AppSidebar() {
               className={`relative w-full flex items-center gap-3 px-5 py-3 text-sm font-medium transition-colors ${
                 active
                   ? 'bg-[#6B142812] dark:bg-[#6B142830] text-[#6B1428] dark:text-[#E8D5A3]'
-                  : 'text-[#6B7280] dark:text-[#8b8fa8] hover:bg-[#F8F9FB] dark:hover:bg-[#252a3f] hover:text-[#1A1A1A] dark:hover:text-[#e8e9f3]'
+                  : 'text-muted-foreground hover:bg-[#F8F9FB] dark:hover:bg-muted hover:text-[#1A1A1A] dark:hover:text-foreground'
               }`}
             >
               {active && (

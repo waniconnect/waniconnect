@@ -129,7 +129,7 @@ export function AdminAuditLogsScreen() {
         <AdminEmpty title="No matching events" body="Try clearing filters or wait for admin activity." />
       ) : (
         <AdminCard className="overflow-hidden">
-          <ul className="divide-y divide-[#F3F4F6] dark:divide-[#1f2335]">
+          <ul className="divide-y divide-[#F3F4F6] dark:divide-card">
             {logs.map((log) => {
               const reason = log.metadataJson?.reason || log.reason || log.decisionReason;
               return (

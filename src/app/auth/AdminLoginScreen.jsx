@@ -71,14 +71,14 @@ export function AdminLoginScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0f111a] text-[#1A1A1A] dark:text-[#e8e9f3] flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white dark:bg-[#1c1f2e] rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] shadow-sm p-6">
+    <div className="min-h-screen bg-[#F8F9FB] dark:bg-background text-foreground flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-card rounded-2xl border border-[#E5E7EB] dark:border-border shadow-sm p-6">
         <div className="flex items-center gap-3 mb-5">
           <span className="w-10 h-10 rounded-xl bg-[#6C5CE715] text-[#6C5CE7] flex items-center justify-center">
             <ShieldCheck className="w-5 h-5" />
           </span>
           <div>
-            <p className="text-xs uppercase tracking-[0.18em] text-[#6B7280] dark:text-[#8b8fa8]">Admin Portal</p>
+            <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Admin Portal</p>
             <h1 className="text-2xl font-bold">Admin Sign In</h1>
           </div>
         </div>
@@ -93,7 +93,7 @@ export function AdminLoginScreen() {
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder="admin@example.com"
-                className="w-full h-11 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#141726] pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-[#6C5CE7]/30"
+                className="w-full h-11 rounded-xl border border-[#E5E7EB] dark:border-border bg-[#F8F9FB] dark:bg-background pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-[#6C5CE7]/30"
               />
             </div>
           </div>
@@ -107,7 +107,7 @@ export function AdminLoginScreen() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
-                className="w-full h-11 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#141726] pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-[#6C5CE7]/30"
+                className="w-full h-11 rounded-xl border border-[#E5E7EB] dark:border-border bg-[#F8F9FB] dark:bg-background pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-[#6C5CE7]/30"
               />
             </div>
           </div>
@@ -125,7 +125,7 @@ export function AdminLoginScreen() {
           <button
             type="button"
             onClick={() => navigate('/login')}
-            className="w-full h-10 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] text-sm font-medium hover:bg-[#F8F9FB] dark:hover:bg-[#141726]"
+            className="w-full h-10 rounded-xl border border-[#E5E7EB] dark:border-border text-sm font-medium hover:bg-[#F8F9FB] dark:hover:bg-background"
           >
             Go to user login
           </button>

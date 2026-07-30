@@ -17,7 +17,7 @@ function PersonField({ label, value }) {
   return (
     <div className="min-w-0">
       <p className="mb-1 text-xs text-[#9CA3AF]">{label}</p>
-      <p className="break-words text-sm font-medium leading-snug text-[#1A1A1A] dark:text-[#e8e9f3]">
+      <p className="break-words text-sm font-medium leading-snug text-foreground">
         {displayValue(value)}
       </p>
     </div>
@@ -26,7 +26,7 @@ function PersonField({ label, value }) {
 
 function PersonCard({ heading, person, mobileLabel = 'Mobile', status = null }) {
   return (
-    <div className="rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] p-3 dark:border-[#2d3148] dark:bg-[#252a3f]">
+    <div className="rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] p-3 dark:border-border dark:bg-muted">
       <div className="mb-2 flex items-center justify-between gap-2">
         <p className="text-sm text-[#9CA3AF]">{heading}</p>
         {status}
@@ -92,7 +92,7 @@ export function SiblingDetailsCards({ siblings = [], className = '' }) {
                   <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${
                     sibling.isMarried
                       ? 'bg-green-50 text-green-700 dark:bg-[#163227] dark:text-[#86EFAC]'
-                      : 'border border-[#E5E7EB] bg-white text-[#6B7280] dark:border-[#2d3148] dark:bg-[#1c1f2e] dark:text-[#9CA3AF]'
+                      : 'border border-[#E5E7EB] bg-white text-[#6B7280] dark:border-border dark:bg-card dark:text-muted-foreground'
                   }`}>
                     {sibling.isMarried ? 'Married' : 'Unmarried'}
                   </span>

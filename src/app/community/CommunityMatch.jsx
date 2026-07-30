@@ -17,7 +17,7 @@ const BRAND = '#6B1428';
 function FieldRow({ label, a, b }) {
   const same = a != null && b != null && String(a) === String(b);
   return (
-    <div className="grid grid-cols-3 gap-2 py-2 border-b border-[#F1F5F9] dark:border-[#2a2e3d] text-sm">
+    <div className="grid grid-cols-3 gap-2 py-2 border-b border-[#F1F5F9] dark:border-elevated text-sm">
       <p className="text-xs text-[#94A3B8] self-center">{label}</p>
       <p className={`font-medium ${same ? 'text-emerald-700 dark:text-emerald-400' : ''}`}>{a ?? '—'}</p>
       <p className={`font-medium ${same ? 'text-emerald-700 dark:text-emerald-400' : ''}`}>{b ?? '—'}</p>
@@ -100,7 +100,7 @@ export function CommunityMatchScreen() {
   };
 
   return (
-    <div className="w-full space-y-4 text-[#1A1A1A] dark:text-[#E8EAED]">
+    <div className="w-full space-y-4 text-[#1A1A1A] dark:text-foreground">
         <div className="flex flex-wrap gap-2 items-center">
           {['all', 'Male', 'Female'].map((g) => (
             <button
@@ -108,7 +108,7 @@ export function CommunityMatchScreen() {
               type="button"
               onClick={() => setGenderFilter(g)}
               className={`h-8 px-3 rounded-lg text-xs font-semibold ${
-                genderFilter === g ? 'bg-[#6B1428] text-white' : 'border border-[#E8DFD4] dark:border-[#3d4260]'
+                genderFilter === g ? 'bg-[#6B1428] text-white' : 'border border-[#E8DFD4] dark:border-border'
               }`}
             >
               {g === 'all' ? 'All' : g}
@@ -141,7 +141,7 @@ export function CommunityMatchScreen() {
                   className={`text-left rounded-2xl border p-4 transition-colors ${
                     active
                       ? 'border-[#6B1428] bg-[#6B142812] dark:bg-[#E8D5A320]'
-                      : 'border-[#E8DFD4] dark:border-[#2a2e3d] bg-white dark:bg-[#1c1f2e]'
+                      : 'border-[#E8DFD4] dark:border-elevated bg-card'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -173,7 +173,7 @@ export function CommunityMatchScreen() {
         )}
 
         {compare && (
-          <section className="rounded-2xl border border-[#E8DFD4] dark:border-[#2a2e3d] bg-white dark:bg-[#1c1f2e] p-5 shadow-sm">
+          <section className="rounded-2xl border border-[#E8DFD4] dark:border-elevated bg-card p-5 shadow-sm">
             <div className="flex items-center gap-2 mb-3">
               <Sparkles className="w-4 h-4 text-[#6B1428] dark:text-[#E8D5A3]" />
               <h2 className="font-semibold">Side-by-side compare</h2>
@@ -212,7 +212,7 @@ export function CommunityMatchScreen() {
                 onChange={(e) => setNote(e.target.value)}
                 rows={2}
                 placeholder="Optional note for candidates"
-                className="w-full rounded-xl border border-[#E8DFD4] dark:border-[#3d4260] bg-transparent px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-[#E8DFD4] dark:border-border bg-transparent px-3 py-2 text-sm"
               />
               <button
                 type="button"

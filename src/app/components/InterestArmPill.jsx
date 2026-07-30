@@ -68,7 +68,7 @@ export function InterestArmPill({
             fill="none"
             stroke="currentColor"
             strokeWidth={stroke}
-            className="text-[#E8DDD4] dark:text-[#2d3148]"
+            className="text-[#E8DDD4] dark:text-border"
             opacity={0.9}
           />
           <motion.rect

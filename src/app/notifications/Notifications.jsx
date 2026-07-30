@@ -34,15 +34,15 @@ import {
   resolveNotificationDestination,
 } from './notificationUtils';
 
-const pageBg = 'bg-[#FBF7F2] dark:bg-[#141726]';
-const headerSurface = 'bg-[#FBF7F2]/95 dark:bg-[#141726]/95 backdrop-blur-md';
-const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
-const surface = 'bg-white dark:bg-[#1c1f2e]';
-const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
-const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
-const textMuted = 'text-[#9A8470] dark:text-[#6b7280]';
+const pageBg = 'bg-[#FBF7F2] dark:bg-background';
+const headerSurface = 'bg-[#FBF7F2]/95 dark:bg-background/95 backdrop-blur-md';
+const shellBorder = 'border-[#E8DDD4] dark:border-border';
+const surface = 'bg-card';
+const textHeading = 'text-[#4A0D1C] dark:text-foreground';
+const textBody = 'text-[#7A5C20] dark:text-muted-foreground';
+const textMuted = 'text-[#9A8470] dark:text-muted-foreground';
 const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
-const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]';
+const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-muted';
 
 export function NotificationsScreen() {
   const navigate = useNavigate();
@@ -264,7 +264,7 @@ export function NotificationsScreen() {
                   <p className={`text-[11px] font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>
                     {group.date}
                   </p>
-                  <div className={`rounded-2xl border ${shellBorder} ${surface} overflow-hidden divide-y divide-[#E8DDD4] dark:divide-[#2d3148]`}>
+                  <div className={`rounded-2xl border ${shellBorder} ${surface} overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
                     <AnimatePresence initial={false}>
                       {group.items.map((notification, index) => {
                         const visual = getNotificationVisual(notification);
@@ -291,7 +291,7 @@ export function NotificationsScreen() {
                                       className="w-12 h-12 rounded-full object-cover ring-2 ring-[#E8D5A3]/50"
                                     />
                                     <span
-                                      className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full flex items-center justify-center border-2 border-white dark:border-[#1c1f2e]"
+                                      className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full flex items-center justify-center border-2 border-white dark:border-card"
                                       style={{ backgroundColor: visual.color }}
                                     >
                                       <Icon className="w-2.5 h-2.5 text-white" />

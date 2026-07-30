@@ -37,7 +37,7 @@ export function ProfileVerificationRoute() {
 
   if (state.loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FB] dark:bg-[#0f1117]">
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FB] dark:bg-background">
         <div className="h-9 w-9 animate-spin rounded-full border-4 border-[#6B1428] border-t-transparent" />
       </div>
     );

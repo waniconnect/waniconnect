@@ -90,7 +90,7 @@ export function ProfileNextMatchBar({
         }}
       >
         <ChevronUp
-          className={`w-5 h-5 text-[#6B5344] dark:text-[#9CA3AF] mb-2 ${armed && !reducedMotion ? 'animate-bounce' : ''}`}
+          className={`w-5 h-5 text-[#6B5344] dark:text-muted-foreground mb-2 ${armed && !reducedMotion ? 'animate-bounce' : ''}`}
           style={{ opacity: 0.55 + progress * 0.45 }}
           aria-hidden="true"
         />
@@ -102,7 +102,7 @@ export function ProfileNextMatchBar({
           }`}
           aria-hidden={!armed && pullPx <= 24}
         >
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#FDF8F3] dark:bg-[#252a3f] border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_8px_24px_rgba(0,0,0,0.12)] pl-1.5 pr-3.5 py-1.5">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#FDF8F3] dark:bg-muted border border-[#E8DDD4] dark:border-border shadow-[0_8px_24px_rgba(0,0,0,0.12)] pl-1.5 pr-3.5 py-1.5">
             {nextPhotoUrl ? (
               <ImageWithFallback
                 src={nextPhotoUrl}
@@ -114,7 +114,7 @@ export function ProfileNextMatchBar({
                 {initials}
               </span>
             )}
-            <span className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] max-w-[10rem] truncate">
+            <span className="text-sm font-semibold text-foreground max-w-[10rem] truncate">
               {name}
             </span>
           </div>
@@ -130,7 +130,7 @@ export function ProfileNextMatchBar({
             <ImageWithFallback
               src={nextPhotoUrl}
               alt=""
-              className="w-12 h-12 rounded-full object-cover border-2 border-white dark:border-[#1c1f2e] shadow-[0_4px_16px_rgba(0,0,0,0.12)]"
+              className="w-12 h-12 rounded-full object-cover border-2 border-white dark:border-card shadow-[0_4px_16px_rgba(0,0,0,0.12)]"
             />
           ) : (
             <span className="w-12 h-12 rounded-full bg-[#6B1428] text-white text-sm font-semibold inline-flex items-center justify-center shadow-[0_4px_16px_rgba(107,20,40,0.25)]">

@@ -11,7 +11,7 @@ const SCORE_COLOR = (obtained, maximum) => {
 
 function PersonCard({ label, data }) {
   return (
-    <div className='rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f] p-3.5'>
+    <div className='rounded-xl border border-[#E8DDD4] dark:border-border bg-[#F7EFE6] dark:bg-muted p-3.5'>
       <p className='text-[10px] font-semibold text-[#9CA3AF] uppercase tracking-widest mb-1.5'>{label}</p>
       <p className='text-sm font-semibold text-[#1A1A1A] leading-tight'>{data?.firstName || '--'}</p>
       <p className='text-xs text-[#6B7280] mt-1'>
@@ -28,7 +28,7 @@ function PersonCard({ label, data }) {
 function MangalCard({ title, data }) {
   if (!data) {
     return (
-      <div className='rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f] p-3.5'>
+      <div className='rounded-xl border border-[#E8DDD4] dark:border-border bg-[#F7EFE6] dark:bg-muted p-3.5'>
         <p className='text-[10px] font-semibold text-[#9CA3AF] uppercase tracking-widest mb-1.5'>{title}</p>
         <p className='text-xs text-[#9CA3AF]'>Data not available</p>
       </div>
@@ -39,7 +39,7 @@ function MangalCard({ title, data }) {
   const typeLabel = { NONE: 'None', ANSHIK: 'Anshik (Partial)', PURNA: 'Purna (Full)' }[data.mangalDoshaType] ?? data.mangalDoshaType;
 
   return (
-    <div className={`rounded-xl border p-3.5 ${doshaPresent ? 'border-[#FECACA] bg-[#FFF5F5]' : 'border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f]'}`}>
+    <div className={`rounded-xl border p-3.5 ${doshaPresent ? 'border-[#FECACA] bg-[#FFF5F5]' : 'border-[#E8DDD4] dark:border-border bg-[#F7EFE6] dark:bg-muted'}`}>
       <div className='flex items-center justify-between mb-2'>
         <p className='text-[10px] font-semibold text-[#9CA3AF] uppercase tracking-widest'>{title}</p>
         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${doshaPresent ? 'bg-[#FEE2E2] text-[#DC2626]' : 'bg-[#DCFCE7] text-[#16A34A]'}`}>
@@ -77,14 +77,14 @@ function LoadingSkeleton() {
   return (
     <div className='space-y-3 animate-pulse'>
       <div className='grid grid-cols-2 gap-3'>
-        <div className='h-20 rounded-xl bg-[#F7EFE6] dark:bg-[#252a3f]' />
-        <div className='h-20 rounded-xl bg-[#F7EFE6] dark:bg-[#252a3f]' />
+        <div className='h-20 rounded-xl bg-[#F7EFE6] dark:bg-muted' />
+        <div className='h-20 rounded-xl bg-[#F7EFE6] dark:bg-muted' />
       </div>
-      <div className='h-52 rounded-xl bg-[#F7EFE6] dark:bg-[#252a3f]' />
-      <div className='h-14 rounded-xl bg-[#F7EFE6] dark:bg-[#252a3f]' />
+      <div className='h-52 rounded-xl bg-[#F7EFE6] dark:bg-muted' />
+      <div className='h-14 rounded-xl bg-[#F7EFE6] dark:bg-muted' />
       <div className='grid grid-cols-2 gap-3'>
-        <div className='h-24 rounded-xl bg-[#F7EFE6] dark:bg-[#252a3f]' />
-        <div className='h-24 rounded-xl bg-[#F7EFE6] dark:bg-[#252a3f]' />
+        <div className='h-24 rounded-xl bg-[#F7EFE6] dark:bg-muted' />
+        <div className='h-24 rounded-xl bg-[#F7EFE6] dark:bg-muted' />
       </div>
     </div>
   );
@@ -138,7 +138,7 @@ export function KundaliMilanSection({
             <button
               type="button"
               onClick={onOpenBirthChart}
-              className="w-full min-h-[40px] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] px-4 py-2.5 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] hover:bg-[#6B142812] transition-colors"
+              className="w-full min-h-[40px] rounded-xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted px-4 py-2.5 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] hover:bg-[#6B142812] transition-colors"
             >
               View birth chart details →
             </button>
@@ -153,7 +153,7 @@ export function KundaliMilanSection({
           <button
             type="button"
             onClick={() => setTableOpen((v) => !v)}
-            className="w-full min-h-[40px] flex items-center justify-between gap-2 rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f] px-4 py-2.5 text-sm font-semibold text-[#374151] dark:text-[#b8bcd0]"
+            className="w-full min-h-[40px] flex items-center justify-between gap-2 rounded-xl border border-[#E8DDD4] dark:border-border bg-[#F7EFE6] dark:bg-muted px-4 py-2.5 text-sm font-semibold text-[#374151] dark:text-muted-foreground"
             aria-expanded={tableOpen}
           >
             <span>{tableOpen ? 'Hide full guna breakdown' : 'Show full guna breakdown'}</span>
@@ -162,10 +162,10 @@ export function KundaliMilanSection({
 
           {tableOpen ? (
             <>
-              <div className='overflow-x-auto rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]'>
+              <div className='overflow-x-auto rounded-xl border border-[#E8DDD4] dark:border-border'>
                 <table className='w-full min-w-[600px] text-xs'>
                   <thead>
-                    <tr className='bg-[#F7EFE6] dark:bg-[#252a3f] border-b border-[#E8DDD4] dark:border-[#2d3148]'>
+                    <tr className='bg-[#F7EFE6] dark:bg-muted border-b border-[#E8DDD4] dark:border-border'>
                       <th className='px-3 py-2.5 text-left font-semibold text-[#9CA3AF] w-8'>#</th>
                       <th className='px-3 py-2.5 text-left font-semibold text-[#9CA3AF]'>Guna</th>
                       <th className='px-3 py-2.5 text-left font-semibold text-[#9CA3AF]'>Girl</th>
@@ -179,15 +179,15 @@ export function KundaliMilanSection({
                     {(kundali.gunaMilanRows || []).map((row, idx) => (
                       <tr
                         key={row.id}
-                        className={`border-b border-[#E8DDD4] dark:border-[#2d3148] last:border-0 ${idx % 2 === 1 ? 'bg-[#F7EFE6] dark:bg-[#252a3f]' : 'bg-[#FDF8F3] dark:bg-[#1c1f2e]'}`}
+                        className={`border-b border-[#E8DDD4] dark:border-border last:border-0 ${idx % 2 === 1 ? 'bg-[#F7EFE6] dark:bg-muted' : 'bg-[#FDF8F3] dark:bg-card'}`}
                       >
                         <td className='px-3 py-2.5 text-[#9CA3AF]'>{row.id}</td>
-                        <td className='px-3 py-2.5 font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]'>{row.guna}</td>
-                        <td className='px-3 py-2.5 text-[#4B5563] dark:text-[#b8bcd0]'>{row.girl}</td>
-                        <td className='px-3 py-2.5 text-[#4B5563] dark:text-[#b8bcd0]'>{row.boy}</td>
+                        <td className='px-3 py-2.5 font-semibold text-foreground'>{row.guna}</td>
+                        <td className='px-3 py-2.5 text-[#4B5563] dark:text-muted-foreground'>{row.girl}</td>
+                        <td className='px-3 py-2.5 text-[#4B5563] dark:text-muted-foreground'>{row.boy}</td>
                         <td className='px-3 py-2.5 text-center font-semibold text-[#6B1428] dark:text-[#E8D5A3]'>{row.obtainedPoint}</td>
                         <td className='px-3 py-2.5 text-center text-[#9CA3AF]'>{row.maximumPoint}</td>
-                        <td className='px-3 py-2.5 text-[#6B7280] dark:text-[#9CA3AF]'>{row.areaOfLife}</td>
+                        <td className='px-3 py-2.5 text-muted-foreground'>{row.areaOfLife}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -223,7 +223,7 @@ export function KundaliMilanSection({
   }
 
   return (
-    <div className='bg-[#FDF8F3] dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148] rounded-2xl p-5 shadow-[0px_2px_12px_rgba(0,0,0,0.05)]'>
+    <div className='bg-[#FDF8F3] dark:bg-card border border-[#E8DDD4] dark:border-border rounded-2xl p-5 shadow-[0px_2px_12px_rgba(0,0,0,0.05)]'>
       <div className='flex items-center justify-between mb-4'>
         <div className='flex items-center gap-2'>
           <Sparkles className='w-4 h-4 text-[#6C5CE7]' />

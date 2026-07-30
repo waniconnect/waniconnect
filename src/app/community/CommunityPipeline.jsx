@@ -83,7 +83,7 @@ export function CommunityPipelineScreen() {
   };
 
   return (
-    <div className="w-full space-y-4 text-[#1A1A1A] dark:text-[#E8EAED]">
+    <div className="w-full space-y-4 text-[#1A1A1A] dark:text-foreground">
         {loading ? (
           <p className="text-center text-[#94A3B8] py-16">Loading pipeline…</p>
         ) : (
@@ -91,7 +91,7 @@ export function CommunityPipelineScreen() {
             {COLUMNS.map((col) => (
               <div
                 key={col.key}
-                className="min-w-[220px] flex-1 max-w-sm rounded-2xl border border-[#E8DFD4] dark:border-[#2a2e3d] bg-white dark:bg-[#1c1f2e] p-3"
+                className="min-w-[220px] flex-1 max-w-sm rounded-2xl border border-[#E8DFD4] dark:border-elevated bg-card p-3"
               >
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-xs font-bold uppercase tracking-wide text-[#64748B]">{col.label}</p>
@@ -103,7 +103,7 @@ export function CommunityPipelineScreen() {
                   {(columns[col.key] || []).map((card) => (
                     <div
                       key={card.userId}
-                      className="rounded-xl border border-[#E8DFD4] dark:border-[#2a2e3d] p-2.5 space-y-1.5"
+                      className="rounded-xl border border-[#E8DFD4] dark:border-elevated p-2.5 space-y-1.5"
                     >
                       <button
                         type="button"
@@ -144,11 +144,11 @@ export function CommunityPipelineScreen() {
         )}
 
         {team?.orgRole === 'ADMIN' && audit.length > 0 && (
-          <section className="rounded-2xl border border-[#E8DFD4] dark:border-[#2a2e3d] bg-white dark:bg-[#1c1f2e] p-5">
+          <section className="rounded-2xl border border-[#E8DFD4] dark:border-elevated bg-card p-5">
             <h2 className="text-sm font-semibold mb-3">Recent audit log</h2>
             <div className="space-y-1.5 max-h-56 overflow-y-auto text-xs">
               {audit.map((log) => (
-                <div key={log.id} className="flex justify-between gap-2 border-b border-[#F1F5F9] dark:border-[#2a2e3d] py-1.5">
+                <div key={log.id} className="flex justify-between gap-2 border-b border-[#F1F5F9] dark:border-elevated py-1.5">
                   <span>
                     <span className="font-semibold">{log.actor?.fullName || '—'}</span>
                     {' · '}
@@ -167,7 +167,7 @@ export function CommunityPipelineScreen() {
       {assignFor && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={() => setAssignFor(null)} role="presentation">
           <div
-            className="bg-white dark:bg-[#1c1f2e] rounded-2xl p-5 w-full max-w-sm border border-[#E8DFD4] dark:border-[#2a2e3d]"
+            className="bg-card rounded-2xl p-5 w-full max-w-sm border border-[#E8DFD4] dark:border-elevated"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
           >
@@ -175,7 +175,7 @@ export function CommunityPipelineScreen() {
             <p className="text-xs text-[#94A3B8] mb-3">{assignFor.fullName}</p>
             <label className="text-xs font-semibold block mb-1">Staff</label>
             <select
-              className="w-full h-10 rounded-xl border border-[#E8DFD4] dark:border-[#3d4260] bg-transparent px-3 text-sm mb-3"
+              className="w-full h-10 rounded-xl border border-[#E8DFD4] dark:border-border bg-transparent px-3 text-sm mb-3"
               value={assigneeId}
               onChange={(e) => setAssigneeId(e.target.value)}
             >
@@ -186,7 +186,7 @@ export function CommunityPipelineScreen() {
             <label className="text-xs font-semibold block mb-1">Due date (optional)</label>
             <input
               type="date"
-              className="w-full h-10 rounded-xl border border-[#E8DFD4] dark:border-[#3d4260] bg-transparent px-3 text-sm mb-4"
+              className="w-full h-10 rounded-xl border border-[#E8DFD4] dark:border-border bg-transparent px-3 text-sm mb-4"
               value={dueAt}
               onChange={(e) => setDueAt(e.target.value)}
             />

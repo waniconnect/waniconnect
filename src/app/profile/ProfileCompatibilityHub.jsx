@@ -35,7 +35,7 @@ function HubTabBar({ tabs, active, onChange }) {
             className={`flex-shrink-0 min-h-[36px] px-3 rounded-full text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] ${
               selected
                 ? 'bg-[#6B1428] dark:bg-[#E8D5A3] text-white dark:text-[#6B1428]'
-                : 'bg-[#F7EFE6] dark:bg-[#252a3f] text-[#374151] dark:text-[#b8bcd0] border border-[#E8DDD4] dark:border-[#2d3148]'
+                : 'bg-[#F7EFE6] dark:bg-muted text-[#374151] dark:text-muted-foreground border border-[#E8DDD4] dark:border-border'
             }`}
           >
             {tab.label}
@@ -53,7 +53,7 @@ function MatchOverview({
 }) {
   if (!myProfile) {
     return (
-      <p className="text-sm text-[#7A5C20] dark:text-[#8b8fa8]">
+      <p className="text-sm text-[#7A5C20] dark:text-muted-foreground">
         Complete your own profile to see how well you match with this person.
       </p>
     );
@@ -64,9 +64,9 @@ function MatchOverview({
       <ProfileTrustCallout variant="info">
         {TRUST_COMPATIBILITY_PLAIN}
       </ProfileTrustCallout>
-      <div className="rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f] px-4 py-3.5 text-center">
-        <p className="text-sm text-[#7A5C20] dark:text-[#8b8fa8] mb-1">Overall match</p>
-        <p className="text-3xl font-semibold text-[#4A0D1C] dark:text-[#e8e9f3] tabular-nums">
+      <div className="rounded-2xl border border-[#E8DDD4] dark:border-border bg-[#F7EFE6] dark:bg-muted px-4 py-3.5 text-center">
+        <p className="text-sm text-[#7A5C20] dark:text-muted-foreground mb-1">Overall match</p>
+        <p className="text-3xl font-semibold text-[#4A0D1C] dark:text-foreground tabular-nums">
           {compatibility != null ? `${compatibility}% Compatible` : '—'}
         </p>
         <p className="text-xs text-[#9CA3AF] mt-1">
@@ -89,12 +89,12 @@ function MatchOverview({
           return (
             <div key={item.key}>
               <div className="flex justify-between mb-1.5 gap-3">
-                <span className="text-sm text-[#7A5C20] dark:text-[#8b8fa8]">{item.label}</span>
-                <span className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">
+                <span className="text-sm text-[#7A5C20] dark:text-muted-foreground">{item.label}</span>
+                <span className="text-sm font-semibold text-foreground">
                   {known ? `${item.score}%` : 'N/A'}
                 </span>
               </div>
-              <div className="h-2 bg-[#F7EFE6] dark:bg-[#2d3148] rounded-full overflow-hidden">
+              <div className="h-2 bg-[#F7EFE6] dark:bg-elevated rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full"
                   style={{ width: `${known ? item.score : 0}%`, background: barColor }}
@@ -132,12 +132,12 @@ function BloodStatusBlock({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f] px-4 py-3.5">
+      <div className="rounded-2xl border border-[#E8DDD4] dark:border-border bg-[#F7EFE6] dark:bg-muted px-4 py-3.5">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-[#9CA3AF] mb-2">
           Blood Group
         </p>
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <p className="text-2xl font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] tabular-nums">
+          <p className="text-2xl font-semibold text-foreground tabular-nums">
             {bloodGroup || '—'}
           </p>
           <span className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold ${healthBadge?.bg || ''} ${healthBadge?.text || ''}`}>
@@ -246,7 +246,7 @@ export function ProfileCompatibilityHub({
                 <button
                   type="button"
                   onClick={onOpenBirthChart}
-                  className="w-full min-h-[44px] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] px-4 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3]"
+                  className="w-full min-h-[44px] rounded-xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted px-4 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3]"
                 >
                   Open full birth chart section →
                 </button>

@@ -8,24 +8,24 @@ export function AccessDeniedScreen() {
   const deniedPath = location.state?.fromPath || '/admin';
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0f111a] text-[#1A1A1A] dark:text-[#e8e9f3] p-4 sm:p-8">
+    <div className="min-h-screen bg-[#F8F9FB] dark:bg-background text-foreground p-4 sm:p-8">
       <div className="max-w-2xl mx-auto">
         <div className="flex justify-end mb-4">
           <NavbarUtils />
         </div>
 
-        <section className="bg-white dark:bg-[#1c1f2e] rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] p-6 sm:p-8 shadow-sm">
+        <section className="bg-card rounded-2xl border border-[#E5E7EB] dark:border-border p-6 sm:p-8 shadow-sm">
           <div className="w-14 h-14 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center mb-4">
             <ShieldAlert className="w-7 h-7" />
           </div>
 
-          <p className="text-xs uppercase tracking-[0.18em] text-[#6B7280] dark:text-[#8b8fa8]">403 Error</p>
+          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">403 Error</p>
           <h1 className="mt-1 text-2xl sm:text-3xl font-bold">Access Denied</h1>
-          <p className="mt-3 text-sm sm:text-base text-[#6B7280] dark:text-[#8b8fa8]">
+          <p className="mt-3 text-sm sm:text-base text-muted-foreground">
             You are signed in, but your account does not have permission to access this page.
           </p>
 
-          <div className="mt-5 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#141726] px-3 py-2 text-xs sm:text-sm text-[#6B7280] dark:text-[#8b8fa8]">
+          <div className="mt-5 rounded-xl border border-[#E5E7EB] dark:border-border bg-[#F8F9FB] dark:bg-background px-3 py-2 text-xs sm:text-sm text-muted-foreground">
             Attempted path: {deniedPath}
           </div>
 
@@ -38,7 +38,7 @@ export function AccessDeniedScreen() {
             </button>
             <button
               onClick={() => navigate(-1)}
-              className="h-10 px-4 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] text-sm font-medium hover:bg-[#F8F9FB] dark:hover:bg-[#141726] inline-flex items-center gap-2"
+              className="h-10 px-4 rounded-xl border border-[#E5E7EB] dark:border-border text-sm font-medium hover:bg-[#F8F9FB] dark:hover:bg-background inline-flex items-center gap-2"
             >
               <ArrowLeft className="w-4 h-4" />
               Go Back

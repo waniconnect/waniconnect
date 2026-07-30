@@ -527,8 +527,8 @@ export function BiodataImportDialog({
                   <span className="flex size-14 items-center justify-center rounded-2xl bg-red-50 text-red-600 dark:bg-red-950/30">
                     <AlertTriangle className="size-7" />
                   </span>
-                  <h3 className="mt-4 text-lg font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">We could not read this biodata</h3>
-                  <p className="mt-2 max-w-md text-sm text-[#6B7280] dark:text-[#9CA3AF]">{error}</p>
+                  <h3 className="mt-4 text-lg font-bold text-foreground">We could not read this biodata</h3>
+                  <p className="mt-2 max-w-md text-sm text-muted-foreground">{error}</p>
                 </div>
               )}
 
@@ -537,8 +537,8 @@ export function BiodataImportDialog({
                   <span className="flex size-14 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-300">
                     <Check className="size-7" />
                   </span>
-                  <h3 className="mt-4 text-xl font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">Profile updated</h3>
-                  <p className="mt-2 text-sm text-[#6B7280] dark:text-[#9CA3AF]">
+                  <h3 className="mt-4 text-xl font-bold text-foreground">Profile updated</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">
                     Your selected English details have been applied. Please review them once in Edit Profile.
                   </p>
                 </div>
@@ -602,7 +602,7 @@ export function BiodataImportDialog({
                         type="button"
                         onClick={() => setReviewStep((current) => current - 1)}
                         disabled={busy}
-                        className="min-h-11 rounded-xl border border-[#D7C6BA] px-4 text-sm font-semibold text-[#6B7280] dark:border-[#3a3d5c]"
+                        className="min-h-11 rounded-xl border border-[#D7C6BA] px-4 text-sm font-semibold text-[#6B7280] dark:border-border"
                       >
                         Back
                       </button>
@@ -650,7 +650,7 @@ export function BiodataImportDialog({
 }
 
 const IMPORT_BUTTON_VARIANTS = {
-  outline: 'border border-[#6B1428]/35 text-[#6B1428] hover:bg-[#FDF8F3] dark:border-[#E8D5A350] dark:text-[#E8D5A3] dark:hover:bg-[#252840]',
+  outline: 'border border-[#6B1428]/35 text-[#6B1428] hover:bg-[#FDF8F3] dark:border-[#E8D5A350] dark:text-[#E8D5A3] dark:hover:bg-muted',
   primary: 'border border-transparent bg-[#6B1428] text-white hover:opacity-90 dark:bg-[#E8D5A3] dark:text-[#4A0D1C]',
 };
 

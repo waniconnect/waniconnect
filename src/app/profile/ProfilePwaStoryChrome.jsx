@@ -30,7 +30,7 @@ function FabCircleButton({ children, onClick, disabled = false, ariaLabel, class
       disabled={disabled}
       aria-label={ariaLabel}
       style={style}
-      className={`${sizeClass} rounded-full bg-[#FDF8F3]/95 dark:bg-[#1c1f2e]/95 border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_8px_24px_rgba(0,0,0,0.12)] inline-flex items-center justify-center active:scale-95 transition-transform flex-shrink-0 disabled:opacity-50 disabled:active:scale-100 ${className}`}
+      className={`${sizeClass} rounded-full bg-[#FDF8F3]/95 dark:bg-[#121212]/95 border border-[#E8DDD4] dark:border-[#3F3F3F] shadow-[0_8px_24px_rgba(0,0,0,0.12)] inline-flex items-center justify-center active:scale-95 transition-transform flex-shrink-0 disabled:opacity-50 disabled:active:scale-100 ${className}`}
     >
       {children}
     </button>
@@ -94,7 +94,7 @@ function InterestCircleButton({
             fill="none"
             stroke="currentColor"
             strokeWidth={stroke}
-            className="text-[#E8DDD4] dark:text-[#2d3148]"
+            className="text-[#E8DDD4] dark:text-border"
             opacity={arming ? 0.95 : 0.4}
           />
           {arming ? (
@@ -177,7 +177,7 @@ export function ProfilePwaStickyHeader({
     <header
       data-profile-story-shell="sticky-header"
       aria-hidden={!visible}
-      className={`fixed top-0 inset-x-0 z-40 border-b border-[#E8DDD4]/80 dark:border-[#2d3148] px-3 min-h-[60px] box-border flex items-center justify-between shrink-0 pt-[env(safe-area-inset-top)] bg-[#FDF8F3]/95 dark:bg-[#1c1f2e]/95 backdrop-blur-md transition-all duration-200 ${
+      className={`fixed top-0 inset-x-0 z-40 border-b border-[#E8DDD4]/80 dark:border-[#3F3F3F]/80 px-3 min-h-[60px] box-border flex items-center justify-between shrink-0 pt-[env(safe-area-inset-top)] bg-[#FDF8F3]/95 dark:bg-[#000000]/95 backdrop-blur-md transition-all duration-200 ${
         visible
           ? 'opacity-100 translate-y-0 pointer-events-auto'
           : 'opacity-0 -translate-y-full pointer-events-none'
@@ -187,7 +187,7 @@ export function ProfilePwaStickyHeader({
         <button
           type="button"
           onClick={onBack}
-          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
+          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-foreground hover:bg-[#F7EFE6] dark:hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
           aria-label={goBackLabel}
           tabIndex={visible ? 0 : -1}
         >
@@ -196,19 +196,19 @@ export function ProfilePwaStickyHeader({
 
         <div className="min-w-0 flex items-center gap-2.5">
           {avatarUrl ? (
-            <span className="w-10 h-10 rounded-full flex-shrink-0 overflow-hidden border border-[#E8DDD4] dark:border-[#2d3148]">
+            <span className="w-10 h-10 rounded-full flex-shrink-0 overflow-hidden border border-[#E8DDD4] dark:border-border">
               <ImageWithFallback src={avatarUrl} alt="" className="w-full h-full object-cover" />
             </span>
           ) : (
             <span
-              className="w-10 h-10 rounded-full flex-shrink-0 inline-flex items-center justify-center text-sm font-semibold text-[#6B1428] bg-[#F7EFE6] dark:bg-[#252a3f] dark:text-[#E8D5A3]"
+              className="w-10 h-10 rounded-full flex-shrink-0 inline-flex items-center justify-center text-sm font-semibold text-[#6B1428] bg-[#F7EFE6] dark:bg-muted dark:text-[#E8D5A3]"
               aria-hidden="true"
             >
               {initials}
             </span>
           )}
           <div className="min-w-0">
-            <p className="text-[15px] font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] truncate leading-tight flex items-center gap-1.5">
+            <p className="text-[15px] font-semibold text-foreground truncate leading-tight flex items-center gap-1.5">
               <span className="truncate">{fullName}</span>
               {verified ? (
                 <Check className="w-3.5 h-3.5 text-[#6B1428] dark:text-[#E8D5A3] flex-shrink-0" strokeWidth={2.5} aria-label="Verified" />
@@ -220,7 +220,7 @@ export function ProfilePwaStickyHeader({
               ) : null}
             </p>
             {subtitle ? (
-              <p className="text-[12px] font-normal text-[#6B7280] dark:text-[#9CA3AF] truncate leading-tight mt-0.5">
+              <p className="text-[12px] font-normal text-muted-foreground truncate leading-tight mt-0.5">
                 {subtitle}
               </p>
             ) : null}
@@ -249,7 +249,7 @@ export function ProfilePwaStickyHeader({
                 onClick={onSettings}
                 tabIndex={visible ? 0 : -1}
                 aria-label={settingsLabel}
-                className="min-h-[44px] min-w-[44px] rounded-full border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] text-[#374151] dark:text-[#9CA3AF] inline-flex items-center justify-center"
+                className="min-h-[44px] min-w-[44px] rounded-full border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted text-[#374151] dark:text-muted-foreground inline-flex items-center justify-center"
               >
                 <Settings className="w-5 h-5" />
               </button>
@@ -266,7 +266,7 @@ export function ProfilePwaStickyHeader({
               className={`min-h-[44px] min-w-[44px] rounded-full border inline-flex items-center justify-center transition-colors disabled:opacity-50 ${
                 shortlisted
                   ? 'border-[#F59E0B] text-[#F59E0B] bg-[#F59E0B12]'
-                  : 'border-[#E8DDD4] dark:border-[#2d3148] text-[#374151] dark:text-[#9CA3AF] bg-[#FDF8F3] dark:bg-[#252a3f]'
+                  : 'border-[#E8DDD4] dark:border-border text-[#374151] dark:text-muted-foreground bg-[#FDF8F3] dark:bg-muted'
               }`}
             >
               <BookmarkPlus className="w-5 h-5" />
@@ -278,7 +278,7 @@ export function ProfilePwaStickyHeader({
                 disabled={moreDisabled}
                 tabIndex={visible ? 0 : -1}
                 aria-label={moreLabel}
-                className="min-h-[44px] min-w-[44px] rounded-full border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] text-[#374151] dark:text-[#9CA3AF] inline-flex items-center justify-center disabled:opacity-50"
+                className="min-h-[44px] min-w-[44px] rounded-full border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted text-[#374151] dark:text-muted-foreground inline-flex items-center justify-center disabled:opacity-50"
               >
                 <EllipsisVertical className="w-5 h-5" />
               </button>
@@ -422,7 +422,7 @@ export function ProfilePwaFabBar({
                   ? 'border-[#F59E0B]/45 bg-[#FFFBEB]/95 dark:bg-[#2a2114]/95 dark:border-[#F59E0B]/35'
                   : bannerTone === 'accept'
                     ? 'border-[#86EFAC]/55 bg-[#F0FDF4]/95 dark:bg-[#14241a]/95 dark:border-[#22C55E]/35'
-                    : 'border-[#6B1428]/30 bg-[#FDF8F3]/95 dark:bg-[#1c1f2e]/95 dark:border-[#E8D5A3]/30'
+                    : 'border-[#6B1428]/30 bg-[#FDF8F3]/95 dark:bg-[#121212]/95 dark:border-[#E8D5A3]/30'
             }`}
           >
             <span
@@ -466,7 +466,7 @@ export function ProfilePwaFabBar({
                       ? 'text-[#A16207] dark:text-[#E8D5A3]/90'
                       : bannerTone === 'accept'
                         ? 'text-[#15803D] dark:text-[#86EFAC]/90'
-                        : 'text-[#5C4033] dark:text-[#c8c9d8]'
+                        : 'text-[#5C4033] dark:text-muted-foreground'
                 }`}
               >
                 {bannerBody}
@@ -499,7 +499,7 @@ export function ProfilePwaFabBar({
               onClick={onUnhideProfile}
               disabled={hideProfileDisabled}
               ariaLabel="Unhide profile"
-              className="text-[#374151] dark:text-[#9CA3AF]"
+              className="text-[#374151] dark:text-muted-foreground"
             >
               <Eye className={FAB_ACTION_ICON} />
             </FabCircleButton>
@@ -514,7 +514,7 @@ export function ProfilePwaFabBar({
                 arming={isDenying}
                 armKey={interestArm?.armKey || 0}
                 armDurationMs={armDurationMs}
-                className="bg-[#FDF8F3]/95 dark:bg-[#1c1f2e]/95 text-[#B91C1C] border border-[#FECACA] dark:border-[#7f1d1d]/60 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+                className="bg-[#FDF8F3]/95 dark:bg-[#121212]/95 text-[#B91C1C] border border-[#FECACA] dark:border-[#7f1d1d]/60 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
               >
                 <Ban className={FAB_ACTION_ICON} />
               </InterestCircleButton>

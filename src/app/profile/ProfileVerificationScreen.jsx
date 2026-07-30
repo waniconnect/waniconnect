@@ -44,7 +44,7 @@ export function ProfileVerificationScreen() {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F8F9FB] dark:bg-[#0f1117]">
+    <div className="flex h-screen overflow-hidden bg-[#F8F9FB] dark:bg-background">
       <div className="hidden h-full flex-shrink-0 lg:flex"><AppSidebar /></div>
       <div className="flex min-w-0 flex-1 flex-col">
         <AppNavbar title="Profile Verification" />
@@ -54,7 +54,7 @@ export function ProfileVerificationScreen() {
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#9A7229]">
                 Account access
               </p>
-              <h1 className="mt-1 text-2xl font-bold text-[#4A0D1C] dark:text-[#e8e9f3]">
+              <h1 className="mt-1 text-2xl font-bold text-[#4A0D1C] dark:text-foreground">
                 {ready
                   ? 'You are ready to start matching'
                   : approvedWaitingContacts
@@ -63,7 +63,7 @@ export function ProfileVerificationScreen() {
                       ? 'Waiting for admin approval'
                       : 'Verify your profile to start matching'}
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-[#6B7280] dark:text-[#8b8fa8]">
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 {ready
                   ? 'Your contacts and Aadhaar verification are complete.'
                   : approvedWaitingContacts
@@ -88,8 +88,8 @@ export function ProfileVerificationScreen() {
               <ProfileVerificationCard onStatusChange={setStatus} />
             )}
 
-            <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 dark:border-[#2d3148] dark:bg-[#1c1f2e]">
-              <h2 className="font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">
+            <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 dark:border-border dark:bg-card">
+              <h2 className="font-semibold text-foreground">
                 What you can do while waiting
               </h2>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -104,7 +104,7 @@ export function ProfileVerificationScreen() {
                 <button
                   type="button"
                   onClick={() => navigate('/settings')}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] px-4 py-2.5 text-sm font-semibold text-[#4A0D1C] dark:border-[#2d3148] dark:text-[#E8D5A3]"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] px-4 py-2.5 text-sm font-semibold text-[#4A0D1C] dark:border-border dark:text-[#E8D5A3]"
                 >
                   <Settings className="h-4 w-4" />
                   Account settings
@@ -114,7 +114,7 @@ export function ProfileVerificationScreen() {
                 type="button"
                 onClick={refreshStatus}
                 disabled={loading}
-                className="mt-3 min-h-[44px] w-full rounded-xl border border-[#E5E7EB] px-4 py-2.5 text-sm font-semibold text-[#4A0D1C] dark:border-[#2d3148] dark:text-[#E8D5A3]"
+                className="mt-3 min-h-[44px] w-full rounded-xl border border-[#E5E7EB] px-4 py-2.5 text-sm font-semibold text-[#4A0D1C] dark:border-border dark:text-[#E8D5A3]"
               >
                 Refresh verification status
               </button>

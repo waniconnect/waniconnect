@@ -1,11 +1,11 @@
 import { MATCH_LIST_PHOTO_CLASS } from './matchProfileDisplay';
 
-const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
-const surface = 'bg-white dark:bg-[#1c1f2e]';
-const innerWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
+const shellBorder = 'border-[#E8DDD4] dark:border-border';
+const surface = 'bg-card';
+const innerWell = 'bg-[#FDF8F3] dark:bg-muted';
 
-const bone = 'animate-pulse bg-[#E8DDD4] dark:bg-[#2d3148]';
-const boneSoft = 'animate-pulse bg-[#F0E7DE] dark:bg-[#252a3f]';
+const bone = 'animate-pulse bg-[#E8DDD4] dark:bg-elevated';
+const boneSoft = 'animate-pulse bg-[#F0E7DE] dark:bg-muted';
 
 function Bone({ className = '' }) {
   return <div className={`${bone} ${className}`} aria-hidden="true" />;
@@ -153,7 +153,7 @@ export function MatchesOverviewSkeleton() {
 
       <section>
         <SectionTitleSkeleton />
-        <div className={`rounded-2xl border ${shellBorder} ${surface} px-3.5 py-1 divide-y divide-[#F0E7DE] dark:divide-[#2d3148]`}>
+        <div className={`rounded-2xl border ${shellBorder} ${surface} px-3.5 py-1 divide-y divide-[#F0E7DE] dark:divide-border`}>
           <ActivityRowSkeleton />
           <ActivityRowSkeleton />
           <ActivityRowSkeleton />
@@ -166,7 +166,7 @@ export function MatchesOverviewSkeleton() {
 export function MatchesStatusLineSkeleton() {
   return (
     <span
-      className="inline-block h-3 w-28 rounded-md bg-[#E8DDD4] dark:bg-[#2d3148] animate-pulse"
+      className="inline-block h-3 w-28 rounded-md bg-[#E8DDD4] dark:bg-elevated animate-pulse"
       aria-hidden="true"
     />
   );

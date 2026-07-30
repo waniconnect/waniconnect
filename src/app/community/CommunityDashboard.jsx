@@ -46,7 +46,7 @@ const BRAND = '#6B1428';
 const GOLD = '#C4A052';
 function StatCard({ icon: Icon, label, value, color, sub }) {
   return (
-    <div className="rounded-2xl border border-[#E8DFD4] dark:border-[#2a2e3d] bg-white dark:bg-[#1c1f2e] p-4 sm:p-5 shadow-sm">
+    <div className="rounded-2xl border border-[#E8DFD4] dark:border-elevated bg-card p-4 sm:p-5 shadow-sm">
       <div className="flex items-start gap-3">
         <span
           className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
@@ -55,8 +55,8 @@ function StatCard({ icon: Icon, label, value, color, sub }) {
           <Icon className="w-5 h-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs text-[#6B7280] dark:text-[#94A3B8] font-medium truncate">{label}</p>
-          <p className="text-2xl font-bold mt-0.5 text-[#1A1A1A] dark:text-[#F1F5F9] tabular-nums">{value ?? '—'}</p>
+          <p className="text-xs text-muted-foreground font-medium truncate">{label}</p>
+          <p className="text-2xl font-bold mt-0.5 text-[#1A1A1A] dark:text-foreground tabular-nums">{value ?? '—'}</p>
           {sub ? <p className="text-[11px] text-[#94A3B8] mt-0.5">{sub}</p> : null}
         </div>
       </div>
@@ -322,14 +322,14 @@ export function CommunityDashboardScreen() {
     : '';
 
   return (
-    <div className="w-full space-y-5 text-[#1A1A1A] dark:text-[#E8EAED]">
-        <header className="rounded-2xl border border-[#E8DFD4] dark:border-[#2a2e3d] bg-white dark:bg-[#1c1f2e] p-4 sm:p-5 shadow-sm">
+    <div className="w-full space-y-5 text-[#1A1A1A] dark:text-foreground">
+        <header className="rounded-2xl border border-[#E8DFD4] dark:border-elevated bg-card p-4 sm:p-5 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="text-xs font-bold tracking-[0.16em] text-[#6B1428] dark:text-[#E8D5A3] uppercase">
                 {groupName || stats?.groupName || 'Community'}
               </p>
-              <p className="text-sm text-[#64748B] dark:text-[#94A3B8] mt-1 max-w-3xl">
+              <p className="text-sm text-[#64748B] dark:text-muted-foreground mt-1 max-w-3xl">
                 Your referrals stay attributed forever. Network view shows partner communities — contact hidden unless adopted.
               </p>
             </div>
@@ -340,7 +340,7 @@ export function CommunityDashboardScreen() {
                 fetchReferrals();
                 refreshCommunityMeta();
               }}
-              className="h-10 px-3 rounded-xl border border-[#E8DFD4] dark:border-[#3d4260] text-sm font-medium text-[#475569] dark:text-[#CBD5E1] hover:bg-[#FDF8F3] dark:hover:bg-[#252836] inline-flex items-center gap-2 transition-colors shrink-0"
+              className="h-10 px-3 rounded-xl border border-[#E8DFD4] dark:border-border text-sm font-medium text-[#475569] dark:text-muted-foreground hover:bg-[#FDF8F3] dark:hover:bg-elevated inline-flex items-center gap-2 transition-colors shrink-0"
               title="Refresh"
             >
               <RefreshCw className={`w-4 h-4 ${loadingStats || loadingReferrals ? 'animate-spin' : ''}`} />
@@ -410,7 +410,7 @@ export function CommunityDashboardScreen() {
 
         {/* Team + intros */}
         <div className="grid lg:grid-cols-2 gap-3">
-          <section className="rounded-2xl border border-[#E8DFD4] dark:border-[#2a2e3d] bg-white dark:bg-[#1c1f2e] p-5 shadow-sm">
+          <section className="rounded-2xl border border-[#E8DFD4] dark:border-elevated bg-card p-5 shadow-sm">
             <h2 className="text-sm font-semibold mb-2">Team seats</h2>
             <p className="text-xs text-[#94A3B8] mb-3">
               Org role: {team?.orgRole || '…'} · Owner + staff share this CRM
@@ -430,18 +430,18 @@ export function CommunityDashboardScreen() {
               ))}
             </ul>
           </section>
-          <section className="rounded-2xl border border-[#E8DFD4] dark:border-[#2a2e3d] bg-white dark:bg-[#1c1f2e] p-5 shadow-sm">
+          <section className="rounded-2xl border border-[#E8DFD4] dark:border-elevated bg-card p-5 shadow-sm">
             <h2 className="text-sm font-semibold mb-2">Arrange intro</h2>
             <p className="text-xs text-[#94A3B8] mb-3">Paste two profile IDs from Network/All view to arrange an introduction.</p>
             <div className="flex flex-col gap-2">
               <input
-                className="h-9 rounded-lg border border-[#E8DFD4] dark:border-[#3d4260] bg-transparent px-3 text-sm"
+                className="h-9 rounded-lg border border-[#E8DFD4] dark:border-border bg-transparent px-3 text-sm"
                 placeholder="Profile A id"
                 value={introA}
                 onChange={(e) => setIntroA(e.target.value)}
               />
               <input
-                className="h-9 rounded-lg border border-[#E8DFD4] dark:border-[#3d4260] bg-transparent px-3 text-sm"
+                className="h-9 rounded-lg border border-[#E8DFD4] dark:border-border bg-transparent px-3 text-sm"
                 placeholder="Profile B id"
                 value={introB}
                 onChange={(e) => setIntroB(e.target.value)}
@@ -578,8 +578,8 @@ export function CommunityDashboardScreen() {
         )}
 
         {/* Referrals table */}
-        <section id="referrals" className="rounded-2xl border border-[#E8DFD4] dark:border-[#2a2e3d] bg-white dark:bg-[#1c1f2e] shadow-sm overflow-hidden scroll-mt-4">
-          <div className="p-5 border-b border-[#E8DFD4] dark:border-[#2a2e3d]">
+        <section id="referrals" className="rounded-2xl border border-[#E8DFD4] dark:border-elevated bg-card shadow-sm overflow-hidden scroll-mt-4">
+          <div className="p-5 border-b border-[#E8DFD4] dark:border-elevated">
             <div className="flex flex-wrap items-center gap-2 mb-3">
               {['mine', 'network', 'all'].map((s) => (
                 <button
@@ -589,7 +589,7 @@ export function CommunityDashboardScreen() {
                   className={`h-9 px-3 rounded-xl text-xs font-semibold capitalize transition-colors ${
                     scope === s
                       ? 'bg-[#6B1428] text-white'
-                      : 'border border-[#E8DFD4] dark:border-[#3d4260] text-[#475569] dark:text-[#CBD5E1] hover:bg-[#FDF8F3] dark:hover:bg-[#252836]'
+                      : 'border border-[#E8DFD4] dark:border-border text-[#475569] dark:text-muted-foreground hover:bg-[#FDF8F3] dark:hover:bg-elevated'
                   }`}
                 >
                   {s === 'mine' ? 'My referrals' : s === 'network' ? 'Network' : 'All'}
@@ -613,7 +613,7 @@ export function CommunityDashboardScreen() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by name, phone, or email…"
-                  className="w-full h-10 rounded-xl border border-[#E8DFD4] dark:border-[#3d4260] bg-[#FDF8F3] dark:bg-[#141824] pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-[#6B1428]/25 focus:border-[#6B1428]"
+                  className="w-full h-10 rounded-xl border border-[#E8DFD4] dark:border-border bg-[#FDF8F3] dark:bg-background pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-[#6B1428]/25 focus:border-[#6B1428]"
                 />
               </div>
             </div>
@@ -705,7 +705,7 @@ export function CommunityDashboardScreen() {
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-[#FDF8F3] dark:bg-[#141824] text-[#475569] dark:text-[#94A3B8]">
+                <tr className="bg-[#FDF8F3] dark:bg-background text-muted-foreground">
                   <th className="text-left font-semibold px-5 py-3">Name</th>
                   <th className="text-left font-semibold px-5 py-3">Brought by</th>
                   <th className="text-left font-semibold px-5 py-3">Contact</th>
@@ -736,7 +736,7 @@ export function CommunityDashboardScreen() {
                   referrals.map((ref) => {
                     const completion = ref.profileCompletion ?? ref.completion ?? 0;
                     return (
-                      <tr key={ref.id || ref.profileId || ref.userId} className="hover:bg-[#FDF8F3]/70 dark:hover:bg-[#252836]/50 transition-colors">
+                      <tr key={ref.id || ref.profileId || ref.userId} className="hover:bg-[#FDF8F3]/70 dark:hover:bg-elevated/50 transition-colors">
                         <td className="px-5 py-3">
                           <div className="flex items-center gap-2">
                             <span className="font-medium">{ref.fullName || ref.name || '—'}</span>
@@ -763,18 +763,18 @@ export function CommunityDashboardScreen() {
                             <p className="text-xs text-[#94A3B8] italic">Hidden (network)</p>
                           ) : (
                             <>
-                              <p className="text-[#475569] dark:text-[#CBD5E1]">{ref.phone || '—'}</p>
+                              <p className="text-[#475569] dark:text-muted-foreground">{ref.phone || '—'}</p>
                               <p className="text-xs text-[#94A3B8]">{ref.email || '—'}</p>
                             </>
                           )}
                         </td>
                         <td className="px-5 py-3">
-                          <span className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                          <span className="text-[11px] font-medium text-[#64748B] dark:text-muted-foreground">
                             {(ref.crmStatus || 'NEW').replace(/_/g, ' ')}
                           </span>
                           <div className="mt-1"><CommunityTag community={ref.community} /></div>
                         </td>
-                        <td className="px-5 py-3 text-[#475569] dark:text-[#94A3B8]">{formatDate(ref.createdAt || ref.signupDate)}</td>
+                        <td className="px-5 py-3 text-muted-foreground">{formatDate(ref.createdAt || ref.signupDate)}</td>
                         <td className="px-5 py-3">
                           <CompletionBar percent={completion} />
                         </td>

@@ -7,11 +7,11 @@ export const LEGAL_PRIVACY_EMAIL = 'privacy@waniconnect.in';
 export const LEGAL_LEGAL_EMAIL = 'legal@waniconnect.in';
 export const LEGAL_LAST_UPDATED = 'July 31, 2026';
 
-const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
-export const legalSurfaceCard = `bg-white dark:bg-[#1c1f2e] border ${shellBorder}`;
-export const legalTextHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
-export const legalTextBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
-export const legalTextMuted = 'text-[#6B7280] dark:text-[#9CA3AF]';
+const shellBorder = 'border-[#E8DDD4] dark:border-border';
+export const legalSurfaceCard = `bg-card border ${shellBorder}`;
+export const legalTextHeading = 'text-[#4A0D1C] dark:text-foreground';
+export const legalTextBody = 'text-[#7A5C20] dark:text-muted-foreground';
+export const legalTextMuted = 'text-muted-foreground';
 export const legalTextBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
 export const legalLinkClass = `${legalTextBrand} font-semibold hover:underline`;
 
@@ -40,8 +40,8 @@ export function LegalLi({ children }) {
 export function LegalDocShell({ eyebrow = 'Legal', title, children, footer }) {
   const navigate = useNavigate();
   return (
-    <div className="min-h-[100dvh] bg-[#F7F3EE] dark:bg-[#141726]">
-      <header className="sticky top-0 z-10 border-b border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7F3EE]/95 dark:bg-[#141726]/95 backdrop-blur-sm px-4 pt-[max(0.35rem,env(safe-area-inset-top))] pb-3 sm:px-6">
+    <div className="min-h-[100dvh] bg-background">
+      <header className="sticky top-0 z-10 border-b border-[#E8DDD4] dark:border-border bg-[#F7F3EE]/95 dark:bg-background/95 backdrop-blur-sm px-4 pt-[max(0.35rem,env(safe-area-inset-top))] pb-3 sm:px-6">
         <div className="mx-auto flex w-full max-w-3xl items-center gap-3">
           <button
             type="button"

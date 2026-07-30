@@ -22,9 +22,9 @@ const PRIMARY_BTN_GRADIENT = 'linear-gradient(135deg, #6B1428, #8B2540)';
 const SWIPE_DISTANCE = 120;
 const SWIPE_VELOCITY = 520;
 
-const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
-const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
-const shellBorder = 'border-[#E5E7EB] dark:border-[#2d3148]';
+const textHeading = 'text-[#4A0D1C] dark:text-foreground';
+const textBody = 'text-[#7A5C20] dark:text-muted-foreground';
+const shellBorder = 'border-[#E5E7EB] dark:border-border';
 
 function CardChips({ match }) {
   const chips = [];
@@ -64,7 +64,7 @@ function DeckCardFace({ match, online, onOpen }) {
   });
 
   return (
-    <div className="absolute inset-0 rounded-[26px] overflow-hidden bg-[#1c1f2e]">
+    <div className="absolute inset-0 rounded-[26px] overflow-hidden bg-[#121212]">
       {canShowPhoto ? (
         match.photo ? (
           <ImageWithFallback src={match.photo} alt={match.name} className="w-full h-full object-cover" />
@@ -330,10 +330,10 @@ export function ProfileSwipeDeck({
       <div className="relative w-full max-w-[400px] flex-1 min-h-0" style={{ perspective: 1000 }}>
         {/* Background cards for depth */}
         {after ? (
-          <div className="absolute inset-x-3 top-3 bottom-3 rounded-[26px] bg-white dark:bg-[#1c1f2e] border border-[#E5E7EB] dark:border-[#2d3148] shadow-sm scale-[0.9] origin-top" />
+          <div className="absolute inset-x-3 top-3 bottom-3 rounded-[26px] bg-card border border-[#E5E7EB] dark:border-border shadow-sm scale-[0.9] origin-top" />
         ) : null}
         {next ? (
-          <div className="absolute inset-x-1.5 top-1.5 bottom-1.5 rounded-[26px] overflow-hidden bg-white dark:bg-[#1c1f2e] border border-[#E5E7EB] dark:border-[#2d3148] shadow-md scale-[0.95] origin-top">
+          <div className="absolute inset-x-1.5 top-1.5 bottom-1.5 rounded-[26px] overflow-hidden bg-card border border-[#E5E7EB] dark:border-border shadow-md scale-[0.95] origin-top">
             <DeckCardFace match={next} online={false} onOpen={() => {}} />
             <div className="absolute inset-0 bg-black/10" />
           </div>
@@ -383,7 +383,7 @@ export function ProfileSwipeDeck({
           onClick={handleUndo}
           disabled={busy || !history.length}
           aria-label="Undo last"
-          className={`w-12 h-12 rounded-full bg-white dark:bg-[#1c1f2e] border ${shellBorder} flex items-center justify-center shadow-sm transition-transform active:scale-90 disabled:opacity-40 text-[#C4A052]`}
+          className={`w-12 h-12 rounded-full bg-card border ${shellBorder} flex items-center justify-center shadow-sm transition-transform active:scale-90 disabled:opacity-40 text-[#C4A052]`}
         >
           <RotateCcw className="w-5 h-5" />
         </button>
@@ -392,7 +392,7 @@ export function ProfileSwipeDeck({
           onClick={() => doAction('pass')}
           disabled={busy}
           aria-label="Pass"
-          className={`w-14 h-14 rounded-full bg-white dark:bg-[#1c1f2e] border ${shellBorder} flex items-center justify-center shadow-md transition-transform active:scale-90 disabled:opacity-50 text-[#6B7280]`}
+          className={`w-14 h-14 rounded-full bg-card border ${shellBorder} flex items-center justify-center shadow-md transition-transform active:scale-90 disabled:opacity-50 text-[#6B7280]`}
         >
           <X className="w-7 h-7" />
         </button>
@@ -411,7 +411,7 @@ export function ProfileSwipeDeck({
           onClick={() => doAction('shortlist')}
           disabled={busy}
           aria-label="Shortlist"
-          className={`w-14 h-14 rounded-full bg-white dark:bg-[#1c1f2e] border ${shellBorder} flex items-center justify-center shadow-md transition-transform active:scale-90 disabled:opacity-50 text-[#F59E0B]`}
+          className={`w-14 h-14 rounded-full bg-card border ${shellBorder} flex items-center justify-center shadow-md transition-transform active:scale-90 disabled:opacity-50 text-[#F59E0B]`}
         >
           <Star className={`w-6 h-6 ${current.shortlisted ? 'fill-[#F59E0B]' : ''}`} />
         </button>
@@ -419,7 +419,7 @@ export function ProfileSwipeDeck({
           type="button"
           onClick={() => onOpenProfile?.(current.id, current.name)}
           aria-label="View full profile"
-          className={`w-12 h-12 rounded-full bg-white dark:bg-[#1c1f2e] border ${shellBorder} flex items-center justify-center shadow-sm transition-transform active:scale-90 text-[#6B1428] dark:text-[#E8D5A3]`}
+          className={`w-12 h-12 rounded-full bg-card border ${shellBorder} flex items-center justify-center shadow-sm transition-transform active:scale-90 text-[#6B1428] dark:text-[#E8D5A3]`}
         >
           <Info className="w-5 h-5" />
         </button>

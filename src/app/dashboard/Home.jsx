@@ -35,13 +35,13 @@ const brandMaroon = '#6B1428';
 const brandMaroonLight = '#8B2540';
 const primaryBtnGradient = `linear-gradient(135deg, ${brandMaroon}, ${brandMaroonLight})`;
 
-const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
-const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
-const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
+const shellBorder = 'border-[#E8DDD4] dark:border-border';
+const textHeading = 'text-[#4A0D1C] dark:text-foreground';
+const textBody = 'text-[#7A5C20] dark:text-muted-foreground';
 const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
-const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]';
-const innerWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
-const pageBg = 'bg-[#FBF7F2] dark:bg-[#141726]';
+const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-muted';
+const innerWell = 'bg-[#FDF8F3] dark:bg-muted';
+const pageBg = 'bg-[#FBF7F2] dark:bg-background';
 const LIST_LIMIT = 8;
 
 function formatViewedAt(value, t) {
@@ -772,7 +772,7 @@ export function HomeScreen() {
         type="button"
         onClick={(event) => handleDenyRequest(event, person)}
         disabled={pendingRequestId === person.profileId}
-        className="w-9 h-9 rounded-full border border-[#E8DDD4] dark:border-[#414861] flex items-center justify-center text-[#9A7229] dark:text-[#8b8fa8] disabled:opacity-50"
+        className="w-9 h-9 rounded-full border border-[#E8DDD4] dark:border-border flex items-center justify-center text-[#9A7229] dark:text-muted-foreground disabled:opacity-50"
         aria-label={t('home.interestRequests.deny')}
       >
         <X className="w-4 h-4" strokeWidth={2.25} />
@@ -840,11 +840,11 @@ export function HomeScreen() {
 
   const renderAiSuggestionCard = (tip) => {
     if (!tip) return null;
-    const cardClass = `w-full text-left rounded-2xl px-4 py-3.5 relative overflow-hidden border border-[#E8D5A3]/70 dark:border-[#C4A052]/25 bg-[#F6EEF4] dark:bg-[#241c2e]`;
+    const cardClass = `w-full text-left rounded-2xl px-4 py-3.5 relative overflow-hidden border border-[#E8D5A3]/70 dark:border-[#C4A052]/25 bg-[#F6EEF4] dark:bg-muted`;
     const titleClass = 'text-sm font-semibold text-[#4A0D1C] dark:text-[#E8D5A3]';
-    const line1Class = 'text-[13px] leading-snug text-[#4A0D1C]/90 dark:text-[#c5c8d8]';
-    const line2Class = 'text-[15px] font-bold leading-snug text-[#4A0D1C] dark:text-[#e8e9f3] mt-0.5';
-    const ctaClass = 'shrink-0 min-h-[34px] px-3.5 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#414861] text-[12px] font-semibold text-[#4A0D1C] dark:text-[#E8D5A3] inline-flex items-center shadow-sm';
+    const line1Class = 'text-[13px] leading-snug text-[#4A0D1C]/90 dark:text-muted-foreground';
+    const line2Class = 'text-[15px] font-bold leading-snug text-[#4A0D1C] dark:text-foreground mt-0.5';
+    const ctaClass = 'shrink-0 min-h-[34px] px-3.5 rounded-full bg-card border border-[#E8DDD4] dark:border-border text-[12px] font-semibold text-[#4A0D1C] dark:text-[#E8D5A3] inline-flex items-center shadow-sm';
 
     const header = (
       <div className="flex items-center justify-between gap-2">
@@ -857,7 +857,7 @@ export function HomeScreen() {
             {t('home.aiSuggestions.title', { defaultValue: 'AI Suggestion' })}
                 </p>
               </div>
-        <ChevronRight className="w-4 h-4 text-[#9CA3AF] dark:text-[#8b8fa8] shrink-0" />
+        <ChevronRight className="w-4 h-4 text-[#9CA3AF] dark:text-muted-foreground shrink-0" />
       </div>
     );
 
@@ -939,7 +939,7 @@ export function HomeScreen() {
                           </div>
 
                           <div
-                className="shrink-0 inline-flex p-1 rounded-[1.15rem] bg-white dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_3px_10px_rgba(61,15,26,0.08)] gap-1"
+                className="shrink-0 inline-flex p-1 rounded-[1.15rem] bg-card border border-[#E8DDD4] dark:border-border shadow-[0_3px_10px_rgba(61,15,26,0.08)] gap-1"
                 role="tablist"
                 aria-label={t('home.modeSwitcher.label', { defaultValue: 'App mode' })}
                           >
@@ -995,7 +995,7 @@ export function HomeScreen() {
             <ProfileVerificationCard />
 
             {showCreatorInviteBanner ? (
-              <div className={`rounded-2xl border ${shellBorder} bg-white dark:bg-[#1c1f2e] p-4`}>
+              <div className={`rounded-2xl border ${shellBorder} bg-card p-4`}>
                 <p className={`text-sm font-semibold ${textHeading}`}>{t('home.creatorInvite.title', { defaultValue: 'Invite pending' })}</p>
                 <p className={`text-sm mt-1 ${textBody}`}>
                   {t('home.creatorInvite.body', {
@@ -1033,7 +1033,7 @@ export function HomeScreen() {
                   <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
-              <div className={`rounded-2xl border ${shellBorder} bg-white dark:bg-[#1c1f2e] px-3 py-4`}>
+              <div className={`rounded-2xl border ${shellBorder} bg-card px-3 py-4`}>
                 <div className="flex items-start justify-between gap-1">
                   {journeySteps.map((step, index) => {
                     const Icon = step.icon;
@@ -1043,7 +1043,7 @@ export function HomeScreen() {
                         {index < journeySteps.length - 1 ? (
                           <span
                             className={`absolute top-[18px] left-[calc(50%+14px)] right-[calc(-50%+14px)] h-px border-t border-dashed ${
-                              step.done ? 'border-[#6B1428]/45 dark:border-[#E8D5A3]/50' : 'border-[#E8DDD4] dark:border-[#414861]'
+                              step.done ? 'border-[#6B1428]/45 dark:border-[#E8D5A3]/50' : 'border-[#E8DDD4] dark:border-border'
                             }`}
                             aria-hidden
                                         />
@@ -1053,8 +1053,8 @@ export function HomeScreen() {
                             step.done
                               ? 'text-white border-transparent'
                               : isNext
-                                ? 'text-[#6B1428] dark:text-[#E8D5A3] border-[#6B1428]/40 dark:border-[#E8D5A3]/40 bg-[#FDF8F3] dark:bg-[#252a3f]'
-                                : `${innerWell} border-[#E8DDD4] dark:border-[#414861] ${textBody}`
+                                ? 'text-[#6B1428] dark:text-[#E8D5A3] border-[#6B1428]/40 dark:border-[#E8D5A3]/40 bg-[#FDF8F3] dark:bg-muted'
+                                : `${innerWell} border-[#E8DDD4] dark:border-border ${textBody}`
                           }`}
                           style={step.done ? { background: primaryBtnGradient } : undefined}
                         >
@@ -1090,9 +1090,9 @@ export function HomeScreen() {
               </div>
 
               {loading ? (
-                <div className="w-full h-[200px] rounded-2xl bg-[#EFE6DC] dark:bg-[#252a3f] animate-pulse" />
+                <div className="w-full h-[200px] rounded-2xl bg-[#EFE6DC] dark:bg-muted animate-pulse" />
               ) : !todayChoice ? (
-                <div className={`rounded-2xl border ${shellBorder} bg-white dark:bg-[#1c1f2e] px-5 py-8 text-center`}>
+                <div className={`rounded-2xl border ${shellBorder} bg-card px-5 py-8 text-center`}>
                   <Heart className={`w-7 h-7 mx-auto mb-2.5 opacity-40 ${textBrand}`} />
                   <p className={`text-sm font-medium ${textHeading}`}>{t('home.noMatches')}</p>
                   <button
@@ -1107,7 +1107,7 @@ export function HomeScreen() {
                 <motion.article
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className={`rounded-2xl border ${shellBorder} bg-white dark:bg-[#1c1f2e] overflow-hidden shadow-[0_8px_22px_rgba(61,15,26,0.06)]`}
+                  className={`rounded-2xl border ${shellBorder} bg-card overflow-hidden shadow-[0_8px_22px_rgba(61,15,26,0.06)]`}
                 >
                   <div className="p-3 flex gap-3.5">
                     <button
@@ -1199,7 +1199,7 @@ export function HomeScreen() {
                                     type="button"
                                     onClick={(event) => handleDenyRequest(event, todayChoice)}
                                     disabled={pendingRequestId === todayChoice.profileId}
-                                    className={`flex-1 h-9 rounded-full text-[12px] font-semibold border border-[#E8DDD4] dark:border-[#414861] ${textBody} disabled:opacity-60`}
+                                    className={`flex-1 h-9 rounded-full text-[12px] font-semibold border border-[#E8DDD4] dark:border-border ${textBody} disabled:opacity-60`}
                                   >
                                     {t('home.interestRequests.deny', { defaultValue: 'Deny' })}
                                   </button>
@@ -1275,7 +1275,7 @@ export function HomeScreen() {
             {aiTip?.kind === 'photos' ? renderAiSuggestionCard(aiTip) : null}
 
             <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className={`rounded-2xl border ${shellBorder} bg-white dark:bg-[#1c1f2e] px-3.5 py-3.5`}>
+              <div className={`rounded-2xl border ${shellBorder} bg-card px-3.5 py-3.5`}>
                 <div className="flex items-start gap-2.5">
                   <span className={`w-8 h-8 rounded-full inline-flex items-center justify-center shrink-0 ${innerWell}`}>
                     <Lightbulb className={`w-4 h-4 ${textBrand}`} />
@@ -1286,7 +1286,7 @@ export function HomeScreen() {
                       </div>
                     </div>
                   </div>
-              <div className={`rounded-2xl border ${shellBorder} bg-white dark:bg-[#1c1f2e] px-3.5 py-3.5`}>
+              <div className={`rounded-2xl border ${shellBorder} bg-card px-3.5 py-3.5`}>
                 <div className="flex items-start gap-2.5">
                   <span className={`w-8 h-8 rounded-full inline-flex items-center justify-center shrink-0 ${innerWell}`}>
                     <TrendingUp className={`w-4 h-4 ${textBrand}`} />
@@ -1432,7 +1432,7 @@ export function HomeScreen() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 24 }}
               transition={{ duration: 0.18 }}
-              className={`bg-white dark:bg-[#1c1f2e] w-full max-w-lg max-h-[82vh] overflow-hidden rounded-t-[1.5rem] sm:rounded-2xl border ${shellBorder}`}
+              className={`bg-card w-full max-w-lg max-h-[82vh] overflow-hidden rounded-t-[1.5rem] sm:rounded-2xl border ${shellBorder}`}
             >
               <div className={`px-5 py-4 border-b ${shellBorder} flex items-center justify-between`}>
                 <h3 className={`font-semibold text-base ${textHeading}`}>{sheetTitle}</h3>
@@ -1451,7 +1451,7 @@ export function HomeScreen() {
                     interestRequests.map((request) => (
                       <div
                         key={`sheet-pending-${request.profileId}`}
-                        className={`flex items-center gap-3 px-4 py-3 border-b border-[#F0E7DE] dark:border-[#2d3148] last:border-0 ${hoverRow} cursor-pointer`}
+                        className={`flex items-center gap-3 px-4 py-3 border-b border-[#F0E7DE] dark:border-border last:border-0 ${hoverRow} cursor-pointer`}
                         onClick={() => openProfile(request.profileId, request.name, interestRequests, 'home-interests')}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
@@ -1491,7 +1491,7 @@ export function HomeScreen() {
                           key={`sheet-visitor-${visitor.profileId || i}`}
                       type="button"
                           onClick={() => openProfile(visitor.profileId, visitor.name, profileVisitors, 'home-visitors')}
-                          className={`w-full flex items-center gap-3 px-4 py-3 text-left border-b border-[#F0E7DE] dark:border-[#2d3148] last:border-0 ${hoverRow}`}
+                          className={`w-full flex items-center gap-3 px-4 py-3 text-left border-b border-[#F0E7DE] dark:border-border last:border-0 ${hoverRow}`}
                         >
                           {canShowPhoto(visitor.photoVisibility, visitor.liked || visitor.shortlisted || visitor.interestSent) && visitor.photo ? (
                             <ImageWithFallback src={visitor.photo} alt={visitor.name} className="w-11 h-11 rounded-xl object-cover" />
@@ -1540,7 +1540,7 @@ export function HomeScreen() {
                     shortlistedProfiles.map((person) => (
                       <div
                         key={`sheet-short-${person.profileId}`}
-                        className={`flex items-center gap-3 px-4 py-3 border-b border-[#F0E7DE] dark:border-[#2d3148] last:border-0 ${hoverRow} cursor-pointer`}
+                        className={`flex items-center gap-3 px-4 py-3 border-b border-[#F0E7DE] dark:border-border last:border-0 ${hoverRow} cursor-pointer`}
                         onClick={() => openProfile(person.profileId, person.name, shortlistedProfiles, 'home-shortlisted')}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
@@ -1578,7 +1578,7 @@ export function HomeScreen() {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className={`bg-white dark:bg-[#1c1f2e] rounded-2xl p-6 w-full max-w-sm border ${shellBorder}`}
+              className={`bg-card rounded-2xl p-6 w-full max-w-sm border ${shellBorder}`}
             >
               <h3 className={`font-semibold text-base mb-1 ${textHeading}`}>{t('home.logout.title')}</h3>
               <p className={`text-sm mb-5 ${textBody}`}>{t('home.logout.message')}</p>

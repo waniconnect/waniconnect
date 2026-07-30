@@ -15,20 +15,20 @@ function EmploymentTimelineItem({ emp, locationLabel, incomeLabel, incomeCaption
   return (
     <li className="relative flex gap-3 min-w-0">
       <div className="flex flex-col items-center flex-shrink-0">
-        <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3] border border-[#E8DDD4] dark:border-[#2d3148]">
+        <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3] border border-[#E8DDD4] dark:border-border">
           <Briefcase className="w-4 h-4" aria-hidden="true" />
         </span>
         {!isLast ? (
-          <span className="w-px flex-1 min-h-[1.25rem] bg-[#E8DDD4] dark:bg-[#2d3148] mt-1" aria-hidden="true" />
+          <span className="w-px flex-1 min-h-[1.25rem] bg-[#E8DDD4] dark:bg-elevated mt-1" aria-hidden="true" />
         ) : null}
       </div>
       <div className={`min-w-0 flex-1 ${isLast ? 'pb-0' : 'pb-5'}`}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-base font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] leading-snug">
+            <p className="text-base font-semibold text-foreground leading-snug">
               {designation}
             </p>
-            <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
+            <p className="text-sm text-muted-foreground mt-0.5">
               {[company, locationLabel].filter(Boolean).join(' · ') || 'Company not specified'}
             </p>
             {employerType ? (
@@ -44,7 +44,7 @@ function EmploymentTimelineItem({ emp, locationLabel, incomeLabel, incomeCaption
             </span>
           ) : null}
         </div>
-        <p className="text-xs font-medium mt-1.5 text-[#6B5344] dark:text-[#9CA3AF]">
+        <p className="text-xs font-medium mt-1.5 text-[#6B5344] dark:text-muted-foreground">
           {isCurrent ? (
             <span className="text-[#10B981]">Current · Now</span>
           ) : (
@@ -86,12 +86,12 @@ export function ProfileCareerTimeline({
     <section
       data-profile-story-shell="career-timeline"
       data-career-timeline="employment"
-      className="rounded-[28px] border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#1c1f2e] p-5 shadow-[0px_2px_12px_rgba(107,20,40,0.04)]"
+      className="rounded-[28px] border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-card p-5 shadow-[0px_2px_12px_rgba(107,20,40,0.04)]"
     >
       <p className="text-xs font-semibold uppercase tracking-wide text-[#9CA3AF] mb-1">
         Experience
       </p>
-      <h3 className="text-xl font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] mb-4 leading-tight">
+      <h3 className="text-xl font-semibold text-foreground mb-4 leading-tight">
         {list.length === 1
           ? '1 role shared'
           : `${list.length} roles shared`}
@@ -124,7 +124,7 @@ export function ProfileCareerTimeline({
           <button
             type="button"
             onClick={() => setExpanded(false)}
-            className="text-sm font-semibold text-[#6B5344] dark:text-[#9CA3AF] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-sm"
+            className="text-sm font-semibold text-[#6B5344] dark:text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-sm"
           >
             Show less
           </button>

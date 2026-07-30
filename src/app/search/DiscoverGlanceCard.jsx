@@ -22,10 +22,10 @@ import {
 const PRIMARY_BTN = 'linear-gradient(135deg, #6B1428, #8B2540)';
 
 const actionCircle =
-  'h-[44px] w-[44px] sm:h-[48px] sm:w-[48px] rounded-full bg-white dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_4px_16px_rgba(0,0,0,0.10)] inline-flex items-center justify-center disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] active:scale-[0.96] transition-transform';
+  'h-[44px] w-[44px] sm:h-[48px] sm:w-[48px] rounded-full bg-card border border-[#E8DDD4] dark:border-border shadow-[0_4px_16px_rgba(0,0,0,0.10)] inline-flex items-center justify-center disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] active:scale-[0.96] transition-transform';
 
 const metaRow =
-  'mt-1 text-[13px] sm:text-[14px] text-[#7A5C20] dark:text-[#8b8fa8] leading-snug flex items-center gap-1.5 min-w-0';
+  'mt-1 text-[13px] sm:text-[14px] text-[#7A5C20] dark:text-muted-foreground leading-snug flex items-center gap-1.5 min-w-0';
 
 /**
  * Discover glance: photo on top, name + age + verification, work/location, action pills.
@@ -120,7 +120,7 @@ export function DiscoverGlanceCard({
       className={
         isHome
           ? 'relative w-full flex flex-col overflow-hidden'
-          : 'relative w-full h-full shrink-0 snap-start snap-always flex flex-col overflow-hidden bg-[#F7F3EE] dark:bg-[#141726] px-4 pt-2 pb-1.5'
+          : 'relative w-full h-full shrink-0 snap-start snap-always flex flex-col overflow-hidden bg-background px-4 pt-2 pb-1.5'
       }
     >
       <button
@@ -128,8 +128,8 @@ export function DiscoverGlanceCard({
         onClick={onOpen}
         className={
           isHome
-            ? 'relative w-full aspect-[4/5] max-h-[340px] overflow-hidden rounded-[20px] bg-[#E8DDD4] dark:bg-[#1c1f2e] shadow-[0_8px_24px_rgba(74,13,28,0.10)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.35)] text-left'
-            : 'relative w-full flex-1 min-h-[160px] overflow-hidden rounded-[22px] bg-[#E8DDD4] dark:bg-[#1c1f2e] shadow-[0_10px_32px_rgba(74,13,28,0.10)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.35)] text-left'
+            ? 'relative w-full aspect-[4/5] max-h-[340px] overflow-hidden rounded-[20px] bg-[#E8DDD4] dark:bg-card shadow-[0_8px_24px_rgba(74,13,28,0.10)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.35)] text-left'
+            : 'relative w-full flex-1 min-h-[160px] overflow-hidden rounded-[22px] bg-[#E8DDD4] dark:bg-card shadow-[0_10px_32px_rgba(74,13,28,0.10)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.35)] text-left'
         }
         aria-label={`Open ${displayName}'s profile`}
       >
@@ -149,7 +149,7 @@ export function DiscoverGlanceCard({
             <p className="text-sm font-semibold text-[#6B5344] dark:text-[#E8D5A3] text-center">
               Photos unlock on mutual interest
             </p>
-            <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8] text-center mt-1">
+            <p className="text-xs text-[#7A5C20] dark:text-muted-foreground text-center mt-1">
               Send interest to see more of {firstName}.
             </p>
           </div>
@@ -199,7 +199,7 @@ export function DiscoverGlanceCard({
       <div className={`shrink-0 ${isHome ? 'mt-3 px-0.5' : 'mt-2.5'}`}>
         <button type="button" onClick={onOpen} className="w-full text-left">
           <div className="flex items-center gap-2 min-w-0">
-            <h2 className={`${isHome ? 'text-[1.25rem] sm:text-[1.4rem]' : 'text-[1.4rem] sm:text-[1.65rem]'} font-semibold text-[#4A0D1C] dark:text-[#e8e9f3] leading-[1.15] tracking-tight truncate min-w-0`}>
+            <h2 className={`${isHome ? 'text-[1.25rem] sm:text-[1.4rem]' : 'text-[1.4rem] sm:text-[1.65rem]'} font-semibold text-[#4A0D1C] dark:text-foreground leading-[1.15] tracking-tight truncate min-w-0`}>
               {displayName}
               {match.age != null ? (
                 <>
@@ -232,7 +232,7 @@ export function DiscoverGlanceCard({
         {workLine ? (
           <p className={metaRow}>
             <Briefcase className="w-3.5 h-3.5 flex-shrink-0 text-[#6B1428] dark:text-[#E8D5A3]" aria-hidden="true" />
-            <span className="truncate text-[#4A0D1C] dark:text-[#e8e9f3] font-medium">{workLine}</span>
+            <span className="truncate text-[#4A0D1C] dark:text-foreground font-medium">{workLine}</span>
           </p>
         ) : null}
 
@@ -256,7 +256,7 @@ export function DiscoverGlanceCard({
             type="button"
             disabled={skipPending}
             onClick={onHide}
-            className="flex-1 min-h-[44px] sm:min-h-[48px] rounded-full text-sm font-semibold border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] text-[#4A0D1C] dark:text-[#e8e9f3] inline-flex items-center justify-center gap-2"
+            className="flex-1 min-h-[44px] sm:min-h-[48px] rounded-full text-sm font-semibold border border-[#E8DDD4] dark:border-border bg-card text-[#4A0D1C] dark:text-foreground inline-flex items-center justify-center gap-2"
           >
             <Eye className="w-5 h-5" />
             Unhide profile
@@ -268,7 +268,7 @@ export function DiscoverGlanceCard({
               disabled={skipPending || armed}
               onClick={onHide}
               aria-label="Hide profile"
-              className={`${actionCircle} text-[#6B7280] dark:text-[#9CA3AF] flex-shrink-0`}
+              className={`${actionCircle} text-muted-foreground flex-shrink-0`}
             >
               <X className="w-5 h-5" strokeWidth={2} />
             </button>
@@ -298,7 +298,7 @@ export function DiscoverGlanceCard({
                     armDurationMs={INTEREST_ARM_MS}
                     grow={false}
                     ariaLabel={denyArming ? 'Denying interest… tap to cancel' : 'Deny interest'}
-                    className="min-w-[5.25rem] px-3.5 bg-white dark:bg-[#1c1f2e] border border-[#FECACA] dark:border-[#7f1d1d]/60 text-[#B91C1C]"
+                    className="min-w-[5.25rem] px-3.5 bg-card border border-[#FECACA] dark:border-[#7f1d1d]/60 text-[#B91C1C]"
                   >
                     <Ban className="w-[18px] h-[18px]" strokeWidth={2} />
                     Deny
@@ -363,11 +363,11 @@ export function DiscoverGlanceCard({
       </div>
 
       {isHome ? null : total > 1 && index < total - 1 ? (
-        <p className="shrink-0 mt-1.5 mb-0.5 text-center text-[11px] font-medium text-[#9CA3AF] dark:text-[#6b7280]">
+        <p className="shrink-0 mt-1.5 mb-0.5 text-center text-[11px] font-medium text-[#9CA3AF] dark:text-muted-foreground">
           Scroll for next person
         </p>
       ) : !isHome && total > 1 ? (
-        <p className="shrink-0 mt-1.5 mb-0.5 text-center text-[11px] font-medium text-[#9CA3AF] dark:text-[#6b7280]">
+        <p className="shrink-0 mt-1.5 mb-0.5 text-center text-[11px] font-medium text-[#9CA3AF] dark:text-muted-foreground">
           You’ve seen everyone · scroll up anytime
         </p>
       ) : !isHome ? (

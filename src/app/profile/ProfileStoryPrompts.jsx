@@ -18,7 +18,7 @@ function PromptCard({
   return (
     <article
       data-story-prompt={dataStoryPrompt}
-      className="rounded-[28px] border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] p-5 sm:p-6 shadow-[0px_2px_16px_rgba(107,20,40,0.05)]"
+      className="rounded-[28px] border border-[#E8DDD4] dark:border-[#3F3F3F] bg-[#FDF8F3] dark:bg-[#1A1A1A] p-5 sm:p-6 shadow-[0px_2px_16px_rgba(107,20,40,0.05)]"
     >
       {eyebrow ? (
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9CA3AF] mb-2">
@@ -26,11 +26,11 @@ function PromptCard({
         </p>
       ) : null}
       {lead ? (
-        <h3 className="text-[1.65rem] sm:text-[1.85rem] font-semibold leading-[1.15] tracking-tight text-[#1A1A1A] dark:text-[#e8e9f3] mb-3">
+        <h3 className="text-[1.65rem] sm:text-[1.85rem] font-semibold leading-[1.15] tracking-tight text-foreground mb-3">
           {lead}
         </h3>
       ) : null}
-      <div className="text-[1.15rem] sm:text-[1.25rem] leading-relaxed text-[#4A0D1C]/90 dark:text-[#e8e9f3]/90 font-medium">
+      <div className="text-[1.15rem] sm:text-[1.25rem] leading-relaxed text-[#4A0D1C]/90 dark:text-foreground/90 font-medium">
         {children}
       </div>
       {onJump && jumpLabel ? (
@@ -70,7 +70,7 @@ export function ProfileAboutStoryPrompt({
       {hasBio ? (
         <>
           <p
-            className={`text-[1.15rem] sm:text-[1.25rem] font-semibold leading-snug tracking-tight text-[#1A1A1A] dark:text-[#e8e9f3] whitespace-pre-wrap ${
+            className={`text-[1.15rem] sm:text-[1.25rem] font-semibold leading-snug tracking-tight text-foreground whitespace-pre-wrap ${
               !expanded && needsClamp ? 'line-clamp-2' : ''
             }`}
           >
@@ -87,7 +87,7 @@ export function ProfileAboutStoryPrompt({
           ) : null}
         </>
       ) : (
-        <p className="text-base font-medium text-[#6B7280] dark:text-[#9CA3AF]">{emptyBio}</p>
+        <p className="text-base font-medium text-muted-foreground">{emptyBio}</p>
       )}
     </PromptCard>
   );
@@ -125,14 +125,14 @@ export function ProfileLookingForStoryPrompt({
                   {item.label}
                 </p>
               ) : null}
-              <p className="text-[1.2rem] sm:text-[1.35rem] font-semibold leading-snug text-[#1A1A1A] dark:text-[#e8e9f3] break-words">
+              <p className="text-[1.2rem] sm:text-[1.35rem] font-semibold leading-snug text-foreground break-words">
                 {item.value}
               </p>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-base font-medium text-[#6B7280] dark:text-[#9CA3AF]">
+        <p className="text-base font-medium text-muted-foreground">
           No partner preferences specified yet.
         </p>
       )}

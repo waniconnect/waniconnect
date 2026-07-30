@@ -11,8 +11,8 @@ export function PhotoVisibilityPlaceholder({ photoVisibility = 'MATCHES', isMatc
         icon: Lock,
         title: 'Photos private',
         subtitle: 'This person chose to keep photos hidden from everyone in Settings.',
-        bgColor: 'bg-gradient-to-b from-[#F3F4F6] to-[#E5E7EB] dark:from-[#252a3f] dark:to-[#1c1f2e]',
-        textColor: 'text-[#4B5563] dark:text-[#9CA3AF]',
+        bgColor: 'bg-gradient-to-b from-[#F3F4F6] to-[#E5E7EB] dark:from-muted dark:to-card',
+        textColor: 'text-[#4B5563] dark:text-muted-foreground',
       };
     }
 
@@ -21,7 +21,7 @@ export function PhotoVisibilityPlaceholder({ photoVisibility = 'MATCHES', isMatc
         icon: Heart,
         title: 'Photos unlock with a match',
         subtitle: 'Send interest, like, or shortlist — then photos appear when their Settings allow Matches.',
-        bgColor: 'bg-gradient-to-b from-[#FDF8F3] to-[#F5EDE4] dark:from-[#252a3f] dark:to-[#1c1f2e]',
+        bgColor: 'bg-gradient-to-b from-[#FDF8F3] to-[#F5EDE4] dark:from-muted dark:to-card',
         textColor: 'text-[#6B1428] dark:text-[#E8D5A3]',
       };
     }

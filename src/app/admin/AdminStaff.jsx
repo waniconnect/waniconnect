@@ -121,10 +121,10 @@ export function AdminStaffScreen() {
         </AdminCard>
 
         <AdminCard className="overflow-hidden">
-          <div className="border-b border-[#E5E7EB] px-5 py-4 dark:border-[#1f2335]">
+          <div className="border-b border-[#E5E7EB] px-5 py-4 dark:border-card">
             <h2 className="font-semibold">Staff directory ({staffUsers.length})</h2>
           </div>
-          <ul className="divide-y divide-[#F3F4F6] dark:divide-[#1f2335]">
+          <ul className="divide-y divide-[#F3F4F6] dark:divide-card">
             {staffUsers.map((user) => {
               const status = userStatusMeta(user);
               return (

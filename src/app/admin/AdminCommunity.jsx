@@ -264,19 +264,19 @@ export function AdminCommunityScreen() {
         <AdminCard className="mb-6 p-5">
           <h2 className="mb-3 font-semibold">Partner health</h2>
           <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl bg-[#F8F9FB] p-3 dark:bg-[#1c1f2e]">
+            <div className="rounded-xl bg-[#F8F9FB] p-3 dark:bg-card">
               <p className="text-[10px] uppercase text-[#94A3B8]">Ready to match</p>
               <p className="text-xl font-bold">{metrics.readyToMatch ?? 0}</p>
             </div>
-            <div className="rounded-xl bg-[#F8F9FB] p-3 dark:bg-[#1c1f2e]">
+            <div className="rounded-xl bg-[#F8F9FB] p-3 dark:bg-card">
               <p className="text-[10px] uppercase text-[#94A3B8]">Intros connected</p>
               <p className="text-xl font-bold">{metrics.intros?.CONNECTED ?? 0}</p>
             </div>
-            <div className="rounded-xl bg-[#F8F9FB] p-3 dark:bg-[#1c1f2e]">
+            <div className="rounded-xl bg-[#F8F9FB] p-3 dark:bg-card">
               <p className="text-[10px] uppercase text-[#94A3B8]">Adopts approved</p>
               <p className="text-xl font-bold">{metrics.adopts?.APPROVED ?? 0}</p>
             </div>
-            <div className="rounded-xl bg-[#F8F9FB] p-3 dark:bg-[#1c1f2e]">
+            <div className="rounded-xl bg-[#F8F9FB] p-3 dark:bg-card">
               <p className="text-[10px] uppercase text-[#94A3B8]">Intros shared</p>
               <p className="text-xl font-bold">{metrics.intros?.SHARED ?? 0}</p>
             </div>
@@ -351,7 +351,7 @@ export function AdminCommunityScreen() {
             </AdminButton>
           </form>
           {selectedCmId ? (
-            <div className="mt-4 border-t border-[#E5E7EB] pt-3 dark:border-[#1f2335]">
+            <div className="mt-4 border-t border-[#E5E7EB] pt-3 dark:border-card">
               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6B7280]">
                 Team {teamLoading ? '…' : `(${team.length})`}
               </p>
@@ -372,12 +372,12 @@ export function AdminCommunityScreen() {
       </div>
 
       <AdminCard className="mb-6 overflow-hidden">
-        <div className="border-b border-[#E5E7EB] px-5 py-4 dark:border-[#1f2335]">
+        <div className="border-b border-[#E5E7EB] px-5 py-4 dark:border-card">
           <h2 className="font-semibold">Community managers</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
-            <thead className="bg-[#F8F9FB] text-xs uppercase text-[#6B7280] dark:bg-[#1c1f2e]">
+            <thead className="bg-[#F8F9FB] text-xs uppercase text-[#6B7280] dark:bg-card">
               <tr>
                 <th className="px-4 py-3">Group</th>
                 <th className="px-4 py-3">Login</th>
@@ -389,7 +389,7 @@ export function AdminCommunityScreen() {
             </thead>
             <tbody>
               {managers.map((m) => (
-                <tr key={m.id} className="border-t border-[#F3F4F6] dark:border-[#1f2335]">
+                <tr key={m.id} className="border-t border-[#F3F4F6] dark:border-card">
                   <td className="px-4 py-3 font-medium">{m.groupName}</td>
                   <td className="px-4 py-3">
                     <div>{m.fullName}</div>
@@ -448,7 +448,7 @@ export function AdminCommunityScreen() {
         </form>
         <div className="space-y-3">
           {networks.map((n) => (
-            <div key={n.id} className="rounded-xl border border-[#E5E7EB] p-4 dark:border-[#2d3148]">
+            <div key={n.id} className="rounded-xl border border-[#E5E7EB] p-4 dark:border-border">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <p className="font-semibold">{n.name}</p>
                 <AdminBadge tone={n.isActive ? 'green' : 'red'}>{n.isActive ? 'Active' : 'Inactive'}</AdminBadge>
@@ -476,7 +476,7 @@ export function AdminCommunityScreen() {
               </div>
               <div className="flex flex-wrap gap-2">
                 <select
-                  className="h-9 rounded-lg border border-[#E5E7EB] bg-transparent px-2 text-sm dark:border-[#3d4260]"
+                  className="h-9 rounded-lg border border-[#E5E7EB] bg-transparent px-2 text-sm dark:border-border"
                   value={addMember[n.id] || ''}
                   onChange={(e) => setAddMember((p) => ({ ...p, [n.id]: e.target.value }))}
                 >
@@ -496,7 +496,7 @@ export function AdminCommunityScreen() {
       </AdminCard>
 
       <AdminCard className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-[#E5E7EB] px-5 py-4 dark:border-[#1f2335] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-[#E5E7EB] px-5 py-4 dark:border-card sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
             <Link2 className="h-4 w-4 text-[#6B1428] dark:text-[#E8D5A3]" />
             <h2 className="font-semibold">All referrals</h2>
@@ -529,7 +529,7 @@ export function AdminCommunityScreen() {
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
-            <thead className="bg-[#F8F9FB] text-xs uppercase text-[#6B7280] dark:bg-[#1c1f2e]">
+            <thead className="bg-[#F8F9FB] text-xs uppercase text-[#6B7280] dark:bg-card">
               <tr>
                 <th className="px-4 py-3">Name</th>
                 <th className="px-4 py-3">Brought by</th>
@@ -540,7 +540,7 @@ export function AdminCommunityScreen() {
             </thead>
             <tbody>
               {referrals.map((r) => (
-                <tr key={r.userId} className="border-t border-[#F3F4F6] dark:border-[#1f2335]">
+                <tr key={r.userId} className="border-t border-[#F3F4F6] dark:border-card">
                   <td className="px-4 py-3 font-medium">{r.fullName}</td>
                   <td className="px-4 py-3">{r.originManager?.groupName || '—'}</td>
                   <td className="px-4 py-3 text-xs">{r.crmStatus || 'NEW'}</td>

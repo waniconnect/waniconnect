@@ -9,9 +9,9 @@ import {
   summarizeFilters,
 } from './filterHelpers';
 
-const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
-const textHeading = 'text-[#1A1A1A] dark:text-[#e8e9f3]';
-const textMuted = 'text-[#7A5C20] dark:text-[#8b8fa8]';
+const shellBorder = 'border-[#E8DDD4] dark:border-border';
+const textHeading = 'text-foreground';
+const textMuted = 'text-[#7A5C20] dark:text-muted-foreground';
 const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
 const PRIMARY_BTN = 'linear-gradient(135deg, #6B1428, #8B2540)';
 const SELECTED_ROW = 'bg-[#F8ECEF] dark:bg-[#3a2430]';
@@ -183,7 +183,7 @@ function SheetHandle({ children = null, label = 'Drag down to close' }) {
       aria-label={label}
     >
       <div className="flex justify-center pt-3 pb-1 sm:hidden">
-        <span className="w-12 h-1.5 rounded-full bg-[#C4B5A5] dark:bg-[#4b5168]" />
+        <span className="w-12 h-1.5 rounded-full bg-[#C4B5A5] dark:bg-elevated" />
       </div>
       {children}
     </div>
@@ -288,14 +288,14 @@ function DualRangeCard({
   };
 
   return (
-    <div className={`rounded-[22px] bg-white dark:bg-[#1c1f2e] border ${shellBorder} px-4 pt-4 pb-3`}>
+    <div className={`rounded-[22px] bg-card border ${shellBorder} px-4 pt-4 pb-3`}>
       <div className="flex items-start justify-between gap-3 mb-1">
         <p className={`text-[13px] font-semibold ${textMuted}`}>{title}</p>
         <p className={`text-[17px] font-bold ${textHeading} tabular-nums`}>{valueLabel}</p>
       </div>
 
       <div className="relative h-10 mt-3 mb-1">
-        <div className="absolute left-0 right-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#EFE6DC] dark:bg-[#2d3148]" />
+        <div className="absolute left-0 right-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#EFE6DC] dark:bg-elevated" />
         <div
           className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#6B1428]"
           style={{ left: `${leftPct}%`, width: `${Math.max(rightPct - leftPct, 0)}%` }}
@@ -355,7 +355,7 @@ function ChipMulti({ options, selected = [], onToggle, equalRow = false, columns
             className={`${equalRow ? 'w-full min-h-[40px] px-1 text-[11px] leading-tight truncate' : 'min-h-[42px] px-3.5 text-sm'} rounded-full font-semibold border transition-colors ${
               active
                 ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm'
-                : `bg-[#F7F1EA] dark:bg-[#252a3f] ${shellBorder} ${textHeading}`
+                : `bg-[#F7F1EA] dark:bg-muted ${shellBorder} ${textHeading}`
             }`}
           >
             {label}
@@ -382,7 +382,7 @@ function ChipSingle({ options, value = '', onChange, includeAny = true }) {
             className={`min-h-[40px] px-3.5 rounded-full text-sm font-semibold border transition-colors ${
               active
                 ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm'
-                : `bg-[#F7F1EA] dark:bg-[#252a3f] ${shellBorder} ${textHeading}`
+                : `bg-[#F7F1EA] dark:bg-muted ${shellBorder} ${textHeading}`
             }`}
           >
             {label}
@@ -401,7 +401,7 @@ function PrefField({ label, value, onClick, hint, active, compact = false }) {
       className={`w-full flex items-center gap-2 ${compact ? 'min-h-[64px] px-3' : 'min-h-[58px] px-4 gap-3'} rounded-[18px] text-left transition-colors border ${
         active
           ? 'border-[#6B1428] bg-[#6B142810] dark:bg-[#E8D5A318]'
-          : `bg-[#F7F1EA] dark:bg-[#252a3f] ${shellBorder}`
+          : `bg-[#F7F1EA] dark:bg-muted ${shellBorder}`
       }`}
     >
       <div className="min-w-0 flex-1">
@@ -576,7 +576,7 @@ function SheetChrome({ title, subtitle, onClose, children, footer }) {
     <BottomSheetFrame
       onClose={onClose}
       overlayClassName={sheetOverlayNestedClass}
-      panelClassName="bg-white dark:bg-[#141726] shadow-[0_-12px_40px_rgba(0,0,0,0.18)]"
+      panelClassName="bg-white dark:bg-background shadow-[0_-12px_40px_rgba(0,0,0,0.18)]"
     >
       <SheetHandle>
         <div className={`flex items-start justify-between gap-3 px-5 pt-2 sm:pt-5 pb-3 border-b ${shellBorder}`}>
@@ -587,7 +587,7 @@ function SheetChrome({ title, subtitle, onClose, children, footer }) {
           <button
             type="button"
             onClick={onClose}
-            className="w-10 h-10 rounded-full bg-[#F7F1EA] dark:bg-[#1c1f2e] flex items-center justify-center flex-shrink-0"
+            className="w-10 h-10 rounded-full bg-[#F7F1EA] dark:bg-card flex items-center justify-center flex-shrink-0"
             aria-label="Close"
             data-sheet-no-drag
           >
@@ -603,7 +603,7 @@ function SheetChrome({ title, subtitle, onClose, children, footer }) {
         {children}
           </div>
       {footer ? (
-        <div className={`shrink-0 px-5 py-3 sm:py-4 border-t ${shellBorder} bg-white dark:bg-[#1c1f2e]`}>
+        <div className={`shrink-0 px-5 py-3 sm:py-4 border-t ${shellBorder} bg-card`}>
           {footer}
         </div>
       ) : null}
@@ -670,7 +670,7 @@ function MultiPicker({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={searchPlaceholder}
-            className={`w-full min-h-[48px] pl-10 pr-3 rounded-2xl bg-[#F7F1EA] dark:bg-[#1c1f2e] border ${shellBorder} text-sm ${textHeading}`}
+            className={`w-full min-h-[48px] pl-10 pr-3 rounded-2xl bg-[#F7F1EA] dark:bg-card border ${shellBorder} text-sm ${textHeading}`}
           />
           </div>
       ) : null}
@@ -697,7 +697,7 @@ function MultiPicker({
                   }
                 }}
                 placeholder="Or type a city name"
-                className={`flex-1 min-h-[44px] px-3 rounded-2xl bg-[#F7F1EA] dark:bg-[#1c1f2e] border ${shellBorder} text-sm ${textHeading}`}
+                className={`flex-1 min-h-[44px] px-3 rounded-2xl bg-[#F7F1EA] dark:bg-card border ${shellBorder} text-sm ${textHeading}`}
               />
               <button
                 type="button"
@@ -728,7 +728,7 @@ function MultiPicker({
             </div>
       ) : null}
 
-      <div className={`rounded-[22px] border ${shellBorder} overflow-hidden divide-y divide-[#F0E7DE] dark:divide-[#2d3148]`}>
+      <div className={`rounded-[22px] border ${shellBorder} overflow-hidden divide-y divide-[#F0E7DE] dark:divide-border`}>
         {visible.map((opt) => {
           const active = selectedSet.has(opt);
           return (
@@ -737,7 +737,7 @@ function MultiPicker({
                     type="button"
               onClick={() => onToggle(opt)}
               className={`w-full min-h-[56px] px-4 flex items-center justify-between gap-3 text-left transition-colors ${
-                active ? SELECTED_ROW : 'bg-white dark:bg-[#1c1f2e]'
+                active ? SELECTED_ROW : 'bg-card'
               }`}
             >
               <span className={`text-[15px] font-semibold ${textHeading}`}>{opt}</span>
@@ -745,7 +745,7 @@ function MultiPicker({
                 className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
                   active
                     ? 'bg-[#6B1428] border-[#6B1428] text-white'
-                    : 'border-[#C9B8A8] dark:border-[#3d4460]'
+                    : 'border-[#C9B8A8] dark:border-border'
                 }`}
               >
                 {active ? <Check className="w-3.5 h-3.5" strokeWidth={3} /> : null}
@@ -901,7 +901,7 @@ export function FilterModal({
     <>
       <BottomSheetFrame
       onClose={onClose}
-        panelClassName="bg-[#FBF7F2] dark:bg-[#141726] shadow-[0_-16px_48px_rgba(74,13,28,0.16)]"
+        panelClassName="bg-[#FBF7F2] dark:bg-background shadow-[0_-16px_48px_rgba(74,13,28,0.16)]"
       >
         <SheetHandle>
           <div className="px-5 pt-2 sm:pt-5 pb-2">
@@ -929,7 +929,7 @@ export function FilterModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-10 h-10 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#E5E7EB] dark:border-[#2d3148] flex items-center justify-center flex-shrink-0"
+                className="w-10 h-10 rounded-full bg-card border border-[#E5E7EB] dark:border-border flex items-center justify-center flex-shrink-0"
                 aria-label="Close filters"
                 data-sheet-no-drag
                 style={{ touchAction: 'manipulation' }}
@@ -941,7 +941,7 @@ export function FilterModal({
         </SheetHandle>
 
         <div className={`shrink-0 px-5 pb-3 border-b ${shellBorder}`}>
-          <div className="flex p-1 rounded-full bg-[#EFE6DC] dark:bg-[#252a3f]">
+          <div className="flex p-1 rounded-full bg-[#EFE6DC] dark:bg-muted">
             {[
               { id: 'basic', label: 'Basic filters' },
               { id: 'advanced', label: 'Advanced' },
@@ -952,7 +952,7 @@ export function FilterModal({
                 onClick={() => setTab(t.id)}
                 className={`flex-1 min-h-[40px] sm:min-h-[42px] px-3 rounded-full text-sm font-semibold transition-colors ${
                   tab === t.id
-                    ? 'bg-[#1A1A1A] text-white dark:bg-[#e8e9f3] dark:text-[#141726] shadow-sm'
+                    ? 'bg-[#1A1A1A] text-white dark:bg-foreground dark:text-background shadow-sm'
                     : textMuted
                 }`}
               >
@@ -1097,7 +1097,7 @@ export function FilterModal({
                   <button
                     type="button"
                     onClick={() => setTab('advanced')}
-                    className={`w-full min-h-[52px] rounded-[18px] border border-dashed ${shellBorder} flex items-center justify-center gap-2 text-sm font-semibold ${textBrand} bg-white/60 dark:bg-[#1c1f2e]/60`}
+                    className={`w-full min-h-[52px] rounded-[18px] border border-dashed ${shellBorder} flex items-center justify-center gap-2 text-sm font-semibold ${textBrand} bg-white/60 dark:bg-card/60`}
                   >
                     <Plus className="w-4 h-4" />
                     Add advanced filters
@@ -1209,7 +1209,7 @@ export function FilterModal({
             )}
           </div>
 
-          <div className={`shrink-0 px-5 py-3 sm:py-4 border-t ${shellBorder} bg-[#FBF7F2] dark:bg-[#1c1f2e] space-y-3`}>
+          <div className={`shrink-0 px-5 py-3 sm:py-4 border-t ${shellBorder} bg-[#FBF7F2] dark:bg-card space-y-3`}>
           {typeof totalCount === 'number' && totalCount <= 3 && !isFiltersEmpty(filters) ? (
             <div className="rounded-2xl border border-[#E8C9A0] bg-[#FFF8EE] dark:bg-[#2a2418] dark:border-[#5a4a30] px-3.5 py-2.5">
               <p className={`text-xs leading-snug ${textHeading}`}>
@@ -1225,7 +1225,7 @@ export function FilterModal({
                 ? `opacity-50 ${shellBorder}`
                 : remember
                     ? 'border-[#6B1428] bg-[#6B142812]'
-                    : 'border-[#E8DDD4] dark:border-[#3d4460]'
+                    : 'border-[#E8DDD4] dark:border-border'
             }`}
           >
             <input
@@ -1354,7 +1354,7 @@ export function MyFiltersPanel({
   return (
     <BottomSheetFrame
       onClose={onClose}
-      panelClassName="bg-[#FBF7F2] dark:bg-[#141726] p-5 shadow-xl"
+      panelClassName="bg-[#FBF7F2] dark:bg-background p-5 shadow-xl"
     >
       <SheetHandle>
         <div className="flex items-start justify-between gap-3 mb-4">
@@ -1367,7 +1367,7 @@ export function MyFiltersPanel({
               {empty ? 'Nothing remembered yet' : summary}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="w-10 h-10 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#E5E7EB] flex items-center justify-center flex-shrink-0" data-sheet-no-drag>
+          <button type="button" onClick={onClose} className="w-10 h-10 rounded-full bg-card border border-[#E5E7EB] flex items-center justify-center flex-shrink-0" data-sheet-no-drag>
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -1386,7 +1386,7 @@ export function MyFiltersPanel({
               <button
                 type="button"
           onClick={onChangeFilters}
-          className={`w-full min-h-[48px] rounded-full border ${shellBorder} text-sm font-semibold ${textHeading} bg-white dark:bg-[#1c1f2e]`}
+          className={`w-full min-h-[48px] rounded-full border ${shellBorder} text-sm font-semibold ${textHeading} bg-card`}
               >
           Edit filters
               </button>

@@ -1,5 +1,5 @@
-const bone = 'animate-pulse bg-[#E8DDD4] dark:bg-[#2d3148]';
-const boneSoft = 'animate-pulse bg-[#F0E7DE] dark:bg-[#252a3f]';
+const bone = 'animate-pulse bg-[#E8DDD4] dark:bg-elevated';
+const boneSoft = 'animate-pulse bg-[#F0E7DE] dark:bg-muted';
 
 function Bone({ className = '' }) {
   return <div className={`${bone} ${className}`} aria-hidden="true" />;
@@ -13,7 +13,7 @@ function SoftBone({ className = '' }) {
 export function ConversationRowSkeleton() {
   return (
     <div
-      className="w-full flex items-center gap-3 px-4 py-3.5 sm:rounded-none rounded-2xl sm:mx-0 mx-2 my-1.5 sm:my-0 sm:border-b border-[#E8DDD4]/70 dark:border-[#202432]"
+      className="w-full flex items-center gap-3 px-4 py-3.5 sm:rounded-none rounded-2xl sm:mx-0 mx-2 my-1.5 sm:my-0 sm:border-b border-[#E8DDD4]/70 dark:border-card"
       aria-hidden="true"
     >
       <Bone className="w-12 h-12 rounded-full shrink-0" />
@@ -66,9 +66,9 @@ export function ChatThreadMessagesSkeleton() {
       aria-label="Loading messages"
     >
       <div className="flex items-center gap-3 my-1">
-        <div className="flex-1 h-px bg-[#E8D5A350] dark:bg-[#2d3148]" />
+        <div className="flex-1 h-px bg-[#E8D5A350] dark:bg-elevated" />
         <SoftBone className="h-5 w-14 rounded-full" />
-        <div className="flex-1 h-px bg-[#E8D5A350] dark:bg-[#2d3148]" />
+        <div className="flex-1 h-px bg-[#E8D5A350] dark:bg-elevated" />
       </div>
       <MessageBubbleBone mine={false} widthClass="w-[62%]" />
       <MessageBubbleBone mine widthClass="w-[48%]" />
@@ -85,13 +85,13 @@ export function ChatThreadMessagesSkeleton() {
 export function ChatThreadSkeleton() {
   return (
     <div
-      className="flex flex-col h-full min-h-0 overflow-hidden bg-[#F7F3EE] dark:bg-[#141726]"
+      className="flex flex-col h-full min-h-0 overflow-hidden bg-background"
       role="status"
       aria-live="polite"
       aria-busy="true"
       aria-label="Loading chat"
     >
-      <div className="shrink-0 border-b border-[#E8DDD4] dark:border-[#2d3148] px-3 sm:px-5 pb-2.5 sm:pb-3 pt-[max(0.35rem,env(safe-area-inset-top))]">
+      <div className="shrink-0 border-b border-[#E8DDD4] dark:border-border px-3 sm:px-5 pb-2.5 sm:pb-3 pt-[max(0.35rem,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <Bone className="sm:hidden w-10 h-10 rounded-full shrink-0" />
@@ -109,7 +109,7 @@ export function ChatThreadSkeleton() {
         <ChatThreadMessagesSkeleton />
       </div>
 
-      <div className="shrink-0 border-t border-[#E8DDD4] dark:border-[#2d3148] px-3 sm:px-5 py-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))]">
+      <div className="shrink-0 border-t border-[#E8DDD4] dark:border-border px-3 sm:px-5 py-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))]">
         <div className="flex items-center gap-2">
           <SoftBone className="flex-1 h-11 rounded-2xl" />
           <Bone className="w-11 h-11 rounded-full shrink-0" />

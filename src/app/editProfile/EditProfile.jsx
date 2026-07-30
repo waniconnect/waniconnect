@@ -102,9 +102,9 @@ const STEPS = [
   { id: 4, label: 'Family',               icon: Home,      desc: 'Parents, siblings & relatives' },
 ];
 
-const inputCls = 'w-full min-h-[54px] box-border py-3 px-4 rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] text-base text-[#1A1A1A] dark:text-[#e8e9f3] placeholder:text-[#9CA3AF] dark:placeholder:text-[#8b8fa8] bg-[#F8F9FB] dark:bg-[#252840] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
+const inputCls = 'w-full min-h-[54px] box-border py-3 px-4 rounded-2xl border border-[#E5E7EB] dark:border-border text-base text-foreground placeholder:text-[#9CA3AF] dark:placeholder:text-muted-foreground bg-[#F8F9FB] dark:bg-muted focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
 
-const titleSelectDarkCls = 'dark:border-[#2d3148] dark:bg-[#252840] dark:text-[#e8e9f3] dark:hover:border-[#E8D5A3] dark:focus-visible:border-[#E8D5A3] dark:focus-visible:ring-[#E8D5A3]/20 dark:data-[placeholder]:text-[#8b8fa8]';
+const titleSelectDarkCls = 'dark:border-border dark:bg-muted dark:text-foreground dark:hover:border-[#E8D5A3] dark:focus-visible:border-[#E8D5A3] dark:focus-visible:ring-[#E8D5A3]/20 dark:data-[placeholder]:text-muted-foreground';
 
 const PHOTO_MAX = 4;
 const PHOTO_MAX_MB = 5;
@@ -124,11 +124,11 @@ function loadImageDimensions(objectUrl) {
    Reusable micro-components
 ───────────────────────────────────────────────────────────────────────────── */
 function Label({ children }) {
-  return <label className="block text-[15px] font-semibold text-[#374151] dark:text-[#c8cade] mb-2">{children}</label>;
+  return <label className="block text-[15px] font-semibold text-[#374151] dark:text-muted-foreground mb-2">{children}</label>;
 }
 
 function FieldHint({ children }) {
-  return <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] mt-1.5 leading-relaxed">{children}</p>;
+  return <p className="text-xs text-[#9CA3AF] dark:text-muted-foreground mt-1.5 leading-relaxed">{children}</p>;
 }
 
 function ButtonGroup({ options, value, onChange }) {
@@ -137,7 +137,7 @@ function ButtonGroup({ options, value, onChange }) {
     <div className={`grid gap-2 ${isFew ? 'grid-cols-2 sm:flex sm:flex-wrap' : 'flex flex-wrap'}`}>
       {options.map((opt) => (
         <button key={opt} type="button" onClick={() => onChange(value === opt ? '' : opt)}
-          className={`min-h-[52px] px-4 py-3 rounded-2xl text-[15px] font-medium transition-all border flex items-center justify-center text-center leading-tight ${value === opt ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#4B5563] dark:text-[#c8cade] hover:border-[#6B1428] hover:text-[#6B1428] dark:hover:border-[#E8D5A3] dark:hover:text-[#E8D5A3]'}`}>
+          className={`min-h-[52px] px-4 py-3 rounded-2xl text-[15px] font-medium transition-all border flex items-center justify-center text-center leading-tight ${value === opt ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm' : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#4B5563] dark:text-muted-foreground hover:border-[#6B1428] hover:text-[#6B1428] dark:hover:border-[#E8D5A3] dark:hover:text-[#E8D5A3]'}`}>
           {opt}
         </button>
       ))}
@@ -213,7 +213,7 @@ function estimateEditCompletion({ f, photos, hobbies, educations, siblings, kaka
   return Math.round((done / 5) * 100);
 }
 
-function Divider() { return <div className="h-px bg-[#F3F4F6] dark:bg-[#2d3148]" />; }
+function Divider() { return <div className="h-px bg-[#F3F4F6] dark:bg-elevated" />; }
 
 function SubPillRow({ tabs, activeId, onChange }) {
   return (
@@ -228,7 +228,7 @@ function SubPillRow({ tabs, activeId, onChange }) {
               ? 'bg-[#6B1428] border-[#6B1428] text-white'
               : tab.done
                 ? 'bg-[#FDF1E8] border-[#E8C9A9] text-[#6B1428]'
-                : 'bg-[#F8F9FB] dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B7280] dark:text-[#c8cade]'
+                : 'bg-[#F8F9FB] dark:bg-muted border-[#E5E7EB] dark:border-border text-muted-foreground'
           }`}
         >
           {tab.done ? `✓ ${tab.label}` : tab.label}
@@ -241,7 +241,7 @@ function SubPillRow({ tabs, activeId, onChange }) {
 function CollapsibleFormSection({ title, summary, defaultOpen = false, done = false, children }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className={`rounded-2xl border ${open ? 'border-[#6B1428]/30 dark:border-[#E8D5A3]/30' : 'border-[#E5E7EB] dark:border-[#2d3148]'} bg-[#FAFAFA] dark:bg-[#1c1f2e] overflow-hidden`}>
+    <div className={`rounded-2xl border ${open ? 'border-[#6B1428]/30 dark:border-[#E8D5A3]/30' : 'border-[#E5E7EB] dark:border-border'} bg-[#FAFAFA] dark:bg-card overflow-hidden`}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -249,15 +249,15 @@ function CollapsibleFormSection({ title, summary, defaultOpen = false, done = fa
         aria-expanded={open}
       >
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">{title}</p>
+          <p className="text-sm font-semibold text-foreground">{title}</p>
           {!open && summary ? (
-            <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] truncate mt-0.5">{summary}</p>
+            <p className="text-xs text-[#9CA3AF] dark:text-muted-foreground truncate mt-0.5">{summary}</p>
           ) : null}
         </div>
         {done && !open ? <span className="text-[11px] text-[#166534] dark:text-[#86EFAC] font-semibold">Done</span> : null}
         <ChevronDown className={`w-4 h-4 text-[#9CA3AF] flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open ? <div className="px-4 pb-4 border-t border-[#F3F4F6] dark:border-[#2d3148]">{children}</div> : null}
+      {open ? <div className="px-4 pb-4 border-t border-[#F3F4F6] dark:border-border">{children}</div> : null}
     </div>
   );
 }
@@ -293,7 +293,7 @@ function SectionHeader({ icon: Icon, title }) {
       <div className="w-8 h-8 rounded-xl bg-[#6B142812] dark:bg-[#E8D5A325] flex items-center justify-center flex-shrink-0">
         <Icon className="w-4 h-4 text-[#6B1428] dark:text-[#E8D5A3]" />
       </div>
-      <span className="text-base font-semibold text-[#4A0D1C] dark:text-[#e8e9f3]">{title}</span>
+      <span className="text-base font-semibold text-[#4A0D1C] dark:text-foreground">{title}</span>
     </div>
   );
 }
@@ -322,14 +322,14 @@ function FamilyRelativeSection({ label, items, setItem, addItem, removeItem, com
   return (
     <div>
       <div className="flex items-center justify-between mb-3">
-        {!compact ? <SectionHeader icon={User} title={label} /> : <p className="text-sm font-semibold text-[#4A0D1C] dark:text-[#e8e9f3]">{label}</p>}
+        {!compact ? <SectionHeader icon={User} title={label} /> : <p className="text-sm font-semibold text-[#4A0D1C] dark:text-foreground">{label}</p>}
         <button type="button" onClick={addItem} className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-2 rounded-xl transition-colors"><Plus className="w-4 h-4" /> Add</button>
       </div>
       {items.length === 0 ? (
         <button
           type="button"
           onClick={addItem}
-          className="w-full rounded-2xl border-2 border-dashed border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#1c1f2e] py-4 flex flex-col items-center gap-1.5 text-[#9CA3AF] hover:border-[#6B1428] hover:text-[#6B1428] transition-colors"
+          className="w-full rounded-2xl border-2 border-dashed border-[#E5E7EB] dark:border-border bg-[#F8F9FB] dark:bg-card py-4 flex flex-col items-center gap-1.5 text-[#9CA3AF] hover:border-[#6B1428] hover:text-[#6B1428] transition-colors"
         >
           <Plus className="w-5 h-5" />
           <span className="text-sm font-medium">Add {shortLabel}</span>
@@ -422,7 +422,7 @@ function Step1Form({ f, set, hobbies, setHobbies, pendingTab, onConsumePendingTa
   return (
     <div className="space-y-4">
       <div className="space-y-4">
-        <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-[#F7F3EE]/95 dark:bg-[#141726]/95 backdrop-blur supports-[backdrop-filter]:bg-[#F7F3EE]/85">
+        <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-[#F7F3EE]/95 dark:bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-[#F7F3EE]/85">
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
             {aboutTabs.map((tab) => (
               <button
@@ -434,7 +434,7 @@ function Step1Form({ f, set, hobbies, setHobbies, pendingTab, onConsumePendingTa
                     ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm'
                     : tab.done
                       ? 'bg-[#FDF1E8] border-[#E8C9A9] text-[#6B1428]'
-                      : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B1428] dark:text-[#E8D5A3]'
+                      : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#6B1428] dark:text-[#E8D5A3]'
                 }`}
               >
                 {tab.done ? `✓ ${tab.label}` : tab.label}
@@ -550,7 +550,7 @@ function Step1Form({ f, set, hobbies, setHobbies, pendingTab, onConsumePendingTa
                 <div className="flex flex-wrap gap-2 mt-3">
                   {visiblePreset.map((h) => (
                     <button key={h} type="button" onClick={() => toggleHobby(h)}
-                      className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-medium border transition-all ${hobbies.includes(h) ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#4B5563] dark:text-[#c8cade] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>
+                      className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-medium border transition-all ${hobbies.includes(h) ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#4B5563] dark:text-muted-foreground hover:border-[#6B1428] hover:text-[#6B1428]'}`}>
                       {h}
                     </button>
                   ))}
@@ -566,7 +566,7 @@ function Step1Form({ f, set, hobbies, setHobbies, pendingTab, onConsumePendingTa
                     </span>
                   ))}
                   <button type="button" onClick={() => setShowOtherHobby((v) => !v)}
-                    className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-medium border transition-all ${showOtherHobby ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] border-dashed border-[#9CA3AF] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>
+                    className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-medium border transition-all ${showOtherHobby ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-muted border-dashed border-[#9CA3AF] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>
                     + Add other
                   </button>
                 </div>
@@ -610,11 +610,11 @@ function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain })
           {Array.from({ length: PHOTO_MAX }).map((_, i) => (
             <div
               key={i}
-              className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${i < photos.length ? 'bg-[#6B1428]' : 'bg-[#E5E7EB] dark:bg-[#2d3148]'}`}
+              className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${i < photos.length ? 'bg-[#6B1428]' : 'bg-[#E5E7EB] dark:bg-elevated'}`}
             />
           ))}
         </div>
-        <span className="text-xs font-semibold text-[#6B7280] dark:text-[#8b8fa8] flex-shrink-0 tabular-nums">
+        <span className="text-xs font-semibold text-muted-foreground flex-shrink-0 tabular-nums">
           {photos.length} / {PHOTO_MAX}
         </span>
       </div>
@@ -629,8 +629,8 @@ function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain })
               <Camera className="w-10 h-10 text-[#6B1428] dark:text-[#E8D5A3]" />
             </div>
             <div>
-              <p className="text-[17px] font-bold text-[#4A0D1C] dark:text-[#e8e9f3]">Add your photos</p>
-              <p className="text-sm text-[#6B7280] dark:text-[#8b8fa8] mt-1 leading-relaxed">
+              <p className="text-[17px] font-bold text-[#4A0D1C] dark:text-foreground">Add your photos</p>
+              <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
                 Profiles with photos get <span className="font-semibold text-[#6B1428] dark:text-[#E8D5A3]">3× more interest.</span><br />
                 Add up to {PHOTO_MAX} photos.
               </p>
@@ -645,7 +645,7 @@ function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain })
         /* ── Photo grid: big main + smaller extras ── */
         <div className="space-y-3">
           {/* Main photo — full width, tall */}
-          <div className="relative rounded-3xl overflow-hidden border-2 border-[#6B1428] bg-[#F8F9FB] dark:bg-[#252840]" style={{ aspectRatio: '4/5' }}>
+          <div className="relative rounded-3xl overflow-hidden border-2 border-[#6B1428] bg-[#F8F9FB] dark:bg-muted" style={{ aspectRatio: '4/5' }}>
             <img src={mainPhoto.url} alt={mainPhoto.caption || 'Main photo'} className="w-full h-full object-cover" />
             {/* Main badge */}
             <div className="absolute top-3 left-3 bg-[#6B1428] text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md">
@@ -664,7 +664,7 @@ function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain })
               const realIdx = i + 1;
               const slotLabel = PHOTO_SLOT_LABELS[realIdx] || `Photo ${realIdx + 1}`;
               return (
-                <div key={photo.id || `${photo.name || 'photo'}-${realIdx}`} className="relative rounded-2xl overflow-hidden border border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#252840] group" style={{ aspectRatio: '1/1' }}>
+                <div key={photo.id || `${photo.name || 'photo'}-${realIdx}`} className="relative rounded-2xl overflow-hidden border border-[#E5E7EB] dark:border-border bg-[#F8F9FB] dark:bg-muted group" style={{ aspectRatio: '1/1' }}>
                   <img src={photo.url} alt={photo.caption || slotLabel} className="w-full h-full object-cover" />
                   <div className="absolute top-1.5 left-1.5 bg-black/55 text-white text-[9px] font-bold px-2 py-0.5 rounded-full max-w-[90%] truncate">
                     {slotLabel}
@@ -691,7 +691,7 @@ function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain })
 
             {/* Add more tile — only if slots remain */}
             {remainingSlots > 0 && (
-              <label className="rounded-2xl border-2 border-dashed border-[#D1D5DB] dark:border-[#3c425e] hover:border-[#6B1428] hover:bg-[#FDF8F3] dark:hover:bg-[#252840] active:bg-[#FDF8F3] transition-colors cursor-pointer flex flex-col items-center justify-center gap-1.5 px-1" style={{ aspectRatio: '1/1' }}>
+              <label className="rounded-2xl border-2 border-dashed border-[#D1D5DB] dark:border-border hover:border-[#6B1428] hover:bg-[#FDF8F3] dark:hover:bg-muted active:bg-[#FDF8F3] transition-colors cursor-pointer flex flex-col items-center justify-center gap-1.5 px-1" style={{ aspectRatio: '1/1' }}>
                 <input type="file" accept=".jpg,.jpeg,.png" multiple className="hidden"
                   onChange={(e) => { onPhotoAdd(e.target.files); e.target.value = ''; }} />
                 <Plus className="w-6 h-6 text-[#9CA3AF]" />
@@ -704,7 +704,7 @@ function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain })
 
           {/* Hint: tap secondary to set as main */}
           {extraPhotos.length > 0 && (
-            <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] text-center">
+            <p className="text-xs text-[#9CA3AF] dark:text-muted-foreground text-center">
               Tap a smaller photo to set it as your main photo
             </p>
           )}
@@ -713,7 +713,7 @@ function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain })
 
       {/* Add more button when photos exist but slots remain */}
       {photos.length > 0 && remainingSlots > 0 && (
-        <label className="mt-3 flex items-center justify-center gap-2 w-full min-h-[48px] rounded-2xl border border-dashed border-[#6B1428]/40 text-[#6B1428] dark:text-[#E8D5A3] text-sm font-semibold hover:bg-[#FDF8F3] dark:hover:bg-[#252840] transition-colors cursor-pointer">
+        <label className="mt-3 flex items-center justify-center gap-2 w-full min-h-[48px] rounded-2xl border border-dashed border-[#6B1428]/40 text-[#6B1428] dark:text-[#E8D5A3] text-sm font-semibold hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors cursor-pointer">
           <input type="file" accept=".jpg,.jpeg,.png" multiple className="hidden"
             onChange={(e) => { onPhotoAdd(e.target.files); e.target.value = ''; }} />
           <Plus className="w-4 h-4" /> Add more photos ({remainingSlots} left)
@@ -771,7 +771,7 @@ function Step2Form({ f, set, photos, setPhotos, photoError, onPhotoAdd, onPhotoR
   return (
     <div className="space-y-4">
       <div className="space-y-4">
-        <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-[#F7F3EE]/95 dark:bg-[#141726]/95 backdrop-blur supports-[backdrop-filter]:bg-[#F7F3EE]/85">
+        <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-[#F7F3EE]/95 dark:bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-[#F7F3EE]/85">
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
             {sectionTabs.map((tab) => (
               <button
@@ -783,7 +783,7 @@ function Step2Form({ f, set, photos, setPhotos, photoError, onPhotoAdd, onPhotoR
                     ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm'
                     : tab.done
                       ? 'bg-[#FDF1E8] border-[#E8C9A9] text-[#6B1428]'
-                      : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B1428] dark:text-[#E8D5A3]'
+                      : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#6B1428] dark:text-[#E8D5A3]'
                 }`}
               >
                 {tab.done ? `✓ ${tab.label}` : tab.label}
@@ -907,7 +907,7 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
   return (
     <div className="space-y-7">
       <div className="space-y-4">
-        <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-[#F7F3EE]/95 dark:bg-[#141726]/95 backdrop-blur supports-[backdrop-filter]:bg-[#F7F3EE]/85">
+        <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-[#F7F3EE]/95 dark:bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-[#F7F3EE]/85">
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
             {sectionTabs.map((tab) => (
               <button
@@ -919,7 +919,7 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                     ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm'
                     : tab.done
                       ? 'bg-[#FDF1E8] border-[#E8C9A9] text-[#6B1428]'
-                      : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B1428] dark:text-[#E8D5A3]'
+                      : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#6B1428] dark:text-[#E8D5A3]'
                 }`}
               >
                 {tab.done ? `✓ ${tab.label}` : tab.label}
@@ -928,12 +928,12 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
           </div>
         </div>
 
-        <div className="rounded-[28px] border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] px-4 py-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none">
+        <div className="rounded-[28px] border border-[#E8DDD4] dark:border-border bg-card px-4 py-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none">
           <div className="mb-5">
-            <p className="text-[17px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">
+            <p className="text-[17px] font-bold text-foreground">
               {sectionTabs.find((tab) => tab.id === activeTab)?.label}
             </p>
-            <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] mt-1">
+            <p className="text-xs text-[#9CA3AF] dark:text-muted-foreground mt-1">
               {sectionTabs.find((tab) => tab.id === activeTab)?.hint}
             </p>
           </div>
@@ -941,7 +941,7 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
       {activeTab === 'education' && (
       <div>
         <div className="flex items-center justify-between mb-3">
-          <p className="text-sm font-semibold text-[#4A0D1C] dark:text-[#e8e9f3]">Education history</p>
+          <p className="text-sm font-semibold text-[#4A0D1C] dark:text-foreground">Education history</p>
           <button type="button" onClick={() => setEducations((p) => [...p, { ...EMPTY_EDUCATION }])} className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-2 rounded-xl transition-colors"><Plus className="w-4 h-4" /> Add</button>
         </div>
         <div className="space-y-2">
@@ -1010,14 +1010,14 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
               <Label>Weekly Off Days</Label>
               <div className="flex flex-wrap gap-2 mt-1">
                 {['Rotating / Variable','No Fixed Off'].map((opt) => (
-                  <button key={opt} type="button" onClick={() => { set('leaveDays', f.leaveDays === opt ? '' : opt); set('leaveDaysCustom', []); }} className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-all ${f.leaveDays === opt ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>{opt}</button>
+                  <button key={opt} type="button" onClick={() => { set('leaveDays', f.leaveDays === opt ? '' : opt); set('leaveDaysCustom', []); }} className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-all ${f.leaveDays === opt ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>{opt}</button>
                 ))}
-                <button type="button" onClick={() => { set('leaveDays', f.leaveDays === 'Custom' ? '' : 'Custom'); if (f.leaveDays === 'Custom') set('leaveDaysCustom', []); }} className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-all ${f.leaveDays === 'Custom' ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] border-dashed border-[#9CA3AF] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>Choose Specific Days</button>
+                <button type="button" onClick={() => { set('leaveDays', f.leaveDays === 'Custom' ? '' : 'Custom'); if (f.leaveDays === 'Custom') set('leaveDaysCustom', []); }} className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-all ${f.leaveDays === 'Custom' ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-muted border-dashed border-[#9CA3AF] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>Choose Specific Days</button>
               </div>
               {f.leaveDays === 'Custom' && (
                 <div className="flex flex-wrap gap-2 mt-2">
                   {['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((day) => (
-                    <button key={day} type="button" onClick={() => { const days = Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : []; set('leaveDaysCustom', days.includes(day) ? days.filter((d) => d !== day) : [...days, day]); }} className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${(Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : []).includes(day) ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>{day}</button>
+                    <button key={day} type="button" onClick={() => { const days = Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : []; set('leaveDaysCustom', days.includes(day) ? days.filter((d) => d !== day) : [...days, day]); }} className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${(Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : []).includes(day) ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>{day}</button>
                   ))}
                 </div>
               )}
@@ -1055,7 +1055,7 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
               >
               <div className="pt-3 space-y-4">
                 <div className="flex items-center justify-between mb-1">
-                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${emp.isCurrent ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#F3F4F6] dark:bg-[#252840] text-[#9CA3AF]'}`}>{emp.isCurrent !== false ? 'Current' : 'Previous'}</span>
+                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${emp.isCurrent ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#F3F4F6] dark:bg-muted text-[#9CA3AF]'}`}>{emp.isCurrent !== false ? 'Current' : 'Previous'}</span>
                   {employments.length > 1 && <button type="button" onClick={() => setEmployments((p) => p.filter((_, j) => j !== idx))} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>}
                 </div>
                 <div className="space-y-4">
@@ -1091,9 +1091,9 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
         {f.employmentStatus === 'Business Owner' && (
           <div className="space-y-3">
             {businesses.map((biz, idx) => (
-              <div key={idx} className="relative border border-[#E5E7EB] dark:border-[#2d3148] rounded-2xl p-4 bg-[#FAFAFA] dark:bg-[#1c1f2e]">
+              <div key={idx} className="relative border border-[#E5E7EB] dark:border-border rounded-2xl p-4 bg-[#FAFAFA] dark:bg-card">
                 <div className="flex items-center justify-between mb-4">
-                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${biz.isCurrent ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#F3F4F6] dark:bg-[#252840] text-[#9CA3AF]'}`}>{biz.isCurrent ? 'Current' : `Previous ${idx}`}</span>
+                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${biz.isCurrent ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#F3F4F6] dark:bg-muted text-[#9CA3AF]'}`}>{biz.isCurrent ? 'Current' : `Previous ${idx}`}</span>
                   {businesses.length > 1 && <button type="button" onClick={() => setBusinesses((p) => p.filter((_, j) => j !== idx))} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>}
                 </div>
                 <div className="space-y-4">
@@ -1119,7 +1119,7 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
               </div>
             ))}
             <button type="button" onClick={() => setBusinesses((p) => [...p, { ...EMPTY_BUSINESS, isCurrent: false }])} className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-dashed border-[#E8D5A3] hover:bg-[#F5E6D3] min-h-[52px] rounded-2xl transition-colors"><Plus className="w-4 h-4" /> Add Another Business</button>
-            <div className="rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] p-4 bg-[#FAFAFA] dark:bg-[#1c1f2e]">
+            <div className="rounded-xl border border-[#E5E7EB] dark:border-border p-4 bg-[#FAFAFA] dark:bg-card">
               <WorkLocationWithSameResidence
                 workType={f.workType}
                 workSource={f}
@@ -1162,12 +1162,12 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
             <div className="flex items-center justify-between mb-3">
               <div>
                 <Label>Additional Income Sources</Label>
-                <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] -mt-1">Rental, investment, farming, etc.</p>
+                <p className="text-xs text-[#9CA3AF] dark:text-muted-foreground -mt-1">Rental, investment, farming, etc.</p>
               </div>
               <button type="button" onClick={() => setIncomeSources((p) => [...p, { ...EMPTY_INCOME_SRC }])} className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-4 py-2.5 rounded-xl transition-colors flex-shrink-0"><Plus className="w-4 h-4" /> Add</button>
             </div>
             {incomeSources.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#1c1f2e] py-5 text-center"><p className="text-sm text-[#9CA3AF]">No additional income sources added</p></div>
+              <div className="rounded-2xl border border-dashed border-[#E5E7EB] dark:border-border bg-[#F8F9FB] dark:bg-card py-5 text-center"><p className="text-sm text-[#9CA3AF]">No additional income sources added</p></div>
             ) : (
               <div className="space-y-2">
                 {incomeSources.map((src, idx) => (
@@ -1307,7 +1307,7 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
   return (
     <div className="space-y-4">
       <div className="space-y-4">
-        <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-[#F7F3EE]/95 dark:bg-[#141726]/95 backdrop-blur supports-[backdrop-filter]:bg-[#F7F3EE]/85">
+        <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-[#F7F3EE]/95 dark:bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-[#F7F3EE]/85">
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
             {sectionTabs.map((tab) => (
               <button
@@ -1319,7 +1319,7 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
                     ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm'
                     : tab.done
                       ? 'bg-[#FDF1E8] border-[#E8C9A9] text-[#6B1428]'
-                      : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#6B1428] dark:text-[#E8D5A3]'
+                      : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#6B1428] dark:text-[#E8D5A3]'
                 }`}
               >
                 {tab.done ? `✓ ${tab.label}` : tab.label}
@@ -1328,12 +1328,12 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
           </div>
         </div>
 
-        <div className="rounded-[28px] border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] px-4 py-4 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none">
+        <div className="rounded-[28px] border border-[#E8DDD4] dark:border-border bg-card px-4 py-4 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none">
           <div className="mb-3">
-            <p className="text-[17px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">
+            <p className="text-[17px] font-bold text-foreground">
               {sectionTabs.find((tab) => tab.id === activeTab)?.label}
             </p>
-            <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] mt-0.5">
+            <p className="text-xs text-[#9CA3AF] dark:text-muted-foreground mt-0.5">
               {sectionTabs.find((tab) => tab.id === activeTab)?.hint}
             </p>
           </div>
@@ -1342,7 +1342,7 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
             <div>
               <Label>Family Type</Label>
               <ButtonGroup options={['Nuclear','Joint','Extended']} value={f.familyType} onChange={(v) => set('familyType', v)} />
-              <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] mt-1.5">Nuclear = you + parents/spouse. Joint = multiple generations together. Extended = includes grandparents or relatives.</p>
+              <p className="text-xs text-[#9CA3AF] dark:text-muted-foreground mt-1.5">Nuclear = you + parents/spouse. Joint = multiple generations together. Extended = includes grandparents or relatives.</p>
             </div>
           )}
 
@@ -1361,11 +1361,11 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
               {parentsSubTab === 'addresses' && (
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <p className="text-sm font-semibold text-[#4A0D1C] dark:text-[#e8e9f3]">Family Addresses</p>
+                    <p className="text-sm font-semibold text-[#4A0D1C] dark:text-foreground">Family Addresses</p>
                     <button type="button" onClick={() => setAddresses((p) => [...p, { ...EMPTY_ADDRESS }])} className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-2 rounded-xl transition-colors"><Plus className="w-4 h-4" /> Add</button>
                   </div>
                   {addresses.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#1c1f2e] py-4 text-center"><p className="text-xs text-[#9CA3AF]">No addresses added yet</p></div>
+                    <div className="rounded-xl border border-dashed border-[#E5E7EB] dark:border-border bg-[#F8F9FB] dark:bg-card py-4 text-center"><p className="text-xs text-[#9CA3AF]">No addresses added yet</p></div>
                   ) : (
                     <div className="space-y-2">
                       {addresses.map((addr, idx) => (
@@ -1410,7 +1410,7 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
           {activeTab === 'siblings' && (
             <div>
               <div className="flex items-center justify-between mb-3">
-                <p className="text-sm font-semibold text-[#4A0D1C] dark:text-[#e8e9f3]">Brothers & Sisters</p>
+                <p className="text-sm font-semibold text-[#4A0D1C] dark:text-foreground">Brothers & Sisters</p>
                 {!noSiblings && (
                   <button type="button" onClick={addSibling} className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-2 rounded-xl transition-colors"><Plus className="w-4 h-4" /> Add</button>
                 )}
@@ -1418,13 +1418,13 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
               <button
                 type="button"
                 onClick={() => { setNoSiblings((v) => !v); if (!noSiblings) setSiblings([]); }}
-                className={`w-full min-h-[48px] mb-3 flex items-center justify-between px-4 rounded-2xl border transition-all ${noSiblings ? 'bg-[#FDF8F3] dark:bg-[#2a1f14] border-[#6B1428]' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148]'}`}
+                className={`w-full min-h-[48px] mb-3 flex items-center justify-between px-4 rounded-2xl border transition-all ${noSiblings ? 'bg-[#FDF8F3] dark:bg-[#2a1f14] border-[#6B1428]' : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border'}`}
               >
-                <span className={`text-sm font-semibold ${noSiblings ? 'text-[#6B1428]' : 'text-[#374151] dark:text-[#c8cade]'}`}>I have no siblings</span>
+                <span className={`text-sm font-semibold ${noSiblings ? 'text-[#6B1428]' : 'text-[#374151] dark:text-muted-foreground'}`}>I have no siblings</span>
                 <span className={`text-xs font-bold ${noSiblings ? 'text-[#6B1428]' : 'text-[#9CA3AF]'}`}>{noSiblings ? '✓' : ''}</span>
               </button>
               {!noSiblings && siblings.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-[#E5E7EB] dark:border-[#2d3148] bg-[#F8F9FB] dark:bg-[#1c1f2e] py-4 text-center"><p className="text-xs text-[#9CA3AF]">No siblings added yet</p></div>
+                <div className="rounded-xl border border-dashed border-[#E5E7EB] dark:border-border bg-[#F8F9FB] dark:bg-card py-4 text-center"><p className="text-xs text-[#9CA3AF]">No siblings added yet</p></div>
               ) : null}
               {!noSiblings && siblings.length > 0 ? (
                 <div className="space-y-2">
@@ -1438,9 +1438,9 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
                     >
                       <div className="pt-3 space-y-4">
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex border border-[#E5E7EB] dark:border-[#2d3148] rounded-2xl overflow-hidden text-sm font-semibold flex-shrink-0">
+                          <div className="flex border border-[#E5E7EB] dark:border-border rounded-2xl overflow-hidden text-sm font-semibold flex-shrink-0">
                             {['Brother','Sister'].map((t) => (
-                              <button key={t} type="button" onClick={() => setSib(idx, 'type', t)} className={`min-h-[44px] px-5 transition-colors ${sib.type === t ? 'bg-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] text-[#6B7280] hover:text-[#6B1428]'}`}>{t}</button>
+                              <button key={t} type="button" onClick={() => setSib(idx, 'type', t)} className={`min-h-[44px] px-5 transition-colors ${sib.type === t ? 'bg-[#6B1428] text-white' : 'bg-white dark:bg-muted text-[#6B7280] hover:text-[#6B1428]'}`}>{t}</button>
                             ))}
                           </div>
                           <div className="flex items-center gap-2 ml-auto">
@@ -1464,12 +1464,12 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
                           <button
                             type="button"
                             onClick={() => setSib(idx, 'isMarried', !sib.isMarried)}
-                            className={`w-full min-h-[48px] flex items-center justify-between px-4 rounded-2xl border transition-all ${sib.isMarried ? 'bg-[#FDF8F3] dark:bg-[#2a1f14] border-[#6B1428]' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148]'}`}
+                            className={`w-full min-h-[48px] flex items-center justify-between px-4 rounded-2xl border transition-all ${sib.isMarried ? 'bg-[#FDF8F3] dark:bg-[#2a1f14] border-[#6B1428]' : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border'}`}
                           >
-                            <span className={`text-sm font-semibold ${sib.isMarried ? 'text-[#6B1428]' : 'text-[#374151] dark:text-[#c8cade]'}`}>
+                            <span className={`text-sm font-semibold ${sib.isMarried ? 'text-[#6B1428]' : 'text-[#374151] dark:text-muted-foreground'}`}>
                               {sib.isMarried ? '✓ Married' : 'Married?'}
                             </span>
-                            <div className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors ${sib.isMarried ? 'bg-[#6B1428]' : 'bg-[#E5E7EB] dark:bg-[#3c425e]'}`}>
+                            <div className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors ${sib.isMarried ? 'bg-[#6B1428]' : 'bg-[#E5E7EB] dark:bg-elevated'}`}>
                               <span className={`inline-block transform rounded-full bg-white shadow-sm transition-transform ${sib.isMarried ? 'translate-x-[22px]' : 'translate-x-1'}`} style={{ width: '18px', height: '18px' }} />
                             </div>
                           </button>
@@ -1576,7 +1576,7 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
 function CollapsibleContactCard({ contactInfo, onUpdated, contactSectionRef }) {
   const [open, setOpen] = useState(false);
   return (
-    <div ref={contactSectionRef} className="border-t border-[#F3F4F6] dark:border-[#2d3148]">
+    <div ref={contactSectionRef} className="border-t border-[#F3F4F6] dark:border-border">
       {/* Collapsed header — always visible */}
       <button
         type="button"
@@ -1585,7 +1585,7 @@ function CollapsibleContactCard({ contactInfo, onUpdated, contactSectionRef }) {
         aria-expanded={open}
       >
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">Contact Details</p>
+          <p className="text-sm font-semibold text-foreground">Contact Details</p>
           <div className="flex items-center gap-3 mt-0.5">
             <span className={`text-xs flex items-center gap-1 ${contactInfo.emailVerified ? 'text-[#166534] dark:text-[#86EFAC]' : 'text-[#B45309] dark:text-[#FCD34D]'}`}>
               {contactInfo.emailVerified ? '✓' : '!'} Email {contactInfo.emailVerified ? 'verified' : 'unverified'}
@@ -1634,7 +1634,7 @@ function ProfileStrengthAndVerification({
   const alertCount = [needsEmailVerify || needsPhoneVerify, aadhaarNeedsUpload, photos.length === 0].filter(Boolean).length;
 
   return (
-    <div className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] border border-transparent dark:border-[#2d3148] overflow-hidden">
+    <div className="bg-card rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] border border-transparent dark:border-border overflow-hidden">
       {/* Summary row — always visible, tap to toggle on mobile */}
       <button
         type="button"
@@ -1645,7 +1645,7 @@ function ProfileStrengthAndVerification({
         {/* Progress ring summary */}
         <div className="relative w-12 h-12 flex-shrink-0">
           <svg viewBox="0 0 44 44" className="w-full h-full -rotate-90">
-            <circle cx="22" cy="22" r="18" fill="none" stroke="#F3F4F6" strokeWidth="4" className="dark:stroke-[#252840]" />
+            <circle cx="22" cy="22" r="18" fill="none" stroke="#F3F4F6" strokeWidth="4" className="dark:stroke-muted" />
             <circle cx="22" cy="22" r="18" fill="none" stroke="#6B1428" strokeWidth="4"
               strokeDasharray={`${2 * Math.PI * 18}`}
               strokeDashoffset={`${2 * Math.PI * 18 * (1 - completionPct / 100)}`}
@@ -1662,27 +1662,27 @@ function ProfileStrengthAndVerification({
               <BadgeCheck className="w-4 h-4" /> Profile fully verified
             </p>
           ) : (
-            <p className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">Profile strength</p>
+            <p className="text-sm font-semibold text-foreground">Profile strength</p>
           )}
-          <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8] mt-0.5">
+          <p className="text-xs text-[#7A5C20] dark:text-muted-foreground mt-0.5">
             {hasAlert ? `${alertCount} action${alertCount > 1 ? 's' : ''} needed` : 'Looking good!'}
           </p>
         </div>
 
         {/* Expand/collapse chevron — mobile only */}
-        <div className={`sm:hidden w-8 h-8 rounded-full flex items-center justify-center bg-[#F3F4F6] dark:bg-[#252840] transition-transform flex-shrink-0 ${open ? 'rotate-180' : ''}`}>
+        <div className={`sm:hidden w-8 h-8 rounded-full flex items-center justify-center bg-[#F3F4F6] dark:bg-muted transition-transform flex-shrink-0 ${open ? 'rotate-180' : ''}`}>
           <ChevronDown className="w-4 h-4 text-[#6B7280]" />
         </div>
       </button>
 
       {/* Expandable body */}
-      <div className={`${open ? 'block' : 'hidden'} sm:block border-t border-[#F3F4F6] dark:border-[#2d3148]`}>
+      <div className={`${open ? 'block' : 'hidden'} sm:block border-t border-[#F3F4F6] dark:border-border`}>
         {/* Progress bar */}
         <div className="px-4 pt-4 pb-2">
-          <div className="h-2 rounded-full bg-[#F3F4F6] dark:bg-[#252840] overflow-hidden">
+          <div className="h-2 rounded-full bg-[#F3F4F6] dark:bg-muted overflow-hidden">
             <div className="h-full rounded-full bg-[#6B1428] transition-all duration-500" style={{ width: `${completionPct}%` }} />
           </div>
-          <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8] mt-2 leading-relaxed">
+          <p className="text-xs text-[#7A5C20] dark:text-muted-foreground mt-2 leading-relaxed">
             Complete all sections, verify contact details, and finish Aadhaar verification so families trust your profile.
           </p>
         </div>
@@ -1711,7 +1711,7 @@ function ProfileStrengthAndVerification({
             )}
             {photos.length === 0 && (
               <button type="button" onClick={() => onSetStep(2)}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl text-sm font-semibold border border-[#6B1428]/30 text-[#6B1428] dark:text-[#E8D5A3] hover:bg-[#FDF8F3] dark:hover:bg-[#252840] transition-colors">
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl text-sm font-semibold border border-[#6B1428]/30 text-[#6B1428] dark:text-[#E8D5A3] hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors">
                 Add photos
               </button>
             )}
@@ -2367,16 +2367,16 @@ export function EditProfileScreen() {
 
   /* ── Loading / error screens ── */
   if (loading) return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-[#F7F3EE] dark:bg-[#141726]">
+    <div className="flex min-h-[100dvh] items-center justify-center bg-background">
       <div className="flex flex-col items-center gap-3">
         <div className="w-10 h-10 border-4 border-[#6B1428] border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm text-[#6B7280] dark:text-[#8b8fa8]">Loading your profile...</p>
+        <p className="text-sm text-muted-foreground">Loading your profile...</p>
       </div>
     </div>
   );
 
   if (loadError) return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-[#F7F3EE] dark:bg-[#141726] px-4">
+    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4">
       <div className="text-center">
         <p className="text-[#EF4444] font-semibold mb-2">{loadError}</p>
         <button type="button" onClick={() => window.location.reload()} className="text-sm text-[#6B1428] underline">Retry</button>
@@ -2392,12 +2392,12 @@ export function EditProfileScreen() {
           <button
             type="button"
             onClick={() => setStep((s) => s - 1)}
-            className="min-h-[44px] inline-flex items-center gap-1.5 px-2 text-sm font-medium text-[#6B7280] dark:text-[#8b8fa8] hover:text-[#1A1A1A] dark:hover:text-[#e8e9f3] transition-colors"
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-2 text-sm font-medium text-muted-foreground hover:text-[#1A1A1A] dark:hover:text-foreground transition-colors"
           >
             <ChevronLeft className="w-4 h-4" /> Previous
           </button>
         ) : (
-          <span className="text-xs sm:text-sm text-[#9CA3AF] dark:text-[#8b8fa8] pl-1">Step {step} of 4</span>
+          <span className="text-xs sm:text-sm text-[#9CA3AF] dark:text-muted-foreground pl-1">Step {step} of 4</span>
         )}
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">
@@ -2452,26 +2452,26 @@ export function EditProfileScreen() {
   const mobileSaveBarBottom = `calc(${PROFILE_PWA_TAB_NAV_HEIGHT} + env(safe-area-inset-bottom))`;
 
   return (
-    <div className="flex min-h-[100dvh] max-h-[100dvh] bg-[#F7F3EE] dark:bg-[#141726] overflow-hidden">
+    <div className="flex min-h-[100dvh] max-h-[100dvh] bg-background overflow-hidden">
       <div className="hidden lg:flex h-full flex-shrink-0"><AppSidebar /></div>
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
 
         {/* Header — clean, minimal */}
-        <header className="shrink-0 border-b border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7F3EE] dark:bg-[#141726] px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3 sm:px-6 flex items-center justify-between gap-3">
+        <header className="shrink-0 border-b border-[#E8DDD4] dark:border-border bg-background px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3 sm:px-6 flex items-center justify-between gap-3">
           {/* Left: back + title */}
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={goBackFromEdit}
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#6B7280] dark:text-[#8b8fa8] hover:bg-black/[0.06] dark:hover:bg-white/10 flex-shrink-0"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-muted-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 flex-shrink-0"
               aria-label={sectionMenuOpen ? 'Back to profile' : 'Back to sections'}
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
             <div className="min-w-0">
-              <h1 className="text-[#4A0D1C] dark:text-[#e8e9f3] font-bold text-lg leading-tight truncate">Edit Profile</h1>
+              <h1 className="text-[#4A0D1C] dark:text-foreground font-bold text-lg leading-tight truncate">Edit Profile</h1>
               {!sectionMenuOpen && (
-                <p className="text-[11px] text-[#8B7355] dark:text-[#8b8fa8] mt-0.5 truncate">
+                <p className="text-[11px] text-[#8B7355] dark:text-muted-foreground mt-0.5 truncate">
                   {landingView === 'partner' ? 'Partner Preferences' : STEPS.find((s) => s.id === step)?.label}
                 </p>
               )}
@@ -2519,16 +2519,16 @@ export function EditProfileScreen() {
 
             {/* Desktop step sidebar */}
             <div className="hidden lg:block w-56 flex-shrink-0 sticky top-0">
-              <div className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-hidden border border-transparent dark:border-[#2d3148]">
+              <div className="bg-card rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-hidden border border-transparent dark:border-border">
                 {STEPS.map((s) => (
                   <button key={s.id} type="button" onClick={() => setStep(s.id)}
-                    className={`w-full flex items-center gap-3 px-4 py-3.5 text-left border-b border-[#F3F4F6] dark:border-[#2d3148] last:border-0 transition-colors ${step === s.id ? 'bg-[#6B142812]' : 'hover:bg-[#F8F9FB] dark:hover:bg-[#252840]'}`}>
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${step === s.id ? 'bg-[#6B1428]' : 'bg-[#F3F4F6] dark:bg-[#252840]'}`}>
-                      <s.icon className={`w-4 h-4 ${step === s.id ? 'text-white' : 'text-[#6B7280] dark:text-[#8b8fa8]'}`} />
+                    className={`w-full flex items-center gap-3 px-4 py-3.5 text-left border-b border-[#F3F4F6] dark:border-border last:border-0 transition-colors ${step === s.id ? 'bg-[#6B142812]' : 'hover:bg-[#F8F9FB] dark:hover:bg-muted'}`}>
+                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${step === s.id ? 'bg-[#6B1428]' : 'bg-[#F3F4F6] dark:bg-muted'}`}>
+                      <s.icon className={`w-4 h-4 ${step === s.id ? 'text-white' : 'text-muted-foreground'}`} />
                     </div>
                     <div className="text-left min-w-0">
-                      <p className={`text-sm font-semibold ${step === s.id ? 'text-[#6B1428] dark:text-[#E8D5A3]' : 'text-[#374151] dark:text-[#c8cade]'}`}>{s.label}</p>
-                      <p className="text-xs text-[#9CA3AF] dark:text-[#8b8fa8]">{s.desc}</p>
+                      <p className={`text-sm font-semibold ${step === s.id ? 'text-[#6B1428] dark:text-[#E8D5A3]' : 'text-[#374151] dark:text-muted-foreground'}`}>{s.label}</p>
+                      <p className="text-xs text-[#9CA3AF] dark:text-muted-foreground">{s.desc}</p>
                     </div>
                     {savedStep === s.id && <Check className="w-4 h-4 text-[#22C55E] ml-auto flex-shrink-0" />}
                   </button>
@@ -2545,7 +2545,7 @@ export function EditProfileScreen() {
                   <div className="space-y-4">
 
                     {/* ── Hero card: photo + name + progress ── */}
-                    <div className="bg-white dark:bg-[#1c1f2e] rounded-3xl shadow-[0_2px_16px_rgba(0,0,0,0.07)] dark:shadow-none border border-[#E8DDD4] dark:border-[#2d3148] overflow-hidden">
+                    <div className="bg-card rounded-3xl shadow-[0_2px_16px_rgba(0,0,0,0.07)] dark:shadow-none border border-[#E8DDD4] dark:border-border overflow-hidden">
                       <div className="flex items-center gap-4 px-5 py-5">
                         <button
                           type="button"
@@ -2562,16 +2562,16 @@ export function EditProfileScreen() {
                               <span className="text-[9px] font-bold text-[#6B1428] dark:text-[#E8D5A3] leading-none">Add photo</span>
                             </div>
                           )}
-                          <div className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full border-2 border-white dark:border-[#1c1f2e] flex items-center justify-center text-[9px] font-bold ${completionPct >= 100 ? 'bg-[#22C55E] text-white' : 'bg-[#6B1428] text-white'}`}>
+                          <div className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full border-2 border-white dark:border-card flex items-center justify-center text-[9px] font-bold ${completionPct >= 100 ? 'bg-[#22C55E] text-white' : 'bg-[#6B1428] text-white'}`}>
                             {completionPct >= 100 ? '✓' : `${completionPct}`}
                           </div>
                         </button>
 
                         <button type="button" onClick={() => openSection(1, 'basic')} className="flex-1 min-w-0 text-left active:opacity-80">
-                          <p className="text-[17px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3] truncate">{displayName}</p>
+                          <p className="text-[17px] font-bold text-foreground truncate">{displayName}</p>
                           {/* Progress bar */}
                           <div className="flex items-center gap-2 mt-1.5 mb-1">
-                            <div className="flex-1 h-2 rounded-full bg-[#F3F4F6] dark:bg-[#252840] overflow-hidden">
+                            <div className="flex-1 h-2 rounded-full bg-[#F3F4F6] dark:bg-muted overflow-hidden">
                               <div
                                 className={`h-full rounded-full transition-all duration-500 ${completionPct >= 100 ? 'bg-[#22C55E]' : 'bg-[#6B1428]'}`}
                                 style={{ width: `${completionPct}%` }}
@@ -2582,7 +2582,7 @@ export function EditProfileScreen() {
                             </span>
                           </div>
                           {/* Actionable next step hint */}
-                          <p className="text-[11px] text-[#7A5C20] dark:text-[#8b8fa8] leading-snug">
+                          <p className="text-[11px] text-[#7A5C20] dark:text-muted-foreground leading-snug">
                             {completionPct >= 100
                               ? 'Profile complete ✓'
                               : (() => {
@@ -2675,16 +2675,16 @@ export function EditProfileScreen() {
                             key={stepId}
                             type="button"
                             onClick={() => openSection(stepId)}
-                            className={`relative flex flex-col items-start gap-3 bg-white dark:bg-[#1c1f2e] rounded-3xl px-4 pt-5 pb-4 border shadow-[0_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none active:scale-[0.97] transition-transform text-left overflow-hidden ${
+                            className={`relative flex flex-col items-start gap-3 bg-card rounded-3xl px-4 pt-5 pb-4 border shadow-[0_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none active:scale-[0.97] transition-transform text-left overflow-hidden ${
                               done
-                                ? 'border-[#E8DDD4] dark:border-[#2d3148]'
+                                ? 'border-[#E8DDD4] dark:border-border'
                                 : partial
                                   ? 'border-[#FDBA74]/60 dark:border-[#B45309]/40'
                                   : 'border-[#6B1428]/20 dark:border-[#E8D5A3]/20'
                             }`}
                           >
                             {/* Status dot in top-right corner */}
-                            <div className={`absolute top-3 right-3 w-2.5 h-2.5 rounded-full ${done ? 'bg-[#22C55E]' : partial ? 'bg-[#F59E0B]' : 'bg-[#E5E7EB] dark:bg-[#3c425e]'}`} />
+                            <div className={`absolute top-3 right-3 w-2.5 h-2.5 rounded-full ${done ? 'bg-[#22C55E]' : partial ? 'bg-[#F59E0B]' : 'bg-[#E5E7EB] dark:bg-elevated'}`} />
 
                             {/* Icon */}
                             <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${done ? 'bg-[#DCFCE7] dark:bg-[#163227]' : partial ? 'bg-[#FFF7ED] dark:bg-[#2a2218]' : 'bg-[#6B142812] dark:bg-[#E8D5A325]'}`}>
@@ -2693,8 +2693,8 @@ export function EditProfileScreen() {
 
                             {/* Label + count */}
                             <div className="flex-1 min-w-0">
-                              <p className="text-[14px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3] leading-tight">{label}</p>
-                              <p className="text-[11px] text-[#9CA3AF] dark:text-[#6b7280] mt-0.5 leading-snug">
+                              <p className="text-[14px] font-bold text-foreground leading-tight">{label}</p>
+                              <p className="text-[11px] text-[#9CA3AF] dark:text-muted-foreground mt-0.5 leading-snug">
                                 {done ? `${count.filled} of ${count.total} filled` : (partial ? `Missing: ${getSectionMissingLabels(stepId, sectionGridCtx)}` : `${count.filled} of ${count.total} filled`)}
                               </p>
                             </div>
@@ -2765,10 +2765,10 @@ export function EditProfileScreen() {
                     />
                   </div>
                 ) : landingView === 'partner' ? (
-                  <div className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-visible border border-transparent dark:border-[#2d3148]">
-                    <div className="px-5 pt-5 pb-4 border-b border-[#F3F4F6] dark:border-[#2d3148]">
-                      <h2 className="text-[17px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">Partner Preferences</h2>
-                      <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8] mt-0.5">Who you&apos;re looking for in a life partner</p>
+                  <div className="bg-card rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-visible border border-transparent dark:border-border">
+                    <div className="px-5 pt-5 pb-4 border-b border-[#F3F4F6] dark:border-border">
+                      <h2 className="text-[17px] font-bold text-foreground">Partner Preferences</h2>
+                      <p className="text-xs text-[#7A5C20] dark:text-muted-foreground mt-0.5">Who you&apos;re looking for in a life partner</p>
                     </div>
                     <div className="px-5 py-5">
                       <PartnerPreferencesForm f={f} set={set} onPreview={() => navigate('/profile/me/view')} />
@@ -2776,8 +2776,8 @@ export function EditProfileScreen() {
                   </div>
                 ) : (
                   /* ── PWA Section form view ── */
-                  <div className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-visible border border-transparent dark:border-[#2d3148]">
-                    <div className="px-5 pt-5 pb-4 border-b border-[#F3F4F6] dark:border-[#2d3148]">
+                  <div className="bg-card rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-visible border border-transparent dark:border-border">
+                    <div className="px-5 pt-5 pb-4 border-b border-[#F3F4F6] dark:border-border">
                       {/* Step chips */}
                       <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-4">
                         {STEPS.map((s) => {
@@ -2792,11 +2792,11 @@ export function EditProfileScreen() {
                             className={`flex-shrink-0 min-h-[40px] px-3 rounded-2xl border text-xs font-semibold transition-all inline-flex items-center gap-2 ${
                               step === s.id
                                 ? 'bg-[#6B1428] border-[#6B1428] text-white'
-                                : 'bg-[#FDF8F3] dark:bg-[#181b27] border-[#E8DDD4] dark:border-[#2d3148] text-[#6B1428] dark:text-[#E8D5A3]'
+                                : 'bg-[#FDF8F3] dark:bg-card border-[#E8DDD4] dark:border-border text-[#6B1428] dark:text-[#E8D5A3]'
                             }`}
                             aria-label={s.label}
                           >
-                            <span className={`w-2 h-2 rounded-full ${isDone ? 'bg-[#22C55E]' : isPartial ? 'bg-[#F59E0B]' : 'bg-[#D1D5DB] dark:bg-[#4b5563]'}`} />
+                            <span className={`w-2 h-2 rounded-full ${isDone ? 'bg-[#22C55E]' : isPartial ? 'bg-[#F59E0B]' : 'bg-[#D1D5DB] dark:bg-elevated'}`} />
                             <s.icon className="w-3.5 h-3.5" />
                             <span>{s.label}</span>
                           </button>
@@ -2810,8 +2810,8 @@ export function EditProfileScreen() {
                           </div>
                         ) : null; })()}
                         <div className="min-w-0">
-                          <h2 className="text-[17px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3] leading-tight">{stepTitles[step - 1]}</h2>
-                          <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8] mt-0.5 leading-snug">{stepDescs[step - 1]}</p>
+                          <h2 className="text-[17px] font-bold text-foreground leading-tight">{stepTitles[step - 1]}</h2>
+                          <p className="text-xs text-[#7A5C20] dark:text-muted-foreground mt-0.5 leading-snug">{stepDescs[step - 1]}</p>
                         </div>
                       </div>
                     </div>
@@ -2826,11 +2826,11 @@ export function EditProfileScreen() {
               </div>
 
               {/* ── Desktop form (unchanged) ── */}
-              <div className="hidden lg:block bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-hidden border border-transparent dark:border-[#2d3148]">
-                <div className="px-5 sm:px-6 py-4 sm:py-5 border-b border-[#F3F4F6] dark:border-[#2d3148]">
+              <div className="hidden lg:block bg-card rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] overflow-hidden border border-transparent dark:border-border">
+                <div className="px-5 sm:px-6 py-4 sm:py-5 border-b border-[#F3F4F6] dark:border-border">
                   <p className="text-xs font-semibold uppercase tracking-wide text-[#6B1428] dark:text-[#E8D5A3] mb-1">Step {step} of 4</p>
-                  <h2 className="text-base sm:text-lg font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">{stepTitles[step - 1]}</h2>
-                  <p className="text-sm text-[#7A5C20] dark:text-[#8b8fa8] mt-0.5">{stepDescs[step - 1]}</p>
+                  <h2 className="text-base sm:text-lg font-bold text-foreground">{stepTitles[step - 1]}</h2>
+                  <p className="text-sm text-[#7A5C20] dark:text-muted-foreground mt-0.5">{stepDescs[step - 1]}</p>
                 </div>
                 <div className="px-5 sm:px-6 py-5 sm:py-6">
                   {step === 1 && <Step1Form f={f} set={set} hobbies={hobbies} setHobbies={setHobbies} />}
@@ -2839,7 +2839,7 @@ export function EditProfileScreen() {
                   {step === 4 && <Step4Form f={f} set={set} siblings={siblings} setSiblings={setSiblings} kakas={kakas} setKakas={setKakas} mamas={mamas} setMamas={setMamas} fuvas={fuvas} setFuvas={setFuvas} mavsas={mavsas} setMavsas={setMavsas} customRelatives={customRelatives} setCustomRelatives={setCustomRelatives} addresses={addresses} setAddresses={setAddresses} />}
                 </div>
                 {/* Desktop / tablet footer inside card */}
-                <div className="flex px-6 py-4 border-t border-[#F3F4F6] dark:border-[#2d3148] bg-[#FAFBFC] dark:bg-[#181b27]">
+                <div className="flex px-6 py-4 border-t border-[#F3F4F6] dark:border-border bg-[#FAFBFC] dark:bg-card">
                   {desktopSaveBar}
                 </div>
               </div>
@@ -2856,15 +2856,15 @@ export function EditProfileScreen() {
         {showLogout && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.15 }}
-              className="bg-white dark:bg-[#1c1f2e] rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-sm mx-4">
+              className="bg-card rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-sm mx-4">
               <div className="flex items-center justify-between mb-4">
                 <div className="w-11 h-11 bg-[#FEF2F2] rounded-xl flex items-center justify-center"><LogOut className="w-5 h-5 text-[#EF4444]" /></div>
-                <button onClick={() => setShowLogout(false)} className="text-[#9CA3AF] hover:text-[#1A1A1A] dark:hover:text-[#e8e9f3] transition-colors"><X className="w-5 h-5" /></button>
+                <button onClick={() => setShowLogout(false)} className="text-[#9CA3AF] hover:text-[#1A1A1A] dark:hover:text-foreground transition-colors"><X className="w-5 h-5" /></button>
               </div>
-              <h3 className="text-[#1A1A1A] dark:text-[#e8e9f3] font-semibold text-base mb-1">Log out of Wani Connect?</h3>
-              <p className="text-sm text-[#6B7280] dark:text-[#8b8fa8] mb-5 leading-relaxed">You will be returned to the login screen. Your data and matches will be saved.</p>
+              <h3 className="text-foreground font-semibold text-base mb-1">Log out of Wani Connect?</h3>
+              <p className="text-sm text-muted-foreground mb-5 leading-relaxed">You will be returned to the login screen. Your data and matches will be saved.</p>
               <div className="flex gap-3">
-                <button onClick={() => setShowLogout(false)} className="flex-1 py-2.5 border border-[#E5E7EB] dark:border-[#2d3148] rounded-xl text-sm font-medium text-[#6B7280] dark:text-[#8b8fa8] hover:bg-[#F8F9FB] dark:hover:bg-[#252840] transition-colors">Stay</button>
+                <button onClick={() => setShowLogout(false)} className="flex-1 py-2.5 border border-[#E5E7EB] dark:border-border rounded-xl text-sm font-medium text-muted-foreground hover:bg-[#F8F9FB] dark:hover:bg-muted transition-colors">Stay</button>
                 <button onClick={() => navigate('/')} className="flex-1 py-2.5 bg-[#EF4444] text-white rounded-xl text-sm font-medium hover:bg-[#DC2626] transition-colors">Log Out</button>
               </div>
             </motion.div>

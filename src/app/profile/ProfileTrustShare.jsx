@@ -25,7 +25,7 @@ export function ProfileTrustSeal({
   return (
     <section
       data-profile-story-shell="trust-seal"
-      className="rounded-[28px] border border-[#E8DDD4] dark:border-[#2d3148] bg-gradient-to-br from-[#FDF8F3] to-white dark:from-[#252a3f] dark:to-[#1c1f2e] p-5 shadow-[0px_2px_16px_rgba(107,20,40,0.05)]"
+      className="rounded-[28px] border border-[#E8DDD4] dark:border-border bg-gradient-to-br from-[#FDF8F3] to-white dark:from-muted dark:to-card p-5 shadow-[0px_2px_16px_rgba(107,20,40,0.05)]"
     >
       <div className="flex items-start gap-3">
         <span
@@ -47,42 +47,42 @@ export function ProfileTrustSeal({
           </p>
           {verified ? (
             <>
-              <h3 className="text-lg font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] leading-snug">
+              <h3 className="text-lg font-semibold text-foreground leading-snug">
                 Verified
               </h3>
-              <p className="text-sm text-[#6B5344] dark:text-[#9CA3AF] mt-1.5 leading-relaxed">
+              <p className="text-sm text-[#6B5344] dark:text-muted-foreground mt-1.5 leading-relaxed">
                 {verificationMeaning || TRUST_SEAL_VERIFIED}
               </p>
             </>
           ) : (
             <>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-lg font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] leading-snug">
+                <h3 className="text-lg font-semibold text-foreground leading-snug">
                   Verification pending
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowHint((v) => !v)}
-                  className="text-[#6B7280] dark:text-[#9CA3AF] p-1 rounded-full hover:bg-[#FDF8F3]/70 dark:hover:bg-[#1c1f2e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
+                  className="text-muted-foreground p-1 rounded-full hover:bg-[#FDF8F3]/70 dark:hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
                   aria-label="Show verification details"
                   aria-expanded={showHint}
                 >
                   <Info className="w-4 h-4" />
                 </button>
               </div>
-              <p className="text-sm text-[#6B5344] dark:text-[#9CA3AF] mt-1.5 leading-relaxed">
+              <p className="text-sm text-[#6B5344] dark:text-muted-foreground mt-1.5 leading-relaxed">
                 {TRUST_SEAL_PENDING}
               </p>
               {verificationMeaning ? (
                 <p className="text-xs text-[#9CA3AF] mt-2 leading-relaxed">{verificationMeaning}</p>
               ) : null}
               {showHint && checks.length > 0 ? (
-                <ul className="mt-3 space-y-1.5 rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3]/80 dark:bg-[#1c1f2e]/80 p-3">
-                  <li className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] list-none mb-1">
+                <ul className="mt-3 space-y-1.5 rounded-xl border border-[#E8DDD4] dark:border-[#3F3F3F] bg-[#FDF8F3]/80 dark:bg-[#121212] p-3">
+                  <li className="text-sm font-semibold text-foreground list-none mb-1">
                     {verificationHintTitle || 'Still needed for contact verification'}
                   </li>
                   {checks.map((item) => (
-                    <li key={item} className="text-sm text-[#374151] dark:text-[#e8e9f3] leading-5">
+                    <li key={item} className="text-sm text-[#374151] dark:text-foreground leading-5">
                       - {item}
                     </li>
                   ))}

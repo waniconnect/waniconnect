@@ -22,11 +22,11 @@ export function ProfilePwaActionSheet({
               ? 'text-[#DC2626]'
               : tone === 'success'
                 ? 'text-[#166534] dark:text-[#86EFAC]'
-                : 'text-[#1A1A1A] dark:text-[#e8e9f3]';
+                : 'text-foreground';
           const hoverClass =
             tone === 'danger'
               ? 'hover:bg-[#FEF2F2] dark:hover:bg-[#3f1f24]'
-              : 'hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f]';
+              : 'hover:bg-[#F7EFE6] dark:hover:bg-muted';
 
           return (
             <button
@@ -46,7 +46,7 @@ export function ProfilePwaActionSheet({
                     ? 'bg-[#FEE2E2] dark:bg-[#3f1f24] text-[#DC2626]'
                     : tone === 'success'
                       ? 'bg-[#DCFCE7] dark:bg-[#163227] text-[#166534] dark:text-[#86EFAC]'
-                      : 'bg-[#F7EFE6] dark:bg-[#252a3f] text-[#374151] dark:text-[#9CA3AF]'
+                      : 'bg-[#F7EFE6] dark:bg-muted text-[#374151] dark:text-muted-foreground'
                 }`}>
                   {action.icon}
                 </span>
@@ -56,7 +56,7 @@ export function ProfilePwaActionSheet({
                   {action.label}
                 </span>
                 {action.description ? (
-                  <span className="block text-[13px] text-[#6B7280] dark:text-[#9CA3AF] mt-0.5 leading-snug">
+                  <span className="block text-[13px] text-muted-foreground mt-0.5 leading-snug">
                     {action.description}
                   </span>
                 ) : null}
@@ -68,7 +68,7 @@ export function ProfilePwaActionSheet({
       <button
         type="button"
         onClick={onClose}
-        className="w-full mt-3 min-h-[52px] rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] text-[15px] font-semibold text-[#374151] dark:text-[#e8e9f3] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] transition-colors"
+        className="w-full mt-3 min-h-[52px] rounded-2xl border border-[#E8DDD4] dark:border-border text-[15px] font-semibold text-[#374151] dark:text-foreground hover:bg-[#F7EFE6] dark:hover:bg-muted transition-colors"
       >
         {cancelLabel}
       </button>

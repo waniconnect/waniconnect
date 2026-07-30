@@ -17,7 +17,7 @@ function InsightCard({
     <button
       type="button"
       onClick={onOpen}
-      className="min-w-[9.5rem] flex-shrink-0 text-left rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#1c1f2e] p-3.5 shadow-[0px_2px_10px_rgba(107,20,40,0.04)] hover:border-[#6B142840] dark:hover:border-[#E8D5A350] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
+      className="min-w-[9.5rem] flex-shrink-0 text-left rounded-2xl border border-[#E8DDD4] dark:border-border bg-card p-3.5 shadow-[0px_2px_10px_rgba(107,20,40,0.04)] hover:border-[#6B142840] dark:hover:border-[#E8D5A350] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
     >
       <div className="flex items-center gap-2 mb-2">
         <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full ${accentClass}`}>
@@ -27,11 +27,11 @@ function InsightCard({
           {title}
         </span>
       </div>
-      <p className="text-lg font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] leading-tight truncate">
+      <p className="text-lg font-semibold text-foreground leading-tight truncate">
         {value}
       </p>
       {hint ? (
-        <p className="text-[11px] text-[#6B5344] dark:text-[#9CA3AF] mt-1 leading-snug line-clamp-2">
+        <p className="text-[11px] text-[#6B5344] dark:text-muted-foreground mt-1 leading-snug line-clamp-2">
           {hint}
         </p>
       ) : null}

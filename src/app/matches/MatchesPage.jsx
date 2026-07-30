@@ -40,16 +40,16 @@ import { MatchesListSkeleton, MatchesOverviewSkeleton, MatchesStatusLineSkeleton
 import { useMatchInterestArm } from './useMatchInterestArm';
 
 const PRIMARY_BTN = 'linear-gradient(135deg, #6B1428, #8B2540)';
-const pageBg = 'bg-[#F7F3EE] dark:bg-[#141726]';
-const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
-const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
-const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
+const pageBg = 'bg-background';
+const shellBorder = 'border-[#E8DDD4] dark:border-border';
+const textHeading = 'text-[#4A0D1C] dark:text-foreground';
+const textBody = 'text-[#7A5C20] dark:text-muted-foreground';
 const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
-const textMuted = 'text-[#6B7280] dark:text-[#8b8fa8]';
-const surface = 'bg-white dark:bg-[#1c1f2e]';
-const headerSurface = 'bg-[#F7F3EE] dark:bg-[#0f1118]';
-const hoverRow = 'active:bg-[#FDF8F3] dark:active:bg-[#252a3f]';
-const innerWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
+const textMuted = 'text-muted-foreground';
+const surface = 'bg-card';
+const headerSurface = 'bg-[#F7F3EE] dark:bg-background';
+const hoverRow = 'active:bg-[#FDF8F3] dark:active:bg-muted';
+const innerWell = 'bg-[#FDF8F3] dark:bg-muted';
 
 const MATCH_TABS = [
   { id: 'overview', label: 'Overview', Icon: LayoutGrid, ariaLabel: 'Overview' },
@@ -72,7 +72,7 @@ const iconBtnClass = (active) => (
   `relative w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
     active
       ? 'bg-black/[0.06] dark:bg-white/10 text-[#4A0D1C] dark:text-[#E8D5A3]'
-      : 'text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-black/[0.06] dark:hover:bg-white/10'
+      : 'text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10'
   }`
 );
 
@@ -93,7 +93,7 @@ function formatRelativeTime(value) {
 function activityIconMeta(kind) {
   switch (kind) {
     case 'viewed':
-      return { Icon: Eye, tone: 'bg-[#EDE9FE] text-[#6D28D9] dark:bg-[#2a2440] dark:text-[#C4B5FD]' };
+      return { Icon: Eye, tone: 'bg-[#EDE9FE] text-[#6D28D9] dark:bg-elevated dark:text-[#C4B5FD]' };
     case 'interest':
       return { Icon: Heart, tone: 'bg-[#FCE7F3] text-[#BE185D] dark:bg-[#3a1f2e] dark:text-[#F9A8D4]' };
     case 'accepted':
@@ -105,7 +105,7 @@ function activityIconMeta(kind) {
     case 'updated':
       return { Icon: Check, tone: 'bg-[#E0F2FE] text-[#0369A1] dark:bg-[#1a2a38] dark:text-[#7DD3FC]' };
     default:
-      return { Icon: Sparkles, tone: 'bg-[#FDF8F3] text-[#6B1428] dark:bg-[#252a3f] dark:text-[#E8D5A3]' };
+      return { Icon: Sparkles, tone: 'bg-[#FDF8F3] text-[#6B1428] dark:bg-muted dark:text-[#E8D5A3]' };
   }
 }
 
@@ -858,7 +858,7 @@ export function MatchesPage() {
       ) : showGetStarted ? (
         <section>
           <SectionTitle>Get started</SectionTitle>
-          <div className={`rounded-2xl border ${shellBorder} ${surface} divide-y divide-[#F0E7DE] dark:divide-[#2d3148]`}>
+          <div className={`rounded-2xl border ${shellBorder} ${surface} divide-y divide-[#F0E7DE] dark:divide-border`}>
             {[
               {
                 Icon: Sparkles,
@@ -944,7 +944,7 @@ export function MatchesPage() {
                       <Icon className="w-3.5 h-3.5" />
                     </span>
                     {index < recentActivities.length - 1 ? (
-                      <span className="w-px flex-1 min-h-[12px] mt-1 bg-[#E8DDD4] dark:bg-[#2d3148]" aria-hidden />
+                      <span className="w-px flex-1 min-h-[12px] mt-1 bg-[#E8DDD4] dark:bg-elevated" aria-hidden />
                     ) : null}
                   </span>
                   <div className="min-w-0 flex-1 pb-3.5 pt-1">
@@ -980,7 +980,7 @@ export function MatchesPage() {
   const renderSimpleList = (items, emptyTitle, emptyBody, opts = {}) => {
     if (!items.length) return <EmptyState title={emptyTitle} body={emptyBody} />;
     return (
-      <div className={`rounded-2xl border ${shellBorder} ${surface} overflow-hidden divide-y divide-[#F0E7DE] dark:divide-[#2d3148]`}>
+      <div className={`rounded-2xl border ${shellBorder} ${surface} overflow-hidden divide-y divide-[#F0E7DE] dark:divide-border`}>
         {items.map((raw) => {
           const person = {
             profileId: raw.profileId || raw.id,
@@ -1204,7 +1204,7 @@ export function MatchesPage() {
                         <span className="relative inline-flex items-center justify-center">
                           <item.Icon className="w-6 h-6 shrink-0" strokeWidth={active ? 2.25 : 2} />
                           {badge > 0 ? (
-                            <span className="absolute -top-1.5 -right-2.5 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full text-[10px] font-bold text-white bg-[#EF4444] inline-flex items-center justify-center leading-none ring-2 ring-[#F7F3EE] dark:ring-[#0f1118]">
+                            <span className="absolute -top-1.5 -right-2.5 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full text-[10px] font-bold text-white bg-[#EF4444] inline-flex items-center justify-center leading-none ring-2 ring-[#F7F3EE] dark:ring-background">
                               {badge > 99 ? '99+' : badge}
                             </span>
                           ) : null}

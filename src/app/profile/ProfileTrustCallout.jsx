@@ -2,15 +2,15 @@ import { Info, HeartHandshake, Droplets, Shield } from 'lucide-react';
 
 const VARIANTS = {
   info: {
-    wrap: 'border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f]',
-    icon: 'text-[#6B7280] dark:text-[#9CA3AF]',
-    text: 'text-[#4B5563] dark:text-[#9CA3AF]',
+    wrap: 'border-[#E8DDD4] dark:border-border bg-[#F7EFE6] dark:bg-muted',
+    icon: 'text-muted-foreground',
+    text: 'text-[#4B5563] dark:text-muted-foreground',
     Icon: Info,
   },
   cultural: {
-    wrap: 'border-[#E8D5A360] dark:border-[#3d4460] bg-[#FDF8F3] dark:bg-[#252a3f]',
+    wrap: 'border-[#E8D5A360] dark:border-border bg-[#FDF8F3] dark:bg-muted',
     icon: 'text-[#6B1428] dark:text-[#E8D5A3]',
-    text: 'text-[#7A5C20] dark:text-[#9CA3AF]',
+    text: 'text-[#7A5C20] dark:text-muted-foreground',
     Icon: HeartHandshake,
   },
   medical: {
@@ -20,9 +20,9 @@ const VARIANTS = {
     Icon: Droplets,
   },
   privacy: {
-    wrap: 'border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#1c1f2e]',
+    wrap: 'border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-card',
     icon: 'text-[#6B1428] dark:text-[#E8D5A3]',
-    text: 'text-[#4B5563] dark:text-[#9CA3AF]',
+    text: 'text-[#4B5563] dark:text-muted-foreground',
     Icon: Shield,
   },
 };

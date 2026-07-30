@@ -24,9 +24,9 @@ const BRAND = '#6B1428';
 const btnPrimary =
   'min-h-[44px] px-4 rounded-xl text-sm font-semibold text-white hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed';
 const btnGhost =
-  'min-h-[44px] px-4 rounded-xl text-sm font-semibold border border-[#E5E7EB] dark:border-[#2d3148] text-[#6B1428] dark:text-[#E8D5A3] hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f] transition-colors disabled:opacity-50';
+  'min-h-[44px] px-4 rounded-xl text-sm font-semibold border border-[#E5E7EB] dark:border-border text-[#6B1428] dark:text-[#E8D5A3] hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors disabled:opacity-50';
 const inputCls =
-  'w-full min-h-[44px] px-3 rounded-xl border border-[#E5E7EB] dark:border-[#2d3148] bg-white dark:bg-[#252a3f] text-sm text-[#1A1A1A] dark:text-[#e8e9f3] focus:outline-none focus:border-[#6B1428]';
+  'w-full min-h-[44px] px-3 rounded-xl border border-[#E5E7EB] dark:border-border bg-white dark:bg-muted text-sm text-foreground focus:outline-none focus:border-[#6B1428]';
 
 function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone, initialCountryCode, onUpdated }) {
   const [email, setEmail] = useState(initialEmail || '');
@@ -129,13 +129,13 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#1c1f2e] shadow-[0_24px_64px_rgba(0,0,0,0.2)] p-5 sm:p-6">
+      <div className="w-full max-w-md rounded-2xl bg-card shadow-[0_24px_64px_rgba(0,0,0,0.2)] p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3 mb-3">
           <div>
-            <h3 className="text-lg font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">{title}</h3>
-            <p className="text-sm text-[#7A5C20] dark:text-[#8b8fa8] mt-1">{subtitle}</p>
+            <h3 className="text-lg font-semibold text-foreground">{title}</h3>
+            <p className="text-sm text-[#7A5C20] dark:text-muted-foreground mt-1">{subtitle}</p>
           </div>
-          <button type="button" onClick={onClose} className="p-1 text-[#9CA3AF] hover:text-[#1A1A1A] dark:hover:text-[#e8e9f3]">
+          <button type="button" onClick={onClose} className="p-1 text-[#9CA3AF] hover:text-[#1A1A1A] dark:hover:text-foreground">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -143,7 +143,7 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
         <div className="space-y-4">
           {channel === 'email' ? (
             <div>
-              <label className="block text-xs font-semibold text-[#374151] dark:text-[#9CA3AF] mb-1.5">New email</label>
+              <label className="block text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1.5">New email</label>
               <input
                 type="email"
                 value={email}
@@ -169,7 +169,7 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
 
           {otpSent && (
             <div>
-              <label className="block text-xs font-semibold text-[#374151] dark:text-[#9CA3AF] mb-1.5">Enter OTP</label>
+              <label className="block text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1.5">Enter OTP</label>
               <input
                 type="text"
                 inputMode="numeric"
@@ -303,25 +303,25 @@ function ContactVerifyModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#1c1f2e] shadow-[0_24px_64px_rgba(0,0,0,0.2)] p-5 sm:p-6">
+      <div className="w-full max-w-md rounded-2xl bg-card shadow-[0_24px_64px_rgba(0,0,0,0.2)] p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3 mb-3">
           <div>
-            <h3 className="text-lg font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">{title}</h3>
-            <p className="text-sm text-[#7A5C20] dark:text-[#8b8fa8] mt-1">{subtitle}</p>
+            <h3 className="text-lg font-semibold text-foreground">{title}</h3>
+            <p className="text-sm text-[#7A5C20] dark:text-muted-foreground mt-1">{subtitle}</p>
           </div>
-          <button type="button" onClick={onClose} className="p-1 text-[#9CA3AF] hover:text-[#1A1A1A] dark:hover:text-[#e8e9f3]">
+          <button type="button" onClick={onClose} className="p-1 text-[#9CA3AF] hover:text-[#1A1A1A] dark:hover:text-foreground">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="space-y-4">
-          <div className="p-3 rounded-xl bg-[#F8F9FB] dark:bg-[#252a3f] text-sm text-[#1A1A1A] dark:text-[#e8e9f3] break-all">
+          <div className="p-3 rounded-xl bg-[#F8F9FB] dark:bg-muted text-sm text-foreground break-all">
             {isEmail ? (currentEmail || 'No email set') : (currentPhoneDisplay || 'No phone set')}
           </div>
 
           {otpSent && (
             <div>
-              <label className="block text-xs font-semibold text-[#374151] dark:text-[#9CA3AF] mb-1.5">Enter OTP</label>
+              <label className="block text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1.5">Enter OTP</label>
               <input
                 type="text"
                 inputMode="numeric"
@@ -405,25 +405,25 @@ export function ContactUpdateCard({
 
   return (
     <>
-      <div className={`bg-white dark:bg-[#1c1f2e] rounded-2xl ${compact ? 'p-4' : 'p-5 sm:p-6'} shadow-[0_4px_24px_rgba(0,0,0,0.06)] border border-transparent dark:border-[#2d3148]`}>
+      <div className={`bg-card rounded-2xl ${compact ? 'p-4' : 'p-5 sm:p-6'} shadow-[0_4px_24px_rgba(0,0,0,0.06)] border border-transparent dark:border-border`}>
         <div className="flex items-center justify-between gap-2 mb-4">
           <div>
-            <h3 className="text-sm sm:text-base font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">
+            <h3 className="text-sm sm:text-base font-semibold text-foreground">
               Contact details
             </h3>
-            <p className="text-xs sm:text-sm text-[#7A5C20] dark:text-[#8b8fa8] mt-0.5">
+            <p className="text-xs sm:text-sm text-[#7A5C20] dark:text-muted-foreground mt-0.5">
               Verify your current email or phone with OTP, or change them anytime
             </p>
           </div>
         </div>
 
         <div className="space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 p-3 rounded-xl bg-[#F8F9FB] dark:bg-[#252a3f]">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 p-3 rounded-xl bg-[#F8F9FB] dark:bg-muted">
             <div className="flex items-start gap-2.5 min-w-0 flex-1">
               <Mail className="w-4 h-4 mt-0.5 text-[#6B1428] dark:text-[#E8D5A3] shrink-0" />
               <div className="min-w-0">
-                <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8]">Email</p>
-                <p className="text-sm font-medium text-[#1A1A1A] dark:text-[#e8e9f3] break-all">
+                <p className="text-xs text-[#7A5C20] dark:text-muted-foreground">Email</p>
+                <p className="text-sm font-medium text-foreground break-all">
                   {email || 'Not set'}
                 </p>
                 {emailVerified ? (
@@ -447,12 +447,12 @@ export function ContactUpdateCard({
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 p-3 rounded-xl bg-[#F8F9FB] dark:bg-[#252a3f]">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 p-3 rounded-xl bg-[#F8F9FB] dark:bg-muted">
             <div className="flex items-start gap-2.5 min-w-0 flex-1">
               <Phone className="w-4 h-4 mt-0.5 text-[#6B1428] dark:text-[#E8D5A3] shrink-0" />
               <div className="min-w-0">
-                <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8]">Phone</p>
-                <p className="text-sm font-medium text-[#1A1A1A] dark:text-[#e8e9f3]">
+                <p className="text-xs text-[#7A5C20] dark:text-muted-foreground">Phone</p>
+                <p className="text-sm font-medium text-foreground">
                   {displayPhone}
                 </p>
                 {phoneVerified ? (

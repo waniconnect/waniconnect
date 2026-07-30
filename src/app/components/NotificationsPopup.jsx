@@ -26,13 +26,13 @@ import {
   resolveNotificationDestination,
 } from '../notifications/notificationUtils';
 
-const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
-const surface = 'bg-white dark:bg-[#1c1f2e]';
-const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
-const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
-const textMuted = 'text-[#9A8470] dark:text-[#6b7280]';
+const shellBorder = 'border-[#E8DDD4] dark:border-border';
+const surface = 'bg-card';
+const textHeading = 'text-[#4A0D1C] dark:text-foreground';
+const textBody = 'text-[#7A5C20] dark:text-muted-foreground';
+const textMuted = 'text-[#9A8470] dark:text-muted-foreground';
 const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
-const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]';
+const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-muted';
 
 function useIsCompact() {
   const [compact, setCompact] = useState(() => (
@@ -196,13 +196,13 @@ export function NotificationsPopup() {
         className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
           open
             ? 'bg-black/[0.06] dark:bg-white/10 text-[#4A0D1C] dark:text-[#E8D5A3]'
-            : 'text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-black/[0.06] dark:hover:bg-white/10'
+            : 'text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10'
         }`}
         aria-label={totalUnread > 0 ? `Notifications, ${totalUnread} unread` : 'Notifications'}
       >
         <Bell className="w-7 h-7" strokeWidth={1.7} />
         {totalUnread > 0 && (
-          <span className="absolute top-0 right-0 min-w-[17px] h-[17px] px-1 bg-[#6B1428] text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none ring-2 ring-[#FBF7F2] dark:ring-[#141726]">
+          <span className="absolute top-0 right-0 min-w-[17px] h-[17px] px-1 bg-[#6B1428] text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none ring-2 ring-[#FBF7F2] dark:ring-background">
             {totalUnread > 9 ? '9+' : totalUnread}
           </span>
         )}
@@ -306,7 +306,7 @@ export function NotificationsPopup() {
                                       className="w-10 h-10 rounded-full object-cover"
                                     />
                                     <div
-                                      className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center border-2 border-white dark:border-[#1c1f2e]"
+                                      className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center border-2 border-white dark:border-card"
                                       style={{ backgroundColor: visual.color }}
                                     >
                                       <Icon className="w-2 h-2 text-white" />

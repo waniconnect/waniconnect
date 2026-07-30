@@ -84,14 +84,14 @@ export function WorkLocationWithSameResidence({
           checked={sameAsLiving}
           onChange={(e) => setSameAsLiving(e.target.checked)}
         />
-        <span className="text-sm text-[#374151] dark:text-[#c5c8d8]">
+        <span className="text-sm text-[#374151] dark:text-muted-foreground">
           Same as current city you&apos;re living in
         </span>
       </label>
 
       {sameAsLiving ? (
         <div>
-          <label className="block text-sm font-medium text-[#374151] dark:text-[#c5c8d8] mb-1.5">
+          <label className="block text-sm font-medium text-[#374151] dark:text-muted-foreground mb-1.5">
             Current city you&apos;re living in
           </label>
           <LocationSelect
@@ -107,7 +107,7 @@ export function WorkLocationWithSameResidence({
       ) : (
         <>
           <div>
-            <label className="block text-sm font-medium text-[#374151] dark:text-[#c5c8d8] mb-1.5">
+            <label className="block text-sm font-medium text-[#374151] dark:text-muted-foreground mb-1.5">
               Current city you&apos;re living in
             </label>
             <LocationSelect
@@ -118,7 +118,7 @@ export function WorkLocationWithSameResidence({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#374151] dark:text-[#c5c8d8] mb-1.5">
+            <label className="block text-sm font-medium text-[#374151] dark:text-muted-foreground mb-1.5">
               {workLabel}
             </label>
             <LocationSelect

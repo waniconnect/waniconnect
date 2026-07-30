@@ -92,25 +92,26 @@ const BRAND_MAROON = '#6B1428';
 const BRAND_MAROON_LIGHT = '#8B2540';
 const PRIMARY_BTN_GRADIENT = `linear-gradient(135deg, ${BRAND_MAROON}, ${BRAND_MAROON_LIGHT})`;
 const THEME_COLOR_LIGHT = '#721C2E';
-const THEME_COLOR_DARK = '#141726';
+const THEME_COLOR_DARK = '#000000';
 const THEME_COLOR_DEFAULT = '#721C2E';
 
-const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
-const surfaceCard = `bg-[#FDF8F3] dark:bg-[#1c1f2e] border ${shellBorder}`;
-const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
-const textValue = 'text-[#111827] dark:text-[#e8e9f3]';
-const textBody = 'text-[#374151] dark:text-[#b8bcd0]';
-const textMuted = 'text-[#4B5563] dark:text-[#9CA3AF]';
+const shellBorder = 'border-[#E8DDD4] dark:border-border';
+const pageBg = 'bg-[#F7F3EE] dark:bg-background';
+const surfaceCard = `bg-card border ${shellBorder}`;
+const textHeading = 'text-[#4A0D1C] dark:text-foreground';
+const textValue = 'text-[#111827] dark:text-foreground';
+const textBody = 'text-[#7A5C20] dark:text-muted-foreground';
+const textMuted = 'text-muted-foreground';
 const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
-const innerWell = 'bg-[#F7EFE6] dark:bg-[#252a3f]';
-const softWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
+const innerWell = 'bg-[#FDF8F3] dark:bg-muted';
+const softWell = 'bg-[#FDF8F3] dark:bg-muted';
 const brandChip = 'bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3]';
-const hoverRow = 'hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f]';
+const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-muted';
 
 const HEALTH_BADGE_STYLES = {
   good: { bg: 'bg-[#DCFCE7] dark:bg-[#163227]', text: 'text-[#166534] dark:text-[#86EFAC]', label: 'No Rh concern' },
   attention: { bg: 'bg-[#FEF9C3] dark:bg-[#3f2e15]', text: 'text-[#92400E] dark:text-[#FCD34D]', label: 'Worth reviewing' },
-  unknown: { bg: 'bg-[#F7EFE6] dark:bg-[#2d3148]', text: 'text-[#6B7280] dark:text-[#9CA3AF]', label: 'Needs blood data' },
+  unknown: { bg: 'bg-[#FDF8F3] dark:bg-elevated', text: 'text-muted-foreground', label: 'Needs blood data' },
 };
 
 function SectionHeading({ children }) {
@@ -138,7 +139,7 @@ function VerificationBadgeButton({
     ? 'bg-transparent text-[#22C55E] dark:text-[#86EFAC]'
     : verified
       ? 'bg-[#22C55E14] text-[#166534] dark:bg-[#22C55E20] dark:text-[#86EFAC]'
-      : 'bg-[#F7EFE6] text-[#6B7280] dark:bg-[#2d3148] dark:text-[#9CA3AF]';
+      : 'bg-[#FDF8F3] text-[#6B7280] dark:bg-elevated dark:text-muted-foreground';
   return (
     <button
       type="button"
@@ -327,7 +328,7 @@ function CollapsibleSection({
             transition={reducedMotion ? { duration: 0.01 } : { duration: 0.22, ease: 'easeInOut' }}
             className='overflow-hidden'
           >
-            <div className='px-5 pb-5 sm:px-6 sm:pb-6 pt-1 border-t border-[#E8DDD4] dark:border-[#2d3148]'>
+            <div className='px-5 pb-5 sm:px-6 sm:pb-6 pt-1 border-t border-[#E8DDD4] dark:border-border'>
               <div className='pt-4'>{children}</div>
             </div>
           </motion.div>
@@ -1406,12 +1407,12 @@ export function ProfileViewScreen() {
 
   if (error || !profile || !derived) {
     return (
-      <div className='flex min-h-[100dvh] items-center justify-center bg-[#FDF8F3] dark:bg-[#141726] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]'>
+      <div className={`flex min-h-[100dvh] items-center justify-center ${pageBg} px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]`}>
         <div className='text-center max-w-sm'>
-          <p className='text-[#1A1A1A] dark:text-[#e8e9f3] font-semibold text-lg mb-2'>
+          <p className='text-foreground font-semibold text-lg mb-2'>
             {error || t('profileView.notFound')}
           </p>
-          <p className='text-sm text-[#6B7280] dark:text-[#9CA3AF] mb-5 leading-relaxed'>
+          <p className='text-sm text-muted-foreground mb-5 leading-relaxed'>
             {t('profileView.offlineHint')}
           </p>
           <div className='flex flex-col sm:flex-row gap-2 justify-center'>
@@ -1426,7 +1427,7 @@ export function ProfileViewScreen() {
             <button
               type='button'
               onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/home'))}
-              className='min-h-[48px] px-5 rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] text-[#6B1428] dark:text-[#E8D5A3] font-semibold text-base'
+              className='min-h-[48px] px-5 rounded-xl border border-[#E8DDD4] dark:border-border text-[#6B1428] dark:text-[#E8D5A3] font-semibold text-base'
             >
               {t('profileView.goBack')}
             </button>
@@ -1516,7 +1517,7 @@ export function ProfileViewScreen() {
   };
 
   return (
-    <div className={`flex min-h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#FDF8F3] dark:bg-[#141726]`}>
+    <div className={`flex min-h-[100dvh] max-h-[100dvh] overflow-hidden ${pageBg}`}>
       <div className='hidden lg:flex h-full flex-shrink-0'>
         <AppSidebar />
       </div>
@@ -1548,19 +1549,19 @@ export function ProfileViewScreen() {
           />
         ) : (
         <header
-          className={`border-b border-[#E8DDD4] dark:border-[#2d3148] px-3 sm:px-6 min-h-[57px] box-border flex items-center justify-between shrink-0 pt-[env(safe-area-inset-top)] bg-[#FDF8F3] dark:bg-[#1c1f2e]`}
+          className={`border-b border-[#E8DDD4] dark:border-border px-3 sm:px-6 min-h-[57px] box-border flex items-center justify-between shrink-0 pt-[env(safe-area-inset-top)] bg-card`}
         >
           <div className='min-w-0 flex items-center gap-1.5 sm:gap-2'>
             <button
               type='button'
               onClick={handleBackFromProfile}
-              className='lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-[#FDF8F3]/80 dark:hover:bg-[#252a3f] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
+              className='lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-foreground hover:bg-[#FDF8F3]/80 dark:hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
               aria-label={t('profileView.goBack')}
             >
               <ChevronLeft className='w-6 h-6' />
             </button>
 
-            <h1 className='text-[#1A1A1A] dark:text-[#e8e9f3] font-semibold truncate text-base sm:text-lg'>
+            <h1 className='text-foreground font-semibold truncate text-base sm:text-lg'>
               {`${derived.fullName} Profile`}
             </h1>
           </div>
@@ -1581,7 +1582,7 @@ export function ProfileViewScreen() {
                 <button
                   type='button'
                   onClick={() => navigate('/settings')}
-                  className='min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full text-[#4B5563] dark:text-[#9CA3AF] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
+                  className='min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full text-[#4B5563] dark:text-muted-foreground hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
                   aria-label='Settings'
                 >
                   <Settings className='w-5 h-5' />
@@ -1594,17 +1595,17 @@ export function ProfileViewScreen() {
               onClick={handleShareProfile}
               disabled={blocked}
               aria-label={t('profileView.shareProfile')}
-              className='min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full text-[#4B5563] dark:text-[#9CA3AF] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
+              className='min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full text-[#4B5563] dark:text-muted-foreground hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
             >
               <Share2 className='w-5 h-5' />
             </button>
             <NavbarUtils />
-            <div className='hidden sm:flex items-center pl-3 border-l border-[#E8DDD4] dark:border-[#2d3148] relative' ref={profileMenuRef}>
+            <div className='hidden sm:flex items-center pl-3 border-l border-[#E8DDD4] dark:border-border relative' ref={profileMenuRef}>
               <button onClick={() => setProfileMenuOpen((v) => !v)} className='flex items-center gap-2.5 hover:opacity-80 transition-opacity'>
                 <HeaderUserAvatar initials={displayInitials} />
                 <div className='text-left leading-tight'>
-                  <p className='text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]'>{displayName}</p>
-                  <p className='text-xs text-[#7A5C20] dark:text-[#8b8fa8]'>{formatUserRoleLabel(user?.role)}</p>
+                  <p className='text-sm font-semibold text-foreground'>{displayName}</p>
+                  <p className='text-xs text-[#7A5C20] dark:text-muted-foreground'>{formatUserRoleLabel(user?.role)}</p>
                 </div>
               </button>
               <AnimatePresence>
@@ -1614,29 +1615,29 @@ export function ProfileViewScreen() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -6, scale: 0.97 }}
                     transition={{ duration: 0.15 }}
-                    className='absolute right-0 top-full mt-2 w-52 bg-[#FDF8F3] dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148] rounded-2xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] overflow-hidden z-40'
+                    className='absolute right-0 top-full mt-2 w-52 bg-card border border-[#E8DDD4] dark:border-border rounded-2xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] overflow-hidden z-40'
                   >
-                    <div className='px-4 py-3 border-b border-[#E8DDD4] dark:border-[#2d3148]'>
-                      <p className='text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]'>{displayName}</p>
-                      <p className='text-xs text-[#6B7280] dark:text-[#9CA3AF]'>{user?.email || ''}</p>
+                    <div className='px-4 py-3 border-b border-[#E8DDD4] dark:border-border'>
+                      <p className='text-sm font-semibold text-foreground'>{displayName}</p>
+                      <p className='text-xs text-muted-foreground'>{user?.email || ''}</p>
                     </div>
                     <div className='py-1'>
                       <button
                         onClick={() => { setProfileMenuOpen(false); navigate('/profile/me/view'); }}
-                        className='w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] transition-colors'
+                        className='w-full flex items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors'
                       >
-                        <User className='w-4 h-4 text-[#6B7280] dark:text-[#9CA3AF]' />
+                        <User className='w-4 h-4 text-muted-foreground' />
                         View Profile
                       </button>
                       <button
                         onClick={() => { setProfileMenuOpen(false); navigate('/settings'); }}
-                        className='w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] transition-colors'
+                        className='w-full flex items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors'
                       >
-                        <Settings className='w-4 h-4 text-[#6B7280] dark:text-[#9CA3AF]' />
+                        <Settings className='w-4 h-4 text-muted-foreground' />
                         Settings
                       </button>
                     </div>
-                    <div className='border-t border-[#E8DDD4] dark:border-[#2d3148] py-1'>
+                    <div className='border-t border-[#E8DDD4] dark:border-border py-1'>
                       <button
                         onClick={() => { setProfileMenuOpen(false); setShowLogout(true); }}
                         className='w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#EF4444] hover:bg-[#FEF2F2] transition-colors'
@@ -1740,7 +1741,7 @@ export function ProfileViewScreen() {
               <div
                 data-profile-story-shell="sheet"
                 className={isCompact
-                  ? 'relative z-[1] -mt-10 mx-0 rounded-t-[28px] bg-[#FDF8F3] dark:bg-[#1c1f2e] border-t border-x border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_-12px_40px_rgba(0,0,0,0.12)] px-5 pt-6 pb-4 flex flex-col gap-4'
+                  ? 'relative z-[1] -mt-10 mx-0 rounded-t-[28px] bg-card border-t border-x border-[#E8DDD4] dark:border-border shadow-[0_-12px_40px_rgba(0,0,0,0.12)] px-5 pt-6 pb-4 flex flex-col gap-4'
                   : 'contents'}
               >
 
@@ -1867,10 +1868,10 @@ export function ProfileViewScreen() {
                 />
               )}
 
-              <div className='hidden lg:flex bg-[#FDF8F3] dark:bg-[#1c1f2e] rounded-2xl p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] flex-col gap-3'>
+              <div className={`hidden lg:flex bg-card rounded-2xl p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none border ${shellBorder} flex-col gap-3`}>
                 {hidden ? (
-                  <div className='flex items-center justify-center gap-2 rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f] px-3 py-2.5'>
-                    <span className='inline-flex items-center gap-1.5 text-sm font-medium text-[#374151] dark:text-[#9CA3AF]'>
+                  <div className='flex items-center justify-center gap-2 rounded-xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted px-3 py-2.5'>
+                    <span className='inline-flex items-center gap-1.5 text-sm font-medium text-[#374151] dark:text-muted-foreground'>
                       <Eye className='w-4 h-4' />
                       Hidden
                     </span>
@@ -1887,7 +1888,7 @@ export function ProfileViewScreen() {
                       type="button"
                       disabled={interactionLoading}
                       onClick={clearInterestArm}
-                      className={`min-w-[4.5rem] px-2 flex-shrink-0 flex flex-col items-center justify-center gap-0.5 ${innerWell} ${textBody} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] border-r ${shellBorder} transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6B1428] ${
+                      className={`min-w-[4.5rem] px-2 flex-shrink-0 flex flex-col items-center justify-center gap-0.5 ${innerWell} ${textBody} hover:text-[#4A0D1C] dark:hover:text-foreground border-r ${shellBorder} transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6B1428] ${
                         interactionLoading ? 'opacity-60 cursor-not-allowed' : ''
                       }`}
                       aria-label={t('profileView.armCancel')}
@@ -1937,7 +1938,7 @@ export function ProfileViewScreen() {
                     <button
                       onClick={handleDenyInterest}
                       disabled={interactionLoading || isOwnProfile || blocked}
-                      className='w-full min-h-[48px] py-3 rounded-xl font-semibold text-base text-[#6B7280] dark:text-[#9CA3AF] bg-[#F7EFE6] dark:bg-[#2d3148] hover:bg-[#E8DDD4] dark:hover:bg-[#3d4460] transition-colors disabled:opacity-60 disabled:cursor-not-allowed'
+                      className='w-full min-h-[48px] py-3 rounded-xl font-semibold text-base text-muted-foreground bg-[#FDF8F3] dark:bg-elevated hover:bg-[#E8DDD4] dark:hover:bg-elevated transition-colors disabled:opacity-60 disabled:cursor-not-allowed'
                     >
                       {interactionLoading ? 'Updating...' : 'Deny'}
                     </button>
@@ -1965,7 +1966,7 @@ export function ProfileViewScreen() {
                   <div className='grid grid-cols-2 gap-2'>
                     <button
                       disabled
-                      className='w-full py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 bg-[#F7EFE6] dark:bg-[#2d3148] text-[#6B7280] dark:text-[#9CA3AF] border border-[#E8DDD4] dark:border-[#2d3148] disabled:opacity-90 disabled:cursor-default'
+                      className='w-full py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 bg-[#FDF8F3] dark:bg-elevated text-muted-foreground border border-[#E8DDD4] dark:border-border disabled:opacity-90 disabled:cursor-default'
                     >
                       <X className='w-4 h-4' />
                       You Denied
@@ -2024,7 +2025,7 @@ export function ProfileViewScreen() {
                   <button
                     onClick={handleShortlist}
                     disabled={interactionLoading || isOwnProfile || hidden || blocked}
-                    className={`min-h-[44px] py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${shortlisted ? 'border-[#F59E0B] bg-[#F59E0B15] text-[#F59E0B]' : 'border-[#E8DDD4] dark:border-[#2d3148] text-[#F59E0B] hover:bg-[#F59E0B10]'}`}
+                    className={`min-h-[44px] py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${shortlisted ? 'border-[#F59E0B] bg-[#F59E0B15] text-[#F59E0B]' : 'border-[#E8DDD4] dark:border-border text-[#F59E0B] hover:bg-[#F59E0B10]'}`}
                   >
                     <BookmarkPlus className='w-4 h-4' />
                     {shortlisted ? 'Shortlisted' : 'Shortlist'}
@@ -2032,7 +2033,7 @@ export function ProfileViewScreen() {
                   <button
                     onClick={hidden ? handleUnhideProfile : handleHideProfile}
                     disabled={interactionLoading || isOwnProfile || blocked}
-                    className={`min-h-[44px] py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${hidden ? 'border-[#6B7280] bg-[#6B728015] text-[#374151] dark:text-[#9CA3AF]' : 'border-[#E8DDD4] dark:border-[#2d3148] text-[#DC2626] hover:bg-[#FEF2F2]'}`}
+                    className={`min-h-[44px] py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${hidden ? 'border-[#6B7280] bg-[#6B728015] text-[#374151] dark:text-muted-foreground' : 'border-[#E8DDD4] dark:border-border text-[#DC2626] hover:bg-[#FEF2F2]'}`}
                   >
                     <Eye className='w-4 h-4' />
                     {hidden ? 'Unhide' : 'Hide Profile'}
@@ -2045,7 +2046,7 @@ export function ProfileViewScreen() {
                 )}
               </div>
 
-              <div className={`${isCompact ? 'hidden' : ''} bg-[#FDF8F3] dark:bg-[#1c1f2e] rounded-2xl p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.05)]`}>
+              <div className={`${isCompact ? 'hidden' : ''} bg-card rounded-2xl p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none border ${shellBorder}`}>
                 <div className='flex justify-end gap-2'>
                   <div className='relative' ref={moreRef}>
                     <button
@@ -2053,7 +2054,7 @@ export function ProfileViewScreen() {
                       onClick={() => setMoreOpen((v) => !v)}
                       aria-haspopup='menu'
                       aria-expanded={moreOpen}
-                      className='min-h-[44px] py-2.5 px-3.5 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-1.5 text-[#4B5563] dark:text-[#9CA3AF] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] transition-colors border border-[#E8DDD4] dark:border-[#2d3148] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
+                      className='min-h-[44px] py-2.5 px-3.5 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-1.5 text-[#4B5563] dark:text-muted-foreground hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors border border-[#E8DDD4] dark:border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
                     >
                       <MoreHorizontal className='w-4 h-4' />
                       <span>{t('profileView.more')}</span>
@@ -2066,9 +2067,9 @@ export function ProfileViewScreen() {
                           animate={{ opacity: 1, scale: 1, y: 0 }}
                           exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -4 }}
                           transition={reducedMotion ? { duration: 0.01 } : undefined}
-                          className='absolute bottom-full right-0 mb-2 w-52 bg-[#FDF8F3] dark:bg-[#1c1f2e] rounded-xl shadow-[0px_8px_32px_rgba(0,0,0,0.12)] border border-[#E8DDD4] dark:border-[#2d3148] overflow-hidden z-20'
+                          className='absolute bottom-full right-0 mb-2 w-52 bg-card rounded-xl shadow-[0px_8px_32px_rgba(0,0,0,0.12)] border border-[#E8DDD4] dark:border-border overflow-hidden z-20'
                         >
-                          <button type='button' role='menuitem' onClick={requestBlockToggle} disabled={blockLoading} className={`w-full flex items-center gap-2.5 px-4 py-3 text-sm transition-colors disabled:opacity-60 ${blocked ? 'text-[#EF4444] hover:bg-[#FEF2F2]' : 'text-[#374151] dark:text-[#e8e9f3] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f]'}`}>
+                          <button type='button' role='menuitem' onClick={requestBlockToggle} disabled={blockLoading} className={`w-full flex items-center gap-2.5 px-4 py-3 text-sm transition-colors disabled:opacity-60 ${blocked ? 'text-[#EF4444] hover:bg-[#FEF2F2]' : 'text-[#374151] dark:text-foreground hover:bg-[#FDF8F3] dark:hover:bg-muted'}`}>
                             <UserX className='w-4 h-4' />
                             {blocked ? t('profileView.unblockProfile') : t('profileView.blockProfile')}
                           </button>
@@ -2097,12 +2098,12 @@ export function ProfileViewScreen() {
             ) : null}
 
             <div className={`lg:col-span-3 flex flex-col gap-4 sm:gap-5 order-2 ${isCompact ? 'px-3' : ''}`}>
-              <div className={`bg-[#FDF8F3] dark:bg-[#1c1f2e] rounded-3xl p-5 sm:p-6 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] border border-[#E8DDD4] dark:border-[#2d3148] ${isCompact ? 'hidden' : ''}`}>
+              <div className={`bg-card rounded-3xl p-5 sm:p-6 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] border border-[#E8DDD4] dark:border-border ${isCompact ? 'hidden' : ''}`}>
                 <div className='flex items-start justify-between mb-4'>
                   <div>
                     <p className={`text-xs font-semibold uppercase tracking-wide text-[#9CA3AF] mb-1 ${isCompact ? 'hidden' : ''}`}>{t('profileView.profileDetails')}</p>
                     <div className='flex items-center gap-2 flex-wrap'>
-                      <h2 className={`text-[#4A0D1C] dark:text-[#e8e9f3] text-xl sm:text-2xl font-semibold ${isCompact ? 'sr-only' : ''}`}>{derived.fullName}</h2>
+                      <h2 className={`text-[#4A0D1C] dark:text-foreground text-xl sm:text-2xl font-semibold ${isCompact ? 'sr-only' : ''}`}>{derived.fullName}</h2>
                       <VerificationBadgeButton
                         verified={Boolean(derived?.verified)}
                         onClick={() => setVerificationSheetOpen(true)}
@@ -2131,7 +2132,7 @@ export function ProfileViewScreen() {
                       {canRenderPresenceBadge && (
                         <div
                           className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full ${
-                            resolvedOnlineStatus ? 'bg-[#22C55E15] dark:bg-[#163227]' : 'bg-[#F7EFE6] dark:bg-[#2d3148]'
+                            resolvedOnlineStatus ? 'bg-[#22C55E15] dark:bg-[#163227]' : 'bg-[#FDF8F3] dark:bg-elevated'
                           }`}
                           title={TRUST_PRESENCE_PLAIN}
                         >
@@ -2140,13 +2141,13 @@ export function ProfileViewScreen() {
                               resolvedOnlineStatus && !reducedMotion ? 'animate-pulse' : ''
                             }`}
                           />
-                          <span className={`text-sm font-medium ${resolvedOnlineStatus ? 'text-[#22C55E]' : 'text-[#6B7280] dark:text-[#9CA3AF]'}`}>
+                          <span className={`text-sm font-medium ${resolvedOnlineStatus ? 'text-[#22C55E]' : 'text-muted-foreground'}`}>
                             {presenceLabel}
                           </span>
                         </div>
                       )}
                     </div>
-                    <div className='flex items-center gap-2 mt-2 flex-wrap text-sm sm:text-base text-[#7A5C20] dark:text-[#8b8fa8]'>
+                    <div className='flex items-center gap-2 mt-2 flex-wrap text-sm sm:text-base text-[#7A5C20] dark:text-muted-foreground'>
                       {cleanText(profile.candidateGender) && (
                         <span>{profile.candidateGender}</span>
                       )}
@@ -2185,13 +2186,13 @@ export function ProfileViewScreen() {
                 <div className='space-y-5'>
                   <div>
                     <SectionHeading>About Me</SectionHeading>
-                    <p className='text-[#4A0D1C]/80 dark:text-[#e8e9f3]/90 leading-relaxed text-base'>
+                    <p className='text-[#4A0D1C]/80 dark:text-foreground/90 leading-relaxed text-base'>
                       {cleanText(profile.about) || t('profileView.emptyBio')}
                     </p>
                   </div>
 
                   <div className='flex flex-col gap-3'>
-                    <div className='rounded-2xl border border-[#E8D5A380] dark:border-[#3d4460] bg-[#FDF8F3]/80 dark:bg-[#252a3f] p-4'>
+                    <div className='rounded-2xl border border-[#E8D5A380] dark:border-border bg-[#FDF8F3]/80 dark:bg-muted p-4'>
                       <p className='text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7A5C20] dark:text-[#C4A882] mb-3'>Birth</p>
                       <div className='grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-4'>
                         <InfoRow label='Date of Birth' value={profile.candidateDateOfBirth ? new Date(profile.candidateDateOfBirth).toLocaleDateString() : null} />
@@ -2207,7 +2208,7 @@ export function ProfileViewScreen() {
                         <InfoRow label='Kuldevi' value={fmt(profile.kuldevi, null)} />
                       </div>
                     </div>
-                    <div className='rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f] p-4'>
+                    <div className='rounded-2xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted p-4'>
                       <p className='text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9CA3AF] mb-3'>Physical</p>
                       <div className='grid grid-cols-2 gap-x-5 gap-y-4'>
                         <InfoRow label='Height' value={cleanText(profile.height)} />
@@ -2240,7 +2241,7 @@ export function ProfileViewScreen() {
                 group={PROFILE_SECTION_META.lifestyle.group}
                 open={Boolean(openSections.lifestyle)}
                 onToggle={toggleSection}
-                className={isCompact ? 'border-[#E8DDD4] dark:border-[#2d3148]' : ''}
+                className={isCompact ? 'border-[#E8DDD4] dark:border-border' : ''}
               >
                 <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4'>
                   {[
@@ -2259,7 +2260,7 @@ export function ProfileViewScreen() {
                   ].filter((row) => row.value).map(({ label, value, Icon }) => (
                     <div
                       key={label}
-                      className="flex items-start gap-3 rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f] p-3.5"
+                      className="flex items-start gap-3 rounded-2xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted p-3.5"
                     >
                       <span className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3]">
                         <Icon className="w-4 h-4" aria-hidden="true" />
@@ -2271,7 +2272,7 @@ export function ProfileViewScreen() {
                     </div>
                   ))}
                 </div>
-                <div className='grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 pt-4 border-t border-[#E8DDD4] dark:border-[#2d3148]'>
+                <div className='grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 pt-4 border-t border-[#E8DDD4] dark:border-border'>
                   <InfoRow label='Favourite Cuisine' value={derived.favCuisine.join(', ')} />
                   <InfoRow label='Favourite Music' value={derived.favMusic.join(', ')} />
                   <InfoRow label='Favourite Sports' value={derived.favSports.join(', ')} />
@@ -2287,7 +2288,7 @@ export function ProfileViewScreen() {
                 group={PROFILE_SECTION_META.family.group}
                 open={Boolean(openSections.family)}
                 onToggle={toggleSection}
-                className={isCompact ? 'border-[#E8DDD4] dark:border-[#2d3148]' : ''}
+                className={isCompact ? 'border-[#E8DDD4] dark:border-border' : ''}
               >
                 <ProfileTrustCallout variant='privacy' className='mb-4'>
                   {TRUST_FAMILY_CONTACT_PLAIN}
@@ -2308,19 +2309,19 @@ export function ProfileViewScreen() {
                     if (!count) return null;
                     const open = Boolean(familyGroupOpen[id]);
                     return (
-                      <div className="mb-3 rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] overflow-hidden">
+                      <div className="mb-3 rounded-2xl border border-[#E8DDD4] dark:border-border overflow-hidden">
                         <button
                           type="button"
                           onClick={() => toggleFamilyGroup(id)}
-                          className="w-full min-h-[48px] px-4 flex items-center justify-between gap-3 bg-[#F7EFE6] dark:bg-[#252a3f] text-left"
+                          className="w-full min-h-[48px] px-4 flex items-center justify-between gap-3 bg-[#FDF8F3] dark:bg-muted text-left"
                           aria-expanded={open}
                         >
-                          <span className="text-base font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">
+                          <span className="text-base font-semibold text-foreground">
                             {label} ({count})
                           </span>
                           <ChevronDown className={`w-4 h-4 text-[#6B7280] transition-transform ${open ? 'rotate-180' : ''}`} />
                         </button>
-                        {open ? <div className="p-3 sm:p-4 bg-[#FDF8F3] dark:bg-[#1c1f2e]">{children}</div> : null}
+                        {open ? <div className="p-3 sm:p-4 bg-card">{children}</div> : null}
                       </div>
                     );
                   };
@@ -2329,7 +2330,7 @@ export function ProfileViewScreen() {
                     <div className="flex flex-col">
                       <FamilyGroupToggle id="parents" label="Parents" count={parentCount}>
                         <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
-                          <div className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]'>
+                          <div className='p-3 bg-[#FDF8F3] dark:bg-muted rounded-xl border border-[#E8DDD4] dark:border-border'>
                             <p className='text-sm text-[#9CA3AF] mb-2'>Father</p>
                             <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
                               <InfoRow label='Name' value={formatPersonName(profile.fatherTitle, profile.fatherName, profile.fatherIsDeceased)} />
@@ -2338,7 +2339,7 @@ export function ProfileViewScreen() {
                               {!profile.fatherIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.fatherMobile)} />}
                             </div>
                           </div>
-                          <div className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]'>
+                          <div className='p-3 bg-[#FDF8F3] dark:bg-muted rounded-xl border border-[#E8DDD4] dark:border-border'>
                             <p className='text-sm text-[#9CA3AF] mb-2'>Mother</p>
                             <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
                               <InfoRow label='Name' value={formatPersonName(profile.motherTitle, profile.motherName, profile.motherIsDeceased)} />
@@ -2353,7 +2354,7 @@ export function ProfileViewScreen() {
                       <FamilyGroupToggle id="grandparents" label="Grandparents" count={grandCount}>
                         <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
                           {profile.paternalGrandName && (
-                            <div className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]'>
+                            <div className='p-3 bg-[#FDF8F3] dark:bg-muted rounded-xl border border-[#E8DDD4] dark:border-border'>
                               <p className='text-sm text-[#9CA3AF] mb-2'>Paternal Grandfather</p>
                               <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
                                 <InfoRow label='Name' value={formatPersonName(profile.paternalGrandTitle, profile.paternalGrandName, profile.paternalGrandIsDeceased)} />
@@ -2364,7 +2365,7 @@ export function ProfileViewScreen() {
                             </div>
                           )}
                           {profile.maternalGrandName && (
-                            <div className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]'>
+                            <div className='p-3 bg-[#FDF8F3] dark:bg-muted rounded-xl border border-[#E8DDD4] dark:border-border'>
                               <p className='text-sm text-[#9CA3AF] mb-2'>Maternal Grandfather</p>
                               <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
                                 <InfoRow label='Name' value={formatPersonName(profile.maternalGrandTitle, profile.maternalGrandName, profile.maternalGrandIsDeceased)} />
@@ -2388,12 +2389,12 @@ export function ProfileViewScreen() {
                       <FamilyGroupToggle id="addresses" label="Addresses" count={addressCount}>
                         <div className='flex flex-col gap-2'>
                           {profile.addresses.map((addr, i) => (
-                            <div key={i} className='p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] flex items-start gap-3'>
+                            <div key={i} className='p-3 bg-[#FDF8F3] dark:bg-muted rounded-xl border border-[#E8DDD4] dark:border-border flex items-start gap-3'>
                               <MapPin className='w-4 h-4 text-[#6B1428] dark:text-[#E8D5A3] mt-0.5 flex-shrink-0' />
                               <div>
                                 <p className='text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] mb-0.5'>{cleanText(addr.label) || `Address ${i + 1}`}</p>
-                                <p className='text-base text-[#1A1A1A] dark:text-[#e8e9f3]'>{cleanText(addr.line1) || '-'}</p>
-                                <p className='text-sm text-[#7A5C20] dark:text-[#8b8fa8]'>
+                                <p className='text-base text-foreground'>{cleanText(addr.line1) || '-'}</p>
+                                <p className='text-sm text-[#7A5C20] dark:text-muted-foreground'>
                                   {[cleanText(addr.city), cleanText(addr.pincode)].filter(Boolean).join(', ')}
                                 </p>
                               </div>
@@ -2469,7 +2470,7 @@ export function ProfileViewScreen() {
                   onClick={handleUnhideProfile}
                   disabled={interactionLoading || blocked}
                   aria-label='Unhide profile'
-                  className='w-16 h-16 rounded-full bg-[#FDF8F3] dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148] shadow-md inline-flex items-center justify-center text-[#374151] dark:text-[#9CA3AF] disabled:opacity-60 active:scale-90 transition-transform'
+                  className='w-16 h-16 rounded-full bg-[#FDF8F3] dark:bg-[#121212] border border-[#E8DDD4] dark:border-[#3F3F3F] shadow-md inline-flex items-center justify-center text-[#374151] dark:text-[#A8A8A8] disabled:opacity-60 active:scale-90 transition-transform'
                 >
                   <Eye className='w-8 h-8' />
                 </button>
@@ -2487,7 +2488,7 @@ export function ProfileViewScreen() {
                       armDenyInterest();
                     }}
                     disabled={interactionLoading || blocked || hidden}
-                    className='relative w-16 h-16 rounded-full bg-[#FDF8F3] dark:bg-[#1c1f2e] border border-[#FECACA] shadow-md inline-flex items-center justify-center text-[#B91C1C] disabled:opacity-60 active:scale-90 transition-transform'
+                    className='relative w-16 h-16 rounded-full bg-[#FDF8F3] dark:bg-[#121212] border border-[#FECACA] dark:border-[#7f1d1d]/60 shadow-md inline-flex items-center justify-center text-[#B91C1C] disabled:opacity-60 active:scale-90 transition-transform'
                     aria-label={t('profileView.denyInterest', { defaultValue: 'Deny interest' })}
                   >
                     {interestArm?.action === 'deny' ? (
@@ -2551,7 +2552,7 @@ export function ProfileViewScreen() {
                     type='button'
                     onClick={() => { void openChatWithProfile(); }}
                     disabled={blocked || hidden || !chatUnlocked}
-                    className='w-16 h-16 rounded-full bg-[#FDF8F3] dark:bg-[#1c1f2e] border border-[#6B1428]/35 dark:border-[#E8D5A3]/40 shadow-md inline-flex items-center justify-center text-[#6B1428] dark:text-[#E8D5A3] disabled:opacity-40 active:scale-90 transition-transform'
+                    className='w-16 h-16 rounded-full bg-[#FDF8F3] dark:bg-[#121212] border border-[#6B1428]/35 dark:border-[#E8D5A3]/50 shadow-md inline-flex items-center justify-center text-[#6B1428] dark:text-[#E8D5A3] disabled:opacity-40 active:scale-90 transition-transform'
                     aria-label='Send Message'
                   >
                     <MessageCircle className='w-8 h-8' />
@@ -2680,7 +2681,7 @@ export function ProfileViewScreen() {
         title={blocked ? 'Unblock this profile?' : 'Block this profile?'}
         labelledBy='profile-block-sheet-title'
       >
-        <p className='text-sm text-[#6B7280] dark:text-[#9CA3AF] mb-5 leading-relaxed'>
+        <p className='text-sm text-muted-foreground mb-5 leading-relaxed'>
           {blocked
             ? 'You will restore actions and can interact with this profile again.'
             : 'You will block this profile and all actions (interest, shortlist, hide, share, report, and chat) will be disabled until you unblock.'}
@@ -2689,7 +2690,7 @@ export function ProfileViewScreen() {
           <button
             type='button'
             onClick={() => setBlockConfirmOpen(false)}
-            className='flex-1 min-h-[48px] border border-[#E8DDD4] dark:border-[#2d3148] rounded-xl text-sm font-medium text-[#6B7280] dark:text-[#9CA3AF]'
+            className='flex-1 min-h-[48px] border border-[#E8DDD4] dark:border-border rounded-xl text-sm font-medium text-muted-foreground'
           >
             Cancel
           </button>
@@ -2713,7 +2714,7 @@ export function ProfileViewScreen() {
         <div className={`rounded-3xl border p-4 sm:p-5 ${
           derived?.verified
             ? 'border-[#BBF7D0] bg-[#F0FDF4] dark:border-[#1f5130] dark:bg-[#122119]'
-            : 'border-[#E8DDD4] bg-[#FDF8F3] dark:border-[#2d3148] dark:bg-[#252a3f]'
+            : 'border-[#E8DDD4] bg-[#FDF8F3] dark:border-border dark:bg-muted'
         }`}>
           <div className='flex items-start gap-3'>
             <span className={`mt-0.5 flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl ${
@@ -2727,15 +2728,15 @@ export function ProfileViewScreen() {
               <p className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${
                 derived?.verified
                   ? 'bg-[#DCFCE7] text-[#166534] dark:bg-[#163227] dark:text-[#86EFAC]'
-                  : 'bg-[#FDF8F3]/90 text-[#6B1428] dark:bg-[#1c1f2e] dark:text-[#E8D5A3]'
+                  : 'bg-card text-[#6B1428] dark:text-[#E8D5A3]'
               }`}>
                 {derived?.verified ? 'Verified' : 'Pending'}
               </p>
-              <h4 className='mt-2 text-lg font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]'>
+              <h4 className='mt-2 text-lg font-semibold text-foreground'>
                 {derived?.verified ? 'This profile is fully verified' : 'Complete these checks to verify the profile'}
               </h4>
               {!derived?.verified ? (
-                <p className='mt-1.5 text-sm text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed'>
+                <p className='mt-1.5 text-sm text-muted-foreground leading-relaxed'>
                   Verification on WaniConnect requires profile completion, phone OTP, email OTP, and masked Aadhaar approval.
                 </p>
               ) : null}
@@ -2744,7 +2745,7 @@ export function ProfileViewScreen() {
         </div>
 
         <div className='mt-4 grid grid-cols-1 gap-3'>
-          <div className='rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] p-4'>
+          <div className='rounded-2xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted p-4'>
             <p className='text-xs font-semibold uppercase tracking-wide text-[#9CA3AF] mb-3'>Verification checklist</p>
             <div className='space-y-3'>
               {[
@@ -2783,17 +2784,17 @@ export function ProfileViewScreen() {
                     <span className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${
                       item.ok
                         ? 'bg-[#DCFCE7] text-[#166534] dark:bg-[#163227] dark:text-[#86EFAC]'
-                        : 'bg-[#F7EFE6] text-[#6B7280] dark:bg-[#1c1f2e] dark:text-[#9CA3AF]'
+                        : 'bg-card text-muted-foreground'
                     }`}>
                       {item.ok ? <Check className='w-4 h-4' /> : <X className='w-4 h-4' />}
                     </span>
                     <div className='min-w-0'>
-                      <p className='text-sm font-medium text-[#1A1A1A] dark:text-[#e8e9f3]'>{item.label}</p>
+                      <p className='text-sm font-medium text-foreground'>{item.label}</p>
                       <p className='text-xs text-[#9CA3AF]'>{item.detail}</p>
                     </div>
                   </div>
                   <span className={`text-xs font-semibold ${
-                    item.ok ? 'text-[#166534] dark:text-[#86EFAC]' : 'text-[#6B7280] dark:text-[#9CA3AF]'
+                    item.ok ? 'text-[#166534] dark:text-[#86EFAC]' : 'text-muted-foreground'
                   }`}>
                     {item.ok ? 'Done' : 'Pending'}
                   </span>
@@ -2803,13 +2804,13 @@ export function ProfileViewScreen() {
           </div>
 
           {!derived?.verified && (derived?.unmetVerificationChecks || []).length > 0 ? (
-            <div className='rounded-2xl border border-[#F3E8D8] dark:border-[#3d4460] bg-[#FFFBF5] dark:bg-[#1c1f2e] p-4'>
-              <p className='text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] mb-2'>
+            <div className='rounded-2xl border border-[#F3E8D8] dark:border-border bg-[#FFFBF5] dark:bg-card p-4'>
+              <p className='text-sm font-semibold text-foreground mb-2'>
                 {derived?.verificationHintTitle || 'What is still missing'}
               </p>
               <ul className='space-y-2'>
                 {(derived?.unmetVerificationChecks || []).map((item) => (
-                  <li key={item} className='flex items-start gap-2 text-sm text-[#374151] dark:text-[#e8e9f3] leading-5'>
+                  <li key={item} className='flex items-start gap-2 text-sm text-[#374151] dark:text-foreground leading-5'>
                     <span className='mt-1 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#6B1428] dark:bg-[#E8D5A3]' />
                     <span>{item}</span>
                   </li>
@@ -2841,20 +2842,20 @@ export function ProfileViewScreen() {
         labelledBy='profile-share-sheet-title'
         maxWidthClass='sm:max-w-xl'
       >
-        <p className='text-sm text-[#6B7280] dark:text-[#9CA3AF] mb-4'>Share {derived.fullName}&apos;s profile with family and friends.</p>
+        <p className='text-sm text-muted-foreground mb-4'>Share {derived.fullName}&apos;s profile with family and friends.</p>
 
         <div className='grid grid-cols-2 gap-2 mb-4'>
           <button
             type='button'
             onClick={() => handleSelectShareMode('normal')}
-            className={`min-h-[44px] py-2.5 rounded-xl border text-sm font-semibold transition-colors ${shareMode === 'normal' ? 'border-[#6B1428] dark:border-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3]' : 'border-[#E8DDD4] dark:border-[#2d3148] text-[#6B7280] dark:text-[#9CA3AF]'}`}
+            className={`min-h-[44px] py-2.5 rounded-xl border text-sm font-semibold transition-colors ${shareMode === 'normal' ? 'border-[#6B1428] dark:border-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3]' : 'border-[#E8DDD4] dark:border-border text-muted-foreground'}`}
           >
             Normal Link
           </button>
           <button
             type='button'
             onClick={() => handleSelectShareMode('expiring')}
-            className={`min-h-[44px] py-2.5 rounded-xl border text-sm font-semibold transition-colors ${shareMode === 'expiring' ? 'border-[#6B1428] dark:border-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3]' : 'border-[#E8DDD4] dark:border-[#2d3148] text-[#6B7280] dark:text-[#9CA3AF]'}`}
+            className={`min-h-[44px] py-2.5 rounded-xl border text-sm font-semibold transition-colors ${shareMode === 'expiring' ? 'border-[#6B1428] dark:border-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3]' : 'border-[#E8DDD4] dark:border-border text-muted-foreground'}`}
           >
             7-Day Expiring Link
           </button>
@@ -2875,7 +2876,7 @@ export function ProfileViewScreen() {
                 <path d='M20.52 3.48A11.92 11.92 0 0 0 12.01 0C5.39 0 0 5.39 0 12.01c0 2.12.56 4.19 1.62 6.01L0 24l6.16-1.61a11.9 11.9 0 0 0 5.85 1.5h.01c6.62 0 12-5.39 12-12.01 0-3.21-1.25-6.23-3.5-8.4zM12.02 21.9h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.66.96.98-3.57-.24-.37A9.92 9.92 0 0 1 2.1 12C2.1 6.47 6.5 2.1 12.01 2.1c2.66 0 5.16 1.04 7.03 2.92A9.86 9.86 0 0 1 21.9 12c0 5.52-4.38 9.9-9.88 9.9zm5.43-7.44c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.66.15-.2.3-.76.97-.93 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.66-1.58-.91-2.17-.24-.58-.49-.5-.66-.5h-.56c-.2 0-.52.07-.8.37-.27.3-1.05 1.03-1.05 2.5s1.08 2.9 1.23 3.1c.15.2 2.12 3.24 5.14 4.54.72.31 1.29.5 1.73.64.73.23 1.39.2 1.92.12.59-.09 1.76-.72 2.01-1.42.25-.69.25-1.28.17-1.41-.07-.12-.27-.2-.57-.35z' />
               </svg>
             </span>
-            <span className='text-xs text-[#4B5563] dark:text-[#9CA3AF] text-center'>WhatsApp</span>
+            <span className='text-xs text-[#4B5563] dark:text-muted-foreground text-center'>WhatsApp</span>
           </a>
           {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
             <button
@@ -2887,23 +2888,23 @@ export function ProfileViewScreen() {
               <span className='w-12 h-12 rounded-full bg-[#6B1428] text-white flex items-center justify-center'>
                 <Share2 className='w-5 h-5' />
               </span>
-              <span className='text-xs text-[#4B5563] dark:text-[#9CA3AF] text-center'>Device</span>
+              <span className='text-xs text-[#4B5563] dark:text-muted-foreground text-center'>Device</span>
             </button>
           )}
         </div>
 
-        <div className='rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7EFE6] dark:bg-[#252a3f] p-2 flex items-center gap-2'>
+        <div className='rounded-2xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted p-2 flex items-center gap-2'>
           <input
             value={shareLoading && shareMode === 'expiring' ? 'Generating link...' : (activeShareUrl || '')}
             readOnly
-            className='flex-1 bg-transparent text-sm text-[#1A1A1A] dark:text-[#e8e9f3] px-2 py-2 outline-none'
+            className='flex-1 bg-transparent text-sm text-foreground px-2 py-2 outline-none'
             placeholder='Share link will appear here'
           />
           <button
             type='button'
             onClick={handleCopyShareLink}
             disabled={!activeShareUrl || (shareLoading && shareMode === 'expiring')}
-            className='px-4 py-2 rounded-xl bg-[#FDF8F3] dark:bg-[#252a3f] border border-[#E8DDD4] dark:border-[#2d3148] text-sm font-medium text-[#1A1A1A] dark:text-[#e8e9f3] disabled:opacity-50'
+            className='px-4 py-2 rounded-xl bg-[#FDF8F3] dark:bg-muted border border-[#E8DDD4] dark:border-border text-sm font-medium text-foreground disabled:opacity-50'
           >
             {copied ? 'Copied' : 'Copy'}
           </button>
@@ -2911,7 +2912,7 @@ export function ProfileViewScreen() {
 
         {shareError && <p className='text-sm text-[#EF4444] mt-3'>{shareError}</p>}
 
-        <p className='mt-4 text-xs leading-relaxed text-[#6B7280] dark:text-[#9CA3AF] bg-[#F7EFE6] dark:bg-[#252a3f] border border-[#E8DDD4] dark:border-[#2d3148] rounded-xl p-3'>
+        <p className='mt-4 text-xs leading-relaxed text-muted-foreground bg-[#FDF8F3] dark:bg-muted border border-[#E8DDD4] dark:border-border rounded-xl p-3'>
           {shareMode === 'expiring'
             ? 'This unique link is valid for 7 days and expires automatically. People with this link can view only basic profile information. Full profile details are available only to registered users after sign-in.'
             : 'This is a normal profile link that opens inside Wani Connect for signed-in users. Registered users can view the complete profile after login.'}
@@ -2924,18 +2925,18 @@ export function ProfileViewScreen() {
         title='Report Profile'
         labelledBy='profile-report-sheet-title'
       >
-        <p className='text-sm text-[#6B7280] dark:text-[#9CA3AF] mb-3'>Share your email and reason so admin can review this profile properly.</p>
+        <p className='text-sm text-muted-foreground mb-3'>Share your email and reason so admin can review this profile properly.</p>
         <div className='mb-3'>
-          <label className='text-xs font-semibold text-[#374151] dark:text-[#9CA3AF] mb-1 block'>Your Email</label>
+          <label className='text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1 block'>Your Email</label>
           <input
             type='email'
             value={reporterEmail}
             onChange={(e) => setReporterEmail(e.target.value)}
             placeholder='you@example.com'
-            className='w-full h-11 rounded-xl bg-[#FDF8F3] dark:bg-[#252a3f] border border-[#E8DDD4] dark:border-[#2d3148] px-3 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] focus:outline-none focus:border-[#6B1428]'
+            className='w-full h-11 rounded-xl bg-[#FDF8F3] dark:bg-muted border border-[#E8DDD4] dark:border-border px-3 text-sm text-foreground focus:outline-none focus:border-[#6B1428]'
           />
         </div>
-        <p className='text-sm text-[#6B7280] dark:text-[#9CA3AF] mb-2'>Choose a quick reason (optional):</p>
+        <p className='text-sm text-muted-foreground mb-2'>Choose a quick reason (optional):</p>
         <div className='flex flex-col gap-2 mb-5'>
           {['Fake Profile', 'Inappropriate Content', 'Harassment', 'Scam / Fraud', 'Other'].map((reason) => (
             <button
@@ -2947,20 +2948,20 @@ export function ProfileViewScreen() {
                   setCustomReason(reason);
                 }
               }}
-              className={`text-left px-4 py-3 rounded-xl border text-sm transition-colors min-h-[44px] ${selectedReason === reason ? 'border-[#EF4444] bg-[#FEF2F2] text-[#EF4444]' : 'border-[#E8DDD4] dark:border-[#2d3148] text-[#1A1A1A] dark:text-[#e8e9f3]'}`}
+              className={`text-left px-4 py-3 rounded-xl border text-sm transition-colors min-h-[44px] ${selectedReason === reason ? 'border-[#EF4444] bg-[#FEF2F2] text-[#EF4444]' : 'border-[#E8DDD4] dark:border-border text-foreground'}`}
             >
               {reason}
             </button>
           ))}
         </div>
         <div className='mb-5'>
-          <label className='text-xs font-semibold text-[#374151] dark:text-[#9CA3AF] mb-1 block'>Reason Details</label>
+          <label className='text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1 block'>Reason Details</label>
           <textarea
             value={customReason}
             onChange={(e) => setCustomReason(e.target.value)}
             rows={4}
             placeholder='Write what happened...'
-            className='w-full rounded-xl bg-[#FDF8F3] dark:bg-[#252a3f] border border-[#E8DDD4] dark:border-[#2d3148] px-3 py-2 text-sm text-[#1A1A1A] dark:text-[#e8e9f3] focus:outline-none focus:border-[#6B1428]'
+            className='w-full rounded-xl bg-[#FDF8F3] dark:bg-muted border border-[#E8DDD4] dark:border-border px-3 py-2 text-sm text-foreground focus:outline-none focus:border-[#6B1428]'
           />
         </div>
         <button
@@ -2979,7 +2980,7 @@ export function ProfileViewScreen() {
         title='Hide this profile?'
         labelledBy='profile-hide-sheet-title'
       >
-        <ul className='mb-5 space-y-2 text-sm text-[#4B5563] dark:text-[#9CA3AF] list-disc pl-5'>
+        <ul className='mb-5 space-y-2 text-sm text-[#4B5563] dark:text-muted-foreground list-disc pl-5'>
           <li>You will not be able to chat with this profile.</li>
           <li>You will need to send interest again if you unhide later.</li>
           <li>Interest and shortlisted status will be removed.</li>
@@ -2988,7 +2989,7 @@ export function ProfileViewScreen() {
           <button
             type='button'
             onClick={() => setHideConfirmOpen(false)}
-            className='flex-1 min-h-[48px] border border-[#E8DDD4] dark:border-[#2d3148] rounded-xl text-sm font-medium text-[#6B7280] dark:text-[#9CA3AF]'
+            className='flex-1 min-h-[48px] border border-[#E8DDD4] dark:border-border rounded-xl text-sm font-medium text-muted-foreground'
           >
             Cancel
           </button>
@@ -3011,22 +3012,22 @@ export function ProfileViewScreen() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.15 }}
-              className='bg-[#FDF8F3] dark:bg-[#1c1f2e] rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-sm mx-4'
+              className='bg-card rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-sm mx-4'
             >
               <div className='flex items-center justify-between mb-4'>
                 <div className='w-11 h-11 bg-[#FEF2F2] rounded-xl flex items-center justify-center'>
                   <LogOut className='w-5 h-5 text-[#EF4444]' />
                 </div>
-                <button onClick={() => setShowLogout(false)} className='text-[#9CA3AF] hover:text-[#1A1A1A] dark:hover:text-[#e8e9f3] transition-colors'>
+                <button onClick={() => setShowLogout(false)} className='text-[#9CA3AF] hover:text-[#1A1A1A] dark:hover:text-foreground transition-colors'>
                   <X className='w-5 h-5' />
                 </button>
               </div>
-              <h3 className='text-[#1A1A1A] dark:text-[#e8e9f3] font-semibold text-base mb-1'>Log out of Wani Connect?</h3>
-              <p className='text-sm text-[#6B7280] dark:text-[#9CA3AF] mb-5 leading-relaxed'>
+              <h3 className='text-foreground font-semibold text-base mb-1'>Log out of Wani Connect?</h3>
+              <p className='text-sm text-muted-foreground mb-5 leading-relaxed'>
                 You will be returned to the login screen. Your data and matches will be saved.
               </p>
               <div className='flex gap-3'>
-                <button onClick={() => setShowLogout(false)} className='flex-1 py-2.5 border border-[#E8DDD4] dark:border-[#2d3148] rounded-xl text-sm font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] transition-colors'>
+                <button onClick={() => setShowLogout(false)} className='flex-1 py-2.5 border border-[#E8DDD4] dark:border-border rounded-xl text-sm font-medium text-muted-foreground hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors'>
                   Stay
                 </button>
                 <button onClick={() => navigate('/')} className='flex-1 py-2.5 bg-[#EF4444] text-white rounded-xl text-sm font-medium hover:bg-[#DC2626] transition-colors'>

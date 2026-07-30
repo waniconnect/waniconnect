@@ -15,7 +15,7 @@ function resolveEducationOption(value, otherValue) {
 
 function SectionHeading({ children }) {
   return (
-    <h4 className="text-base font-semibold text-[#374151] dark:text-[#b8bcd0] tracking-wide mb-3">
+    <h4 className="text-base font-semibold text-[#374151] dark:text-muted-foreground tracking-wide mb-3">
       {children}
     </h4>
   );
@@ -25,8 +25,8 @@ function InfoRow({ label, value }) {
   if (!value) return null;
   return (
     <div>
-      <p className="text-sm text-[#374151] dark:text-[#b8bcd0] mb-1">{label}</p>
-      <p className="text-base font-medium text-[#111827] dark:text-[#e8e9f3] leading-snug">{value}</p>
+      <p className="text-sm text-[#374151] dark:text-muted-foreground mb-1">{label}</p>
+      <p className="text-base font-medium text-[#111827] dark:text-foreground leading-snug">{value}</p>
     </div>
   );
 }
@@ -109,14 +109,14 @@ export function ProfileCareerEducationContent({ profile }) {
             {profile.employments.map((emp, i) => (
               <div
                 key={i}
-                className="p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]"
+                className="p-3 bg-[#F7EFE6] dark:bg-muted rounded-xl border border-[#E8DDD4] dark:border-border"
               >
                 <div className="flex items-start justify-between gap-2 mb-1.5">
                   <div>
-                    <p className="text-base font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">
+                    <p className="text-base font-semibold text-foreground">
                       {cleanText(emp.designation) || 'Employee'}
                     </p>
-                    <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF]">
+                    <p className="text-sm text-muted-foreground">
                       {[
                         cleanText(emp.companyName),
                         formatFullLocation({
@@ -160,14 +160,14 @@ export function ProfileCareerEducationContent({ profile }) {
             {profile.businesses.map((biz, i) => (
               <div
                 key={i}
-                className="p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]"
+                className="p-3 bg-[#F7EFE6] dark:bg-muted rounded-xl border border-[#E8DDD4] dark:border-border"
               >
                 <div className="flex items-start justify-between gap-2 mb-1.5">
                   <div>
-                    <p className="text-base font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">
+                    <p className="text-base font-semibold text-foreground">
                       {cleanText(biz.businessName) || 'Business'}
                     </p>
-                    <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF]">
+                    <p className="text-sm text-muted-foreground">
                       {(cleanText(biz.businessType) === 'Other'
                         ? cleanText(biz.businessTypeOther)
                         : cleanText(biz.businessType))
@@ -200,9 +200,9 @@ export function ProfileCareerEducationContent({ profile }) {
             {profile.incomeSources.map((src, i) => (
               <div
                 key={i}
-                className="flex items-center justify-between p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]"
+                className="flex items-center justify-between p-3 bg-[#F7EFE6] dark:bg-muted rounded-xl border border-[#E8DDD4] dark:border-border"
               >
-                <p className="text-base font-medium text-[#1A1A1A] dark:text-[#e8e9f3]">
+                <p className="text-base font-medium text-foreground">
                   {src.source === 'Other'
                     ? (cleanText(src.sourceOther) || 'Other')
                     : cleanText(src.source) || 'Income Source'}
@@ -228,11 +228,11 @@ export function ProfileCareerEducationContent({ profile }) {
             {profile.educations.map((edu, i) => (
               <div
                 key={i}
-                className="p-3 bg-[#F7EFE6] dark:bg-[#252a3f] rounded-xl border border-[#E8DDD4] dark:border-[#2d3148]"
+                className="p-3 bg-[#F7EFE6] dark:bg-muted rounded-xl border border-[#E8DDD4] dark:border-border"
               >
                 <div className="flex items-start justify-between gap-2 mb-1.5">
                   <div>
-                    <p className="text-base font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">
+                    <p className="text-base font-semibold text-foreground">
                       {[
                         resolveEducationOption(edu.degreeType, edu.degreeTypeOther),
                         cleanText(edu.fieldOfStudy),
@@ -242,7 +242,7 @@ export function ProfileCareerEducationContent({ profile }) {
                         || resolveEducationOption(edu.level, edu.levelOther)
                         || 'Education'}
                     </p>
-                    <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF]">
+                    <p className="text-sm text-muted-foreground">
                       {[
                         cleanText(edu.collegeName),
                         formatFullLocation({
@@ -270,9 +270,9 @@ export function ProfileCareerEducationContent({ profile }) {
                   ) : null}
                 </div>
                 {cleanText(edu.cgpa) ? (
-                  <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF]">
+                  <p className="text-sm text-muted-foreground">
                     CGPA / Score:{' '}
-                    <span className="font-medium text-[#1A1A1A] dark:text-[#e8e9f3]">{edu.cgpa}</span>
+                    <span className="font-medium text-foreground">{edu.cgpa}</span>
                   </p>
                 ) : null}
               </div>

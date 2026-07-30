@@ -1,5 +1,5 @@
-const bone = 'animate-pulse bg-[#E8DDD4] dark:bg-[#2d3148]';
-const boneSoft = 'animate-pulse bg-[#F0E7DE] dark:bg-[#252a3f]';
+const bone = 'animate-pulse bg-[#E8DDD4] dark:bg-elevated';
+const boneSoft = 'animate-pulse bg-[#F0E7DE] dark:bg-muted';
 
 function Bone({ className = '' }) {
   return <div className={`${bone} ${className}`} aria-hidden="true" />;
@@ -16,7 +16,7 @@ export function DiscoverGlanceSkeleton() {
   return (
     <article
       data-discover-glance="skeleton"
-      className="relative w-full h-full shrink-0 flex flex-col overflow-hidden bg-[#F7F3EE] dark:bg-[#141726] px-4 pt-2 pb-1.5"
+      className="relative w-full h-full shrink-0 flex flex-col overflow-hidden bg-background px-4 pt-2 pb-1.5"
       aria-hidden="true"
     >
       <div className="relative w-full flex-1 min-h-[160px] overflow-hidden rounded-[22px] shadow-[0_10px_32px_rgba(74,13,28,0.06)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.28)]">

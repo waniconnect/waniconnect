@@ -62,16 +62,16 @@ const BRAND_GOLD = '#C4A052';
 const PRIMARY_BTN_GRADIENT = `linear-gradient(135deg, ${BRAND_MAROON}, ${BRAND_MAROON_LIGHT})`;
 const PREMIUM_GRADIENT = `linear-gradient(135deg, #3D0F1A 0%, ${BRAND_MAROON} 45%, #B8860B 100%)`;
 
-const shellBorder = 'border-[#E5E7EB] dark:border-[#2d3148]';
-const surfaceCard = `bg-white dark:bg-[#1c1f2e] border ${shellBorder}`;
-const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
-const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
-const textMuted = 'text-[#6B7280] dark:text-[#9CA3AF]';
+const shellBorder = 'border-[#E5E7EB] dark:border-border';
+const surfaceCard = `bg-card border ${shellBorder}`;
+const textHeading = 'text-[#4A0D1C] dark:text-foreground';
+const textBody = 'text-[#7A5C20] dark:text-muted-foreground';
+const textMuted = 'text-muted-foreground';
 const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
-const innerWell = 'bg-[#F8F9FB] dark:bg-[#252a3f]';
-const softWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
-const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]';
-const divideSubtle = 'divide-[#E5E7EB] dark:divide-[#2d3148]';
+const innerWell = 'bg-[#F8F9FB] dark:bg-muted';
+const softWell = 'bg-[#FDF8F3] dark:bg-muted';
+const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-muted';
+const divideSubtle = 'divide-[#E5E7EB] dark:divide-border';
 const brandTint = 'bg-[#6B142812] dark:bg-[#E8D5A325]';
 const focusRing =
   'focus:outline-none focus:ring-2 focus:ring-[#6B1428]/25 dark:focus:ring-[#E8D5A3]/30 focus:border-[#6B1428] dark:focus:border-[#E8D5A3]';
@@ -86,7 +86,7 @@ function Toggle({ enabled, onToggle, disabled }) {
       disabled={disabled}
       className={`relative w-12 h-7 rounded-full transition-colors flex-shrink-0 ${
         disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
-      } ${enabled ? 'bg-[#6B1428] dark:bg-[#8B2540]' : 'bg-[#D1D5DB] dark:bg-[#3d4260]'}`}
+      } ${enabled ? 'bg-[#6B1428] dark:bg-[#8B2540]' : 'bg-[#D1D5DB] dark:bg-elevated'}`}
     >
       <span
         className={`absolute left-1 top-1 w-5 h-5 bg-white rounded-full shadow transition-transform ${
@@ -136,7 +136,7 @@ function Panel({ title, onClose, children }) {
           <button
             type="button"
             onClick={onClose}
-            className={`min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl ${textMuted} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] ${hoverRow} transition-colors`}
+            className={`min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl ${textMuted} hover:text-[#4A0D1C] dark:hover:text-foreground ${hoverRow} transition-colors`}
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -423,7 +423,7 @@ function ChangePasswordPanel({ onClose, onSave, saving }) {
               <button
                 type="button"
                 onClick={() => setShow({ ...show, [field]: !show[field] })}
-                className={`absolute right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg ${textMuted} hover:text-[#7A5C20] dark:hover:text-[#8b8fa8]`}
+                className={`absolute right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg ${textMuted} hover:text-[#7A5C20] dark:hover:text-muted-foreground`}
                 aria-label={show[field] ? 'Hide password' : 'Show password'}
               >
                 {show[field] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -1059,7 +1059,7 @@ export function SettingsScreen() {
                 </p>
                 <div className="space-y-2">
                   {adoptRequests.map((req) => (
-                    <div key={req.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E8DFD4] dark:border-[#2a2e3d] p-3">
+                    <div key={req.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E8DFD4] dark:border-elevated p-3">
                       <p className="text-sm font-medium">{req.requestingManager?.groupName || 'Community manager'}</p>
                       <div className="flex gap-2">
                         <button
@@ -1098,7 +1098,7 @@ export function SettingsScreen() {
                 </p>
                 <div className="space-y-2">
                   {introRequests.map((intro) => (
-                    <div key={intro.id} className="rounded-xl border border-[#E8DFD4] dark:border-[#2a2e3d] p-3 space-y-2">
+                    <div key={intro.id} className="rounded-xl border border-[#E8DFD4] dark:border-elevated p-3 space-y-2">
                       <p className="text-sm font-medium">
                         Intro with {intro.otherProfile?.candidateFullName || 'another profile'}
                       </p>
@@ -1261,7 +1261,7 @@ export function SettingsScreen() {
                     >
                       <div
                         className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
-                          active ? 'border-[#6B1428] dark:border-[#E8D5A3]' : 'border-[#D1D5DB] dark:border-[#3d4260]'
+                          active ? 'border-[#6B1428] dark:border-[#E8D5A3]' : 'border-[#D1D5DB] dark:border-border'
                         }`}
                       >
                         {active && <div className="w-2.5 h-2.5 rounded-full bg-[#6B1428] dark:bg-[#E8D5A3]" />}
@@ -1730,10 +1730,10 @@ export function SettingsScreen() {
         active
           ? isDanger
             ? 'bg-[#FEF2F2] dark:bg-[#3a1f1f] text-[#EF4444]'
-            : 'bg-white dark:bg-[#1c1f2e] text-[#6B1428] dark:text-[#E8D5A3] shadow-sm'
+            : 'bg-card text-[#6B1428] dark:text-[#E8D5A3] shadow-sm'
           : isDanger
             ? 'text-[#EF4444] hover:bg-[#FEF2F2] dark:hover:bg-[#3a1f1f]'
-            : `${textBody} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3]`
+            : `${textBody} hover:text-[#4A0D1C] dark:hover:text-foreground`
       }`;
     }
     return `w-full flex items-center gap-3 px-3.5 py-3 text-left transition-colors rounded-xl mx-0 ${
@@ -1746,14 +1746,14 @@ export function SettingsScreen() {
   };
 
   return (
-    <div className="flex h-screen bg-[#F8F9FB] dark:bg-[#141824] overflow-hidden">
+    <div className="flex h-screen bg-[#F8F9FB] dark:bg-background overflow-hidden">
       <div className="hidden lg:flex h-full flex-shrink-0">
         <AppSidebar />
       </div>
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <header
-          className={`bg-white dark:bg-[#1c1f2e] border-b ${shellBorder} px-4 sm:px-6 h-[57px] box-border flex items-center justify-between shrink-0`}
+          className={`bg-card border-b ${shellBorder} px-4 sm:px-6 h-[57px] box-border flex items-center justify-between shrink-0`}
         >
           <div className="min-w-0">
             <h1 className={`${textHeading} font-semibold text-base sm:text-xl leading-tight`}>Settings</h1>
@@ -1832,7 +1832,7 @@ export function SettingsScreen() {
 
         <div className="flex-1 flex flex-col overflow-hidden">
           <div
-            className={`md:hidden bg-white dark:bg-[#1c1f2e] border-b ${shellBorder} px-3 py-2.5 overflow-x-auto flex-shrink-0`}
+            className={`md:hidden bg-card border-b ${shellBorder} px-3 py-2.5 overflow-x-auto flex-shrink-0`}
             style={{ scrollbarWidth: 'none' }}
           >
             <div className={`flex items-center gap-1 ${innerWell} rounded-xl p-1 w-max`}>
@@ -1847,7 +1847,7 @@ export function SettingsScreen() {
 
           <div className="flex-1 flex overflow-hidden">
             <aside
-              className={`hidden md:flex w-60 flex-shrink-0 bg-white dark:bg-[#1c1f2e] border-r ${shellBorder} overflow-y-auto py-4 px-2 flex-col gap-0.5`}
+              className={`hidden md:flex w-60 flex-shrink-0 bg-card border-r ${shellBorder} overflow-y-auto py-4 px-2 flex-col gap-0.5`}
             >
               <p className={`px-3.5 mb-2 text-[11px] font-semibold uppercase tracking-wider ${textMuted}`}>
                 Categories
@@ -1876,7 +1876,7 @@ export function SettingsScreen() {
               ))}
             </aside>
 
-            <main className="flex-1 overflow-y-auto w-full px-4 pt-4 sm:px-6 sm:pt-6 pb-20 lg:pb-6 bg-[#F8F9FB] dark:bg-[#141726]">
+            <main className="flex-1 overflow-y-auto w-full px-4 pt-4 sm:px-6 sm:pt-6 pb-20 lg:pb-6 bg-[#F8F9FB] dark:bg-background">
               <div className="w-full">
                 <div className="mb-5">
                   <h2 className={`text-lg sm:text-xl font-semibold ${textHeading}`}>{activeMeta?.label}</h2>

@@ -17,7 +17,7 @@ function StatusIcon({ status }) {
   }
   return (
     <span
-      className="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border-2 border-[#D1D5DB] dark:border-[#4b5168]"
+      className="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border-2 border-[#D1D5DB] dark:border-border"
       aria-label="Not a match"
     >
       <X className="h-3.5 w-3.5 text-[#9CA3AF]" strokeWidth={2.5} aria-hidden="true" />
@@ -28,10 +28,10 @@ function StatusIcon({ status }) {
 /** Shaadi-style: label + preference value on left, ✔/✖ on right. */
 function PreferenceRow({ label, value, status, showStatus = true }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-3 border-b border-[#E8DDD4] dark:border-[#2d3148] last:border-0">
+    <div className="flex items-center justify-between gap-3 py-3 border-b border-[#E8DDD4] dark:border-border last:border-0">
       <div className="min-w-0 flex-1">
         <p className="text-xs text-[#9CA3AF] mb-0.5">{label}</p>
-        <p className="text-base font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] leading-snug break-words">
+        <p className="text-base font-semibold text-foreground leading-snug break-words">
           {value || '—'}
         </p>
       </div>
@@ -42,7 +42,7 @@ function PreferenceRow({ label, value, status, showStatus = true }) {
 
 function PreferenceList({ rows, emptyHint, showStatus = true }) {
   if (!rows?.length) {
-    return <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] py-2">{emptyHint}</p>;
+    return <p className="text-sm text-muted-foreground py-2">{emptyHint}</p>;
   }
   return (
     <div>
@@ -76,7 +76,7 @@ function PillTabs({ active, onChange, alignmentSummary, expectationSummary }) {
             className={`flex-shrink-0 min-h-[36px] px-3 rounded-full text-sm font-semibold transition-colors ${
               selected
                 ? 'bg-[#6B1428] dark:bg-[#E8D5A3] text-white dark:text-[#6B1428]'
-                : 'bg-[#F7EFE6] dark:bg-[#252a3f] text-[#374151] dark:text-[#b8bcd0] border border-[#E8DDD4] dark:border-[#2d3148]'
+                : 'bg-[#F7EFE6] dark:bg-muted text-[#374151] dark:text-muted-foreground border border-[#E8DDD4] dark:border-border'
             }`}
           >
             {tab.label}
@@ -128,7 +128,7 @@ export function ProfilePreferenceMatchSection({
 
   if (!isOwnProfile && !summary?.hasViewer) {
     return (
-      <p className="text-sm text-[#7A5C20] dark:text-[#8b8fa8]">
+      <p className="text-sm text-[#7A5C20] dark:text-muted-foreground">
         Complete your own profile to see Preferences against this person.
       </p>
     );
@@ -160,7 +160,7 @@ export function ProfilePreferenceMatchSection({
         emptyHint="No stated preferences yet."
       />
       {expectationCompare?.notesTheirs ? (
-        <p className="mt-2 text-xs text-[#6B7280] dark:text-[#9CA3AF] whitespace-pre-wrap">
+        <p className="mt-2 text-xs text-muted-foreground whitespace-pre-wrap">
           {expectationCompare.notesTheirs}
         </p>
       ) : null}
@@ -170,7 +170,7 @@ export function ProfilePreferenceMatchSection({
   return (
     <div className="flex flex-col gap-3">
       {headline ? (
-        <p className="text-center text-base font-semibold text-[#374151] dark:text-[#e8e9f3] leading-snug">
+        <p className="text-center text-base font-semibold text-[#374151] dark:text-foreground leading-snug">
           {headline}
         </p>
       ) : null}
@@ -182,7 +182,7 @@ export function ProfilePreferenceMatchSection({
         expectationSummary={expHint}
       />
 
-      <div className="rounded-xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#1c1f2e] px-4">
+      <div className="rounded-xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-card px-4">
         {activePill === 'alignment' ? alignmentPanel : expectationsPanel}
       </div>
     </div>
@@ -197,9 +197,9 @@ export function ProfilePreferenceMatchTeaser({ summary, onJump }) {
 
   if (!summary?.hasViewer || (!headline && !exp)) {
     return (
-      <article className="rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] p-4">
+      <article className="rounded-2xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted p-4">
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9CA3AF] mb-1">Preferences</p>
-        <p className="text-sm font-medium text-[#6B7280] dark:text-[#9CA3AF]">Set preferences to see fit.</p>
+        <p className="text-sm font-medium text-muted-foreground">Set preferences to see fit.</p>
         {onJump ? (
           <button type="button" onClick={onJump} className="mt-2 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3]">
             View preferences
@@ -210,13 +210,13 @@ export function ProfilePreferenceMatchTeaser({ summary, onJump }) {
   }
 
   return (
-    <article className="rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252a3f] p-4">
+    <article className="rounded-2xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted p-4">
       <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9CA3AF] mb-1">Preferences</p>
-      <p className="text-lg font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] leading-snug">
+      <p className="text-lg font-semibold text-foreground leading-snug">
         {headline || exp}
       </p>
       {headline && exp ? (
-        <p className="mt-1 text-sm text-[#6B7280] dark:text-[#9CA3AF]">{exp}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{exp}</p>
       ) : null}
       {onJump ? (
         <button type="button" onClick={onJump} className="mt-2 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3]">

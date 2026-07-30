@@ -12,7 +12,7 @@ const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
 
 /** Matches Home header avatar (maroon + gold ring). */
 export const HEADER_AVATAR_GRADIENT = 'linear-gradient(135deg, #6B1428, #8B2540)';
-export const HEADER_ROLE_CLASS = 'text-xs text-[#7A5C20] dark:text-[#8b8fa8]';
+export const HEADER_ROLE_CLASS = 'text-xs text-[#7A5C20] dark:text-muted-foreground';
 
 const ROLE_LABELS = {
   admin: 'Admin',
@@ -58,7 +58,7 @@ export function BrandNavMark({ className = 'h-7 w-7', onClick }) {
       <button
         type="button"
         onClick={onClick}
-        className="flex items-center justify-center w-9 h-9 rounded-xl flex-shrink-0 bg-[#FDF8F3] dark:bg-[#252a3f] border border-[#E8D5A340] dark:border-[#2d3148] hover:opacity-90 transition-opacity shadow-sm"
+        className="flex items-center justify-center w-9 h-9 rounded-xl flex-shrink-0 bg-[#FDF8F3] dark:bg-muted border border-[#E8D5A340] dark:border-border hover:opacity-90 transition-opacity shadow-sm"
       >
         {img}
       </button>
@@ -125,12 +125,12 @@ export function LanguageToggle() {
       type="button"
       onClick={() => i18n.changeLanguage(isMarathi ? 'en' : 'mr')}
       title="Switch language"
-      className="flex items-center rounded-full border border-[#E5E7EB] dark:border-[#2d3148] overflow-hidden text-xs font-medium h-10 flex-shrink-0"
+      className="flex items-center rounded-full border border-[#E5E7EB] dark:border-border overflow-hidden text-xs font-medium h-10 flex-shrink-0"
     >
-      <span className={`px-2.5 h-full flex items-center transition-colors ${!isMarathi ? 'bg-[#6B1428] text-white' : 'text-[#7A5C20] dark:text-[#8b8fa8] hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3]'}`}>
+      <span className={`px-2.5 h-full flex items-center transition-colors ${!isMarathi ? 'bg-[#6B1428] text-white' : 'text-[#7A5C20] dark:text-muted-foreground hover:text-[#4A0D1C] dark:hover:text-foreground'}`}>
         EN
       </span>
-      <span className={`px-2.5 h-full flex items-center transition-colors ${isMarathi ? 'bg-[#6B1428] text-white' : 'text-[#7A5C20] dark:text-[#8b8fa8] hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3]'}`}>
+      <span className={`px-2.5 h-full flex items-center transition-colors ${isMarathi ? 'bg-[#6B1428] text-white' : 'text-[#7A5C20] dark:text-muted-foreground hover:text-[#4A0D1C] dark:hover:text-foreground'}`}>
         मराठी
       </span>
     </button>
@@ -186,7 +186,7 @@ function ProfileTabButton({ item, active, onClick, user, role }) {
       aria-current={active ? 'page' : undefined}
       aria-label={`${item.label}, ${label}`}
       className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors active:scale-[0.97] py-1.5 ${
-        active ? 'text-[#6B1428] dark:text-[#E8D5A3]' : 'text-[#8B7355] dark:text-[#6b7280]'
+        active ? 'text-[#6B1428] dark:text-[#E8D5A3]' : 'text-[#8B7355] dark:text-muted-foreground'
       }`}
     >
       <span className="relative inline-flex items-center justify-center w-11 h-8">
@@ -194,7 +194,7 @@ function ProfileTabButton({ item, active, onClick, user, role }) {
           className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[11px] font-bold leading-none transition-colors ${
             active
               ? 'text-white ring-2 ring-[#6B1428] dark:ring-[#E8D5A3]'
-              : 'text-[#6B5344] dark:text-[#c4c8d4] bg-[#E8DDD4] dark:bg-[#2d3148] ring-1 ring-[#C4B5A5] dark:ring-[#4b5168]'
+              : 'text-[#6B5344] dark:text-muted-foreground bg-[#E8DDD4] dark:bg-elevated ring-1 ring-[#C4B5A5] dark:ring-border'
           }`}
           style={active ? { background: HEADER_AVATAR_GRADIENT } : undefined}
         >
@@ -218,7 +218,7 @@ function DiscoverTabButton({ item, active, onClick }) {
       className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors active:scale-[0.97] py-1.5 ${
         active
           ? 'text-[#6B1428] dark:text-[#E8D5A3]'
-          : 'text-[#8B7355] dark:text-[#6b7280]'
+          : 'text-[#8B7355] dark:text-muted-foreground'
       }`}
     >
       <span className="relative inline-flex items-center justify-center w-11 h-8 shrink-0">
@@ -228,7 +228,7 @@ function DiscoverTabButton({ item, active, onClick }) {
         className={`text-[10px] leading-none truncate max-w-full px-0.5 ${
           active
             ? `font-bold tracking-tight ${DISCOVER_IG_LABEL_CLASS}`
-            : 'font-medium text-[#8B7355] dark:text-[#6b7280]'
+            : 'font-medium text-[#8B7355] dark:text-muted-foreground'
         }`}
       >
         {item.label}
@@ -250,13 +250,13 @@ function TabButton({ item, active, onClick }) {
       className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors active:scale-[0.97] py-1.5 ${
         active
           ? 'text-[#6B1428] dark:text-[#E8D5A3]'
-          : 'text-[#8B7355] dark:text-[#6b7280]'
+          : 'text-[#8B7355] dark:text-muted-foreground'
       }`}
     >
       <span className="relative inline-flex items-center justify-center w-11 h-8">
         <Icon className="w-[21px] h-[21px]" strokeWidth={active ? 2.35 : 1.9} aria-hidden="true" />
         {item.badge ? (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold leading-none flex items-center justify-center ring-2 ring-[#FBF7F2] dark:ring-[#141726]">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold leading-none flex items-center justify-center ring-2 ring-[#FBF7F2] dark:ring-background">
             {item.badge}
           </span>
         ) : null}
@@ -291,13 +291,13 @@ export function AppNavbar() {
 
   return (
     <nav
-      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FBF7F2] dark:bg-[#141726]"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FBF7F2] dark:bg-background"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       aria-label="Primary"
       data-wani-pwa-tabbar
     >
       <div
-        className="border-t border-[#E8DDD4]/90 dark:border-[#2d3148] mx-auto max-w-lg flex items-stretch px-0.5"
+        className="border-t border-[#E8DDD4]/90 dark:border-border mx-auto max-w-lg flex items-stretch px-0.5"
         style={{ height: PROFILE_PWA_TAB_NAV_HEIGHT }}
       >
         {tabs.map((item) => {

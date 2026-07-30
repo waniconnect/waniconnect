@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, MapPin, Search, X } from 'lucide-react';
 import { searchCities } from '../utils/locationResolve';
 
-const inputCls = 'w-full py-3 pl-10 pr-10 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] dark:border-[#2d3148] dark:bg-[#252840] dark:text-[#e8e9f3] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
+const inputCls = 'w-full py-3 pl-10 pr-10 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] dark:border-border dark:bg-muted dark:text-foreground focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
 
 /** City picker with live search. Suggestions show city name only (no state/country). */
 export function CityOnlyAutocomplete({

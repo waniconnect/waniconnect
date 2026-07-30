@@ -115,12 +115,12 @@ export function AdminDashboardScreen() {
             key={q.title}
             type="button"
             onClick={() => navigate(q.to)}
-            className="rounded-2xl border border-[#E5E7EB] bg-white p-5 text-left shadow-sm transition-colors hover:border-[#6B142850] dark:border-[#1f2335] dark:bg-[#141722]"
+            className="rounded-2xl border border-[#E5E7EB] bg-white p-5 text-left shadow-sm transition-colors hover:border-[#6B142850] dark:border-card dark:bg-background"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-sm font-semibold">{q.title}</p>
-                <p className="mt-1 text-xs text-[#6B7280] dark:text-[#8b8fa8]">{q.hint}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{q.hint}</p>
               </div>
               <q.icon className="h-5 w-5 text-[#6B1428] dark:text-[#E8D5A3]" />
             </div>
@@ -148,7 +148,7 @@ export function AdminDashboardScreen() {
           </div>
           <ul className="space-y-3">
             {auditLogs.slice(0, 6).map((log) => (
-              <li key={log.id} className="border-b border-[#F3F4F6] pb-3 last:border-0 dark:border-[#1f2335]">
+              <li key={log.id} className="border-b border-[#F3F4F6] pb-3 last:border-0 dark:border-card">
                 <p className="text-sm font-medium">{log.action || log.entityType || 'Event'}</p>
                 <p className="mt-0.5 text-xs text-[#6B7280]">
                   {log.actorUser?.fullName || 'System'} · {formatAdminDate(log.createdAt)}
@@ -172,7 +172,7 @@ export function AdminDashboardScreen() {
               Manage CRM
             </button>
           </div>
-          <div className="mb-4 flex items-center gap-3 rounded-xl bg-[#F8F9FB] px-4 py-3 dark:bg-[#1c1f2e]">
+          <div className="mb-4 flex items-center gap-3 rounded-xl bg-[#F8F9FB] px-4 py-3 dark:bg-card">
             <Network className="h-5 w-5 text-[#6B1428] dark:text-[#E8D5A3]" />
             <div>
               <p className="text-sm font-semibold">{managers.filter((m) => m.isActive !== false).length} active managers</p>
@@ -196,8 +196,8 @@ export function AdminDashboardScreen() {
       <AdminCard className="mt-4 p-4">
         <div className="flex items-start gap-3">
           <ScrollText className="mt-0.5 h-5 w-5 shrink-0 text-[#6B1428] dark:text-[#E8D5A3]" />
-          <div className="text-sm text-[#4B5563] dark:text-[#a0a4bd]">
-            <p className="font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">Admin notifications</p>
+          <div className="text-sm text-[#4B5563] dark:text-muted-foreground">
+            <p className="font-semibold text-foreground">Admin notifications</p>
             <p className="mt-1">
               Matching push/inbox notifications are for candidates. Your operational alerts live in
               Verifications, Moderation, and Audit — those queues are the source of truth.

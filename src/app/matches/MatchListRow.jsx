@@ -11,12 +11,12 @@ import { INTEREST_ARM_MS } from '../profile/profileViewModel';
 import { MatchProfileIdentity, MatchProfilePhoto } from './matchProfileDisplay';
 
 const PRIMARY_BTN = 'linear-gradient(135deg, #6B1428, #8B2540)';
-const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
-const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
-const surface = 'bg-white dark:bg-[#1c1f2e]';
+const shellBorder = 'border-[#E8DDD4] dark:border-border';
+const textHeading = 'text-[#4A0D1C] dark:text-foreground';
+const surface = 'bg-card';
 
 const actionCircle =
-  'h-12 w-12 shrink-0 rounded-full bg-white dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0_4px_16px_rgba(0,0,0,0.10)] inline-flex items-center justify-center disabled:opacity-50 active:scale-[0.98] transition-transform';
+  'h-12 w-12 shrink-0 rounded-full bg-card border border-[#E8DDD4] dark:border-border shadow-[0_4px_16px_rgba(0,0,0,0.10)] inline-flex items-center justify-center disabled:opacity-50 active:scale-[0.98] transition-transform';
 
 /**
  * Unified Matches list row — portrait photo, name + age + verification, tab actions below.
@@ -97,7 +97,7 @@ export function MatchListRow({
       disabled={busy || armed}
       onClick={onHide}
       aria-label="Hide profile"
-      className={`${actionCircle} text-[#6B7280] dark:text-[#9CA3AF]`}
+      className={`${actionCircle} text-muted-foreground`}
     >
       <X className="w-5 h-5" strokeWidth={2} />
     </button>
@@ -168,7 +168,7 @@ export function MatchListRow({
             armDurationMs={INTEREST_ARM_MS}
             grow
             ariaLabel={denyArming ? 'Denying interest… tap to cancel' : 'Deny interest'}
-            className="min-w-0 px-4 text-[15px] bg-white dark:bg-[#1c1f2e] border border-[#FECACA] dark:border-[#7f1d1d]/60 text-[#B91C1C]"
+            className="min-w-0 px-4 text-[15px] bg-card border border-[#FECACA] dark:border-[#7f1d1d]/60 text-[#B91C1C]"
           >
             <Ban className="w-5 h-5" strokeWidth={2} />
             Deny
@@ -200,7 +200,7 @@ export function MatchListRow({
           armDurationMs={INTEREST_ARM_MS}
           grow
           ariaLabel={interestArming ? 'Revoking interest… tap to cancel' : 'Revoke interest'}
-          className={`min-w-0 px-4 text-[15px] border ${shellBorder} ${textHeading} bg-white dark:bg-[#1c1f2e]`}
+          className={`min-w-0 px-4 text-[15px] border ${shellBorder} ${textHeading} bg-card`}
         >
           <Handshake className="w-5 h-5" strokeWidth={2} />
           Revoke
@@ -228,7 +228,7 @@ export function MatchListRow({
             armDurationMs={INTEREST_ARM_MS}
             grow={false}
             ariaLabel={unmatchArming ? 'Removing match… tap to cancel' : 'Unmatch'}
-            className={`min-w-[5.75rem] px-3.5 text-[15px] border ${shellBorder} ${textHeading} bg-white dark:bg-[#1c1f2e]`}
+            className={`min-w-[5.75rem] px-3.5 text-[15px] border ${shellBorder} ${textHeading} bg-card`}
           >
             Unmatch
           </InterestArmPill>

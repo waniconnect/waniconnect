@@ -3,10 +3,10 @@ import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
 import { formatCompactPresenceLabel } from '../profile/profileViewModel';
 
-const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
-const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
-const textMuted = 'text-[#6B7280] dark:text-[#8b8fa8]';
-const innerWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
+const textHeading = 'text-[#4A0D1C] dark:text-foreground';
+const textBody = 'text-[#7A5C20] dark:text-muted-foreground';
+const textMuted = 'text-muted-foreground';
+const innerWell = 'bg-[#FDF8F3] dark:bg-muted';
 
 export const MATCH_LIST_PHOTO_CLASS = 'w-[5.5rem] h-[6.75rem] sm:w-[6rem] sm:h-[7.25rem]';
 
@@ -25,7 +25,7 @@ export function MatchProfilePhoto({
 }) {
   return (
     <span
-      className={`relative ${className} ${roundedClass} overflow-hidden shrink-0 ${innerWell} border border-[#E8DDD4]/80 dark:border-[#2d3148] shadow-[0_6px_20px_rgba(74,13,28,0.08)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.25)]`}
+      className={`relative ${className} ${roundedClass} overflow-hidden shrink-0 ${innerWell} border border-[#E8DDD4]/80 dark:border-border shadow-[0_6px_20px_rgba(74,13,28,0.08)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.25)]`}
     >
       {showPhoto && photo ? (
         <ImageWithFallback src={photo} alt="" className="absolute inset-0 w-full h-full object-cover" />

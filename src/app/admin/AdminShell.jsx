@@ -69,7 +69,7 @@ export function AdminShell() {
             `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
               isActive
                 ? 'bg-[#6B1428] text-white shadow-sm'
-                : 'text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#1A1A1A] dark:text-[#a0a4bd] dark:hover:bg-[#252840] dark:hover:text-[#e8e9f3]'
+                : 'text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#1A1A1A] dark:text-muted-foreground dark:hover:bg-muted dark:hover:text-foreground'
             }`
           }
         >
@@ -81,20 +81,20 @@ export function AdminShell() {
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F4F5F7] text-[#1A1A1A] dark:bg-[#0c0e14] dark:text-[#e8e9f3]">
+    <div className="flex h-screen overflow-hidden bg-[#F4F5F7] text-[#1A1A1A] dark:bg-background dark:text-foreground">
       {/* Desktop sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-[#E5E7EB] bg-white dark:border-[#1f2335] dark:bg-[#141722] lg:flex">
-        <div className="flex h-[60px] items-center gap-3 border-b border-[#E5E7EB] px-4 dark:border-[#1f2335]">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-[#E5E7EB] bg-white dark:border-card dark:bg-background lg:flex">
+        <div className="flex h-[60px] items-center gap-3 border-b border-[#E5E7EB] px-4 dark:border-card">
           <img src={brandLogoMark} alt="" className="h-8 w-8 object-contain" width={32} height={32} />
           <div className="min-w-0 leading-tight">
             <p className="truncate text-sm font-bold">वाणी Connect</p>
-            <p className="text-[11px] uppercase tracking-[0.14em] text-[#6B7280] dark:text-[#8b8fa8]">
+            <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
               Admin console
             </p>
           </div>
         </div>
         {nav}
-        <div className="border-t border-[#E5E7EB] p-3 dark:border-[#1f2335]">
+        <div className="border-t border-[#E5E7EB] p-3 dark:border-card">
           <button
             type="button"
             onClick={handleLogout}
@@ -115,15 +115,15 @@ export function AdminShell() {
             aria-label="Close menu"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="absolute left-0 top-0 flex h-full w-72 flex-col bg-white shadow-xl dark:bg-[#141722]">
-            <div className="flex h-[60px] items-center justify-between border-b border-[#E5E7EB] px-4 dark:border-[#1f2335]">
+          <aside className="absolute left-0 top-0 flex h-full w-72 flex-col bg-white shadow-xl dark:bg-background">
+            <div className="flex h-[60px] items-center justify-between border-b border-[#E5E7EB] px-4 dark:border-card">
               <span className="font-semibold">Admin menu</span>
-              <button type="button" onClick={() => setMobileOpen(false)} className="rounded-lg p-2 hover:bg-[#F3F4F6] dark:hover:bg-[#252840]">
+              <button type="button" onClick={() => setMobileOpen(false)} className="rounded-lg p-2 hover:bg-[#F3F4F6] dark:hover:bg-muted">
                 <X className="h-5 w-5" />
               </button>
             </div>
             {nav}
-            <div className="border-t border-[#E5E7EB] p-3 dark:border-[#1f2335]">
+            <div className="border-t border-[#E5E7EB] p-3 dark:border-card">
               <button
                 type="button"
                 onClick={handleLogout}
@@ -138,17 +138,17 @@ export function AdminShell() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-[60px] shrink-0 items-center justify-between gap-3 border-b border-[#E5E7EB] bg-white px-4 dark:border-[#1f2335] dark:bg-[#141722] sm:px-6">
+        <header className="flex h-[60px] shrink-0 items-center justify-between gap-3 border-b border-[#E5E7EB] bg-white px-4 dark:border-card dark:bg-background sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
-              className="rounded-xl p-2 hover:bg-[#F3F4F6] dark:hover:bg-[#252840] lg:hidden"
+              className="rounded-xl p-2 hover:bg-[#F3F4F6] dark:hover:bg-muted lg:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <p className="truncate text-sm text-[#6B7280] dark:text-[#8b8fa8] lg:hidden">Admin console</p>
+            <p className="truncate text-sm text-muted-foreground lg:hidden">Admin console</p>
           </div>
           <div className="flex items-center gap-3">
             <DarkModeToggle />
@@ -156,7 +156,7 @@ export function AdminShell() {
               <HeaderUserAvatar initials={initials} />
               <div className="leading-tight">
                 <p className="text-sm font-semibold">{displayName}</p>
-                <p className="text-xs text-[#7A5C20] dark:text-[#8b8fa8]">{formatUserRoleLabel(user?.role)}</p>
+                <p className="text-xs text-[#7A5C20] dark:text-muted-foreground">{formatUserRoleLabel(user?.role)}</p>
               </div>
             </div>
           </div>

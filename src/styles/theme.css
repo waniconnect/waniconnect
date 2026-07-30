@@ -1,32 +1,119 @@
-﻿:root {
+﻿/*
+  ════════════════════════════════════════════════════════════════
+  WaniConnect design tokens
+  ────────────────────────────────────────────────────────────────
+  Layer 1 — Primitives (`--color-*`): raw palette. Do not use in JSX.
+  Layer 2 — Semantic (`--background`, `--card`, …): what UI consumes
+            via Tailwind (`bg-background`, `text-foreground`, …) or
+            `var(--…)`. Prefer these over one-off hex classes.
+  Layer 3 — Components: compose semantic tokens. Do NOT add new
+            `dark:bg-[#…]` / `dark:text-[#…]` surface colors.
+
+  Dark canvas: Instagram-style true black (#000 / #121212 / #262626).
+  Brand accents stay maroon + gold; maroon *text* remaps to gold in
+  dark mode for WCAG contrast on black.
+  ════════════════════════════════════════════════════════════════
+*/
+
+:root {
   --font-size: 14px;
+
+  /* ── Primitives: brand (shared light/dark) ── */
+  --color-brand-maroon: #6B1428;
+  --color-brand-maroon-deep: #4A0D1C;
+  --color-brand-gold: #E8D5A3;
+  --color-brand-on-maroon: #FFFFFF;
+
+  /* ── Primitives: light neutrals ── */
+  --color-cream-50: #F7F3EE;
+  --color-white: #FFFFFF;
+  --color-gray-50: #F8F9FB;
+  --color-gray-100: #F3F4F6;
+  --color-gray-200: #E5E7EB;
+  --color-gray-300: #D1D5DB;
+  --color-gray-400: #9CA3AF;
+  --color-gray-500: #6B7280;
+  --color-gray-900: #1A1A1A;
+  --color-sidebar-light: #FAFAFA;
+  --color-sidebar-accent-light: #F4F4F5;
+
+  /* ── Primitives: status ── */
+  --color-success: #22C55E;
+  --color-error: #EF4444;
+
+  /*
+    Primitives: dark neutrals (Instagram-style)
+    canvas #000000 | surface #121212 | muted #1A1A1A
+    elevated #262626 | border #3F3F3F (slightly stronger than IG #363636
+    for card edges on true black) | text #FAFAFA | muted-text #A8A8A8
+  */
+  --color-dark-canvas: #000000;
+  --color-dark-surface: #121212;
+  --color-dark-muted: #1A1A1A;
+  --color-dark-elevated: #262626;
+  --color-dark-border: #3F3F3F;
+  --color-dark-text: #FAFAFA;
+  --color-dark-text-muted: #A8A8A8;
+  /* ≥4.5:1 on #000 for placeholders / tertiary copy (AA) */
+  --color-dark-text-faint: #8E8E8E;
+  --color-dark-sidebar: #000000;
+  --color-dark-danger-bg: #2d1515;
+  --color-dark-danger-border: #5a1e1e;
+  --color-dark-danger-hover: #3d1a1a;
+  --color-dark-success-bg: #0d2417;
+  --color-dark-success-border: #1a5c32;
+  --color-dark-success-text: #4ade80;
+  --color-dark-panel-strong: #3F3F3F;
+  --color-dark-text-disabled: #8E8E8E;
+
+  /* Legacy purple primary (existing token consumers) */
   --primary: #6C5CE7;
   --secondary: #A29BFE;
-  --background: #F7F3EE;
-  --surface: #FFFFFF;
-  --foreground: #1A1A1A;
-  --text-primary: #1A1A1A;
-  --text-secondary: #6B7280;
-  --border-color: #E5E7EB;
-  --success: #22C55E;
-  --error: #EF4444;
-  --card: #FFFFFF;
-  --card-foreground: #1A1A1A;
-  --popover: #FFFFFF;
-  --popover-foreground: #1A1A1A;
-  --primary-foreground: #FFFFFF;
-  --secondary-foreground: #1A1A1A;
-  --muted: #F8F9FB;
-  --muted-foreground: #6B7280;
-  --accent: #E5E7EB;
-  --accent-foreground: #1A1A1A;
-  --destructive: #EF4444;
-  --destructive-foreground: #FFFFFF;
-  --border: #E5E7EB;
-  --input: transparent;
-  --input-background: #FFFFFF;
-  --switch-background: #E5E7EB;
   --ring: #6C5CE7;
+  --sidebar-primary: #6C5CE7;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-ring: #6C5CE7;
+
+  /* ── Semantic: surfaces & text ── */
+  --background: var(--color-cream-50);
+  --surface: var(--color-white);
+  --elevated: var(--color-gray-100);
+  --foreground: var(--color-gray-900);
+  --text-primary: var(--color-gray-900);
+  --text-secondary: var(--color-gray-500);
+  --border-color: var(--color-gray-200);
+  --border: var(--color-gray-200);
+  --card: var(--color-white);
+  --card-foreground: var(--color-gray-900);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-gray-900);
+  --primary-foreground: #FFFFFF;
+  --secondary-foreground: var(--color-gray-900);
+  --muted: var(--color-gray-50);
+  --muted-foreground: var(--color-gray-500);
+  --accent: var(--color-gray-200);
+  --accent-foreground: var(--color-gray-900);
+  --destructive: var(--color-error);
+  --destructive-foreground: #FFFFFF;
+  --success: var(--color-success);
+  --error: var(--color-error);
+  --input: transparent;
+  --input-background: var(--color-white);
+  --switch-background: var(--color-gray-200);
+
+  /* Semantic: brand */
+  --brand: var(--color-brand-maroon);
+  --brand-foreground: var(--color-brand-on-maroon);
+  --brand-muted: var(--color-brand-gold);
+
+  /* Semantic: sidebar */
+  --sidebar: var(--color-sidebar-light);
+  --sidebar-foreground: var(--color-gray-900);
+  --sidebar-accent: var(--color-sidebar-accent-light);
+  --sidebar-accent-foreground: var(--color-gray-900);
+  --sidebar-border: var(--color-gray-200);
+
+  /* Radius & spacing */
   --font-weight-medium: 500;
   --font-weight-normal: 400;
   --font-weight-semibold: 600;
@@ -40,14 +127,6 @@
   --spacing-lg: 20px;
   --spacing-xl: 24px;
   --spacing-2xl: 32px;
-  --sidebar: #FAFAFA;
-  --sidebar-foreground: #1A1A1A;
-  --sidebar-primary: #6C5CE7;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #F4F4F5;
-  --sidebar-accent-foreground: #1A1A1A;
-  --sidebar-border: #E5E7EB;
-  --sidebar-ring: #6C5CE7;
 }
 
 * {
@@ -77,93 +156,114 @@ input, textarea { font-size: 14px; font-weight: 400; line-height: 20px; }
 
 /* ════════════════════════════════════════════════════════════════
    DARK MODE — applied when <html class="dark">
+   Semantic roles resolve from `--color-dark-*` (Instagram primitives).
 ════════════════════════════════════════════════════════════════ */
 
 .dark {
   color-scheme: dark;
-  --background:  #0f1117;
-  --foreground:  #e8e9f3;
-  --surface:     #1c1f2e;
-  --text-primary:   #e8e9f3;
-  --text-secondary: #8b8fa8;
-  --border-color:   #2d3148;
-  --border:         #2d3148;
-  --card:              #1c1f2e;
-  --card-foreground:   #e8e9f3;
-  --popover:           #1c1f2e;
-  --popover-foreground:#e8e9f3;
-  --secondary-foreground: #e8e9f3;
-  --muted:            #252840;
-  --muted-foreground: #8b8fa8;
-  --accent:           #2d3148;
-  --accent-foreground:#e8e9f3;
-  --input-background: #252840;
-  --switch-background:#2d3148;
-  --sidebar:              #161829;
-  --sidebar-foreground:   #e8e9f3;
-  --sidebar-accent:       #252840;
-  --sidebar-accent-foreground: #e8e9f3;
-  --sidebar-border:       #2d3148;
+  --background: var(--color-dark-canvas);
+  --foreground: var(--color-dark-text);
+  --surface: var(--color-dark-surface);
+  --elevated: var(--color-dark-elevated);
+  --text-primary: var(--color-dark-text);
+  --text-secondary: var(--color-dark-text-muted);
+  --border-color: var(--color-dark-border);
+  --border: var(--color-dark-border);
+  --card: var(--color-dark-surface);
+  --card-foreground: var(--color-dark-text);
+  --popover: var(--color-dark-surface);
+  --popover-foreground: var(--color-dark-text);
+  --secondary-foreground: var(--color-dark-text);
+  --muted: var(--color-dark-muted);
+  --muted-foreground: var(--color-dark-text-muted);
+  --accent: var(--color-dark-elevated);
+  --accent-foreground: var(--color-dark-text);
+  --input-background: var(--color-dark-muted);
+  --switch-background: var(--color-dark-elevated);
+  --sidebar: var(--color-dark-sidebar);
+  --sidebar-foreground: var(--color-dark-text);
+  --sidebar-accent: var(--color-dark-muted);
+  --sidebar-accent-foreground: var(--color-dark-text);
+  --sidebar-border: var(--color-dark-border);
 }
 
-/* ── Backgrounds ── */
-.dark .bg-white           { background-color: #1c1f2e !important; }
-.dark .bg-\[\#F8F9FB\]   { background-color: #0f1117 !important; }
-.dark .bg-\[\#F3F4F6\]   { background-color: #252840 !important; }
-.dark .bg-\[\#E5E7EB\]   { background-color: #2d3148 !important; }
-.dark .bg-\[\#D1D5DB\]   { background-color: #3a3d55 !important; }
-.dark .bg-\[\#FEF2F2\]   { background-color: #2d1515 !important; }
-.dark .bg-\[\#F0FDF4\]   { background-color: #0d2417 !important; }
+/*
+  Compatibility remaps: light-mode hex utility classes → semantic dark.
+  Prefer `bg-background` / `bg-card` / `border-border` / `text-brand-muted` in new code.
+*/
+.dark .bg-white           { background-color: var(--card) !important; }
+.dark .bg-\[\#F8F9FB\]   { background-color: var(--muted) !important; }
+.dark .bg-\[\#F3F4F6\]   { background-color: var(--muted) !important; }
+/* Do not remap cream surfaces (#FDF8F3 / #F7EFE6 / #F7F3EE) with !important —
+   screens pair them with dark:bg-card|background|muted and !important would win. */
+.dark .bg-\[\#E5E7EB\]   { background-color: var(--elevated) !important; }
+.dark .bg-\[\#D1D5DB\]   { background-color: var(--color-dark-panel-strong) !important; }
+.dark .bg-\[\#FEF2F2\]   { background-color: var(--color-dark-danger-bg) !important; }
+.dark .bg-\[\#F0FDF4\]   { background-color: var(--color-dark-success-bg) !important; }
 
-/* ── Borders ── */
-.dark .border-\[\#E5E7EB\]    { border-color: #2d3148 !important; }
-.dark .border-\[\#D1D5DB\]    { border-color: #2d3148 !important; }
-.dark .border-\[\#FECACA\]    { border-color: #5a1e1e !important; }
-.dark .border-\[\#86EFAC\]    { border-color: #1a5c32 !important; }
+.dark .border-\[\#E5E7EB\]    { border-color: var(--border) !important; }
+.dark .border-\[\#D1D5DB\]    { border-color: var(--border) !important; }
+.dark .border-\[\#E8DDD4\]    { border-color: var(--border) !important; }
+.dark .border-\[\#E8DFD4\]    { border-color: var(--border) !important; }
+.dark .border-\[\#F5E6D3\]    { border-color: var(--border) !important; }
+.dark .border-\[\#DCCFC5\]    { border-color: var(--border) !important; }
+.dark .border-\[\#EEE2D7\]    { border-color: var(--border) !important; }
+.dark .border-\[\#F0E7DE\]    { border-color: var(--border) !important; }
+.dark .border-\[\#FECACA\]    { border-color: var(--color-dark-danger-border) !important; }
+.dark .border-\[\#86EFAC\]    { border-color: var(--color-dark-success-border) !important; }
 
-/* ── Divide ── */
-.dark .divide-\[\#E5E7EB\] > :not([hidden]) ~ :not([hidden]) { border-color: #2d3148 !important; }
-.dark .divide-\[\#F3F4F6\] > :not([hidden]) ~ :not([hidden]) { border-color: #252840 !important; }
+.dark .divide-\[\#E5E7EB\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--border) !important; }
+.dark .divide-\[\#F3F4F6\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--border) !important; }
+.dark .divide-\[\#E8DDD4\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--border) !important; }
+.dark .divide-\[\#F0E7DE\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--border) !important; }
 
-/* ── Text ── */
-.dark .text-\[\#1A1A1A\]  { color: #e8e9f3 !important; }
-.dark .text-\[\#6B7280\]  { color: #8b8fa8 !important; }
-.dark .text-\[\#9CA3AF\]  { color: #5c6080 !important; }
-.dark .text-\[\#D1D5DB\]  { color: #4a4e6a !important; }
-.dark .text-\[\#166534\]  { color: #4ade80 !important; }
+.dark .text-\[\#1A1A1A\]  { color: var(--foreground) !important; }
+.dark .text-\[\#4A0D1C\]  { color: var(--foreground) !important; }
+.dark .text-\[\#6B7280\]  { color: var(--muted-foreground) !important; }
+.dark .text-\[\#9CA3AF\]  { color: var(--muted-foreground) !important; }
+.dark .text-\[\#D1D5DB\]  { color: var(--color-dark-text-disabled) !important; }
+.dark .text-\[\#166534\]  { color: var(--color-dark-success-text) !important; }
+/* Maroon body/icon text fails on true black (~1.8:1) → brand gold */
+.dark .text-\[\#6B1428\]  { color: var(--color-brand-gold) !important; }
+.dark .text-\[\#8B2540\]  { color: var(--color-brand-gold) !important; }
 
-/* ── Hover backgrounds ── */
-.dark .hover\:bg-\[\#F8F9FB\]:hover    { background-color: #252840 !important; }
-.dark .hover\:bg-\[\#F3F4F6\]:hover    { background-color: #2d3148 !important; }
-.dark .hover\:bg-\[\#FEF2F2\]:hover    { background-color: #3d1a1a !important; }
-.dark .hover\:text-\[\#1A1A1A\]:hover  { color: #e8e9f3 !important; }
+.dark .hover\:bg-\[\#F8F9FB\]:hover    { background-color: var(--muted) !important; }
+.dark .hover\:bg-\[\#F3F4F6\]:hover    { background-color: var(--elevated) !important; }
+.dark .hover\:bg-\[\#FEF2F2\]:hover    { background-color: var(--color-dark-danger-hover) !important; }
+.dark .hover\:text-\[\#1A1A1A\]:hover  { color: var(--foreground) !important; }
+.dark .hover\:text-\[\#4A0D1C\]:hover  { color: var(--foreground) !important; }
+.dark .hover\:text-\[\#6B1428\]:hover  { color: var(--color-brand-gold) !important; }
 
-/* ── Inputs & textareas ── */
 .dark input:not([type=submit]):not([type=button]):not([type=checkbox]):not([type=radio]):not([type=range]) {
-  background-color: #252840 !important;
-  color: #e8e9f3 !important;
-  border-color: #2d3148 !important;
+  background-color: var(--input-background) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
 }
-.dark input::placeholder { color: #5c6080 !important; }
+.dark input::placeholder { color: var(--muted-foreground) !important; }
 .dark textarea {
-  background-color: #252840 !important;
-  color: #e8e9f3 !important;
-  border-color: #2d3148 !important;
+  background-color: var(--input-background) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
 }
-.dark textarea::placeholder { color: #5c6080 !important; }
+.dark textarea::placeholder { color: var(--muted-foreground) !important; }
 .dark select {
-  background-color: #252840 !important;
-  color: #e8e9f3 !important;
-  border-color: #2d3148 !important;
+  background-color: var(--input-background) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
 }
 
-/* ── Shadows ── */
+/* Selection + focus affordance on true black */
+.dark ::selection {
+  background-color: color-mix(in srgb, var(--color-brand-gold) 35%, transparent);
+  color: var(--foreground);
+}
+
 .dark .shadow-\[0px_2px_12px_rgba\(0\,0\,0\,0\.05\)\] {
-  box-shadow: 0px 2px 16px rgba(0,0,0,0.45) !important;
+  box-shadow: 0 0 0 1px var(--border), 0px 2px 16px rgba(0,0,0,0.55) !important;
 }
 .dark .shadow-\[0px_24px_64px_rgba\(0\,0\,0\,0\.18\)\] {
-  box-shadow: 0px 24px 64px rgba(0,0,0,0.65) !important;
+  box-shadow: 0 0 0 1px var(--border), 0px 24px 64px rgba(0,0,0,0.65) !important;
 }
 .dark .shadow-\[0px_8px_32px_rgba\(0\,0\,0\,0\.12\)\] {
-  box-shadow: 0px 8px 32px rgba(0,0,0,0.55) !important;
+  box-shadow: 0 0 0 1px var(--border), 0px 8px 32px rgba(0,0,0,0.55) !important;
 }

@@ -43,14 +43,14 @@ const BRAND_MAROON = '#6B1428';
 const BRAND_MAROON_LIGHT = '#8B2540';
 const PRIMARY_BTN_GRADIENT = `linear-gradient(135deg, ${BRAND_MAROON}, ${BRAND_MAROON_LIGHT})`;
 
-const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
-const surfaceCard = `bg-white dark:bg-[#1c1f2e] border ${shellBorder}`;
-const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
-const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
-const textMuted = 'text-[#6B7280] dark:text-[#9CA3AF]';
+const shellBorder = 'border-[#E8DDD4] dark:border-border';
+const surfaceCard = `bg-card border ${shellBorder}`;
+const textHeading = 'text-[#4A0D1C] dark:text-foreground';
+const textBody = 'text-[#7A5C20] dark:text-muted-foreground';
+const textMuted = 'text-muted-foreground';
 const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
-const innerWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
-const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]';
+const innerWell = 'bg-[#FDF8F3] dark:bg-muted';
+const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-muted';
 const brandTint = 'bg-[#6B142812] dark:bg-[#E8D5A325]';
 const focusRing =
   'focus:outline-none focus:ring-2 focus:ring-[#6B1428]/25 dark:focus:ring-[#E8D5A3]/30 focus:border-[#6B1428] dark:focus:border-[#E8D5A3]';
@@ -78,7 +78,7 @@ function Toggle({ enabled, onToggle, disabled = false }) {
       disabled={disabled}
       className={`relative w-12 h-7 rounded-full transition-colors flex-shrink-0 ${
         disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
-      } ${enabled ? 'bg-[#6B1428] dark:bg-[#8B2540]' : 'bg-[#D1D5DB] dark:bg-[#3d4260]'}`}
+      } ${enabled ? 'bg-[#6B1428] dark:bg-[#8B2540]' : 'bg-[#D1D5DB] dark:bg-elevated'}`}
     >
       <span
         className={`absolute left-1 top-1 w-5 h-5 bg-white rounded-full shadow transition-transform ${
@@ -135,7 +135,7 @@ function ModalShell({ title, onClose, children }) {
         className={`${surfaceCard} w-full max-w-md rounded-t-[24px] sm:rounded-[24px] overflow-hidden shadow-[0px_24px_64px_rgba(0,0,0,0.18)]`}
       >
         <div className="flex justify-center pt-2 sm:hidden">
-          <div className="h-1.5 w-12 rounded-full bg-[#E8DDD4] dark:bg-[#3d4260]" />
+          <div className="h-1.5 w-12 rounded-full bg-[#E8DDD4] dark:bg-elevated" />
         </div>
         <div className={`flex items-center justify-between px-5 py-4 border-b ${shellBorder}`}>
           <h3 className={`text-base font-semibold ${textHeading}`}>{title}</h3>
@@ -530,18 +530,18 @@ export function SettingsScreen() {
     : 'Recently joined';
 
   return (
-    <div className="flex min-h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#F7F3EE] dark:bg-[#141726]">
+    <div className="flex min-h-[100dvh] max-h-[100dvh] overflow-hidden bg-background">
       <div className="hidden lg:flex h-full flex-shrink-0">
         <AppSidebar />
       </div>
 
       <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
-        <header className="shrink-0 border-b border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7F3EE] dark:bg-[#141726] px-4 pt-[max(0.35rem,env(safe-area-inset-top))] pb-3 sm:px-6">
+        <header className="shrink-0 border-b border-[#E8DDD4] dark:border-border bg-background px-4 pt-[max(0.35rem,env(safe-area-inset-top))] pb-3 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => navigate(showMenu ? '/profile/me/view' : '/settings')}
-              className="w-10 h-10 rounded-full inline-flex items-center justify-center text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors"
+              className="w-10 h-10 rounded-full inline-flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors"
               aria-label={showMenu ? 'Back to profile' : 'Back to settings'}
             >
               <ArrowLeft className="w-5 h-5" />
@@ -582,7 +582,7 @@ export function SettingsScreen() {
               <>
                 {showMenu ? (
                   <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
-                    <div className="divide-y divide-[#E8DDD4] dark:divide-[#2d3148]">
+                    <div className="divide-y divide-[#E8DDD4] dark:divide-border">
                       {[
                         {
                           key: 'account',
@@ -686,7 +686,7 @@ export function SettingsScreen() {
                     {/* Security & profile group */}
                     <div>
                       <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>Security & Profile</p>
-                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-[#2d3148]`}>
+                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
                         <SettingRow
                           icon={Shield}
                           label="Profile verification"
@@ -727,7 +727,7 @@ export function SettingsScreen() {
                     {/* Visibility toggles */}
                     <div>
                       <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>Visibility</p>
-                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-[#2d3148]`}>
+                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
                         {[
                           {
                             key: 'profileVisible',
@@ -790,7 +790,7 @@ export function SettingsScreen() {
                                   }`}
                                 >
                                   <span className={`w-4 h-4 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-colors ${
-                                    active ? 'border-[#6B1428] dark:border-[#E8D5A3]' : 'border-[#D1D5DB] dark:border-[#3d4260]'
+                                    active ? 'border-[#6B1428] dark:border-[#E8D5A3]' : 'border-[#D1D5DB] dark:border-border'
                                   }`}>
                                     {active ? <span className="w-2 h-2 rounded-full bg-[#6B1428] dark:bg-[#E8D5A3]" /> : null}
                                   </span>
@@ -849,7 +849,7 @@ export function SettingsScreen() {
                     {/* Notification types */}
                     <div>
                       <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>What to notify me about</p>
-                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-[#2d3148]`}>
+                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
                         {[
                           { key: 'notifMatches', label: 'New matches', sublabel: 'When someone matches with you' },
                           { key: 'notifMessages', label: 'New messages', sublabel: 'When you receive a chat message' },
@@ -877,7 +877,7 @@ export function SettingsScreen() {
                   <div className="space-y-5">
                     <div>
                       <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>Contact</p>
-                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-[#2d3148]`}>
+                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
                         <SettingRow
                           icon={Mail}
                           label="Contact support"
@@ -895,7 +895,7 @@ export function SettingsScreen() {
 
                     <div>
                       <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>Legal</p>
-                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-[#2d3148]`}>
+                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
                         <SettingRow
                           icon={Shield}
                           label="Privacy policy"
@@ -961,7 +961,7 @@ export function SettingsScreen() {
 
                     <div>
                       <p className={`text-xs font-semibold uppercase tracking-wider text-[#EF4444]/70 px-1 mb-2`}>Danger zone</p>
-                      <div className="rounded-[24px] border border-[#EF444430] dark:border-[#EF444425] overflow-hidden bg-white dark:bg-[#1c1f2e] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none">
+                      <div className="rounded-[24px] border border-[#EF444430] dark:border-[#EF444425] overflow-hidden bg-card shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none">
                         <div className="px-5 py-4">
                           <p className={`text-xs sm:text-sm ${textMuted} leading-relaxed`}>
                             Deleting your account is permanent. Your profile will be deactivated and hidden. This action cannot be undone from the app.

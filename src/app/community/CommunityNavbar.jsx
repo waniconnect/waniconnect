@@ -13,11 +13,11 @@ import {
 } from '../common/navbar';
 import { DarkModeToggle } from '../components/DarkModeToggle';
 
-const shellBorder = 'border-[#E5E7EB] dark:border-[#2d3148]';
-const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
-const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
-const surfaceCard = `bg-white dark:bg-[#1c1f2e] border ${shellBorder}`;
-const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]';
+const shellBorder = 'border-[#E5E7EB] dark:border-border';
+const textHeading = 'text-[#4A0D1C] dark:text-foreground';
+const textBody = 'text-[#7A5C20] dark:text-muted-foreground';
+const surfaceCard = `bg-card border ${shellBorder}`;
+const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-muted';
 
 const ROUTE_META = {
   '/community': { title: 'Dashboard', subtitle: 'Stats, referrals, team & intros' },
@@ -72,7 +72,7 @@ export function CommunityTopNavbar({ onLogout }) {
 
   return (
     <header
-      className={`bg-white dark:bg-[#1c1f2e] border-b ${shellBorder} px-4 sm:px-6 h-[57px] box-border flex items-center justify-between shrink-0`}
+      className={`bg-card border-b ${shellBorder} px-4 sm:px-6 h-[57px] box-border flex items-center justify-between shrink-0`}
     >
       <div className="min-w-0">
         <h1 className={`${textHeading} font-semibold text-base sm:text-xl leading-tight truncate`}>
@@ -164,7 +164,7 @@ export function CommunityMobileNavbar() {
   const location = useLocation();
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-[#1c1f2e] border-t border-[#E5E7EB] dark:border-[#2d3148] safe-area-pb">
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-card border-t border-[#E5E7EB] dark:border-border safe-area-pb">
       <div className="flex items-center">
         {COMMUNITY_NAV_ITEMS.map((item) => {
           const active = item.match(location.pathname);
@@ -188,7 +188,7 @@ export function CommunityMobileNavbar() {
                 navigate(item.path);
               }}
               className={`flex-1 flex flex-col items-center justify-center pt-2 pb-3 gap-1 relative transition-colors ${
-                active ? 'text-[#6B1428] dark:text-[#E8D5A3]' : 'text-[#9CA3AF] dark:text-[#6b7280]'
+                active ? 'text-[#6B1428] dark:text-[#E8D5A3]' : 'text-[#9CA3AF] dark:text-muted-foreground'
               }`}
             >
               {active && (

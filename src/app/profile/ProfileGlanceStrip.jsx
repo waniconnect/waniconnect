@@ -44,16 +44,16 @@ export function ProfileGlanceStrip({
   const primaryLabel = showIncome ? 'Income' : 'Age';
   const onJumpPrimary = showIncome ? onJumpIncome : onJumpAge;
   const cellClass = compact && !embedded
-    ? 'min-w-[4.75rem] flex-shrink-0 py-2 px-2.5 rounded-2xl bg-[#FDF8F3] dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148] text-center hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] transition-colors'
-    : 'py-1.5 px-1 hover:bg-[#F7EFE6] dark:hover:bg-[#252a3f] rounded-lg transition-colors text-center';
+    ? 'min-w-[4.75rem] flex-shrink-0 py-2 px-2.5 rounded-2xl bg-[#FDF8F3] dark:bg-card border border-[#E8DDD4] dark:border-border text-center hover:bg-[#F7EFE6] dark:hover:bg-muted transition-colors'
+    : 'py-1.5 px-1 hover:bg-[#F7EFE6] dark:hover:bg-muted rounded-lg transition-colors text-center';
 
   const valueClass = compact
-    ? 'text-[17px] font-semibold text-[#1A1A1A] dark:text-[#e8e9f3] leading-tight'
-    : 'text-base font-semibold text-[#4A0D1C] dark:text-[#e8e9f3]';
+    ? 'text-[17px] font-semibold text-foreground leading-tight'
+    : 'text-base font-semibold text-[#4A0D1C] dark:text-foreground';
 
   const labelClass = compact
-    ? 'text-[12px] text-[#6B7280] dark:text-[#8b8fa8] mt-1'
-    : 'text-sm text-[#7A5C20] dark:text-[#8b8fa8] mt-1';
+    ? 'text-[12px] text-muted-foreground mt-1'
+    : 'text-sm text-[#7A5C20] dark:text-muted-foreground mt-1';
 
   const preferencesCell = (
     <button
@@ -78,7 +78,7 @@ export function ProfileGlanceStrip({
     return (
       <div data-profile-story-shell="glance" className="pt-1">
         <p className="sr-only">{title}</p>
-        <div className="grid grid-cols-3 divide-x divide-[#E8DDD4] dark:divide-[#2d3148] text-center border-t border-[#E8DDD4] dark:border-[#2d3148] pt-4">
+        <div className="grid grid-cols-3 divide-x divide-[#E8DDD4] dark:divide-border text-center border-t border-[#E8DDD4] dark:border-border pt-4">
           <button type="button" onClick={onJumpPrimary} className={cellClass}>
             <p className={valueClass}>{primaryValue}</p>
             <p className={labelClass}>{primaryLabel}</p>
@@ -95,7 +95,7 @@ export function ProfileGlanceStrip({
             labelClass={labelClass}
           />
         </div>
-        <div className="grid grid-cols-2 divide-x divide-[#E8DDD4] dark:divide-[#2d3148] text-center border-t border-[#E8DDD4] dark:border-[#2d3148] mt-3 pt-3">
+        <div className="grid grid-cols-2 divide-x divide-[#E8DDD4] dark:divide-border text-center border-t border-[#E8DDD4] dark:border-border mt-3 pt-3">
           {preferencesCell}
           {bloodCell}
         </div>
@@ -111,8 +111,8 @@ export function ProfileGlanceStrip({
       data-profile-story-shell="glance"
       className={
         compact
-          ? 'rounded-[28px] border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#1c1f2e] p-4 shadow-[0px_2px_12px_rgba(107,20,40,0.04)]'
-          : 'bg-[#FDF8F3] dark:bg-[#1c1f2e] rounded-3xl p-4 sm:p-5 border border-[#E8DDD4] dark:border-[#2d3148] shadow-[0px_2px_12px_rgba(0,0,0,0.05)]'
+          ? 'rounded-[28px] border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-card p-4 shadow-[0px_2px_12px_rgba(107,20,40,0.04)]'
+          : 'bg-[#FDF8F3] dark:bg-card rounded-3xl p-4 sm:p-5 border border-[#E8DDD4] dark:border-border shadow-[0px_2px_12px_rgba(0,0,0,0.05)]'
       }
     >
       <p className="text-xs font-semibold uppercase tracking-wide text-[#9CA3AF] mb-3">
@@ -141,7 +141,7 @@ export function ProfileGlanceStrip({
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-3 divide-x divide-[#E8DDD4] dark:divide-[#2d3148] text-center mb-2">
+          <div className="grid grid-cols-3 divide-x divide-[#E8DDD4] dark:divide-border text-center mb-2">
             <button type="button" onClick={onJumpPrimary} className={cellClass}>
               <p className={valueClass}>{primaryValue}</p>
               <p className={labelClass}>{primaryLabel}</p>
@@ -158,7 +158,7 @@ export function ProfileGlanceStrip({
               labelClass={labelClass}
             />
           </div>
-          <div className="grid grid-cols-2 divide-x divide-[#E8DDD4] dark:divide-[#2d3148] text-center border-t border-[#E8DDD4] dark:border-[#2d3148] pt-2">
+          <div className="grid grid-cols-2 divide-x divide-[#E8DDD4] dark:divide-border text-center border-t border-[#E8DDD4] dark:border-border pt-2">
             {preferencesCell}
             {bloodCell}
           </div>
@@ -170,7 +170,7 @@ export function ProfileGlanceStrip({
           {metaFacts.map((fact) => (
             <span
               key={fact}
-              className="inline-flex items-center rounded-full bg-[#FDF8F3] dark:bg-[#252a3f] border border-[#E8DDD4] dark:border-[#2d3148] px-2.5 py-1 text-xs font-medium text-[#6B5344] dark:text-[#9CA3AF]"
+              className="inline-flex items-center rounded-full bg-[#FDF8F3] dark:bg-muted border border-[#E8DDD4] dark:border-border px-2.5 py-1 text-xs font-medium text-[#6B5344] dark:text-muted-foreground"
             >
               {fact}
             </span>

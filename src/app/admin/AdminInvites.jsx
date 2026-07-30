@@ -118,7 +118,7 @@ export function AdminInvitesScreen() {
       <AdminCard className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
-            <thead className="bg-[#F8F9FB] text-xs uppercase text-[#6B7280] dark:bg-[#1c1f2e]">
+            <thead className="bg-[#F8F9FB] text-xs uppercase text-[#6B7280] dark:bg-card">
               <tr>
                 <th className="px-4 py-3">Candidate</th>
                 <th className="px-4 py-3">Sender</th>
@@ -129,7 +129,7 @@ export function AdminInvitesScreen() {
             </thead>
             <tbody>
               {items.map((inv) => (
-                <tr key={inv.id} className="border-t border-[#F3F4F6] dark:border-[#1f2335]">
+                <tr key={inv.id} className="border-t border-[#F3F4F6] dark:border-card">
                   <td className="px-4 py-3">
                     <p className="font-medium">{inv.profile?.candidateFullName || '—'}</p>
                     <p className="text-xs text-[#6B7280]">{inv.inviteEmail || inv.invitePhone || '—'}</p>

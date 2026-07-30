@@ -37,7 +37,7 @@ export function NetworkComingSoonScreen() {
   const isCompact = useIsCompact();
 
   return (
-    <div className="flex min-h-[100dvh] h-[100dvh] bg-[#F7F3EE] dark:bg-[#141726] overflow-hidden">
+    <div className="flex min-h-[100dvh] h-[100dvh] bg-background overflow-hidden">
       <div className="hidden lg:flex h-full flex-shrink-0">
         <AppSidebar />
       </div>
@@ -79,7 +79,7 @@ export function NetworkComingSoonScreen() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.08 }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#E8DDD4] dark:border-[#3d4460] bg-white/80 dark:bg-[#1c1f2e]/80 px-3 py-1 text-xs font-semibold text-[#7A5C20] dark:text-[#E8D5A3] mb-4"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E8DDD4] dark:border-border bg-card/80 px-3 py-1 text-xs font-semibold text-[#7A5C20] dark:text-[#E8D5A3] mb-4"
             >
               <span className="w-2 h-2 rounded-full bg-[#C4A052] animate-pulse" />
               Coming soon
@@ -89,7 +89,7 @@ export function NetworkComingSoonScreen() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.12 }}
-              className="text-[1.75rem] sm:text-[2rem] font-bold text-[#1A1A1A] dark:text-[#e8e9f3] leading-tight"
+              className="text-[1.75rem] sm:text-[2rem] font-bold text-foreground leading-tight"
             >
               Professional Network
             </motion.h1>
@@ -98,7 +98,7 @@ export function NetworkComingSoonScreen() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.18 }}
-              className="mt-3 text-[15px] sm:text-base text-[#4B5563] dark:text-[#9CA3AF] leading-relaxed max-w-md mx-auto"
+              className="mt-3 text-[15px] sm:text-base text-[#4B5563] dark:text-muted-foreground leading-relaxed max-w-md mx-auto"
             >
               A dedicated space for careers, businesses, and community introductions — built for
               families who care about both values and professional fit.
@@ -113,15 +113,15 @@ export function NetworkComingSoonScreen() {
               {previewCards.map(({ icon: Icon, title, text }, i) => (
                 <div
                   key={title}
-                  className="flex gap-3.5 rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-white/90 dark:bg-[#1c1f2e]/90 px-4 py-3.5 shadow-[0_4px_18px_rgba(74,13,28,0.05)]"
+                  className="flex gap-3.5 rounded-2xl border border-[#E8DDD4] dark:border-border bg-white/90 dark:bg-card/90 px-4 py-3.5 shadow-[0_4px_18px_rgba(74,13,28,0.05)]"
                   style={{ animationDelay: `${i * 60}ms` }}
                 >
                   <span className="w-10 h-10 rounded-xl bg-[#6B142812] dark:bg-[#E8D5A318] text-[#6B1428] dark:text-[#E8D5A3] inline-flex items-center justify-center flex-shrink-0">
                     <Icon className="w-5 h-5" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#1A1A1A] dark:text-[#e8e9f3]">{title}</p>
-                    <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#9CA3AF] mt-0.5 leading-snug">{text}</p>
+                    <p className="text-sm font-semibold text-foreground">{title}</p>
+                    <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 leading-snug">{text}</p>
                   </div>
                 </div>
               ))}
@@ -144,13 +144,13 @@ export function NetworkComingSoonScreen() {
               <button
                 type="button"
                 onClick={() => navigate('/home')}
-                className="w-full sm:w-auto min-h-[48px] px-7 rounded-full text-sm font-semibold border border-[#E8DDD4] dark:border-[#2d3148] text-[#1A1A1A] dark:text-[#e8e9f3] bg-white dark:bg-[#1c1f2e]"
+                className="w-full sm:w-auto min-h-[48px] px-7 rounded-full text-sm font-semibold border border-[#E8DDD4] dark:border-border text-foreground bg-card"
               >
                 Back to dashboard
               </button>
             </motion.div>
 
-            <p className="mt-6 text-[11px] text-[#9CA3AF] dark:text-[#6b7280]">
+            <p className="mt-6 text-[11px] text-[#9CA3AF] dark:text-muted-foreground">
               We&apos;re shaping this with community managers and families first.
             </p>
           </div>

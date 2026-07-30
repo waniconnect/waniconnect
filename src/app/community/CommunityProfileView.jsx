@@ -42,10 +42,10 @@ const CRM_STATUSES = [
 
 function Section({ icon: Icon, title, children }) {
   return (
-    <div className="bg-white dark:bg-[#1c1f2e] rounded-2xl border border-[#E8DFD4] dark:border-[#2a2e3d] shadow-sm overflow-hidden">
-      <div className="flex items-center gap-2 px-5 py-3 bg-[#FDF8F3] dark:bg-[#141824] border-b border-[#E8DFD4] dark:border-[#2a2e3d]">
+    <div className="bg-card rounded-2xl border border-[#E8DFD4] dark:border-elevated shadow-sm overflow-hidden">
+      <div className="flex items-center gap-2 px-5 py-3 bg-[#FDF8F3] dark:bg-background border-b border-[#E8DFD4] dark:border-elevated">
         <Icon className="w-4 h-4 text-[#6B1428] dark:text-[#E8D5A3]" />
-        <h3 className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{title}</h3>
+        <h3 className="text-sm font-semibold text-[#0F172A] dark:text-foreground">{title}</h3>
       </div>
       <div className="p-5">{children}</div>
     </div>
@@ -57,7 +57,7 @@ function Field({ label, value }) {
   return (
     <div>
       <p className="text-xs text-[#94A3B8] font-medium">{label}</p>
-      <p className="text-sm text-[#0F172A] dark:text-[#E8EAED] mt-0.5">{value}</p>
+      <p className="text-sm text-[#0F172A] dark:text-foreground mt-0.5">{value}</p>
     </div>
   );
 }
@@ -236,7 +236,7 @@ export function CommunityProfileViewScreen() {
   if (!profile) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 py-24">
-        <p className="text-[#475569] dark:text-[#94A3B8]">Profile not found or outside your network.</p>
+        <p className="text-muted-foreground">Profile not found or outside your network.</p>
         <button
           type="button"
           onClick={() => navigate('/community')}
@@ -254,7 +254,7 @@ export function CommunityProfileViewScreen() {
     : null;
 
   return (
-    <div className="w-full max-w-5xl mx-auto space-y-5 text-[#0F172A] dark:text-[#E8EAED]">
+    <div className="w-full max-w-5xl mx-auto space-y-5 text-[#0F172A] dark:text-foreground">
         <div className="flex items-center justify-end gap-2 flex-wrap">
             {meta.canRequestEdit ? (
               editPermission?.status === 'APPROVED' ? (
@@ -299,13 +299,13 @@ export function CommunityProfileViewScreen() {
             )}
         </div>
 
-        <div className="bg-white dark:bg-[#1c1f2e] rounded-2xl border border-[#E8DFD4] dark:border-[#2a2e3d] shadow-sm p-5">
+        <div className="bg-card rounded-2xl border border-[#E8DFD4] dark:border-elevated shadow-sm p-5">
           <div className="flex items-center gap-4">
             {p.photos?.[0]?.url || p.photos?.[0] ? (
               <img
                 src={p.photos[0]?.url || p.photos[0]}
                 alt={p.name || p.candidateFullName}
-                className="w-20 h-20 rounded-2xl object-cover border border-[#E8DFD4] dark:border-[#3d4260]"
+                className="w-20 h-20 rounded-2xl object-cover border border-[#E8DFD4] dark:border-border"
               />
             ) : (
               <div className="w-20 h-20 rounded-2xl bg-[#6B142812] dark:bg-[#E8D5A325] border border-[#6B142825] flex items-center justify-center">
@@ -321,7 +321,7 @@ export function CommunityProfileViewScreen() {
                   {!meta.isOwnReferral && ' · permanent attribution'}
                 </p>
               )}
-              <div className="flex flex-wrap items-center gap-2 mt-1 text-sm text-[#475569] dark:text-[#94A3B8]">
+              <div className="flex flex-wrap items-center gap-2 mt-1 text-sm text-muted-foreground">
                 {age && <span>{age} years</span>}
                 {age && (p.currentCity || p.currentCountry) && <span>·</span>}
                 {(p.currentCity || p.currentCountry || p.currentState) && (
@@ -341,7 +341,7 @@ export function CommunityProfileViewScreen() {
             </div>
           </div>
           {p.about && (
-            <p className="mt-4 text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed border-t border-[#F1F5F9] dark:border-[#2a2e3d] pt-4">
+            <p className="mt-4 text-sm text-muted-foreground leading-relaxed border-t border-[#F1F5F9] dark:border-elevated pt-4">
               {p.about}
             </p>
           )}
@@ -382,7 +382,7 @@ export function CommunityProfileViewScreen() {
               rows={3}
               maxLength={2000}
               placeholder="Internal note (visible to network managers, not the candidate)"
-              className="w-full rounded-xl border border-[#E8DFD4] dark:border-[#3d4260] bg-transparent px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#6B1428]/25"
+              className="w-full rounded-xl border border-[#E8DFD4] dark:border-border bg-transparent px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#6B1428]/25"
             />
             <button
               type="submit"
@@ -397,7 +397,7 @@ export function CommunityProfileViewScreen() {
               <p className="text-sm text-[#94A3B8]">No notes yet</p>
             )}
             {notes.map((n) => (
-              <div key={n.id} className="rounded-xl border border-[#E8DFD4] dark:border-[#2a2e3d] p-3">
+              <div key={n.id} className="rounded-xl border border-[#E8DFD4] dark:border-elevated p-3">
                 <div className="flex items-center justify-between gap-2 text-[11px] text-[#94A3B8] mb-1">
                   <span className="font-semibold text-[#6B1428] dark:text-[#E8D5A3]">
                     {n.manager?.groupName || 'Manager'}
@@ -453,12 +453,12 @@ export function CommunityProfileViewScreen() {
             <div className="mt-4 space-y-2">
               <p className="text-xs text-[#94A3B8] font-medium">Education</p>
               {p.educations.map((edu, i) => (
-                <div key={i} className="rounded-xl border border-[#E8DFD4] dark:border-[#2a2e3d] p-3 text-sm">
+                <div key={i} className="rounded-xl border border-[#E8DFD4] dark:border-elevated p-3 text-sm">
                   <div className="flex items-center gap-1.5">
                     <GraduationCap className="w-3.5 h-3.5 text-[#6B1428] dark:text-[#E8D5A3]" />
                     <span className="font-medium">{edu.degree || edu.level}</span>
                   </div>
-                  {edu.institution && <p className="text-[#475569] dark:text-[#94A3B8] mt-0.5">{edu.institution}</p>}
+                  {edu.institution && <p className="text-muted-foreground mt-0.5">{edu.institution}</p>}
                 </div>
               ))}
             </div>
@@ -479,7 +479,7 @@ export function CommunityProfileViewScreen() {
 
         {p.foodPreferences && (
           <Section icon={UtensilsCrossed} title="Food Preferences">
-            <p className="text-sm text-[#475569] dark:text-[#94A3B8]">{p.foodPreferences}</p>
+            <p className="text-sm text-muted-foreground">{p.foodPreferences}</p>
           </Section>
         )}
     </div>

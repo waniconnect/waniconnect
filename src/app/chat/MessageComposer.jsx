@@ -16,20 +16,20 @@ export function MessageComposer({
   return (
     <footer
       data-chat-composer
-      className="flex-shrink-0 bg-[#F7F3EE] dark:bg-[#11131c] px-3 pt-2 sm:px-5 sm:pt-3"
+      className="flex-shrink-0 bg-[#F7F3EE] dark:bg-background px-3 pt-2 sm:px-5 sm:pt-3"
     >
       {replyTo ? (
         <div className="mb-2 flex items-start justify-between gap-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] px-3 py-2">
           <div className="min-w-0">
             <p className={`text-[11px] font-semibold ${textHeading}`}>Replying to</p>
-            <p className="text-xs text-[#6B7280] dark:text-[#9AA2B1] truncate">
+            <p className="text-xs text-[#6B7280] dark:text-muted-foreground truncate">
               {replyTo.content || replyTo.previewText || 'Attachment'}
             </p>
           </div>
           <button
             type="button"
             onClick={onClearReply}
-            className="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center text-[#6B7280] dark:text-[#9AA2B1]"
+            className="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center text-[#6B7280] dark:text-muted-foreground"
             aria-label="Clear reply"
           >
             <X className="w-4 h-4" />
@@ -61,7 +61,7 @@ export function MessageComposer({
           placeholder={placeholder}
           disabled={disabled || sending}
           style={{ fontSize: 16, lineHeight: '22px', resize: 'none' }}
-          className={`flex-1 max-h-28 min-h-[44px] py-2.5 rounded-full px-4 bg-white dark:bg-[#202330] border-0 outline-none overflow-hidden ${textHeading} placeholder-[#9CA3AF] dark:placeholder-[#8b8fa8] disabled:opacity-60`}
+          className={`flex-1 max-h-28 min-h-[44px] py-2.5 rounded-full px-4 bg-white dark:bg-card border-0 outline-none overflow-hidden ${textHeading} placeholder-[#9CA3AF] dark:placeholder-muted-foreground disabled:opacity-60`}
         />
 
         <button

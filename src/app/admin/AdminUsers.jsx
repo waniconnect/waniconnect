@@ -58,15 +58,15 @@ function UserDetailDrawer({ userId, onClose, onChanged }) {
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/40" onClick={onClose}>
       <aside
-        className="flex h-full w-full max-w-lg flex-col overflow-y-auto border-l border-[#E5E7EB] bg-white shadow-xl dark:border-[#1f2335] dark:bg-[#141722]"
+        className="flex h-full w-full max-w-lg flex-col overflow-y-auto border-l border-[#E5E7EB] bg-white shadow-xl dark:border-card dark:bg-background"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between border-b border-[#E5E7EB] px-5 py-4 dark:border-[#1f2335]">
+        <div className="flex items-start justify-between border-b border-[#E5E7EB] px-5 py-4 dark:border-card">
           <div>
             <h2 className="text-lg font-bold">{detail?.fullName || 'User detail'}</h2>
             <p className="mt-0.5 text-xs text-[#6B7280]">{detail?.id}</p>
           </div>
-          <button type="button" aria-label="Close" onClick={onClose} className="rounded-lg p-1.5 hover:bg-[#F3F4F6] dark:hover:bg-[#1c1f2e]">
+          <button type="button" aria-label="Close" onClick={onClose} className="rounded-lg p-1.5 hover:bg-[#F3F4F6] dark:hover:bg-card">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -115,7 +115,7 @@ function UserDetailDrawer({ userId, onClose, onChanged }) {
               {detail.createdProfiles?.length ? (
                 <section>
                   <h3 className="mb-2 font-semibold">Created profiles</h3>
-                  <ul className="space-y-1 text-[#374151] dark:text-[#c8cade]">
+                  <ul className="space-y-1 text-[#374151] dark:text-muted-foreground">
                     {detail.createdProfiles.map((p) => (
                       <li key={p.id}>{p.candidateFullName || p.id} · {p.verificationStatus}</li>
                     ))}
@@ -128,7 +128,7 @@ function UserDetailDrawer({ userId, onClose, onChanged }) {
                   <h3 className="mb-2 font-semibold">Recent reports</h3>
                   <ul className="space-y-2">
                     {detail.recentReports.map((r) => (
-                      <li key={r.id} className="rounded-lg border border-[#E5E7EB] px-3 py-2 dark:border-[#2d3148]">
+                      <li key={r.id} className="rounded-lg border border-[#E5E7EB] px-3 py-2 dark:border-border">
                         <p>{r.reason}</p>
                         <p className="text-xs text-[#6B7280]">{r.isResolved ? 'Resolved' : 'Open'} · {formatAdminDate(r.createdAt)}</p>
                       </li>
@@ -305,7 +305,7 @@ export function AdminUsersScreen() {
       <AdminCard className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
-            <thead className="border-b border-[#E5E7EB] bg-[#F8F9FB] text-xs uppercase tracking-wide text-[#6B7280] dark:border-[#1f2335] dark:bg-[#1c1f2e]">
+            <thead className="border-b border-[#E5E7EB] bg-[#F8F9FB] text-xs uppercase tracking-wide text-[#6B7280] dark:border-card dark:bg-card">
               <tr>
                 <th className="px-4 py-3 font-semibold">User</th>
                 <th className="px-4 py-3 font-semibold">Role</th>
@@ -322,7 +322,7 @@ export function AdminUsersScreen() {
                 return (
                   <tr
                     key={user.id}
-                    className="cursor-pointer border-b border-[#F3F4F6] hover:bg-[#F8F9FB] dark:border-[#1f2335] dark:hover:bg-[#1c1f2e]"
+                    className="cursor-pointer border-b border-[#F3F4F6] hover:bg-[#F8F9FB] dark:border-card dark:hover:bg-card"
                     onClick={() => setDetailUserId(user.id)}
                   >
                     <td className="px-4 py-3">

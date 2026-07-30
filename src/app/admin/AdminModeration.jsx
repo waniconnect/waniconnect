@@ -140,7 +140,7 @@ export function AdminModerationScreen() {
             className={`rounded-xl px-3 py-2 text-sm font-semibold ${
               tab === item.id
                 ? 'bg-[#6B1428] text-white'
-                : 'border border-[#E5E7EB] bg-white text-[#374151] dark:border-[#2d3148] dark:bg-[#1c1f2e]'
+                : 'border border-[#E5E7EB] bg-white text-[#374151] dark:border-border dark:bg-card'
             }`}
           >
             {item.label}
@@ -247,7 +247,7 @@ export function AdminModerationScreen() {
                   <p className="mt-1 text-xs text-[#6B7280]">
                     {msg.sender?.name || 'Unknown sender'} · {formatAdminDate(msg.createdAt)}
                   </p>
-                  <p className="mt-3 rounded-xl bg-[#F8F9FB] px-3 py-2 text-sm dark:bg-[#1c1f2e]">
+                  <p className="mt-3 rounded-xl bg-[#F8F9FB] px-3 py-2 text-sm dark:bg-card">
                     {msg.flaggedMessage?.previewText || 'Encrypted / unavailable preview'}
                   </p>
                   {msg.surroundingContext?.length ? (

@@ -15,11 +15,11 @@ import {
   toggleCappedMulti,
 } from './partnerExpectations';
 
-const inputCls = 'w-full min-h-[54px] box-border py-3 px-4 rounded-2xl border border-[#E5E7EB] dark:border-[#2d3148] text-base text-[#1A1A1A] dark:text-[#e8e9f3] placeholder:text-[#9CA3AF] dark:placeholder:text-[#8b8fa8] bg-[#F8F9FB] dark:bg-[#252840] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
+const inputCls = 'w-full min-h-[54px] box-border py-3 px-4 rounded-2xl border border-[#E5E7EB] dark:border-border text-base text-foreground placeholder:text-[#9CA3AF] dark:placeholder:text-muted-foreground bg-[#F8F9FB] dark:bg-muted focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
 
 export function FieldImpact({ children, tone = 'match' }) {
   const cls = tone === 'private'
-    ? 'text-[#6B7280] dark:text-[#8b8fa8]'
+    ? 'text-muted-foreground'
     : tone === 'profile'
       ? 'text-[#6B1428] dark:text-[#E8D5A3]'
       : 'text-[#B45309] dark:text-[#FCD34D]';
@@ -32,7 +32,7 @@ export function NextPillButton({ label, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="mt-4 w-full min-h-[44px] flex items-center justify-center gap-1.5 rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] bg-[#FDF8F3] dark:bg-[#252840] hover:bg-[#F5E6D3] dark:hover:bg-[#2a1f14] transition-colors"
+      className="mt-4 w-full min-h-[44px] flex items-center justify-center gap-1.5 rounded-2xl border border-[#E8DDD4] dark:border-border text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] bg-[#FDF8F3] dark:bg-muted hover:bg-[#F5E6D3] dark:hover:bg-[#2a1f14] transition-colors"
     >
       Next: {label} <ChevronRight className="w-4 h-4" />
     </button>
@@ -42,9 +42,9 @@ export function NextPillButton({ label, onClick }) {
 export function PillFormShell({ tabs, activeTab, children, footer = null }) {
   const active = tabs.find((tab) => tab.id === activeTab);
   return (
-    <div className="rounded-[28px] border border-[#E8DDD4] dark:border-[#2d3148] bg-white dark:bg-[#1c1f2e] px-4 py-4 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none">
+    <div className="rounded-[28px] border border-[#E8DDD4] dark:border-border bg-card px-4 py-4 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none">
       {active?.hint ? (
-        <p className="text-xs text-[#9CA3AF] dark:text-[#6b7280] mb-4">{active.hint}</p>
+        <p className="text-xs text-[#9CA3AF] dark:text-muted-foreground mb-4">{active.hint}</p>
       ) : null}
       {children}
       {footer}
@@ -59,11 +59,11 @@ export function QuickStatsRow({ profileViews, interestsSent, verifiedLabel }) {
     { label: 'Verified', value: verifiedLabel || 'No' },
   ];
   return (
-    <div className="grid grid-cols-3 gap-2 px-5 pb-4 border-t border-[#F3F4F6] dark:border-[#2d3148] pt-3">
+    <div className="grid grid-cols-3 gap-2 px-5 pb-4 border-t border-[#F3F4F6] dark:border-border pt-3">
       {stats.map((stat) => (
         <div key={stat.label} className="text-center">
-          <p className="text-base font-bold text-[#1A1A1A] dark:text-[#e8e9f3] tabular-nums">{stat.value}</p>
-          <p className="text-[10px] text-[#9CA3AF] dark:text-[#6b7280] mt-0.5">{stat.label}</p>
+          <p className="text-base font-bold text-foreground tabular-nums">{stat.value}</p>
+          <p className="text-[10px] text-[#9CA3AF] dark:text-muted-foreground mt-0.5">{stat.label}</p>
         </div>
       ))}
     </div>
@@ -73,9 +73,9 @@ export function QuickStatsRow({ profileViews, interestsSent, verifiedLabel }) {
 export function WhatsLeftCard({ items, minutes, onSelect }) {
   if (!items.length) return null;
   return (
-    <div className="bg-white dark:bg-[#1c1f2e] rounded-3xl border border-[#E8DDD4] dark:border-[#2d3148] px-4 py-4 shadow-[0_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none">
+    <div className="bg-card rounded-3xl border border-[#E8DDD4] dark:border-border px-4 py-4 shadow-[0_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none">
       <div className="flex items-center justify-between gap-2 mb-3">
-        <p className="text-sm font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">What&apos;s left?</p>
+        <p className="text-sm font-bold text-foreground">What&apos;s left?</p>
         <span className="text-[11px] font-semibold text-[#6B1428] dark:text-[#E8D5A3]">~{minutes} min</span>
       </div>
       <div className="space-y-1">
@@ -84,10 +84,10 @@ export function WhatsLeftCard({ items, minutes, onSelect }) {
             key={item.id}
             type="button"
             onClick={() => onSelect(item.action)}
-            className="w-full flex items-center gap-3 min-h-[44px] px-3 rounded-2xl text-left hover:bg-[#FDF8F3] dark:hover:bg-[#252840] transition-colors"
+            className="w-full flex items-center gap-3 min-h-[44px] px-3 rounded-2xl text-left hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors"
           >
-            <span className="w-5 h-5 rounded-md border border-[#D1D5DB] dark:border-[#3c425e] flex-shrink-0" />
-            <span className="text-sm text-[#374151] dark:text-[#c8cade] flex-1">{item.label}</span>
+            <span className="w-5 h-5 rounded-md border border-[#D1D5DB] dark:border-border flex-shrink-0" />
+            <span className="text-sm text-[#374151] dark:text-muted-foreground flex-1">{item.label}</span>
             <ChevronRight className="w-4 h-4 text-[#9CA3AF] flex-shrink-0" />
           </button>
         ))}
@@ -101,16 +101,16 @@ export function PartnerPreferencesLandingCard({ done, onOpen }) {
     <button
       type="button"
       onClick={onOpen}
-      className={`w-full flex items-center gap-4 bg-white dark:bg-[#1c1f2e] rounded-3xl px-4 py-4 border shadow-[0_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none active:scale-[0.99] transition-transform text-left ${
-        done ? 'border-[#E8DDD4] dark:border-[#2d3148]' : 'border-[#6B1428]/25 dark:border-[#E8D5A3]/25'
+      className={`w-full flex items-center gap-4 bg-card rounded-3xl px-4 py-4 border shadow-[0_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none active:scale-[0.99] transition-transform text-left ${
+        done ? 'border-[#E8DDD4] dark:border-border' : 'border-[#6B1428]/25 dark:border-[#E8D5A3]/25'
       }`}
     >
       <div className={`w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 ${done ? 'bg-[#FDF1E8] dark:bg-[#2a2218]' : 'bg-[#6B142812] dark:bg-[#E8D5A325]'}`}>
         <Sparkles className={`w-5 h-5 ${done ? 'text-[#6B1428] dark:text-[#E8D5A3]' : 'text-[#6B1428] dark:text-[#E8D5A3]'}`} />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-[15px] font-bold text-[#1A1A1A] dark:text-[#e8e9f3]">Partner Preferences</p>
-        <p className="text-[11px] text-[#9CA3AF] dark:text-[#6b7280] mt-0.5">Who you&apos;re looking for — separate from your profile</p>
+        <p className="text-[15px] font-bold text-foreground">Partner Preferences</p>
+        <p className="text-[11px] text-[#9CA3AF] dark:text-muted-foreground mt-0.5">Who you&apos;re looking for — separate from your profile</p>
       </div>
       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${
         done
@@ -136,8 +136,8 @@ export function PartnerPreferencesForm({ f, set, onPreview }) {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl bg-[#FDF8F3] dark:bg-[#252840] border border-[#E8DDD4] dark:border-[#2d3148] px-4 py-3">
-        <p className="text-sm text-[#6B7280] dark:text-[#c8cade] leading-relaxed">
+      <div className="rounded-2xl bg-[#FDF8F3] dark:bg-muted border border-[#E8DDD4] dark:border-border px-4 py-3">
+        <p className="text-sm text-muted-foreground leading-relaxed">
           Set what you&apos;re looking for. Soft expectations are shown on your profile;
           age, height, income and similar criteria power Profile Fit.
         </p>
@@ -145,7 +145,7 @@ export function PartnerPreferencesForm({ f, set, onPreview }) {
 
       <div className="space-y-5">
         <div>
-          <p className="text-[15px] font-semibold text-[#374151] dark:text-[#c8cade]">Looking for</p>
+          <p className="text-[15px] font-semibold text-[#374151] dark:text-muted-foreground">Looking for</p>
           <p className="text-xs text-[#9CA3AF] mt-0.5">Optional qualities — display only, not scored</p>
         </div>
         {PARTNER_EXPECTATION_CATEGORIES.map((category) => {
@@ -153,7 +153,7 @@ export function PartnerPreferencesForm({ f, set, onPreview }) {
           return (
             <div key={category.id}>
               <div className="flex items-baseline justify-between gap-2 mb-2">
-                <label className="text-sm font-semibold text-[#374151] dark:text-[#c8cade]">{category.label}</label>
+                <label className="text-sm font-semibold text-[#374151] dark:text-muted-foreground">{category.label}</label>
                 <span className="text-[11px] text-[#9CA3AF]">{count}/{category.max}</span>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -170,8 +170,8 @@ export function PartnerPreferencesForm({ f, set, onPreview }) {
                         on
                           ? 'bg-[#6B1428] border-[#6B1428] text-white'
                           : atMax
-                            ? 'opacity-40 border-[#E5E7EB] dark:border-[#2d3148] text-[#9CA3AF]'
-                            : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#4B5563] dark:text-[#c8cade]'
+                            ? 'opacity-40 border-[#E5E7EB] dark:border-border text-[#9CA3AF]'
+                            : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#4B5563] dark:text-muted-foreground'
                       }`}
                     >
                       {opt}
@@ -183,7 +183,7 @@ export function PartnerPreferencesForm({ f, set, onPreview }) {
           );
         })}
         <div>
-          <label className="block text-sm font-semibold text-[#374151] dark:text-[#c8cade] mb-2">Additional notes</label>
+          <label className="block text-sm font-semibold text-[#374151] dark:text-muted-foreground mb-2">Additional notes</label>
           <input
             type="text"
             value={f.expectationsOther || ''}
@@ -194,26 +194,26 @@ export function PartnerPreferencesForm({ f, set, onPreview }) {
         </div>
       </div>
 
-      <div className="border-t border-[#E8DDD4] dark:border-[#2d3148] pt-5 space-y-5">
+      <div className="border-t border-[#E8DDD4] dark:border-border pt-5 space-y-5">
         <div>
-          <p className="text-[15px] font-semibold text-[#374151] dark:text-[#c8cade]">Profile Fit criteria</p>
+          <p className="text-[15px] font-semibold text-[#374151] dark:text-muted-foreground">Profile Fit criteria</p>
           <p className="text-xs text-[#9CA3AF] mt-0.5">Used for Profile Alignment (height, age, income, marital, education, location)</p>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-semibold text-[#374151] dark:text-[#c8cade] mb-2">Age from</label>
+            <label className="block text-sm font-semibold text-[#374151] dark:text-muted-foreground mb-2">Age from</label>
             <input type="number" min={18} max={80} value={f.prefAgeMin || ''} onChange={(e) => set('prefAgeMin', e.target.value)} placeholder="e.g. 24" className={inputCls} />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-[#374151] dark:text-[#c8cade] mb-2">Age to</label>
+            <label className="block text-sm font-semibold text-[#374151] dark:text-muted-foreground mb-2">Age to</label>
             <input type="number" min={18} max={80} value={f.prefAgeMax || ''} onChange={(e) => set('prefAgeMax', e.target.value)} placeholder="e.g. 30" className={inputCls} />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-semibold text-[#374151] dark:text-[#c8cade] mb-2">Height from</label>
+            <label className="block text-sm font-semibold text-[#374151] dark:text-muted-foreground mb-2">Height from</label>
             <Select value={f.prefHeightMin || undefined} onValueChange={(v) => set('prefHeightMin', v)}>
               <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Min" /></SelectTrigger>
               <SelectContent>
@@ -222,7 +222,7 @@ export function PartnerPreferencesForm({ f, set, onPreview }) {
             </Select>
           </div>
           <div>
-            <label className="block text-sm font-semibold text-[#374151] dark:text-[#c8cade] mb-2">Height to</label>
+            <label className="block text-sm font-semibold text-[#374151] dark:text-muted-foreground mb-2">Height to</label>
             <Select value={f.prefHeightMax || undefined} onValueChange={(v) => set('prefHeightMax', v)}>
               <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Max" /></SelectTrigger>
               <SelectContent>
@@ -233,18 +233,18 @@ export function PartnerPreferencesForm({ f, set, onPreview }) {
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-[#374151] dark:text-[#c8cade] mb-2">Minimum income (LPA)</label>
+          <label className="block text-sm font-semibold text-[#374151] dark:text-muted-foreground mb-2">Minimum income (LPA)</label>
           <input type="number" min={0} step={0.5} value={f.prefIncomeMinLpa || ''} onChange={(e) => set('prefIncomeMinLpa', e.target.value)} placeholder="e.g. 8" className={inputCls} />
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-[#374151] dark:text-[#c8cade] mb-2">Marital status</label>
+          <label className="block text-sm font-semibold text-[#374151] dark:text-muted-foreground mb-2">Marital status</label>
           <div className="flex flex-wrap gap-2">
             {PARTNER_FIT_MARITAL_OPTIONS.map((opt) => {
               const on = (f.prefMaritalStatuses || []).includes(opt);
               return (
                 <button key={opt} type="button" onClick={() => toggleMulti('prefMaritalStatuses', opt)}
-                  className={`min-h-[40px] px-3 rounded-2xl text-sm font-medium border ${on ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#4B5563] dark:text-[#c8cade]'}`}>
+                  className={`min-h-[40px] px-3 rounded-2xl text-sm font-medium border ${on ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#4B5563] dark:text-muted-foreground'}`}>
                   {opt}
                 </button>
               );
@@ -254,7 +254,7 @@ export function PartnerPreferencesForm({ f, set, onPreview }) {
 
         <div>
           <div className="flex items-baseline justify-between gap-2 mb-2">
-            <label className="text-sm font-semibold text-[#374151] dark:text-[#c8cade]">Education</label>
+            <label className="text-sm font-semibold text-[#374151] dark:text-muted-foreground">Education</label>
             <span className="text-[11px] text-[#9CA3AF]">{(f.prefEducationLevels || []).length}/{PARTNER_FIT_EDUCATION_MAX}</span>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -271,8 +271,8 @@ export function PartnerPreferencesForm({ f, set, onPreview }) {
                     on
                       ? 'bg-[#6B1428] border-[#6B1428] text-white'
                       : atMax
-                        ? 'opacity-40 border-[#E5E7EB] dark:border-[#2d3148] text-[#9CA3AF]'
-                        : 'bg-white dark:bg-[#252840] border-[#E5E7EB] dark:border-[#2d3148] text-[#4B5563] dark:text-[#c8cade]'
+                        ? 'opacity-40 border-[#E5E7EB] dark:border-border text-[#9CA3AF]'
+                        : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#4B5563] dark:text-muted-foreground'
                   }`}
                 >
                   {opt}
@@ -284,7 +284,7 @@ export function PartnerPreferencesForm({ f, set, onPreview }) {
 
         <div>
           <div className="flex items-baseline justify-between gap-2 mb-2">
-            <label className="text-sm font-semibold text-[#374151] dark:text-[#c8cade]">Location</label>
+            <label className="text-sm font-semibold text-[#374151] dark:text-muted-foreground">Location</label>
             <span className="text-[11px] text-[#9CA3AF]">{(f.prefLocations || []).filter((v) => v !== 'Other').length}/{PARTNER_FIT_LOCATION_MAX}</span>
           </div>
           <MultiSelectWithOtherInput
@@ -323,7 +323,7 @@ export function PartnerPreferencesForm({ f, set, onPreview }) {
 export function CollapsibleBioField({ value, onChange, expanded, onToggleExpand }) {
   return (
     <div>
-      <label className="block text-[15px] font-semibold text-[#374151] dark:text-[#c8cade] mb-2">Bio / About Yourself</label>
+      <label className="block text-[15px] font-semibold text-[#374151] dark:text-muted-foreground mb-2">Bio / About Yourself</label>
       <textarea
         value={value}
         onChange={onChange}
@@ -344,12 +344,12 @@ export function CollapsibleBioField({ value, onChange, expanded, onToggleExpand 
 export function HoroscopePreview({ f }) {
   if (!f.birthPlace && !f.birthTime && !f.birthName) return null;
   return (
-    <div className="rounded-2xl border border-[#E8DDD4] dark:border-[#2d3148] bg-[#FDF8F3] dark:bg-[#252840] px-4 py-3 space-y-1">
+    <div className="rounded-2xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted px-4 py-3 space-y-1">
       <p className="text-xs font-bold uppercase tracking-wide text-[#6B1428] dark:text-[#E8D5A3]">Kundali preview</p>
-      {f.birthName ? <p className="text-sm text-[#374151] dark:text-[#c8cade]">Birth name: {f.birthName}</p> : null}
-      {f.birthPlace ? <p className="text-sm text-[#374151] dark:text-[#c8cade]">Birth place: {f.birthPlace}</p> : null}
-      {f.birthTime ? <p className="text-sm text-[#374151] dark:text-[#c8cade]">Birth time: {f.birthTime}</p> : null}
-      <p className="text-[11px] text-[#9CA3AF] dark:text-[#6b7280]">Rashi, Nakshatra & Manglik are calculated automatically after save.</p>
+      {f.birthName ? <p className="text-sm text-[#374151] dark:text-muted-foreground">Birth name: {f.birthName}</p> : null}
+      {f.birthPlace ? <p className="text-sm text-[#374151] dark:text-muted-foreground">Birth place: {f.birthPlace}</p> : null}
+      {f.birthTime ? <p className="text-sm text-[#374151] dark:text-muted-foreground">Birth time: {f.birthTime}</p> : null}
+      <p className="text-[11px] text-[#9CA3AF] dark:text-muted-foreground">Rashi, Nakshatra & Manglik are calculated automatically after save.</p>
     </div>
   );
 }

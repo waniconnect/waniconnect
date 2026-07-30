@@ -73,19 +73,19 @@ const BRAND_MAROON_LIGHT = '#8B2540';
 const PRIMARY_BTN_GRADIENT = `linear-gradient(135deg, ${BRAND_MAROON}, ${BRAND_MAROON_LIGHT})`;
 
 /** Match Discover / Home cream surfaces in light mode */
-const pageBg = 'bg-[#F7F3EE] dark:bg-[#141824]';
-const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
-const surfaceCard = 'bg-white dark:bg-[#1c1f2e] border border-[#E8DDD4] dark:border-[#2d3148]';
-const innerWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
-const softWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
-const mobileChatBg = 'bg-[#F7F3EE] dark:bg-[#11131c]';
-const listSurface = 'bg-[#F7F3EE] dark:bg-[#0f1118]';
-const headerSurface = 'bg-[#F7F3EE] dark:bg-[#0f1118]';
-const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-[#252a3f]';
-const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
-const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
+const pageBg = 'bg-[#F7F3EE] dark:bg-background';
+const shellBorder = 'border-[#E8DDD4] dark:border-border';
+const surfaceCard = 'bg-card border border-[#E8DDD4] dark:border-border';
+const innerWell = 'bg-[#FDF8F3] dark:bg-muted';
+const softWell = 'bg-[#FDF8F3] dark:bg-muted';
+const mobileChatBg = 'bg-[#F7F3EE] dark:bg-background';
+const listSurface = 'bg-[#F7F3EE] dark:bg-background';
+const headerSurface = 'bg-[#F7F3EE] dark:bg-background';
+const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-muted';
+const textHeading = 'text-[#4A0D1C] dark:text-foreground';
+const textBody = 'text-[#7A5C20] dark:text-muted-foreground';
 const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
-const textMuted = 'text-[#6B7280] dark:text-[#8b8fa8]';
+const textMuted = 'text-muted-foreground';
 const CHAT_UI_PREFS_KEY = 'wani-chat-ui-prefs-v1';
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 const DELETE_FOR_EVERYONE_WINDOW_MS = 15 * 60 * 1000;
@@ -1497,7 +1497,7 @@ export function ChatScreen() {
                         className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
                           listMenuOpen
                             ? 'bg-black/[0.06] dark:bg-white/10 text-[#4A0D1C] dark:text-[#E8D5A3]'
-                            : 'text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-black/[0.06] dark:hover:bg-white/10'
+                            : 'text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10'
                         }`}
                         aria-label="Chat list options"
                       >
@@ -1555,7 +1555,7 @@ export function ChatScreen() {
                   placeholder="Search conversations..."
                   value={searchConvo}
                   onChange={(e) => setSearchConvo(e.target.value)}
-                  className={`w-full min-h-[46px] pl-10 pr-4 py-2.5 ${innerWell} border ${shellBorder} rounded-2xl text-[15px] ${textHeading} placeholder-[#9CA3AF] dark:placeholder-[#6b7280] focus:outline-none focus:border-[#6B1428] focus:ring-1 focus:ring-[#6B1428]/30 transition-colors`}
+                  className={`w-full min-h-[46px] pl-10 pr-4 py-2.5 ${innerWell} border ${shellBorder} rounded-2xl text-[15px] ${textHeading} placeholder-[#9CA3AF] dark:placeholder-muted-foreground focus:outline-none focus:border-[#6B1428] focus:ring-1 focus:ring-[#6B1428]/30 transition-colors`}
                 />
               </div>
               <div className="mt-3 flex items-center gap-2 sm:hidden">
@@ -1576,7 +1576,7 @@ export function ChatScreen() {
                     type="button"
                     onClick={() => setListFilter('unread')}
                     className={`min-h-[34px] px-4 rounded-full inline-flex items-center justify-center text-sm font-medium border ${shellBorder} ${
-                      listFilter === 'unread' ? `${textHeading} bg-[#F9EFE9] dark:bg-[#1a1e2a]` : `${innerWell} ${textHeading}`
+                      listFilter === 'unread' ? `${textHeading} bg-[#F9EFE9] dark:bg-card` : `${innerWell} ${textHeading}`
                     }`}
                   >
                     Unread {unreadConversations}
@@ -1586,7 +1586,7 @@ export function ChatScreen() {
                   type="button"
                   onClick={() => setListFilter('favorites')}
                   className={`min-h-[34px] px-4 rounded-full inline-flex items-center justify-center text-sm font-medium border ${shellBorder} ${
-                    listFilter === 'favorites' ? `${textHeading} bg-[#F9EFE9] dark:bg-[#1a1e2a]` : `${innerWell} ${textHeading}`
+                    listFilter === 'favorites' ? `${textHeading} bg-[#F9EFE9] dark:bg-card` : `${innerWell} ${textHeading}`
                   }`}
                 >
                   Favourites
@@ -1630,17 +1630,17 @@ export function ChatScreen() {
                       onPointerUp={cancelConversationLongPress}
                       onPointerLeave={cancelConversationLongPress}
                       onPointerCancel={cancelConversationLongPress}
-                      className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-all sm:rounded-none rounded-2xl sm:mx-0 mx-2 my-1.5 sm:my-0 sm:border-b border-[#E8DDD4]/70 dark:border-[#202432] ${
+                      className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-all sm:rounded-none rounded-2xl sm:mx-0 mx-2 my-1.5 sm:my-0 sm:border-b border-[#E8DDD4]/70 dark:border-card ${
                         isActive
-                          ? 'bg-[#F9EFE9] dark:bg-[#1a1e2a] ring-1 ring-[#E8D5A3] dark:ring-[#353b51] sm:ring-0 sm:bg-[#F9EFE9] sm:dark:bg-[#1a1e2a] sm:border-l-[3px] sm:border-l-[#6B1428] sm:dark:border-l-[#C4A052]'
+                          ? 'bg-[#F9EFE9] dark:bg-card ring-1 ring-[#E8D5A3] dark:ring-border sm:ring-0 sm:bg-[#F9EFE9] sm:dark:bg-card sm:border-l-[3px] sm:border-l-[#6B1428] sm:dark:border-l-[#C4A052]'
                           : `${hoverRow} border-l-[3px] border-l-transparent`
                       }`}
                     >
                       {selectionMode ? (
                         <span className={`w-7 h-7 rounded-xl border-2 flex items-center justify-center flex-shrink-0 ${
                           selectedConversationSet.has(conversation.id)
-                            ? 'border-[#6B1428] bg-[#6B1428] text-white dark:border-[#C4A052] dark:bg-[#C4A052] dark:text-[#141726]'
-                            : `border-[#D6C8B9] dark:border-[#414861] ${innerWell} ${textMuted}`
+                            ? 'border-[#6B1428] bg-[#6B1428] text-white dark:border-[#C4A052] dark:bg-[#C4A052] dark:text-background'
+                            : `border-[#D6C8B9] dark:border-border ${innerWell} ${textMuted}`
                         }`}>
                           {selectedConversationSet.has(conversation.id) ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
                         </span>
@@ -1652,7 +1652,7 @@ export function ChatScreen() {
                           'w-12 h-12 rounded-full object-cover ring-2 ring-[#E8D5A3]/50 dark:ring-[#C4A052]/30',
                         )}
                         {conversation.otherUser?.online && (
-                          <span className="absolute bottom-0.5 right-0.5 w-3 h-3 bg-[#22C55E] rounded-full border-2 border-white dark:border-[#1c1f2e]" />
+                          <span className="absolute bottom-0.5 right-0.5 w-3 h-3 bg-[#22C55E] rounded-full border-2 border-white dark:border-card" />
                         )}
                       </div>
 
@@ -1742,7 +1742,7 @@ export function ChatScreen() {
                     <button type="button" onClick={openActiveProfile} className="relative flex-shrink-0">
                       {renderAvatar(activePhoto, activeName, 'w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover ring-2 ring-[#E8D5A3]/60 dark:ring-[#C4A052]/35')}
                       {activeOtherUser?.online && (
-                        <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-[#22C55E] rounded-full border-2 border-white dark:border-[#1c1f2e]" />
+                        <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-[#22C55E] rounded-full border-2 border-white dark:border-card" />
                       )}
                     </button>
 
@@ -1768,7 +1768,7 @@ export function ChatScreen() {
                       className={`relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-colors ${
                         chatMenuOpen
                           ? 'bg-black/[0.06] dark:bg-white/10 text-[#4A0D1C] dark:text-[#E8D5A3]'
-                          : 'text-[#1A1A1A] dark:text-[#e8e9f3] hover:bg-black/[0.06] dark:hover:bg-white/10'
+                          : 'text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10'
                       }`}
                       aria-label="Chat options"
                     >
@@ -1836,7 +1836,7 @@ export function ChatScreen() {
                 >
                   {!hasMessages && threadFetched ? (
                     <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-                      <div className="w-12 h-12 rounded-full mb-3 flex items-center justify-center bg-white dark:bg-[#1c1f2e] border border-[#E8D5A340] shadow-sm">
+                      <div className="w-12 h-12 rounded-full mb-3 flex items-center justify-center bg-card border border-[#E8D5A340] shadow-sm">
                         <MessageCircle className={`w-5 h-5 ${textBrand}`} />
                       </div>
                       <p className={`${textHeading} font-medium text-sm mb-1`}>Say hello</p>
@@ -1849,9 +1849,9 @@ export function ChatScreen() {
                   ) : hasMessages ? (
                     <>
                       <div className="flex items-center gap-3 my-1">
-                        <div className="flex-1 h-px bg-[#E8D5A350] dark:bg-[#2d3148]" />
+                        <div className="flex-1 h-px bg-[#E8D5A350] dark:bg-elevated" />
                         <span className={`text-[11px] font-medium ${textBody} px-2 py-0.5 rounded-full ${softWell}`}>Today</span>
-                        <div className="flex-1 h-px bg-[#E8D5A350] dark:bg-[#2d3148]" />
+                        <div className="flex-1 h-px bg-[#E8D5A350] dark:bg-elevated" />
                       </div>
 
                       {messages.map((item) => {
@@ -1914,7 +1914,7 @@ export function ChatScreen() {
       </div>
 
       {selectionMode && (
-        <div className={`sm:hidden fixed inset-x-0 z-40 bg-[#F7F3EE]/98 dark:bg-[#171a24]/98 backdrop-blur border-t ${shellBorder} px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2`} style={{ bottom: 0 }}>
+        <div className={`sm:hidden fixed inset-x-0 z-40 bg-[#F7F3EE]/98 dark:bg-background/98 backdrop-blur border-t ${shellBorder} px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2`} style={{ bottom: 0 }}>
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
@@ -1979,7 +1979,7 @@ export function ChatScreen() {
               className={`${surfaceCard} w-full max-w-md rounded-t-[28px] sm:rounded-3xl p-4 sm:p-5`}
               onClick={(event) => event.stopPropagation()}
             >
-              <div className="w-12 h-1.5 rounded-full bg-[#E8DDD4] dark:bg-[#2d3148] mx-auto mb-4 sm:hidden" />
+              <div className="w-12 h-1.5 rounded-full bg-[#E8DDD4] dark:bg-elevated mx-auto mb-4 sm:hidden" />
               <div className="flex items-center gap-3 mb-4">
                 {renderAvatar(
                   contextConversation.otherUser?.photo || contextConversation.otherUser?.photoUrl || null,
@@ -2063,7 +2063,7 @@ export function ChatScreen() {
                 <button
                   type="button"
                   onClick={() => setBlockConfirmOpen(false)}
-                  className={`${textMuted} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] transition-colors`}
+                  className={`${textMuted} hover:text-[#4A0D1C] dark:hover:text-foreground transition-colors`}
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -2110,7 +2110,7 @@ export function ChatScreen() {
                 <button
                   type="button"
                   onClick={() => setHideConfirmOpen(false)}
-                  className={`${textMuted} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] transition-colors`}
+                  className={`${textMuted} hover:text-[#4A0D1C] dark:hover:text-foreground transition-colors`}
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -2158,7 +2158,7 @@ export function ChatScreen() {
                 <button
                   type="button"
                   onClick={() => setReportOpen(false)}
-                  className={`${textMuted} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] transition-colors`}
+                  className={`${textMuted} hover:text-[#4A0D1C] dark:hover:text-foreground transition-colors`}
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -2227,7 +2227,7 @@ export function ChatScreen() {
                 <button
                   type="button"
                   onClick={() => setShowLogout(false)}
-                  className={`${textMuted} hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3] transition-colors`}
+                  className={`${textMuted} hover:text-[#4A0D1C] dark:hover:text-foreground transition-colors`}
                 >
                   <X className="w-5 h-5" />
                 </button>

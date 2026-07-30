@@ -5,11 +5,20 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Semantic tokens — prefer these over dark:bg-[#…] in new UI.
+        // See src/styles/theme.css (primitives → semantic → components).
         background: 'var(--background)',
         foreground: 'var(--foreground)',
+        surface: 'var(--surface)',
+        elevated: 'var(--elevated)',
         card: {
           DEFAULT: 'var(--card)',
           foreground: 'var(--card-foreground)',
+        },
+        brand: {
+          DEFAULT: 'var(--brand)',
+          foreground: 'var(--brand-foreground)',
+          muted: 'var(--brand-muted)',
         },
         primary: {
           DEFAULT: 'var(--primary)',

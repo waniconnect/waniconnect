@@ -12,7 +12,7 @@ import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 const SWIPE_THRESHOLD_PX = 48;
 
 const frostBtn =
-  'min-h-[44px] min-w-[44px] rounded-full bg-white/90 dark:bg-[#1c1f2e]/90 backdrop-blur-md text-[#1A1A1A] dark:text-[#e8e9f3] shadow-[0_4px_16px_rgba(0,0,0,0.16)] inline-flex items-center justify-center disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]';
+  'min-h-[44px] min-w-[44px] rounded-full bg-white/90 dark:bg-black/55 backdrop-blur-md text-[#1A1A1A] dark:text-white shadow-[0_4px_16px_rgba(0,0,0,0.16)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.45)] inline-flex items-center justify-center disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] dark:focus-visible:ring-[#E8D5A3]';
 
 /**
  * Photo-first hero for Profile View.
@@ -100,7 +100,7 @@ export function ProfilePhotoHero({
 
   const shellClass = datingCard
     ? 'overflow-hidden rounded-none bg-transparent mx-0'
-    : 'bg-[#FDF8F3] dark:bg-[#1c1f2e] overflow-hidden shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none rounded-none sm:rounded-2xl -mx-3 sm:mx-0 border-0 sm:border sm:border-[#E8DDD4] dark:sm:border-[#2d3148]';
+    : 'bg-card overflow-hidden shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none rounded-none sm:rounded-2xl -mx-3 sm:mx-0 border-0 sm:border sm:border-[#E8DDD4] dark:sm:border-border';
 
   return (
     <div className={shellClass} data-profile-story-shell={datingCard ? 'photo-hero' : undefined}>
@@ -344,7 +344,7 @@ export function ProfilePhotoHero({
       </div>
 
       {canShowPhotos && count > 1 && !datingCard && (
-        <div className="hidden sm:flex gap-2 p-3 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] border-t border-[#E8DDD4] dark:border-[#2d3148]">
+        <div className="hidden sm:flex gap-2 p-3 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] border-t border-[#E8DDD4] dark:border-border">
           {photos.map((photo, i) => (
             <button
               key={`thumb-${i}`}

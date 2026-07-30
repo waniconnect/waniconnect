@@ -366,7 +366,7 @@ export function AdminVerificationsScreen() {
                         key={template}
                         type="button"
                         title={template}
-                        className="max-w-full truncate rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1 text-xs hover:bg-[#F8F9FB] dark:border-[#2d3148] dark:bg-[#1c1f2e]"
+                        className="max-w-full truncate rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1 text-xs hover:bg-[#F8F9FB] dark:border-border dark:bg-card"
                         onClick={() => setReason(template)}
                       >
                         {template.slice(0, 42)}{template.length > 42 ? '…' : ''}

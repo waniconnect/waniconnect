@@ -23,7 +23,7 @@ export function MessageActionSheet({
         onClick={onClose}
         aria-label="Close message actions"
       />
-      <div className="absolute inset-x-0 bottom-0 rounded-t-[28px] bg-white dark:bg-[#171a24] px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4 shadow-2xl">
+      <div className="absolute inset-x-0 bottom-0 rounded-t-[28px] bg-white dark:bg-background px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4 shadow-2xl">
         <div className="mx-auto mb-4 h-1.5 w-14 rounded-full bg-black/10 dark:bg-white/10" />
         <div className="mb-4 flex flex-wrap gap-2">
           {reactions.map((emoji) => (
@@ -31,7 +31,7 @@ export function MessageActionSheet({
               key={emoji}
               type="button"
               onClick={() => onReact(emoji)}
-              className="min-w-[48px] h-12 rounded-full border border-[#E8DDD4] dark:border-[#3a4057] bg-[#FBF7F2] dark:bg-[#202330] text-2xl"
+              className="min-w-[48px] h-12 rounded-full border border-[#E8DDD4] dark:border-border bg-[#FBF7F2] dark:bg-card text-2xl"
             >
               {emoji}
             </button>
@@ -59,7 +59,7 @@ function ActionButton({ icon: Icon, label, onClick, danger = false }) {
       className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-[15px] font-medium ${
         danger
           ? 'bg-[#FEF2F2] text-[#B91C1C] dark:bg-[#2a1d26] dark:text-[#FCA5A5]'
-          : 'bg-[#FBF7F2] text-[#4A0D1C] dark:bg-[#202330] dark:text-[#e8e9f3]'
+          : 'bg-[#FBF7F2] text-[#4A0D1C] dark:bg-card dark:text-foreground'
       }`}
     >
       <Icon className="w-5 h-5 shrink-0" />

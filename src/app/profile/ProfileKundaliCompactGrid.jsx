@@ -82,7 +82,7 @@ export function ProfileKundaliCompactGrid({ kundali }) {
                 {obtained}/{maximum}
               </span>
             </div>
-            <p className="text-[10px] font-semibold text-[#4A0D1C] dark:text-[#e8e9f3] leading-tight px-0.5">{shortLabel}</p>
+            <p className="text-[10px] font-semibold text-[#4A0D1C] dark:text-foreground leading-tight px-0.5">{shortLabel}</p>
             {subtitle ? (
               <p className="text-[9px] text-[#9CA3AF] leading-tight px-0.5 line-clamp-2">{subtitle}</p>
             ) : null}

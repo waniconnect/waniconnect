@@ -26,7 +26,7 @@ export function MessageBubble({
           className={`relative min-w-[86px] px-3.5 sm:px-4 pt-2.5 pb-2.5 rounded-[22px] text-sm leading-relaxed touch-manipulation ${
             mine
               ? 'text-white rounded-br-md'
-              : `bg-white dark:bg-[#1b1f2b] ${textHeading} rounded-bl-md border border-[#EEE2D7] dark:border-[#262c3f]`
+              : `bg-white dark:bg-card ${textHeading} rounded-bl-md border border-[#EEE2D7] dark:border-elevated`
           }`}
           style={mine ? { ...protectedBubbleStyle, background: primaryGradient } : protectedBubbleStyle}
           onPointerDown={(event) => onPointerDown(item, event)}
@@ -39,14 +39,14 @@ export function MessageBubble({
           }}
         >
           {item.replyTo ? (
-            <div className={`mb-2 rounded-2xl px-3 py-2 text-xs ${mine ? 'bg-white/15 text-white/85' : 'bg-[#F8F1E8] dark:bg-[#252a3f] text-[#6B7280] dark:text-[#9AA2B1]'}`}>
+            <div className={`mb-2 rounded-2xl px-3 py-2 text-xs ${mine ? 'bg-white/15 text-white/85' : 'bg-[#F8F1E8] dark:bg-muted text-[#6B7280] dark:text-muted-foreground'}`}>
               <p className="font-semibold mb-0.5">Reply</p>
               <p className="truncate">{item.replyTo.content || item.replyTo.previewText || 'Attachment'}</p>
             </div>
           ) : null}
 
           {item.deletedAt ? (
-            <p className={`${mine ? 'text-white/80' : 'text-[#6B7280] dark:text-[#9AA2B1]'} italic`}>
+            <p className={`${mine ? 'text-white/80' : 'text-[#6B7280] dark:text-muted-foreground'} italic`}>
               This message was deleted
             </p>
           ) : item.content ? (
@@ -69,7 +69,7 @@ export function MessageBubble({
             </div>
           ) : null}
 
-          <div className={`mt-1.5 flex items-center justify-end gap-1 ${mine ? 'text-white/80' : 'text-[#6B7280] dark:text-[#9AA2B1]'}`}>
+          <div className={`mt-1.5 flex items-center justify-end gap-1 ${mine ? 'text-white/80' : 'text-[#6B7280] dark:text-muted-foreground'}`}>
             <span className="text-[11px] leading-none">{formatTime(item.sentAt)}</span>
             {mine && activeOtherUser?.readReceiptsEnabled !== false &&
               (item.readAt ? (
@@ -83,7 +83,7 @@ export function MessageBubble({
         </div>
 
         {reactions.length ? (
-          <div className={`absolute ${mine ? 'right-3' : 'left-3'} -bottom-5 flex items-center gap-1 rounded-full bg-white dark:bg-[#252a3f] border border-[#E8DDD4] dark:border-[#3a4057] px-2 py-1 shadow-sm`}>
+          <div className={`absolute ${mine ? 'right-3' : 'left-3'} -bottom-5 flex items-center gap-1 rounded-full bg-white dark:bg-muted border border-[#E8DDD4] dark:border-border px-2 py-1 shadow-sm`}>
             {reactions.map((reaction) => (
               <button
                 key={reaction.reactionKey}
@@ -92,7 +92,7 @@ export function MessageBubble({
                 className={`flex items-center gap-1 text-[15px] ${reaction.reactedByMe ? 'opacity-100' : 'opacity-80'}`}
               >
                 <span>{reaction.reactionKey}</span>
-                {reaction.count > 1 ? <span className="text-[11px] text-[#6B7280] dark:text-[#9AA2B1]">{reaction.count}</span> : null}
+                {reaction.count > 1 ? <span className="text-[11px] text-[#6B7280] dark:text-muted-foreground">{reaction.count}</span> : null}
               </button>
             ))}
           </div>
