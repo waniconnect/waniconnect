@@ -3,20 +3,16 @@ import { noteHistoryEvent, setHistoryNavSource } from './historyDebug';
 /**
  * Navigation model (tabbed PWA):
  * - Bottom-bar tabs: replace onto the tab root; record active tab.
- * - Chat threads: replace onto /chat/:id (never push on top of /chat).
- * - Content drill-ins (other profiles, …): push with returnTo so browser Back
- *   returns to the page you came from.
- * - Utility screens (Notifications today; Settings later): REPLACE the tip and
- *   store returnTo for in-app Back — do not push (avoids Safari peek under tabs).
- * - Leaving a non-tab tip via the tab bar: pop push-drill-ins if needed, then
- *   replace onto the destination tab.
- * - AppHistoryGuard only syncs wani.activeTab — it must not rewrite history.
+ * - Chat threads: replace onto /chat/:id (never push on top of /chat — that
+ *   left Messages under every later tab and made edge-swipe land on /chat).
+ * - Drill-ins (Settings, notifications, profiles, …): push with returnTo so
+ *   edge-swipe / system back returns to the page you came from.
+ * - Leaving a drill-in via the tab bar: pop drill-in frame(s), then go to the
+ *   tab (so Settings/notifications are not the edge-swipe neighbour of a tab).
+ * - Back from a drill-in: go to returnTo when set (keeps /chat/:id, ?section=).
+ * - Tab roots stay correct by construction (replace between tabs; push only for
+ *   drill-ins). AppHistoryGuard only syncs wani.activeTab — it must not rewrite history.
  */
-
-/** Routes opened with replace + returnTo (native-like utilities, not content). */
-const UTILITY_REPLACE_PATHS = new Set([
-  '/notifications',
-]);
 
 const APP_SHELL_TAB_PATHS = new Set([
   '/home',
@@ -50,10 +46,6 @@ export function isChatThreadPath(path) {
 
 export function isPrimaryTabPath(path) {
   return PRIMARY_TAB_PATHS.has(normalizeAppPath(path));
-}
-
-export function isUtilityReplacePath(path) {
-  return UTILITY_REPLACE_PATHS.has(normalizeAppPath(path));
 }
 
 export function isDrillInPath(path) {
@@ -146,40 +138,125 @@ function tagNav(source) {
   noteHistoryEvent('app-nav', { appSource: source });
 }
 
+function histSnap(label, extra = {}) {
+  const pathname = typeof window !== 'undefined' ? window.location.pathname : '';
+  const idx = getHistoryIdx();
+  let canGoForward;
+  try {
+    canGoForward = window.navigation?.canGoForward;
+  } catch {
+    // ignore
+  }
+  noteHistoryEvent(`leaveDrillIn:${label}`, {
+    appSource: `leaveDrillIn:${label}`,
+    entryPath: normalizeAppPath(pathname),
+    idx,
+    canGoForward,
+    ...extra,
+  });
+  return { pathname: normalizeAppPath(pathname), idx, canGoForward };
+}
+
 /**
- * Leave Settings/notifications/etc. for a bottom-tab root.
- *
- * Proven by history dump (Candidate → Settings → Matches):
- * 1) navigateDrillIn pushState creates /settings on top of Candidate.
- * 2) Popping Settings then PUSH Matches left Candidate under Matches, so
- *    edge-swipe from Matches revealed another bottom tab.
- * 3) After pop, REPLACE the revealed shell with the destination tab instead.
- * 4) Do NOT push again to "truncate" forward — that stacked /home on /home.
- *    Forward into a dismissed drill-in is left to the browser (no post-POP bounce).
+ * await navigate(-1) does NOT wait for the POP to finish in React Router —
+ * it returns immediately. We must wait for popstate (or pathname change)
+ * before REPLACE, or REPLACE runs while still on Settings.
+ */
+function waitForHistoryPop(navigate) {
+  if (typeof window === 'undefined') {
+    navigate(-1);
+    return Promise.resolve({ timedOut: true });
+  }
+  const beforePath = window.location.pathname;
+  const beforeIdx = getHistoryIdx();
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (extra = {}) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      window.removeEventListener('popstate', onPop);
+      resolve({
+        pathname: normalizeAppPath(window.location.pathname),
+        idx: getHistoryIdx(),
+        beforePath: normalizeAppPath(beforePath),
+        beforeIdx,
+        ...extra,
+      });
+    };
+    const onPop = () => {
+      // Let React Router apply the POP location before we read pathname.
+      window.queueMicrotask(() => finish({ via: 'popstate' }));
+    };
+    window.addEventListener('popstate', onPop);
+    const timer = window.setTimeout(() => {
+      finish({
+        timedOut: true,
+        via: 'timeout',
+        pathUnchanged: window.location.pathname === beforePath,
+      });
+    }, 600);
+    setHistoryNavSource('leaveDrillInForTab:navigate(-1)');
+    navigate(-1);
+  });
+}
+
+/**
+ * Leave Settings/notifications/etc. for a bottom-tab root (context-aware exit):
+ * POP drill-in frame(s), wait until POP completes, then REPLACE onto the tab.
+ * Open path stays PUSH so header Back still works.
  */
 async function leaveDrillInForTab(navigate, to) {
+  const entry = histSnap('entry', { destination: to });
   tagNav(`leaveDrillInForTab:start→${to}`);
+
   for (let i = 0; i < 8; i += 1) {
     const current = normalizeAppPath(
       typeof window !== 'undefined' ? window.location.pathname : '',
     );
-    if (!isDrillInPath(current)) break;
+    if (!isDrillInPath(current)) {
+      histSnap('pop-loop-break', { reason: 'not-drill-in', current, loop: i });
+      break;
+    }
     // Only pop within React Router's session stack (idx), not the full browser
     // back stack — otherwise we can exit the PWA when Settings replaced idx 0.
-    if (getHistoryIdx() <= 0) break;
+    const idxBeforePop = getHistoryIdx();
+    if (idxBeforePop <= 0) {
+      histSnap('pop-loop-break', { reason: 'idx-le-0', current, idxBeforePop, loop: i });
+      break;
+    }
+
+    histSnap('before-pop', {
+      popTarget: current,
+      idxBeforePop,
+      destination: to,
+      loop: i,
+    });
     tagNav(`leaveDrillInForTab:pop(${current})`);
+
     // eslint-disable-next-line no-await-in-loop
-    await navigate(-1);
+    const popResult = await waitForHistoryPop(navigate);
+    histSnap('pop-complete', {
+      destination: to,
+      loop: i,
+      ...popResult,
+    });
   }
 
   setActiveTab(to);
-  const landed = normalizeAppPath(
-    typeof window !== 'undefined' ? window.location.pathname : '',
-  );
-  // Always replace (never push onto Candidate/Home/…). Push was what made
-  // Matches←Candidate an edge-swipe pair after leaving Settings.
-  tagNav(`leaveDrillInForTab:replace(${landed}→${to})`);
+  const landed = histSnap('before-replace', { destination: to });
+  tagNav(`leaveDrillInForTab:replace(${landed.pathname}→${to})`);
   navigate(to, { replace: true, state: TAB_LOCATION_STATE });
+
+  // REPLACE is sync for history tip; read tip after microtask so RR state.idx settles.
+  await Promise.resolve();
+  histSnap('after-replace', {
+    destination: to,
+    finalPathname: normalizeAppPath(
+      typeof window !== 'undefined' ? window.location.pathname : '',
+    ),
+    finalIdx: getHistoryIdx(),
+  });
 }
 
 /** Bottom bar / sidebar — replace onto tab root and remember it. */
@@ -189,14 +266,6 @@ export function navigateAppTab(navigate, path, opts = {}) {
 
   setActiveTab(to);
   if (to === from) return;
-
-  // Utility replace screens (Notifications): just replace the tip — they were
-  // never pushed, so popping would walk into unrelated earlier history.
-  if (isUtilityReplacePath(from)) {
-    tagNav(`navigateAppTab:utility→tab(${from}→${to})`);
-    navigate(to, { replace: true, state: TAB_LOCATION_STATE });
-    return;
-  }
 
   if (isDrillInPath(from)) {
     tagNav(`navigateAppTab:drill→tab(${from}→${to})`);
@@ -208,33 +277,21 @@ export function navigateAppTab(navigate, path, opts = {}) {
   navigate(to, { replace: true, state: TAB_LOCATION_STATE });
 }
 
-/**
- * Content drill-in (other profiles, etc.): push by default so browser Back works.
- * Pass replace:true only when the caller opts in.
- */
 export function navigateDrillIn(navigate, to, opts = {}) {
   const fromPath = opts.fromPath
     || (typeof window !== 'undefined' ? window.location.pathname : '/home');
   const returnTo = opts.returnTo || shellReturnPath(fromPath);
-  const useReplace = opts.replace === true || isUtilityReplacePath(to);
-  tagNav(`navigateDrillIn:${fromPath}→${to}:replace=${useReplace}`);
+  // Always push unless the caller opts in — replace would wipe Home/Candidate
+  // and kill edge-swipe back from Notifications/Settings.
+  tagNav(`navigateDrillIn:${fromPath}→${to}:replace=${opts.replace === true}`);
   navigate(to, {
-    replace: useReplace,
+    replace: opts.replace === true,
     state: {
       ...(opts.state && typeof opts.state === 'object' ? opts.state : {}),
       returnTo,
       __waniDrill: true,
-      ...(useReplace ? { __waniUtility: true } : {}),
     },
   });
-}
-
-/**
- * Native-like utility screen: always REPLACE the current tip and stash returnTo
- * for the in-app Back button (not browser edge-swipe).
- */
-export function navigateUtility(navigate, to, opts = {}) {
-  navigateDrillIn(navigate, to, { ...opts, replace: true });
 }
 
 /**

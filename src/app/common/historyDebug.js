@@ -107,7 +107,7 @@ export function installHistoryDebug() {
       kind: e.kind,
       path: `${e.pathname}${e.search || ''}`,
       len: e.historyLength,
-      idx: e.historyState?.idx ?? e.navIndex,
+      idx: e.historyState?.idx ?? e.navIndex ?? e.idx,
       source: e.source,
       urlArg: e.urlArg,
       appSource: e.appSource,
@@ -115,6 +115,20 @@ export function installHistoryDebug() {
       prevPath: e.prevPath,
       canGoBack: e.canGoBack,
       canGoForward: e.canGoForward,
+      // leaveDrillInForTab instrumentation
+      entryPath: e.entryPath,
+      destination: e.destination,
+      idxBeforePop: e.idxBeforePop,
+      beforeIdx: e.beforeIdx,
+      beforePath: e.beforePath,
+      popTarget: e.popTarget,
+      via: e.via,
+      timedOut: e.timedOut,
+      pathUnchanged: e.pathUnchanged,
+      reason: e.reason,
+      finalPathname: e.finalPathname,
+      finalIdx: e.finalIdx,
+      loop: e.loop,
     }));
     const text = JSON.stringify(summary, null, 2);
     try {
