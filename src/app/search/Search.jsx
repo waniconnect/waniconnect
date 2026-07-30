@@ -21,7 +21,7 @@ import { canShowProfilePhotos } from '../profile/profileViewModel';
 import { useIsCompact } from '../components/ui/use-mobile';
 import { MatchCelebration } from './MatchCelebration';
 import { DiscoverGlanceCard } from './DiscoverGlanceCard';
-import { rankDiscoverFeed, filterMatchesByPartnerPrefs, hasPartnerFitCriteria } from './discoverFeed';
+import { rankDiscoverFeed, hasPartnerFitCriteria } from './discoverFeed';
 import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import {
   KuldeviOptions,
@@ -361,33 +361,41 @@ export function SearchScreen() {
         setLoading(true);
         setLoadError('');
 
-        const params = {
-          sort: 'compatibility_desc',
-          ageMin: appliedFilters.ageMin ? Number(appliedFilters.ageMin) : undefined,
-          ageMax: appliedFilters.ageMax ? Number(appliedFilters.ageMax) : undefined,
-          heightMin: appliedFilters.heightMin ? Number(appliedFilters.heightMin) : undefined,
-          heightMax: appliedFilters.heightMax ? Number(appliedFilters.heightMax) : undefined,
-          locations: appliedFilters.locations,
-          invitationCities: appliedFilters.invitationCities,
-          workType: appliedFilters.workType,
-          countries: appliedFilters.countries,
-          marital: appliedFilters.marital,
-          gotra: appliedFilters.gotra,
-          kuldevi: appliedFilters.kuldevi,
-          complexion: appliedFilters.complexion,
-          bloodGroup: appliedFilters.bloodGroup,
-          education: appliedFilters.education,
-          empStatus: appliedFilters.empStatus,
-          income: appliedFilters.income || undefined,
-          diet: appliedFilters.diet,
-          smoking: appliedFilters.smoking || undefined,
-          drinking: appliedFilters.drinking || undefined,
-          exercise: appliedFilters.exercise || undefined,
-          hobbies: appliedFilters.hobbies,
-          familyType: appliedFilters.familyType,
-          page: 1,
-          limit: 100,
-        };
+        const params = feedMode === 'For You'
+          ? {
+              mode: 'forYou',
+              sort: 'compatibility_desc',
+              page: 1,
+              limit: 100,
+            }
+          : {
+              mode: 'discover',
+              sort: 'compatibility_desc',
+              ageMin: appliedFilters.ageMin ? Number(appliedFilters.ageMin) : undefined,
+              ageMax: appliedFilters.ageMax ? Number(appliedFilters.ageMax) : undefined,
+              heightMin: appliedFilters.heightMin ? Number(appliedFilters.heightMin) : undefined,
+              heightMax: appliedFilters.heightMax ? Number(appliedFilters.heightMax) : undefined,
+              locations: appliedFilters.locations,
+              invitationCities: appliedFilters.invitationCities,
+              workType: appliedFilters.workType,
+              countries: appliedFilters.countries,
+              marital: appliedFilters.marital,
+              gotra: appliedFilters.gotra,
+              kuldevi: appliedFilters.kuldevi,
+              complexion: appliedFilters.complexion,
+              bloodGroup: appliedFilters.bloodGroup,
+              education: appliedFilters.education,
+              empStatus: appliedFilters.empStatus,
+              income: appliedFilters.income || undefined,
+              diet: appliedFilters.diet,
+              smoking: appliedFilters.smoking || undefined,
+              drinking: appliedFilters.drinking || undefined,
+              exercise: appliedFilters.exercise || undefined,
+              hobbies: appliedFilters.hobbies,
+              familyType: appliedFilters.familyType,
+              page: 1,
+              limit: 100,
+            };
 
         const res = await searchProfiles(params);
         if (cancelled) return;
@@ -434,7 +442,7 @@ export function SearchScreen() {
     return () => {
       cancelled = true;
     };
-  }, [appliedFilters, retryTick, lastAppliedReady, navigate]);
+  }, [appliedFilters, retryTick, lastAppliedReady, navigate, feedMode]);
 
   const setMatchInteractionState = (profileId, patch) => {
     setServerMatches((prev) => prev.map((match) => (
@@ -727,6 +735,7 @@ export function SearchScreen() {
   // Apply current draft to search; optionally remember under My filters.
   const showMatchesFromFilters = async (remember) => {
     const next = sanitizeFilters(filterDraft);
+    setFeedMode('Discover');
     setAppliedFilters(next);
     if (user?.id) saveLastAppliedFilters(user.id, next);
     setShowFilterPanel(false);
@@ -747,6 +756,7 @@ export function SearchScreen() {
 
   const showMatchesFromMyFilters = () => {
     const next = sanitizeFilters(savedFilters);
+    setFeedMode('Discover');
     setAppliedFilters(next);
     setFilterDraft({ ...DEFAULT_FILTER_DRAFT, ...next });
     if (user?.id) saveLastAppliedFilters(user.id, next);
@@ -754,6 +764,7 @@ export function SearchScreen() {
   };
 
   const showAllProfiles = () => {
+    setFeedMode('Discover');
     clearAllAppliedFilters();
     setShowMyFilters(false);
   };
@@ -794,12 +805,10 @@ export function SearchScreen() {
 
   const displayedMatches = useMemo(() => {
     const eligible = serverMatches.filter((m) => !m.skipped);
-    if (feedMode === 'For You') {
-      const fitted = filterMatchesByPartnerPrefs(myPartnerPrefs, eligible);
-      return rankDiscoverFeed('For You', fitted, getOnlineStatus);
-    }
+    // Backend already ranks For You; Discover still uses browse ranking locally.
+    if (feedMode === 'For You') return eligible;
     return rankDiscoverFeed('Discover', eligible, getOnlineStatus);
-  }, [serverMatches, getOnlineStatus, feedMode, myPartnerPrefs]);
+  }, [serverMatches, getOnlineStatus, feedMode]);
 
   const showLowMatchNudge = (
     !loading
@@ -895,10 +904,12 @@ export function SearchScreen() {
                       ? (!hasPartnerPrefs
                         ? 'Set partner preferences to personalise this list'
                         : displayedMatches.length > 0
-                          ? `${displayedMatches.length} profile${displayedMatches.length === 1 ? '' : 's'} matching your preferences`
-                          : 'No profiles match your preferences right now')
+                          ? `${displayedMatches.length} recommendation${displayedMatches.length === 1 ? '' : 's'} for you`
+                          : 'No recommendations match your preferences right now')
                       : displayedMatches.length > 0
-                        ? `${displayedMatches.length} profile${displayedMatches.length === 1 ? '' : 's'} to explore`
+                        ? (activeFilterCount > 0
+                          ? `${displayedMatches.length} profile${displayedMatches.length === 1 ? '' : 's'} match your filters`
+                          : `${displayedMatches.length} profile${displayedMatches.length === 1 ? '' : 's'} to explore`)
                         : 'Browse people in your community'}
                 </p>
               </div>
@@ -906,16 +917,19 @@ export function SearchScreen() {
                 <NotificationsPopup />
                 <button
                   type="button"
-                  onClick={openFilters}
+                  onClick={() => {
+                    setFeedMode('Discover');
+                    openFilters();
+                  }}
                   className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
-                    showFilterPanel || activeFilterCount > 0
+                    showFilterPanel || (feedMode === 'Discover' && activeFilterCount > 0)
                       ? 'bg-[#6B1428] text-white dark:bg-[#E8D5A3] dark:text-[#1A1A1A]'
                       : `${textHeading} hover:bg-black/[0.06] dark:hover:bg-white/10`
                   }`}
                   aria-label="Filters"
                 >
-                  <SlidersHorizontal className="w-5 h-5" strokeWidth={1.8} />
-                  {activeFilterCount > 0 ? (
+                  <SlidersHorizontal className="w-7 h-7" strokeWidth={1.7} />
+                  {feedMode === 'Discover' && activeFilterCount > 0 ? (
                     <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#C4A052] text-[10px] font-bold text-[#1A1A1A] inline-flex items-center justify-center">
                       {activeFilterCount}
                     </span>
@@ -923,7 +937,7 @@ export function SearchScreen() {
                 </button>
               </div>
             </div>
-            {activeFilterChips.length > 0 ? (
+            {feedMode === 'Discover' && activeFilterChips.length > 0 ? (
               <div className={`mt-3 rounded-2xl border ${shellBorder} ${innerWell} px-2.5 py-2.5`}>
                 <div className="flex items-center justify-between gap-2 mb-2.5">
                   <p className={`text-[15px] font-semibold leading-none ${textHeading}`}>
@@ -1033,8 +1047,8 @@ export function SearchScreen() {
               <p className={`${textBody} text-sm max-w-sm mb-4 leading-relaxed`}>
                 {feedMode === 'For You'
                   ? (hasPartnerPrefs
-                    ? 'Nobody in this list fully matches your partner preferences right now. Try All, or update preferences in Edit Profile.'
-                    : 'For You uses the partner preferences you save in Edit Profile (age, height, location, and more).')
+                    ? 'Nobody matches your partner preferences right now. Switch off For You to browse everyone, or update preferences in Edit Profile.'
+                    : 'For You recommends people from your partner preferences in Edit Profile (age, height, location, and more).')
                   : (activeFilterCount > 0
                     ? 'These filters are too tight for this community pool. Remove one below or widen your search.'
                     : 'This is a community pool — check back soon for people nearby.')}
@@ -1058,7 +1072,7 @@ export function SearchScreen() {
                     onClick={() => setFeedMode('Discover')}
                     className={`min-h-[48px] px-6 rounded-full text-sm font-semibold ${textBrand}`}
                   >
-                    Browse All
+                    Browse Discover
                   </button>
                 </div>
               ) : (

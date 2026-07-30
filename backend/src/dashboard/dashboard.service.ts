@@ -69,6 +69,7 @@ type ProfileVisitorItem = {
   age: number | null;
   location: string;
   occupation: string;
+  companyName?: string;
   photo: string;
   viewedAt: string;
   weeklyViews: number;
@@ -78,6 +79,8 @@ type ProfileVisitorItem = {
   shortlisted: boolean;
   photoVisibility: string;
   verified?: boolean;
+  lastSeenAt?: string | null;
+  showLastSeen?: boolean;
 };
 
 type CompatibilityHighlight = {
@@ -126,6 +129,7 @@ type InterestRequestItem = {
   age: number | null;
   location: string;
   occupation: string;
+  companyName?: string;
   photo: string;
   receivedAt: string;
   photoVisibility: string;
@@ -158,6 +162,7 @@ type ShortlistedProfileItem = {
   age: number | null;
   location: string;
   occupation: string;
+  companyName?: string;
   height: string;
   photo: string;
   shortlistedAt: string;
@@ -175,6 +180,7 @@ type SentInterestProfileItem = {
   age: number | null;
   location: string;
   occupation: string;
+  companyName?: string;
   photo: string;
   sentAt: string;
   photoVisibility: string;
@@ -364,6 +370,20 @@ export class DashboardService {
     };
   }
 
+  private primaryEmploymentSelect() {
+    return {
+      employments: {
+        orderBy: [{ isCurrent: 'desc' as const }, { sortOrder: 'asc' as const }],
+        take: 1,
+        select: { companyName: true },
+      },
+    };
+  }
+
+  private pickCompanyName(profile: { employments?: Array<{ companyName: string | null }> }): string {
+    return String(profile.employments?.[0]?.companyName || '').trim();
+  }
+
   private async getSentInterestProfiles(
     actor: AuthenticatedUser,
     blockedProfileIds: string[],
@@ -409,6 +429,7 @@ export class DashboardService {
         currentCity: true,
         nativePlace: true,
         occupation: true,
+        ...this.primaryEmploymentSelect(),
         photos: {
           orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
           take: 1,
@@ -458,6 +479,7 @@ export class DashboardService {
             : null,
           location: profile.currentCity || profile.nativePlace || '',
           occupation: profile.occupation || '',
+          companyName: this.pickCompanyName(profile),
           photo: presenceUser?.settings?.photoVisibility === 'NONE'
             ? ''
             : profile.photos[0]?.url || '',
@@ -524,6 +546,7 @@ export class DashboardService {
           nativePlace: true,
           occupation: true,
           height: true,
+          ...this.primaryEmploymentSelect(),
           photos: {
             orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
             take: 1,
@@ -583,6 +606,7 @@ export class DashboardService {
             : null,
           location: profile.currentCity || profile.nativePlace || '',
           occupation: profile.occupation || '',
+          companyName: this.pickCompanyName(profile),
           height: profile.height || '',
           photo: presenceUser?.settings?.photoVisibility === 'NONE'
             ? ''
@@ -822,6 +846,7 @@ export class DashboardService {
         currentCity: true,
         nativePlace: true,
         occupation: true,
+        ...this.primaryEmploymentSelect(),
         photos: {
           orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
           take: 1,
@@ -910,6 +935,7 @@ export class DashboardService {
             : null,
           location: requesterProfile.currentCity || requesterProfile.nativePlace || 'Location not set',
           occupation: requesterProfile.occupation || 'Not specified',
+          companyName: this.pickCompanyName(requesterProfile),
           photo: presenceUser?.settings?.photoVisibility === 'ALL'
             ? requesterProfile.photos[0]?.url || ''
             : '',
@@ -1245,6 +1271,7 @@ export class DashboardService {
         currentCity: true,
         nativePlace: true,
         occupation: true,
+        ...this.primaryEmploymentSelect(),
         candidatePhoneVerified: true,
         photos: {
           orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
@@ -1253,16 +1280,18 @@ export class DashboardService {
         },
         candidateUser: {
           select: {
+            lastSeenAt: true,
             phoneVerified: true,
             emailVerified: true,
-            settings: { select: { photoVisibility: true } },
+            settings: { select: { photoVisibility: true, showOnlineStatus: true } },
           },
         },
         createdByUser: {
           select: {
+            lastSeenAt: true,
             phoneVerified: true,
             emailVerified: true,
-            settings: { select: { photoVisibility: true } },
+            settings: { select: { photoVisibility: true, showOnlineStatus: true } },
           },
         },
       },
@@ -1318,6 +1347,7 @@ export class DashboardService {
             : null,
           location: profile.currentCity || profile.nativePlace || 'Location not set',
           occupation: profile.occupation || '',
+          companyName: this.pickCompanyName(profile),
           photo: photoVisibility === 'NONE' ? '' : profile.photos[0]?.url || '',
           viewedAt: viewedAt.toISOString(),
           weeklyViews,
@@ -1326,6 +1356,10 @@ export class DashboardService {
           interestSent: interestSentIds.has(profile.id),
           shortlisted: shortlistedIds.has(profile.id),
           photoVisibility,
+          lastSeenAt: presenceUser?.settings?.showOnlineStatus
+            ? this.toIsoString(presenceUser?.lastSeenAt)
+            : null,
+          showLastSeen: presenceUser?.settings?.showOnlineStatus ?? false,
           verified: Boolean(
             presenceUser?.phoneVerified ||
               presenceUser?.emailVerified ||

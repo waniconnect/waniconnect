@@ -130,6 +130,11 @@ export type ProfileInvite = Prisma.ProfileInviteModel
  */
 export type ProfileInteraction = Prisma.ProfileInteractionModel
 /**
+ * Model ProfileMatch
+ * Mutual interest acceptance (both sides sent INTEREST). Canonical pair ordered by profile id.
+ */
+export type ProfileMatch = Prisma.ProfileMatchModel
+/**
  * Model Notification
  * 
  */

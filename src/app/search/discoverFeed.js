@@ -1,9 +1,6 @@
 /**
- * Discover vs For You ranking for a small community pool.
- *
- * - Discover → exploratory browse (recently active / newly joined first).
- * - For You → preference-fit first (partner prefs from Edit Profile), then
- *   compatibility / verified / activity ranking among those who fit.
+ * Discover browse ranking for the community pool.
+ * For You recommendations are filtered + ranked on the backend (`mode=forYou`).
  */
 
 import { hasPartnerFitCriteria } from '../profile/compatibility';

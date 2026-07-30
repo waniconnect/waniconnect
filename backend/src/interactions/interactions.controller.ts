@@ -22,6 +22,12 @@ export class InteractionsController {
     return this.interactionsService.listPendingInterests(req.user);
   }
 
+  @Get('matches')
+  @Roles(Role.CREATOR, Role.CANDIDATE)
+  listMyMatches(@Request() req: { user: AuthenticatedUser }) {
+    return this.interactionsService.listMyMatches(req.user);
+  }
+
   @Get('profile/:profileId')
   @Roles(Role.CREATOR, Role.CANDIDATE)
   getProfileInteractionStatus(

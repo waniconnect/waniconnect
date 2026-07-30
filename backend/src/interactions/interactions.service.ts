@@ -313,6 +313,17 @@ export class InteractionsService {
       }
     }
 
+    if (
+      dto.type === InteractionType.INTEREST
+      || (dto.type === InteractionType.SKIP && dto.active)
+      || (dto.type === DENY_INTERACTION && dto.active)
+    ) {
+      await this.syncProfileMatchState(actor, profileId, {
+        interestActive: dto.type === InteractionType.INTEREST ? dto.active : false,
+        forceEnd: dto.type !== InteractionType.INTEREST || !dto.active,
+      });
+    }
+
     return this.getProfileInteractionStatus(actor, profileId);
   }
 
@@ -455,6 +466,297 @@ export class InteractionsService {
     return { received, sent };
   }
 
+  /**
+   * My Matches: mutual INTEREST on both sides (chat unlocked).
+   * Materializes rows in profile_matches and heals drift from interactions.
+   */
+  async listMyMatches(actor: AuthenticatedUser) {
+    const actorProfileId = await this.getActorProfileId(actor);
+    if (!actorProfileId) {
+      return { items: [] as Array<Record<string, unknown>> };
+    }
+
+    const blocked = await this.prisma.profileBlock.findMany({
+      where: { blockerUserId: actor.userId },
+      select: { blockedProfileId: true },
+    });
+    const blockedIds = new Set(blocked.map((row) => row.blockedProfileId));
+
+    const mutualOtherProfileIds = await this.findMutualInterestProfileIds(actor, actorProfileId);
+    await this.reconcileProfileMatches(actor.userId, actorProfileId, mutualOtherProfileIds);
+
+    const matchRows = await this.prisma.profileMatch.findMany({
+      where: {
+        endedAt: null,
+        OR: [{ profileLowId: actorProfileId }, { profileHighId: actorProfileId }],
+      },
+      orderBy: { matchedAt: 'desc' },
+      take: 50,
+      select: {
+        id: true,
+        matchedAt: true,
+        profileLowId: true,
+        profileHighId: true,
+      },
+    });
+
+    const otherIds = matchRows
+      .map((row) => (row.profileLowId === actorProfileId ? row.profileHighId : row.profileLowId))
+      .filter((id) => !blockedIds.has(id));
+
+    if (!otherIds.length) {
+      return { items: [] as Array<Record<string, unknown>> };
+    }
+
+    const [profiles, myFlags] = await Promise.all([
+      this.prisma.profile.findMany({
+        where: {
+          id: { in: otherIds },
+          verificationStatus: 'APPROVED',
+        },
+        select: {
+          ...this.pendingProfileSelect(),
+          candidateUser: {
+            select: {
+              lastSeenAt: true,
+              phoneVerified: true,
+              emailVerified: true,
+              settings: { select: { photoVisibility: true, showOnlineStatus: true } },
+            },
+          },
+          createdByUser: {
+            select: {
+              lastSeenAt: true,
+              phoneVerified: true,
+              emailVerified: true,
+              settings: { select: { photoVisibility: true, showOnlineStatus: true } },
+            },
+          },
+        },
+      }),
+      this.prisma.profileInteraction.findMany({
+        where: {
+          actorUserId: actor.userId,
+          targetProfileId: { in: otherIds },
+          type: { in: [InteractionType.LIKE, InteractionType.SHORTLIST] },
+        },
+        select: { targetProfileId: true, type: true },
+      }),
+    ]);
+
+    const flagsByProfile = new Map<string, Set<InteractionType>>();
+    for (const row of myFlags) {
+      const set = flagsByProfile.get(row.targetProfileId) ?? new Set<InteractionType>();
+      set.add(row.type);
+      flagsByProfile.set(row.targetProfileId, set);
+    }
+
+    const matchedAtByOther = new Map<string, Date>();
+    const matchIdByOther = new Map<string, string>();
+    for (const row of matchRows) {
+      const otherId = row.profileLowId === actorProfileId ? row.profileHighId : row.profileLowId;
+      matchedAtByOther.set(otherId, row.matchedAt);
+      matchIdByOther.set(otherId, row.id);
+    }
+
+    const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
+    const items = otherIds
+      .map((profileId) => {
+        const profile = profileById.get(profileId);
+        const matchedAt = matchedAtByOther.get(profileId);
+        if (!profile || !matchedAt) return null;
+        const flags = flagsByProfile.get(profileId) ?? new Set<InteractionType>();
+        const presenceUser =
+          profile.candidateUserId && profile.candidateUser
+            ? profile.candidateUser
+            : profile.createdByUser;
+        const photoVisibility = presenceUser?.settings?.photoVisibility || 'MATCHES';
+        return {
+          matchId: matchIdByOther.get(profileId) || null,
+          profileId: profile.id,
+          candidateUserId: profile.candidateUserId || null,
+          name: profile.candidateFullName || 'Candidate',
+          age: profile.candidateDateOfBirth
+            ? Math.floor(
+                (Date.now() - profile.candidateDateOfBirth.getTime()) /
+                  (1000 * 60 * 60 * 24 * 365.25),
+              )
+            : null,
+          location: profile.currentCity || profile.nativePlace || '',
+          occupation: profile.occupation || '',
+          companyName: this.pickCompanyName(profile),
+          photo: photoVisibility === 'NONE' ? '' : profile.photos[0]?.url || '',
+          photoVisibility,
+          matchedAt: matchedAt.toISOString(),
+          liked: flags.has(InteractionType.LIKE),
+          shortlisted: flags.has(InteractionType.SHORTLIST),
+          interestSent: true,
+          lastSeenAt: presenceUser?.settings?.showOnlineStatus
+            ? presenceUser.lastSeenAt?.toISOString() || null
+            : null,
+          showLastSeen: presenceUser?.settings?.showOnlineStatus ?? false,
+          verified: Boolean(
+            presenceUser?.phoneVerified ||
+              presenceUser?.emailVerified ||
+              profile.candidatePhoneVerified,
+          ),
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => Date.parse(String(b!.matchedAt)) - Date.parse(String(a!.matchedAt)));
+
+    return { items };
+  }
+
+  private async findMutualInterestProfileIds(
+    actor: AuthenticatedUser,
+    actorProfileId: string,
+  ): Promise<string[]> {
+    const [outgoing, incoming] = await Promise.all([
+      this.prisma.profileInteraction.findMany({
+        where: {
+          actorUserId: actor.userId,
+          type: InteractionType.INTEREST,
+        },
+        select: { targetProfileId: true },
+      }),
+      this.prisma.profileInteraction.findMany({
+        where: {
+          targetProfileId: actorProfileId,
+          type: InteractionType.INTEREST,
+        },
+        select: { actorUserId: true },
+      }),
+    ]);
+
+    if (!outgoing.length || !incoming.length) return [];
+
+    const outgoingIds = outgoing.map((row) => row.targetProfileId);
+    const incomingUserIds = new Set(incoming.map((row) => row.actorUserId));
+
+    const profiles = await this.prisma.profile.findMany({
+      where: {
+        id: { in: outgoingIds },
+        verificationStatus: 'APPROVED',
+      },
+      select: { id: true, candidateUserId: true, createdByUserId: true },
+    });
+
+    return profiles
+      .filter((profile) => {
+        const key = profile.candidateUserId || profile.createdByUserId;
+        return Boolean(key && incomingUserIds.has(key));
+      })
+      .map((profile) => profile.id);
+  }
+
+  private async reconcileProfileMatches(
+    actorUserId: string,
+    actorProfileId: string,
+    mutualOtherProfileIds: string[],
+  ) {
+    const mutualSet = new Set(mutualOtherProfileIds);
+
+    for (const otherProfileId of mutualOtherProfileIds) {
+      const { low, high } = this.canonicalMatchPair(actorProfileId, otherProfileId);
+      await this.prisma.profileMatch.upsert({
+        where: {
+          profileLowId_profileHighId: {
+            profileLowId: low,
+            profileHighId: high,
+          },
+        },
+        create: {
+          profileLowId: low,
+          profileHighId: high,
+          matchedByUserId: actorUserId,
+        },
+        update: {
+          endedAt: null,
+          endedByUserId: null,
+        },
+      });
+    }
+
+    const existing = await this.prisma.profileMatch.findMany({
+      where: {
+        endedAt: null,
+        OR: [{ profileLowId: actorProfileId }, { profileHighId: actorProfileId }],
+      },
+      select: { id: true, profileLowId: true, profileHighId: true },
+    });
+
+    const staleIds = existing
+      .filter((row) => {
+        const other = row.profileLowId === actorProfileId ? row.profileHighId : row.profileLowId;
+        return !mutualSet.has(other);
+      })
+      .map((row) => row.id);
+
+    if (staleIds.length) {
+      await this.prisma.profileMatch.updateMany({
+        where: { id: { in: staleIds } },
+        data: { endedAt: new Date(), endedByUserId: actorUserId },
+      });
+    }
+  }
+
+  private async syncProfileMatchState(
+    actor: AuthenticatedUser,
+    otherProfileId: string,
+    opts: { interestActive: boolean; forceEnd: boolean },
+  ) {
+    const actorProfileId = await this.getActorProfileId(actor);
+    if (!actorProfileId || actorProfileId === otherProfileId) return;
+
+    if (opts.forceEnd || !opts.interestActive) {
+      const { low, high } = this.canonicalMatchPair(actorProfileId, otherProfileId);
+      await this.prisma.profileMatch.updateMany({
+        where: {
+          profileLowId: low,
+          profileHighId: high,
+          endedAt: null,
+        },
+        data: {
+          endedAt: new Date(),
+          endedByUserId: actor.userId,
+        },
+      });
+      return;
+    }
+
+    const mutual = await this.findMutualInterestProfileIds(actor, actorProfileId);
+    if (!mutual.includes(otherProfileId)) return;
+
+    const { low, high } = this.canonicalMatchPair(actorProfileId, otherProfileId);
+    await this.prisma.profileMatch.upsert({
+      where: {
+        profileLowId_profileHighId: {
+          profileLowId: low,
+          profileHighId: high,
+        },
+      },
+      create: {
+        profileLowId: low,
+        profileHighId: high,
+        matchedByUserId: actor.userId,
+      },
+      update: {
+        endedAt: null,
+        endedByUserId: null,
+        matchedByUserId: actor.userId,
+      },
+    });
+  }
+
+  private canonicalMatchPair(a: string, b: string) {
+    return a < b ? { low: a, high: b } : { low: b, high: a };
+  }
+
+  private pickCompanyName(profile: { employments?: Array<{ companyName: string | null }> }): string {
+    return String(profile.employments?.[0]?.companyName || '').trim();
+  }
+
   private pendingProfileSelect() {
     return {
       id: true,
@@ -465,6 +767,11 @@ export class InteractionsService {
       currentCity: true,
       nativePlace: true,
       occupation: true,
+      employments: {
+        orderBy: [{ isCurrent: 'desc' as const }, { sortOrder: 'asc' as const }],
+        take: 1,
+        select: { companyName: true },
+      },
       photos: {
         orderBy: [{ isPrimary: 'desc' as const }, { sortOrder: 'asc' as const }],
         take: 1,
@@ -473,16 +780,18 @@ export class InteractionsService {
       candidatePhoneVerified: true,
       candidateUser: {
         select: {
+          lastSeenAt: true,
           phoneVerified: true,
           emailVerified: true,
-          settings: { select: { photoVisibility: true } },
+          settings: { select: { photoVisibility: true, showOnlineStatus: true } },
         },
       },
       createdByUser: {
         select: {
+          lastSeenAt: true,
           phoneVerified: true,
           emailVerified: true,
-          settings: { select: { photoVisibility: true } },
+          settings: { select: { photoVisibility: true, showOnlineStatus: true } },
         },
       },
     };
@@ -498,17 +807,20 @@ export class InteractionsService {
       currentCity: string | null;
       nativePlace: string | null;
       occupation: string | null;
+      employments?: Array<{ companyName: string | null }>;
       photos: Array<{ url: string | null }>;
       candidatePhoneVerified: boolean | null;
       candidateUser: {
+        lastSeenAt: Date | null;
         phoneVerified: boolean | null;
         emailVerified: boolean | null;
-        settings: { photoVisibility: string } | null;
+        settings: { photoVisibility: string; showOnlineStatus: boolean } | null;
       } | null;
       createdByUser: {
+        lastSeenAt: Date | null;
         phoneVerified: boolean | null;
         emailVerified: boolean | null;
-        settings: { photoVisibility: string } | null;
+        settings: { photoVisibility: string; showOnlineStatus: boolean } | null;
       } | null;
     },
     times: { sentAt?: string; receivedAt?: string },
@@ -530,8 +842,13 @@ export class InteractionsService {
         : null,
       location: profile.currentCity || profile.nativePlace || '',
       occupation: profile.occupation || '',
+      companyName: this.pickCompanyName(profile),
       photo: photoVisibility === 'NONE' ? '' : profile.photos[0]?.url || '',
       photoVisibility,
+      lastSeenAt: presenceUser?.settings?.showOnlineStatus
+        ? presenceUser.lastSeenAt?.toISOString() || null
+        : null,
+      showLastSeen: presenceUser?.settings?.showOnlineStatus ?? false,
       verified: Boolean(
         presenceUser?.phoneVerified ||
           presenceUser?.emailVerified ||

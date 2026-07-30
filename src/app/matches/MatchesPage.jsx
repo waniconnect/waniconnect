@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import {
   BadgeCheck,
   BookmarkPlus,
+  Check,
   ChevronRight,
   Eye,
   EyeOff,
@@ -11,28 +12,31 @@ import {
   LayoutGrid,
   MessageCircle,
   MoreVertical,
+  Send,
   ShieldAlert,
   ShieldOff,
-  Star,
-  User,
+  Sparkles,
+  Users,
   X,
+  Lightbulb,
 } from 'lucide-react';
-import { ImageWithFallback } from '../components/figma/ImageWithFallback';
-import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar } from '../common/navbar';
 import { NotificationsPopup } from '../components/NotificationsPopup';
 import { getHomeDashboard } from '../../services/dashboardService';
-import { getPendingInterests, setProfileInteraction } from '../../services/interactionsService';
+import { getMyMatches, getPendingInterests, setProfileInteraction } from '../../services/interactionsService';
 import { getHiddenUsers, getReportedUsers } from '../../services/settingsService';
 import { getBlockedProfiles, toggleBlock } from '../../services/blocksService';
-import { getChatConversations } from '../../services/chatService';
 import { buildProfilePath } from '../profile/profileNavPath';
 import { buildProfileNavState } from '../profile/profileMatchQueue';
 import { canShowProfilePhotos } from '../profile/profileViewModel';
 import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
 import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import toast from 'react-hot-toast';
+import { usePresence } from '../../context/PresenceContext';
+import { MatchListRow } from './MatchListRow';
+import { MatchProfileIdentity, MatchProfilePhoto } from './matchProfileDisplay';
+import { useMatchInterestArm } from './useMatchInterestArm';
 
 const PRIMARY_BTN = 'linear-gradient(135deg, #6B1428, #8B2540)';
 const pageBg = 'bg-[#F7F3EE] dark:bg-[#141726]';
@@ -46,14 +50,33 @@ const headerSurface = 'bg-[#F7F3EE] dark:bg-[#0f1118]';
 const hoverRow = 'active:bg-[#FDF8F3] dark:active:bg-[#252a3f]';
 const innerWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
 
-const TABS = [
-  { id: 'overview', label: '', Icon: LayoutGrid, ariaLabel: 'Overview' },
-  { id: 'pending', label: 'Pending', Icon: HeartHandshake, ariaLabel: 'Pending' },
-  { id: 'viewed', label: 'Viewed', Icon: Eye, ariaLabel: 'Viewed' },
-  { id: 'shortlisted', label: 'Shortlist', Icon: Star, ariaLabel: 'Shortlist' },
-  { id: 'hidden', label: 'Hidden', Icon: EyeOff, ariaLabel: 'Hidden' },
+const PINNED_TABS = [
+  { id: 'overview', Icon: LayoutGrid, ariaLabel: 'Overview' },
+  { id: 'shortlisted', Icon: BookmarkPlus, ariaLabel: 'Shortlist' },
 ];
 
+const FILTER_TABS = [
+  { id: 'pending', label: 'Pending', Icon: HeartHandshake, ariaLabel: 'Pending' },
+  { id: 'sent', label: 'Sent', Icon: Send, ariaLabel: 'Sent' },
+  { id: 'matches', label: 'Matches', Icon: Users, ariaLabel: 'My Matches' },
+  { id: 'viewed', label: 'Viewed', Icon: Eye, ariaLabel: 'Viewed' },
+];
+
+const pinnedTabClass = (active) => (
+  `relative min-h-[48px] min-w-[48px] rounded-full inline-flex items-center justify-center border transition-colors shrink-0 ${
+    active
+      ? 'text-white border-transparent'
+      : `${textHeading} border ${shellBorder} ${innerWell}`
+  }`
+);
+
+const filterTabClass = (active) => (
+  `relative min-h-[48px] shrink-0 rounded-full text-sm font-semibold inline-flex items-center justify-center border transition-colors px-4 whitespace-nowrap ${
+    active
+      ? 'text-white border-transparent'
+      : `${textHeading} border ${shellBorder} ${innerWell}`
+  }`
+);
 const iconBtnClass = (active) => (
   `relative w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
     active
@@ -76,36 +99,33 @@ function formatRelativeTime(value) {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
-function formatChatTime(value) {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  const now = new Date();
-  if (date.toDateString() === now.toDateString()) {
-    return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+function activityIconMeta(kind) {
+  switch (kind) {
+    case 'viewed':
+      return { Icon: Eye, tone: 'bg-[#EDE9FE] text-[#6D28D9] dark:bg-[#2a2440] dark:text-[#C4B5FD]' };
+    case 'interest':
+      return { Icon: Heart, tone: 'bg-[#FCE7F3] text-[#BE185D] dark:bg-[#3a1f2e] dark:text-[#F9A8D4]' };
+    case 'accepted':
+      return { Icon: MessageCircle, tone: 'bg-[#DCFCE7] text-[#15803D] dark:bg-[#1e2f28] dark:text-[#86EFAC]' };
+    case 'shortlisted':
+      return { Icon: BookmarkPlus, tone: 'bg-[#FEF3C7] text-[#B45309] dark:bg-[#3a2f1a] dark:text-[#FCD34D]' };
+    case 'verified':
+      return { Icon: BadgeCheck, tone: 'bg-[#DCFCE7] text-[#15803D] dark:bg-[#1e2f28] dark:text-[#86EFAC]' };
+    case 'updated':
+      return { Icon: Check, tone: 'bg-[#E0F2FE] text-[#0369A1] dark:bg-[#1a2a38] dark:text-[#7DD3FC]' };
+    default:
+      return { Icon: Sparkles, tone: 'bg-[#FDF8F3] text-[#6B1428] dark:bg-[#252a3f] dark:text-[#E8D5A3]' };
   }
-  const yesterday = new Date(now);
-  yesterday.setDate(now.getDate() - 1);
-  if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
-function cityFromLocation(location) {
-  const value = String(location || '').trim();
-  if (!value) return '';
-  return value.split(',')[0].trim() || value;
-}
-
-function Avatar({ photo, name, size = 'w-11 h-11', showPhoto = true, rounded = 'rounded-xl' }) {
-  return (
-    <span className={`relative ${size} ${rounded} overflow-hidden shrink-0 ${innerWell}`}>
-      {showPhoto && photo ? (
-        <ImageWithFallback src={photo} alt="" className="absolute inset-0 w-full h-full object-cover" />
-      ) : (
-        <NoPhotoPlaceholder className="absolute inset-0 w-full h-full" showLabel={false} rounded iconClassName="w-5 h-5" />
-      )}
-    </span>
-  );
+function inferActivityKind(text = '') {
+  const value = String(text).toLowerCase();
+  if (value.includes('viewed')) return 'viewed';
+  if (value.includes('shortlist')) return 'shortlisted';
+  if (value.includes('interest') || value.includes('invite')) return 'interest';
+  if (value.includes('verified')) return 'verified';
+  if (value.includes('updated') || value.includes('liked')) return 'updated';
+  return 'default';
 }
 
 function EmptyState({ title, body, compact = false }) {
@@ -131,27 +151,6 @@ function SectionTitle({ children, actionLabel, onAction }) {
   );
 }
 
-function PersonMeta({ person, time }) {
-  const age = person.age != null ? String(person.age) : '';
-  const city = cityFromLocation(person.location);
-  const meta = [age, city].filter(Boolean).join(' · ');
-  return (
-    <div className="min-w-0 flex-1">
-      <div className="flex items-start justify-between gap-1.5">
-        <p className={`text-sm font-semibold truncate ${textHeading} inline-flex items-center gap-1 max-w-full`}>
-          <span className="truncate">{person.name || person.fullName}</span>
-          {person.verified ? (
-            <BadgeCheck className="w-3.5 h-3.5 shrink-0 text-white fill-[#22C55E]" strokeWidth={2} aria-label="Verified" />
-          ) : null}
-        </p>
-        {time ? <span className={`text-[10px] shrink-0 ${textMuted}`}>{time}</span> : null}
-      </div>
-      {meta ? <p className={`text-[11px] mt-0.5 truncate ${textBody}`}>{meta}</p> : null}
-      {person.occupation ? <p className={`text-[11px] mt-0.5 truncate ${textBody}`}>{person.occupation}</p> : null}
-    </div>
-  );
-}
-
 export function MatchesPage() {
   const navigate = useNavigate();
   const [tab, setTab] = useState('overview');
@@ -162,24 +161,31 @@ export function MatchesPage() {
   const [dashboard, setDashboard] = useState(null);
   const [pendingReceived, setPendingReceived] = useState([]);
   const [pendingSent, setPendingSent] = useState([]);
+  const [myMatches, setMyMatches] = useState([]);
   const [hiddenItems, setHiddenItems] = useState([]);
   const [blockedItems, setBlockedItems] = useState([]);
   const [reportedItems, setReportedItems] = useState([]);
-  const [conversations, setConversations] = useState([]);
   const [busyId, setBusyId] = useState('');
   const [interestOverrides, setInterestOverrides] = useState({});
   const [shortlistOverrides, setShortlistOverrides] = useState({});
+  const { interestArm, clearInterestArm, armAction } = useMatchInterestArm();
+  const { getOnlineStatus } = usePresence();
+
+  const profileOnline = useCallback(
+    (person) => getOnlineStatus(person?.candidateUserId),
+    [getOnlineStatus],
+  );
 
   const refresh = useCallback(async () => {
     setError('');
     try {
-      const [dash, pending, hidden, blocked, reported, chats] = await Promise.all([
+      const [dash, pending, matchesRes, hidden, blocked, reported] = await Promise.all([
         getHomeDashboard(),
         getPendingInterests().catch(() => null),
+        getMyMatches().catch(() => ({ items: [] })),
         getHiddenUsers().catch(() => ({ items: [] })),
         getBlockedProfiles().catch(() => ({ items: [] })),
         getReportedUsers().catch(() => ({ items: [] })),
-        getChatConversations().catch(() => []),
       ]);
       setDashboard(dash);
 
@@ -203,20 +209,21 @@ export function MatchesPage() {
 
       setPendingReceived(mergeByProfileId(pendingReceivedList ?? [], dashReceived));
       setPendingSent(mergeByProfileId(pendingSentList ?? [], dashSent));
+      setMyMatches(Array.isArray(matchesRes?.items) ? matchesRes.items : []);
 
       setHiddenItems(Array.isArray(hidden?.items) ? hidden.items : []);
       setBlockedItems(Array.isArray(blocked?.items) ? blocked.items : []);
       setReportedItems(Array.isArray(reported?.items) ? reported.items : []);
-      setConversations(Array.isArray(chats) ? chats : Array.isArray(chats?.conversations) ? chats.conversations : []);
       setInterestOverrides({});
       setShortlistOverrides({});
+      clearInterestArm();
     } catch (e) {
       const msg = e?.response?.data?.message || e?.message || 'Could not load matches.';
       setError(typeof msg === 'string' ? msg : 'Could not load matches.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [clearInterestArm]);
 
   useEffect(() => {
     void refresh();
@@ -255,9 +262,11 @@ export function MatchesPage() {
   };
 
   const counts = {
-    pending: received.length + sent.length,
+    pending: received.length,
+    sent: sent.length,
     viewed: visitors.length,
     shortlisted: shortlisted.length,
+    matches: myMatches.length,
     hidden: hiddenItems.length,
   };
 
@@ -265,18 +274,78 @@ export function MatchesPage() {
     if (counts.pending > 0) {
       return `${counts.pending} pending interest${counts.pending === 1 ? '' : 's'}`;
     }
+    if (counts.matches > 0) {
+      return `${counts.matches} mutual match${counts.matches === 1 ? '' : 'es'}`;
+    }
     if (counts.viewed > 0) {
       return `${counts.viewed} new view${counts.viewed === 1 ? '' : 's'}`;
     }
     return 'All caught up';
-  }, [counts.pending, counts.viewed]);
+  }, [counts.pending, counts.matches, counts.viewed]);
 
-  const recentChats = useMemo(() => (
-    [...conversations]
-      .filter((c) => !c.hidden)
-      .sort((a, b) => new Date(b.lastMessage?.sentAt || 0).getTime() - new Date(a.lastMessage?.sentAt || 0).getTime())
+  const acceptedRequests = useMemo(
+    () => (myMatches.length
+      ? myMatches
+      : (Array.isArray(dashboard?.acceptedRequests) ? dashboard.acceptedRequests : [])),
+    [myMatches, dashboard],
+  );
+
+  const recentActivities = useMemo(() => {
+    const items = [];
+    if (received[0]) {
+      items.push({
+        key: `interest-${received[0].profileId}`,
+        kind: 'interest',
+        text: `New interest received from ${received[0].name}`,
+        time: formatRelativeTime(received[0].receivedAt) || 'Recently',
+        onClick: () => setTab('pending'),
+      });
+    }
+    if (acceptedRequests[0]) {
+      const accepted = acceptedRequests[0];
+      items.push({
+        key: `accepted-${accepted.profileId}`,
+        kind: 'accepted',
+        text: `Interest accepted — you can chat with ${accepted.name}`,
+        time: formatRelativeTime(accepted.matchedAt || accepted.acceptedAt) || 'Recently',
+        onClick: () => setTab('matches'),
+      });
+    }
+    if (visitors[0]) {
+      items.push({
+        key: `visitor-${visitors[0].profileId}`,
+        kind: 'viewed',
+        text: `${visitors[0].name} viewed your profile`,
+        time: formatRelativeTime(visitors[0].viewedAt || visitors[0].lastViewedAt) || 'Recently',
+        onClick: () => openProfile(visitors[0].profileId, visitors[0].name, visitors, 'matches-viewed'),
+      });
+    }
+    if (shortlisted[0]) {
+      items.push({
+        key: `shortlist-${shortlisted[0].profileId}`,
+        kind: 'shortlisted',
+        text: `You shortlisted ${shortlisted[0].name}`,
+        time: formatRelativeTime(shortlisted[0].shortlistedAt) || 'Recently',
+        onClick: () => setTab('shortlisted'),
+      });
+    }
+    const apiActivities = (Array.isArray(dashboard?.activities) ? dashboard.activities : [])
+      .filter((item) => item?.text && !/start liking or shortlisting/i.test(String(item.text)))
       .slice(0, 5)
-  ), [conversations]);
+      .map((item, index) => ({
+        key: `api-${index}-${item.text}`,
+        kind: inferActivityKind(item.text),
+        text: item.text,
+        time: item.time || 'Recently',
+        onClick: null,
+      }));
+    for (const item of apiActivities) {
+      if (items.length >= 5) break;
+      if (items.some((existing) => existing.text === item.text)) continue;
+      items.push(item);
+    }
+    return items.slice(0, 5);
+  }, [dashboard, received, acceptedRequests, visitors, shortlisted, navigate]);
 
   const openProfile = (profileId, name, queue = null, source = 'matches') => {
     if (!profileId) return;
@@ -333,7 +402,7 @@ export function MatchesPage() {
     await setProfileInteraction(person.profileId, 'INTEREST', false);
     await setProfileInteraction(person.profileId, 'SKIP', false);
     await setProfileInteraction(person.profileId, 'DENY', true);
-    toast.success('Interest declined');
+    toast.success('Interest denied');
   });
 
   const withdrawInterest = (person) => runBusy(person.profileId, async () => {
@@ -344,7 +413,7 @@ export function MatchesPage() {
     const stillSent = Boolean(result?.interestSent);
     setInterestOverrides((prev) => ({ ...prev, [person.profileId]: stillSent }));
     patchVisitorInterest(person.profileId, stillSent);
-    toast.success(stillSent ? 'Could not withdraw interest' : 'Interest withdrawn');
+    toast.success(stillSent ? 'Could not revoke interest' : 'Interest revoked');
   });
 
   const removeShortlist = (person) => runBusy(person.profileId, async () => {
@@ -395,10 +464,24 @@ export function MatchesPage() {
     toast.success('Interest sent');
   });
 
-  const toggleInterest = (person) => {
-    if (hasSentInterest(person)) void withdrawInterest(person);
-    else void sendInterest(person);
-  };
+  const hideProfile = (person) => runBusy(person.profileId, async () => {
+    const id = person.profileId;
+    await setProfileInteraction(id, 'SKIP', true);
+    setDashboard((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        profileVisitors: (prev.profileVisitors || []).filter((v) => v.profileId !== id),
+        shortlistedProfiles: (prev.shortlistedProfiles || []).filter((v) => v.profileId !== id),
+        interestRequests: (prev.interestRequests || []).filter((v) => v.profileId !== id),
+        sentInterestProfiles: (prev.sentInterestProfiles || []).filter((v) => v.profileId !== id),
+      };
+    });
+    setPendingReceived((prev) => prev.filter((v) => v.profileId !== id));
+    setPendingSent((prev) => prev.filter((v) => v.profileId !== id));
+    setMyMatches((prev) => prev.filter((v) => v.profileId !== id));
+    toast.success('Profile hidden');
+  });
 
   const unhide = (person) => runBusy(person.profileId, async () => {
     await setProfileInteraction(person.profileId, 'SKIP', false);
@@ -417,194 +500,270 @@ export function MatchesPage() {
     interestSent: hasSentInterest(person),
   });
 
-  const renderPendingCard = (person, variant) => {
-    const isReceived = variant === 'received';
-    return (
-      <div key={person.profileId} className={`rounded-xl border ${shellBorder} ${surface} p-2.5 flex flex-col gap-2.5`}>
-        <button
-          type="button"
-          className="flex items-start gap-2 text-left w-full"
-          onClick={() => openProfile(
-            person.profileId,
-            person.name,
-            isReceived ? received : sent,
-            isReceived ? 'matches-pending' : 'matches-sent',
-          )}
-        >
-          <Avatar
-            photo={person.photo}
-            name={person.name}
-            size="w-10 h-10"
-            showPhoto={canShowPhoto(isReceived ? person : { ...person, interestSent: true })}
-          />
-          <PersonMeta
-            person={person}
-            time={formatRelativeTime(isReceived ? person.receivedAt : person.sentAt)}
-          />
-        </button>
+  const overviewHero = useMemo(() => {
+    if (received.length > 0) {
+      return {
+        title: received.length === 1
+          ? `${received[0].name} is interested in you`
+          : `${received.length} people are interested in you`,
+        body: 'Accept to unlock chat and take the next step.',
+        ctaLabel: `Review pending (${received.length})`,
+        onCta: () => setTab('pending'),
+      };
+    }
+    if (myMatches.length > 0) {
+      const latest = myMatches[0];
+      return {
+        title: myMatches.length === 1
+          ? `You're matched with ${latest.name}`
+          : `${myMatches.length} mutual matches waiting`,
+        body: 'A thoughtful message goes a long way — say hello.',
+        ctaLabel: 'Open chat',
+        onCta: () => navigate(`/chat/${latest.profileId}`),
+      };
+    }
+    if (visitors.length > 0) {
+      return {
+        title: visitors.length === 1
+          ? `${visitors[0].name} viewed your profile`
+          : `${visitors.length} people viewed your profile`,
+        body: 'See who stopped by and send interest to promising profiles.',
+        ctaLabel: `See viewers (${visitors.length})`,
+        onCta: () => setTab('viewed'),
+      };
+    }
+    if (sent.length > 0) {
+      return {
+        title: `Waiting on ${sent.length} ${sent.length === 1 ? 'reply' : 'replies'}`,
+        body: 'Your sent interests are awaiting a response.',
+        ctaLabel: `View sent (${sent.length})`,
+        onCta: () => setTab('sent'),
+      };
+    }
+    return {
+      title: 'Your match journey starts here',
+      body: 'Browse Discover, send interest, and build meaningful connections.',
+      ctaLabel: 'Browse Discover',
+      onCta: () => navigate('/search'),
+    };
+  }, [received, myMatches, visitors, sent, navigate]);
 
-        {isReceived ? (
-          <div className="flex flex-col gap-1.5 mt-auto">
-            <button
-              type="button"
-              disabled={busyId === person.profileId}
-              onClick={() => void acceptInterest(person)}
-              className="w-full min-h-8 rounded-full text-[11px] font-semibold text-white disabled:opacity-60"
-              style={{ background: PRIMARY_BTN }}
-            >
-              Accept
-            </button>
-            <button
-              type="button"
-              disabled={busyId === person.profileId}
-              onClick={() => void declineInterest(person)}
-              className={`w-full min-h-8 rounded-full text-[11px] font-semibold border ${shellBorder} ${textHeading} disabled:opacity-60`}
-            >
-              Decline
-            </button>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-1.5 mt-auto">
-            <span className="text-[10px] font-semibold text-center px-2 py-1 rounded-full bg-[#FEF3C7] dark:bg-[#3a2f1a] text-[#B45309] dark:text-[#FCD34D]">
-              Awaiting
-            </span>
-            <button
-              type="button"
-              disabled={busyId === person.profileId}
-              onClick={() => void withdrawInterest(person)}
-              className={`w-full min-h-8 rounded-full text-[11px] font-semibold border ${shellBorder} ${textBrand} disabled:opacity-60`}
-            >
-              Withdraw
-            </button>
-          </div>
-        )}
-      </div>
-    );
-  };
+  const attentionItems = useMemo(() => {
+    const items = [];
+    for (const person of received.slice(0, 2)) {
+      items.push({
+        key: `pending-${person.profileId}`,
+        type: 'pending',
+        person,
+        subtitle: 'Interested in you',
+        time: formatRelativeTime(person.receivedAt),
+        primaryLabel: 'Accept',
+        onPrimary: () => armAction(person.profileId, 'accept', () => void acceptInterest(person)),
+        secondaryLabel: 'View profile',
+        onSecondary: () => openProfile(person.profileId, person.name, received, 'matches-pending'),
+      });
+    }
+    const matchSlots = received.length >= 2 ? 1 : 2;
+    for (const person of myMatches.slice(0, matchSlots)) {
+      items.push({
+        key: `match-${person.profileId}`,
+        type: 'match',
+        person,
+        subtitle: 'Mutual match',
+        time: formatRelativeTime(person.matchedAt || person.acceptedAt),
+        primaryLabel: 'Chat',
+        onPrimary: () => navigate(`/chat/${person.profileId}`),
+        secondaryLabel: 'View',
+        onSecondary: () => openProfile(person.profileId, person.name, myMatches, 'matches-mutual'),
+      });
+    }
+    if (items.length < 3) {
+      for (const person of visitors) {
+        if (items.length >= 3) break;
+        if (hasSentInterest(person)) continue;
+        items.push({
+          key: `viewer-${person.profileId}`,
+          type: 'viewer',
+          person,
+          subtitle: 'Viewed your profile',
+          time: formatRelativeTime(person.viewedAt || person.lastViewedAt),
+        primaryLabel: 'Send interest',
+        onPrimary: () => {
+          if (hasSentInterest(person)) return;
+          armAction(person.profileId, 'send', () => void sendInterest(person));
+        },
+        secondaryLabel: 'View profile',
+          onSecondary: () => openProfile(person.profileId, person.name, visitors, 'matches-viewed'),
+        });
+      }
+    }
+    return items.slice(0, 3);
+  }, [received, myMatches, visitors, navigate]);
 
-  const renderPending = () => (
-    <div className="grid grid-cols-2 gap-2.5 items-start">
-      <section className="min-w-0">
-        <h2 className={`text-[11px] font-semibold mb-2 px-0.5 leading-snug ${textHeading}`}>
-          Received interests{received.length ? ` · ${received.length}` : ''}
-        </h2>
-        {received.length === 0 ? (
-          <EmptyState compact title="None yet" body="Incoming interests appear here." />
-        ) : (
-          <div className="space-y-2">
-            {received.map((person) => renderPendingCard(person, 'received'))}
-          </div>
-        )}
-      </section>
+  const overviewInsight = useMemo(() => {
+    const views = Number(dashboard?.stats?.profileViews || 0);
+    if (views > 0 && received.length === 0 && myMatches.length === 0) {
+      return {
+        title: 'Profile visibility',
+        body: `Your profile had ${views} view${views === 1 ? '' : 's'} recently. A complete profile gets more responses.`,
+      };
+    }
+    if (shortlisted.length > 0 && sent.length === 0 && received.length === 0) {
+      return {
+        title: 'Ready to reach out?',
+        body: `You shortlisted ${shortlisted.length} profile${shortlisted.length === 1 ? '' : 's'}. Send interest when you feel ready.`,
+      };
+    }
+    if (myMatches.length > 0 && received.length === 0) {
+      return {
+        title: 'Keep momentum',
+        body: 'Matches who hear from you within a day are more likely to reply.',
+      };
+    }
+    return null;
+  }, [dashboard, received.length, myMatches.length, shortlisted.length, sent.length]);
 
-      <section className="min-w-0">
-        <h2 className={`text-[11px] font-semibold mb-2 px-0.5 leading-snug ${textHeading}`}>
-          Interests sent{sent.length ? ` · ${sent.length}` : ''}
-        </h2>
-        {sent.length === 0 ? (
-          <EmptyState compact title="None waiting" body="Interests you send wait here." />
-        ) : (
-          <div className="space-y-2">
-            {sent.map((person) => renderPendingCard(person, 'sent'))}
-          </div>
-        )}
-      </section>
+  const showGetStarted = useMemo(
+    () => attentionItems.length === 0
+      && received.length === 0
+      && myMatches.length === 0
+      && visitors.length === 0
+      && sent.length === 0,
+    [attentionItems.length, received.length, myMatches.length, visitors.length, sent.length],
+  );
+
+  const unmatch = (person) => runBusy(person.profileId, async () => {
+    setMyMatches((prev) => prev.filter((item) => item.profileId !== person.profileId));
+    await setProfileInteraction(person.profileId, 'INTEREST', false);
+    toast.success('Match removed');
+  });
+
+  const bindRowActions = (person) => ({
+    interestArm,
+    onClearArm: clearInterestArm,
+    onArmDeny: () => armAction(person.profileId, 'deny', () => void declineInterest(person)),
+    onArmAccept: () => armAction(person.profileId, 'accept', () => void acceptInterest(person)),
+    onArmInterest: () => {
+      const revoke = hasSentInterest(person);
+      armAction(person.profileId, revoke ? 'revoke' : 'send', () => {
+        if (revoke) void withdrawInterest(person);
+        else void sendInterest(person);
+      });
+    },
+    onArmUnmatch: () => armAction(person.profileId, 'unmatch', () => void unmatch(person)),
+    onToggleShortlist: () => toggleShortlist(person),
+    onHide: () => hideProfile(person),
+    onChat: () => navigate(`/chat/${person.profileId}`),
+  });
+
+  const renderMatchList = (items, {
+    mode,
+    queue,
+    source,
+    subtitle = '',
+    contextTimeFor,
+    showPhotoFor,
+  }) => (
+    <div className="space-y-4">
+      {items.map((person) => (
+        <MatchListRow
+          key={person.profileId}
+          person={person}
+          subtitle={typeof subtitle === 'function' ? subtitle(person) : subtitle}
+          contextTime={contextTimeFor ? contextTimeFor(person) : ''}
+          showPhoto={showPhotoFor ? showPhotoFor(person) : canShowPhoto(person)}
+          busy={busyId === person.profileId}
+          mode={mode}
+          interestSent={mode === 'pending-sent' ? true : hasSentInterest(person)}
+          shortlisted={isShortlisted(person)}
+          online={profileOnline(person)}
+          onOpen={() => openProfile(person.profileId, person.name, queue, source)}
+          {...bindRowActions(person)}
+        />
+      ))}
     </div>
   );
 
-  const interestActionLabel = (person) => (hasSentInterest(person) ? 'Withdraw' : 'Interest');
+  const renderPending = () => {
+    if (!received.length) {
+      return <EmptyState title="No pending interests" body="When someone sends you interest, accept or deny here." />;
+    }
+    return renderMatchList(received, {
+      mode: 'pending-incoming',
+      queue: received,
+      source: 'matches-pending',
+      subtitle: 'Interested in you',
+      contextTimeFor: (person) => formatRelativeTime(person.receivedAt),
+      showPhotoFor: (person) => canShowPhoto(person),
+    });
+  };
+
+  const renderSent = () => {
+    if (!sent.length) {
+      return <EmptyState title="No interests sent" body="Interests you send wait here until they respond." />;
+    }
+    return renderMatchList(sent, {
+      mode: 'pending-sent',
+      queue: sent,
+      source: 'matches-sent',
+      subtitle: 'Awaiting response',
+      contextTimeFor: (person) => formatRelativeTime(person.sentAt),
+      showPhotoFor: (person) => canShowPhoto({ ...person, interestSent: true }),
+    });
+  };
+
+  const renderMyMatches = () => {
+    if (!myMatches.length) {
+      return (
+        <EmptyState
+          title="No matches yet"
+          body="When you both accept interest, chats unlock and the pair appears here."
+        />
+      );
+    }
+    return renderMatchList(myMatches, {
+      mode: 'mutual',
+      queue: myMatches,
+      source: 'matches-mutual',
+      subtitle: 'Mutual match',
+      contextTimeFor: (person) => formatRelativeTime(person.matchedAt || person.acceptedAt),
+      showPhotoFor: (person) => canShowPhoto({
+        ...person,
+        interestSent: true,
+        shortlisted: isShortlisted(person),
+      }),
+    });
+  };
 
   const renderViewed = () => {
     if (!visitors.length) {
       return <EmptyState title="No profile views yet" body="When someone views your profile, you’ll see them here." />;
     }
-    return (
-      <div className="space-y-3">
-        {visitors.map((person) => {
-          const shortlistedAlready = isShortlisted(person);
-          const interestAlready = hasSentInterest(person);
-          return (
-            <div key={person.profileId} className={`rounded-2xl border ${shellBorder} ${surface} p-3.5`}>
-              <button
-                type="button"
-                className="w-full flex items-start gap-3 text-left"
-                onClick={() => openProfile(person.profileId, person.name, visitors, 'matches-viewed')}
-              >
-                <Avatar photo={person.photo} name={person.name} showPhoto={canShowPhoto(person)} />
-                <PersonMeta person={person} time={formatRelativeTime(person.viewedAt)} />
-              </button>
-              <div className="mt-3 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => openProfile(person.profileId, person.name, visitors, 'matches-viewed')}
-                  className={`flex-1 min-h-10 rounded-full text-xs font-semibold border ${shellBorder} ${textHeading} inline-flex items-center justify-center gap-1.5`}
-                >
-                  <User className="w-3.5 h-3.5" />
-                  View
-                </button>
-                <button
-                  type="button"
-                  disabled={busyId === person.profileId}
-                  onClick={() => toggleShortlist(person)}
-                  className={`min-h-10 min-w-10 rounded-full border ${shellBorder} inline-flex items-center justify-center disabled:opacity-50 ${
-                    shortlistedAlready ? 'text-[#F59E0B]' : textBrand
-                  }`}
-                  aria-label={shortlistedAlready ? 'Remove shortlist' : 'Shortlist'}
-                >
-                  <BookmarkPlus className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  disabled={busyId === person.profileId}
-                  onClick={() => toggleInterest(person)}
-                  className={`min-h-10 px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-60 ${
-                    interestAlready
-                      ? `border ${shellBorder} ${textBrand}`
-                      : 'text-white'
-                  }`}
-                  style={interestAlready ? undefined : { background: PRIMARY_BTN }}
-                >
-                  <Heart className="w-3.5 h-3.5" />
-                  {interestActionLabel(person)}
-                </button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    );
+    return renderMatchList(visitors, {
+      mode: 'viewer',
+      queue: visitors,
+      source: 'matches-viewed',
+      subtitle: 'Viewed your profile',
+      contextTimeFor: (person) => formatRelativeTime(person.viewedAt || person.lastViewedAt),
+      showPhotoFor: (person) => canShowPhoto(person),
+    });
+  };
+
+  const renderShortlisted = () => {
+    if (!shortlisted.length) {
+      return <EmptyState title="No shortlisted profiles" body="Save people from Discover or Today’s pick to review later." />;
+    }
+    return renderMatchList(shortlisted, {
+      mode: 'shortlisted',
+      queue: shortlisted,
+      source: 'matches-shortlisted',
+      contextTimeFor: (person) => formatRelativeTime(person.shortlistedAt),
+      showPhotoFor: (person) => canShowPhoto({ ...person, shortlisted: true }),
+    });
   };
 
   const renderOverview = () => (
     <div className="space-y-5">
-      <section>
-        <SectionTitle>At a glance</SectionTitle>
-        <div className="grid grid-cols-2 gap-2.5">
-          {[
-            { id: 'pending', label: 'New interests', count: received.length, Icon: HeartHandshake },
-            { id: 'viewed', label: 'Viewed you', count: visitors.length, Icon: Eye },
-            { id: 'shortlisted', label: 'Shortlisted', count: shortlisted.length, Icon: Star },
-            { id: 'hidden', label: 'Hidden', count: hiddenItems.length, Icon: EyeOff },
-          ].map((tile) => (
-            <button
-              key={tile.id}
-              type="button"
-              onClick={() => setTab(tile.id)}
-              className={`rounded-2xl border ${shellBorder} ${surface} px-3.5 py-3.5 text-left ${hoverRow}`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className={`w-9 h-9 rounded-full ${innerWell} inline-flex items-center justify-center`}>
-                  <tile.Icon className={`w-4 h-4 ${textBrand}`} strokeWidth={1.85} />
-                </span>
-                <ChevronRight className={`w-4 h-4 ${textMuted}`} />
-              </div>
-              <p className={`mt-3 text-[1.65rem] font-semibold tabular-nums leading-none ${textHeading}`}>{tile.count}</p>
-              <p className={`text-xs mt-1.5 font-medium ${textBody}`}>{tile.label}</p>
-            </button>
-          ))}
-        </div>
-      </section>
-
       <section className={`rounded-2xl border ${shellBorder} overflow-hidden bg-[#F8EEEA] dark:bg-[#241c28]`}>
         <div className="flex items-stretch min-h-[132px]">
           <div className="w-[38%] max-w-[140px] shrink-0 relative overflow-hidden bg-gradient-to-br from-[#F3D5D0] via-[#F6E4DF] to-[#F8EEEA] dark:from-[#3a2430] dark:via-[#2a1e28] dark:to-[#241c28]">
@@ -617,75 +776,207 @@ export function MatchesPage() {
             <Heart className="absolute top-3 right-3 w-4 h-4 text-[#C45C5C]/60 dark:text-[#E8D5A3]/50" />
           </div>
           <div className="flex-1 min-w-0 px-4 py-4 flex flex-col justify-center">
-            <p className={`text-[15px] font-semibold leading-snug ${textHeading}`}>Keep the conversation going!</p>
-            <p className={`text-xs mt-1.5 leading-relaxed ${textBody}`}>
-              Reply to interests and continue building meaningful connections.
-            </p>
+            <p className={`text-[15px] font-semibold leading-snug ${textHeading}`}>{overviewHero.title}</p>
+            <p className={`text-xs mt-1.5 leading-relaxed ${textBody}`}>{overviewHero.body}</p>
             <button
               type="button"
-              onClick={() => setTab('pending')}
+              onClick={overviewHero.onCta}
               className="mt-3 self-start min-h-9 px-4 rounded-full text-xs font-semibold text-white"
               style={{ background: PRIMARY_BTN }}
             >
-              {received.length > 0 ? `View Pending (${received.length})` : 'View Pending'}
+              {overviewHero.ctaLabel}
             </button>
           </div>
         </div>
       </section>
 
+      {overviewInsight ? (
+        <section className={`rounded-2xl border ${shellBorder} ${surface} px-3.5 py-3 flex gap-3`}>
+          <span className={`w-9 h-9 rounded-full shrink-0 inline-flex items-center justify-center ${innerWell}`}>
+            <Lightbulb className={`w-4 h-4 ${textBrand}`} />
+          </span>
+          <div className="min-w-0">
+            <p className={`text-xs font-semibold ${textHeading}`}>{overviewInsight.title}</p>
+            <p className={`text-[11px] mt-0.5 leading-relaxed ${textBody}`}>{overviewInsight.body}</p>
+          </div>
+        </section>
+      ) : null}
+
+      {attentionItems.length > 0 ? (
+        <section>
+          <SectionTitle actionLabel="See all" onAction={() => {
+            if (received.length) setTab('pending');
+            else if (myMatches.length) setTab('matches');
+            else setTab('viewed');
+          }}
+          >
+            Needs your attention
+          </SectionTitle>
+          <div className="space-y-2.5">
+            {attentionItems.map((item) => (
+              <div
+                key={item.key}
+                className={`rounded-2xl border ${shellBorder} ${surface} p-4 flex items-center gap-4`}
+              >
+                <button
+                  type="button"
+                  className="flex items-center gap-4 min-w-0 flex-1 text-left"
+                  onClick={item.onSecondary}
+                >
+                  <MatchProfilePhoto
+                    photo={item.person.photo}
+                    name={item.person.name}
+                    showPhoto={canShowPhoto(
+                      item.type === 'pending'
+                        ? item.person
+                        : { ...item.person, interestSent: item.type === 'match' || hasSentInterest(item.person) },
+                    )}
+                  />
+                  <MatchProfileIdentity
+                    person={item.person}
+                    subtitle={item.subtitle}
+                    showOccupation={false}
+                    online={profileOnline(item.person)}
+                  />
+                </button>
+                <div className="flex flex-col gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={busyId === item.person.profileId}
+                    onClick={item.onPrimary}
+                    className="min-h-10 px-4 rounded-full text-sm font-semibold text-white disabled:opacity-60"
+                    style={{ background: PRIMARY_BTN }}
+                  >
+                    {item.primaryLabel}
+                  </button>
+                  {item.secondaryLabel ? (
+                    <button
+                      type="button"
+                      disabled={busyId === item.person.profileId}
+                      onClick={item.onSecondary}
+                      className={`min-h-10 px-4 rounded-full text-sm font-semibold border ${shellBorder} ${textHeading} disabled:opacity-60`}
+                    >
+                      {item.secondaryLabel}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : showGetStarted ? (
+        <section>
+          <SectionTitle>Get started</SectionTitle>
+          <div className={`rounded-2xl border ${shellBorder} ${surface} divide-y divide-[#F0E7DE] dark:divide-[#2d3148]`}>
+            {[
+              {
+                Icon: Sparkles,
+                title: 'Browse Discover',
+                body: 'Find profiles that fit your preferences.',
+                onClick: () => navigate('/search'),
+              },
+              {
+                Icon: Heart,
+                title: 'Send interest',
+                body: 'Let someone know you would like to connect.',
+                onClick: () => navigate('/search'),
+              },
+              {
+                Icon: BookmarkPlus,
+                title: 'Shortlist first',
+                body: 'Save profiles privately while you decide.',
+                onClick: () => setTab('shortlisted'),
+              },
+            ].map((tip) => (
+              <button
+                key={tip.title}
+                type="button"
+                onClick={tip.onClick}
+                className={`w-full flex items-center gap-3 px-3.5 py-3.5 text-left ${hoverRow}`}
+              >
+                <span className={`w-9 h-9 rounded-full shrink-0 inline-flex items-center justify-center ${innerWell}`}>
+                  <tip.Icon className={`w-4 h-4 ${textBrand}`} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className={`text-sm font-semibold ${textHeading}`}>{tip.title}</p>
+                  <p className={`text-[11px] mt-0.5 ${textBody}`}>{tip.body}</p>
+                </div>
+                <ChevronRight className={`w-4 h-4 shrink-0 ${textMuted}`} />
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {received.length > 1 ? (
+        <section>
+          <SectionTitle actionLabel="See all" onAction={() => setTab('pending')}>
+            Interested in you
+          </SectionTitle>
+          <div className="flex gap-2.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {received.slice(0, 8).map((person) => (
+              <button
+                key={person.profileId}
+                type="button"
+                onClick={() => openProfile(person.profileId, person.name, received, 'matches-pending')}
+                className={`shrink-0 w-20 text-center ${hoverRow} rounded-xl p-1.5`}
+              >
+                <MatchProfilePhoto
+                  photo={person.photo}
+                  name={person.name}
+                  className="w-[4.25rem] h-[4.25rem]"
+                  roundedClass="rounded-full"
+                  showPhoto={canShowPhoto(person)}
+                />
+                <p className={`text-sm font-semibold mt-2 truncate ${textHeading}`}>{person.name?.split(' ')[0]}</p>
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       <section>
-        <SectionTitle actionLabel="View all" onAction={() => navigate('/chat')}>
-          Recently active
-        </SectionTitle>
-        {recentChats.length === 0 ? (
-          <EmptyState title="No recent chats yet" body="Accepted interests unlock Messages — conversations will appear here." />
+        <SectionTitle>Recent activity</SectionTitle>
+        {recentActivities.length === 0 ? (
+          <EmptyState
+            title="No activity yet"
+            body="Interests, profile views, and matches will show up here as your journey grows."
+          />
         ) : (
-          <div className={`rounded-2xl border ${shellBorder} ${surface} overflow-hidden divide-y divide-[#F0E7DE] dark:divide-[#2d3148]`}>
-            {recentChats.map((conversation) => {
-              const name = conversation.otherUser?.name || 'Candidate';
-              const photo = conversation.otherUser?.photo || conversation.otherUser?.photoUrl || '';
-              const unread = Number(conversation.unreadCount || 0);
-              return (
-                <div key={conversation.id} className={`flex items-center gap-2.5 px-3 py-3 ${hoverRow}`}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/chat/${conversation.id}`)}
-                    className="flex-1 min-w-0 flex items-center gap-3 text-left"
-                  >
-                    <span className="relative shrink-0">
-                      <Avatar photo={photo} name={name} size="w-11 h-11" rounded="rounded-full" />
-                      {conversation.otherUser?.online ? (
-                        <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#22C55E] border-2 border-white dark:border-[#1c1f2e]" />
-                      ) : null}
+          <div className={`rounded-2xl border ${shellBorder} ${surface} px-3.5 py-2`}>
+            {recentActivities.map((item, index) => {
+              const { Icon, tone } = activityIconMeta(item.kind);
+              const row = (
+                <>
+                  <span className="relative shrink-0 flex flex-col items-center">
+                    <span className={`w-8 h-8 rounded-full inline-flex items-center justify-center ${tone}`}>
+                      <Icon className="w-3.5 h-3.5" />
                     </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className={`text-sm font-semibold truncate ${textHeading} inline-flex items-center gap-1`}>
-                          <span className="truncate">{name}</span>
-                          {conversation.otherUser?.verified ? (
-                            <BadgeCheck className="w-3.5 h-3.5 shrink-0 text-white fill-[#22C55E]" strokeWidth={2} />
-                          ) : null}
-                        </p>
-                        <span className={`text-[11px] shrink-0 ${textMuted}`}>{formatChatTime(conversation.lastMessage?.sentAt)}</span>
-                      </div>
-                      <div className="flex items-center justify-between gap-2 mt-0.5">
-                        <p className={`text-xs truncate ${textBody}`}>{conversation.lastMessage?.preview || 'Start the conversation'}</p>
-                        {unread > 0 ? (
-                          <span className="shrink-0 min-w-[1.15rem] h-[1.15rem] px-1 rounded-full text-[10px] font-bold text-white inline-flex items-center justify-center" style={{ background: '#6B1428' }}>
-                            {unread > 9 ? '9+' : unread}
-                          </span>
-                        ) : null}
-                      </div>
-                    </div>
-                  </button>
+                    {index < recentActivities.length - 1 ? (
+                      <span className="w-px flex-1 min-h-[12px] mt-1 bg-[#E8DDD4] dark:bg-[#2d3148]" aria-hidden />
+                    ) : null}
+                  </span>
+                  <div className="min-w-0 flex-1 pb-3.5 pt-1">
+                    <p className={`text-sm leading-snug ${textHeading}`}>{item.text}</p>
+                    <p className={`text-[11px] mt-0.5 ${textBody}`}>{item.time}</p>
+                  </div>
+                </>
+              );
+              if (item.onClick) {
+                return (
                   <button
+                    key={item.key}
                     type="button"
-                    onClick={() => navigate(`/chat/${conversation.id}`)}
-                    className={`shrink-0 w-10 h-10 rounded-full border ${shellBorder} ${innerWell} inline-flex items-center justify-center ${textBrand}`}
-                    aria-label={`Open chat with ${name}`}
+                    onClick={item.onClick}
+                    className={`w-full flex items-stretch gap-3 text-left rounded-xl ${hoverRow}`}
                   >
-                    <MessageCircle className="w-4 h-4" />
+                    {row}
                   </button>
+                );
+              }
+              return (
+                <div key={item.key} className="flex items-stretch gap-3">
+                  {row}
                 </div>
               );
             })}
@@ -706,20 +997,20 @@ export function MatchesPage() {
             ...raw,
           };
           return (
-            <div key={person.profileId} className={`p-3.5 flex items-center gap-3 ${hoverRow}`}>
+            <div key={person.profileId} className={`p-4 flex items-center gap-4 ${hoverRow}`}>
               <button
                 type="button"
-                className="flex-1 flex items-center gap-3 text-left min-w-0"
+                className="flex-1 flex items-center gap-4 text-left min-w-0"
                 onClick={() => openProfile(person.profileId, person.name, items, opts.source || 'matches')}
               >
-                <Avatar
+                <MatchProfilePhoto
                   photo={person.photo || person.photoUrl}
                   name={person.name}
                   showPhoto={opts.forcePhoto || canShowPhoto(person)}
                 />
-                <PersonMeta
+                <MatchProfileIdentity
                   person={person}
-                  time={formatRelativeTime(opts.timeKey ? person[opts.timeKey] : person.viewedAt)}
+                  online={profileOnline(person)}
                 />
               </button>
               {opts.actionLabel ? (
@@ -727,7 +1018,7 @@ export function MatchesPage() {
                   type="button"
                   disabled={busyId === person.profileId}
                   onClick={() => void opts.onAction?.(person)}
-                  className={`shrink-0 min-h-9 px-3 rounded-full text-xs font-semibold border ${shellBorder} ${textHeading} disabled:opacity-60`}
+                  className={`shrink-0 min-h-10 px-4 rounded-full text-sm font-semibold border ${shellBorder} ${textHeading} disabled:opacity-60`}
                 >
                   {opts.actionLabel}
                 </button>
@@ -757,6 +1048,33 @@ export function MatchesPage() {
               timeKey: 'blockedAt',
               actionLabel: 'Unblock',
               onAction: unblock,
+            },
+          )}
+        </div>
+      );
+    }
+    if (safetyView === 'hidden') {
+      return (
+        <div className="space-y-3">
+          <button type="button" onClick={() => setSafetyView(null)} className={`text-sm font-semibold inline-flex items-center gap-1 ${textBrand}`}>
+            <X className="w-4 h-4" /> Back to Matches
+          </button>
+          <h2 className={`text-lg font-semibold ${textHeading}`}>Hidden profiles</h2>
+          {renderSimpleList(
+            hiddenItems.map((item) => ({
+              ...item,
+              name: item.fullName,
+              photo: item.photoUrl,
+              viewedAt: item.updatedAt || item.createdAt,
+            })),
+            'No hidden profiles',
+            'Profiles you hide in Discover land here.',
+            {
+              forcePhoto: true,
+              source: 'matches-hidden',
+              timeKey: 'viewedAt',
+              actionLabel: 'Unhide',
+              onAction: (person) => unhide(person),
             },
           )}
         </div>
@@ -796,71 +1114,11 @@ export function MatchesPage() {
     }
     if (tab === 'overview') return renderOverview();
     if (tab === 'pending') return renderPending();
+    if (tab === 'sent') return renderSent();
     if (tab === 'viewed') return renderViewed();
-    if (tab === 'shortlisted') {
-      if (!shortlisted.length) {
-        return <EmptyState title="No shortlisted profiles" body="Save people from Discover or Today’s pick to review later." />;
-      }
-      return (
-        <div className="space-y-3">
-          {shortlisted.map((person) => {
-            const interestAlready = hasSentInterest(person);
-            return (
-              <div key={person.profileId} className={`rounded-2xl border ${shellBorder} ${surface} p-3.5 space-y-3`}>
-                <button
-                  type="button"
-                  className="w-full flex items-start gap-3 text-left"
-                  onClick={() => openProfile(person.profileId, person.name, shortlisted, 'matches-shortlisted')}
-                >
-                  <Avatar photo={person.photo} name={person.name} showPhoto={canShowPhoto({ ...person, shortlisted: true })} />
-                  <PersonMeta person={person} time={formatRelativeTime(person.shortlistedAt)} />
-                </button>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={busyId === person.profileId}
-                    onClick={() => toggleInterest(person)}
-                    className={`flex-1 min-h-10 rounded-full text-sm font-semibold disabled:opacity-60 ${
-                      interestAlready
-                        ? `border ${shellBorder} ${textBrand}`
-                        : 'text-white'
-                    }`}
-                    style={interestAlready ? undefined : { background: PRIMARY_BTN }}
-                  >
-                    {interestAlready ? 'Withdraw interest' : 'Send interest'}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busyId === person.profileId}
-                    onClick={() => void removeShortlist(person)}
-                    className={`min-h-10 px-3 rounded-full text-sm font-semibold border ${shellBorder} ${textHeading} disabled:opacity-60`}
-                  >
-                    Remove
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      );
-    }
-    return renderSimpleList(
-      hiddenItems.map((item) => ({
-        ...item,
-        name: item.fullName,
-        photo: item.photoUrl,
-        viewedAt: item.updatedAt || item.createdAt,
-      })),
-      'No hidden profiles',
-      'Profiles you hide in Discover land here.',
-      {
-        forcePhoto: true,
-        source: 'matches-hidden',
-        timeKey: 'viewedAt',
-        actionLabel: 'Unhide',
-        onAction: (person) => unhide(person),
-      },
-    );
+    if (tab === 'matches') return renderMyMatches();
+    if (tab === 'shortlisted') return renderShortlisted();
+    return null;
   })();
 
   return (
@@ -899,6 +1157,17 @@ export function MatchesPage() {
                         className={`w-full flex items-center gap-2.5 px-3.5 py-3.5 text-left text-[15px] font-medium ${textHeading} ${hoverRow}`}
                         onClick={() => {
                           setMenuOpen(false);
+                          setSafetyView('hidden');
+                        }}
+                      >
+                        <EyeOff className={`w-4 h-4 ${textMuted}`} />
+                        Hidden profiles
+                      </button>
+                      <button
+                        type="button"
+                        className={`w-full flex items-center gap-2.5 px-3.5 py-3.5 text-left text-[15px] font-medium ${textHeading} ${hoverRow}`}
+                        onClick={() => {
+                          setMenuOpen(false);
                           setSafetyView('blocked');
                         }}
                       >
@@ -923,36 +1192,60 @@ export function MatchesPage() {
             </div>
 
             {!safetyView ? (
-              <div className="mt-3.5 pt-1.5 flex flex-nowrap items-center gap-1.5 overflow-visible">
-                {TABS.map((item) => {
-                  const active = tab === item.id;
-                  const badge = item.id === 'overview' ? 0 : counts[item.id] || 0;
-                  const iconOnly = !item.label;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setTab(item.id)}
-                      aria-label={item.ariaLabel}
-                      className={`relative min-h-[34px] rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1 border transition-colors shrink-0 ${
-                        iconOnly ? 'w-[34px] px-0' : 'pl-2.5 pr-3'
-                      } ${
-                        active
-                          ? 'text-white border-transparent'
-                          : `${textHeading} border ${shellBorder} ${innerWell}`
-                      }`}
-                      style={active ? { background: PRIMARY_BTN } : undefined}
-                    >
-                      <item.Icon className="w-3.5 h-3.5 shrink-0 opacity-90" strokeWidth={2} />
-                      {item.label ? <span>{item.label}</span> : null}
-                      {badge > 0 ? (
-                        <span className="absolute -top-1.5 -right-1.5 min-w-[1.15rem] h-[1.15rem] px-1 rounded-full text-[10px] font-bold text-white bg-[#EF4444] inline-flex items-center justify-center leading-none shadow-sm">
-                          {badge > 99 ? '99+' : badge}
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })}
+              <div className="mt-3.5 flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
+                  {PINNED_TABS.map((item) => {
+                    const active = tab === item.id;
+                    const badge = item.id === 'shortlisted' ? counts.shortlisted : 0;
+                    const countSuffix = badge > 0 ? ` (${badge > 99 ? '99+' : badge})` : '';
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setTab(item.id)}
+                        aria-label={`${item.ariaLabel}${countSuffix}`}
+                        className={pinnedTabClass(active)}
+                        style={active ? { background: PRIMARY_BTN } : undefined}
+                      >
+                        <item.Icon className="w-5 h-5 shrink-0 opacity-90" strokeWidth={2} />
+                        {badge > 0 ? (
+                          <span className="absolute -top-1 -right-1 min-w-[1.25rem] h-[1.25rem] px-1 rounded-full text-[11px] font-bold text-white bg-[#EF4444] inline-flex items-center justify-center leading-none shadow-sm">
+                            {badge > 99 ? '99+' : badge}
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="relative flex-1 min-w-0">
+                  <div
+                    className="flex items-center gap-2 overflow-x-auto py-1 pr-1 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    style={{ WebkitOverflowScrolling: 'touch' }}
+                  >
+                    {FILTER_TABS.map((item) => {
+                      const active = tab === item.id;
+                      const badge = counts[item.id] || 0;
+                      const countSuffix = badge > 0 ? ` (${badge > 99 ? '99+' : badge})` : '';
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setTab(item.id)}
+                          aria-label={`${item.ariaLabel}${countSuffix}`}
+                          className={`${filterTabClass(active)} snap-start`}
+                          style={active ? { background: PRIMARY_BTN } : undefined}
+                        >
+                          {item.label}
+                          {countSuffix}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div
+                    className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#F7F3EE] dark:from-[#0f1118] to-transparent"
+                    aria-hidden
+                  />
+                </div>
               </div>
             ) : null}
           </div>

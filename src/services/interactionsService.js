@@ -14,3 +14,8 @@ export async function getPendingInterests() {
   const res = await api.get('/interactions/pending');
   return res.data;
 }
+
+export async function getMyMatches() {
+  const res = await api.get('/interactions/matches');
+  return res.data;
+}

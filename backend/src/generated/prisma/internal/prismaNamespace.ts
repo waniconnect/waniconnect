@@ -402,6 +402,7 @@ export const ModelName = {
   ProfileAddress: 'ProfileAddress',
   ProfileInvite: 'ProfileInvite',
   ProfileInteraction: 'ProfileInteraction',
+  ProfileMatch: 'ProfileMatch',
   Notification: 'Notification',
   PushSubscription: 'PushSubscription',
   ChatConversation: 'ChatConversation',
@@ -444,7 +445,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "searchFilterPreset" | "userSettings" | "profile" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission"
+    modelProps: "user" | "searchFilterPreset" | "userSettings" | "profile" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "profileMatch" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1777,6 +1778,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ProfileInteractionCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProfileInteractionCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProfileMatch: {
+      payload: Prisma.$ProfileMatchPayload<ExtArgs>
+      fields: Prisma.ProfileMatchFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProfileMatchFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileMatchPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProfileMatchFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileMatchPayload>
+        }
+        findFirst: {
+          args: Prisma.ProfileMatchFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileMatchPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProfileMatchFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileMatchPayload>
+        }
+        findMany: {
+          args: Prisma.ProfileMatchFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileMatchPayload>[]
+        }
+        create: {
+          args: Prisma.ProfileMatchCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileMatchPayload>
+        }
+        createMany: {
+          args: Prisma.ProfileMatchCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProfileMatchCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileMatchPayload>[]
+        }
+        delete: {
+          args: Prisma.ProfileMatchDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileMatchPayload>
+        }
+        update: {
+          args: Prisma.ProfileMatchUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileMatchPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProfileMatchDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProfileMatchUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProfileMatchUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileMatchPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProfileMatchUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileMatchPayload>
+        }
+        aggregate: {
+          args: Prisma.ProfileMatchAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProfileMatch>
+        }
+        groupBy: {
+          args: Prisma.ProfileMatchGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProfileMatchGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProfileMatchCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProfileMatchCountAggregateOutputType> | number
         }
       }
     }
@@ -4306,6 +4381,19 @@ export const ProfileInteractionScalarFieldEnum = {
 export type ProfileInteractionScalarFieldEnum = (typeof ProfileInteractionScalarFieldEnum)[keyof typeof ProfileInteractionScalarFieldEnum]
 
 
+export const ProfileMatchScalarFieldEnum = {
+  id: 'id',
+  profileLowId: 'profileLowId',
+  profileHighId: 'profileHighId',
+  matchedAt: 'matchedAt',
+  matchedByUserId: 'matchedByUserId',
+  endedAt: 'endedAt',
+  endedByUserId: 'endedByUserId'
+} as const
+
+export type ProfileMatchScalarFieldEnum = (typeof ProfileMatchScalarFieldEnum)[keyof typeof ProfileMatchScalarFieldEnum]
+
+
 export const NotificationScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -5336,6 +5424,7 @@ export type GlobalOmitConfig = {
   profileAddress?: Prisma.ProfileAddressOmit
   profileInvite?: Prisma.ProfileInviteOmit
   profileInteraction?: Prisma.ProfileInteractionOmit
+  profileMatch?: Prisma.ProfileMatchOmit
   notification?: Prisma.NotificationOmit
   pushSubscription?: Prisma.PushSubscriptionOmit
   chatConversation?: Prisma.ChatConversationOmit

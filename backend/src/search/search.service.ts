@@ -28,6 +28,19 @@ import {
 import { computeCompatibilityOverall } from './compatibility.util';
 import { normalizeCandidateFullName } from '../interactions/interaction-identity.util';
 
+const EDUCATION_RANK: Record<string, number> = {
+	'10th (ssc)': 1,
+	'12th (hsc)': 2,
+	diploma: 3,
+	"bachelor's (pursuing)": 4,
+	"bachelor's (completed)": 5,
+	'professional (ca / cs / mbbs / llb / b.ed)': 6,
+	"master's (pursuing)": 6,
+	"master's (completed)": 7,
+	'phd (pursuing)': 8,
+	'phd (completed)': 9,
+};
+
 function getOppositeGender(gender?: string | null): string | null {
 	if (!gender) {
 		return null;
@@ -52,12 +65,32 @@ export class SearchService {
 		const page = query.page ?? 1;
 		const limit = query.limit ?? 50;
 		const skip = (page - 1) * limit;
+		const forYou = query.mode === 'forYou';
 
 		const viewerProfile = await this.findViewerProfile(actor);
 		const viewerProfileId = viewerProfile?.id ?? null;
 		const blockedProfileIds = await this.getBlockedProfileIds(actor.userId);
 
-		const where = this.buildWhere(query, viewerProfileId, viewerProfile?.candidateGender, blockedProfileIds);
+		if (forYou && !this.hasPartnerFitCriteria(viewerProfile)) {
+			return {
+				items: [],
+				total: 0,
+				page,
+				limit,
+				mode: 'forYou',
+			};
+		}
+
+		const effectiveQuery = forYou
+			? this.buildForYouSearchQuery(viewerProfile, query)
+			: query;
+
+		const where = this.buildWhere(
+			effectiveQuery,
+			viewerProfileId,
+			viewerProfile?.candidateGender,
+			blockedProfileIds,
+		);
 
 		const rows = await this.prisma.profile.findMany({
 			where,
@@ -87,7 +120,11 @@ export class SearchService {
 			},
 		});
 
-		const postFiltered = rows.filter((p) => this.passPostFilters(p, query));
+		const postFiltered = rows.filter((p) => {
+			if (!this.passPostFilters(p, effectiveQuery)) return false;
+			if (forYou && !this.passPartnerFitPrefs(p, viewerProfile)) return false;
+			return true;
+		});
 		const deduped = await this.filterShadowedCreatorProfiles(postFiltered);
 		const interactionState = await this.getInteractionState(
 			actor.userId,
@@ -196,7 +233,11 @@ export class SearchService {
 			};
 		});
 
-		mapped.sort((a, b) => this.sortRows(a, b, query.sort || 'compatibility_desc'));
+		if (forYou) {
+			mapped.sort((a, b) => this.sortForYouRows(a, b));
+		} else {
+			mapped.sort((a, b) => this.sortRows(a, b, effectiveQuery.sort || 'compatibility_desc'));
+		}
 
 		const total = mapped.length;
 		const paged = mapped.slice(skip, skip + limit);
@@ -206,6 +247,7 @@ export class SearchService {
 			total,
 			page,
 			limit,
+			mode: forYou ? 'forYou' : 'discover',
 		};
 	}
 
@@ -409,9 +451,238 @@ export class SearchService {
 	async getMatches(actor: AuthenticatedUser, query: SearchQueryDto) {
 		return this.search(actor, {
 			...query,
+			mode: query.mode ?? 'forYou',
 			sort: query.sort ?? 'compatibility_desc',
 			limit: query.limit ?? 20,
 		});
+	}
+
+	/** Partner-pref recommendation query — ignores Discover session filter chips. */
+	private buildForYouSearchQuery(
+		viewer: {
+			prefAgeMin?: number | null;
+			prefAgeMax?: number | null;
+			prefHeightMin?: string | null;
+			prefHeightMax?: string | null;
+			prefMaritalStatuses?: string[];
+			prefEducationLevels?: string[];
+			prefLocations?: string[];
+		} | null,
+		query: SearchQueryDto,
+	): SearchQueryDto {
+		const marital = Array.isArray(viewer?.prefMaritalStatuses)
+			? viewer.prefMaritalStatuses.filter(Boolean)
+			: [];
+		const education = Array.isArray(viewer?.prefEducationLevels)
+			? viewer.prefEducationLevels.filter(Boolean)
+			: [];
+		const locations = Array.isArray(viewer?.prefLocations)
+			? viewer.prefLocations.filter(Boolean)
+			: [];
+		const heightMin = this.heightToCm(viewer?.prefHeightMin ?? null);
+		const heightMax = this.heightToCm(viewer?.prefHeightMax ?? null);
+
+		return {
+			page: query.page,
+			limit: query.limit ?? 100,
+			sort: 'compatibility_desc',
+			mode: 'forYou',
+			ageMin: viewer?.prefAgeMin ?? undefined,
+			ageMax: viewer?.prefAgeMax ?? undefined,
+			heightMin: heightMin ?? undefined,
+			heightMax: heightMax ?? undefined,
+			marital: marital.length ? marital.join(',') : undefined,
+			education: education.length ? education.join(',') : undefined,
+			locations: locations.length ? locations.join(',') : undefined,
+		};
+	}
+
+	private hasPartnerFitCriteria(viewer: {
+		prefAgeMin?: number | null;
+		prefAgeMax?: number | null;
+		prefHeightMin?: string | null;
+		prefHeightMax?: string | null;
+		prefIncomeMinLpa?: number | null;
+		prefMaritalStatuses?: string[];
+		prefEducationLevels?: string[];
+		prefLocations?: string[];
+	} | null): boolean {
+		if (!viewer) return false;
+		if (viewer.prefAgeMin != null || viewer.prefAgeMax != null) return true;
+		if (viewer.prefHeightMin || viewer.prefHeightMax) return true;
+		if (viewer.prefIncomeMinLpa != null) return true;
+		if (Array.isArray(viewer.prefMaritalStatuses) && viewer.prefMaritalStatuses.length) return true;
+		if (Array.isArray(viewer.prefEducationLevels) && viewer.prefEducationLevels.length) return true;
+		if (Array.isArray(viewer.prefLocations) && viewer.prefLocations.length) return true;
+		return false;
+	}
+
+	private passPartnerFitPrefs(
+		profile: {
+			candidateDateOfBirth: Date | null;
+			height: string | null;
+			annualIncome: string | null;
+			maritalStatus: string | null;
+			currentCity?: string | null;
+			currentCityOther?: string | null;
+			currentState?: string | null;
+			currentStateOther?: string | null;
+			workCity?: string | null;
+			workCityOther?: string | null;
+			workState?: string | null;
+			workStateOther?: string | null;
+			nativePlace?: string | null;
+			educations?: Array<{ level?: string | null; degreeType?: string | null }>;
+		},
+		viewer: {
+			prefAgeMin?: number | null;
+			prefAgeMax?: number | null;
+			prefHeightMin?: string | null;
+			prefHeightMax?: string | null;
+			prefIncomeMinLpa?: number | null;
+			prefMaritalStatuses?: string[];
+			prefEducationLevels?: string[];
+			prefLocations?: string[];
+		} | null,
+	): boolean {
+		if (!this.hasPartnerFitCriteria(viewer)) return false;
+
+		const age = this.calcAge(profile.candidateDateOfBirth);
+		if (viewer!.prefAgeMin != null || viewer!.prefAgeMax != null) {
+			if (age == null) return false;
+			if (viewer!.prefAgeMin != null && age < viewer!.prefAgeMin) return false;
+			if (viewer!.prefAgeMax != null && age > viewer!.prefAgeMax) return false;
+		}
+
+		if (viewer!.prefHeightMin || viewer!.prefHeightMax) {
+			const h = this.heightToCm(profile.height);
+			const min = this.heightToCm(viewer!.prefHeightMin ?? null);
+			const max = this.heightToCm(viewer!.prefHeightMax ?? null);
+			if (h == null) return false;
+			if (min != null && h < min) return false;
+			if (max != null && h > max) return false;
+		}
+
+		if (viewer!.prefIncomeMinLpa != null) {
+			const lpa = this.incomeToLpa(profile.annualIncome);
+			if (lpa == null || lpa < Number(viewer!.prefIncomeMinLpa)) return false;
+		}
+
+		if (Array.isArray(viewer!.prefMaritalStatuses) && viewer!.prefMaritalStatuses.length) {
+			const allowed = new Set(viewer!.prefMaritalStatuses.map((s) => s.trim().toLowerCase()));
+			const actual = String(profile.maritalStatus || '').trim().toLowerCase();
+			if (!actual || !allowed.has(actual)) return false;
+		}
+
+		if (Array.isArray(viewer!.prefEducationLevels) && viewer!.prefEducationLevels.length) {
+			const eduRank = this.highestEducationRank(profile.educations || []);
+			const preferredRanks = viewer!.prefEducationLevels
+				.map((l) => EDUCATION_RANK[l.trim().toLowerCase()])
+				.filter((r): r is number => r != null);
+			const exact = new Set(viewer!.prefEducationLevels.map((l) => l.trim().toLowerCase()));
+			const labels = (profile.educations || [])
+				.map((e) => String(e.level || e.degreeType || '').trim().toLowerCase())
+				.filter(Boolean);
+			const hasExact = labels.some((l) => exact.has(l));
+			const minPref = preferredRanks.length ? Math.min(...preferredRanks) : null;
+			const ok = hasExact || (minPref != null && eduRank != null && eduRank >= minPref);
+			if (!ok) return false;
+		}
+
+		if (Array.isArray(viewer!.prefLocations) && viewer!.prefLocations.length) {
+			const haystack = [
+				profile.currentCity,
+				profile.currentCityOther,
+				profile.currentState,
+				profile.currentStateOther,
+				profile.workCity,
+				profile.workCityOther,
+				profile.workState,
+				profile.workStateOther,
+				profile.nativePlace,
+			]
+				.map((v) => String(v || '').trim().toLowerCase())
+				.filter(Boolean)
+				.join(' | ');
+			if (!haystack) return false;
+			const ok = viewer!.prefLocations.some((loc) => {
+				const needle = String(loc || '').trim().toLowerCase();
+				return needle && haystack.includes(needle);
+			});
+			if (!ok) return false;
+		}
+
+		return true;
+	}
+
+	private sortForYouRows(
+		a: {
+			compatibility: number | null;
+			verified?: boolean;
+			interestReceived?: boolean;
+			interestSent?: boolean;
+			shortlisted?: boolean;
+			lastSeenAt?: Date | string | null;
+			name: string;
+		},
+		b: {
+			compatibility: number | null;
+			verified?: boolean;
+			interestReceived?: boolean;
+			interestSent?: boolean;
+			shortlisted?: boolean;
+			lastSeenAt?: Date | string | null;
+			name: string;
+		},
+	): number {
+		const diff = this.scoreForYou(b) - this.scoreForYou(a);
+		if (diff !== 0) return diff;
+		return String(a.name || '').localeCompare(String(b.name || ''));
+	}
+
+	private scoreForYou(row: {
+		compatibility: number | null;
+		verified?: boolean;
+		interestReceived?: boolean;
+		interestSent?: boolean;
+		shortlisted?: boolean;
+		lastSeenAt?: Date | string | null;
+	}): number {
+		let score = (Number(row.compatibility) || 0) * 3.2;
+		if (row.verified) score += 45;
+		if (row.interestReceived && !row.interestSent) score += 90;
+		if (!row.interestSent) score += 18;
+		if (row.shortlisted) score += 8;
+		if (row.lastSeenAt) {
+			const days = (Date.now() - new Date(row.lastSeenAt).getTime()) / (1000 * 60 * 60 * 24);
+			if (days < 1) score += 22;
+			else if (days < 7) score += 12;
+			else if (days < 21) score += 5;
+		}
+		return score;
+	}
+
+	private incomeToLpa(rawIncome: string | null | undefined): number | null {
+		const raw = String(rawIncome ?? '').trim();
+		if (!raw) return null;
+		const lower = raw.toLowerCase().replace(/,/g, '');
+		const numeric = Number(lower.match(/-?\d+(?:\.\d+)?/)?.[0]);
+		if (!Number.isFinite(numeric)) return null;
+		const markedAsLpa = /\blpa\b|\blakh\b|\blac\b|\blacs\b|\blakhs\b/i.test(lower);
+		const absoluteRupees = !markedAsLpa && Math.abs(numeric) >= 1000;
+		return absoluteRupees ? numeric / 100_000 : numeric;
+	}
+
+	private highestEducationRank(
+		educations: Array<{ level?: string | null; degreeType?: string | null }>,
+	): number | null {
+		let best: number | null = null;
+		for (const edu of educations) {
+			const level = String(edu?.level || edu?.degreeType || '').trim().toLowerCase();
+			const rank = EDUCATION_RANK[level];
+			if (rank != null && (best == null || rank > best)) best = rank;
+		}
+		return best;
 	}
 
 	private async findViewerProfile(actor: AuthenticatedUser) {

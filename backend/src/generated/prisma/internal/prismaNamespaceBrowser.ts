@@ -69,6 +69,7 @@ export const ModelName = {
   ProfileAddress: 'ProfileAddress',
   ProfileInvite: 'ProfileInvite',
   ProfileInteraction: 'ProfileInteraction',
+  ProfileMatch: 'ProfileMatch',
   Notification: 'Notification',
   PushSubscription: 'PushSubscription',
   ChatConversation: 'ChatConversation',
@@ -601,6 +602,19 @@ export const ProfileInteractionScalarFieldEnum = {
 } as const
 
 export type ProfileInteractionScalarFieldEnum = (typeof ProfileInteractionScalarFieldEnum)[keyof typeof ProfileInteractionScalarFieldEnum]
+
+
+export const ProfileMatchScalarFieldEnum = {
+  id: 'id',
+  profileLowId: 'profileLowId',
+  profileHighId: 'profileHighId',
+  matchedAt: 'matchedAt',
+  matchedByUserId: 'matchedByUserId',
+  endedAt: 'endedAt',
+  endedByUserId: 'endedByUserId'
+} as const
+
+export type ProfileMatchScalarFieldEnum = (typeof ProfileMatchScalarFieldEnum)[keyof typeof ProfileMatchScalarFieldEnum]
 
 
 export const NotificationScalarFieldEnum = {

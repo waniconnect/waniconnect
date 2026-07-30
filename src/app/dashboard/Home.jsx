@@ -5,7 +5,7 @@ import {
   ChevronRight, X, Lock, Briefcase, Sparkles, MapPin,
   BadgeCheck, Heart, Check, Handshake, Users, Ruler, ShieldAlert,
   Camera, UserRound, ShieldCheck, Send,
-  Eye, Star, MessageCircle, Lightbulb, TrendingUp,
+  Lightbulb, TrendingUp,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
@@ -163,35 +163,6 @@ const DAILY_TIPS = [
     body: 'Send a short, respectful interest note when you open a conversation.',
   },
 ];
-
-function activityIconMeta(kind) {
-  switch (kind) {
-    case 'viewed':
-      return { Icon: Eye, tone: 'bg-[#EDE9FE] text-[#6D28D9] dark:bg-[#2a2440] dark:text-[#C4B5FD]' };
-    case 'interest':
-      return { Icon: Heart, tone: 'bg-[#FCE7F3] text-[#BE185D] dark:bg-[#3a1f2e] dark:text-[#F9A8D4]' };
-    case 'accepted':
-      return { Icon: MessageCircle, tone: 'bg-[#DCFCE7] text-[#15803D] dark:bg-[#1e2f28] dark:text-[#86EFAC]' };
-    case 'shortlisted':
-      return { Icon: Star, tone: 'bg-[#FEF3C7] text-[#B45309] dark:bg-[#3a2f1a] dark:text-[#FCD34D]' };
-    case 'verified':
-      return { Icon: BadgeCheck, tone: 'bg-[#DCFCE7] text-[#15803D] dark:bg-[#1e2f28] dark:text-[#86EFAC]' };
-    case 'updated':
-      return { Icon: Check, tone: 'bg-[#E0F2FE] text-[#0369A1] dark:bg-[#1a2a38] dark:text-[#7DD3FC]' };
-    default:
-      return { Icon: Sparkles, tone: 'bg-[#FDF8F3] text-[#6B1428] dark:bg-[#252a3f] dark:text-[#E8D5A3]' };
-  }
-}
-
-function inferActivityKind(text = '') {
-  const value = String(text).toLowerCase();
-  if (value.includes('viewed')) return 'viewed';
-  if (value.includes('shortlist')) return 'shortlisted';
-  if (value.includes('interest') || value.includes('invite')) return 'interest';
-  if (value.includes('verified')) return 'verified';
-  if (value.includes('updated') || value.includes('liked')) return 'updated';
-  return 'default';
-}
 
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
 
@@ -660,74 +631,6 @@ export function HomeScreen() {
   ];
   const journeyNextIndex = journeySteps.findIndex((step) => !step.done);
   const showJourney = journeyNextIndex !== -1;
-
-  const recentActivities = useMemo(() => {
-    const items = [];
-    if (interestRequests[0]) {
-      items.push({
-        key: `interest-${interestRequests[0].profileId}`,
-        kind: 'interest',
-        text: t('home.activity.receivedInterest', {
-          name: interestRequests[0].name,
-          defaultValue: `New interest received from ${interestRequests[0].name}`,
-        }),
-        time: t('home.activity.recently', { defaultValue: 'Recently' }),
-        onClick: () => setSheet('pending'),
-      });
-    }
-    if (acceptedRequests[0] && role === 'CANDIDATE') {
-      items.push({
-        key: `accepted-${acceptedRequests[0].profileId}`,
-        kind: 'accepted',
-        text: t('home.activity.readyChat', {
-          name: acceptedRequests[0].name,
-          defaultValue: `Interest accepted — you can chat with ${acceptedRequests[0].name}`,
-        }),
-        time: t('home.activity.recently', { defaultValue: 'Recently' }),
-        onClick: () => navigate(`/chat/${acceptedRequests[0].profileId}`),
-      });
-    }
-    if (profileVisitors[0]) {
-      items.push({
-        key: `visitor-${profileVisitors[0].profileId}`,
-        kind: 'viewed',
-        text: t('home.activity.viewedYou', {
-          name: profileVisitors[0].name,
-          defaultValue: `${profileVisitors[0].name} viewed your profile`,
-        }),
-        time: formatViewedAt(profileVisitors[0].viewedAt || profileVisitors[0].lastViewedAt, t),
-        onClick: () => openProfile(profileVisitors[0].profileId, profileVisitors[0].name, profileVisitors, 'home-visitors'),
-      });
-    }
-    if (shortlistedProfiles[0]) {
-      items.push({
-        key: `shortlist-${shortlistedProfiles[0].profileId}`,
-        kind: 'shortlisted',
-        text: t('home.activity.youShortlisted', {
-          name: shortlistedProfiles[0].name,
-          defaultValue: `You shortlisted ${shortlistedProfiles[0].name}`,
-        }),
-        time: t('home.activity.recently', { defaultValue: 'Recently' }),
-        onClick: () => setSheet('shortlisted'),
-      });
-    }
-    const apiActivities = (Array.isArray(dashboard?.activities) ? dashboard.activities : [])
-      .filter((item) => item?.text && !/start liking or shortlisting/i.test(String(item.text)))
-      .slice(0, 5)
-      .map((item, index) => ({
-        key: `api-${index}-${item.text}`,
-        kind: inferActivityKind(item.text),
-        text: item.text,
-        time: item.time || t('home.activity.recently', { defaultValue: 'Recently' }),
-        onClick: null,
-      }));
-    for (const item of apiActivities) {
-      if (items.length >= 5) break;
-      if (items.some((existing) => existing.text === item.text)) continue;
-      items.push(item);
-    }
-    return items.slice(0, 5);
-  }, [dashboard, interestRequests, acceptedRequests, profileVisitors, shortlistedProfiles, role, navigate, openProfile, t]);
 
   const visitorsPageSize = 8;
   const totalVisitorsPages = Math.max(1, Math.ceil(profileVisitors.length / visitorsPageSize));
@@ -1396,54 +1299,6 @@ export function HomeScreen() {
             </div>
               </div>
             </section>
-
-            {recentActivities.length > 0 ? (
-              <section className="space-y-2">
-                <div className="flex items-center justify-between px-0.5">
-                  <h2 className={`text-sm font-semibold ${textHeading}`}>
-                    {t('home.activity.title', { defaultValue: 'Recent activity' })}
-                  </h2>
-                    </div>
-                <div className={`rounded-2xl border ${shellBorder} bg-white dark:bg-[#1c1f2e] px-3.5 py-2`}>
-                  {recentActivities.map((item, index) => {
-                    const { Icon, tone } = activityIconMeta(item.kind);
-                    const row = (
-                      <>
-                        <span className="relative shrink-0 flex flex-col items-center">
-                          <span className={`w-8 h-8 rounded-full inline-flex items-center justify-center ${tone}`}>
-                            <Icon className="w-3.5 h-3.5" />
-                          </span>
-                          {index < recentActivities.length - 1 ? (
-                            <span className="w-px flex-1 min-h-[12px] mt-1 bg-[#E8DDD4] dark:bg-[#2d3148]" aria-hidden />
-                          ) : null}
-                        </span>
-                        <div className="min-w-0 flex-1 pb-3.5 pt-1">
-                          <p className={`text-sm leading-snug ${textHeading}`}>{item.text}</p>
-                          <p className={`text-[11px] mt-0.5 ${textBody}`}>{item.time}</p>
-                  </div>
-                      </>
-                    );
-                    if (item.onClick) {
-                      return (
-                    <button
-                          key={item.key}
-                      type="button"
-                          onClick={item.onClick}
-                          className={`w-full flex items-stretch gap-3 text-left rounded-xl ${hoverRow}`}
-                    >
-                          {row}
-                    </button>
-                      );
-                    }
-                      return (
-                      <div key={item.key} className="flex items-stretch gap-3">
-                        {row}
-                        </div>
-                      );
-                    })}
-                  </div>
-              </section>
-            ) : null}
 
             <div className="sm:hidden flex items-center justify-center pb-3 pt-1">
               <LanguageToggle />

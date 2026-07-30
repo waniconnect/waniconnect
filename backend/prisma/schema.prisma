@@ -500,6 +500,8 @@ model Profile {
   relatives             ProfileRelative[]
   addresses             ProfileAddress[]
   interactions          ProfileInteraction[]
+  matchesAsLow          ProfileMatch[]       @relation("MatchProfileLow")
+  matchesAsHigh         ProfileMatch[]       @relation("MatchProfileHigh")
   actorNotifications    Notification[]       @relation("ActorProfileNotifications")
   targetNotifications   Notification[]       @relation("TargetProfileNotifications")
   reportedBy            ProfileReport[]      @relation("ProfileReportsTarget")
@@ -858,6 +860,24 @@ model ProfileInteraction {
   @@index([actorUserId, type, updatedAt])
   @@index([targetProfileId, type])
   @@map("profile_interactions")
+}
+
+/// Mutual interest acceptance (both sides sent INTEREST). Canonical pair ordered by profile id.
+model ProfileMatch {
+  id              String    @id @default(cuid())
+  profileLowId    String
+  profileLow      Profile   @relation("MatchProfileLow", fields: [profileLowId], references: [id], onDelete: Cascade)
+  profileHighId   String
+  profileHigh     Profile   @relation("MatchProfileHigh", fields: [profileHighId], references: [id], onDelete: Cascade)
+  matchedAt       DateTime  @default(now())
+  matchedByUserId String?
+  endedAt         DateTime?
+  endedByUserId   String?
+
+  @@unique([profileLowId, profileHighId])
+  @@index([profileLowId, endedAt])
+  @@index([profileHighId, endedAt])
+  @@map("profile_matches")
 }
 
 model Notification {

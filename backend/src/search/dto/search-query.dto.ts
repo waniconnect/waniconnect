@@ -5,6 +5,11 @@ import { SEARCH_INCOME_RANGE_VALUES, SEARCH_SORT_VALUES } from '../search.consta
 export class SearchQueryDto {
   @IsOptional() @IsString() q?: string;
 
+  /** discover = browse (+ optional session filters). forYou = partner-pref recommendations. */
+  @IsOptional()
+  @IsIn(['discover', 'forYou'])
+  mode?: 'discover' | 'forYou';
+
   /** Lives or works in (CSV free text). Matches current + work city. */
   @IsOptional() @IsString() locations?: string;
   /** Invitation / contact address city (CSV free text). Matches profile addresses. */
