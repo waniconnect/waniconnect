@@ -1,206 +1,240 @@
 import { useNavigate } from 'react-router';
-import { ArrowLeft } from 'lucide-react';
+import {
+  LEGAL_APP_NAME,
+  LEGAL_LEGAL_EMAIL,
+  LEGAL_SUPPORT_EMAIL,
+  LegalDocShell,
+  LegalLi,
+  LegalP,
+  LegalSection,
+  legalLinkClass,
+  legalTextBrand,
+  legalTextHeading,
+} from './legalShared';
 
-const LAST_UPDATED = 'July 29, 2026';
-const APP_NAME = 'Wani Connect';
-const CONTACT_EMAIL = 'legal@waniconnect.in';
-
-const shellBorder = 'border-[#E8DDD4] dark:border-[#2d3148]';
-const surfaceCard = `bg-white dark:bg-[#1c1f2e] border ${shellBorder}`;
-const textHeading = 'text-[#4A0D1C] dark:text-[#e8e9f3]';
-const textBody = 'text-[#7A5C20] dark:text-[#8b8fa8]';
-const textMuted = 'text-[#6B7280] dark:text-[#9CA3AF]';
-const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
-const linkClass = `${textBrand} font-semibold hover:underline`;
-
-function Section({ title, children }) {
-  return (
-    <section className={`mb-8 last:mb-0 pb-8 last:pb-0 border-b last:border-b-0 ${shellBorder}`}>
-      <h2 className={`text-base sm:text-lg font-semibold ${textHeading} mb-3 tracking-tight`}>{title}</h2>
-      <div className={`space-y-3 text-[15px] sm:text-base ${textMuted} leading-relaxed`}>{children}</div>
-    </section>
-  );
-}
-
-function P({ children }) {
-  return <p>{children}</p>;
-}
-
-function Li({ children }) {
-  return (
-    <li className="flex gap-2.5">
-      <span className={`${textBrand} mt-1.5 flex-shrink-0 text-xs`}>●</span>
-      <span>{children}</span>
-    </li>
-  );
-}
-
+/**
+ * Consumer Terms (= Terms of Service for app store listings).
+ * Written for Indian matrimony PWA / future Play Store & App Store distribution,
+ * including a future single paid subscription plan.
+ */
 export function TermsScreen() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-[100dvh] bg-[#F7F3EE] dark:bg-[#141726]">
-      <header className="sticky top-0 z-10 border-b border-[#E8DDD4] dark:border-[#2d3148] bg-[#F7F3EE]/95 dark:bg-[#141726]/95 backdrop-blur-sm px-4 pt-[max(0.35rem,env(safe-area-inset-top))] pb-3 sm:px-6">
-        <div className="mx-auto flex w-full max-w-3xl items-center gap-3">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className={`flex items-center gap-1.5 min-h-[44px] min-w-[44px] justify-center rounded-full text-sm font-medium ${textBody} hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors`}
-            aria-label="Go back"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <div className="min-w-0">
-            <p className={`text-xs font-semibold uppercase tracking-wider ${textBody}`}>Legal</p>
-            <h1 className={`font-semibold text-[1.35rem] leading-tight ${textHeading}`}>Terms of Use</h1>
-          </div>
-        </div>
-      </header>
-
-      <main
-        className="mx-auto w-full max-w-3xl px-4 sm:px-6 py-6 sm:py-8"
-        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 2rem)' }}
-      >
-        <p className={`text-sm ${textMuted} mb-6`}>Last updated: {LAST_UPDATED}</p>
-
-        <div className={`${surfaceCard} rounded-[24px] p-5 sm:p-8 shadow-[0_4px_24px_rgba(0,0,0,0.04)] dark:shadow-none`}>
-          <Section title="1. Acceptance of Terms">
-            <P>
-              By registering or using {APP_NAME}, you agree to be bound by these Terms of Use (&quot;Terms&quot;). If you do
-              not agree, please do not access or use our platform.
-            </P>
-            <P>
-              These Terms constitute a legally binding agreement between you and {APP_NAME}. We reserve the right to
-              modify these Terms at any time, and continued use of the platform after changes constitutes acceptance.
-            </P>
-          </Section>
-
-          <Section title="2. Eligibility">
-            <P>To use {APP_NAME}, you must:</P>
-            <ul className="space-y-2 mt-1">
-              <Li>Be at least 18 years of age (21 for male users, as per Indian matrimonial law requirements).</Li>
-              <Li>Be legally eligible for marriage under the laws applicable to you.</Li>
-              <Li>Belong to or be creating a profile for someone belonging to the Wani community.</Li>
-              <Li>Provide accurate, truthful information during registration.</Li>
-              <Li>Not be impersonating another person or creating a false identity.</Li>
-            </ul>
-          </Section>
-
-          <Section title="3. Account Registration & Profile">
-            <P>You are responsible for maintaining the confidentiality of your account credentials. You agree to:</P>
-            <ul className="space-y-2 mt-1">
-              <Li>Provide accurate and up-to-date personal information.</Li>
-              <Li>Not share your login credentials with any third party.</Li>
-              <Li>Notify us immediately of any unauthorized access or breach of your account.</Li>
-              <Li>
-                Ensure all content (photos, text, information) you upload is truthful and does not violate any law.
-              </Li>
-            </ul>
-            <P className="mt-2">
-              Profiles created on behalf of another person (e.g., by a parent or guardian) must have the knowledge and
-              implied consent of the candidate.
-            </P>
-          </Section>
-
-          <Section title="4. Profile Ownership & RBAC">
-            <P>When a profile is created by a third party (parent, sibling, relative), two separate user accounts exist:</P>
-            <ul className="space-y-2 mt-1">
-              <Li>
-                <strong className={textHeading}>Profile Creator:</strong> Manages profile content and settings. Cannot
-                access the candidate&apos;s private chats or communications.
-              </Li>
-              <Li>
-                <strong className={textHeading}>Candidate:</strong> Invited via email after profile creation. Sets their
-                own login via email OTP verification. Has exclusive access to personal communications.
-              </Li>
-            </ul>
-            <P>Ownership can be transferred to the candidate at any time.</P>
-          </Section>
-
-          <Section title="5. Prohibited Conduct">
-            <P>You agree NOT to:</P>
-            <ul className="space-y-2 mt-1">
-              <Li>Post false, misleading, or fabricated information about yourself or others.</Li>
-              <Li>Harass, threaten, or abuse other users through any communication feature.</Li>
-              <Li>Use the platform for any commercial solicitation, spam, or advertising.</Li>
-              <Li>Upload obscene, defamatory, or sexually explicit content.</Li>
-              <Li>Attempt to scrape, harvest, or collect user data by automated means.</Li>
-              <Li>Use the platform to facilitate dowry demands or any form of coercion.</Li>
-              <Li>Create multiple accounts or impersonate any person or entity.</Li>
-            </ul>
-          </Section>
-
-          <Section title="6. Privacy & Data">
-            <P>
-              Your personal data is handled in accordance with our{' '}
-              <button type="button" onClick={() => navigate('/privacy')} className={linkClass}>
-                Privacy Policy
-              </button>
-              . By using {APP_NAME}, you consent to the collection and use of your data as described therein.
-            </P>
-          </Section>
-
-          <Section title="7. Free Service">
-            <P>
-              {APP_NAME} is currently offered as a free matrimony platform. Core features such as profile creation,
-              discovery, matching, and messaging are available without a paid subscription.
-            </P>
-            <P>
-              We may introduce optional paid features in the future. If that happens, we will update these Terms and
-              notify users before any charges apply.
-            </P>
-          </Section>
-
-          <Section title="8. Intellectual Property">
-            <P>
-              {APP_NAME} and its content, features, and functionality are owned by us and protected by applicable
-              intellectual property laws. You may not copy, reproduce, or distribute any part of the platform without
-              prior written permission.
-            </P>
-          </Section>
-
-          <Section title="9. Disclaimers">
-            <P>
-              {APP_NAME} is a platform that facilitates introductions between individuals. We do not guarantee
-              compatibility, marriage outcomes, or the accuracy of information provided by users. We strongly recommend
-              users conduct their own due diligence before proceeding with any match.
-            </P>
-          </Section>
-
-          <Section title="10. Termination">
-            <P>
-              We reserve the right to suspend or terminate your account at any time if you violate these Terms, without
-              prior notice. You may also delete your account at any time from Settings.
-            </P>
-            <P>
-              When you delete your account, your profile is hidden immediately and your login credentials are deactivated.
-              Some data may be retained for a limited period for security, fraud prevention, and legal compliance before
-              permanent removal.
-            </P>
-          </Section>
-
-          <Section title="11. Governing Law">
-            <P>
-              These Terms shall be governed by and construed in accordance with the laws of India. Any disputes shall be
-              subject to the exclusive jurisdiction of courts in Yavatmal, Maharashtra.
-            </P>
-          </Section>
-
-          <Section title="12. Contact Us">
-            <P>
-              For questions or concerns regarding these Terms, please contact us at:{' '}
-              <span className={`font-semibold ${textBrand}`}>{CONTACT_EMAIL}</span>
-            </P>
-          </Section>
-        </div>
-
-        <p className={`text-center text-sm ${textMuted} mt-8`}>
+    <LegalDocShell
+      title="Consumer Terms"
+      footer={(
+        <>
           Also read our{' '}
-          <button type="button" onClick={() => navigate('/privacy')} className={linkClass}>
+          <button type="button" onClick={() => navigate('/usage')} className={legalLinkClass}>
+            Usage Policy
+          </button>
+          {' '}and{' '}
+          <button type="button" onClick={() => navigate('/privacy')} className={legalLinkClass}>
             Privacy Policy
           </button>
-        </p>
-      </main>
-    </div>
+          .
+        </>
+      )}
+    >
+      <LegalSection title="1. Agreement">
+        <LegalP>
+          These Consumer Terms (&quot;Terms&quot;) are a binding agreement between you and {LEGAL_APP_NAME}
+          (&quot;we&quot;, &quot;us&quot;, &quot;our&quot;) for use of our website, progressive web app (PWA), and any
+          future mobile applications distributed through the Google Play Store, Apple App Store, or similar platforms
+          (together, the &quot;Service&quot;).
+        </LegalP>
+        <LegalP>
+          By creating an account, signing in, tapping Continue, or otherwise using the Service, you agree to these Terms,
+          our Usage Policy, and our Privacy Policy. If you do not agree, do not use the Service.
+        </LegalP>
+        <LegalP>
+          These Terms also serve as our Terms of Service for store listing and consumer-protection purposes.
+        </LegalP>
+      </LegalSection>
+
+      <LegalSection title="2. Who may use Wani Connect">
+        <LegalP>You may use the Service only if you:</LegalP>
+        <ul className="space-y-2 mt-1">
+          <LegalLi>Are at least 18 years old (and at least 21 if you are a male matrimony candidate, consistent with applicable Indian marriage-age norms we enforce on the platform).</LegalLi>
+          <LegalLi>Are legally competent to enter this agreement under the laws that apply to you.</LegalLi>
+          <LegalLi>Are registering for yourself, or creating/managing a profile for a consenting adult candidate (for example as a parent or relative).</LegalLi>
+          <LegalLi>Will provide accurate information and will not impersonate anyone.</LegalLi>
+        </ul>
+        <LegalP>
+          The Service is intended for genuine matrimonial introductions within the communities we support. It is not for
+          minors, dating of minors, or any illegal purpose.
+        </LegalP>
+      </LegalSection>
+
+      <LegalSection title="3. Accounts, creators, and candidates">
+        <LegalP>
+          You are responsible for your login credentials (email, WhatsApp number, password, and one-time codes) and for
+          activity on your account. Notify us promptly at {LEGAL_SUPPORT_EMAIL} if you suspect unauthorized access.
+        </LegalP>
+        <LegalP>
+          If you create a profile for someone else (&quot;Creator&quot;), you represent that you have authority and the
+          candidate&apos;s knowledge/consent to share their information. Creators manage profile content; private chat with
+          matches is reserved for the candidate account after they accept their invite and create their own login.
+        </LegalP>
+        <LegalP>
+          We may require identity or document verification (for example Aadhaar-related checks) for trust and safety.
+          Providing false documents or misusing verification is grounds for suspension.
+        </LegalP>
+      </LegalSection>
+
+      <LegalSection title="4. The Service is an introduction platform only">
+        <LegalP>
+          {LEGAL_APP_NAME} helps people discover and communicate for matrimonial purposes. We do not arrange marriages,
+          guarantee matches, compatibility, responses, or outcomes. Kundali or similar cultural scores (if shown) are
+          informational only and are not medical, legal, or religious rulings.
+        </LegalP>
+        <LegalP>
+          You must perform your own due diligence before meeting anyone or making personal, financial, or family
+          decisions. We are not responsible for the conduct of other users offline or online.
+        </LegalP>
+      </LegalSection>
+
+      <LegalSection title="5. Your content and licence">
+        <LegalP>
+          You retain ownership of content you submit (photos, biodata, text, and similar). You grant us a worldwide,
+          non-exclusive, royalty-free licence to host, store, display, and process that content solely to operate,
+          secure, improve, and promote the Service (including showing profiles to relevant users).
+        </LegalP>
+        <LegalP>
+          You confirm you have the rights to submit the content and that it does not violate law or third-party rights.
+          We may remove content or restrict accounts that violate these Terms or the Usage Policy.
+        </LegalP>
+      </LegalSection>
+
+      <LegalSection title="6. Free access and future subscriptions">
+        <LegalP>
+          Core features may be offered free of charge. We may introduce one or more paid subscription plans for premium
+          features (for example enhanced visibility, interest limits, or other tools we describe in-app).
+        </LegalP>
+        <LegalP>
+          If you buy a subscription through the Google Play Store or Apple App Store, payment is processed by that store
+          under its terms. Subscription price, billing period, auto-renewal, trial (if any), and cancellation are shown
+          at purchase. Manage or cancel renewals in your store account settings. Refunds for store purchases are handled
+          under Google Play or Apple&apos;s refund rules, unless mandatory consumer law says otherwise.
+        </LegalP>
+        <LegalP>
+          If we offer web or other non-store billing later, we will show price, taxes (if any), renewal, and cancellation
+          clearly before you pay, and process payments through our chosen payment provider.
+        </LegalP>
+        <LegalP>
+          Subscriptions do not guarantee marriage, matches, or responses. Fees are for access to digital features only.
+          Unless required by law or store policy, fees are non-refundable once the billing period starts.
+        </LegalP>
+        <LegalP>
+          We may change prices or plans with reasonable notice for future renewals. Continuing after the change means you
+          accept the new price for the next period.
+        </LegalP>
+      </LegalSection>
+
+      <LegalSection title="7. Safety, reporting, and enforcement">
+        <LegalP>
+          You must follow our Usage Policy. We provide in-app reporting and blocking tools. We may investigate reports,
+          remove content, limit features, or suspend or terminate accounts to protect users and the Service.
+        </LegalP>
+        <LegalP>
+          We cooperate with lawful requests from courts or authorities when required. We may preserve data needed for
+          fraud prevention, security, or legal compliance.
+        </LegalP>
+      </LegalSection>
+
+      <LegalSection title="8. Privacy">
+        <LegalP>
+          How we collect and use personal data is described in our{' '}
+          <button type="button" onClick={() => navigate('/privacy')} className={legalLinkClass}>
+            Privacy Policy
+          </button>
+          . By using the Service you acknowledge that policy.
+        </LegalP>
+      </LegalSection>
+
+      <LegalSection title="9. Intellectual property">
+        <LegalP>
+          The Service, branding, software, and our original materials are owned by us or our licensors. You may not copy,
+          scrape, reverse engineer, or exploit the Service except as allowed by these Terms or mandatory law.
+        </LegalP>
+      </LegalSection>
+
+      <LegalSection title="10. Disclaimers">
+        <LegalP>
+          THE SERVICE IS PROVIDED &quot;AS IS&quot; AND &quot;AS AVAILABLE&quot;. TO THE MAXIMUM EXTENT PERMITTED BY LAW,
+          WE DISCLAIM WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. We do not
+          warrant uninterrupted or error-free operation, or that user information is accurate or safe.
+        </LegalP>
+      </LegalSection>
+
+      <LegalSection title="11. Limitation of liability">
+        <LegalP>
+          To the maximum extent permitted by applicable law, {LEGAL_APP_NAME} and its operators, officers, employees, and
+          agents are not liable for indirect, incidental, special, consequential, or punitive damages, or for loss of
+          profits, data, goodwill, or opportunities, arising from your use of the Service or interactions with other
+          users.
+        </LegalP>
+        <LegalP>
+          Our total liability for any claim relating to the Service is limited to the greater of (a) the amount you paid
+          us for subscriptions in the 12 months before the claim, or (b) INR 2,000 — except where liability cannot be
+          limited under Indian law (for example proven wilful misconduct where such limits are barred).
+        </LegalP>
+      </LegalSection>
+
+      <LegalSection title="12. Indemnity">
+        <LegalP>
+          You agree to defend and indemnify {LEGAL_APP_NAME} and its operators against claims, losses, and expenses
+          (including reasonable legal fees) arising from your content, your misuse of the Service, your breach of these
+          Terms or the Usage Policy, or your violation of law or third-party rights.
+        </LegalP>
+      </LegalSection>
+
+      <LegalSection title="13. Suspension and termination">
+        <LegalP>
+          You may delete or pause your account in Settings where available. We may suspend or terminate access if you
+          breach these Terms, create risk, or if we discontinue the Service.
+        </LegalP>
+        <LegalP>
+          After deletion, profiles may be hidden promptly; some records may be retained for a limited period for
+          security, fraud prevention, dispute handling, and legal compliance, as described in the Privacy Policy.
+        </LegalP>
+      </LegalSection>
+
+      <LegalSection title="14. App stores">
+        <LegalP>
+          If you download or access the Service via Google or Apple, you also agree to that store&apos;s standard terms.
+          Those stores are not responsible for support, warranties, or claims about the Service except as their terms
+          require. In-app purchases on those platforms are billed by the store.
+        </LegalP>
+      </LegalSection>
+
+      <LegalSection title="15. Changes">
+        <LegalP>
+          We may update these Terms. We will post the new date and, for material changes, provide reasonable notice
+          (for example in-app or by email). Continued use after the effective date means you accept the updated Terms.
+        </LegalP>
+      </LegalSection>
+
+      <LegalSection title="16. Governing law and disputes">
+        <LegalP>
+          These Terms are governed by the laws of India. Subject to mandatory consumer protections, courts in Yavatmal,
+          Maharashtra have exclusive jurisdiction. Nothing here limits non-waivable rights under applicable consumer law.
+        </LegalP>
+      </LegalSection>
+
+      <LegalSection title="17. Contact">
+        <LegalP>
+          Questions about these Terms:{' '}
+          <span className={`font-semibold ${legalTextBrand}`}>{LEGAL_LEGAL_EMAIL}</span>
+          {' '}· Support:{' '}
+          <span className={`font-semibold ${legalTextBrand}`}>{LEGAL_SUPPORT_EMAIL}</span>
+        </LegalP>
+        <LegalP>
+          <span className={legalTextHeading}>Also known as:</span> Terms of Service / Terms of Use for store and
+          consumer listings.
+        </LegalP>
+      </LegalSection>
+    </LegalDocShell>
   );
 }

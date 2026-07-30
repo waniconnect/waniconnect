@@ -11,6 +11,7 @@ import {
   PROFILE_FOR_SCREEN,
   normalizeCreatorSignupLang,
 } from './signupCreatorI18n';
+import { LegalConsentNote } from '../../settings/legalShared';
 
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
 const brandMaroon = '#6B1428';
@@ -198,6 +199,7 @@ export function ProfileForScreen({
       onSkip={onSignIn}
       skipLabel={screenCopy.skipLabel}
       contentClassName={showRelation ? '' : 'space-y-3'}
+      footerNote={<LegalConsentNote />}
     >
       <CreatorLangToggle
         lang={resolvedLang}

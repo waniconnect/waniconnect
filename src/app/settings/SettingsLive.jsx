@@ -1602,7 +1602,15 @@ export function SettingsScreen() {
                   onClick={() => navigate('/terms')}
                   className={`w-full flex items-center justify-between px-5 sm:px-6 py-4 ${hoverRow} transition-colors min-h-[56px]`}
                 >
-                  <span className={`text-sm ${textHeading}`}>Terms of Service</span>
+                  <span className={`text-sm ${textHeading}`}>Consumer Terms</span>
+                  <ChevronRight className={`w-4 h-4 ${textMuted}`} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/usage')}
+                  className={`w-full flex items-center justify-between px-5 sm:px-6 py-4 ${hoverRow} transition-colors min-h-[56px]`}
+                >
+                  <span className={`text-sm ${textHeading}`}>Usage Policy</span>
                   <ChevronRight className={`w-4 h-4 ${textMuted}`} />
                 </button>
               </div>

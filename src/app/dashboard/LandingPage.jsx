@@ -1587,7 +1587,7 @@ export function SplashScreen() {
             <div>
               <p className="text-xs text-[#6B7280] uppercase tracking-widest mb-5">Support</p>
               <div className="flex flex-col gap-3.5">
-                {[{label:'Help Center',href:'#'},{label:'Feedback',href:'#'},{label:'Privacy Policy',href:'#'},{label:'Terms of Service',href:'#'}].map((l) => (
+                {[{label:'Help Center',href:'#'},{label:'Feedback',href:'#'},{label:'Privacy Policy',href:'/privacy'},{label:'Consumer Terms',href:'/terms'},{label:'Usage Policy',href:'/usage'}].map((l) => (
                   <a key={l.label} href={l.href} className="text-sm text-[#9CA3AF] hover:text-white transition-colors">{l.label}</a>
                 ))}
               </div>

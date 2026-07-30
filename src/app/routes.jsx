@@ -16,6 +16,7 @@ import { ForgotPasswordScreen } from './auth/ForgotPasswordScreen';
 import { InviteAcceptScreen } from './auth/InviteAcceptScreen';
 import { TermsScreen } from './settings/TermsScreen';
 import { PrivacyPolicyScreen } from './settings/PrivacyPolicyScreen';
+import { UsagePolicyScreen } from './settings/UsagePolicyScreen';
 import { EditProfileScreen } from './editProfile/EditProfile';
 import { PrivateRoute } from './auth/PrivateRoute';
 import { ShareProfile } from './profile/ShareProfile';
@@ -58,7 +59,10 @@ export const router = createBrowserRouter([
   { path: '/forgot-password',Component: ForgotPasswordScreen },
   { path: '/invite/:slug',   Component: InviteAcceptScreen },
   { path: '/terms',          Component: TermsScreen },
+  { path: '/usage',          Component: UsagePolicyScreen },
   { path: '/privacy',        Component: PrivacyPolicyScreen },
+  { path: '/consumer-terms', Component: TermsScreen },
+  { path: '/usage-policy',   Component: UsagePolicyScreen },
   { path: '/share/profile/:slug/:code', Component: ShareProfile },
 
   // ── Protected routes (JWT required) ─────────────────────────────

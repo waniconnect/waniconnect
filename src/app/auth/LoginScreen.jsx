@@ -26,6 +26,7 @@ import { formatWhatsAppOtpError } from '../utils/whatsappOtpErrors';
 import { useTurnstileCaptcha } from './TurnstileWidget';
 import { isAllowedMobileAppDevice } from '../utils/deviceAccess';
 import { MobileAppOnlyScreen } from './MobileAppOnlyScreen';
+import { LegalConsentNote } from '../settings/legalShared';
 
 const FORCED_LOGOUT_MESSAGE_KEY = 'forcedLogoutMessage';
 const phoneCountryCodes = getPhoneCountryCodes();
@@ -39,7 +40,7 @@ const SIGN_IN_HIGHLIGHTS = [
   {
     icon: Lock,
     title: 'Password or one-time code',
-    description: 'Sign in with password, email OTP, or WhatsApp OTP.',
+    description: 'Sign in with password, WhatsApp OTP, or email OTP.',
   },
   {
     icon: Heart,
@@ -73,17 +74,67 @@ function maskPhoneNumber(countryCode, value) {
   return `+${countryCode} ${first}${'*'.repeat(middleCount)}${last4}`;
 }
 
+function maxNationalDigits(countryCode) {
+  return Math.max(4, 15 - String(countryCode || '91').length);
+}
+
+/** WhatsApp-first / Email switch — not a combined identifier field. */
+function IdChannelToggle({ channel, onChange, disabled = false }) {
+  return (
+    <div
+      className="flex rounded-2xl border border-[#E8DDD4] bg-[#FDF8F3] p-1"
+      role="tablist"
+      aria-label="Sign in with"
+    >
+      <button
+        type="button"
+        role="tab"
+        aria-selected={channel === 'whatsapp'}
+        disabled={disabled}
+        onClick={() => onChange('whatsapp')}
+        className={`flex-1 min-h-11 rounded-xl px-3 text-[14px] font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-50 ${
+          channel === 'whatsapp'
+            ? 'bg-[#6B1428] text-white shadow-sm'
+            : 'text-[#6B5344] hover:text-[#1A1A1A]'
+        }`}
+      >
+        <MessageCircle className="w-4 h-4 flex-shrink-0" aria-hidden />
+        WhatsApp
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={channel === 'email'}
+        disabled={disabled}
+        onClick={() => onChange('email')}
+        className={`flex-1 min-h-11 rounded-xl px-3 text-[14px] font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-50 ${
+          channel === 'email'
+            ? 'bg-[#6B1428] text-white shadow-sm'
+            : 'text-[#6B5344] hover:text-[#1A1A1A]'
+        }`}
+      >
+        <Mail className="w-4 h-4 flex-shrink-0" aria-hidden />
+        Email
+      </button>
+    </div>
+  );
+}
+
 export function LoginScreen() {
   const navigate = useNavigate();
   const { login: authLogin } = useAuthContext();
 
-  const [identifier, setIdentifier] = useState('');
+  /** Default: WhatsApp phone. Email is an explicit alternate channel. */
+  const [idChannel, setIdChannel] = useState('whatsapp');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
   const [loading, setLoading] = useState(false);
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [resendSeconds, setResendSeconds] = useState(0);
+  /** password | whatsapp | emailOtp */
   const [loginMethod, setLoginMethod] = useState('password');
   const [phoneCountryCode, setPhoneCountryCode] = useState('91');
   const [statusMessage, setStatusMessage] = useState('');
@@ -91,21 +142,9 @@ export function LoginScreen() {
   const [formError, setFormError] = useState('');
   const captcha = useTurnstileCaptcha();
 
-  const letterCount = (identifier.match(/[a-z]/gi) || []).length;
-  const numericInput = identifier.trim() !== ''
-    && /^[+\d\s\-()]+$/.test(identifier.trim());
-  const identifierKind = letterCount >= 3
-    ? 'email'
-    : numericInput
-      ? 'phone'
-      : null;
   const loginMode = loginMethod;
-  // null = unknown yet → combined CTA; otherwise channel matches the identifier.
-  const otpChannel = identifierKind === 'phone'
-    ? 'whatsapp'
-    : identifierKind === 'email'
-      ? 'emailOtp'
-      : null;
+  const isWhatsAppChannel = idChannel === 'whatsapp';
+  const phoneMaxDigits = maxNationalDigits(phoneCountryCode);
 
   const clearFieldError = (key) => {
     setFieldErrors((prev) => {
@@ -126,6 +165,21 @@ export function LoginScreen() {
   const showFormError = (message) => {
     setFormError(message || '');
     setFieldErrors({});
+  };
+
+  const resetOtpState = () => {
+    setOtpSent(false);
+    setOtp('');
+    setResendSeconds(0);
+  };
+
+  const switchIdChannel = (next) => {
+    if (next === idChannel) return;
+    setIdChannel(next);
+    setLoginMethod('password');
+    resetOtpState();
+    setFieldErrors({});
+    setFormError('');
   };
 
   useEffect(() => {
@@ -191,16 +245,23 @@ export function LoginScreen() {
     navigate(next);
   };
 
-  const validateIdentifierBlur = () => {
-    if (!identifier.trim()) {
-      setFieldErrors((prev) => ({ ...prev, identifier: 'Please enter your email or WhatsApp number.' }));
+  const validatePhoneBlur = () => {
+    if (!phone.trim()) {
+      setFieldErrors((prev) => ({ ...prev, phone: 'Please enter your WhatsApp number.' }));
       return;
     }
-    if (!identifierKind) {
-      setFieldErrors((prev) => ({
-        ...prev,
-        identifier: 'Enter a valid email address or registered mobile number.',
-      }));
+    if (!isValidNationalPhone(phone, phoneCountryCode)) {
+      setFieldErrors((prev) => ({ ...prev, phone: 'Enter a valid WhatsApp number for the selected country.' }));
+    }
+  };
+
+  const validateEmailBlur = () => {
+    if (!email.trim()) {
+      setFieldErrors((prev) => ({ ...prev, email: 'Please enter your email address.' }));
+      return;
+    }
+    if (!isValidEmailAddress(email)) {
+      setFieldErrors((prev) => ({ ...prev, email: 'Enter a valid email address.' }));
     }
   };
 
@@ -212,8 +273,16 @@ export function LoginScreen() {
 
   const handlePasswordLogin = async () => {
     const errors = {};
-    if (!identifier.trim()) errors.identifier = 'Please enter your email or WhatsApp number.';
-    else if (!identifierKind) errors.identifier = 'Enter a valid email address or registered mobile number.';
+    if (isWhatsAppChannel) {
+      if (!phone.trim()) errors.phone = 'Please enter your WhatsApp number.';
+      else if (!isValidNationalPhone(phone, phoneCountryCode)) {
+        errors.phone = 'Enter a valid WhatsApp number for the selected country.';
+      }
+    } else if (!email.trim()) {
+      errors.email = 'Please enter your email address.';
+    } else if (!isValidEmailAddress(email)) {
+      errors.email = 'Enter a valid email address.';
+    }
     if (!password) errors.password = 'Please enter your password.';
     if (Object.keys(errors).length) {
       showFieldErrors(errors);
@@ -229,9 +298,9 @@ export function LoginScreen() {
     setLoading(true);
     try {
       const result = await loginUser({
-        identifier: identifier.trim(),
+        identifier: isWhatsAppChannel ? phone.trim() : email.trim(),
         password,
-        ...(identifierKind === 'phone' ? { phoneCountryCode } : {}),
+        ...(isWhatsAppChannel ? { phoneCountryCode } : {}),
         ...(captchaCheck.token ? { captchaToken: captchaCheck.token } : {}),
       });
       captcha.reset();
@@ -249,9 +318,9 @@ export function LoginScreen() {
   };
 
   const handleSendWhatsAppOtp = async () => {
-    const national = normalizePhoneDigits(identifier);
+    const national = normalizePhoneDigits(phone);
     if (!isValidNationalPhone(national, phoneCountryCode)) {
-      showFieldErrors({ identifier: 'Enter a valid WhatsApp number for the selected country.' });
+      showFieldErrors({ phone: 'Enter a valid WhatsApp number for the selected country.' });
       return;
     }
     const captchaCheck = captcha.takeTokenOrError();
@@ -289,7 +358,7 @@ export function LoginScreen() {
       showFieldErrors({ otp: 'Enter the 6-digit OTP sent to WhatsApp.' });
       return;
     }
-    const national = normalizePhoneDigits(identifier);
+    const national = normalizePhoneDigits(phone);
     setStatusMessage('Verifying your WhatsApp OTP.');
     setFormError('');
     setLoading(true);
@@ -304,9 +373,9 @@ export function LoginScreen() {
   };
 
   const handleSendEmailOtp = async () => {
-    const email = identifier.trim().toLowerCase();
-    if (!isValidEmailAddress(email)) {
-      showFieldErrors({ identifier: 'Enter a valid email address.' });
+    const value = email.trim().toLowerCase();
+    if (!isValidEmailAddress(value)) {
+      showFieldErrors({ email: 'Enter a valid email address.' });
       return;
     }
     const captchaCheck = captcha.takeTokenOrError();
@@ -318,7 +387,7 @@ export function LoginScreen() {
     setFormError('');
     setLoading(true);
     try {
-      await sendEmailLoginOtp(email, captchaCheck.token);
+      await sendEmailLoginOtp(value, captchaCheck.token);
       captcha.reset();
       setOtpSent(true);
       setOtp('');
@@ -345,7 +414,7 @@ export function LoginScreen() {
     setFormError('');
     setLoading(true);
     try {
-      const result = await verifyEmailLoginOtp(identifier.trim().toLowerCase(), completedOtp);
+      const result = await verifyEmailLoginOtp(email.trim().toLowerCase(), completedOtp);
       completeLogin(result);
     } catch (err) {
       showFieldErrors({ otp: err?.response?.data?.message || 'Invalid or expired OTP. Please try again.' });
@@ -354,35 +423,7 @@ export function LoginScreen() {
     }
   };
 
-  const resetOtpState = () => {
-    setOtpSent(false);
-    setOtp('');
-    setResendSeconds(0);
-  };
-
-  // Only bounce out of an OTP method when the identifier clearly conflicts
-  // (email typed while on WhatsApp, or phone typed while on email OTP).
-  // Empty/partial input must not hide or reset the OTP choice.
-  useEffect(() => {
-    if (loginMethod === 'emailOtp' && identifierKind === 'phone') {
-      setLoginMethod('password');
-      resetOtpState();
-    }
-    if (loginMethod === 'whatsapp' && identifierKind === 'email') {
-      setLoginMethod('password');
-      resetOtpState();
-    }
-  }, [identifierKind, loginMethod]);
-
   const handlePrimary = () => {
-    if (!identifier.trim()) {
-      showFieldErrors({ identifier: 'Please enter your email or WhatsApp number.' });
-      return;
-    }
-    if (!identifierKind) {
-      showFieldErrors({ identifier: 'Enter your email address or registered mobile number.' });
-      return;
-    }
     if (loginMode === 'password') {
       handlePasswordLogin();
       return;
@@ -408,16 +449,20 @@ export function LoginScreen() {
       : 'Sign in';
 
   const subtitle = loginMode === 'whatsapp' && otpSent
-    ? `We sent a 6-digit code to ${maskPhoneNumber(phoneCountryCode, identifier)}.`
+    ? `We sent a 6-digit code to ${maskPhoneNumber(phoneCountryCode, phone)}.`
     : loginMode === 'emailOtp' && otpSent
-      ? `We sent a 6-digit code to ${maskEmailAddress(identifier)}.`
-      : 'Use the same email or WhatsApp number from your account.';
+      ? `We sent a 6-digit code to ${maskEmailAddress(email)}.`
+      : isWhatsAppChannel
+        ? 'Sign in with the WhatsApp number on your account.'
+        : 'Sign in with the email on your account.';
 
   const titleEyebrow = loginMode === 'whatsapp' && otpSent
     ? 'WhatsApp verification'
     : loginMode === 'emailOtp' && otpSent
       ? 'Email verification'
       : 'Welcome back';
+
+  const showIdentityForm = loginMode === 'password' || !otpSent;
 
   if (!isAllowedMobileAppDevice()) {
     return <MobileAppOnlyScreen variant="sign-in" />;
@@ -434,7 +479,7 @@ export function LoginScreen() {
         subtitle={subtitle}
         brandEyebrow="Welcome back"
         brandHeadline="Your journey continues here."
-        brandSubhead="Sign in with the email or WhatsApp number linked to your creator or candidate account."
+        brandSubhead="Sign in with the WhatsApp number linked to your creator or candidate account. Email is available if you prefer."
         brandHighlights={SIGN_IN_HIGHLIGHTS}
         onNext={handlePrimary}
         nextDisabled={nextDisabled}
@@ -451,75 +496,94 @@ export function LoginScreen() {
         showBack={false}
         onSkip={() => navigate('/signup')}
         skipLabel="Create account"
-        bodyKey={`${loginMode || 'idle'}-${otpSent ? 'otp' : 'form'}`}
+        bodyKey={`${idChannel}-${loginMode || 'idle'}-${otpSent ? 'otp' : 'form'}`}
+        footerNote={<LegalConsentNote />}
       >
         {formError ? <FlowFormAlert message={formError} /> : null}
 
-        <FlowField
-          label="Email or WhatsApp number"
-          fieldKey="identifier"
-          error={fieldErrors.identifier}
-          hint={
-            fieldErrors.identifier
-              ? undefined
-              : identifierKind === 'phone'
-                ? getWhatsAppFormatHint(phoneCountryCode)
-                : 'Email or WhatsApp number — password or one-time code.'
-          }
-        >
-          <div className="flex items-stretch gap-2.5">
-            {identifierKind === 'phone' && (
-              <PhoneCodeSelect
-                value={phoneCountryCode}
-                options={phoneCountryCodes}
-                onChange={(code) => {
-                  setPhoneCountryCode(code);
-                  if (code === '91') {
-                    setIdentifier((current) => normalizePhoneDigits(current).slice(0, 10));
-                  }
-                  resetOtpState();
-                  setLoginMethod('password');
-                  clearFieldError('identifier');
-                  setFormError('');
-                }}
-                wrapperClassName={flowPhoneCodeWrapperCls}
-                triggerClassName={`${flowPhoneCodeTriggerCls} ${fieldErrors.identifier ? flowPhoneCodeErrorCls : ''}`.trim()}
-              />
+        {showIdentityForm ? (
+          <>
+            <IdChannelToggle
+              channel={idChannel}
+              disabled={otpSent}
+              onChange={switchIdChannel}
+            />
+
+            {isWhatsAppChannel ? (
+              <FlowField
+                label="WhatsApp number"
+                fieldKey="phone"
+                error={fieldErrors.phone}
+                hint={!fieldErrors.phone ? getWhatsAppFormatHint(phoneCountryCode) : undefined}
+              >
+                <div className="flex items-stretch gap-2.5">
+                  <PhoneCodeSelect
+                    value={phoneCountryCode}
+                    options={phoneCountryCodes}
+                    onChange={(code) => {
+                      setPhoneCountryCode(code);
+                      setPhone((current) => normalizePhoneDigits(current).slice(0, maxNationalDigits(code)));
+                      resetOtpState();
+                      setLoginMethod('password');
+                      clearFieldError('phone');
+                      setFormError('');
+                    }}
+                    wrapperClassName={flowPhoneCodeWrapperCls}
+                    triggerClassName={`${flowPhoneCodeTriggerCls} ${fieldErrors.phone ? flowPhoneCodeErrorCls : ''}`.trim()}
+                  />
+                  <div className="relative flex-1 min-w-0">
+                    <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel-national"
+                      placeholder="WhatsApp number"
+                      maxLength={phoneMaxDigits}
+                      value={phone}
+                      onChange={(event) => {
+                        setPhone(normalizePhoneDigits(event.target.value).slice(0, phoneMaxDigits));
+                        clearFieldError('phone');
+                        setFormError('');
+                        resetOtpState();
+                        if (loginMethod !== 'password') setLoginMethod('password');
+                      }}
+                      onBlur={validatePhoneBlur}
+                      aria-invalid={fieldErrors.phone ? 'true' : undefined}
+                      className={inputClass(Boolean(fieldErrors.phone), 'pl-11')}
+                    />
+                  </div>
+                </div>
+              </FlowField>
+            ) : (
+              <FlowField
+                label="Email address"
+                fieldKey="email"
+                error={fieldErrors.email}
+              >
+                <div className="relative">
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
+                  <input
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    placeholder="yourname@example.com"
+                    value={email}
+                    onChange={(event) => {
+                      setEmail(event.target.value);
+                      clearFieldError('email');
+                      setFormError('');
+                      resetOtpState();
+                      if (loginMethod !== 'password') setLoginMethod('password');
+                    }}
+                    onBlur={validateEmailBlur}
+                    aria-invalid={fieldErrors.email ? 'true' : undefined}
+                    className={inputClass(Boolean(fieldErrors.email), 'pl-11')}
+                  />
+                </div>
+              </FlowField>
             )}
-            <div className="relative flex-1 min-w-0">
-              {identifierKind === 'phone' ? (
-                <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
-              ) : (
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
-              )}
-              <input
-                type="text"
-                inputMode={identifierKind === 'phone' ? 'tel' : 'email'}
-                autoComplete="username"
-                placeholder="Email or WhatsApp number"
-                maxLength={identifierKind === 'phone' && phoneCountryCode === '91' ? 10 : undefined}
-                value={identifier}
-                onChange={(event) => {
-                  const rawValue = event.target.value;
-                  const nextValue = identifierKind === 'phone' && /^[+\d\s\-()]*$/.test(rawValue)
-                    ? normalizePhoneDigits(rawValue).slice(
-                      0,
-                      phoneCountryCode === '91' ? 10 : Math.max(4, 15 - phoneCountryCode.length),
-                    )
-                    : rawValue;
-                  setIdentifier(nextValue);
-                  clearFieldError('identifier');
-                  setFormError('');
-                  resetOtpState();
-                  if (loginMethod !== 'password') setLoginMethod('password');
-                }}
-                onBlur={validateIdentifierBlur}
-                aria-invalid={fieldErrors.identifier ? 'true' : undefined}
-                className={inputClass(Boolean(fieldErrors.identifier), 'pl-11')}
-              />
-            </div>
-          </div>
-        </FlowField>
+          </>
+        ) : null}
 
         {loginMode === 'password' && (
           <FlowField label="Password" fieldKey="password" error={fieldErrors.password}>
@@ -571,27 +635,41 @@ export function LoginScreen() {
             <button
               type="button"
               onClick={() => {
-                if (!otpChannel) {
-                  showFieldErrors({ identifier: 'Enter your email or mobile number first.' });
-                  return;
+                if (isWhatsAppChannel) {
+                  if (!isValidNationalPhone(phone, phoneCountryCode)) {
+                    showFieldErrors({
+                      phone: phone.trim()
+                        ? 'Enter a valid WhatsApp number for the selected country.'
+                        : 'Enter your WhatsApp number first.',
+                    });
+                    return;
+                  }
+                  setLoginMethod('whatsapp');
+                } else {
+                  if (!isValidEmailAddress(email)) {
+                    showFieldErrors({
+                      email: email.trim()
+                        ? 'Enter a valid email address.'
+                        : 'Enter your email address first.',
+                    });
+                    return;
+                  }
+                  setLoginMethod('emailOtp');
                 }
-                setLoginMethod(otpChannel);
                 resetOtpState();
                 setFormError('');
                 setFieldErrors({});
               }}
               className="w-full min-h-14 rounded-2xl border border-[#E8DDD4] bg-white px-4 text-[15px] font-semibold text-[#6B5344] transition-all hover:border-[#C4A89A] active:scale-[0.99] flex items-center justify-center gap-2.5"
             >
-              {otpChannel === 'whatsapp' ? (
+              {isWhatsAppChannel ? (
                 <MessageCircle className="w-4 h-4 text-[#128C7E] flex-shrink-0" />
               ) : (
                 <Mail className="w-4 h-4 text-[#6B1428] flex-shrink-0" />
               )}
-              {otpChannel === 'whatsapp'
+              {isWhatsAppChannel
                 ? 'Send a one-time code on WhatsApp'
-                : otpChannel === 'emailOtp'
-                  ? 'Email me a one-time code'
-                  : 'Sign in with a one-time code'}
+                : 'Email me a one-time code'}
             </button>
           </div>
         )}

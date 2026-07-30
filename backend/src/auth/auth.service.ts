@@ -226,7 +226,7 @@ export class AuthService {
 		const maybeEmail = identifier.includes('@')
 			? this.normalizeEmail(identifier)
 			: null;
-		const maybePhone = this.normalizePhone(identifier);
+		const phoneValues = maybeEmail ? [] : this.phoneLookupValues(identifier);
 		const phoneCountryCode = dto.phoneCountryCode
 			? this.normalizeCountryCode(dto.phoneCountryCode)
 			: null;
@@ -235,10 +235,19 @@ export class AuthService {
 			where: {
 				OR: [
 					...(maybeEmail ? [{ email: maybeEmail }] : []),
-					{
-						phone: maybePhone,
-						...(phoneCountryCode ? { phoneCountryCode } : {}),
-					},
+					...(phoneValues.length
+						? [{
+								phone: { in: phoneValues },
+								...(phoneCountryCode
+									? {
+											OR: [
+												{ phoneCountryCode },
+												{ phoneCountryCode: null },
+											],
+										}
+									: {}),
+							}]
+						: []),
 				],
 			},
 		});
@@ -257,6 +266,19 @@ export class AuthService {
 			throw new UnauthorizedException(GENERIC_INVALID_CREDENTIALS);
 		}
 
+		// Heal legacy trunk-prefixed phone storage so later OTP login matches too.
+		const healedPhone = this.normalizePhone(user!.phone || '');
+		if (user!.phone && healedPhone && user!.phone !== healedPhone) {
+			await this.prisma.user.update({
+				where: { id: user!.id },
+				data: {
+					phone: healedPhone,
+					phoneCountryCode: this.normalizeCountryCode(user!.phoneCountryCode),
+				},
+			}).catch(() => undefined);
+			user!.phone = healedPhone;
+		}
+
 		const profileId = await this.findProfileIdForUser(user!.id, user!.role);
 
 		return {
@@ -268,13 +290,17 @@ export class AuthService {
 
 	async sendWhatsAppLoginOtp(dto: WhatsAppLoginSendDto) {
 		const phone = this.normalizePhone(dto.phone);
+		const phoneValues = this.phoneLookupValues(dto.phone);
 		const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
 		const toE164 = this.whatsAppService.buildE164(phoneCountryCode, phone);
 
 		const user = await this.prisma.user.findFirst({
 			where: {
-				phone,
-				phoneCountryCode,
+				phone: { in: phoneValues },
+				OR: [
+					{ phoneCountryCode },
+					{ phoneCountryCode: null },
+				],
 				isActive: true,
 				isBanned: false,
 				role: { in: [Role.CANDIDATE, Role.CREATOR] },
@@ -287,6 +313,15 @@ export class AuthService {
 				success: true,
 				message: GENERIC_LOGIN_OTP_MESSAGE,
 			};
+		}
+
+		const healedPhone = this.normalizePhone(user.phone || phone);
+		if (user.phone !== healedPhone) {
+			await this.prisma.user.update({
+				where: { id: user.id },
+				data: { phone: healedPhone, phoneCountryCode },
+			}).catch(() => undefined);
+			user.phone = healedPhone;
 		}
 
 		try {
@@ -305,7 +340,7 @@ export class AuthService {
 		const otpRecord = await this.prisma.otpCode.create({
 			data: {
 				userId: user.id,
-				phone,
+				phone: healedPhone,
 				phoneCountryCode,
 				purpose: OtpPurpose.LOGIN,
 				code: hashOtpCode(code),
@@ -327,7 +362,7 @@ export class AuthService {
 	}
 
 	async verifyWhatsAppLoginOtp(dto: WhatsAppLoginVerifyDto) {
-		const phone = this.normalizePhone(dto.phone);
+		const phoneValues = this.phoneLookupValues(dto.phone);
 		const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
 		const code = String(dto.code || '').replace(/\D/g, '');
 		if (code.length !== 6) {
@@ -336,8 +371,11 @@ export class AuthService {
 
 		const user = await this.prisma.user.findFirst({
 			where: {
-				phone,
-				phoneCountryCode,
+				phone: { in: phoneValues },
+				OR: [
+					{ phoneCountryCode },
+					{ phoneCountryCode: null },
+				],
 				isActive: true,
 				isBanned: false,
 				role: { in: [Role.CANDIDATE, Role.CREATOR] },
@@ -346,6 +384,8 @@ export class AuthService {
 		if (!user) {
 			throw new UnauthorizedException('Invalid or expired OTP');
 		}
+
+		const phone = this.normalizePhone(user.phone || dto.phone);
 
 		await this.consumeOtpOrThrow({
 			lookup: {
@@ -359,16 +399,20 @@ export class AuthService {
 			asUnauthorized: true,
 		});
 
-		if (!user.phoneVerified) {
+		if (!user.phoneVerified || user.phone !== phone) {
 			await this.prisma.user.update({
 				where: { id: user.id },
-				data: { phoneVerified: true },
+				data: {
+					phoneVerified: true,
+					phone,
+					phoneCountryCode,
+				},
 			});
 		}
 
 		const profileId = await this.findProfileIdForUser(user.id, user.role);
 		return {
-			user: this.safeUser({ ...user, phoneVerified: true }),
+			user: this.safeUser({ ...user, phone, phoneCountryCode, phoneVerified: true }),
 			profileId,
 			accessToken: await this.signToken(user),
 		};
@@ -1422,7 +1466,25 @@ export class AuthService {
 	}
 
 	private normalizePhone(value: string): string {
-		return value.replace(/\D/g, '');
+		const digits = String(value || '').replace(/\D/g, '');
+		// National numbers must not keep a trunk prefix (e.g. India 07620… → 7620…).
+		return digits.replace(/^0+/, '') || digits;
+	}
+
+	/** Phone values to try when looking up a login user (supports legacy trunk-prefixed rows). */
+	private phoneLookupValues(value: string): string[] {
+		const digits = String(value || '').replace(/\D/g, '');
+		if (!digits) return [];
+		const normalized = digits.replace(/^0+/, '') || digits;
+		const values = new Set<string>([digits, normalized]);
+		if (normalized.length === 10) {
+			values.add(`0${normalized}`);
+		}
+		if (normalized.length > 10) {
+			values.add(normalized.slice(-10));
+			values.add(`0${normalized.slice(-10)}`);
+		}
+		return [...values];
 	}
 
 	private normalizeCountryCode(value?: string | null): string {

@@ -45,7 +45,9 @@ export function getPhoneCountryCodes() {
 }
 
 export function normalizePhoneDigits(value) {
-  return String(value || '').replace(/\D/g, '');
+  const digits = String(value || '').replace(/\D/g, '');
+  // Drop trunk prefix zeros on national numbers (India 07620… → 7620…).
+  return digits.replace(/^0+/, '') || digits;
 }
 
 /**

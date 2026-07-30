@@ -904,9 +904,15 @@ export function SettingsScreen() {
                         />
                         <SettingRow
                           icon={User}
-                          label="Terms of service"
-                          sublabel="Review the platform terms and conditions"
+                          label="Consumer Terms"
+                          sublabel="Terms of service for using Wani Connect"
                           onClick={() => navigate('/terms')}
+                        />
+                        <SettingRow
+                          icon={HelpCircle}
+                          label="Usage Policy"
+                          sublabel="Acceptable use and community rules"
+                          onClick={() => navigate('/usage')}
                         />
                       </div>
                     </div>

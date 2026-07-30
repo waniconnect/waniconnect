@@ -42,7 +42,8 @@ export class WhatsAppService {
 
 	buildE164(countryCode: string, nationalNumber: string): string {
 		const cc = (countryCode || '91').replace(/\D/g, '') || '91';
-		const national = nationalNumber.replace(/\D/g, '');
+		const national = nationalNumber.replace(/\D/g, '').replace(/^0+/, '')
+			|| nationalNumber.replace(/\D/g, '');
 		const parsed = parsePhoneNumberFromString(`+${cc}${national}`);
 
 		if (

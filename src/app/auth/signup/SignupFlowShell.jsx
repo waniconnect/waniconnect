@@ -741,18 +741,24 @@ export function PersonSection({ who = 'you', title, hint, children, youLabel = '
 export { candidateLabel, possessive, capitalise };
 
 function FlowBrandMark({ light = false, size = 'sm' }) {
-  const large = size === 'lg';
+  const sizes = {
+    sm: { img: 'h-7 w-7', text: 'text-[14px]', gap: 'gap-1.5', tagline: 'text-[11px] mt-1.5', showTagline: false },
+    md: { img: 'h-11 w-11', text: 'text-[20px]', gap: 'gap-2.5', tagline: 'text-[11px] mt-1.5', showTagline: false },
+    lg: { img: 'h-14 w-14', text: 'text-xl', gap: 'gap-3', tagline: 'text-[11px] mt-1.5', showTagline: true },
+    xl: { img: 'h-[4.5rem] w-[4.5rem]', text: 'text-[28px]', gap: 'gap-3.5', tagline: 'text-[13px] mt-2', showTagline: true },
+  };
+  const s = sizes[size] || sizes.sm;
   return (
-    <span className={`flex items-center min-w-0 ${large ? 'gap-3' : 'gap-1.5'}`}>
+    <span className={`flex items-center min-w-0 ${s.gap}`}>
       <img
         src={brandLogoMark}
         alt=""
-        className={`object-contain flex-shrink-0 ${large ? 'h-14 w-14' : 'h-7 w-7'}`}
+        className={`object-contain flex-shrink-0 ${s.img}`}
         decoding="async"
       />
       <span className="min-w-0">
         <span
-          className={`block font-bold leading-none truncate ${large ? 'text-xl' : 'text-[14px]'}`}
+          className={`block font-bold leading-none truncate ${s.text}`}
           style={{ color: light ? '#FFFFFF' : brandInk }}
         >
           <span
@@ -765,14 +771,14 @@ function FlowBrandMark({ light = false, size = 'sm' }) {
           </span>
           {' '}Connect
         </span>
-        {large && (
+        {s.showTagline ? (
           <span
-            className="mt-1.5 block text-[11px] font-semibold"
+            className={`block font-semibold ${s.tagline}`}
             style={{ color: light ? 'rgba(255,255,255,0.6)' : brandMuted }}
           >
             Where traditions meet connections
           </span>
-        )}
+        ) : null}
       </span>
     </span>
   );
@@ -820,6 +826,8 @@ export function FlowScreen({
   guide = null,
   /** Soft note under the guide: enter typed details in English (creator flow). */
   englishInputNote = null,
+  /** Optional note above the primary Continue / Sign in button (e.g. legal consent). */
+  footerNote = null,
   onNext,
   nextDisabled = false,
   nextLoading = false,
@@ -899,7 +907,7 @@ export function FlowScreen({
       >
         <div className="relative z-10 flex flex-col h-full min-h-0 overflow-y-auto px-10 xl:px-14 py-10">
           <div className="flex-shrink-0">
-            <FlowBrandMark light size="lg" />
+            <FlowBrandMark light size="xl" />
           </div>
           <div className="mt-auto max-w-md pb-1">
             <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#E8D5A3] mb-4">
@@ -957,7 +965,7 @@ export function FlowScreen({
         <div className={`flex flex-col h-full w-full min-h-0 ${isSignIn ? 'lg:max-w-[600px]' : 'lg:max-w-[720px]'}`}>
           {/* Mobile / PWA header */}
           <div className="px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 flex-shrink-0 lg:hidden">
-            <div className={`flex items-center gap-2 min-h-[36px] ${isSignIn ? '' : 'mb-3'}`}>
+            <div className="flex items-center gap-2 min-h-[48px]">
               {showBack && onBack ? (
                 <button
                   type="button"
@@ -971,7 +979,7 @@ export function FlowScreen({
                 <span className="w-1" aria-hidden />
               )}
 
-              <FlowBrandMark />
+              <FlowBrandMark size="md" />
             </div>
             {!isSignIn && <FlowProgressRail value={progress} />}
           </div>
@@ -1089,6 +1097,7 @@ export function FlowScreen({
                       </button>
                     </p>
                   ) : footerLeft}
+                  {footerNote ? <div className="pt-2">{footerNote}</div> : null}
                 </div>
               )}
             </div>
@@ -1098,6 +1107,7 @@ export function FlowScreen({
             <div className="flex-shrink-0 flex flex-col gap-3 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:px-10 xl:px-12 lg:pb-10">
               {nextButton}
               {footerLeft}
+              {footerNote ? <div className="pt-0.5 pb-0.5">{footerNote}</div> : null}
             </div>
           )}
         </div>
