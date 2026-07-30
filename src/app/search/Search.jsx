@@ -5,7 +5,7 @@ import {
   Users, SlidersHorizontal, X, LogOut, Sparkles,
 } from 'lucide-react';
 import { AppSidebar } from '../common/sidebar';
-import { AppNavbar } from '../common/navbar';
+import { AppNavbar, HEADER_ACTIONS_CLASS, PAGE_HEADER_SHELL_CLASS, PAGE_HEADER_ROW_CLASS } from '../common/navbar';
 import { NotificationsPopup } from '../components/NotificationsPopup';
 import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
 import { useAuthContext } from '../../context/AuthContext';
@@ -868,8 +868,8 @@ export function SearchScreen() {
         }
       >
         <header className={`shrink-0 z-30 ${headerSurface} border-b ${shellBorder}`}>
-          <div className="px-4 pt-[max(0.35rem,env(safe-area-inset-top))] pb-3">
-            <div className="flex items-start justify-between gap-3 pt-3">
+          <div className={PAGE_HEADER_SHELL_CLASS}>
+            <div className={PAGE_HEADER_ROW_CLASS}>
               <div className="min-w-0 pr-2">
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <h1 className={`${textHeading} font-semibold text-[2.15rem] leading-none tracking-tight`}>
@@ -914,7 +914,7 @@ export function SearchScreen() {
                         : 'Browse people in your community'}
                 </p>
               </div>
-              <div className="flex items-center gap-0.5 shrink-0">
+              <div className={HEADER_ACTIONS_CLASS}>
                 <NotificationsPopup />
                 <button
                   type="button"

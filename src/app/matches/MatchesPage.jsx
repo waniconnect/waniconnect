@@ -21,7 +21,7 @@ import {
   Lightbulb,
 } from 'lucide-react';
 import { AppSidebar } from '../common/sidebar';
-import { AppNavbar } from '../common/navbar';
+import { AppNavbar, HEADER_ACTIONS_CLASS, PAGE_HEADER_SHELL_CLASS, PAGE_HEADER_ROW_CLASS } from '../common/navbar';
 import { NotificationsPopup } from '../components/NotificationsPopup';
 import { getHomeDashboard } from '../../services/dashboardService';
 import { getMyMatches, getPendingInterests, setProfileInteraction } from '../../services/interactionsService';
@@ -51,30 +51,20 @@ const headerSurface = 'bg-[#F7F3EE] dark:bg-[#0f1118]';
 const hoverRow = 'active:bg-[#FDF8F3] dark:active:bg-[#252a3f]';
 const innerWell = 'bg-[#FDF8F3] dark:bg-[#252a3f]';
 
-const PINNED_TABS = [
-  { id: 'overview', Icon: LayoutGrid, ariaLabel: 'Overview' },
-  { id: 'shortlisted', Icon: BookmarkPlus, ariaLabel: 'Shortlist' },
+const MATCH_TABS = [
+  { id: 'overview', label: 'Overview', Icon: LayoutGrid, ariaLabel: 'Overview' },
+  { id: 'shortlisted', label: 'Shortlist', Icon: BookmarkPlus, ariaLabel: 'Shortlist', countKey: 'shortlisted' },
+  { id: 'pending', label: 'Pending', Icon: HeartHandshake, ariaLabel: 'Pending', countKey: 'pending' },
+  { id: 'sent', label: 'Sent', Icon: Send, ariaLabel: 'Sent', countKey: 'sent' },
+  { id: 'matches', label: 'Matches', Icon: Users, ariaLabel: 'My Matches', countKey: 'matches' },
+  { id: 'viewed', label: 'Viewed', Icon: Eye, ariaLabel: 'Viewed', countKey: 'viewed' },
 ];
 
-const FILTER_TABS = [
-  { id: 'pending', label: 'Pending', Icon: HeartHandshake, ariaLabel: 'Pending' },
-  { id: 'sent', label: 'Sent', Icon: Send, ariaLabel: 'Sent' },
-  { id: 'matches', label: 'Matches', Icon: Users, ariaLabel: 'My Matches' },
-  { id: 'viewed', label: 'Viewed', Icon: Eye, ariaLabel: 'Viewed' },
-];
-
-const pinnedTabClass = (active) => (
-  `relative min-h-[48px] min-w-[48px] rounded-full inline-flex items-center justify-center border transition-colors shrink-0 ${
+/** Teams-style chip: icon above label, equal-width row of 6. */
+const teamsTabClass = (active) => (
+  `relative flex-1 basis-0 min-w-0 flex flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-3 border transition-colors ${
     active
-      ? 'text-white border-transparent'
-      : `${textHeading} border ${shellBorder} ${innerWell}`
-  }`
-);
-
-const filterTabClass = (active) => (
-  `relative min-h-[48px] shrink-0 rounded-full text-sm font-semibold inline-flex items-center justify-center border transition-colors px-4 whitespace-nowrap ${
-    active
-      ? 'text-white border-transparent'
+      ? 'text-white border-transparent shadow-[0_2px_8px_rgba(107,20,40,0.22)]'
       : `${textHeading} border ${shellBorder} ${innerWell}`
   }`
 );
@@ -1125,8 +1115,8 @@ export function MatchesPage() {
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <header className={`sticky top-0 z-30 ${headerSurface} border-b ${shellBorder} shrink-0`}>
-          <div className="px-4 pt-[max(0.35rem,env(safe-area-inset-top))] pb-3">
-            <div className="flex items-start justify-between gap-3 pt-3">
+          <div className={PAGE_HEADER_SHELL_CLASS}>
+            <div className={PAGE_HEADER_ROW_CLASS}>
               <div className="min-w-0 pr-2">
                 <h1 className={`${textHeading} font-semibold text-[2.15rem] leading-none tracking-tight`}>
                   Matches
@@ -1135,7 +1125,7 @@ export function MatchesPage() {
                   {loading ? <MatchesStatusLineSkeleton /> : statusLine}
                 </p>
               </div>
-              <div className="flex items-center gap-0.5 shrink-0 relative">
+              <div className={`${HEADER_ACTIONS_CLASS} relative`}>
                 <NotificationsPopup />
                 <button
                   type="button"
@@ -1190,59 +1180,46 @@ export function MatchesPage() {
             </div>
 
             {!safetyView ? (
-              <div className="mt-3.5 flex items-center gap-2">
-                <div className="flex items-center gap-2 shrink-0">
-                  {PINNED_TABS.map((item) => {
+              <div className="mt-3.5">
+                <div
+                  className="flex items-stretch gap-1.5"
+                  role="tablist"
+                  aria-label="Matches sections"
+                >
+                  {MATCH_TABS.map((item) => {
                     const active = tab === item.id;
-                    const badge = item.id === 'shortlisted' ? counts.shortlisted : 0;
+                    const badge = item.countKey ? (counts[item.countKey] || 0) : 0;
                     const countSuffix = badge > 0 ? ` (${badge > 99 ? '99+' : badge})` : '';
                     return (
                       <button
                         key={item.id}
                         type="button"
+                        role="tab"
+                        aria-selected={active}
                         onClick={() => setTab(item.id)}
                         aria-label={`${item.ariaLabel}${countSuffix}`}
-                        className={pinnedTabClass(active)}
+                        className={teamsTabClass(active)}
                         style={active ? { background: PRIMARY_BTN } : undefined}
                       >
-                        <item.Icon className="w-5 h-5 shrink-0 opacity-90" strokeWidth={2} />
-                        {badge > 0 ? (
-                          <span className="absolute -top-1 -right-1 min-w-[1.25rem] h-[1.25rem] px-1 rounded-full text-[11px] font-bold text-white bg-[#EF4444] inline-flex items-center justify-center leading-none shadow-sm">
-                            {badge > 99 ? '99+' : badge}
-                          </span>
-                        ) : null}
+                        <span className="relative inline-flex items-center justify-center">
+                          <item.Icon className="w-6 h-6 shrink-0" strokeWidth={active ? 2.25 : 2} />
+                          {badge > 0 ? (
+                            <span className="absolute -top-1.5 -right-2.5 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full text-[10px] font-bold text-white bg-[#EF4444] inline-flex items-center justify-center leading-none ring-2 ring-[#F7F3EE] dark:ring-[#0f1118]">
+                              {badge > 99 ? '99+' : badge}
+                            </span>
+                          ) : null}
+                        </span>
+                        <span
+                          className={`w-full text-center font-semibold whitespace-nowrap tracking-tight leading-none ${
+                            active ? 'text-white' : ''
+                          }`}
+                          style={{ fontSize: 'clamp(0.625rem, 2.7vw, 0.75rem)' }}
+                        >
+                          {item.label}
+                        </span>
                       </button>
                     );
                   })}
-                </div>
-                <div className="relative flex-1 min-w-0">
-                  <div
-                    className="flex items-center gap-2 overflow-x-auto py-1 pr-1 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                    style={{ WebkitOverflowScrolling: 'touch' }}
-                  >
-                    {FILTER_TABS.map((item) => {
-                      const active = tab === item.id;
-                      const badge = counts[item.id] || 0;
-                      const countSuffix = badge > 0 ? ` (${badge > 99 ? '99+' : badge})` : '';
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => setTab(item.id)}
-                          aria-label={`${item.ariaLabel}${countSuffix}`}
-                          className={`${filterTabClass(active)} snap-start`}
-                          style={active ? { background: PRIMARY_BTN } : undefined}
-                        >
-                          {item.label}
-                          {countSuffix}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div
-                    className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#F7F3EE] dark:from-[#0f1118] to-transparent"
-                    aria-hidden
-                  />
                 </div>
               </div>
             ) : null}

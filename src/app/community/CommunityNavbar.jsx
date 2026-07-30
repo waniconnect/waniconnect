@@ -35,8 +35,8 @@ function resolveRouteMeta(pathname) {
 function CommunityNavbarUtils() {
   return (
     <div className="flex items-center gap-2">
-      <DarkModeToggle />
       <LanguageToggle />
+      <DarkModeToggle />
     </div>
   );
 }

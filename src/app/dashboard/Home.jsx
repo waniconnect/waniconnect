@@ -15,6 +15,7 @@ import {
   AppNavbar,
   BrandNavLockup,
   LanguageToggle,
+  HEADER_ACTIONS_CLASS,
 } from '../common/navbar';
 import { DarkModeToggle } from '../components/DarkModeToggle';
 import { NotificationsPopup } from '../components/NotificationsPopup';
@@ -908,15 +909,16 @@ export function HomeScreen() {
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <header className={`sticky top-0 z-30 ${pageBg} border-b ${shellBorder} shrink-0`}>
           <div
-            className="px-3 sm:px-4 h-14 flex items-center justify-between gap-3"
+            className="px-4 h-14 flex items-center justify-between gap-3 box-border"
             style={{ marginTop: 'env(safe-area-inset-top, 0px)' }}
           >
             <BrandNavLockup onClick={() => navigate('/home')} />
-            <div className="flex items-center gap-0.5 shrink-0">
-              <DarkModeToggle bare />
+            <div className={HEADER_ACTIONS_CLASS}>
+              <LanguageToggle />
               <NotificationsPopup />
-                </div>
-                    </div>
+              <DarkModeToggle bare />
+            </div>
+          </div>
         </header>
 
         <main className="flex-1 overflow-y-auto overflow-x-hidden pb-[calc(3.75rem+env(safe-area-inset-bottom)+0.75rem)] lg:pb-8">
@@ -1300,9 +1302,6 @@ export function HomeScreen() {
               </div>
             </section>
 
-            <div className="sm:hidden flex items-center justify-center pb-3 pt-1">
-              <LanguageToggle />
-                  </div>
                 </div>
         </main>
               </div>

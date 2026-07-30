@@ -30,9 +30,17 @@ import {
   NavbarUtils,
   HeaderUserAvatar,
   formatUserRoleLabel,
+  HEADER_ACTIONS_CLASS,
+  PAGE_HEADER_SHELL_CLASS,
+  PAGE_HEADER_ROW_CLASS,
 } from '../common/navbar';
 import { useAuthContext } from '../../context/AuthContext';
 import { NotificationsPopup } from '../components/NotificationsPopup';
+import {
+  ConversationsListSkeleton,
+  ChatThreadMessagesSkeleton,
+  ChatThreadSkeleton,
+} from './MessagesSkeleton';
 import {
   ensureConversationForProfile,
   deleteChatMessageForEveryone,
@@ -159,6 +167,7 @@ export function ChatScreen() {
   const listMenuRef = useRef(null);
   const activeConversationIdRef = useRef(activeConversationId);
   const showChatRef = useRef(showChat);
+  const openedThreadFromListRef = useRef(false);
   const userIdRef = useRef(user?.id);
   const messagesScrollRef = useRef(null);
   const messagesCacheRef = useRef(readMessageCache());
@@ -525,6 +534,7 @@ export function ChatScreen() {
     if (!id) {
       setShowChat(false);
       showChatRef.current = false;
+      openedThreadFromListRef.current = false;
       return undefined;
     }
 
@@ -828,17 +838,25 @@ export function ChatScreen() {
     showChatRef.current = true;
     activeConversationIdRef.current = conversationId;
     void prefetchMessages(conversationId);
+    // Push when opening from the list so swipe/system back returns to Messages.
+    // Replace when already in a thread so switching chats does not stack history.
     if (id !== conversationId) {
-      navigate(`/chat/${conversationId}`, { replace: true });
+      const fromList = !id;
+      openedThreadFromListRef.current = fromList;
+      navigate(`/chat/${conversationId}`, { replace: !fromList });
     }
   };
 
   const closeThread = () => {
     setShowChat(false);
     showChatRef.current = false;
-    if (id) {
-      navigate('/chat', { replace: true });
+    if (!id) return;
+    if (openedThreadFromListRef.current) {
+      openedThreadFromListRef.current = false;
+      navigate(-1);
+      return;
     }
+    navigate('/chat', { replace: true });
   };
 
   const activeOtherUser = activeConversation?.otherUser;
@@ -1228,6 +1246,7 @@ export function ChatScreen() {
 
   const hasMessages = messages.length > 0;
   const threadFetched = loadedConversationIds.has(activeConversationId);
+  const threadMessagesLoading = Boolean(activeConversationId) && !hasMessages && !threadFetched;
   const chatUnavailable = chatRestricted || chatBlocked;
   const chatThreadRoute = Boolean(id) || isChatThreadRoute(location.pathname);
   const threadOpen = Boolean(showChat || chatThreadRoute);
@@ -1419,19 +1438,24 @@ export function ChatScreen() {
           </div>
         )}
 
-        <div className="flex-1 flex min-h-0 h-full overflow-hidden relative">
+        <div
+          className="flex-1 flex min-h-0 h-full overflow-hidden relative"
+          data-chat-shell
+          data-thread-open={showChat ? 'true' : 'false'}
+        >
           {/* List stays mounted under the thread overlay — never unmount on open. */}
           <div
+            data-chat-list
             className={`
             ${listSurface} border-r ${shellBorder} flex flex-col flex-shrink-0
             w-full sm:w-72 md:w-80 lg:w-[340px]
           `}
             aria-hidden={threadOpen ? true : undefined}
           >
-            <div className={`sticky top-0 z-20 ${headerSurface} border-b ${shellBorder} pt-[max(0.35rem,env(safe-area-inset-top))]`}>
-              <div className="sm:hidden px-4 pt-3 pb-3">
+            <div className={`sticky top-0 z-20 ${headerSurface} border-b ${shellBorder}`}>
+              <div className={`sm:hidden ${PAGE_HEADER_SHELL_CLASS}`}>
                 {selectionMode ? (
-                  <div className="flex items-start justify-between gap-3">
+                  <div className={PAGE_HEADER_ROW_CLASS}>
                     <div className="min-w-0 flex-1">
                       <h1 className={`${textHeading} font-semibold text-[2rem] leading-none tracking-tight`}>
                         {selectedConversationIds.length > 0 ? `${selectedConversationIds.length} selected` : 'Select chats'}
@@ -1455,7 +1479,7 @@ export function ChatScreen() {
                     </button>
                   </div>
                 ) : (
-                  <div className="flex items-start justify-between gap-3">
+                  <div className={PAGE_HEADER_ROW_CLASS}>
                     <div className="min-w-0 pr-2">
                       <h1 className={`${textHeading} font-semibold text-[2.15rem] leading-none tracking-tight`}>Messages</h1>
                       <p className={`${textBody} text-xs mt-1.5`}>
@@ -1464,7 +1488,7 @@ export function ChatScreen() {
                           : 'All caught up'}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0 pt-0.5">
+                    <div className={`${HEADER_ACTIONS_CLASS} relative`}>
                       <NotificationsPopup />
                       <div className="relative" ref={listMenuRef}>
                       <button
@@ -1575,10 +1599,7 @@ export function ChatScreen() {
               mobileChatShell && !threadOpen ? 'pb-[calc(0.5rem+env(safe-area-inset-bottom))]' : ''
             }`}>
               {listLoading ? (
-                <div className="flex flex-col items-center justify-center py-16 px-4">
-                  <div className="w-9 h-9 rounded-full border-4 border-[#6B1428] dark:border-[#C4A052] border-t-transparent animate-spin mb-3" />
-                  <p className={`text-sm ${textBody}`}>Loading conversations...</p>
-                </div>
+                <ConversationsListSkeleton />
               ) : filteredConversations.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
                   <div className="w-14 h-14 rounded-full mb-3 flex items-center justify-center bg-[#6B142812] dark:bg-[#E8D5A325]">
@@ -1685,6 +1706,9 @@ export function ChatScreen() {
             aria-hidden={mobileChatShell && !showChat ? true : undefined}
           >
             {!activeConversation ? (
+              threadOpen && (listLoading || chatThreadRoute) ? (
+                <ChatThreadSkeleton />
+              ) : (
               <div className="flex-1 flex flex-col items-center justify-center px-6 text-center">
                 <div className="w-16 h-16 rounded-full mb-4 flex items-center justify-center bg-[#6B142812] dark:bg-[#E8D5A325]">
                   <MessageCircle className={`w-7 h-7 ${textBrand}`} />
@@ -1694,6 +1718,7 @@ export function ChatScreen() {
                   Select a conversation to start chatting.
                 </p>
               </div>
+              )
             ) : (
               <>
                 <header
@@ -1819,6 +1844,8 @@ export function ChatScreen() {
                         No messages yet. A friendly start goes a long way.
                       </p>
                     </div>
+                  ) : threadMessagesLoading ? (
+                    <ChatThreadMessagesSkeleton />
                   ) : hasMessages ? (
                     <>
                       <div className="flex items-center gap-3 my-1">

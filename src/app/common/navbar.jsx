@@ -125,7 +125,7 @@ export function LanguageToggle() {
       type="button"
       onClick={() => i18n.changeLanguage(isMarathi ? 'en' : 'mr')}
       title="Switch language"
-      className="flex items-center rounded-full border border-[#E5E7EB] dark:border-[#2d3148] overflow-hidden text-xs font-medium h-8 flex-shrink-0"
+      className="flex items-center rounded-full border border-[#E5E7EB] dark:border-[#2d3148] overflow-hidden text-xs font-medium h-10 flex-shrink-0"
     >
       <span className={`px-2.5 h-full flex items-center transition-colors ${!isMarathi ? 'bg-[#6B1428] text-white' : 'text-[#7A5C20] dark:text-[#8b8fa8] hover:text-[#4A0D1C] dark:hover:text-[#e8e9f3]'}`}>
         EN
@@ -137,22 +137,29 @@ export function LanguageToggle() {
   );
 }
 
+/** Shared right-side header actions row (Home / Matches / Discover / Messages). */
+export const HEADER_ACTIONS_CLASS = 'flex items-center gap-0.5 shrink-0';
+
+/** Shared page-title header shell (Matches / Discover / Messages list). */
+export const PAGE_HEADER_SHELL_CLASS = 'px-4 pt-[max(0.35rem,env(safe-area-inset-top))] pb-3';
+export const PAGE_HEADER_ROW_CLASS = 'flex items-start justify-between gap-3 pt-3';
+
 export function NavbarUtils() {
   return (
-    <div className="flex items-center gap-2">
-      <DarkModeToggle />
+    <div className={HEADER_ACTIONS_CLASS}>
       <LanguageToggle />
       <NotificationsPopup />
+      <DarkModeToggle bare />
     </div>
   );
 }
 
-/** Minimal header utils for edit screens — dark mode + notifications only, no language. */
+/** Minimal header utils for edit screens — notifications + dark mode only, no language. */
 export function EditHeaderUtils() {
   return (
-    <div className="flex items-center gap-1">
-      <DarkModeToggle />
+    <div className={HEADER_ACTIONS_CLASS}>
       <NotificationsPopup />
+      <DarkModeToggle bare />
     </div>
   );
 }
