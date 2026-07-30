@@ -1,4 +1,4 @@
-import { IsEmail, IsIn, IsOptional, IsString, Matches, MinLength } from 'class-validator';
+import { IsEmail, IsIn, IsOptional, IsString, Matches, MinLength, ValidateIf } from 'class-validator';
 
 export class SignupCreatorDto {
 	// Creator account fields
@@ -10,9 +10,21 @@ export class SignupCreatorDto {
 	@IsString()
 	creatorTitleOther?: string;
 
+	@ValidateIf((o) => !o.creatorName?.trim())
+	@IsString()
+	@MinLength(1)
+	creatorFirstName?: string;
+
+	@ValidateIf((o) => !o.creatorName?.trim())
+	@IsString()
+	@MinLength(1)
+	creatorLastName?: string;
+
+	/** Legacy single creator full name. */
+	@ValidateIf((o) => !o.creatorFirstName?.trim() || !o.creatorLastName?.trim())
 	@IsString()
 	@MinLength(2)
-	creatorName!: string;
+	creatorName?: string;
 
 	@Matches(/^\+?\d{6,15}$/)
 	creatorPhone!: string;
@@ -54,9 +66,21 @@ export class SignupCreatorDto {
 	@IsString()
 	nameTitleOther?: string;
 
+	@ValidateIf((o) => !o.name?.trim())
+	@IsString()
+	@MinLength(1)
+	firstName?: string;
+
+	@ValidateIf((o) => !o.name?.trim())
+	@IsString()
+	@MinLength(1)
+	lastName?: string;
+
+	/** Legacy candidate full name. */
+	@ValidateIf((o) => !o.firstName?.trim() || !o.lastName?.trim())
 	@IsString()
 	@MinLength(2)
-	name!: string;
+	name?: string;
 
 	@Matches(/^\+?\d{6,15}$/)
 	phone!: string;

@@ -342,3 +342,17 @@ export function formatPersonName(title, name, isDeceased) {
   if (name) parts.push(String(name).trim());
   return parts.join(' ').trim();
 }
+
+/** Candidate/creator display name from separate first + last (legacy fullName fallback). */
+export function formatCandidateDisplayName({
+  firstName,
+  lastName,
+  fullName,
+} = {}, fallback = 'Unnamed User') {
+  const first = String(firstName || '').trim();
+  const last = String(lastName || '').trim();
+  const joined = [first, last].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+  if (joined) return joined;
+  const legacy = String(fullName || '').trim().replace(/\s+/g, ' ');
+  return legacy || fallback;
+}

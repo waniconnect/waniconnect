@@ -1,4 +1,14 @@
-import { Bell, MessageCircle, Star, UserPlus, UserX } from 'lucide-react';
+import {
+  Bell,
+  Handshake,
+  Heart,
+  MessageCircle,
+  Pencil,
+  Star,
+  UserPlus,
+  UserX,
+  Users,
+} from 'lucide-react';
 import { buildProfilePath, slugifyProfileName } from '../profile/profileNavPath';
 
 /** @deprecated Prefer buildProfilePath for in-app navigation */
@@ -8,34 +18,136 @@ export function toProfileSlug(name) {
 
 export { buildProfilePath };
 
+export const NOTIF_BRAND = {
+  maroon: '#6B1428',
+  maroonSoft: '#8B2540',
+  gold: '#B8860B',
+  cream: '#FBF7F2',
+  ink: '#4A0D1C',
+};
+
 function isDeniedInterestNotification(notificationOrType, titleOverride = '', messageOverride = '') {
   if (notificationOrType && typeof notificationOrType === 'object') {
     const title = String(notificationOrType.title || '').toLowerCase();
     const message = String(notificationOrType.message || '').toLowerCase();
-    return notificationOrType.type === 'INTEREST_RECEIVED' && (title.includes('interest denied') || message.includes('denied your interest'));
+    return (
+      notificationOrType.type === 'INTEREST_RECEIVED'
+      && (title.includes('interest denied') || message.includes('denied your interest'))
+    );
   }
 
   const title = String(titleOverride || '').toLowerCase();
   const message = String(messageOverride || '').toLowerCase();
-  return notificationOrType === 'INTEREST_RECEIVED' && (title.includes('interest denied') || message.includes('denied your interest'));
+  return (
+    notificationOrType === 'INTEREST_RECEIVED'
+    && (title.includes('interest denied') || message.includes('denied your interest'))
+  );
 }
 
-export function getNotificationVisual(notificationOrType, titleOverride = '', messageOverride = '') {
+/** Stable category used for filters, icons, and copy. */
+export function getNotificationCategory(notificationOrType, titleOverride = '', messageOverride = '') {
   if (isDeniedInterestNotification(notificationOrType, titleOverride, messageOverride)) {
-    return { icon: UserX, color: '#B91C1C' };
+    return 'interest_denied';
   }
 
   const type = typeof notificationOrType === 'object' ? notificationOrType.type : notificationOrType;
   switch (type) {
     case 'PROFILE_SHORTLISTED':
-      return { icon: Star, color: '#F59E0B' };
+      return 'shortlist';
     case 'INTEREST_RECEIVED':
-      return { icon: UserPlus, color: '#6C5CE7' };
+      return 'interest';
     case 'CHAT_MESSAGE':
-      return { icon: MessageCircle, color: '#2563EB' };
+      return 'message';
+    case 'CHAT_MESSAGE_FLAGGED':
+      return 'message_flagged';
+    case 'EDIT_PERMISSION_REQUEST':
+      return 'edit_permission';
+    case 'ADOPT_REQUEST':
+      return 'adopt';
+    case 'INTRO_PROPOSAL':
+      return 'intro';
+    case 'INTRO_UPDATE':
+      return 'intro_update';
     default:
-      return { icon: Bell, color: '#6C5CE7' };
+      return 'general';
   }
+}
+
+export function getNotificationVisual(notificationOrType, titleOverride = '', messageOverride = '') {
+  const category = getNotificationCategory(notificationOrType, titleOverride, messageOverride);
+
+  switch (category) {
+    case 'shortlist':
+      return { icon: Star, color: NOTIF_BRAND.gold, label: 'Shortlist' };
+    case 'interest':
+      return { icon: Heart, color: NOTIF_BRAND.maroon, label: 'Interest' };
+    case 'interest_denied':
+      return { icon: UserX, color: '#B91C1C', label: 'Declined' };
+    case 'message':
+      return { icon: MessageCircle, color: NOTIF_BRAND.maroonSoft, label: 'Message' };
+    case 'message_flagged':
+      return { icon: MessageCircle, color: '#B91C1C', label: 'Flagged' };
+    case 'edit_permission':
+      return { icon: Pencil, color: NOTIF_BRAND.gold, label: 'Profile edit' };
+    case 'adopt':
+      return { icon: Users, color: NOTIF_BRAND.maroon, label: 'Community' };
+    case 'intro':
+      return { icon: Handshake, color: NOTIF_BRAND.maroon, label: 'Introduction' };
+    case 'intro_update':
+      return { icon: UserPlus, color: NOTIF_BRAND.maroonSoft, label: 'Intro update' };
+    default:
+      return { icon: Bell, color: NOTIF_BRAND.maroon, label: 'Alert' };
+  }
+}
+
+/** Resolve where tapping a notification should go. */
+export function resolveNotificationDestination(notification, { isCreator = false } = {}) {
+  const action = notification?.action;
+  const category = getNotificationCategory(notification);
+
+  if (action?.kind === 'conversation' && action.conversationId) {
+    if (isCreator) {
+      return { path: '/notifications', state: null };
+    }
+    return { path: `/chat/${action.conversationId}`, state: null };
+  }
+
+  if (action?.kind === 'settings' || ['edit_permission', 'adopt', 'intro'].includes(category)) {
+    return { path: '/settings', state: null };
+  }
+
+  if (action?.kind === 'profile' && action.profileId) {
+    return {
+      path: buildProfilePath(action.profileName, action.profileId),
+      state: { profileId: action.profileId },
+    };
+  }
+
+  if (action?.kind === 'search') {
+    return { path: '/search', state: null };
+  }
+
+  if (category === 'intro_update' && notification?.actor?.profileId) {
+    return {
+      path: buildProfilePath(notification.actor.name, notification.actor.profileId),
+      state: { profileId: notification.actor.profileId },
+    };
+  }
+
+  return { path: '/notifications', state: null };
+}
+
+export function getNotificationActionLabel(notification, { isCreator = false } = {}) {
+  if (notification?.action?.label) return notification.action.label;
+
+  const category = getNotificationCategory(notification);
+  if (category === 'message') return isCreator ? 'View' : 'Open chat';
+  if (['edit_permission', 'adopt', 'intro'].includes(category)) return 'Review';
+  if (category === 'interest' || category === 'shortlist' || category === 'intro_update') {
+    return 'View profile';
+  }
+  if (category === 'interest_denied') return 'View profile';
+  return 'Open';
 }
 
 export function formatRelativeTime(value) {

@@ -98,14 +98,14 @@ describe('genderFromProfileFor', () => {
 describe('getPairedNameLabels', () => {
   it('uses Father and Daughter when the creator relation is known', () => {
     expect(getPairedNameLabels('Daughter', '', 'Father')).toEqual({
-      creator: "Father's name",
+      creator: 'Your name (father)',
       candidate: "Daughter's name",
     });
   });
 
   it('uses Mother and Son when the creator relation is known', () => {
     expect(getPairedNameLabels('Son', '', 'Mother')).toEqual({
-      creator: "Mother's name",
+      creator: 'Your name (mother)',
       candidate: "Son's name",
     });
   });
@@ -119,7 +119,7 @@ describe('getPairedNameLabels', () => {
 
   it('uses the custom Other label for the candidate field', () => {
     expect(getPairedNameLabels('Other', 'Cousin', 'Guardian')).toEqual({
-      creator: 'Your name',
+      creator: 'Your name (guardian)',
       candidate: "Cousin's name",
     });
   });
@@ -165,9 +165,11 @@ describe('genderFromCreatorRelation', () => {
 });
 
 describe('getAccountScreenCopy', () => {
-  it('titles the paired Non-Self identity screen with both people', () => {
+  it('titles the paired Non-Self identity screen for parents', () => {
     const copy = getAccountScreenCopy('identity', { profileFor: 'Daughter', phase: 'creator' });
-    expect(copy.title).toBe("Your name and your daughter's");
+    expect(copy.title).toBe('Your name, then their name');
+    expect(copy.guide?.tip).toMatch(/YOUR name/i);
+    expect(copy.guide?.tip).toMatch(/daughter/i);
   });
 
   it('keeps Self identity in first person', () => {
@@ -181,12 +183,49 @@ describe('getAccountScreenCopy', () => {
       profileForOther: 'Cousin',
       phase: 'candidate',
     });
-    expect(copy.title).toBe('How can we reach Cousin?');
+    expect(copy.title).toMatch(/Cousin/i);
+    expect(copy.guide?.tone).toBe('them');
   });
 
   it('falls back to a neutral noun when Other has no label yet', () => {
     const copy = getAccountScreenCopy('contact', { profileFor: 'Other', phase: 'candidate' });
-    expect(copy.title).toBe('How can we reach the candidate?');
+    expect(copy.title).toMatch(/candidate/i);
+  });
+
+  it('marks creator contact as the parent\'s own details', () => {
+    const copy = getAccountScreenCopy('contact', { profileFor: 'Son', phase: 'creator' });
+    expect(copy.title).toBe('Your email & WhatsApp');
+    expect(copy.guide?.tone).toBe('you');
+  });
+
+  it('names the creator and candidate on the contact tip when both names are known', () => {
+    const copy = getAccountScreenCopy('contact', {
+      profileFor: 'Daughter',
+      phase: 'creator',
+      creatorFirstName: 'Sanjay',
+      creatorLastName: 'Wani',
+      candidateFirstName: 'Ankita',
+      candidateLastName: 'Wani',
+    });
+    expect(copy.title).toBe("Sanjay Wani's email & WhatsApp");
+    expect(copy.guide?.tip).toBe(
+      "Enter Sanjay Wani's email and WhatsApp number. Do not enter Ankita Wani's email and WhatsApp here.",
+    );
+  });
+
+  it('names both people on the candidate contact tip', () => {
+    const copy = getAccountScreenCopy('contact', {
+      profileFor: 'Daughter',
+      phase: 'candidate',
+      creatorFirstName: 'Sanjay',
+      creatorLastName: 'Wani',
+      candidateFirstName: 'Ankita',
+      candidateLastName: 'Wani',
+    });
+    expect(copy.title).toBe("Ankita Wani's email & WhatsApp");
+    expect(copy.guide?.tip).toBe(
+      "Enter Ankita Wani's email and WhatsApp number. Do not enter Sanjay Wani's email and WhatsApp here.",
+    );
   });
 
   it('addresses Self in first person on every screen', () => {
@@ -199,6 +238,25 @@ describe('getAccountScreenCopy', () => {
 
   it('always returns a title for an unknown screen rather than throwing', () => {
     expect(getAccountScreenCopy('unknown', { profileFor: 'Self', phase: 'creator' }).title).toBeTruthy();
+  });
+
+  it('returns contextual Marathi for creator identity', () => {
+    const copy = getAccountScreenCopy('identity', {
+      profileFor: 'Daughter',
+      phase: 'creator',
+      lang: 'mr',
+    });
+    expect(copy.title).toMatch(/नाव/);
+    expect(copy.guide?.tip).toMatch(/मुलीचे/);
+  });
+
+  it('keeps Self in English even when lang is mr', () => {
+    const copy = getAccountScreenCopy('identity', {
+      profileFor: 'Self',
+      phase: 'creator',
+      lang: 'mr',
+    });
+    expect(copy.title).toBe("What's your name?");
   });
 });
 

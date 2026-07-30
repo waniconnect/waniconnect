@@ -119,7 +119,8 @@ export function ShareProfile() {
               <div className='absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/70 to-transparent' />
               <div className='absolute left-4 right-4 bottom-4'>
                 <h2 className='text-white text-xl font-semibold'>
-                  {[profile.title, profile.fullName].filter(Boolean).join(' ')}
+                  {[profile.firstName, profile.lastName].filter(Boolean).join(' ')
+                    || profile.fullName}
                 </h2>
                 <p className='text-white/80 text-sm mt-1'>
                   {[profile.age ? `${profile.age} yrs` : null, profile.gender].filter(Boolean).join(' • ') || 'Basic profile'}

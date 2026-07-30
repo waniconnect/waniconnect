@@ -1,13 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
+import { Check, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { PhoneCodeSelect } from '../../components/PhoneInput';
-import { TitleSelect } from '../../components/TitleSelect';
 import { getPhoneCountryCodes, normalizeCountryCodeDigits, normalizePhoneDigits, getWhatsAppFormatHint } from '../../utils/phoneData';
 import {
-  DobFields, FlowField, FlowOptionCard, OtpBoxes, flowInputCls,
-  flowPhoneCodeTriggerCls, flowPhoneCodeWrapperCls,
-  getCreatorRelationQuickOptions, getPairedNameLabels,
+  DobFields, FlowField, FlowOptionCard, OtpBoxes, PersonSection, flowInputCls, flowInputErrorCls,
+  flowPhoneCodeTriggerCls, flowPhoneCodeWrapperCls, flowPhoneCodeErrorCls,
+  getCreatorRelationQuickOptions, candidateLabel, capitalise,
 } from './SignupFlowShell';
+import {
+  COMMON_UI,
+  RELATION_QUICK,
+  childPlain,
+  normalizeCreatorSignupLang,
+  theirNameLabel,
+  yourNameLabel,
+} from './signupCreatorI18n';
 import { GENDER_OPTIONS } from '../../../config/constants';
 
 const RESEND_COOLDOWN_SECONDS = 30;
@@ -16,18 +23,18 @@ function maxNationalDigits(countryCode) {
   return Math.max(4, 15 - normalizeCountryCodeDigits(countryCode).length);
 }
 
-function GenderCards({ value, onChange, suggestedFromTitle }) {
+function inputClass(hasError, extra = '') {
+  return `${flowInputCls} ${hasError ? flowInputErrorCls : ''} ${extra}`.trim();
+}
+
+function GenderCards({ value, onChange, error, ariaLabel = 'Gender' }) {
   return (
-    <div className="space-y-3">
-      {suggestedFromTitle && value === suggestedFromTitle && (
-        <p className="inline-flex items-center rounded-lg bg-[#F8ECEF] px-2.5 py-1 text-[12px] font-semibold text-[#6B1428]">
-          Suggested from title · editable
-        </p>
-      )}
+    <FlowField fieldKey="gender" error={error}>
       <div
         className="space-y-3 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-3"
         role="radiogroup"
-        aria-label="Gender"
+        aria-label={ariaLabel}
+        aria-invalid={error ? 'true' : undefined}
       >
         {GENDER_OPTIONS.map((opt) => (
           <FlowOptionCard
@@ -38,55 +45,66 @@ function GenderCards({ value, onChange, suggestedFromTitle }) {
           />
         ))}
       </div>
+    </FlowField>
+  );
+}
+
+function joinPersonName(firstName = '', lastName = '') {
+  return [firstName, lastName].map((part) => String(part || '').trim()).filter(Boolean).join(' ');
+}
+
+function NameFields({
+  firstName, lastName,
+  onFirstNameChange, onLastNameChange,
+  onFirstNameBlur, onLastNameBlur,
+  firstError, lastError,
+  firstFieldKey = 'firstName',
+  lastFieldKey = 'lastName',
+  label,
+  firstPlaceholder = 'First name',
+  lastPlaceholder = 'Last name',
+}) {
+  return (
+    <div className="space-y-2">
+      {label ? (
+        <p className="text-[13px] font-bold uppercase tracking-[0.08em]" style={{ color: '#8C7A6B' }}>
+          {label}
+        </p>
+      ) : null}
+      <div className="grid grid-cols-2 gap-2.5">
+        <FlowField fieldKey={firstFieldKey} error={firstError}>
+          <input
+            type="text"
+            value={firstName}
+            onChange={onFirstNameChange}
+            onBlur={onFirstNameBlur}
+            placeholder={firstPlaceholder}
+            autoComplete="given-name"
+            aria-label={label ? `${label} first name` : 'First name'}
+            aria-invalid={firstError ? 'true' : undefined}
+            className={inputClass(Boolean(firstError))}
+          />
+        </FlowField>
+
+        <FlowField fieldKey={lastFieldKey} error={lastError}>
+          <input
+            type="text"
+            value={lastName}
+            onChange={onLastNameChange}
+            onBlur={onLastNameBlur}
+            placeholder={lastPlaceholder}
+            autoComplete="family-name"
+            aria-label={label ? `${label} last name` : 'Last name'}
+            aria-invalid={lastError ? 'true' : undefined}
+            className={inputClass(Boolean(lastError))}
+          />
+        </FlowField>
+      </div>
     </div>
   );
 }
 
-function NameFields({
-  title, titleOther, name,
-  onTitleChange, onTitleOtherChange, onNameChange,
-  label, placeholder,
-}) {
-  return (
-    <>
-      <FlowField label={label}>
-        <div className="flex items-stretch gap-2.5">
-          <TitleSelect
-            variant="flow"
-            includeOther
-            value={title}
-            onChange={onTitleChange}
-          />
-          <div className="relative flex-1 min-w-0">
-            <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
-            <input
-              type="text"
-              value={name}
-              onChange={onNameChange}
-              placeholder={placeholder}
-              autoComplete="name"
-              className={`${flowInputCls} pl-11`}
-            />
-          </div>
-        </div>
-      </FlowField>
-
-      {title === 'Other' && (
-        <FlowField label="Please specify the title">
-          <input
-            type="text"
-            value={titleOther}
-            onChange={onTitleOtherChange}
-            placeholder="e.g. Adv."
-            className={flowInputCls}
-          />
-        </FlowField>
-      )}
-    </>
-  );
-}
-
-function FlowPhoneRow({ countryCode, national, onCountryCodeChange, onNationalChange }) {
+function FlowPhoneRow({ countryCode, national, onCountryCodeChange, onNationalChange, onBlur, invalid, placeholder = 'WhatsApp number' }) {
   const codes = useMemo(() => getPhoneCountryCodes(), []);
   const normalizedCode = normalizeCountryCodeDigits(countryCode);
   const maxDigits = maxNationalDigits(normalizedCode);
@@ -98,7 +116,7 @@ function FlowPhoneRow({ countryCode, national, onCountryCodeChange, onNationalCh
         options={codes}
         onChange={onCountryCodeChange}
         wrapperClassName={flowPhoneCodeWrapperCls}
-        triggerClassName={flowPhoneCodeTriggerCls}
+        triggerClassName={`${flowPhoneCodeTriggerCls} ${invalid ? flowPhoneCodeErrorCls : ''}`.trim()}
       />
       <input
         type="tel"
@@ -106,18 +124,20 @@ function FlowPhoneRow({ countryCode, national, onCountryCodeChange, onNationalCh
         maxLength={maxDigits}
         value={national || ''}
         onChange={(e) => onNationalChange(normalizePhoneDigits(e.target.value).slice(0, maxDigits))}
-        placeholder="WhatsApp number"
+        onBlur={onBlur}
+        placeholder={placeholder}
         autoComplete="tel-national"
-        className={`${flowInputCls} flex-1 min-w-0`}
+        aria-invalid={invalid ? 'true' : undefined}
+        className={inputClass(Boolean(invalid), 'flex-1 min-w-0')}
       />
     </div>
   );
 }
 
-function VerifiedBadge() {
+function VerifiedBadge({ label = 'Verified' }) {
   return (
     <span className="inline-flex items-center gap-1 text-[12px] font-bold uppercase tracking-wide text-[#15803D] bg-[#DCFCE7] px-2 py-1 rounded-lg">
-      <Check className="w-3 h-3" strokeWidth={3} /> Verified
+      <Check className="w-3 h-3" strokeWidth={3} /> {label}
     </span>
   );
 }
@@ -130,6 +150,12 @@ export function OtpBlock({
   heading, destination, onEdit,
   otp, onOtpChange, verified, otpSent, onSend, onVerify,
   hideEdit = false,
+  error,
+  fieldKey,
+  editLabel = 'Edit',
+  resendLabel = 'Resend code',
+  resendWaitLabel = (s) => `Resend code in ${s}s`,
+  verifiedLabel = 'Verified',
 }) {
   const [cooldown, setCooldown] = useState(otpSent ? RESEND_COOLDOWN_SECONDS : 0);
   const attemptedRef = useRef('');
@@ -168,22 +194,23 @@ export function OtpBlock({
 
   return (
     <div
-      className="rounded-2xl border border-[#E8DDD4] bg-white p-4"
+      className={`rounded-2xl border bg-white p-4 ${error ? 'border-[#FECACA]' : 'border-[#E8DDD4]'}`}
       style={{ colorScheme: 'light' }}
+      data-flow-field={fieldKey || undefined}
     >
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="min-w-0">
           <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#8C7A6B]">{heading}</p>
           <p className="mt-1 text-[14px] font-medium text-[#1A1A1A] truncate">{destination}</p>
         </div>
-        {verified ? <VerifiedBadge /> : (
+        {verified ? <VerifiedBadge label={verifiedLabel} /> : (
           !hideEdit && onEdit ? (
             <button
               type="button"
               onClick={onEdit}
               className="text-[13px] font-semibold underline underline-offset-4 text-[#6B1428] flex-shrink-0"
             >
-              Edit
+              {editLabel}
             </button>
           ) : null
         )}
@@ -197,6 +224,9 @@ export function OtpBlock({
             label={heading}
             disabled={verified}
           />
+          {error ? (
+            <p className="mt-2 text-[13px] text-[#DC2626]" role="alert">{error}</p>
+          ) : null}
           <div className="mt-3">
             <button
               type="button"
@@ -204,7 +234,7 @@ export function OtpBlock({
               disabled={cooldown > 0}
               className="text-[13px] font-semibold text-[#6B1428] disabled:text-[#A69384] disabled:no-underline underline underline-offset-4"
             >
-              {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
+              {cooldown > 0 ? resendWaitLabel(cooldown) : resendLabel}
             </button>
           </div>
         </>
@@ -213,13 +243,14 @@ export function OtpBlock({
   );
 }
 
-function RelationQuickPick({ profileFor, value, onSelect }) {
+function RelationQuickPick({ profileFor, value, onSelect, error, lang = 'en' }) {
   const options = getCreatorRelationQuickOptions(profileFor);
   if (!options?.length) return null;
+  const ui = RELATION_QUICK[normalizeCreatorSignupLang(lang)] || RELATION_QUICK.en;
 
   return (
-    <FlowField label="You are the">
-      <div className="grid grid-cols-3 gap-2.5">
+    <FlowField label={ui.label} fieldKey="creatorRelation" error={error}>
+      <div className="grid grid-cols-3 gap-2.5" role="group" aria-invalid={error ? 'true' : undefined}>
         {options.map((opt) => {
           const selected = value === opt;
           return (
@@ -231,10 +262,12 @@ function RelationQuickPick({ profileFor, value, onSelect }) {
               className={`rounded-2xl border px-2 py-3.5 text-[14px] font-semibold transition-all active:scale-[0.98] ${
                 selected
                   ? 'border-[#6B1428] bg-[#6B1428] text-white shadow-[0_4px_14px_rgba(107,20,40,0.2)]'
-                  : 'border-[#E8DDD4] bg-white text-[#1A1A1A] hover:border-[#DACDC1]'
+                  : error
+                    ? 'border-[#FECACA] bg-white text-[#1A1A1A]'
+                    : 'border-[#E8DDD4] bg-white text-[#1A1A1A] hover:border-[#DACDC1]'
               }`}
             >
-              {opt}
+              {ui[opt] || opt}
             </button>
           );
         })}
@@ -251,101 +284,210 @@ function RelationQuickPick({ profileFor, value, onSelect }) {
 export function AccountScreenFields({
   screen,
   phase = 'creator',
-  f, set,
-  handleCreatorTitleChange,
-  handleCandidateTitleChange, handleCandidateGenderChange,
+  f, set, patch,
+  handleCandidateGenderChange,
   handleCreatorRelationQuickPick,
   passwordRegex,
   showPwd, showCPwd, setShowPwd, setShowCPwd,
   email, phone,
   onEditContact,
-  candidateTitleGender,
   whatsappSendError,
   onRetryWhatsApp,
   onChangeWhatsAppNumber,
+  fieldErrors = {},
+  onClearFieldError,
+  onFieldBlur,
+  lang = 'en',
 }) {
   const isSelf = f.profileFor === 'Self';
   const isCreator = !isSelf && phase === 'creator';
-  const pairedLabels = getPairedNameLabels(f.profileFor, f.profileForOther, f.creatorRelation);
+  const resolvedLang = (!isSelf && lang === 'mr') ? 'mr' : 'en';
+  const ui = COMMON_UI[resolvedLang];
+  const applyPatch = patch || ((updates) => {
+    Object.entries(updates).forEach(([key, value]) => set(key, value));
+  });
+  const clearError = (key) => onClearFieldError?.(key);
+  const blurField = (key) => onFieldBlur?.(key);
+  const childWho = childPlain(f.profileFor, f.profileForOther, resolvedLang);
+  const childCap = capitalise(candidateLabel(f.profileFor, f.profileForOther));
 
   if (screen === 'identity') {
     if (isSelf) {
       return (
         <NameFields
-          title={f.nameTitle}
-          titleOther={f.nameTitleOther}
-          name={f.name}
-          onTitleChange={handleCandidateTitleChange}
-          onTitleOtherChange={(e) => set('nameTitleOther', e.target.value)}
-          onNameChange={(e) => set('name', e.target.value)}
-          label="Full name"
-          placeholder="Your full name"
+          firstName={f.firstName}
+          lastName={f.lastName}
+          firstError={fieldErrors.firstName}
+          lastError={fieldErrors.lastName}
+          onFirstNameChange={(e) => {
+            const value = e.target.value;
+            clearError('firstName');
+            applyPatch((prev) => ({
+              firstName: value,
+              name: joinPersonName(value, prev.lastName),
+            }));
+          }}
+          onLastNameChange={(e) => {
+            const value = e.target.value;
+            clearError('lastName');
+            applyPatch((prev) => ({
+              lastName: value,
+              name: joinPersonName(prev.firstName, value),
+            }));
+          }}
+          onFirstNameBlur={() => blurField('firstName')}
+          onLastNameBlur={() => blurField('lastName')}
+          label="Your name"
+          firstPlaceholder="First name"
+          lastPlaceholder="Last name"
         />
       );
     }
 
-    // Non-Self: both names on one screen with contextual labels.
+    const creatorTitle = yourNameLabel(f.creatorRelation, resolvedLang);
+    const candidateTitle = theirNameLabel(f.profileFor, f.profileForOther, resolvedLang);
     return (
       <>
         <RelationQuickPick
           profileFor={f.profileFor}
           value={f.creatorRelation}
-          onSelect={handleCreatorRelationQuickPick}
+          error={fieldErrors.creatorRelation}
+          lang={resolvedLang}
+          onSelect={(opt) => {
+            clearError('creatorRelation');
+            handleCreatorRelationQuickPick(opt);
+          }}
         />
 
-        <NameFields
-          title={f.creatorTitle}
-          titleOther={f.creatorTitleOther}
-          name={f.creatorName}
-          onTitleChange={handleCreatorTitleChange}
-          onTitleOtherChange={(e) => set('creatorTitleOther', e.target.value)}
-          onNameChange={(e) => set('creatorName', e.target.value)}
-          label={pairedLabels.creator}
-          placeholder={pairedLabels.creator}
-        />
+        <PersonSection
+          who="you"
+          title={creatorTitle}
+          youLabel={ui.you}
+          profileLabel={ui.profile}
+        >
+          <NameFields
+            firstName={f.creatorFirstName}
+            lastName={f.creatorLastName}
+            firstFieldKey="creatorFirstName"
+            lastFieldKey="creatorLastName"
+            firstError={fieldErrors.creatorFirstName}
+            lastError={fieldErrors.creatorLastName}
+            onFirstNameChange={(e) => {
+              const value = e.target.value;
+              clearError('creatorFirstName');
+              applyPatch((prev) => ({
+                creatorFirstName: value,
+                creatorName: joinPersonName(value, prev.creatorLastName),
+              }));
+            }}
+            onLastNameChange={(e) => {
+              const value = e.target.value;
+              clearError('creatorLastName');
+              applyPatch((prev) => ({
+                creatorLastName: value,
+                creatorName: joinPersonName(prev.creatorFirstName, value),
+              }));
+            }}
+            onFirstNameBlur={() => blurField('creatorFirstName')}
+            onLastNameBlur={() => blurField('creatorLastName')}
+            firstPlaceholder={ui.yourFirstName}
+            lastPlaceholder={ui.yourLastName}
+          />
+        </PersonSection>
 
-        <div className="h-px bg-[#E8DDD4]" aria-hidden />
-
-        <NameFields
-          title={f.nameTitle}
-          titleOther={f.nameTitleOther}
-          name={f.name}
-          onTitleChange={handleCandidateTitleChange}
-          onTitleOtherChange={(e) => set('nameTitleOther', e.target.value)}
-          onNameChange={(e) => set('name', e.target.value)}
-          label={pairedLabels.candidate}
-          placeholder={pairedLabels.candidate}
-        />
+        <PersonSection
+          who="them"
+          title={candidateTitle}
+          youLabel={ui.you}
+          profileLabel={ui.profile}
+        >
+          <NameFields
+            firstName={f.firstName}
+            lastName={f.lastName}
+            firstError={fieldErrors.firstName}
+            lastError={fieldErrors.lastName}
+            onFirstNameChange={(e) => {
+              const value = e.target.value;
+              clearError('firstName');
+              applyPatch((prev) => ({
+                firstName: value,
+                name: joinPersonName(value, prev.lastName),
+              }));
+            }}
+            onLastNameChange={(e) => {
+              const value = e.target.value;
+              clearError('lastName');
+              applyPatch((prev) => ({
+                lastName: value,
+                name: joinPersonName(prev.firstName, value),
+              }));
+            }}
+            onFirstNameBlur={() => blurField('firstName')}
+            onLastNameBlur={() => blurField('lastName')}
+            firstPlaceholder={resolvedLang === 'mr' ? `${childWho} — नाव` : `${childCap}'s first name`}
+            lastPlaceholder={resolvedLang === 'mr' ? `${childWho} — आडनाव` : `${childCap}'s last name`}
+          />
+        </PersonSection>
       </>
     );
   }
 
   if (screen === 'contact') {
-    return (
+    const emailLabel = isCreator || isSelf
+      ? ui.yourEmail
+      : (resolvedLang === 'mr' ? `${childWho} यांचा ईमेल` : `${childCap}'s email`);
+    const phoneLabel = isCreator || isSelf
+      ? ui.yourWhatsapp
+      : (resolvedLang === 'mr' ? `${childWho} यांचा WhatsApp` : `${childCap}'s WhatsApp`);
+    const phoneHint = resolvedLang === 'mr'
+      ? `${getWhatsAppFormatHint(phone.countryCode)}. फक्त WhatsApp (SMS नाही).`
+      : `${getWhatsAppFormatHint(phone.countryCode)}. Codes are WhatsApp-only (no SMS).`;
+
+    const fields = (
       <>
-        <FlowField label={isCreator || isSelf ? 'Email address' : `${pairedLabels.candidate.replace(/ name$/i, '')} email`}>
+        <FlowField
+          label={emailLabel}
+          fieldKey="email"
+          error={fieldErrors.email}
+        >
           <div className="relative">
             <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
             <input
               type="email"
               value={email.value}
-              onChange={(e) => email.onChange(e.target.value)}
-              placeholder="name@example.com"
+              onChange={(e) => {
+                clearError('email');
+                email.onChange(e.target.value);
+              }}
+              onBlur={() => blurField('email')}
+              placeholder={isCreator || isSelf ? 'yourname@example.com' : 'theirname@example.com'}
               autoComplete="email"
-              className={`${flowInputCls} pl-11`}
+              aria-invalid={fieldErrors.email ? 'true' : undefined}
+              className={inputClass(Boolean(fieldErrors.email), 'pl-11')}
             />
           </div>
         </FlowField>
 
         <FlowField
-          label={isCreator || isSelf ? 'WhatsApp number' : `${pairedLabels.candidate.replace(/ name$/i, '')} WhatsApp`}
-          hint={`${getWhatsAppFormatHint(phone.countryCode)}. Codes are WhatsApp-only (no SMS).`}
+          label={phoneLabel}
+          fieldKey="phone"
+          error={fieldErrors.phone}
+          hint={!fieldErrors.phone ? phoneHint : undefined}
         >
           <FlowPhoneRow
             countryCode={phone.countryCode}
             national={phone.national}
-            onCountryCodeChange={phone.onCountryCodeChange}
-            onNationalChange={phone.onNationalChange}
+            onCountryCodeChange={(code) => {
+              clearError('phone');
+              phone.onCountryCodeChange(code);
+            }}
+            onNationalChange={(value) => {
+              clearError('phone');
+              phone.onNationalChange(value);
+            }}
+            onBlur={() => blurField('phone')}
+            invalid={Boolean(fieldErrors.phone)}
+            placeholder={ui.whatsapp}
           />
         </FlowField>
         {whatsappSendError ? (
@@ -358,7 +500,7 @@ export function AccountScreenFields({
                   onClick={onRetryWhatsApp}
                   className="min-h-9 px-3 rounded-xl text-xs font-semibold bg-[#6B1428] text-white"
                 >
-                  Retry
+                  {resolvedLang === 'mr' ? 'पुन्हा प्रयत्न' : 'Retry'}
                 </button>
               ) : null}
               {onChangeWhatsAppNumber ? (
@@ -367,59 +509,95 @@ export function AccountScreenFields({
                   onClick={onChangeWhatsAppNumber}
                   className="min-h-9 px-3 rounded-xl text-xs font-semibold border border-[#E8DDD4] text-[#6B1428]"
                 >
-                  Try a different number
+                  {resolvedLang === 'mr' ? 'दुसरा क्रमांक वापरा' : 'Try a different number'}
                 </button>
               ) : null}
               <a
                 href="mailto:support@waniconnect.com"
                 className="min-h-9 px-3 rounded-xl text-xs font-semibold border border-[#E8DDD4] text-[#6B5344] inline-flex items-center"
               >
-                Help
+                {resolvedLang === 'mr' ? 'मदत' : 'Help'}
               </a>
             </div>
           </div>
         ) : null}
       </>
     );
+
+    if (isSelf) return fields;
+
+    return (
+      <PersonSection
+        who={isCreator ? 'you' : 'them'}
+        youLabel={ui.you}
+        profileLabel={ui.profile}
+      >
+        {fields}
+      </PersonSection>
+    );
   }
 
   if (screen === 'verify') {
+    const editLabel = resolvedLang === 'mr' ? 'बदला' : 'Edit';
+    const resendLabel = resolvedLang === 'mr' ? 'कोड पुन्हा पाठवा' : 'Resend code';
+    const resendWaitLabel = resolvedLang === 'mr'
+      ? (s) => `${s} सेकंदांत पुन्हा पाठवा`
+      : (s) => `Resend code in ${s}s`;
+    const verifiedLabel = resolvedLang === 'mr' ? 'तपासले' : 'Verified';
     return (
       <div className="space-y-4">
         <OtpBlock
-          heading="Email code"
+          heading={resolvedLang === 'mr' ? 'ईमेल कोड' : 'Email code'}
           destination={email.value}
           onEdit={onEditContact}
           otp={email.otp}
-          onOtpChange={email.onOtpChange}
+          onOtpChange={(value) => {
+            clearError('emailOtp');
+            email.onOtpChange(value);
+          }}
           verified={email.verified}
           otpSent={email.otpSent}
           onSend={email.onSend}
           onVerify={email.onVerify}
+          error={fieldErrors.emailOtp}
+          fieldKey="emailOtp"
+          editLabel={editLabel}
+          resendLabel={resendLabel}
+          resendWaitLabel={resendWaitLabel}
+          verifiedLabel={verifiedLabel}
         />
         <OtpBlock
-          heading="WhatsApp code"
+          heading={resolvedLang === 'mr' ? 'WhatsApp कोड' : 'WhatsApp code'}
           destination={`+${normalizeCountryCodeDigits(phone.countryCode)} ${phone.national}`}
           onEdit={onEditContact}
           otp={phone.otp}
-          onOtpChange={phone.onOtpChange}
+          onOtpChange={(value) => {
+            clearError('phoneOtp');
+            phone.onOtpChange(value);
+          }}
           verified={phone.verified}
           otpSent={phone.otpSent}
           onSend={phone.onSend}
           onVerify={phone.onVerify}
+          error={fieldErrors.phoneOtp}
+          fieldKey="phoneOtp"
+          editLabel={editLabel}
+          resendLabel={resendLabel}
+          resendWaitLabel={resendWaitLabel}
+          verifiedLabel={verifiedLabel}
         />
         {whatsappSendError ? (
           <div className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 space-y-2">
             <p className="text-[13px] text-[#B91C1C]">{whatsappSendError}</p>
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={onRetryWhatsApp} className="min-h-9 px-3 rounded-xl text-xs font-semibold bg-[#6B1428] text-white">
-                Retry
+                {resolvedLang === 'mr' ? 'पुन्हा प्रयत्न' : 'Retry'}
               </button>
               <button type="button" onClick={onChangeWhatsAppNumber} className="min-h-9 px-3 rounded-xl text-xs font-semibold border border-[#E8DDD4] text-[#6B1428]">
-                Try a different number
+                {resolvedLang === 'mr' ? 'दुसरा क्रमांक वापरा' : 'Try a different number'}
               </button>
               <a href="mailto:support@waniconnect.com" className="min-h-9 px-3 rounded-xl text-xs font-semibold border border-[#E8DDD4] text-[#6B5344] inline-flex items-center">
-                Help
+                {resolvedLang === 'mr' ? 'मदत' : 'Help'}
               </a>
             </div>
           </div>
@@ -432,33 +610,81 @@ export function AccountScreenFields({
     return (
       <GenderCards
         value={f.gender}
-        onChange={handleCandidateGenderChange}
-        suggestedFromTitle={candidateTitleGender}
+        error={fieldErrors.gender}
+        ariaLabel={resolvedLang === 'mr' ? 'लिंग' : 'Gender'}
+        onChange={(opt) => {
+          clearError('gender');
+          handleCandidateGenderChange(opt);
+        }}
       />
     );
   }
 
   if (screen === 'dob') {
+    const minAge = f.gender === 'Female' ? '18' : '21';
     return (
-      <FlowField hint={`Minimum age: ${f.gender === 'Female' ? '18' : '21'} years`}>
-        <DobFields value={f.dob} onChange={(iso) => set('dob', iso)} />
+      <FlowField
+        fieldKey="dob"
+        error={fieldErrors.dob}
+        hint={!fieldErrors.dob
+          ? (resolvedLang === 'mr' ? `किमान वय: ${minAge} वर्षे` : `Minimum age: ${minAge} years`)
+          : undefined}
+      >
+        <DobFields
+          value={f.dob}
+          invalid={Boolean(fieldErrors.dob)}
+          onChange={(iso) => {
+            clearError('dob');
+            set('dob', iso);
+          }}
+          onBlur={() => blurField('dob')}
+        />
       </FlowField>
     );
   }
 
   if (screen === 'password') {
-    const inviteName = f.name || 'the candidate';
+    const inviteName = f.name || (resolvedLang === 'mr' ? 'उमेदवार' : 'the candidate');
     const inviteEmail = f.email || '';
+    const passwordError = fieldErrors.password
+      || (f.password && !passwordRegex.test(f.password)
+        ? (resolvedLang === 'mr' ? 'पासवर्ड अजून अटी पूर्ण करत नाही.' : 'Password does not meet the requirements yet.')
+        : null);
+    const confirmError = fieldErrors.confirmPassword
+      || (f.confirmPassword && f.password !== f.confirmPassword
+        ? (resolvedLang === 'mr' ? 'दोन्ही पासवर्ड जुळत नाहीत.' : 'Passwords do not match.')
+        : null);
     return (
       <>
         {isCreator && inviteEmail ? (
-          <div className="rounded-2xl border border-[#E8DDD4] bg-[#FFF9F5] px-4 py-4 space-y-2">
-            <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#8C7A6B]">Invitation preview</p>
+          <div className="rounded-2xl border border-[#E8D5A3] bg-[#FFFBF5] px-4 py-4 space-y-2">
+            <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#9A8470]">
+              {resolvedLang === 'mr' ? 'पुढे काय होते' : 'What happens next'}
+            </p>
             <p className="text-[15px] text-[#1A1A1A] leading-relaxed">
-              After you create this account, you can send an invitation to{' '}
-              <span className="font-semibold">{inviteName}</span> at{' '}
-              <span className="font-semibold">{inviteEmail}</span> from Home. After they create their login,
-              both of you can access and update the same profile. Only {inviteName} can chat with matches.
+              {resolvedLang === 'mr' ? (
+                <>
+                  पूर्ण झाल्यावर तुम्ही Home वरून{' '}
+                  <span className="font-semibold">{inviteName}</span>
+                  {inviteEmail ? (
+                    <>
+                      {' '}(<span className="font-semibold">{inviteEmail}</span>)
+                    </>
+                  ) : null}
+                  {' '}यांना आमंत्रित करू शकता. ते स्वतःचे लॉगिन बनवतील. दोघेही प्रोफाइल अपडेट करू शकता — फक्त तेच मॅचशी चॅट करू शकतात.
+                </>
+              ) : (
+                <>
+                  After you finish, you can invite{' '}
+                  <span className="font-semibold">{inviteName}</span>
+                  {inviteEmail ? (
+                    <>
+                      {' '}at <span className="font-semibold">{inviteEmail}</span>
+                    </>
+                  ) : null}
+                  {' '}from Home. They create their own login. Both of you can update the shared profile — only they can chat with matches.
+                </>
+              )}
             </p>
             {onEditContact ? (
               <button
@@ -466,25 +692,31 @@ export function AccountScreenFields({
                 onClick={onEditContact}
                 className="text-[13px] font-semibold text-[#6B1428] underline underline-offset-4"
               >
-                Edit creator contact
+                {resolvedLang === 'mr' ? 'तुमचा संपर्क बदला' : 'Edit your contact details'}
               </button>
             ) : null}
           </div>
         ) : null}
 
         <FlowField
-          label="Password"
-          error={f.password && !passwordRegex.test(f.password) ? 'Password does not meet the requirements yet.' : null}
+          label={ui.password}
+          fieldKey="password"
+          error={passwordError}
         >
           <div className="relative">
             <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
             <input
               type={showPwd ? 'text' : 'password'}
               value={f.password}
-              onChange={(e) => set('password', e.target.value)}
-              placeholder="Create a strong password"
+              onChange={(e) => {
+                clearError('password');
+                set('password', e.target.value);
+              }}
+              onBlur={() => blurField('password')}
+              placeholder={ui.passwordPlaceholder}
               autoComplete="new-password"
-              className={`${flowInputCls} pl-11 pr-12`}
+              aria-invalid={passwordError ? 'true' : undefined}
+              className={inputClass(Boolean(passwordError), 'pl-11 pr-12')}
             />
             <button
               type="button"
@@ -498,18 +730,24 @@ export function AccountScreenFields({
         </FlowField>
 
         <FlowField
-          label="Confirm password"
-          error={f.confirmPassword && f.password !== f.confirmPassword ? 'Passwords do not match.' : null}
+          label={ui.confirmPassword}
+          fieldKey="confirmPassword"
+          error={confirmError}
         >
           <div className="relative">
             <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
             <input
               type={showCPwd ? 'text' : 'password'}
               value={f.confirmPassword}
-              onChange={(e) => set('confirmPassword', e.target.value)}
-              placeholder="Re-enter password"
+              onChange={(e) => {
+                clearError('confirmPassword');
+                set('confirmPassword', e.target.value);
+              }}
+              onBlur={() => blurField('confirmPassword')}
+              placeholder={ui.confirmPlaceholder}
               autoComplete="new-password"
-              className={`${flowInputCls} pl-11 pr-12`}
+              aria-invalid={confirmError ? 'true' : undefined}
+              className={inputClass(Boolean(confirmError), 'pl-11 pr-12')}
             />
             <button
               type="button"

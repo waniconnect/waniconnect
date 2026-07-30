@@ -1,8 +1,21 @@
-import { IsString, IsEmail, IsOptional, MinLength } from 'class-validator';
+import { IsString, IsEmail, IsOptional, MinLength, ValidateIf } from 'class-validator';
 
 export class ReferralSignupDto {
+	@ValidateIf((o) => !o.name?.trim())
 	@IsString()
-	name!: string;
+	@MinLength(1)
+	firstName?: string;
+
+	@ValidateIf((o) => !o.name?.trim())
+	@IsString()
+	@MinLength(1)
+	lastName?: string;
+
+	/** Legacy single candidate full name. */
+	@ValidateIf((o) => !o.firstName?.trim() || !o.lastName?.trim())
+	@IsString()
+	@MinLength(2)
+	name?: string;
 
 	@IsString()
 	gender!: string;
@@ -40,6 +53,16 @@ export class ReferralSignupDto {
 	maritalStatus?: string;
 
 	// Creator fields (for non-Self flows)
+	@ValidateIf((o) => o.profileFor && o.profileFor !== 'Self' && !o.creatorName?.trim())
+	@IsString()
+	@MinLength(1)
+	creatorFirstName?: string;
+
+	@ValidateIf((o) => o.profileFor && o.profileFor !== 'Self' && !o.creatorName?.trim())
+	@IsString()
+	@MinLength(1)
+	creatorLastName?: string;
+
 	@IsOptional()
 	@IsString()
 	creatorName?: string;

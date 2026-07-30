@@ -102,6 +102,8 @@ export function JoinForm() {
   const [profileFor, setProfileFor] = useState('');
 
   const [creator, setCreator] = useState({
+    firstName: '',
+    lastName: '',
     name: '',
     phone: '',
     phoneCountryCode: '91',
@@ -111,6 +113,8 @@ export function JoinForm() {
   });
 
   const [form, setForm] = useState({
+    firstName: '',
+    lastName: '',
     name: '',
     gender: '',
     dob: '',
@@ -190,7 +194,8 @@ export function JoinForm() {
   const validate = () => {
     const errs = {};
 
-    if (!form.name.trim()) errs.name = 'Full name is required';
+    if (!form.firstName.trim()) errs.firstName = 'First name is required';
+    if (!form.lastName.trim()) errs.lastName = 'Last name is required';
     if (!form.gender) errs.gender = 'Please select a gender';
     if (!form.dob) errs.dob = 'Date of birth is required';
     if (!form.maritalStatus) errs.maritalStatus = 'Marital status is required';
@@ -208,7 +213,8 @@ export function JoinForm() {
     }
 
     if (isCreatorFlow) {
-      if (!creator.name.trim()) errs.creator_name = 'Creator name is required';
+      if (!creator.firstName.trim()) errs.creator_firstName = 'Creator first name is required';
+      if (!creator.lastName.trim()) errs.creator_lastName = 'Creator last name is required';
       if (!creator.phone.trim()) errs.creator_phone = 'Creator phone is required';
       else if (!isValidNationalPhone(creator.phone, creator.phoneCountryCode)) errs.creator_phone = 'Enter a valid phone number';
       if (!creator.email.trim()) errs.creator_email = 'Creator email is required';
@@ -246,9 +252,12 @@ export function JoinForm() {
 
     setSubmitting(true);
     try {
+      const candidateName = [form.firstName, form.lastName].map((p) => p.trim()).filter(Boolean).join(' ');
       const payload = {
         profileFor,
-        name: form.name.trim(),
+        firstName: form.firstName.trim(),
+        lastName: form.lastName.trim(),
+        name: candidateName,
         gender: form.gender,
         dob: form.dob,
         maritalStatus: form.maritalStatus,
@@ -259,7 +268,10 @@ export function JoinForm() {
       };
 
       if (isCreatorFlow) {
-        payload.creatorName = creator.name.trim();
+        const creatorFullName = [creator.firstName, creator.lastName].map((p) => p.trim()).filter(Boolean).join(' ');
+        payload.creatorFirstName = creator.firstName.trim();
+        payload.creatorLastName = creator.lastName.trim();
+        payload.creatorName = creatorFullName;
         payload.creatorPhone = sanitizePhone(creator.phone);
         payload.creatorPhoneCountryCode = creator.phoneCountryCode;
         payload.creatorEmail = creator.email.trim().toLowerCase();
@@ -378,15 +390,28 @@ export function JoinForm() {
                 </div>
               </div>
               <div className="space-y-3">
-                <FieldWrapper label="Full Name" required error={errors.creator_name}>
-                  <input
-                    type="text"
-                    value={creator.name}
-                    onChange={setCreatorField('name')}
-                    placeholder="Creator's full name"
-                    className={`${inputCls} ${creatorErrCls('name')}`}
-                  />
-                </FieldWrapper>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <FieldWrapper label="First Name" required error={errors.creator_firstName}>
+                    <input
+                      type="text"
+                      value={creator.firstName}
+                      onChange={setCreatorField('firstName')}
+                      placeholder="First name"
+                      autoComplete="given-name"
+                      className={`${inputCls} ${creatorErrCls('firstName')}`}
+                    />
+                  </FieldWrapper>
+                  <FieldWrapper label="Last Name" required error={errors.creator_lastName}>
+                    <input
+                      type="text"
+                      value={creator.lastName}
+                      onChange={setCreatorField('lastName')}
+                      placeholder="Last name"
+                      autoComplete="family-name"
+                      className={`${inputCls} ${creatorErrCls('lastName')}`}
+                    />
+                  </FieldWrapper>
+                </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <FieldWrapper label="Phone Number" required error={errors.creator_phone}>
@@ -459,15 +484,28 @@ export function JoinForm() {
               </div>
 
               <div className="space-y-3">
-                <FieldWrapper label="Full Name" required error={errors.name}>
-                  <input
-                    type="text"
-                    value={form.name}
-                    onChange={setField('name')}
-                    placeholder={isSelf ? 'Enter your full name' : "Candidate's full name"}
-                    className={`${inputCls} ${errCls('name')}`}
-                  />
-                </FieldWrapper>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <FieldWrapper label="First Name" required error={errors.firstName}>
+                    <input
+                      type="text"
+                      value={form.firstName}
+                      onChange={setField('firstName')}
+                      placeholder="First name"
+                      autoComplete="given-name"
+                      className={`${inputCls} ${errCls('firstName')}`}
+                    />
+                  </FieldWrapper>
+                  <FieldWrapper label="Last Name" required error={errors.lastName}>
+                    <input
+                      type="text"
+                      value={form.lastName}
+                      onChange={setField('lastName')}
+                      placeholder="Last name"
+                      autoComplete="family-name"
+                      className={`${inputCls} ${errCls('lastName')}`}
+                    />
+                  </FieldWrapper>
+                </div>
 
                 <FieldWrapper label="Gender" required error={errors.gender}>
                   <div className="flex gap-4 mt-1">

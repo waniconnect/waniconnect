@@ -51,6 +51,8 @@ export type ProfileMinAggregateOutputType = {
   creatorRelation: string | null
   candidateTitle: string | null
   candidateTitleOther: string | null
+  candidateFirstName: string | null
+  candidateLastName: string | null
   candidateFullName: string | null
   candidateEmail: string | null
   candidatePhone: string | null
@@ -178,6 +180,8 @@ export type ProfileMaxAggregateOutputType = {
   creatorRelation: string | null
   candidateTitle: string | null
   candidateTitleOther: string | null
+  candidateFirstName: string | null
+  candidateLastName: string | null
   candidateFullName: string | null
   candidateEmail: string | null
   candidatePhone: string | null
@@ -305,6 +309,8 @@ export type ProfileCountAggregateOutputType = {
   creatorRelation: number
   candidateTitle: number
   candidateTitleOther: number
+  candidateFirstName: number
+  candidateLastName: number
   candidateFullName: number
   candidateEmail: number
   candidatePhone: number
@@ -462,6 +468,8 @@ export type ProfileMinAggregateInputType = {
   creatorRelation?: true
   candidateTitle?: true
   candidateTitleOther?: true
+  candidateFirstName?: true
+  candidateLastName?: true
   candidateFullName?: true
   candidateEmail?: true
   candidatePhone?: true
@@ -589,6 +597,8 @@ export type ProfileMaxAggregateInputType = {
   creatorRelation?: true
   candidateTitle?: true
   candidateTitleOther?: true
+  candidateFirstName?: true
+  candidateLastName?: true
   candidateFullName?: true
   candidateEmail?: true
   candidatePhone?: true
@@ -716,6 +726,8 @@ export type ProfileCountAggregateInputType = {
   creatorRelation?: true
   candidateTitle?: true
   candidateTitleOther?: true
+  candidateFirstName?: true
+  candidateLastName?: true
   candidateFullName?: true
   candidateEmail?: true
   candidatePhone?: true
@@ -942,6 +954,8 @@ export type ProfileGroupByOutputType = {
   creatorRelation: string | null
   candidateTitle: string | null
   candidateTitleOther: string | null
+  candidateFirstName: string | null
+  candidateLastName: string | null
   candidateFullName: string
   candidateEmail: string | null
   candidatePhone: string | null
@@ -1104,6 +1118,8 @@ export type ProfileWhereInput = {
   creatorRelation?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidateTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidateTitleOther?: Prisma.StringNullableFilter<"Profile"> | string | null
+  candidateFirstName?: Prisma.StringNullableFilter<"Profile"> | string | null
+  candidateLastName?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidateFullName?: Prisma.StringFilter<"Profile"> | string
   candidateEmail?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidatePhone?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -1272,6 +1288,8 @@ export type ProfileOrderByWithRelationInput = {
   creatorRelation?: Prisma.SortOrderInput | Prisma.SortOrder
   candidateTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   candidateTitleOther?: Prisma.SortOrderInput | Prisma.SortOrder
+  candidateFirstName?: Prisma.SortOrderInput | Prisma.SortOrder
+  candidateLastName?: Prisma.SortOrderInput | Prisma.SortOrder
   candidateFullName?: Prisma.SortOrder
   candidateEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   candidatePhone?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -1443,6 +1461,8 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   creatorRelation?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidateTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidateTitleOther?: Prisma.StringNullableFilter<"Profile"> | string | null
+  candidateFirstName?: Prisma.StringNullableFilter<"Profile"> | string | null
+  candidateLastName?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidateFullName?: Prisma.StringFilter<"Profile"> | string
   candidateEmail?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidatePhone?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -1611,6 +1631,8 @@ export type ProfileOrderByWithAggregationInput = {
   creatorRelation?: Prisma.SortOrderInput | Prisma.SortOrder
   candidateTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   candidateTitleOther?: Prisma.SortOrderInput | Prisma.SortOrder
+  candidateFirstName?: Prisma.SortOrderInput | Prisma.SortOrder
+  candidateLastName?: Prisma.SortOrderInput | Prisma.SortOrder
   candidateFullName?: Prisma.SortOrder
   candidateEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   candidatePhone?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -1758,6 +1780,8 @@ export type ProfileScalarWhereWithAggregatesInput = {
   creatorRelation?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   candidateTitle?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   candidateTitleOther?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
+  candidateFirstName?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
+  candidateLastName?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   candidateFullName?: Prisma.StringWithAggregatesFilter<"Profile"> | string
   candidateEmail?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   candidatePhone?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
@@ -1895,6 +1919,8 @@ export type ProfileCreateInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -2063,6 +2089,8 @@ export type ProfileUncheckedCreateInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -2227,6 +2255,8 @@ export type ProfileUpdateInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2395,6 +2425,8 @@ export type ProfileUncheckedUpdateInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2561,6 +2593,8 @@ export type ProfileCreateManyInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -2698,6 +2732,8 @@ export type ProfileUpdateManyMutationInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2837,6 +2873,8 @@ export type ProfileUncheckedUpdateManyInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2999,6 +3037,8 @@ export type ProfileCountOrderByAggregateInput = {
   creatorRelation?: Prisma.SortOrder
   candidateTitle?: Prisma.SortOrder
   candidateTitleOther?: Prisma.SortOrder
+  candidateFirstName?: Prisma.SortOrder
+  candidateLastName?: Prisma.SortOrder
   candidateFullName?: Prisma.SortOrder
   candidateEmail?: Prisma.SortOrder
   candidatePhone?: Prisma.SortOrder
@@ -3146,6 +3186,8 @@ export type ProfileMaxOrderByAggregateInput = {
   creatorRelation?: Prisma.SortOrder
   candidateTitle?: Prisma.SortOrder
   candidateTitleOther?: Prisma.SortOrder
+  candidateFirstName?: Prisma.SortOrder
+  candidateLastName?: Prisma.SortOrder
   candidateFullName?: Prisma.SortOrder
   candidateEmail?: Prisma.SortOrder
   candidatePhone?: Prisma.SortOrder
@@ -3273,6 +3315,8 @@ export type ProfileMinOrderByAggregateInput = {
   creatorRelation?: Prisma.SortOrder
   candidateTitle?: Prisma.SortOrder
   candidateTitleOther?: Prisma.SortOrder
+  candidateFirstName?: Prisma.SortOrder
+  candidateLastName?: Prisma.SortOrder
   candidateFullName?: Prisma.SortOrder
   candidateEmail?: Prisma.SortOrder
   candidatePhone?: Prisma.SortOrder
@@ -4007,6 +4051,8 @@ export type ProfileCreateWithoutCreatedByUserInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -4173,6 +4219,8 @@ export type ProfileUncheckedCreateWithoutCreatedByUserInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -4347,6 +4395,8 @@ export type ProfileCreateWithoutCandidateUserInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -4513,6 +4563,8 @@ export type ProfileUncheckedCreateWithoutCandidateUserInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -4703,6 +4755,8 @@ export type ProfileScalarWhereInput = {
   creatorRelation?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidateTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidateTitleOther?: Prisma.StringNullableFilter<"Profile"> | string | null
+  candidateFirstName?: Prisma.StringNullableFilter<"Profile"> | string | null
+  candidateLastName?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidateFullName?: Prisma.StringFilter<"Profile"> | string
   candidateEmail?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidatePhone?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -4851,6 +4905,8 @@ export type ProfileUpdateWithoutCandidateUserInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5017,6 +5073,8 @@ export type ProfileUncheckedUpdateWithoutCandidateUserInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5181,6 +5239,8 @@ export type ProfileCreateWithoutBiodataImportsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -5348,6 +5408,8 @@ export type ProfileUncheckedCreateWithoutBiodataImportsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -5527,6 +5589,8 @@ export type ProfileUpdateWithoutBiodataImportsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5694,6 +5758,8 @@ export type ProfileUncheckedUpdateWithoutBiodataImportsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5857,6 +5923,8 @@ export type ProfileCreateWithoutVerificationDocumentsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -6024,6 +6092,8 @@ export type ProfileUncheckedCreateWithoutVerificationDocumentsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -6203,6 +6273,8 @@ export type ProfileUpdateWithoutVerificationDocumentsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6370,6 +6442,8 @@ export type ProfileUncheckedUpdateWithoutVerificationDocumentsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6533,6 +6607,8 @@ export type ProfileCreateWithoutProfileVisitsReceivedInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -6700,6 +6776,8 @@ export type ProfileUncheckedCreateWithoutProfileVisitsReceivedInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -6879,6 +6957,8 @@ export type ProfileUpdateWithoutProfileVisitsReceivedInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7046,6 +7126,8 @@ export type ProfileUncheckedUpdateWithoutProfileVisitsReceivedInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7209,6 +7291,8 @@ export type ProfileCreateWithoutPhotosInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -7376,6 +7460,8 @@ export type ProfileUncheckedCreateWithoutPhotosInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -7555,6 +7641,8 @@ export type ProfileUpdateWithoutPhotosInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7722,6 +7810,8 @@ export type ProfileUncheckedUpdateWithoutPhotosInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7885,6 +7975,8 @@ export type ProfileCreateWithoutEducationsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -8052,6 +8144,8 @@ export type ProfileUncheckedCreateWithoutEducationsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -8231,6 +8325,8 @@ export type ProfileUpdateWithoutEducationsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8398,6 +8494,8 @@ export type ProfileUncheckedUpdateWithoutEducationsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8561,6 +8659,8 @@ export type ProfileCreateWithoutEmploymentsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -8728,6 +8828,8 @@ export type ProfileUncheckedCreateWithoutEmploymentsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -8907,6 +9009,8 @@ export type ProfileUpdateWithoutEmploymentsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9074,6 +9178,8 @@ export type ProfileUncheckedUpdateWithoutEmploymentsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9237,6 +9343,8 @@ export type ProfileCreateWithoutBusinessesInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -9404,6 +9512,8 @@ export type ProfileUncheckedCreateWithoutBusinessesInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -9583,6 +9693,8 @@ export type ProfileUpdateWithoutBusinessesInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9750,6 +9862,8 @@ export type ProfileUncheckedUpdateWithoutBusinessesInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9913,6 +10027,8 @@ export type ProfileCreateWithoutIncomeSourcesInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -10080,6 +10196,8 @@ export type ProfileUncheckedCreateWithoutIncomeSourcesInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -10259,6 +10377,8 @@ export type ProfileUpdateWithoutIncomeSourcesInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10426,6 +10546,8 @@ export type ProfileUncheckedUpdateWithoutIncomeSourcesInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10589,6 +10711,8 @@ export type ProfileCreateWithoutSiblingsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -10756,6 +10880,8 @@ export type ProfileUncheckedCreateWithoutSiblingsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -10935,6 +11061,8 @@ export type ProfileUpdateWithoutSiblingsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11102,6 +11230,8 @@ export type ProfileUncheckedUpdateWithoutSiblingsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11265,6 +11395,8 @@ export type ProfileCreateWithoutRelativesInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -11432,6 +11564,8 @@ export type ProfileUncheckedCreateWithoutRelativesInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -11611,6 +11745,8 @@ export type ProfileUpdateWithoutRelativesInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11778,6 +11914,8 @@ export type ProfileUncheckedUpdateWithoutRelativesInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11941,6 +12079,8 @@ export type ProfileCreateWithoutAddressesInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -12108,6 +12248,8 @@ export type ProfileUncheckedCreateWithoutAddressesInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -12287,6 +12429,8 @@ export type ProfileUpdateWithoutAddressesInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12454,6 +12598,8 @@ export type ProfileUncheckedUpdateWithoutAddressesInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12617,6 +12763,8 @@ export type ProfileCreateWithoutInviteInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -12784,6 +12932,8 @@ export type ProfileUncheckedCreateWithoutInviteInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -12963,6 +13113,8 @@ export type ProfileUpdateWithoutInviteInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13130,6 +13282,8 @@ export type ProfileUncheckedUpdateWithoutInviteInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13293,6 +13447,8 @@ export type ProfileCreateWithoutInteractionsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -13460,6 +13616,8 @@ export type ProfileUncheckedCreateWithoutInteractionsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -13639,6 +13797,8 @@ export type ProfileUpdateWithoutInteractionsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13806,6 +13966,8 @@ export type ProfileUncheckedUpdateWithoutInteractionsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13969,6 +14131,8 @@ export type ProfileCreateWithoutMatchesAsLowInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -14136,6 +14300,8 @@ export type ProfileUncheckedCreateWithoutMatchesAsLowInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -14304,6 +14470,8 @@ export type ProfileCreateWithoutMatchesAsHighInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -14471,6 +14639,8 @@ export type ProfileUncheckedCreateWithoutMatchesAsHighInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -14650,6 +14820,8 @@ export type ProfileUpdateWithoutMatchesAsLowInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14817,6 +14989,8 @@ export type ProfileUncheckedUpdateWithoutMatchesAsLowInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14991,6 +15165,8 @@ export type ProfileUpdateWithoutMatchesAsHighInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15158,6 +15334,8 @@ export type ProfileUncheckedUpdateWithoutMatchesAsHighInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15321,6 +15499,8 @@ export type ProfileCreateWithoutActorNotificationsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -15488,6 +15668,8 @@ export type ProfileUncheckedCreateWithoutActorNotificationsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -15656,6 +15838,8 @@ export type ProfileCreateWithoutTargetNotificationsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -15823,6 +16007,8 @@ export type ProfileUncheckedCreateWithoutTargetNotificationsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -16002,6 +16188,8 @@ export type ProfileUpdateWithoutActorNotificationsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16169,6 +16357,8 @@ export type ProfileUncheckedUpdateWithoutActorNotificationsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16343,6 +16533,8 @@ export type ProfileUpdateWithoutTargetNotificationsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16510,6 +16702,8 @@ export type ProfileUncheckedUpdateWithoutTargetNotificationsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16673,6 +16867,8 @@ export type ProfileCreateWithoutReportedByInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -16840,6 +17036,8 @@ export type ProfileUncheckedCreateWithoutReportedByInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -17019,6 +17217,8 @@ export type ProfileUpdateWithoutReportedByInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17186,6 +17386,8 @@ export type ProfileUncheckedUpdateWithoutReportedByInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17349,6 +17551,8 @@ export type ProfileCreateWithoutBlockedByInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -17516,6 +17720,8 @@ export type ProfileUncheckedCreateWithoutBlockedByInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -17695,6 +17901,8 @@ export type ProfileUpdateWithoutBlockedByInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17862,6 +18070,8 @@ export type ProfileUncheckedUpdateWithoutBlockedByInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18025,6 +18235,8 @@ export type ProfileCreateWithoutKundaliProfileDataInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -18192,6 +18404,8 @@ export type ProfileUncheckedCreateWithoutKundaliProfileDataInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -18371,6 +18585,8 @@ export type ProfileUpdateWithoutKundaliProfileDataInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18538,6 +18754,8 @@ export type ProfileUncheckedUpdateWithoutKundaliProfileDataInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18701,6 +18919,8 @@ export type ProfileCreateWithoutKundaliBoyMatchesInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -18868,6 +19088,8 @@ export type ProfileUncheckedCreateWithoutKundaliBoyMatchesInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -19036,6 +19258,8 @@ export type ProfileCreateWithoutKundaliGirlMatchesInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -19203,6 +19427,8 @@ export type ProfileUncheckedCreateWithoutKundaliGirlMatchesInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -19382,6 +19608,8 @@ export type ProfileUpdateWithoutKundaliBoyMatchesInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19549,6 +19777,8 @@ export type ProfileUncheckedUpdateWithoutKundaliBoyMatchesInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19723,6 +19953,8 @@ export type ProfileUpdateWithoutKundaliGirlMatchesInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19890,6 +20122,8 @@ export type ProfileUncheckedUpdateWithoutKundaliGirlMatchesInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20053,6 +20287,8 @@ export type ProfileCreateWithoutAdoptRequestsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -20220,6 +20456,8 @@ export type ProfileUncheckedCreateWithoutAdoptRequestsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -20399,6 +20637,8 @@ export type ProfileUpdateWithoutAdoptRequestsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20566,6 +20806,8 @@ export type ProfileUncheckedUpdateWithoutAdoptRequestsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20729,6 +20971,8 @@ export type ProfileCreateWithoutIntroAsAInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -20896,6 +21140,8 @@ export type ProfileUncheckedCreateWithoutIntroAsAInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -21064,6 +21310,8 @@ export type ProfileCreateWithoutIntroAsBInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -21231,6 +21479,8 @@ export type ProfileUncheckedCreateWithoutIntroAsBInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -21410,6 +21660,8 @@ export type ProfileUpdateWithoutIntroAsAInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -21577,6 +21829,8 @@ export type ProfileUncheckedUpdateWithoutIntroAsAInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -21751,6 +22005,8 @@ export type ProfileUpdateWithoutIntroAsBInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -21918,6 +22174,8 @@ export type ProfileUncheckedUpdateWithoutIntroAsBInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22081,6 +22339,8 @@ export type ProfileCreateWithoutManagerNotesInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -22248,6 +22508,8 @@ export type ProfileUncheckedCreateWithoutManagerNotesInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -22427,6 +22689,8 @@ export type ProfileUpdateWithoutManagerNotesInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22594,6 +22858,8 @@ export type ProfileUncheckedUpdateWithoutManagerNotesInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22757,6 +23023,8 @@ export type ProfileCreateWithoutEditPermissionsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -22924,6 +23192,8 @@ export type ProfileUncheckedCreateWithoutEditPermissionsInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -23103,6 +23373,8 @@ export type ProfileUpdateWithoutEditPermissionsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23270,6 +23542,8 @@ export type ProfileUncheckedUpdateWithoutEditPermissionsInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23434,6 +23708,8 @@ export type ProfileCreateManyCreatedByUserInput = {
   creatorRelation?: string | null
   candidateTitle?: string | null
   candidateTitleOther?: string | null
+  candidateFirstName?: string | null
+  candidateLastName?: string | null
   candidateFullName: string
   candidateEmail?: string | null
   candidatePhone?: string | null
@@ -23571,6 +23847,8 @@ export type ProfileUpdateWithoutCreatedByUserInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23737,6 +24015,8 @@ export type ProfileUncheckedUpdateWithoutCreatedByUserInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23902,6 +24182,8 @@ export type ProfileUncheckedUpdateManyWithoutCreatedByUserInput = {
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
   candidateEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidatePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -24288,6 +24570,8 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   creatorRelation?: boolean
   candidateTitle?: boolean
   candidateTitleOther?: boolean
+  candidateFirstName?: boolean
+  candidateLastName?: boolean
   candidateFullName?: boolean
   candidateEmail?: boolean
   candidatePhone?: boolean
@@ -24457,6 +24741,8 @@ export type ProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   creatorRelation?: boolean
   candidateTitle?: boolean
   candidateTitleOther?: boolean
+  candidateFirstName?: boolean
+  candidateLastName?: boolean
   candidateFullName?: boolean
   candidateEmail?: boolean
   candidatePhone?: boolean
@@ -24598,6 +24884,8 @@ export type ProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   creatorRelation?: boolean
   candidateTitle?: boolean
   candidateTitleOther?: boolean
+  candidateFirstName?: boolean
+  candidateLastName?: boolean
   candidateFullName?: boolean
   candidateEmail?: boolean
   candidatePhone?: boolean
@@ -24739,6 +25027,8 @@ export type ProfileSelectScalar = {
   creatorRelation?: boolean
   candidateTitle?: boolean
   candidateTitleOther?: boolean
+  candidateFirstName?: boolean
+  candidateLastName?: boolean
   candidateFullName?: boolean
   candidateEmail?: boolean
   candidatePhone?: boolean
@@ -24869,7 +25159,7 @@ export type ProfileSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdByUserId" | "candidateUserId" | "profileFor" | "profileForOther" | "creatorRelation" | "candidateTitle" | "candidateTitleOther" | "candidateFullName" | "candidateEmail" | "candidatePhone" | "candidatePhoneCountryCode" | "candidatePhoneVerified" | "candidateEmailVerified" | "candidateGender" | "candidateDateOfBirth" | "community" | "maritalStatus" | "gotra" | "gotraOther" | "kuldevi" | "motherTongue" | "motherTongueOther" | "religiousPractice" | "nativePlace" | "currentCity" | "currentCityOther" | "currentState" | "currentStateOther" | "currentCountry" | "currentCountryOther" | "about" | "birthName" | "birthPlace" | "birthTime" | "birthLatitude" | "birthLongitude" | "birthTimezone" | "manglik" | "kundaliAvailable" | "rashi" | "nakshatra" | "complexion" | "height" | "bloodGroup" | "disability" | "disabilityOther" | "diet" | "exercise" | "smoking" | "drinking" | "hobbies" | "favCuisine" | "favCuisineOther" | "favMusic" | "favMusicOther" | "favSports" | "favSportsOther" | "languagesKnown" | "languagesKnownOther" | "favMovies" | "favMoviesOther" | "favTravel" | "favTravelOther" | "expectations" | "expectationsOther" | "prefAgeMin" | "prefAgeMax" | "prefHeightMin" | "prefHeightMax" | "prefIncomeMinLpa" | "prefMaritalStatuses" | "prefEducationLevels" | "prefLocations" | "employmentStatus" | "workType" | "leaveDays" | "leaveDaysCustom" | "occupation" | "annualIncome" | "annualIncomeCurrency" | "workCity" | "workCityOther" | "workState" | "workStateOther" | "workCountry" | "workCountryOther" | "studentCourse" | "expectedYear" | "notWorkingReason" | "familyType" | "fatherTitle" | "fatherName" | "fatherOccupation" | "fatherMobile" | "fatherCity" | "fatherIsDeceased" | "motherTitle" | "motherName" | "motherOccupation" | "motherMobile" | "motherCity" | "motherIsDeceased" | "paternalGrandTitle" | "paternalGrandName" | "paternalGrandOccupation" | "paternalGrandMobile" | "paternalGrandCity" | "paternalGrandIsDeceased" | "paternalGrandmotherTitle" | "paternalGrandmotherName" | "paternalGrandmotherOccupation" | "paternalGrandmotherMobile" | "paternalGrandmotherCity" | "paternalGrandmotherIsDeceased" | "maternalGrandTitle" | "maternalGrandName" | "maternalGrandOccupation" | "maternalGrandMobile" | "maternalGrandCity" | "maternalGrandIsDeceased" | "maternalGrandmotherTitle" | "maternalGrandmotherName" | "maternalGrandmotherOccupation" | "maternalGrandmotherMobile" | "maternalGrandmotherCity" | "maternalGrandmotherIsDeceased" | "isClaimed" | "verificationStatus" | "verificationGrandfatheredAt" | "verificationSubmittedAt" | "verificationReviewedAt" | "verificationReviewedByUserId" | "verificationDecisionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
+export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdByUserId" | "candidateUserId" | "profileFor" | "profileForOther" | "creatorRelation" | "candidateTitle" | "candidateTitleOther" | "candidateFirstName" | "candidateLastName" | "candidateFullName" | "candidateEmail" | "candidatePhone" | "candidatePhoneCountryCode" | "candidatePhoneVerified" | "candidateEmailVerified" | "candidateGender" | "candidateDateOfBirth" | "community" | "maritalStatus" | "gotra" | "gotraOther" | "kuldevi" | "motherTongue" | "motherTongueOther" | "religiousPractice" | "nativePlace" | "currentCity" | "currentCityOther" | "currentState" | "currentStateOther" | "currentCountry" | "currentCountryOther" | "about" | "birthName" | "birthPlace" | "birthTime" | "birthLatitude" | "birthLongitude" | "birthTimezone" | "manglik" | "kundaliAvailable" | "rashi" | "nakshatra" | "complexion" | "height" | "bloodGroup" | "disability" | "disabilityOther" | "diet" | "exercise" | "smoking" | "drinking" | "hobbies" | "favCuisine" | "favCuisineOther" | "favMusic" | "favMusicOther" | "favSports" | "favSportsOther" | "languagesKnown" | "languagesKnownOther" | "favMovies" | "favMoviesOther" | "favTravel" | "favTravelOther" | "expectations" | "expectationsOther" | "prefAgeMin" | "prefAgeMax" | "prefHeightMin" | "prefHeightMax" | "prefIncomeMinLpa" | "prefMaritalStatuses" | "prefEducationLevels" | "prefLocations" | "employmentStatus" | "workType" | "leaveDays" | "leaveDaysCustom" | "occupation" | "annualIncome" | "annualIncomeCurrency" | "workCity" | "workCityOther" | "workState" | "workStateOther" | "workCountry" | "workCountryOther" | "studentCourse" | "expectedYear" | "notWorkingReason" | "familyType" | "fatherTitle" | "fatherName" | "fatherOccupation" | "fatherMobile" | "fatherCity" | "fatherIsDeceased" | "motherTitle" | "motherName" | "motherOccupation" | "motherMobile" | "motherCity" | "motherIsDeceased" | "paternalGrandTitle" | "paternalGrandName" | "paternalGrandOccupation" | "paternalGrandMobile" | "paternalGrandCity" | "paternalGrandIsDeceased" | "paternalGrandmotherTitle" | "paternalGrandmotherName" | "paternalGrandmotherOccupation" | "paternalGrandmotherMobile" | "paternalGrandmotherCity" | "paternalGrandmotherIsDeceased" | "maternalGrandTitle" | "maternalGrandName" | "maternalGrandOccupation" | "maternalGrandMobile" | "maternalGrandCity" | "maternalGrandIsDeceased" | "maternalGrandmotherTitle" | "maternalGrandmotherName" | "maternalGrandmotherOccupation" | "maternalGrandmotherMobile" | "maternalGrandmotherCity" | "maternalGrandmotherIsDeceased" | "isClaimed" | "verificationStatus" | "verificationGrandfatheredAt" | "verificationSubmittedAt" | "verificationReviewedAt" | "verificationReviewedByUserId" | "verificationDecisionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
 export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   candidateUser?: boolean | Prisma.Profile$candidateUserArgs<ExtArgs>
@@ -24953,6 +25243,17 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     creatorRelation: string | null
     candidateTitle: string | null
     candidateTitleOther: string | null
+    /**
+     * Given name from Candidate/Creator signup (nullable for legacy rows).
+     */
+    candidateFirstName: string | null
+    /**
+     * Family name from Candidate/Creator signup (nullable for legacy rows).
+     */
+    candidateLastName: string | null
+    /**
+     * Display name — kept in sync as "first last" for existing consumers.
+     */
     candidateFullName: string
     candidateEmail: string | null
     candidatePhone: string | null
@@ -25541,6 +25842,8 @@ export interface ProfileFieldRefs {
   readonly creatorRelation: Prisma.FieldRef<"Profile", 'String'>
   readonly candidateTitle: Prisma.FieldRef<"Profile", 'String'>
   readonly candidateTitleOther: Prisma.FieldRef<"Profile", 'String'>
+  readonly candidateFirstName: Prisma.FieldRef<"Profile", 'String'>
+  readonly candidateLastName: Prisma.FieldRef<"Profile", 'String'>
   readonly candidateFullName: Prisma.FieldRef<"Profile", 'String'>
   readonly candidateEmail: Prisma.FieldRef<"Profile", 'String'>
   readonly candidatePhone: Prisma.FieldRef<"Profile", 'String'>

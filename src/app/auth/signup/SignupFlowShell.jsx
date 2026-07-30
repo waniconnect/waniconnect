@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Check, ChevronLeft, ChevronRight, Eye, Heart, MessageCircle, Users,
+  AlertCircle, Check, ChevronLeft, Eye, Heart, Info, Languages, MessageCircle, UserRound, Users,
 } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '../../components/ui/popover';
+import {
+  childPlain,
+  childWhose,
+  nameGenitiveMr,
+  nameLocativeMr,
+  normalizeCreatorSignupLang,
+} from './signupCreatorI18n';
 
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
 const brandMaroon = '#6B1428';
@@ -15,10 +23,52 @@ export const flowCanvas = brandCream;
 /** White pill input used across the one-question-per-screen flow. */
 export const flowInputCls = 'w-full py-4 px-4 rounded-2xl border border-[#E8DDD4] bg-white text-base text-[#1A1A1A] placeholder:text-[#A69384] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/12 transition-all';
 
-/** Country-code trigger — same border/radius/type as flowInputCls; height via parent stretch. */
-export const flowPhoneCodeTriggerCls = 'w-full flex-1 flex items-center justify-center gap-1 px-2 rounded-2xl border border-[#E8DDD4] bg-white text-base leading-normal text-[#1A1A1A] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/12 transition-all';
+/** Applied with flowInputCls when a field fails validation. */
+export const flowInputErrorCls = 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15';
 
-export const flowPhoneCodeWrapperCls = 'relative w-[92px] flex-shrink-0 self-stretch flex';
+/** Country-code trigger — same border/radius/type as flowInputCls; height via parent stretch. */
+export const flowPhoneCodeTriggerCls = [
+  'w-full flex-1 flex items-center justify-center gap-1 px-2.5 rounded-2xl',
+  'border border-[#E8DDD4] bg-white text-base font-semibold leading-none tabular-nums text-[#4A0D1C]',
+  'hover:border-[#6B1428] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/12',
+  'transition-all touch-manipulation shadow-none',
+].join(' ');
+
+export const flowPhoneCodeErrorCls = 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15 hover:border-[#DC2626]';
+
+/** Scroll to and focus the first invalid field in the current flow screen. */
+export function focusFlowField(fieldKey) {
+  if (!fieldKey || typeof document === 'undefined') return;
+  const root = document.querySelector(`[data-flow-field="${fieldKey}"]`);
+  if (!root) return;
+  root.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const focusable = root.matches('input, textarea, select, button')
+    ? root
+    : root.querySelector('input, textarea, select, button, [tabindex]:not([tabindex="-1"])');
+  if (focusable && typeof focusable.focus === 'function') {
+    try {
+      focusable.focus({ preventScroll: true });
+    } catch {
+      focusable.focus();
+    }
+  }
+}
+
+/** Persistent form-level alert for API / captcha errors (not field validation). */
+export function FlowFormAlert({ message }) {
+  if (!message) return null;
+  return (
+    <div
+      role="alert"
+      className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 flex items-start gap-2.5"
+    >
+      <AlertCircle className="w-4 h-4 text-[#DC2626] flex-shrink-0 mt-0.5" strokeWidth={2.25} />
+      <p className="text-[13px] leading-snug text-[#B91C1C]">{message}</p>
+    </div>
+  );
+}
+
+export const flowPhoneCodeWrapperCls = 'relative w-[96px] flex-shrink-0 self-stretch flex';
 
 /** Plain-language explainer of the creator / candidate model on the signup brand panel. */
 const SIGNUP_BRAND_HIGHLIGHTS = [
@@ -132,13 +182,15 @@ export function getPairedNameLabels(profileFor, profileForOther, creatorRelation
     .replace(/^Aunt\s*\((.+)\)$/i, '$1');
 
   let creator = 'Your name';
-  if (relation === 'Father') creator = "Father's name";
-  else if (relation === 'Mother') creator = "Mother's name";
-  else if (relation === 'Brother') creator = "Your name (brother)";
-  else if (relation === 'Sister') creator = "Your name (sister)";
-  else if (relation && relation !== 'Other' && relation !== 'Guardian' && relation !== 'Friend') {
-    creator = `${shortRelation}'s name`;
-  } else if (relation === 'Guardian' || relation === 'Friend') {
+  if (relation === 'Father') creator = 'Your name (father)';
+  else if (relation === 'Mother') creator = 'Your name (mother)';
+  else if (relation === 'Brother') creator = 'Your name (brother)';
+  else if (relation === 'Sister') creator = 'Your name (sister)';
+  else if (relation === 'Guardian') creator = 'Your name (guardian)';
+  else if (relation === 'Friend') creator = 'Your name (friend)';
+  else if (relation && relation !== 'Other') {
+    creator = `Your name (${shortRelation.toLowerCase()})`;
+  } else if (relation === 'Other') {
     creator = 'Your name';
   }
 
@@ -166,61 +218,349 @@ export function getCreatorRelationQuickOptions(profileFor) {
   return null;
 }
 
-export function getAccountScreenCopy(screen, { profileFor, profileForOther, phase }) {
+function joinDisplayName(firstName, lastName, fallback = '') {
+  const joined = [firstName, lastName].map((part) => String(part || '').trim()).filter(Boolean).join(' ');
+  return joined || fallback;
+}
+
+function namePossessive(fullName) {
+  const name = String(fullName || '').trim();
+  if (!name) return '';
+  return name.endsWith('s') || name.endsWith('S') ? `${name}'` : `${name}'s`;
+}
+
+function getAccountScreenCopyMr(screen, ctx) {
+  const {
+    profileFor, profileForOther, phase,
+    creatorFirstName, creatorLastName, candidateFirstName, candidateLastName,
+  } = ctx;
+  const isCreatorPhase = phase === 'creator';
+  const child = childPlain(profileFor, profileForOther, 'mr');
+  const whose = childWhose(profileFor, profileForOther, 'mr');
+  const creatorName = joinDisplayName(creatorFirstName, creatorLastName, '');
+  const candidateName = joinDisplayName(candidateFirstName, candidateLastName, '');
+  const creatorRef = creatorName ? nameLocativeMr(creatorName) : 'तुमचा';
+  const candidateRef = candidateName ? nameLocativeMr(candidateName) : whose;
+  const creatorGen = creatorName ? nameGenitiveMr(creatorName) : 'तुमचे';
+  const candidateGen = candidateName ? nameGenitiveMr(candidateName) : whose;
+
+  if (screen === 'identity') {
+    if (isCreatorPhase) {
+      return {
+        title: 'आधी तुमचे नाव, मग त्यांचे नाव',
+        subtitle: '',
+        footnote: '',
+        guide: {
+          tone: 'both',
+          tip: `आधी तुमचे नाव लिहा. मग ${whose} नाव लिहा.`,
+          title: 'सोपी सूचना',
+          detail: `वरील चौकट = तुम्ही. खालची चौकट = ${child} (लग्नाच्या प्रोफाइलसाठी).`,
+        },
+      };
+    }
+    return {
+      title: `${whose} नाव काय आहे?`,
+      subtitle: '',
+      footnote: '',
+      guide: {
+        tone: 'them',
+        tip: `इथे ${whose} नाव लिहा — तुमचे नाव नाही.`,
+        title: 'कोणाचे नाव?',
+        detail: `हे ${whose} नाव प्रोफाइलवर दिसेल.`,
+      },
+    };
+  }
+
+  if (screen === 'contact') {
+    if (isCreatorPhase) {
+      const tip = creatorName && candidateName
+        ? `${creatorRef} ईमेल आणि WhatsApp टाका. ${candidateRef} ईमेल आणि WhatsApp इथे टाकू नका.`
+        : creatorName
+          ? `${creatorRef} ईमेल आणि WhatsApp टाका — ${whose} नाही.`
+          : `तुमचा ईमेल आणि WhatsApp टाका — ${whose} नाही.`;
+      return {
+        title: creatorName ? `${creatorGen} ईमेल आणि WhatsApp` : 'तुमचा ईमेल आणि WhatsApp',
+        subtitle: '',
+        footnote: '',
+        guide: {
+          tone: 'you',
+          tip,
+          title: 'हे तुमच्यासाठी आहे',
+          detail: candidateName
+            ? `${candidateGen} संपर्क पुढच्या पायरीवर — आमंत्रणासाठी.`
+            : `${whose} संपर्क पुढच्या पायरीवर — आमंत्रणासाठी.`,
+        },
+      };
+    }
+    const tip = creatorName && candidateName
+      ? `${candidateRef} ईमेल आणि WhatsApp टाका. ${creatorRef} ईमेल आणि WhatsApp इथे टाकू नका.`
+      : `आता ${whose} ईमेल आणि WhatsApp टाका — तुमचे नाही.`;
+    return {
+      title: candidateName ? `${candidateGen} ईमेल आणि WhatsApp` : `${whose} ईमेल आणि WhatsApp`,
+      subtitle: '',
+      footnote: '',
+      guide: {
+        tone: 'them',
+        tip,
+        title: candidateName ? `${candidateName} यांची माहिती` : `${child} यांची माहिती`,
+        detail: creatorName
+          ? `${creatorName} यांच्याहून वेगळा ईमेल आणि क्रमांक वापरा.`
+          : 'तुमच्याहून वेगळा ईमेल आणि क्रमांक वापरा.',
+      },
+    };
+  }
+
+  if (screen === 'verify') {
+    if (isCreatorPhase) {
+      return {
+        title: 'तुमचे कोड टाका',
+        subtitle: '',
+        footnote: '',
+        guide: {
+          tone: 'you',
+          tip: creatorName
+            ? `${creatorGen} ईमेल आणि WhatsApp मध्ये कोड पहा.`
+            : 'तुमच्या ईमेल आणि WhatsApp मध्ये कोड पहा.',
+          title: 'कुठे पाहायचे?',
+          detail: candidateName
+            ? `${creatorName || 'तुम्ही'} यांचे मेसेज उघडा — ${candidateName} यांचे नाही.`
+            : 'तुमचे मेसेज उघडा — मुलाचे/मुलीचे नाही.',
+        },
+      };
+    }
+    return {
+      title: candidateName ? `${candidateGen} पडताळणी` : `${whose} पडताळणी`,
+      subtitle: '',
+      footnote: '',
+      guide: {
+        tone: 'them',
+        tip: candidateName
+          ? `${candidateName} यांच्यासाठी कोड पाठवले आहेत. गरज असल्यास त्यांना विचारा.`
+          : `${child} यांच्यासाठी कोड पाठवले आहेत. गरज असल्यास विचारा.`,
+        title: 'या कोडबद्दल',
+        detail: `${candidateGen} ईमेल आणि WhatsApp वर गेले आहेत.`,
+      },
+    };
+  }
+
+  if (screen === 'gender') {
+    return {
+      title: `${whose} लिंग काय आहे?`,
+      subtitle: '',
+      footnote: '',
+      guide: {
+        tone: 'them',
+        tip: `${whose} लिंग निवडा — तुमचे नाही.`,
+      },
+    };
+  }
+
+  if (screen === 'dob') {
+    return {
+      title: `${whose} जन्मदिनांक कोणती?`,
+      subtitle: '',
+      footnote: '',
+      guide: {
+        tone: 'them',
+        tip: `${whose} जन्मदिनांक टाका — तुमची नाही.`,
+      },
+    };
+  }
+
+  if (screen === 'profileFor') {
+    return {
+      title: 'हे प्रोफाइल कोणासाठी आहे?',
+      subtitle: 'तुमच्यासाठी, की मुलगा / मुलगी / ओळखीच्या व्यक्तीसाठी.',
+      footnote: '',
+      guide: null,
+    };
+  }
+
+  // password
+  if (isCreatorPhase) {
+    return {
+      title: 'तुमचा पासवर्ड तयार करा',
+      subtitle: '',
+      footnote: '',
+      guide: {
+        tone: 'you',
+        tip: 'हा पासवर्ड तुम्ही साइन इन करण्यासाठी आहे.',
+        title: 'तुमचा पासवर्ड',
+        detail: `${child} सामील झाल्यावर स्वतःचा पासवर्ड बनवेल.`,
+      },
+    };
+  }
+
+  return {
+    title: 'पासवर्ड तयार करा',
+    subtitle: 'साइन इनसाठी ईमेलसोबत हा पासवर्ड वापरा.',
+    footnote: '',
+    guide: null,
+  };
+}
+
+export function getAccountScreenCopy(screen, {
+  profileFor,
+  profileForOther,
+  phase,
+  creatorFirstName,
+  creatorLastName,
+  candidateFirstName,
+  candidateLastName,
+  lang = 'en',
+} = {}) {
   const isSelf = profileFor === 'Self';
+  const resolvedLang = normalizeCreatorSignupLang(lang);
+  // Marathi only for creator / candidate-of-creator flows — never Self.
+  if (resolvedLang === 'mr' && profileFor && profileFor !== 'Self') {
+    return getAccountScreenCopyMr(screen, {
+      profileFor, profileForOther, phase,
+      creatorFirstName, creatorLastName, candidateFirstName, candidateLastName,
+    });
+  }
+  if (resolvedLang === 'mr' && screen === 'profileFor') {
+    return getAccountScreenCopyMr(screen, {
+      profileFor, profileForOther, phase,
+      creatorFirstName, creatorLastName, candidateFirstName, candidateLastName,
+    });
+  }
+
   const isCreatorPhase = !isSelf && phase === 'creator';
   const first = isCreatorPhase || isSelf;
   const who = candidateLabel(profileFor, profileForOther);
   const whose = possessive(who);
+  // Plain labels parents recognise quickly (son / daughter / …).
+  const child = who === 'you' ? 'you' : who;
+  const childCap = capitalise(child);
+  const creatorName = joinDisplayName(creatorFirstName, creatorLastName, 'you');
+  const candidateName = joinDisplayName(
+    candidateFirstName,
+    candidateLastName,
+    child === 'you' ? 'you' : childCap,
+  );
+  const creatorPossessive = creatorName === 'you' ? 'your' : namePossessive(creatorName);
+  const candidatePossessive = candidateName === 'you' ? 'your' : namePossessive(candidateName);
 
   if (screen === 'identity') {
     if (isSelf) {
       return {
         title: "What's your name?",
         subtitle: 'This is how you appear to families you connect with.',
-        footnote: 'You can always update this later.',
+        footnote: '',
+        guide: null,
       };
     }
     if (isCreatorPhase) {
       return {
-        title: `Your name and ${whose}`,
-        subtitle: 'Enter both names the way they should appear on the profile.',
-        footnote: 'You can always update these later.',
+        title: 'Your name, then their name',
+        subtitle: '',
+        footnote: '',
+        guide: {
+          tone: 'both',
+          tip: `First write YOUR name. Then write ${whose} name.`,
+          title: 'Simple tip',
+          detail: `Top box = you. Bottom box = ${child} (for the marriage profile).`,
+        },
       };
     }
     return {
       title: `What's ${whose} name?`,
-      subtitle: 'Enter the name as it should appear on the profile.',
-      footnote: 'You can always update this later.',
+      subtitle: '',
+      footnote: '',
+      guide: {
+        tone: 'them',
+        tip: `Write ${whose} name here — not yours.`,
+        title: 'Whose name?',
+        detail: `This is ${whose} name for the profile.`,
+      },
     };
   }
 
   if (screen === 'contact') {
-    return first
-      ? {
+    if (isSelf) {
+      return {
         title: 'How can we reach you?',
-        subtitle: 'We verify both so every profile on WaniConnect stays genuine.',
-        footnote: 'We never show your email or number on your profile.',
-      }
-      : {
-        title: `How can we reach ${who}?`,
-        subtitle: `We'll email ${who} an invitation to create their own login for this shared profile.`,
-        footnote: 'After they join, both of you can access and update the profile. Only they can chat with matches.',
+        subtitle: 'We check email and WhatsApp so accounts stay safe.',
+        footnote: '',
+        guide: null,
       };
+    }
+    if (isCreatorPhase) {
+      const tip = creatorName !== 'you' && candidateName !== childCap
+        ? `Enter ${creatorPossessive} email and WhatsApp number. Do not enter ${candidatePossessive} email and WhatsApp here.`
+        : creatorName !== 'you'
+          ? `Enter ${creatorPossessive} email and WhatsApp — not ${whose}.`
+          : `Use YOUR email and WhatsApp — not ${whose}.`;
+      return {
+        title: creatorName !== 'you' ? `${creatorPossessive} email & WhatsApp` : 'Your email & WhatsApp',
+        subtitle: '',
+        footnote: '',
+        guide: {
+          tone: 'you',
+          tip,
+          title: 'This is for you',
+          detail: candidateName !== childCap
+            ? `${candidatePossessive} contact comes next, for their invite.`
+            : `${childCap}'s contact comes next, for their invite.`,
+        },
+      };
+    }
+    const tip = creatorName !== 'you' && candidateName !== childCap
+      ? `Enter ${candidatePossessive} email and WhatsApp number. Do not enter ${creatorPossessive} email and WhatsApp here.`
+      : `Now enter ${whose} email and WhatsApp — not yours.`;
+    return {
+      title: candidateName !== childCap
+        ? `${candidatePossessive} email & WhatsApp`
+        : `${childCap}'s email & WhatsApp`,
+      subtitle: '',
+      footnote: '',
+      guide: {
+        tone: 'them',
+        tip,
+        title: candidateName !== childCap ? `${candidateName}'s details` : `${childCap}'s details`,
+        detail: creatorName !== 'you'
+          ? `Use a different email and number from ${creatorName}.`
+          : 'Use a different email and number from yours.',
+      },
+    };
   }
 
   if (screen === 'verify') {
-    return first
-      ? {
+    if (isCreatorPhase || isSelf) {
+      return {
         title: 'Enter your codes',
-        subtitle: 'We sent a 6-digit code to your email address and your WhatsApp number.',
-        footnote: 'Both codes are needed before we can continue.',
-      }
-      : {
-        title: `Verify ${whose} details`,
-        subtitle: `We sent a 6-digit code to the email address and WhatsApp number you entered for ${who}.`,
-        footnote: 'Both codes are needed before we can continue.',
+        subtitle: '',
+        footnote: '',
+        guide: isCreatorPhase
+          ? {
+            tone: 'you',
+            tip: creatorName !== 'you'
+              ? `Check ${creatorPossessive} email and WhatsApp for the codes.`
+              : 'Check YOUR email and WhatsApp for the codes.',
+            title: 'Where to look',
+            detail: candidateName !== childCap
+              ? `Open ${creatorName === 'you' ? 'your' : creatorPossessive} messages — not ${candidatePossessive}.`
+              : 'Open your own messages — not your child’s.',
+          }
+          : {
+            tone: 'you',
+            tip: 'Check your email and WhatsApp for the codes.',
+          },
       };
+    }
+    return {
+      title: candidateName !== childCap ? `Verify ${candidatePossessive} details` : `Verify ${whose} details`,
+      subtitle: '',
+      footnote: '',
+      guide: {
+        tone: 'them',
+        tip: candidateName !== childCap
+          ? `Codes were sent for ${candidateName}. Ask them if you need help.`
+          : `Codes were sent for ${child}. Ask them if you need help.`,
+        title: 'About these codes',
+        detail: `They went to ${candidatePossessive} email and WhatsApp.`,
+      },
+    };
   }
 
   if (screen === 'gender') {
@@ -228,12 +568,17 @@ export function getAccountScreenCopy(screen, { profileFor, profileForOther, phas
       ? {
         title: 'How do you identify?',
         subtitle: 'This helps us show the right matches.',
-        footnote: 'You can always update this later.',
+        footnote: '',
+        guide: null,
       }
       : {
-        title: `How does ${who} identify?`,
-        subtitle: 'This helps us show the right matches.',
-        footnote: 'You can always update this later.',
+        title: `What is ${whose} gender?`,
+        subtitle: '',
+        footnote: '',
+        guide: {
+          tone: 'them',
+          tip: `Choose ${whose} gender — not yours.`,
+        },
       };
   }
 
@@ -241,29 +586,156 @@ export function getAccountScreenCopy(screen, { profileFor, profileForOther, phas
     return first
       ? {
         title: "When's your birthday?",
-        subtitle: 'We use this for age matching and kundali.',
-        footnote: 'We only show age to matches, never the full date.',
+        subtitle: 'Used for age matching and kundali.',
+        footnote: '',
+        guide: null,
       }
       : {
         title: `When is ${whose} birthday?`,
-        subtitle: 'We use this for age matching and kundali.',
-        footnote: 'We only show age to matches, never the full date.',
+        subtitle: '',
+        footnote: '',
+        guide: {
+          tone: 'them',
+          tip: `Enter ${whose} date of birth — not yours.`,
+        },
       };
   }
 
   if (screen === 'profileFor') {
     return {
       title: 'Who is this profile for?',
-      subtitle: 'Choose whether you are creating your own profile, or one shared profile for someone you know.',
-      footnote: 'One creator and one candidate share a single profile. Only the candidate can chat with matches.',
+      subtitle: 'Yourself, or your son, daughter, or someone you know.',
+      footnote: '',
+      guide: null,
+    };
+  }
+
+  // password
+  if (isCreatorPhase) {
+    return {
+      title: 'Create your password',
+      subtitle: '',
+      footnote: '',
+      guide: {
+        tone: 'you',
+        tip: 'This password is for YOU to sign in later.',
+        title: 'Your password',
+        detail: `${childCap} will make their own password when they join.`,
+      },
     };
   }
 
   return {
     title: 'Create a password',
     subtitle: 'You will use this with your email address to sign in.',
-    footnote: 'At least 6 letters, 1 number and 1 special character.',
+    footnote: '',
+    guide: null,
   };
+}
+
+/**
+ * Soft guidance content (used inside the title info popover).
+ * tone: you | them | both | info
+ */
+export function FlowGuideCallout({ tone = 'info', title, body, tip }) {
+  const text = tip || body;
+  if (!title && !text) return null;
+  const styles = {
+    you: {
+      wrap: 'border-[#6B1428]/20 bg-[#6B1428]/[0.05]',
+      iconWrap: 'bg-[#6B1428] text-white',
+      Icon: UserRound,
+    },
+    them: {
+      wrap: 'border-[#E8D5A3] bg-[#FFF9F0]',
+      iconWrap: 'bg-[#E8D5A3] text-[#6B1428]',
+      Icon: Users,
+    },
+    both: {
+      wrap: 'border-[#E8DDD4] bg-[#FFF9F5]',
+      iconWrap: 'bg-[#6B1428] text-white',
+      Icon: Info,
+    },
+    info: {
+      wrap: 'border-[#E8DDD4] bg-[#FFF9F5]',
+      iconWrap: 'bg-[#6B1428]/10 text-[#6B1428]',
+      Icon: Info,
+    },
+  }[tone] || {
+    wrap: 'border-[#E8DDD4] bg-[#FFF9F5]',
+    iconWrap: 'bg-[#6B1428]/10 text-[#6B1428]',
+    Icon: Info,
+  };
+  const { wrap, iconWrap, Icon } = styles;
+
+  return (
+    <div role="note" className={`rounded-xl border px-2.5 py-2 flex items-start gap-2 ${wrap}`}>
+      <span className={`mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full ${iconWrap}`}>
+        <Icon className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden />
+      </span>
+      <div className="min-w-0 flex-1">
+        {title ? (
+          <p className="text-[13px] font-semibold leading-snug text-[#1A1A1A]">{title}</p>
+        ) : null}
+        {text ? (
+          <p className={`text-[13px] leading-snug text-[#6B5344] ${title ? 'mt-0.5' : ''}`}>{text}</p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** Info icon beside the title — opens a little more help if needed. */
+export function FlowTitleGuide({ guide }) {
+  if (!guide) return null;
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label="Help"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#6B1428] hover:bg-[#6B1428]/8 active:scale-95 transition-colors flex-shrink-0"
+        >
+          <Info className="h-5 w-5" strokeWidth={2.25} />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" side="bottom" sideOffset={8} className="z-[270]">
+        <FlowGuideCallout
+          tone={guide.tone}
+          title={guide.title}
+          tip={guide.detail || guide.tip || guide.body}
+        />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/**
+ * Slim whose-info header above fields (no tall card chrome).
+ * who: 'you' | 'them'
+ */
+export function PersonSection({ who = 'you', title, hint, children, youLabel = 'You', profileLabel = 'Profile' }) {
+  const isYou = who === 'you';
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-2 min-w-0">
+        <span
+          className={`inline-flex h-5 items-center rounded-full px-2 text-[10px] font-bold uppercase tracking-[0.08em] flex-shrink-0 ${
+            isYou
+              ? 'bg-[#6B1428] text-white'
+              : 'bg-[#E8D5A3] text-[#6B1428]'
+          }`}
+        >
+          {isYou ? youLabel : profileLabel}
+        </span>
+        <p className="min-w-0 text-[13px] font-semibold text-[#1A1A1A] truncate">
+          {title}
+          {hint ? <span className="font-normal text-[#6B5344]"> · {hint}</span> : null}
+        </p>
+      </div>
+      <div className="space-y-2.5">{children}</div>
+    </div>
+  );
 }
 
 export { candidateLabel, possessive, capitalise };
@@ -345,6 +817,9 @@ export function FlowScreen({
   children,
   footnote,
   footnoteIcon: FootnoteIcon = Eye,
+  guide = null,
+  /** Soft note under the guide: enter typed details in English (creator flow). */
+  englishInputNote = null,
   onNext,
   nextDisabled = false,
   nextLoading = false,
@@ -377,7 +852,7 @@ export function FlowScreen({
     ? brandHighlights
     : (isSignIn ? [] : SIGNUP_BRAND_HIGHLIGHTS);
 
-  const nextButton = isSignIn ? (
+  const nextButton = (
     <button
       type="button"
       onClick={onNext}
@@ -391,25 +866,7 @@ export function FlowScreen({
       {nextLoading ? (
         <span className="w-5 h-5 rounded-full border-2 border-white/35 border-t-white animate-spin" />
       ) : (
-        nextLabel || 'Sign in'
-      )}
-    </button>
-  ) : (
-    <button
-      type="button"
-      onClick={onNext}
-      disabled={nextDisabled || nextLoading}
-      aria-label="Continue"
-      className="flex-shrink-0 w-14 h-14 rounded-full flex items-center justify-center text-white transition-all disabled:opacity-40 active:scale-95 hover:opacity-95"
-      style={{
-        background: `linear-gradient(135deg, ${brandMaroon}, ${brandMaroonLight})`,
-        boxShadow: '0 6px 20px rgba(107,20,40,0.32)',
-      }}
-    >
-      {nextLoading ? (
-        <span className="w-5 h-5 rounded-full border-2 border-white/35 border-t-white animate-spin" />
-      ) : (
-        <ChevronRight className="w-6 h-6" strokeWidth={2.5} />
+        nextLabel || (isSignIn ? 'Sign in' : 'Continue')
       )}
     </button>
   );
@@ -579,21 +1036,42 @@ export function FlowScreen({
                   {titleEyebrow}
                 </p>
               ) : null}
-              <h1
-                className="text-[29px] lg:text-[34px] leading-[1.16] font-bold tracking-[-0.02em]"
-                style={{ color: brandInk }}
-              >
-                {title}
-              </h1>
-              {subtitle && (
+              <div className="flex items-center gap-1.5 min-w-0">
+                <h1
+                  className="text-[29px] lg:text-[34px] leading-[1.16] font-bold tracking-[-0.02em] min-w-0"
+                  style={{ color: brandInk }}
+                >
+                  {title}
+                </h1>
+                {guide ? <FlowTitleGuide guide={guide} /> : null}
+              </div>
+              {subtitle ? (
                 <p
-                  className="mt-3 text-[15px] lg:text-[16px] leading-relaxed max-w-xl"
+                  className="mt-2 text-[14px] lg:text-[15px] leading-snug max-w-xl"
                   style={{ color: brandMuted }}
                 >
                   {subtitle}
                 </p>
-              )}
-              <div className={`mt-7 space-y-4 ${contentClassName}`.trim()}>{children}</div>
+              ) : null}
+              {guide?.tip ? (
+                <div className="mt-3 max-w-xl">
+                  <FlowGuideCallout tone={guide.tone} tip={guide.tip} />
+                </div>
+              ) : null}
+              {englishInputNote ? (
+                <div
+                  role="note"
+                  className={`max-w-xl flex items-start gap-2 ${guide?.tip ? 'mt-2' : 'mt-3'}`}
+                >
+                  <Languages
+                    className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#6B1428]"
+                    strokeWidth={2.25}
+                    aria-hidden
+                  />
+                  <p className="text-[13px] leading-snug text-[#6B5344]">{englishInputNote}</p>
+                </div>
+              ) : null}
+              <div className={`mt-5 space-y-3 ${contentClassName}`.trim()}>{children}</div>
 
               {isSignIn && (
                 <div className="mt-8 flex flex-col gap-3 pb-2">
@@ -617,9 +1095,9 @@ export function FlowScreen({
           </div>
 
           {!isSignIn && (
-            <div className="flex-shrink-0 flex items-end justify-between gap-4 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:px-10 xl:px-12 lg:pb-10">
-              <div className="min-w-0 flex-1">{footerLeft}</div>
+            <div className="flex-shrink-0 flex flex-col gap-3 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:px-10 xl:px-12 lg:pb-10">
               {nextButton}
+              {footerLeft}
             </div>
           )}
         </div>
@@ -666,9 +1144,9 @@ export function FlowOptionCard({ title, description, selected, onSelect }) {
 }
 
 /** Small label + optional helper/error text around a flow input. */
-export function FlowField({ label, hint, error, children, optional }) {
+export function FlowField({ label, hint, error, children, optional, fieldKey }) {
   return (
-    <div>
+    <div data-flow-field={fieldKey || undefined}>
       {label && (
         <label className="block text-[13px] font-bold uppercase tracking-[0.08em] mb-2" style={{ color: '#8C7A6B' }}>
           {label}
@@ -677,7 +1155,10 @@ export function FlowField({ label, hint, error, children, optional }) {
       )}
       {children}
       {error ? (
-        <p className="mt-1.5 text-[13px] text-[#DC2626]" role="alert">{error}</p>
+        <p className="mt-1.5 text-[13px] text-[#DC2626] flex items-start gap-1.5" role="alert">
+          <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" strokeWidth={2.25} aria-hidden />
+          <span>{error}</span>
+        </p>
       ) : hint ? (
         <p className="mt-1.5 text-[13px]" style={{ color: brandMuted }}>{hint}</p>
       ) : null}
@@ -802,7 +1283,7 @@ export function partsToIso({ day, month, year }) {
 }
 
 /** Bumble-style DD / MM / YYYY birthday entry that emits an ISO date. */
-export function DobFields({ value, onChange }) {
+export function DobFields({ value, onChange, invalid = false, onBlur }) {
   const [parts, setParts] = useState(() => splitIso(value));
   const emittedRef = useRef(value || '');
   const monthRef = useRef(null);
@@ -825,10 +1306,14 @@ export function DobFields({ value, onChange }) {
     if (digits.length === maxLen) nextRef?.current?.focus();
   };
 
-  const boxCls = 'w-full h-14 text-center text-[20px] font-semibold rounded-2xl border border-[#E8DDD4] bg-white text-[#1A1A1A] placeholder:text-[#C9B8A8] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/12 transition-all';
+  const boxCls = `w-full h-14 text-center text-[20px] font-semibold rounded-2xl border bg-white text-[#1A1A1A] placeholder:text-[#C9B8A8] focus:outline-none focus:ring-2 transition-all ${
+    invalid
+      ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
+      : 'border-[#E8DDD4] focus:border-[#6B1428] focus:ring-[#6B1428]/12'
+  }`;
 
   return (
-    <div className="flex gap-3">
+    <div className="flex gap-3" onBlur={onBlur}>
       <div className="w-[84px]">
         <label className="block text-[12px] font-semibold mb-1.5" style={{ color: brandMuted }}>Day</label>
         <input
@@ -837,6 +1322,7 @@ export function DobFields({ value, onChange }) {
           placeholder="DD"
           value={parts.day}
           onChange={(e) => update('day', e.target.value, 2, monthRef)}
+          aria-invalid={invalid || undefined}
           className={boxCls}
         />
       </div>
@@ -849,6 +1335,7 @@ export function DobFields({ value, onChange }) {
           placeholder="MM"
           value={parts.month}
           onChange={(e) => update('month', e.target.value, 2, yearRef)}
+          aria-invalid={invalid || undefined}
           className={boxCls}
         />
       </div>
@@ -861,6 +1348,7 @@ export function DobFields({ value, onChange }) {
           placeholder="YYYY"
           value={parts.year}
           onChange={(e) => update('year', e.target.value, 4, null)}
+          aria-invalid={invalid || undefined}
           className={boxCls}
         />
       </div>

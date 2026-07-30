@@ -33,7 +33,24 @@ import {
   ProfileForScreen,
 } from './SignupMobile';
 import { AccountScreenFields } from './SignupAccountFields';
-import { FlowScreen, getAccountScreenCopy, getAccountScreens, getCreatorRelationQuickOptions, genderFromProfileFor, genderFromCreatorRelation, hasSignupOtpProofs, clampSignupAccountScreen } from './SignupFlowShell';
+import {
+  FlowScreen,
+  FlowFormAlert,
+  focusFlowField,
+  getAccountScreenCopy,
+  getAccountScreens,
+  getCreatorRelationQuickOptions,
+  genderFromProfileFor,
+  genderFromCreatorRelation,
+  hasSignupOtpProofs,
+  candidateLabel,
+  possessive,
+} from './SignupFlowShell';
+import {
+  COMMON_UI,
+  creatorFieldErrorsMr,
+  effectiveCreatorSignupLang,
+} from './signupCreatorI18n';
 import { SignupBiodataGate } from './SignupBiodataGate';
 import { getEffectiveCreatorRelation, getPartnerPreferencesPayload } from './signupFieldUtils';
 import { formatWhatsAppOtpError } from '../../utils/whatsappOtpErrors';
@@ -59,9 +76,8 @@ const brandCream = '#FDF8F3';
 const brandFont = "Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 const primaryBtnGradient = `linear-gradient(135deg, ${brandMaroon}, ${brandMaroonLight})`;
 const primaryBtnShadow = '0 4px 20px rgba(107,20,40,0.35)';
+/** Legacy key — cleared on signup mount so old drafts are not restored. */
 const SIGNUP_DRAFT_KEY = 'waniconnect.signupDraft';
-/** Local draft is for pre-account Step 1 only. After login, resume via Home / Edit Profile. */
-const SIGNUP_DRAFT_VERSION = 2;
 /** Keep in sync with backend assertPreSignupVerifications window (45 min). */
 const OTP_PROOF_WINDOW_MS = 45 * 60 * 1000;
 const OTP_PROOF_WARN_MS = 40 * 60 * 1000;
@@ -82,23 +98,6 @@ const withUiKeys = (rows = []) => rows.map((row) => ({
 const withoutUiKey = (row) => Object.fromEntries(
   Object.entries(row).filter(([key]) => key !== '_key'),
 );
-
-function readSignupDraft(authUser) {
-  if (typeof window === 'undefined') return null;
-  try {
-    const draft = JSON.parse(localStorage.getItem(SIGNUP_DRAFT_KEY) || 'null');
-    if (!draft || draft.version !== SIGNUP_DRAFT_VERSION) return null;
-    if (draft.accountProfileId) {
-      if (!authUser?.id || draft.accountOwnerId !== authUser.id) return null;
-    } else if (authUser?.id) {
-      return null;
-    }
-    return draft;
-  } catch {
-    localStorage.removeItem(SIGNUP_DRAFT_KEY);
-    return null;
-  }
-}
 
 /**
  * Signup collects account identity in Step 1, then a biodata gate in Step 2
@@ -144,50 +143,33 @@ function ButtonGroup({ options, value, onChange }) {
 
 export function SignupScreen() {
   const navigate = useNavigate();
-  const { login: authLogin, user: authUser } = useAuthContext();
+  const { login: authLogin } = useAuthContext();
   const captcha = useTurnstileCaptcha();
-  const [initialDraft] = useState(() => readSignupDraft(authUser));
-  const [step, setStep] = useState(() => {
-    if (initialDraft?.accountProfileId && !isAllowedMobileAppDevice()) return 1;
-    return initialDraft?.accountProfileId
-      ? Math.min(Math.max(initialDraft.step || 1, 1), STEPS.length)
-      : 1;
-  });
+  const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [saveStatus, setSaveStatus] = useState('');
-  const [, setSubmitError] = useState('');
+  const [submitError, setSubmitError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [showPwd, setShowPwd] = useState(false);
   const [showCPwd, setShowCPwd] = useState(false);
-  const [showProfileForPrompt, setShowProfileForPrompt] = useState(() => !initialDraft?.formData?.profileFor);
-  const [mobileAccountPhase, setMobileAccountPhase] = useState(() => initialDraft?.mobileAccountPhase || 'creator');
-  const [accountScreen, setAccountScreen] = useState(() => {
-    const draft = readSignupDraft(authUser);
-    const raw = Math.max(0, Number(draft?.accountScreen) || 0);
-    if (!draft?.formData?.profileFor) return raw;
-    return clampSignupAccountScreen(
-      raw,
-      draft.formData.profileFor,
-      draft.mobileAccountPhase || 'creator',
-      draft.verification || {},
-    );
-  });
+  const [showProfileForPrompt, setShowProfileForPrompt] = useState(true);
+  const [creatorSignupLang, setCreatorSignupLang] = useState('en');
+  const [mobileAccountPhase, setMobileAccountPhase] = useState('creator');
+  const [accountScreen, setAccountScreen] = useState(0);
   const [showAccessInfo, setShowAccessInfo] = useState(false);
   const [showAccessSummary, setShowAccessSummary] = useState(false);
-  const [photos, setPhotos] = useState(() => withUiKeys(initialDraft?.photos || []));
+  const [photos, setPhotos] = useState([]);
   const photosRef = useRef(photos);
   const completionRef = useRef(false);
   const [photoError, setPhotoError] = useState('');
-  const [accountProfileId, setAccountProfileId] = useState(() => initialDraft?.accountProfileId || null);
-  const [accountOwnerId, setAccountOwnerId] = useState(() => initialDraft?.accountOwnerId || null);
-  const [desktopSignupComplete, setDesktopSignupComplete] = useState(() => (
-    Boolean(initialDraft?.accountProfileId) && !isAllowedMobileAppDevice()
-  ));
+  const [accountProfileId, setAccountProfileId] = useState(null);
+  const [desktopSignupComplete, setDesktopSignupComplete] = useState(false);
 
   const [formData, setFormData] = useState(() => ({
-    nameTitle: '', name: '', email: '', phone: '', phoneCountryCode: '91', gender: '', dob: '',
+    nameTitle: '', firstName: '', lastName: '', name: '', email: '', phone: '', phoneCountryCode: '91', gender: '', dob: '',
     password: '', confirmPassword: '',
     profileFor: '', profileForOther: '',
-    nameTitleOther: '', creatorTitle: '', creatorTitleOther: '', creatorName: '', creatorRelation: '', creatorRelationOther: '', creatorPhone: '', creatorPhoneCountryCode: '91', creatorEmail: '', creatorGender: '',
+    nameTitleOther: '', creatorTitle: '', creatorTitleOther: '', creatorFirstName: '', creatorLastName: '', creatorName: '', creatorRelation: '', creatorRelationOther: '', creatorPhone: '', creatorPhoneCountryCode: '91', creatorEmail: '', creatorGender: '',
     maritalStatus: '', height: '', community: 'Ladshakhiya Wani', gotra: '', gotraOther: '', kuldevi: '',
     complexion: '', bloodGroup: '', disability: '', disabilityOther: '',
     diet: '', exercise: '', smoking: '', drinking: '',
@@ -209,96 +191,67 @@ export function SignupScreen() {
     motherTitle: '', motherName: '', motherOccupation: '', motherMobile: '', motherCity: '', motherIsDeceased: false,
     paternalGrandTitle: '', paternalGrandName: '', paternalGrandOccupation: '', paternalGrandMobile: '', paternalGrandCity: '', paternalGrandIsDeceased: false,
     maternalGrandTitle: '', maternalGrandName: '', maternalGrandOccupation: '', maternalGrandMobile: '', maternalGrandCity: '', maternalGrandIsDeceased: false,
-    ...(initialDraft?.formData || {}),
-    password: '',
-    confirmPassword: '',
   }));
 
-  const [candidateEmailOtpSent, setCandidateEmailOtpSent] = useState(() => Boolean(initialDraft?.verification?.candidateEmailOtpSent));
+  const [candidateEmailOtpSent, setCandidateEmailOtpSent] = useState(false);
   const [candidateEmailOtp, setCandidateEmailOtp] = useState('');
-  const [candidateEmailVerified, setCandidateEmailVerified] = useState(() => Boolean(initialDraft?.verification?.candidateEmailVerified));
-  const [candidatePhoneOtpSent, setCandidatePhoneOtpSent] = useState(() => Boolean(initialDraft?.verification?.candidatePhoneOtpSent));
+  const [candidateEmailVerified, setCandidateEmailVerified] = useState(false);
+  const [candidatePhoneOtpSent, setCandidatePhoneOtpSent] = useState(false);
   const [candidatePhoneOtp, setCandidatePhoneOtp] = useState('');
-  const [candidatePhoneVerified, setCandidatePhoneVerified] = useState(() => Boolean(initialDraft?.verification?.candidatePhoneVerified));
-  const [creatorEmailOtpSent, setCreatorEmailOtpSent] = useState(() => Boolean(initialDraft?.verification?.creatorEmailOtpSent));
+  const [candidatePhoneVerified, setCandidatePhoneVerified] = useState(false);
+  const [creatorEmailOtpSent, setCreatorEmailOtpSent] = useState(false);
   const [creatorEmailOtp, setCreatorEmailOtp] = useState('');
-  const [creatorEmailVerified, setCreatorEmailVerified] = useState(() => Boolean(initialDraft?.verification?.creatorEmailVerified));
-  const [creatorPhoneOtpSent, setCreatorPhoneOtpSent] = useState(() => Boolean(initialDraft?.verification?.creatorPhoneOtpSent));
+  const [creatorEmailVerified, setCreatorEmailVerified] = useState(false);
+  const [creatorPhoneOtpSent, setCreatorPhoneOtpSent] = useState(false);
   const [creatorPhoneOtp, setCreatorPhoneOtp] = useState('');
-  const [creatorPhoneVerified, setCreatorPhoneVerified] = useState(() => Boolean(initialDraft?.verification?.creatorPhoneVerified));
-  const [creatorEmailVerifiedAt, setCreatorEmailVerifiedAt] = useState(() => initialDraft?.verification?.creatorEmailVerifiedAt || null);
-  const [creatorPhoneVerifiedAt, setCreatorPhoneVerifiedAt] = useState(() => initialDraft?.verification?.creatorPhoneVerifiedAt || null);
-  const [candidateEmailVerifiedAt, setCandidateEmailVerifiedAt] = useState(() => initialDraft?.verification?.candidateEmailVerifiedAt || null);
-  const [candidatePhoneVerifiedAt, setCandidatePhoneVerifiedAt] = useState(() => initialDraft?.verification?.candidatePhoneVerifiedAt || null);
-  const [creatorEmailProof, setCreatorEmailProof] = useState(() => initialDraft?.verification?.creatorEmailProof || '');
-  const [creatorPhoneProof, setCreatorPhoneProof] = useState(() => initialDraft?.verification?.creatorPhoneProof || '');
-  const [candidateEmailProof, setCandidateEmailProof] = useState(() => initialDraft?.verification?.candidateEmailProof || '');
-  const [candidatePhoneProof, setCandidatePhoneProof] = useState(() => initialDraft?.verification?.candidatePhoneProof || '');
+  const [creatorPhoneVerified, setCreatorPhoneVerified] = useState(false);
+  const [creatorEmailVerifiedAt, setCreatorEmailVerifiedAt] = useState(null);
+  const [creatorPhoneVerifiedAt, setCreatorPhoneVerifiedAt] = useState(null);
+  const [candidateEmailVerifiedAt, setCandidateEmailVerifiedAt] = useState(null);
+  const [candidatePhoneVerifiedAt, setCandidatePhoneVerifiedAt] = useState(null);
+  const [creatorEmailProof, setCreatorEmailProof] = useState('');
+  const [creatorPhoneProof, setCreatorPhoneProof] = useState('');
+  const [candidateEmailProof, setCandidateEmailProof] = useState('');
+  const [candidatePhoneProof, setCandidatePhoneProof] = useState('');
   const [whatsappSendError, setWhatsappSendError] = useState('');
 
-  const [hobbies, setHobbies] = useState(() => initialDraft?.hobbies || []);
-  const [otherHobbyInput, setOtherHobbyInput] = useState(() => initialDraft?.otherHobbyInput || '');
-  const [showOtherHobbyInput, setShowOtherHobbyInput] = useState(() => Boolean(initialDraft?.showOtherHobbyInput));
+  const [hobbies, setHobbies] = useState([]);
+  const [otherHobbyInput, setOtherHobbyInput] = useState('');
+  const [showOtherHobbyInput, setShowOtherHobbyInput] = useState(false);
 
-  const [educations, setEducations] = useState(() => withUiKeys(initialDraft?.educations || [
+  const [educations, setEducations] = useState(() => withUiKeys([
     { level: '', levelOther: '', degreeType: '', degreeTypeOther: '', fieldOfStudy: '', collegeName: '', universityName: '', collegeCity: '', collegeCityOther: '', collegeState: '', collegeStateOther: '', collegeCountry: '', collegeCountryOther: '', cgpa: '' },
   ]));
-  const [employments, setEmployments] = useState(() => withUiKeys(initialDraft?.employments || [
+  const [employments, setEmployments] = useState(() => withUiKeys([
     { designation: '', employerType: '', companyName: '', companyAddress: '', annualIncome: '', annualIncomeCurrency: 'INR', workCity: '', workCityOther: '', workState: '', workStateOther: '', workCountry: '', workCountryOther: '', isCurrent: true },
   ]));
-  const [businesses, setBusinesses] = useState(() => withUiKeys(initialDraft?.businesses || [
+  const [businesses, setBusinesses] = useState(() => withUiKeys([
     { businessName: '', businessType: '', businessTypeOther: '', businessNature: '', annualTurnover: '', annualTurnoverCurrency: 'INR', employeeCount: '', businessAddress: '', isCurrent: true },
   ]));
-  const [incomeSources, setIncomeSources] = useState(() => withUiKeys(initialDraft?.incomeSources || []));
-  const [siblings, setSiblings] = useState(() => withUiKeys(initialDraft?.siblings || []));
-  const [kakas, setKakas] = useState(() => withUiKeys(initialDraft?.kakas || []));
-  const [mamas, setMamas] = useState(() => withUiKeys(initialDraft?.mamas || []));
-  const [fuvas, setFuvas] = useState(() => withUiKeys(initialDraft?.fuvas || []));
-  const [mavsas, setMavsas] = useState(() => withUiKeys(initialDraft?.mavsas || []));
-  const [customRelatives, setCustomRelatives] = useState(() => withUiKeys(initialDraft?.customRelatives || []));
-  const [addresses, setAddresses] = useState(() => withUiKeys(initialDraft?.addresses || [{ label: '', line1: '', city: '', state: '', pincode: '' }]));
+  const [incomeSources, setIncomeSources] = useState([]);
+  const [siblings, setSiblings] = useState([]);
+  const [kakas, setKakas] = useState([]);
+  const [mamas, setMamas] = useState([]);
+  const [fuvas, setFuvas] = useState([]);
+  const [mavsas, setMavsas] = useState([]);
+  const [customRelatives, setCustomRelatives] = useState([]);
+  const [addresses, setAddresses] = useState(() => withUiKeys([{ label: '', line1: '', city: '', state: '', pincode: '' }]));
+
+  useEffect(() => {
+    try {
+      localStorage.removeItem(SIGNUP_DRAFT_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const set = (field, value) => setFormData((prev) => ({ ...prev, [field]: value }));
-
-  const getGenderFromTitle = (title) => {
-    const normalized = String(title || '').trim().toLowerCase().replace(/\.$/, '');
-    const maleTitles = new Set(['mr', 'chi', 'shri']);
-    const femaleTitles = new Set(['mrs', 'ms', 'ku', 'smt']);
-
-    if (maleTitles.has(normalized)) return 'Male';
-    if (femaleTitles.has(normalized)) return 'Female';
-    return '';
-  };
-
-  const handleCreatorTitleChange = (value) => {
-    set('creatorTitle', value);
-    if (value !== 'Other') set('creatorTitleOther', '');
-    const inferredGender = getGenderFromTitle(value);
-    if (inferredGender) {
-      set('creatorGender', inferredGender);
-    }
-  };
-
-  const handleCandidateTitleChange = (value) => {
-    set('nameTitle', value);
-    if (value !== 'Other') set('nameTitleOther', '');
-    const inferredGender = getGenderFromTitle(value);
-    if (inferredGender) {
-      set('gender', inferredGender);
-    }
-  };
-
-  const candidateTitleGender = getGenderFromTitle(formData?.nameTitle);
+  const patch = (updates) => setFormData((prev) => ({
+    ...prev,
+    ...(typeof updates === 'function' ? updates(prev) : updates),
+  }));
 
   const handleCandidateGenderChange = (value) => {
-    if (candidateTitleGender && value !== candidateTitleGender) {
-      set('nameTitle', '');
-      set('nameTitleOther', '');
-      toast('Title cleared — pick one that matches the new gender.', {
-        position: 'top-center',
-        icon: '✏️',
-      });
-    }
     set('gender', value);
   };
 
@@ -495,8 +448,27 @@ export function SignupScreen() {
     setCandidatePhoneOtpSent(false);
   };
 
+  /** Form-level errors (API / captcha). Field validation uses `fieldErrors` instead of toasts. */
   const showValidationError = (message) => {
-    toast.error(message, { position: 'top-center' });
+    setSubmitError(message || '');
+  };
+
+  const clearFieldError = (key) => {
+    setFieldErrors((prev) => {
+      if (!prev?.[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
+
+  const applyFieldErrors = (errors) => {
+    setFieldErrors(errors);
+    setSubmitError('');
+    const firstKey = Object.keys(errors)[0];
+    if (firstKey) {
+      requestAnimationFrame(() => focusFlowField(firstKey));
+    }
   };
 
   const validateCreatorFields = () => {
@@ -504,9 +476,8 @@ export function SignupScreen() {
 
     if (!data.profileFor) return 'Please select who this profile is for.';
     if (data.profileFor === 'Other' && !String(data.profileForOther || '').trim()) return 'Please specify profile relation.';
-    if (!data.creatorTitle) return 'Please select creator title.';
-    if (data.creatorTitle === 'Other' && !String(data.creatorTitleOther || '').trim()) return 'Please specify creator title.';
-    if (!String(data.creatorName || '').trim()) return 'Please enter creator full name.';
+    if (!String(data.creatorFirstName || '').trim()) return 'Please enter creator first name.';
+    if (!String(data.creatorLastName || '').trim()) return 'Please enter creator last name.';
     if (data.profileFor === 'Other' && !getEffectiveCreatorRelation(data)) {
       return 'Please select creator relation to candidate.';
     }
@@ -515,8 +486,8 @@ export function SignupScreen() {
     }
     const impliedCreatorGender = genderFromCreatorRelation(
       data.creatorRelation || getEffectiveCreatorRelation(data),
-    ) || getGenderFromTitle(data.creatorTitle);
-    if (!data.creatorGender && !impliedCreatorGender) return 'Please select a title that indicates your gender.';
+    );
+    if (!data.creatorGender && !impliedCreatorGender) return 'Please select how you are related to the candidate.';
     if (!String(data.creatorPhone || '').trim()) return 'Please enter creator phone number.';
     if (!isValidNationalPhone(data.creatorPhone, data.creatorPhoneCountryCode)) return 'Please enter a valid creator phone number.';
     if (!String(data.creatorEmail || '').trim()) return 'Please enter creator email address.';
@@ -533,16 +504,17 @@ export function SignupScreen() {
 
   const validateCandidateFields = () => {
     const data = formData;
+    const who = candidateLabel(data.profileFor, data.profileForOther);
+    const whose = possessive(who);
 
-    if (!data.nameTitle) return 'Please select candidate title.';
-    if (data.nameTitle === 'Other' && !String(data.nameTitleOther || '').trim()) return 'Please specify candidate title.';
-    if (!String(data.name || '').trim()) return 'Please enter candidate full name.';
-    if (!String(data.email || '').trim()) return 'Please enter candidate email address.';
-    if (!isValidEmail(data.email)) return 'Please enter a valid candidate email address.';
-    if (!String(data.phone || '').trim()) return 'Please enter candidate phone number.';
-    if (!isValidNationalPhone(data.phone, data.phoneCountryCode)) return 'Please enter a valid candidate phone number.';
-    if (!data.gender) return 'Please select candidate gender.';
-    if (!data.dob) return 'Please select candidate date of birth.';
+    if (!String(data.firstName || '').trim()) return `Please enter ${whose} first name.`;
+    if (!String(data.lastName || '').trim()) return `Please enter ${whose} last name.`;
+    if (!String(data.email || '').trim()) return `Please enter ${whose} email address.`;
+    if (!isValidEmail(data.email)) return `Please enter a valid email for ${who}.`;
+    if (!String(data.phone || '').trim()) return `Please enter ${whose} phone number.`;
+    if (!isValidNationalPhone(data.phone, data.phoneCountryCode)) return `Please enter a valid phone number for ${who}.`;
+    if (!data.gender) return `Please select ${whose} gender.`;
+    if (!data.dob) return `Please select ${whose} date of birth.`;
 
     // A Self signup owns these credentials and must verify them now.
     // For creator-owned profiles, the candidate verifies independently through
@@ -598,108 +570,188 @@ export function SignupScreen() {
   };
 
   /**
-   * Gate for a single mobile Step 1 sub-screen. Reuses the same predicates as
-   * validateCreatorFields / validateCandidateFields, which still run when the
-   * phase completes — so this only changes when an error surfaces, never what passes.
+   * Field-keyed errors for the current Step 1 sub-screen.
+   * Collects every invalid field so PWA users see inline messages, not toasts.
    */
-  const validateAccountScreen = (screen) => {
+  const getAccountScreenFieldErrors = (screen) => {
     const data = formData;
     const isSelf = data.profileFor === 'Self';
     const isCreator = !isSelf && mobileAccountPhase === 'creator';
+    const errors = {};
+    const lang = effectiveCreatorSignupLang({
+      profileFor: data.profileFor,
+      lang: creatorSignupLang,
+      onProfileForScreen: showProfileForPrompt,
+    });
+    const mr = lang === 'mr' && !isSelf
+      ? creatorFieldErrorsMr(data.profileFor, data.profileForOther)
+      : null;
 
     if (screen === 'identity') {
       if (isSelf) {
-        if (!data.nameTitle) return 'Please select your title.';
-        if (data.nameTitle === 'Other' && !String(data.nameTitleOther || '').trim()) return 'Please specify your title.';
-        if (!String(data.name || '').trim()) return 'Please enter your full name.';
-        return '';
+        if (!String(data.firstName || '').trim()) errors.firstName = 'Please enter your first name.';
+        if (!String(data.lastName || '').trim()) errors.lastName = 'Please enter your last name.';
+        return errors;
       }
 
-      // Non-Self paired names: relation (when offered) + both people.
+      const who = candidateLabel(data.profileFor, data.profileForOther);
+      const whose = possessive(who);
       const quickOptions = getCreatorRelationQuickOptions(data.profileFor);
       if (quickOptions?.length && !data.creatorRelation) {
-        return 'Please select how you are related.';
+        errors.creatorRelation = mr ? mr.relation : 'Please select how you are related.';
       }
-      if (!data.creatorTitle) return 'Please select your title.';
-      if (data.creatorTitle === 'Other' && !String(data.creatorTitleOther || '').trim()) return 'Please specify your title.';
-      if (!String(data.creatorName || '').trim()) return 'Please enter your full name.';
-      if (!data.nameTitle) return 'Please select candidate title.';
-      if (data.nameTitle === 'Other' && !String(data.nameTitleOther || '').trim()) return 'Please specify candidate title.';
-      if (!String(data.name || '').trim()) return 'Please enter candidate full name.';
-      return '';
+      if (!String(data.creatorFirstName || '').trim()) {
+        errors.creatorFirstName = mr ? mr.yourFirst : 'Please enter your first name.';
+      }
+      if (!String(data.creatorLastName || '').trim()) {
+        errors.creatorLastName = mr ? mr.yourLast : 'Please enter your last name.';
+      }
+      if (!String(data.firstName || '').trim()) {
+        errors.firstName = mr ? mr.theirFirst : `Please enter ${whose} first name.`;
+      }
+      if (!String(data.lastName || '').trim()) {
+        errors.lastName = mr ? mr.theirLast : `Please enter ${whose} last name.`;
+      }
+      return errors;
     }
 
     if (screen === 'contact') {
+      const who = candidateLabel(data.profileFor, data.profileForOther);
+      const whose = possessive(who);
       if (isCreator) {
-        if (!String(data.creatorEmail || '').trim()) return 'Please enter creator email address.';
-        if (!isValidEmail(data.creatorEmail)) return 'Please enter a valid creator email address.';
-        if (!String(data.creatorPhone || '').trim()) return 'Please enter creator phone number.';
-        if (!isValidNationalPhone(data.creatorPhone, data.creatorPhoneCountryCode)) return 'Please enter a valid creator phone number.';
-        return '';
-      }
-      if (!String(data.email || '').trim()) return 'Please enter candidate email address.';
-      if (!isValidEmail(data.email)) return 'Please enter a valid candidate email address.';
-      if (!String(data.phone || '').trim()) return 'Please enter candidate phone number.';
-      if (!isValidNationalPhone(data.phone, data.phoneCountryCode)) return 'Please enter a valid candidate phone number.';
-      if (!isSelf) {
-        if (String(data.creatorEmail || '').trim().toLowerCase() === String(data.email || '').trim().toLowerCase()) {
-          return 'Creator and candidate email addresses must be different.';
+        if (!String(data.creatorEmail || '').trim()) {
+          errors.email = mr ? mr.yourEmail : 'Please enter your email address.';
+        } else if (!isValidEmail(data.creatorEmail)) {
+          errors.email = mr ? mr.yourEmailInvalid : 'Please enter a valid email address.';
         }
+        if (!String(data.creatorPhone || '').trim()) {
+          errors.phone = mr ? mr.yourWhatsapp : 'Please enter your WhatsApp number.';
+        } else if (!isValidNationalPhone(data.creatorPhone, data.creatorPhoneCountryCode)) {
+          errors.phone = mr ? mr.yourWhatsappInvalid : 'Please enter a valid WhatsApp number.';
+        }
+        return errors;
+      }
+      if (!String(data.email || '').trim()) {
+        errors.email = isSelf
+          ? 'Please enter your email address.'
+          : (mr ? mr.theirEmail : `Please enter ${whose} email address.`);
+      } else if (!isValidEmail(data.email)) {
+        errors.email = isSelf
+          ? 'Please enter a valid email address.'
+          : (mr ? mr.theirEmailInvalid : `Please enter a valid email for ${who}.`);
+      }
+      if (!String(data.phone || '').trim()) {
+        errors.phone = isSelf
+          ? 'Please enter your WhatsApp number.'
+          : (mr ? mr.theirWhatsapp : `Please enter ${whose} WhatsApp number.`);
+      } else if (!isValidNationalPhone(data.phone, data.phoneCountryCode)) {
+        errors.phone = isSelf
+          ? 'Please enter a valid WhatsApp number.'
+          : (mr ? mr.theirWhatsappInvalid : `Please enter a valid WhatsApp number for ${who}.`);
+      }
+      if (!isSelf && !errors.email) {
+        if (String(data.creatorEmail || '').trim().toLowerCase() === String(data.email || '').trim().toLowerCase()) {
+          errors.email = mr ? mr.emailSame : `Your email and ${whose} email must be different.`;
+        }
+      }
+      if (!isSelf && !errors.phone) {
         if (
           phoneDigits(data.creatorPhone) === phoneDigits(data.phone)
           && String(data.creatorPhoneCountryCode || '91') === String(data.phoneCountryCode || '91')
         ) {
-          return 'Creator and candidate phone numbers must be different.';
+          errors.phone = mr ? mr.whatsappSame : `Your WhatsApp and ${whose} WhatsApp must be different.`;
         }
       }
-      return '';
+      return errors;
     }
 
     if (screen === 'verify') {
       if (isCreator) {
-        if (!creatorEmailVerified || !creatorEmailProof) return 'Please enter the code sent to your email address.';
-        if (!creatorPhoneVerified || !creatorPhoneProof) return 'Please enter the code sent to your WhatsApp number.';
-        return '';
+        if (!creatorEmailVerified || !creatorEmailProof) {
+          errors.emailOtp = mr ? mr.emailOtp : 'Please enter the code sent to your email address.';
+        }
+        if (!creatorPhoneVerified || !creatorPhoneProof) {
+          errors.phoneOtp = mr ? mr.whatsappOtp : 'Please enter the code sent to your WhatsApp number.';
+        }
+        return errors;
       }
       if (!candidateEmailVerified || !candidateEmailProof) {
-        return isSelf ? 'Please enter the code sent to your email address.' : 'Please enter the code sent to the candidate email address.';
+        errors.emailOtp = isSelf
+          ? 'Please enter the code sent to your email address.'
+          : (mr ? mr.theirEmailOtp : 'Please enter the code sent to the candidate email address.');
       }
       if (!candidatePhoneVerified || !candidatePhoneProof) {
-        return isSelf ? 'Please enter the code sent to your WhatsApp number.' : 'Please enter the code sent to the candidate WhatsApp number.';
+        errors.phoneOtp = isSelf
+          ? 'Please enter the code sent to your WhatsApp number.'
+          : (mr ? mr.theirWhatsappOtp : 'Please enter the code sent to the candidate WhatsApp number.');
       }
-      return '';
+      return errors;
     }
 
     if (screen === 'password') {
       if (isCreator) {
         if (!creatorEmailVerified || !creatorEmailProof || !creatorPhoneVerified || !creatorPhoneProof) {
-          return 'Please verify your email and WhatsApp codes before setting a password.';
+          errors.password = mr
+            ? mr.verifyBeforePassword
+            : 'Please verify your email and WhatsApp codes before setting a password.';
+          return errors;
         }
       } else if (!candidateEmailVerified || !candidateEmailProof || !candidatePhoneVerified || !candidatePhoneProof) {
-        return 'Please verify your email and WhatsApp codes before setting a password.';
+        errors.password = mr
+          ? mr.verifyBeforePassword
+          : 'Please verify your email and WhatsApp codes before setting a password.';
+        return errors;
       }
-      if (!String(data.password || '').trim()) return 'Please enter password.';
-      if (!passwordRegex.test(data.password)) return 'Password must include at least 6 letters, 1 number, and 1 special character.';
-      if (!String(data.confirmPassword || '').trim()) return 'Please confirm password.';
-      if (data.password !== data.confirmPassword) return 'Passwords do not match.';
-      return '';
+      if (!String(data.password || '').trim()) {
+        errors.password = mr ? mr.password : 'Please enter a password.';
+      } else if (!passwordRegex.test(data.password)) {
+        errors.password = mr
+          ? mr.passwordWeak
+          : 'Password must include at least 6 letters, 1 number, and 1 special character.';
+      }
+      if (!String(data.confirmPassword || '').trim()) {
+        errors.confirmPassword = mr ? mr.confirmPassword : 'Please confirm your password.';
+      } else if (data.password !== data.confirmPassword) {
+        errors.confirmPassword = mr ? mr.passwordMismatch : 'Passwords do not match.';
+      }
+      return errors;
     }
 
     if (screen === 'gender') {
-      if (!data.gender) return isSelf ? 'Please select your gender.' : 'Please select candidate gender.';
-      return '';
+      if (!data.gender) {
+        const who = candidateLabel(data.profileFor, data.profileForOther);
+        const whose = possessive(who);
+        errors.gender = isSelf
+          ? 'Please select your gender.'
+          : (mr ? mr.gender : `Please select ${whose} gender.`);
+      }
+      return errors;
     }
 
     if (screen === 'dob') {
-      if (!data.dob) return isSelf ? 'Please enter your date of birth.' : 'Please enter candidate date of birth.';
-      if (data.dob > dobMaxForGender(data.gender || 'Male')) {
+      const who = candidateLabel(data.profileFor, data.profileForOther);
+      const whose = possessive(who);
+      if (!data.dob) {
+        errors.dob = isSelf
+          ? 'Please enter your date of birth.'
+          : (mr ? mr.dob : `Please enter ${whose} date of birth.`);
+      } else if (data.dob > dobMaxForGender(data.gender || 'Male')) {
         const minAge = (data.gender || 'Male') === 'Female' ? 18 : 21;
-        return `Minimum age is ${minAge} years.`;
+        errors.dob = mr ? mr.dobMin(minAge) : `Minimum age is ${minAge} years.`;
       }
-      return '';
+      return errors;
     }
 
-    return '';
+    return errors;
+  };
+
+  const handleAccountFieldBlur = (fieldKey) => {
+    const screens = getAccountScreens(formData.profileFor, mobileAccountPhase);
+    const screen = screens[Math.min(accountScreen, Math.max(screens.length - 1, 0))];
+    const errors = getAccountScreenFieldErrors(screen);
+    if (errors[fieldKey]) {
+      setFieldErrors((prev) => ({ ...prev, [fieldKey]: errors[fieldKey] }));
+    }
   };
 
   const validateStepTwoMandatory = () => {
@@ -980,7 +1032,8 @@ export function SignupScreen() {
         throw new Error('Missing signup proofs');
       }
       result = await signupSelf({
-        nameTitle: f.nameTitle, nameTitleOther: f.nameTitleOther, name: f.name,
+        firstName: f.firstName, lastName: f.lastName,
+        name: [f.firstName, f.lastName].map((p) => String(p || '').trim()).filter(Boolean).join(' '),
         email: f.email, phone: f.phone, phoneCountryCode: f.phoneCountryCode,
         gender: f.gender, dob: f.dob, password: f.password,
         emailProof: candidateEmailProof,
@@ -992,15 +1045,16 @@ export function SignupScreen() {
         throw new Error('Missing signup proofs');
       }
       result = await signupCreator({
-        creatorTitle: f.creatorTitle, creatorTitleOther: f.creatorTitleOther,
-        creatorName: f.creatorName, creatorPhone: f.creatorPhone,
+        creatorFirstName: f.creatorFirstName, creatorLastName: f.creatorLastName,
+        creatorName: [f.creatorFirstName, f.creatorLastName].map((p) => String(p || '').trim()).filter(Boolean).join(' '),
+        creatorPhone: f.creatorPhone,
         creatorPhoneCountryCode: f.creatorPhoneCountryCode, creatorEmail: f.creatorEmail,
         creatorGender: f.creatorGender
-          || genderFromCreatorRelation(getEffectiveCreatorRelation(f))
-          || getGenderFromTitle(f.creatorTitle),
+          || genderFromCreatorRelation(getEffectiveCreatorRelation(f)),
         creatorRelation: getEffectiveCreatorRelation(f),
         password: f.password, profileFor: f.profileFor, profileForOther: f.profileForOther,
-        nameTitle: f.nameTitle, nameTitleOther: f.nameTitleOther, name: f.name,
+        firstName: f.firstName, lastName: f.lastName,
+        name: [f.firstName, f.lastName].map((p) => String(p || '').trim()).filter(Boolean).join(' '),
         phone: f.phone, phoneCountryCode: f.phoneCountryCode, email: f.email,
         gender: f.gender, dob: f.dob,
         emailProof: creatorEmailProof,
@@ -1009,24 +1063,10 @@ export function SignupScreen() {
     }
     authLogin(result.accessToken, result.user, result.profileId);
     setAccountProfileId(result.profileId);
-    setAccountOwnerId(result.user.id);
     trackSignupEvent('signup_account_created', {
       signupType: f.profileFor === 'Self' ? 'self' : 'creator',
       profileFor: f.profileFor || undefined,
     });
-    try {
-      const savedDraft = JSON.parse(localStorage.getItem(SIGNUP_DRAFT_KEY) || '{}');
-      localStorage.setItem(SIGNUP_DRAFT_KEY, JSON.stringify({
-        ...savedDraft,
-        version: SIGNUP_DRAFT_VERSION,
-        savedAt: new Date().toISOString(),
-        step: Math.min(step + 1, STEPS.length),
-        accountProfileId: result.profileId,
-        accountOwnerId: result.user.id,
-      }));
-    } catch {
-      // The authenticated profile remains the source of truth if device storage is unavailable.
-    }
     setFormData((previous) => ({ ...previous, password: '', confirmPassword: '' }));
     return result.profileId;
   };
@@ -1053,7 +1093,6 @@ export function SignupScreen() {
 
   const completeSignup = () => {
     completionRef.current = true;
-    localStorage.removeItem(SIGNUP_DRAFT_KEY);
     trackSignupEvent('signup_completed', {
       signupType: f.profileFor === 'Self' ? 'self' : 'creator',
       profileFor: f.profileFor || undefined,
@@ -1113,7 +1152,6 @@ export function SignupScreen() {
       // Desktop: account creation only — skip biodata OCR / Aadhaar and guide to phone install.
       if (!isAllowedMobileAppDevice()) {
         completionRef.current = true;
-        localStorage.removeItem(SIGNUP_DRAFT_KEY);
         trackSignupEvent('signup_completed', {
           signupType: f.profileFor === 'Self' ? 'self' : 'creator',
           profileFor: f.profileFor || undefined,
@@ -1366,85 +1404,6 @@ export function SignupScreen() {
   }, [photos]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (completionRef.current) return;
-      if (authUser?.id && !accountProfileId) return;
-      if (accountProfileId && (!authUser?.id || authUser.id !== accountOwnerId)) return;
-      const safeFormData = { ...formData };
-      delete safeFormData.password;
-      delete safeFormData.confirmPassword;
-      const persistedPhotos = photos
-        .filter((photo) => photo.storageKey && photo.url)
-        .map((photo) => ({
-          _key: photo._key,
-          url: photo.url,
-          storageKey: photo.storageKey,
-          caption: photo.caption || photo.name,
-          name: photo.name,
-          size: photo.size,
-          contentType: photo.contentType,
-        }));
-      try {
-        localStorage.setItem(SIGNUP_DRAFT_KEY, JSON.stringify({
-          version: SIGNUP_DRAFT_VERSION,
-          savedAt: new Date().toISOString(),
-          step,
-          mobileAccountPhase,
-          accountScreen,
-          accountProfileId,
-          accountOwnerId,
-          verification: {
-            candidateEmailOtpSent,
-            candidateEmailVerified,
-            candidateEmailVerifiedAt,
-            candidateEmailProof,
-            candidatePhoneOtpSent,
-            candidatePhoneVerified,
-            candidatePhoneVerifiedAt,
-            candidatePhoneProof,
-            creatorEmailOtpSent,
-            creatorEmailVerified,
-            creatorEmailVerifiedAt,
-            creatorEmailProof,
-            creatorPhoneOtpSent,
-            creatorPhoneVerified,
-            creatorPhoneVerifiedAt,
-            creatorPhoneProof,
-          },
-          formData: safeFormData,
-          hobbies,
-          otherHobbyInput,
-          showOtherHobbyInput,
-          educations,
-          employments,
-          businesses,
-          incomeSources,
-          siblings,
-          kakas,
-          mamas,
-          fuvas,
-          mavsas,
-          customRelatives,
-          addresses,
-          photos: persistedPhotos,
-        }));
-      } catch {
-        setSaveStatus('Draft could not be saved on this device.');
-      }
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [
-    step, mobileAccountPhase, accountScreen, accountProfileId, accountOwnerId, authUser?.id,
-    formData, hobbies, otherHobbyInput, showOtherHobbyInput, educations,
-    employments, businesses, incomeSources, siblings, kakas, mamas, fuvas,
-    mavsas, customRelatives, addresses, photos,
-    candidateEmailOtpSent, candidateEmailVerified, candidateEmailVerifiedAt, candidateEmailProof,
-    candidatePhoneOtpSent, candidatePhoneVerified, candidatePhoneVerifiedAt, candidatePhoneProof,
-    creatorEmailOtpSent, creatorEmailVerified, creatorEmailVerifiedAt, creatorEmailProof,
-    creatorPhoneOtpSent, creatorPhoneVerified, creatorPhoneVerifiedAt, creatorPhoneProof,
-  ]);
-
-  useEffect(() => {
     const html = document.documentElement;
     const hadDark = html.classList.contains('dark');
     html.classList.remove('dark');
@@ -1521,14 +1480,6 @@ export function SignupScreen() {
     ? (f.profileForOther || 'Other relation')
     : f.profileFor;
 
-  const selectedCandidateTitleLabel = f.nameTitle === 'Other'
-    ? (f.nameTitleOther || 'Other')
-    : f.nameTitle;
-
-  const selectedCreatorTitleLabel = f.creatorTitle === 'Other'
-    ? (f.creatorTitleOther || 'Other')
-    : f.creatorTitle;
-
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const phoneDigits = (value) => (value || '').replace(/\D/g, '');
   const isValidPhone = (value) => phoneDigits(value).length === 10;
@@ -1547,11 +1498,27 @@ export function SignupScreen() {
 
   const accountScreens = getAccountScreens(f.profileFor, mobileAccountPhase);
   const currentAccountScreen = accountScreens[Math.min(accountScreen, accountScreens.length - 1)];
+  const signupLang = effectiveCreatorSignupLang({
+    profileFor: f.profileFor,
+    lang: creatorSignupLang,
+    onProfileForScreen: showProfileForPrompt,
+  });
+
   const accountScreenCopy = getAccountScreenCopy(currentAccountScreen, {
     profileFor: f.profileFor,
     profileForOther: f.profileForOther,
     phase: mobileAccountPhase,
+    creatorFirstName: f.creatorFirstName,
+    creatorLastName: f.creatorLastName,
+    candidateFirstName: f.firstName,
+    candidateLastName: f.lastName,
+    lang: signupLang,
   });
+
+  useEffect(() => {
+    setFieldErrors({});
+    setSubmitError('');
+  }, [accountScreen, mobileAccountPhase]);
 
   // Step 1 owns the first half of the rail; each sub-screen advances it evenly.
   const accountFlowTotal = f.profileFor === 'Self'
@@ -1733,11 +1700,13 @@ export function SignupScreen() {
   ]);
 
   const handleAccountNext = async () => {
-    const validationError = validateAccountScreen(currentAccountScreen);
-    if (validationError) {
-      showValidationError(validationError);
+    const errors = getAccountScreenFieldErrors(currentAccountScreen);
+    if (Object.keys(errors).length > 0) {
+      applyFieldErrors(errors);
       return;
     }
+    setFieldErrors({});
+    setSubmitError('');
 
     // Early duplicate-contact check when leaving the contact screen.
     if (currentAccountScreen === 'contact') {
@@ -1758,15 +1727,14 @@ export function SignupScreen() {
             phase: mobileAccountPhase,
             screen: 'contact',
           });
-          setSubmitError(message);
-          showValidationError(message);
+          applyFieldErrors({ email: message, phone: message });
           return;
         }
       } catch (err) {
         // Non-blocking if the check endpoint fails — final signup still enforces uniqueness.
         const message = err?.response?.data?.message;
         if (typeof message === 'string' && message.toLowerCase().includes('already')) {
-          showValidationError(message);
+          applyFieldErrors({ email: message, phone: message });
           return;
         }
       }
@@ -1799,8 +1767,7 @@ export function SignupScreen() {
         }
       }
       if (currentAccountScreen === 'identity' && f.profileFor !== 'Self') {
-        const implied = genderFromCreatorRelation(f.creatorRelation || getEffectiveCreatorRelation(f))
-          || getGenderFromTitle(f.creatorTitle);
+        const implied = genderFromCreatorRelation(f.creatorRelation || getEffectiveCreatorRelation(f));
         if (implied && f.creatorGender !== implied) set('creatorGender', implied);
       }
       trackSignupEvent('signup_screen_completed', {
@@ -1852,6 +1819,9 @@ export function SignupScreen() {
     set('profileFor', value || '');
     set('creatorRelation', '');
     set('creatorRelationOther', '');
+    if (value === 'Self') {
+      setCreatorSignupLang('en');
+    }
     if (value !== 'Other') {
       set('profileForOther', '');
     }
@@ -1868,6 +1838,9 @@ export function SignupScreen() {
   const confirmProfileForSelection = () => {
     if (!f.profileFor) return;
     if (f.profileFor === 'Other' && !f.profileForOther.trim()) return;
+    if (f.profileFor === 'Self') {
+      setCreatorSignupLang('en');
+    }
     const impliedGender = genderFromProfileFor(f.profileFor);
     if (impliedGender && f.gender !== impliedGender) {
       set('gender', impliedGender);
@@ -2037,35 +2010,43 @@ export function SignupScreen() {
     accountScreenIndex: accountScreen,
     accountScreenCount: accountScreens.length,
   });
+  const accountStepLabel = signupLang === 'mr'
+    ? accountStageMeta.stepLabel
+      .replace(/^Account · /, 'खाते · ')
+      .replace(/^Candidate details · /, 'उमेदवाराची माहिती · ')
+      .replace(/ of /, ' पैकी ')
+    : accountStageMeta.stepLabel;
+  const accountEyebrow = signupLang === 'mr'
+    ? (accountStageMeta.eyebrow === 'Candidate details' ? 'उमेदवाराची माहिती' : 'खाते')
+    : accountStageMeta.eyebrow;
 
   /** Step 1 on both PWA and desktop: one focused question per screen. */
   const renderAccountFlow = () => (
     <FlowScreen
       progress={accountFlowProgress}
-      stepLabel={accountStageMeta.stepLabel}
-      titleEyebrow={accountStageMeta.eyebrow}
+      stepLabel={accountStepLabel}
+      titleEyebrow={accountEyebrow}
       title={accountScreenCopy.title}
       subtitle={accountScreenCopy.subtitle}
-      footnote={
-        [
-          accountScreenCopy.footnote,
-          accountScreen === 0
-            ? 'Saved on this device until you create the account. After that, sign in to continue.'
-            : '',
-        ].filter(Boolean).join(' ')
+      guide={accountScreenCopy.guide}
+      englishInputNote={
+        f.profileFor && f.profileFor !== 'Self'
+          ? (COMMON_UI[signupLang]?.englishInputNote || COMMON_UI.en.englishInputNote)
+          : null
       }
-      bodyKey={`${mobileAccountPhase}-${currentAccountScreen}`}
+      nextLabel={COMMON_UI[signupLang]?.continue || 'Continue'}
+      bodyKey={`${mobileAccountPhase}-${currentAccountScreen}-${signupLang}`}
       onNext={handleAccountNext}
       nextLoading={loading}
       onBack={handleAccountBack}
     >
+      {submitError ? <FlowFormAlert message={submitError} /> : null}
       <AccountScreenFields
         screen={currentAccountScreen}
         phase={mobileAccountPhase}
         f={f}
         set={set}
-        handleCreatorTitleChange={handleCreatorTitleChange}
-        handleCandidateTitleChange={handleCandidateTitleChange}
+        patch={patch}
         handleCandidateGenderChange={handleCandidateGenderChange}
         handleCreatorRelationQuickPick={handleCreatorRelationQuickPick}
         passwordRegex={passwordRegex}
@@ -2075,6 +2056,10 @@ export function SignupScreen() {
         setShowCPwd={setShowCPwd}
         email={emailBinding}
         phone={phoneBinding}
+        fieldErrors={fieldErrors}
+        onClearFieldError={clearFieldError}
+        onFieldBlur={handleAccountFieldBlur}
+        lang={signupLang}
         onEditContact={() => {
           // Changing contact after OTP must re-verify — clear proofs when they leave to edit.
           if (isCreatorPhase) {
@@ -2094,7 +2079,6 @@ export function SignupScreen() {
           }
           setAccountScreen(accountScreens.indexOf('contact'));
         }}
-        candidateTitleGender={candidateTitleGender}
         whatsappSendError={whatsappSendError}
         onRetryWhatsApp={() => {
           setWhatsappSendError('');
@@ -2128,6 +2112,8 @@ export function SignupScreen() {
           canConfirm={Boolean(f.profileFor) && (f.profileFor !== 'Other' || Boolean(f.profileForOther.trim()))}
           onSignIn={() => navigate('/login')}
           progress={profileForProgress}
+          lang={creatorSignupLang}
+          onLangChange={setCreatorSignupLang}
         />
       ) : renderAccountFlow())}
 

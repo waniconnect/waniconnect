@@ -67,8 +67,8 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     id: 'identity.fullName',
     section: 'identity',
     label: 'Full name',
-    sources: ['candidateFullName'],
-    tokens: ['candidateFullName', 'derived.fullName'],
+    sources: ['candidateFirstName', 'candidateLastName', 'candidateFullName'],
+    tokens: ['candidateFirstName', 'candidateLastName', 'candidateFullName', 'derived.fullName', 'derived.firstName', 'derived.lastName'],
   },
   {
     id: 'identity.age',

@@ -18,6 +18,7 @@ import { EmailService } from '../email/email.service';
 import { WhatsAppService } from '../whatsapp/whatsapp.service';
 import { SignupCreatorDto } from './dto/signup-creator.dto';
 import { SignupSelfDto } from './dto/signup-self.dto';
+import { resolvePersonNameParts } from '../common/person-name.util';
 import {
 	hashOtpCode,
 	LOGIN_TIMING_DUMMY_HASH,
@@ -141,6 +142,12 @@ export class AuthService {
 
 		const passwordHash = await bcrypt.hash(dto.password, 10);
 		const dob = this.parseOptionalDate(dto.dob);
+		const candidateName = resolvePersonNameParts({
+			firstName: dto.firstName,
+			lastName: dto.lastName,
+			fullName: dto.name,
+			label: 'Candidate',
+		});
 
 		const result = await this.prisma.$transaction(async (tx) => {
 			const user = await tx.user.create({
@@ -148,7 +155,9 @@ export class AuthService {
 					role: Role.CANDIDATE,
 					title: dto.nameTitle,
 					titleOther: dto.nameTitleOther,
-					fullName: dto.name,
+					firstName: candidateName.firstName,
+					lastName: candidateName.lastName,
+					fullName: candidateName.fullName,
 					gender: dto.gender,
 					dateOfBirth: dob,
 					email,
@@ -167,7 +176,9 @@ export class AuthService {
 					profileFor: ProfileFor.SELF,
 					candidateTitle: dto.nameTitle,
 					candidateTitleOther: dto.nameTitleOther,
-					candidateFullName: dto.name,
+					candidateFirstName: candidateName.firstName,
+					candidateLastName: candidateName.lastName,
+					candidateFullName: candidateName.fullName,
 					candidateEmail: email,
 					candidatePhone: phone,
 					candidatePhoneCountryCode: phoneCountryCode,
@@ -1043,7 +1054,9 @@ export class AuthService {
 		dto: {
 			creatorTitle?: string;
 			creatorTitleOther?: string;
-			creatorName: string;
+			creatorFirstName?: string;
+			creatorLastName?: string;
+			creatorName?: string;
 			creatorPhone: string;
 			creatorPhoneCountryCode?: string;
 			creatorEmail: string;
@@ -1054,7 +1067,9 @@ export class AuthService {
 			profileForOther?: string;
 			nameTitle?: string;
 			nameTitleOther?: string;
-			name: string;
+			firstName?: string;
+			lastName?: string;
+			name?: string;
 			phone?: string;
 			phoneCountryCode?: string;
 			email?: string;
@@ -1138,6 +1153,18 @@ export class AuthService {
 
 		const passwordHash = await bcrypt.hash(dto.password, 10);
 		const profileFor = PROFILE_FOR_MAP[dto.profileFor] || ProfileFor.OTHER;
+		const creatorName = resolvePersonNameParts({
+			firstName: dto.creatorFirstName,
+			lastName: dto.creatorLastName,
+			fullName: dto.creatorName,
+			label: 'Creator',
+		});
+		const candidateName = resolvePersonNameParts({
+			firstName: dto.firstName,
+			lastName: dto.lastName,
+			fullName: dto.name,
+			label: 'Candidate',
+		});
 
 		const result = await this.prisma.$transaction(async (tx) => {
 			const creator = await tx.user.create({
@@ -1145,7 +1172,9 @@ export class AuthService {
 					role: Role.CREATOR,
 					title: dto.creatorTitle,
 					titleOther: dto.creatorTitleOther,
-					fullName: dto.creatorName,
+					firstName: creatorName.firstName,
+					lastName: creatorName.lastName,
+					fullName: creatorName.fullName,
 					gender: dto.creatorGender,
 					email: creatorEmail,
 					phone: creatorPhone,
@@ -1164,7 +1193,9 @@ export class AuthService {
 					creatorRelation: dto.creatorRelation,
 					candidateTitle: dto.nameTitle,
 					candidateTitleOther: dto.nameTitleOther,
-					candidateFullName: dto.name,
+					candidateFirstName: candidateName.firstName,
+					candidateLastName: candidateName.lastName,
+					candidateFullName: candidateName.fullName,
 					candidateEmail,
 					candidatePhone,
 					candidatePhoneCountryCode,
@@ -1220,7 +1251,7 @@ export class AuthService {
 	}
 
 	private validateSelfBulkRow(item: StaffBulkSignupItem): void {
-		if (!item.name?.trim()) {
+		if (!item.name?.trim() && !(item as { firstName?: string }).firstName?.trim()) {
 			throw new BadRequestException('Candidate name is required for Self flow');
 		}
 		if (!item.email?.trim()) {
@@ -1237,7 +1268,7 @@ export class AuthService {
 	}
 
 	private validateCreatorBulkRow(item: StaffBulkSignupItem): void {
-		if (!item.creatorName?.trim()) {
+		if (!item.creatorName?.trim() && !(item as { creatorFirstName?: string }).creatorFirstName?.trim()) {
 			throw new BadRequestException('Creator name is required for creator flow');
 		}
 		if (!item.creatorEmail?.trim()) {

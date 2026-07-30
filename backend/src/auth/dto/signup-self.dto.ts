@@ -1,4 +1,4 @@
-import { IsEmail, IsOptional, IsString, Matches, MinLength } from 'class-validator';
+import { IsEmail, IsOptional, IsString, Matches, MinLength, ValidateIf } from 'class-validator';
 
 export class SignupSelfDto {
 	@IsOptional()
@@ -9,9 +9,23 @@ export class SignupSelfDto {
 	@IsString()
 	nameTitleOther?: string;
 
+	/** Preferred: given name at Candidate self-signup. */
+	@ValidateIf((o) => !o.name?.trim())
+	@IsString()
+	@MinLength(1)
+	firstName?: string;
+
+	/** Preferred: family name at Candidate self-signup. */
+	@ValidateIf((o) => !o.name?.trim())
+	@IsString()
+	@MinLength(1)
+	lastName?: string;
+
+	/** Legacy single full-name field (still accepted for older clients / staff bulk). */
+	@ValidateIf((o) => !o.firstName?.trim() || !o.lastName?.trim())
 	@IsString()
 	@MinLength(2)
-	name!: string;
+	name?: string;
 
 	@IsEmail()
 	email!: string;

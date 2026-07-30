@@ -12,9 +12,12 @@ import {
 	SiblingType,
 	User,
 	CrmReferralStatus,
+	NotificationType,
 } from '../prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { resolvePersonNameParts } from '../common/person-name.util';
 import { ReferralSignupDto } from './dto/referral-signup.dto';
 import { ReferralListQueryDto } from './dto/referral-list-query.dto';
 import { CreateManagerNoteDto } from './dto/create-manager-note.dto';
@@ -34,6 +37,7 @@ export class CommunityManagerService {
 	constructor(
 		private readonly prisma: PrismaService,
 		private readonly jwtService: JwtService,
+		private readonly notificationsService: NotificationsService,
 	) {}
 
 	private get profileInclude() {
@@ -948,15 +952,15 @@ export class CommunityManagerService {
 				});
 
 		try {
-			await this.prisma.notification.create({
-				data: {
-					userId: profile.candidateUserId,
-					type: 'ADOPT_REQUEST' as any,
-					title: 'Community adopt request',
-					message: `${cm.groupName} wants permission to collaborate on your profile. Attribution to your original community stays unchanged.`,
-					actorProfileId: profileId,
-					targetProfileId: profileId,
-				},
+			await this.notificationsService.createInboxNotification({
+				userId: profile.candidateUserId,
+				type: NotificationType.ADOPT_REQUEST,
+				title: 'Community adopt request',
+				message: `${cm.groupName} wants permission to collaborate on your profile. Attribution to your original community stays unchanged.`,
+				actorProfileId: profileId,
+				targetProfileId: profileId,
+				url: '/settings',
+				preferenceKey: 'notifMatches',
 			});
 		} catch {
 			// Notification unique constraint may already exist for this pair/type
@@ -1062,15 +1066,15 @@ export class CommunityManagerService {
 		for (const candidateId of [a.candidateUserId, b.candidateUserId]) {
 			if (!candidateId) continue;
 			try {
-				await this.prisma.notification.create({
-					data: {
-						userId: candidateId,
-						type: 'INTRO_PROPOSAL' as any,
-						title: 'Community introduction proposal',
-						message: `${cm.groupName} proposed an introduction. Please approve or decline in Settings.`,
-						actorProfileId: dto.profileAId,
-						targetProfileId: dto.profileBId,
-					},
+				await this.notificationsService.createInboxNotification({
+					userId: candidateId,
+					type: NotificationType.INTRO_PROPOSAL,
+					title: 'Community introduction proposal',
+					message: `${cm.groupName} proposed an introduction. Please approve or decline in Settings.`,
+					actorProfileId: dto.profileAId,
+					targetProfileId: dto.profileBId,
+					url: '/settings',
+					preferenceKey: 'notifMatches',
 				});
 			} catch {
 				/* unique constraint */
@@ -1248,17 +1252,17 @@ export class CommunityManagerService {
 			: intro.profileA.candidateUserId;
 		if (otherUserId) {
 			try {
-				await this.prisma.notification.create({
-					data: {
-						userId: otherUserId,
-						type: 'INTRO_UPDATE' as any,
-						title: approve ? 'Intro update' : 'Intro declined',
-						message: approve
-							? `${profile.candidateFullName} approved the community introduction.`
-							: `${profile.candidateFullName} declined the community introduction.`,
-						actorProfileId: profile.id,
-						targetProfileId: isA ? intro.profileBId : intro.profileAId,
-					},
+				await this.notificationsService.createInboxNotification({
+					userId: otherUserId,
+					type: NotificationType.INTRO_UPDATE,
+					title: approve ? 'Intro update' : 'Intro declined',
+					message: approve
+						? `${profile.candidateFullName} approved the community introduction.`
+						: `${profile.candidateFullName} declined the community introduction.`,
+					actorProfileId: profile.id,
+					targetProfileId: isA ? intro.profileBId : intro.profileAId,
+					url: '/notifications',
+					preferenceKey: 'notifMatches',
 				});
 			} catch {
 				/* ignore */
@@ -1627,10 +1631,19 @@ export class CommunityManagerService {
 		}
 
 		const result = await this.prisma.$transaction(async (tx) => {
+			const candidateName = resolvePersonNameParts({
+				firstName: dto.firstName,
+				lastName: dto.lastName,
+				fullName: dto.name,
+				label: 'Candidate',
+			});
+
 			const user = await tx.user.create({
 				data: {
 					role: Role.CANDIDATE,
-					fullName: dto.name,
+					firstName: candidateName.firstName,
+					lastName: candidateName.lastName,
+					fullName: candidateName.fullName,
 					gender: dto.gender,
 					dateOfBirth: dob,
 					email,
@@ -1648,7 +1661,9 @@ export class CommunityManagerService {
 					createdByUserId: user.id,
 					candidateUserId: user.id,
 					profileFor,
-					candidateFullName: dto.name,
+					candidateFirstName: candidateName.firstName,
+					candidateLastName: candidateName.lastName,
+					candidateFullName: candidateName.fullName,
 					candidateEmail: email,
 					candidatePhone: phone,
 					candidatePhoneCountryCode: phoneCountryCode,
@@ -1704,11 +1719,28 @@ export class CommunityManagerService {
 		dob: Date | null,
 		profileFor: ProfileFor,
 	) {
-		if (!dto.creatorName || !dto.creatorPhone || !dto.creatorEmail) {
+		const hasCreatorName = Boolean(
+			(dto.creatorFirstName?.trim() && dto.creatorLastName?.trim())
+			|| dto.creatorName?.trim(),
+		);
+		if (!hasCreatorName || !dto.creatorPhone || !dto.creatorEmail) {
 			throw new BadRequestException(
 				'Creator name, phone, and email are required for non-Self profiles',
 			);
 		}
+
+		const creatorName = resolvePersonNameParts({
+			firstName: dto.creatorFirstName,
+			lastName: dto.creatorLastName,
+			fullName: dto.creatorName,
+			label: 'Creator',
+		});
+		const candidateName = resolvePersonNameParts({
+			firstName: dto.firstName,
+			lastName: dto.lastName,
+			fullName: dto.name,
+			label: 'Candidate',
+		});
 
 		const creatorEmail = this.normalizeEmail(dto.creatorEmail);
 		const creatorPhone = this.normalizePhone(dto.creatorPhone);
@@ -1742,7 +1774,9 @@ export class CommunityManagerService {
 			const creator = await tx.user.create({
 				data: {
 					role: Role.CREATOR,
-					fullName: dto.creatorName!,
+					firstName: creatorName.firstName,
+					lastName: creatorName.lastName,
+					fullName: creatorName.fullName,
 					gender: dto.creatorGender || null,
 					email: creatorEmail,
 					phone: creatorPhone,
@@ -1759,7 +1793,9 @@ export class CommunityManagerService {
 					profileFor,
 					profileForOther: dto.profileForOther,
 					creatorRelation: dto.creatorRelation,
-					candidateFullName: dto.name,
+					candidateFirstName: candidateName.firstName,
+					candidateLastName: candidateName.lastName,
+					candidateFullName: candidateName.fullName,
 					candidateEmail: candidateEmail,
 					candidatePhone: candidatePhone,
 					candidatePhoneCountryCode,
@@ -1869,15 +1905,15 @@ export class CommunityManagerService {
 			});
 		}
 
-		await this.prisma.notification.create({
-			data: {
-				userId: profile.candidateUserId,
-				type: 'EDIT_PERMISSION_REQUEST',
-				title: 'Edit Permission Request',
-				message: `${cm.groupName} community manager wants to edit your profile`,
-				actorProfileId: null,
-				targetProfileId: profileId,
-			},
+		await this.notificationsService.createInboxNotification({
+			userId: profile.candidateUserId,
+			type: NotificationType.EDIT_PERMISSION_REQUEST,
+			title: 'Edit permission request',
+			message: `${cm.groupName} community manager wants to edit your profile.`,
+			actorProfileId: null,
+			targetProfileId: profileId,
+			url: '/settings',
+			preferenceKey: 'notifMatches',
 		});
 
 		return { success: true, message: 'Edit permission request sent' };

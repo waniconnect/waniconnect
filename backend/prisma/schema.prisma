@@ -211,6 +211,11 @@ model User {
   // Step 1 account fields (used for self signup or creator account)
   title         String?
   titleOther    String?
+  /// Given name collected at Candidate/Creator signup (nullable for legacy rows).
+  firstName     String?
+  /// Family name collected at Candidate/Creator signup (nullable for legacy rows).
+  lastName      String?
+  /// Display name — kept in sync as "firstName lastName" for existing consumers.
   fullName      String?
   gender        String?
   dateOfBirth   DateTime?
@@ -340,6 +345,11 @@ model Profile {
   // Candidate details from Step 1 candidate section
   candidateTitle         String?
   candidateTitleOther    String?
+  /// Given name from Candidate/Creator signup (nullable for legacy rows).
+  candidateFirstName     String?
+  /// Family name from Candidate/Creator signup (nullable for legacy rows).
+  candidateLastName      String?
+  /// Display name — kept in sync as "first last" for existing consumers.
   candidateFullName      String
   candidateEmail         String?
   candidatePhone         String?

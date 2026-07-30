@@ -358,6 +358,80 @@ export class NotificationsService {
 		return notification;
 	}
 
+	/**
+	 * Generic inbox write used by community / system flows.
+	 * Creates (or refreshes) a row, then emits socket + optional push.
+	 */
+	async createInboxNotification(input: {
+		userId: string;
+		type: NotificationType;
+		title: string;
+		message: string;
+		actorProfileId?: string | null;
+		targetProfileId?: string | null;
+		url?: string;
+		preferenceKey?: 'notifMatches' | 'notifMessages' | 'notifProfileViews' | 'notifInterests';
+	}) {
+		const actorProfileId = input.actorProfileId ?? null;
+		const targetProfileId = input.targetProfileId ?? null;
+
+		let notification;
+		if (actorProfileId && targetProfileId) {
+			notification = await this.prisma.notification.upsert({
+				where: {
+					userId_actorProfileId_targetProfileId_type: {
+						userId: input.userId,
+						actorProfileId,
+						targetProfileId,
+						type: input.type,
+					},
+				},
+				create: {
+					userId: input.userId,
+					type: input.type,
+					actorProfileId,
+					targetProfileId,
+					title: input.title,
+					message: input.message,
+					readAt: null,
+				},
+				update: {
+					title: input.title,
+					message: input.message,
+					readAt: null,
+					createdAt: new Date(),
+				},
+			});
+		} else {
+			notification = await this.prisma.notification.create({
+				data: {
+					userId: input.userId,
+					type: input.type,
+					actorProfileId,
+					targetProfileId,
+					title: input.title,
+					message: input.message,
+					readAt: null,
+				},
+			});
+		}
+
+		await this.pushNotificationsService.sendToUser({
+			userId: input.userId,
+			title: input.title,
+			body: input.message,
+			type: input.type,
+			url: input.url || '/notifications',
+			preferenceKey: input.preferenceKey,
+		});
+
+		this.notificationsGateway.server
+			?.to(`user:${input.userId}`)
+			.emit('notification:new', { type: input.type });
+
+		return notification;
+	}
+
 	private async findActorProfile(actorUserId: string) {
 		const selfProfile = await this.prisma.profile.findFirst({
 			where: { candidateUserId: actorUserId },
@@ -435,6 +509,57 @@ export class NotificationsService {
 	}) {
 		const actorName = notification.actorProfile?.candidateFullName?.trim() || 'Someone';
 		const actorPhoto = notification.actorProfile?.photos?.[0]?.url || null;
+		const isDeniedInterest =
+			notification.type === NotificationType.INTEREST_RECEIVED
+			&& (
+				notification.title.toLowerCase().includes('interest denied')
+				|| notification.message.toLowerCase().includes('denied your interest')
+			);
+
+		const communityReviewTypes = new Set<NotificationType>([
+			NotificationType.EDIT_PERMISSION_REQUEST,
+			NotificationType.ADOPT_REQUEST,
+			NotificationType.INTRO_PROPOSAL,
+		]);
+
+		let action:
+			| { kind: 'conversation'; label: string; conversationId: string; messageId?: string | null }
+			| { kind: 'profile'; label: string; profileId: string; profileName: string }
+			| { kind: 'settings'; label: string }
+			| { kind: 'search'; label: string };
+
+		if (notification.conversationId) {
+			action = {
+				kind: 'conversation',
+				label: 'Open chat',
+				conversationId: notification.conversationId,
+				messageId: notification.chatMessageId,
+			};
+		} else if (communityReviewTypes.has(notification.type)) {
+			action = {
+				kind: 'settings',
+				label: 'Review in Settings',
+			};
+		} else if (notification.type === NotificationType.INTRO_UPDATE && notification.actorProfile) {
+			action = {
+				kind: 'profile',
+				label: 'View profile',
+				profileId: notification.actorProfile.id,
+				profileName: actorName,
+			};
+		} else if (notification.actorProfile) {
+			action = {
+				kind: 'profile',
+				label: isDeniedInterest ? 'View profile' : 'View profile',
+				profileId: notification.actorProfile.id,
+				profileName: actorName,
+			};
+		} else {
+			action = {
+				kind: 'search',
+				label: 'Open Discover',
+			};
+		}
 
 		return {
 			id: notification.id,
@@ -450,24 +575,7 @@ export class NotificationsService {
 						photo: actorPhoto,
 					}
 				: null,
-			action: notification.conversationId
-				? {
-						kind: 'conversation',
-						label: 'Open Chat',
-						conversationId: notification.conversationId,
-						messageId: notification.chatMessageId,
-				  }
-				: notification.actorProfile
-					? {
-							kind: 'profile',
-							label: 'View Profile',
-							profileId: notification.actorProfile.id,
-							profileName: actorName,
-					  }
-					: {
-							kind: 'search',
-							label: 'Open Search',
-					  },
+			action,
 		};
 	}
 }

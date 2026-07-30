@@ -3,10 +3,13 @@ import { PrismaService } from '../prisma/prisma.service';
 import { randomBytes } from 'crypto';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { Role } from '../auth/roles.enum';
+import { formatPersonDisplayName } from '../common/person-name.util';
 
 type SharedProfileResponse = {
 	id: string;
 	fullName: string;
+	firstName: string | null;
+	lastName: string | null;
 	title: string | null;
 	age: number | null;
 	gender: string | null;
@@ -50,6 +53,8 @@ export class ShareProfileService {
 					  }),
 			},
 			select: {
+				candidateFirstName: true,
+				candidateLastName: true,
 				candidateFullName: true,
 			},
 		});
@@ -60,7 +65,13 @@ export class ShareProfileService {
 
 		await this.ensureShortLinkTable();
 
-		const slug = this.toSlug(profile.candidateFullName || 'profile');
+		const slug = this.toSlug(
+			formatPersonDisplayName({
+				firstName: profile.candidateFirstName,
+				lastName: profile.candidateLastName,
+				fullName: profile.candidateFullName,
+			}, 'profile'),
+		);
 		const expiresAt = new Date(Date.now() + this.tokenTtlMs);
 
 		for (let attempt = 0; attempt < 5; attempt += 1) {
@@ -112,6 +123,8 @@ export class ShareProfileService {
 			select: {
 				id: true,
 				verificationStatus: true,
+				candidateFirstName: true,
+				candidateLastName: true,
 				candidateFullName: true,
 				candidateTitle: true,
 				candidateDateOfBirth: true,
@@ -216,8 +229,14 @@ export class ShareProfileService {
 
 		return {
 			id: profile.id,
-			fullName: cleanText(profile.candidateFullName) || 'Wani Connect Member',
-			title: cleanText(profile.candidateTitle),
+			firstName: cleanText(profile.candidateFirstName),
+			lastName: cleanText(profile.candidateLastName),
+			fullName: formatPersonDisplayName({
+				firstName: profile.candidateFirstName,
+				lastName: profile.candidateLastName,
+				fullName: profile.candidateFullName,
+			}, 'Wani Connect Member'),
+			title: null,
 			age: getAge(profile.candidateDateOfBirth),
 			gender: cleanText(profile.candidateGender),
 			location: this.formatSharedLocation(profile) || cleanText(profile.nativePlace),

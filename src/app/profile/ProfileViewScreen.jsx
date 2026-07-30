@@ -26,7 +26,7 @@ import { RelativeDetailsCards, SiblingDetailsCards } from '../components/FamilyD
 import { computeRhPregnancyAdvisory } from '../blood/bloodCompatibility';
 import { computeCompatibility, buildPreferenceMatchRows, buildCommonalities } from './compatibility';
 import { getRecommendedMatches } from '../../services/searchService';
-import { formatFullLocation, formatPersonName, formatMoney } from '../../config/constants';
+import { formatFullLocation, formatPersonName, formatCandidateDisplayName, formatMoney } from '../../config/constants';
 import {
   INTEREST_ARM_MS,
   applyInteractionStatus,
@@ -853,9 +853,15 @@ export function ProfileViewScreen() {
       ? profile.photos.map((p) => p?.url).filter(Boolean)
       : [];
 
-    const fullName = cleanText(profile.candidateFullName) || 'Unnamed User';
+    const fullName = formatCandidateDisplayName({
+      firstName: profile.candidateFirstName,
+      lastName: profile.candidateLastName,
+      fullName: profile.candidateFullName,
+    });
     const age = calcAge(profile.candidateDateOfBirth);
-    const title = cleanText(profile.candidateTitle) || '';
+    const title = '';
+    const firstName = cleanText(profile.candidateFirstName) || '';
+    const lastName = cleanText(profile.candidateLastName) || '';
 
     const siblings = (profile.siblings || []).map((s) => ({
       ...s,
@@ -920,6 +926,8 @@ export function ProfileViewScreen() {
     return {
       photos,
       fullName,
+      firstName,
+      lastName,
       age,
       title,
       profileManagement,
@@ -1014,7 +1022,13 @@ export function ProfileViewScreen() {
     online: resolvedOnlineStatus,
     lastSeenAt: derived?.lastSeenAt,
   });
-  const normalShareSlug = profile?.id ? `${slugifyName(profile?.candidateFullName || 'profile')}~${encodeProfileIdToken(profile.id)}` : '';
+  const normalShareSlug = profile?.id
+    ? `${slugifyName(formatCandidateDisplayName({
+      firstName: profile?.candidateFirstName,
+      lastName: profile?.candidateLastName,
+      fullName: profile?.candidateFullName,
+    }, 'profile'))}~${encodeProfileIdToken(profile.id)}`
+    : '';
   const normalShareUrl = normalShareSlug ? `${window.location.origin}/profile/${normalShareSlug}` : '';
   const activeShareUrl = shareMode === 'expiring' ? expiringShareUrl : normalShareUrl;
 
@@ -1547,7 +1561,7 @@ export function ProfileViewScreen() {
             </button>
 
             <h1 className='text-[#1A1A1A] dark:text-[#e8e9f3] font-semibold truncate text-base sm:text-lg'>
-              {`${derived.title} ${derived.fullName} Profile`}
+              {`${derived.fullName} Profile`}
             </h1>
           </div>
 
@@ -2088,7 +2102,7 @@ export function ProfileViewScreen() {
                   <div>
                     <p className={`text-xs font-semibold uppercase tracking-wide text-[#9CA3AF] mb-1 ${isCompact ? 'hidden' : ''}`}>{t('profileView.profileDetails')}</p>
                     <div className='flex items-center gap-2 flex-wrap'>
-                      <h2 className={`text-[#4A0D1C] dark:text-[#e8e9f3] text-xl sm:text-2xl font-semibold ${isCompact ? 'sr-only' : ''}`}>{derived.title} {derived.fullName}</h2>
+                      <h2 className={`text-[#4A0D1C] dark:text-[#e8e9f3] text-xl sm:text-2xl font-semibold ${isCompact ? 'sr-only' : ''}`}>{derived.fullName}</h2>
                       <VerificationBadgeButton
                         verified={Boolean(derived?.verified)}
                         onClick={() => setVerificationSheetOpen(true)}

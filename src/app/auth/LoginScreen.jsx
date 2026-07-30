@@ -18,7 +18,9 @@ import {
 } from '../components/PhoneInput';
 import { getPhoneCountryCodes, normalizePhoneDigits, getWhatsAppFormatHint } from '../utils/phoneData';
 import {
-  FlowField, FlowScreen, OtpBoxes, flowInputCls, flowPhoneCodeTriggerCls, flowPhoneCodeWrapperCls,
+  FlowField, FlowFormAlert, FlowScreen, OtpBoxes,
+  flowInputCls, flowInputErrorCls, flowPhoneCodeTriggerCls, flowPhoneCodeWrapperCls, flowPhoneCodeErrorCls,
+  focusFlowField,
 } from './signup/SignupFlowShell';
 import { formatWhatsAppOtpError } from '../utils/whatsappOtpErrors';
 import { useTurnstileCaptcha } from './TurnstileWidget';
@@ -46,21 +48,8 @@ const SIGN_IN_HIGHLIGHTS = [
   },
 ];
 
-function AuthMethodPill({ selected, onClick, children, icon: Icon }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`min-h-14 flex-1 rounded-2xl border px-3 text-[13px] font-semibold transition-all flex items-center justify-center gap-2 ${
-        selected
-          ? 'border-[#6B1428] bg-[#6B1428]/[0.06] text-[#6B1428] shadow-[0_0_0_1px_rgba(107,20,40,0.12)]'
-          : 'border-[#E8DDD4] bg-white text-[#6B5344] hover:border-[#C4A89A]'
-      }`}
-    >
-      {Icon ? <Icon className="w-4 h-4 flex-shrink-0" /> : null}
-      <span className="truncate">{children}</span>
-    </button>
-  );
+function inputClass(hasError, extra = '') {
+  return `${flowInputCls} ${hasError ? flowInputErrorCls : ''} ${extra}`.trim();
 }
 
 function isValidEmailAddress(value) {
@@ -98,6 +87,8 @@ export function LoginScreen() {
   const [loginMethod, setLoginMethod] = useState('password');
   const [phoneCountryCode, setPhoneCountryCode] = useState('91');
   const [statusMessage, setStatusMessage] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [formError, setFormError] = useState('');
   const captcha = useTurnstileCaptcha();
 
   const letterCount = (identifier.match(/[a-z]/gi) || []).length;
@@ -116,9 +107,25 @@ export function LoginScreen() {
       ? 'emailOtp'
       : null;
 
-  const showAuthError = (message) => {
-    setStatusMessage(message);
-    toast.error(message, { position: 'top-center' });
+  const clearFieldError = (key) => {
+    setFieldErrors((prev) => {
+      if (!prev?.[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
+
+  const showFieldErrors = (errors) => {
+    setFieldErrors(errors);
+    setFormError('');
+    const firstKey = Object.keys(errors)[0];
+    if (firstKey) requestAnimationFrame(() => focusFlowField(firstKey));
+  };
+
+  const showFormError = (message) => {
+    setFormError(message || '');
+    setFieldErrors({});
   };
 
   useEffect(() => {
@@ -150,7 +157,7 @@ export function LoginScreen() {
     const forcedMessage = sessionStorage.getItem(FORCED_LOGOUT_MESSAGE_KEY);
     if (!forcedMessage) return;
     sessionStorage.removeItem(FORCED_LOGOUT_MESSAGE_KEY);
-    toast.error(forcedMessage, { position: 'top-center' });
+    setFormError(forcedMessage);
   }, []);
 
   useEffect(() => {
@@ -184,17 +191,41 @@ export function LoginScreen() {
     navigate(next);
   };
 
+  const validateIdentifierBlur = () => {
+    if (!identifier.trim()) {
+      setFieldErrors((prev) => ({ ...prev, identifier: 'Please enter your email or WhatsApp number.' }));
+      return;
+    }
+    if (!identifierKind) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        identifier: 'Enter a valid email address or registered mobile number.',
+      }));
+    }
+  };
+
+  const validatePasswordBlur = () => {
+    if (!password) {
+      setFieldErrors((prev) => ({ ...prev, password: 'Please enter your password.' }));
+    }
+  };
+
   const handlePasswordLogin = async () => {
-    if (!identifier.trim() || !password) {
-      showAuthError('Please enter your email/phone and password.');
+    const errors = {};
+    if (!identifier.trim()) errors.identifier = 'Please enter your email or WhatsApp number.';
+    else if (!identifierKind) errors.identifier = 'Enter a valid email address or registered mobile number.';
+    if (!password) errors.password = 'Please enter your password.';
+    if (Object.keys(errors).length) {
+      showFieldErrors(errors);
       return;
     }
     const captchaCheck = captcha.takeTokenOrError();
     if (!captchaCheck.ok) {
-      showAuthError(captchaCheck.message);
+      showFormError(captchaCheck.message);
       return;
     }
     setStatusMessage('Signing in securely.');
+    setFormError('');
     setLoading(true);
     try {
       const result = await loginUser({
@@ -208,9 +239,9 @@ export function LoginScreen() {
     } catch (err) {
       captcha.reset();
       if (!err?.response) {
-        showAuthError('Unable to reach server. Please ensure backend is running and try again.');
+        showFormError('Unable to reach server. Please ensure backend is running and try again.');
       } else {
-        showAuthError(err?.response?.data?.message || 'Invalid credentials. Please try again.');
+        showFormError(err?.response?.data?.message || 'Invalid credentials. Please try again.');
       }
     } finally {
       setLoading(false);
@@ -220,15 +251,16 @@ export function LoginScreen() {
   const handleSendWhatsAppOtp = async () => {
     const national = normalizePhoneDigits(identifier);
     if (!isValidNationalPhone(national, phoneCountryCode)) {
-      showAuthError('Enter a valid WhatsApp number for the selected country.');
+      showFieldErrors({ identifier: 'Enter a valid WhatsApp number for the selected country.' });
       return;
     }
     const captchaCheck = captcha.takeTokenOrError();
     if (!captchaCheck.ok) {
-      showAuthError(captchaCheck.message);
+      showFormError(captchaCheck.message);
       return;
     }
     setStatusMessage('Sending a one-time code to WhatsApp.');
+    setFormError('');
     setLoading(true);
     try {
       const result = await sendWhatsAppLoginOtp(national, phoneCountryCode, captchaCheck.token);
@@ -238,13 +270,11 @@ export function LoginScreen() {
       setResendSeconds(30);
       if (result?.devOtp) {
         toast(`Dev OTP: ${result.devOtp}`, { position: 'top-center', icon: '📱', duration: 12000 });
-      } else {
-        toast.success('OTP sent on WhatsApp.', { position: 'top-center' });
       }
       setStatusMessage('WhatsApp OTP sent successfully.');
     } catch (err) {
       captcha.reset();
-      showAuthError(formatWhatsAppOtpError(err, 'Could not send WhatsApp OTP. Please try again.'));
+      showFormError(formatWhatsAppOtpError(err, 'Could not send WhatsApp OTP. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -256,17 +286,18 @@ export function LoginScreen() {
       return;
     }
     if (String(completedOtp).length !== 6) {
-      showAuthError('Enter the 6-digit OTP sent to WhatsApp.');
+      showFieldErrors({ otp: 'Enter the 6-digit OTP sent to WhatsApp.' });
       return;
     }
     const national = normalizePhoneDigits(identifier);
     setStatusMessage('Verifying your WhatsApp OTP.');
+    setFormError('');
     setLoading(true);
     try {
       const result = await verifyWhatsAppLoginOtp(national, phoneCountryCode, completedOtp);
       completeLogin(result);
     } catch (err) {
-      showAuthError(err?.response?.data?.message || 'Invalid or expired OTP. Please try again.');
+      showFieldErrors({ otp: err?.response?.data?.message || 'Invalid or expired OTP. Please try again.' });
     } finally {
       setLoading(false);
     }
@@ -275,15 +306,16 @@ export function LoginScreen() {
   const handleSendEmailOtp = async () => {
     const email = identifier.trim().toLowerCase();
     if (!isValidEmailAddress(email)) {
-      showAuthError('Enter a valid email address.');
+      showFieldErrors({ identifier: 'Enter a valid email address.' });
       return;
     }
     const captchaCheck = captcha.takeTokenOrError();
     if (!captchaCheck.ok) {
-      showAuthError(captchaCheck.message);
+      showFormError(captchaCheck.message);
       return;
     }
     setStatusMessage('Sending a one-time code to your email.');
+    setFormError('');
     setLoading(true);
     try {
       await sendEmailLoginOtp(email, captchaCheck.token);
@@ -291,11 +323,10 @@ export function LoginScreen() {
       setOtpSent(true);
       setOtp('');
       setResendSeconds(30);
-      toast.success('OTP sent to your email.', { position: 'top-center' });
       setStatusMessage('Email OTP sent successfully.');
     } catch (err) {
       captcha.reset();
-      showAuthError(err?.response?.data?.message || 'Could not send email OTP. Please try again.');
+      showFormError(err?.response?.data?.message || 'Could not send email OTP. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -307,16 +338,17 @@ export function LoginScreen() {
       return;
     }
     if (String(completedOtp).length !== 6) {
-      showAuthError('Enter the 6-digit OTP sent to your email.');
+      showFieldErrors({ otp: 'Enter the 6-digit OTP sent to your email.' });
       return;
     }
     setStatusMessage('Verifying your email OTP.');
+    setFormError('');
     setLoading(true);
     try {
       const result = await verifyEmailLoginOtp(identifier.trim().toLowerCase(), completedOtp);
       completeLogin(result);
     } catch (err) {
-      showAuthError(err?.response?.data?.message || 'Invalid or expired OTP. Please try again.');
+      showFieldErrors({ otp: err?.response?.data?.message || 'Invalid or expired OTP. Please try again.' });
     } finally {
       setLoading(false);
     }
@@ -343,8 +375,12 @@ export function LoginScreen() {
   }, [identifierKind, loginMethod]);
 
   const handlePrimary = () => {
+    if (!identifier.trim()) {
+      showFieldErrors({ identifier: 'Please enter your email or WhatsApp number.' });
+      return;
+    }
     if (!identifierKind) {
-      showAuthError('Enter your email address or registered mobile number.');
+      showFieldErrors({ identifier: 'Enter your email address or registered mobile number.' });
       return;
     }
     if (loginMode === 'password') {
@@ -360,10 +396,7 @@ export function LoginScreen() {
     }
   };
 
-  const nextDisabled = !identifierKind
-    || (loginMode === 'password' && (!identifier.trim() || !password))
-    || (loginMode === 'whatsapp' && otpSent && otp.length !== 6)
-    || (loginMode === 'emailOtp' && otpSent && otp.length !== 6)
+  const nextDisabled = loading
     || captcha.loading
     || (captcha.enabled && loginMode === 'password' && !captcha.token)
     || (captcha.enabled && (loginMode === 'whatsapp' || loginMode === 'emailOtp') && !otpSent && !captcha.token);
@@ -399,7 +432,6 @@ export function LoginScreen() {
         titleEyebrow={titleEyebrow}
         title={title}
         subtitle={subtitle}
-        footnote="Creators and candidates each sign in with their own credentials."
         brandEyebrow="Welcome back"
         brandHeadline="Your journey continues here."
         brandSubhead="Sign in with the email or WhatsApp number linked to your creator or candidate account."
@@ -421,12 +453,18 @@ export function LoginScreen() {
         skipLabel="Create account"
         bodyKey={`${loginMode || 'idle'}-${otpSent ? 'otp' : 'form'}`}
       >
+        {formError ? <FlowFormAlert message={formError} /> : null}
+
         <FlowField
           label="Email or WhatsApp number"
+          fieldKey="identifier"
+          error={fieldErrors.identifier}
           hint={
-            identifierKind === 'phone'
-              ? getWhatsAppFormatHint(phoneCountryCode)
-              : 'Email or WhatsApp number — password or one-time code.'
+            fieldErrors.identifier
+              ? undefined
+              : identifierKind === 'phone'
+                ? getWhatsAppFormatHint(phoneCountryCode)
+                : 'Email or WhatsApp number — password or one-time code.'
           }
         >
           <div className="flex items-stretch gap-2.5">
@@ -441,9 +479,11 @@ export function LoginScreen() {
                   }
                   resetOtpState();
                   setLoginMethod('password');
+                  clearFieldError('identifier');
+                  setFormError('');
                 }}
                 wrapperClassName={flowPhoneCodeWrapperCls}
-                triggerClassName={flowPhoneCodeTriggerCls}
+                triggerClassName={`${flowPhoneCodeTriggerCls} ${fieldErrors.identifier ? flowPhoneCodeErrorCls : ''}`.trim()}
               />
             )}
             <div className="relative flex-1 min-w-0">
@@ -468,17 +508,21 @@ export function LoginScreen() {
                     )
                     : rawValue;
                   setIdentifier(nextValue);
+                  clearFieldError('identifier');
+                  setFormError('');
                   resetOtpState();
                   if (loginMethod !== 'password') setLoginMethod('password');
                 }}
-                className={`${flowInputCls} pl-11`}
+                onBlur={validateIdentifierBlur}
+                aria-invalid={fieldErrors.identifier ? 'true' : undefined}
+                className={inputClass(Boolean(fieldErrors.identifier), 'pl-11')}
               />
             </div>
           </div>
         </FlowField>
 
         {loginMode === 'password' && (
-          <FlowField label="Password">
+          <FlowField label="Password" fieldKey="password" error={fieldErrors.password}>
             <div className="relative">
               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
               <input
@@ -486,9 +530,15 @@ export function LoginScreen() {
                 autoComplete="current-password"
                 placeholder="Enter your password"
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  clearFieldError('password');
+                  setFormError('');
+                }}
+                onBlur={validatePasswordBlur}
                 onKeyDown={(event) => { if (event.key === 'Enter') handlePasswordLogin(); }}
-                className={`${flowInputCls} pl-11 pr-12`}
+                aria-invalid={fieldErrors.password ? 'true' : undefined}
+                className={inputClass(Boolean(fieldErrors.password), 'pl-11 pr-12')}
               />
               <button
                 type="button"
@@ -522,11 +572,13 @@ export function LoginScreen() {
               type="button"
               onClick={() => {
                 if (!otpChannel) {
-                  showAuthError('Enter your email or mobile number first.');
+                  showFieldErrors({ identifier: 'Enter your email or mobile number first.' });
                   return;
                 }
                 setLoginMethod(otpChannel);
                 resetOtpState();
+                setFormError('');
+                setFieldErrors({});
               }}
               className="w-full min-h-14 rounded-2xl border border-[#E8DDD4] bg-white px-4 text-[15px] font-semibold text-[#6B5344] transition-all hover:border-[#C4A89A] active:scale-[0.99] flex items-center justify-center gap-2.5"
             >
@@ -550,11 +602,13 @@ export function LoginScreen() {
 
         {loginMode === 'whatsapp' && otpSent && (
           <>
-            <FlowField label="WhatsApp code">
+            <FlowField label="WhatsApp code" fieldKey="otp" error={fieldErrors.otp}>
               <OtpBoxes
                 value={otp}
                 onChange={(next) => {
                   setOtp(next);
+                  clearFieldError('otp');
+                  setFormError('');
                   if (next.length === 6) handleWhatsAppLogin(next);
                 }}
                 label="WhatsApp code"
@@ -574,6 +628,8 @@ export function LoginScreen() {
                 onClick={() => {
                   setLoginMethod('password');
                   resetOtpState();
+                  setFieldErrors({});
+                  setFormError('');
                 }}
                 className="block text-[13px] font-semibold text-[#6B1428] underline underline-offset-4"
               >
@@ -592,11 +648,13 @@ export function LoginScreen() {
 
         {loginMode === 'emailOtp' && otpSent && (
           <>
-            <FlowField label="Email code">
+            <FlowField label="Email code" fieldKey="otp" error={fieldErrors.otp}>
               <OtpBoxes
                 value={otp}
                 onChange={(next) => {
                   setOtp(next);
+                  clearFieldError('otp');
+                  setFormError('');
                   if (next.length === 6) handleEmailOtpLogin(next);
                 }}
                 label="Email code"
@@ -616,6 +674,8 @@ export function LoginScreen() {
                 onClick={() => {
                   setLoginMethod('password');
                   resetOtpState();
+                  setFieldErrors({});
+                  setFormError('');
                 }}
                 className="block text-[13px] font-semibold text-[#6B1428] underline underline-offset-4"
               >
@@ -638,6 +698,8 @@ export function LoginScreen() {
             onClick={() => {
               setLoginMethod('password');
               resetOtpState();
+              setFieldErrors({});
+              setFormError('');
             }}
             className="block text-[13px] font-semibold text-[#6B1428] underline underline-offset-4 self-start"
           >
