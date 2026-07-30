@@ -21,6 +21,7 @@ import { canShowProfilePhotos } from '../profile/profileViewModel';
 import { useIsCompact } from '../components/ui/use-mobile';
 import { MatchCelebration } from './MatchCelebration';
 import { DiscoverGlanceCard } from './DiscoverGlanceCard';
+import { DiscoverFeedSkeleton } from './DiscoverSkeleton';
 import { rankDiscoverFeed, hasPartnerFitCriteria } from './discoverFeed';
 import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import {
@@ -1017,12 +1018,7 @@ export function SearchScreen() {
           className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden snap-y snap-mandatory overscroll-y-contain [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
           {loading ? (
-            <div className={`mx-auto w-full h-full flex flex-col items-center justify-center text-center px-6 ${isCompact ? '' : 'max-w-[520px]'}`}>
-              <div className="w-11 h-11 border-4 border-[#6B1428] dark:border-[#E8D5A3] border-t-transparent rounded-full animate-spin mb-4" />
-              <p className={`${textBody} text-sm`}>
-                Loading your community…
-              </p>
-            </div>
+            <DiscoverFeedSkeleton isCompact={isCompact} snapPaneHeight={snapPaneHeight} />
           ) : loadError ? (
             <div className={`mx-auto w-full h-full flex flex-col items-center justify-center text-center px-6 ${isCompact ? '' : 'max-w-[520px]'}`}>
               <p className="text-[#EF4444] font-medium mb-2">{loadError}</p>

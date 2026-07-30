@@ -11,7 +11,7 @@ import {
   Dumbbell, Leaf, CigaretteOff, WineOff, Wine, Cigarette,
 } from 'lucide-react';
 import { AppSidebar } from '../common/sidebar';
-import { NavbarUtils, HeaderUserAvatar, formatUserRoleLabel } from '../common/navbar';
+import { NavbarUtils, HeaderUserAvatar, formatUserRoleLabel, AppNavbar } from '../common/navbar';
 import { useAuthContext } from '../../context/AuthContext';
 import { getProfile } from '../../services/profileService';
 import { getProfileInteractionStatus, setProfileInteraction } from '../../services/interactionsService';
@@ -48,7 +48,7 @@ import { ProfileViewSkeleton } from './ProfileViewSkeleton';
 import { ProfileChip, ProfileChipRow } from './ProfileChip';
 import { ProfileTrustCallout } from './ProfileTrustCallout';
 import { ProfilePwaFabBar, ProfilePwaStickyHeader } from './ProfilePwaStoryChrome';
-import { PROFILE_PWA_DOCK_BOTTOM } from './profilePwaChrome';
+import { PROFILE_PWA_DOCK_BOTTOM, PROFILE_PWA_TAB_NAV_HEIGHT } from './profilePwaChrome';
 import { ProfilePwaActionSheet } from './ProfilePwaActionSheet';
 import { ProfilePhotoLightbox } from './ProfilePhotoLightbox';
 import { ProfileCompactIdentityHeader } from './ProfileCompactIdentityHeader';
@@ -521,6 +521,7 @@ export function ProfileViewScreen() {
   const [similarProfiles, setSimilarProfiles] = useState([]);
   const [similarLoading, setSimilarLoading] = useState(false);
   const isSelfPreviewRoute = location.pathname === '/profile/me/view';
+  const isPreviewMode = isCompact && isSelfPreviewRoute;
   const selectedProfileId = resolveSelectedProfileId({
     routeSlug: slug,
     stateProfileId: location.state?.profileId,
@@ -1383,7 +1384,8 @@ export function ProfileViewScreen() {
   if (loading) {
     return (
       <>
-        <ProfileViewSkeleton />
+        <ProfileViewSkeleton showTabBar={isPreviewMode} />
+        {isPreviewMode ? <AppNavbar /> : null}
       </>
     );
   }
@@ -1641,8 +1643,8 @@ export function ProfileViewScreen() {
           ref={mainScrollRef}
           className={`flex-1 overflow-y-auto overscroll-y-contain lg:pb-6 ${
             isCompact
-              ? (isSelfPreviewRoute
-                ? 'px-0 pt-0 pb-[calc(3.75rem+max(8.5rem,calc(6.5rem+env(safe-area-inset-bottom))))] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden'
+              ? (isPreviewMode
+                ? `px-0 pt-0 pb-[calc(${PROFILE_PWA_TAB_NAV_HEIGHT}+env(safe-area-inset-bottom)+0.75rem)] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden`
                 : 'px-0 pt-0 pb-[max(8.5rem,calc(6.5rem+env(safe-area-inset-bottom)))] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden')
               : 'p-3 sm:p-6 pb-[max(8rem,calc(6.5rem+env(safe-area-inset-bottom)))]'
           }`}
@@ -3021,6 +3023,8 @@ export function ProfileViewScreen() {
           </div>
         )}
       </AnimatePresence>
+
+      {isPreviewMode ? <AppNavbar /> : null}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import {
   WebSocketServer,
 } from '@nestjs/websockets';
 import { JwtService } from '@nestjs/jwt';
+import { assertMobileCandidateTransport } from '../security/mobile-device.transport';
 import { Server, Socket } from 'socket.io';
 
 function normalizeOrigin(origin: string): string {
@@ -81,6 +82,17 @@ export class NotificationsGateway implements OnGatewayConnection {
     try {
       const token = client.handshake.auth?.token;
       const payload = this.jwtService.verify(token, { secret: process.env.JWT_SECRET });
+
+      const deviceBlock = assertMobileCandidateTransport({
+        userAgent: client.handshake.headers['user-agent'],
+        client: client.handshake.auth?.client,
+        deviceProof: client.handshake.auth?.deviceProof,
+        role: payload.role,
+      });
+      if (deviceBlock) {
+        client.disconnect();
+        return;
+      }
 
       client.data.userId = payload.sub;
       client.join(`user:${payload.sub}`);

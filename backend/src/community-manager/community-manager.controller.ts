@@ -20,6 +20,7 @@ import { ReferralSignupDto } from './dto/referral-signup.dto';
 import { ReferralListQueryDto } from './dto/referral-list-query.dto';
 import { CreateManagerNoteDto } from './dto/create-manager-note.dto';
 import { UpdateCrmStatusDto } from './dto/update-crm-status.dto';
+import { AllowDesktop } from '../security/allow-desktop.decorator';
 
 @Controller('community')
 export class CommunityManagerController {
@@ -328,11 +329,13 @@ export class CommunityManagerController {
 
 	// ──────────── Public endpoints (no auth) ────────────
 
+	@AllowDesktop()
 	@Get('join/:slug')
 	validateReferralSlug(@Param('slug') slug: string) {
 		return this.service.validateReferralSlug(slug);
 	}
 
+	@AllowDesktop()
 	@Post('join/:slug/signup')
 	referralSignup(
 		@Param('slug') slug: string,

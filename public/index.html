@@ -18,6 +18,7 @@
           'content',
           'width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content'
         );
+        document.documentElement.classList.add('boot-pwa-splash');
       })();
     </script>
     <script>
@@ -56,16 +57,16 @@
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
     <link rel="icon" type="image/png" href="%PUBLIC_URL%/brand-favicon.png" />
 
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/icons/icon-192x192.png" />
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/app_logo.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="WaniConnect" />
-    <link rel="apple-touch-startup-image" href="%PUBLIC_URL%/icons/icon-512x512.png" />
+    <link rel="apple-touch-startup-image" href="%PUBLIC_URL%/app_logo.png" />
 
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="application-name" content="WaniConnect" />
     <meta name="msapplication-TileColor" content="#721C2E" />
-    <meta name="msapplication-TileImage" content="%PUBLIC_URL%/icons/icon-144x144.png" />
+    <meta name="msapplication-TileImage" content="%PUBLIC_URL%/app_logo.png" />
 
     <title>वाणी Connect</title>
     <style>
@@ -76,6 +77,11 @@
         min-height: 100dvh;
         margin: 0;
         background-color: #F7F3EE;
+      }
+      html.boot-pwa-splash,
+      html.boot-pwa-splash body,
+      html.boot-pwa-splash #root {
+        background-color: #3D0F1A;
       }
       #root {
         min-height: 100%;

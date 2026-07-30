@@ -1447,7 +1447,7 @@ export function SplashScreen() {
             </motion.p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(260px,320px)_1fr] gap-8 lg:gap-10 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(400px,400px)_1fr] gap-8 lg:gap-10 items-start">
             <FaqSidebarPanel />
             <div className="flex flex-col gap-3 sm:gap-4">
               {faqs.map((faq, i) => (

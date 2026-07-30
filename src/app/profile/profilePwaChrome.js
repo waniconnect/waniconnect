@@ -6,7 +6,8 @@ export const PROFILE_PWA_DOCK_HEIGHT = '4.25rem';
 
 /**
  * Total bottom inset for scrollable profile content on compact PWA.
- * Profile view is immersive (no tab bar), so only dock + safe area.
+ * Immersive viewing (other profiles): action dock + safe area.
+ * Own preview (`/profile/me/view`): tab bar + safe area (see ProfileViewScreen).
  */
 export const PROFILE_PWA_SCROLL_BOTTOM = `calc(${PROFILE_PWA_DOCK_HEIGHT} + env(safe-area-inset-bottom))`;
 

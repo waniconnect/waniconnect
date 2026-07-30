@@ -12,6 +12,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Role } from '../auth/roles.enum';
 import { ChatService } from './chat.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { assertMobileCandidateTransport } from '../security/mobile-device.transport';
 
 function normalizeOrigin(origin: string): string {
   return origin.trim().replace(/\/$/, '');
@@ -102,6 +103,17 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
       const token = client.handshake.auth?.token;
       const payload = this.jwtService.verify(token, { secret: process.env.JWT_SECRET });
+
+      const deviceBlock = assertMobileCandidateTransport({
+        userAgent: client.handshake.headers['user-agent'],
+        client: client.handshake.auth?.client,
+        deviceProof: client.handshake.auth?.deviceProof,
+        role: payload.role,
+      });
+      if (deviceBlock) {
+        client.disconnect();
+        return;
+      }
 
       // Only CANDIDATE may use chat
       if (payload.role !== Role.CANDIDATE) {

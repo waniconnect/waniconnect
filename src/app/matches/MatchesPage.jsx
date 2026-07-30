@@ -36,6 +36,7 @@ import toast from 'react-hot-toast';
 import { usePresence } from '../../context/PresenceContext';
 import { MatchListRow } from './MatchListRow';
 import { MatchProfileIdentity, MatchProfilePhoto } from './matchProfileDisplay';
+import { MatchesListSkeleton, MatchesOverviewSkeleton, MatchesStatusLineSkeleton } from './MatchesSkeleton';
 import { useMatchInterestArm } from './useMatchInterestArm';
 
 const PRIMARY_BTN = 'linear-gradient(135deg, #6B1428, #8B2540)';
@@ -1104,13 +1105,8 @@ export function MatchesPage() {
   const body = (() => {
     if (safetyView) return renderSafetyList();
     if (loading) {
-      return (
-        <div className="space-y-3">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className={`h-24 rounded-2xl ${innerWell} animate-pulse`} />
-          ))}
-        </div>
-      );
+      if (!safetyView && tab === 'overview') return <MatchesOverviewSkeleton />;
+      return <MatchesListSkeleton count={3} />;
     }
     if (tab === 'overview') return renderOverview();
     if (tab === 'pending') return renderPending();
@@ -1135,7 +1131,9 @@ export function MatchesPage() {
                 <h1 className={`${textHeading} font-semibold text-[2.15rem] leading-none tracking-tight`}>
                   Matches
                 </h1>
-                <p className={`${textBody} text-xs mt-1.5`}>{statusLine}</p>
+                <p className={`${textBody} text-xs mt-1.5`}>
+                  {loading ? <MatchesStatusLineSkeleton /> : statusLine}
+                </p>
               </div>
               <div className="flex items-center gap-0.5 shrink-0 relative">
                 <NotificationsPopup />

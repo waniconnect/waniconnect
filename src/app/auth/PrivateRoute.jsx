@@ -1,10 +1,17 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuthContext } from '../../context/AuthContext';
+import { isAllowedMobileAppDevice } from '../utils/deviceAccess';
+import { MobileAppOnlyScreen } from './MobileAppOnlyScreen';
+
+const DESKTOP_CONSOLE_ROLES = new Set(['ADMIN', 'STAFF', 'COMMUNITY_MANAGER']);
 
 /**
  * Wraps all authenticated routes. Redirects to /login when the user is not
  * logged in, preserving the intended destination via the `state` prop so that
  * a post-login redirect can be implemented later.
+ *
+ * Candidate/creator app routes require Android phone or iPhone (or installed PWA).
+ * Admin / staff / community consoles stay available on desktop.
  */
 export function PrivateRoute() {
   const { isAuthenticated, user } = useAuthContext();
@@ -32,6 +39,10 @@ export function PrivateRoute() {
 
   if (user?.role === 'COMMUNITY_MANAGER' && !location.pathname.startsWith('/community') && location.pathname !== '/forbidden') {
     return <Navigate to="/community" replace />;
+  }
+
+  if (!DESKTOP_CONSOLE_ROLES.has(user?.role) && !isAllowedMobileAppDevice()) {
+    return <MobileAppOnlyScreen variant="app" />;
   }
 
   return <Outlet />;

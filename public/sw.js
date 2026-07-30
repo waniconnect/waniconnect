@@ -162,7 +162,7 @@ self.addEventListener('push', (event) => {
       timestamp: payload.timestamp || Date.now(),
     },
     badge: '/icons/icon-96x96.png',
-    icon: '/icons/icon-192x192.png',
+    icon: '/app_logo.png',
     silent: payload.playSound === false,
   };
 

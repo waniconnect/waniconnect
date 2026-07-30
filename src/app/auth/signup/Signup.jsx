@@ -39,6 +39,8 @@ import { getEffectiveCreatorRelation, getPartnerPreferencesPayload } from './sig
 import { formatWhatsAppOtpError } from '../../utils/whatsappOtpErrors';
 import { trackSignupEvent } from '../../../services/signupAnalytics';
 import { useTurnstileCaptcha } from '../TurnstileWidget';
+import { isAllowedMobileAppDevice } from '../../utils/deviceAccess';
+import { MobileAppOnlyScreen } from '../MobileAppOnlyScreen';
 import { getSignupStageMeta } from './signupProgress';
 import {
   inputCls,
@@ -145,11 +147,12 @@ export function SignupScreen() {
   const { login: authLogin, user: authUser } = useAuthContext();
   const captcha = useTurnstileCaptcha();
   const [initialDraft] = useState(() => readSignupDraft(authUser));
-  const [step, setStep] = useState(() => (
-    initialDraft?.accountProfileId
+  const [step, setStep] = useState(() => {
+    if (initialDraft?.accountProfileId && !isAllowedMobileAppDevice()) return 1;
+    return initialDraft?.accountProfileId
       ? Math.min(Math.max(initialDraft.step || 1, 1), STEPS.length)
-      : 1
-  ));
+      : 1;
+  });
   const [loading, setLoading] = useState(false);
   const [saveStatus, setSaveStatus] = useState('');
   const [, setSubmitError] = useState('');
@@ -176,6 +179,9 @@ export function SignupScreen() {
   const [photoError, setPhotoError] = useState('');
   const [accountProfileId, setAccountProfileId] = useState(() => initialDraft?.accountProfileId || null);
   const [accountOwnerId, setAccountOwnerId] = useState(() => initialDraft?.accountOwnerId || null);
+  const [desktopSignupComplete, setDesktopSignupComplete] = useState(() => (
+    Boolean(initialDraft?.accountProfileId) && !isAllowedMobileAppDevice()
+  ));
 
   const [formData, setFormData] = useState(() => ({
     nameTitle: '', name: '', email: '', phone: '', phoneCountryCode: '91', gender: '', dob: '',
@@ -1104,6 +1110,19 @@ export function SignupScreen() {
     try {
       // Both Self and Creator need a profileId before the biodata gate can upload.
       await ensureAccount();
+      // Desktop: account creation only — skip biodata OCR / Aadhaar and guide to phone install.
+      if (!isAllowedMobileAppDevice()) {
+        completionRef.current = true;
+        localStorage.removeItem(SIGNUP_DRAFT_KEY);
+        trackSignupEvent('signup_completed', {
+          signupType: f.profileFor === 'Self' ? 'self' : 'creator',
+          profileFor: f.profileFor || undefined,
+          desktopLimited: true,
+        });
+        setDesktopSignupComplete(true);
+        toast.success('Account created. Continue on your phone for the best experience.');
+        return;
+      }
       setStep(2);
       toast.success('Account created. Upload your biodata next.');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2092,6 +2111,10 @@ export function SignupScreen() {
         && captcha.widget}
     </FlowScreen>
   );
+
+  if (desktopSignupComplete) {
+    return <MobileAppOnlyScreen variant="post-signup" />;
+  }
 
   return (
     <div className="h-screen flex overflow-hidden" style={{ colorScheme: 'light' }}>

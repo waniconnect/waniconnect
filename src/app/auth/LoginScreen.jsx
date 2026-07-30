@@ -22,6 +22,8 @@ import {
 } from './signup/SignupFlowShell';
 import { formatWhatsAppOtpError } from '../utils/whatsappOtpErrors';
 import { useTurnstileCaptcha } from './TurnstileWidget';
+import { isAllowedMobileAppDevice } from '../utils/deviceAccess';
+import { MobileAppOnlyScreen } from './MobileAppOnlyScreen';
 
 const FORCED_LOGOUT_MESSAGE_KEY = 'forcedLogoutMessage';
 const phoneCountryCodes = getPhoneCountryCodes();
@@ -121,13 +123,27 @@ export function LoginScreen() {
 
   useEffect(() => {
     const html = document.documentElement;
+    const body = document.body;
+    const root = document.getElementById('root');
     const hadDark = html.classList.contains('dark');
+    const prevHtmlBg = html.style.backgroundColor;
+    const prevBodyBg = body.style.backgroundColor;
+    const prevRootBg = root?.style.backgroundColor || '';
     html.classList.remove('dark');
+    html.style.backgroundColor = '#FDF8F3';
+    body.style.backgroundColor = '#FDF8F3';
+    if (root) root.style.backgroundColor = '#FDF8F3';
     const obs = new MutationObserver(() => {
       if (html.classList.contains('dark')) html.classList.remove('dark');
     });
     obs.observe(html, { attributes: true, attributeFilter: ['class'] });
-    return () => { obs.disconnect(); if (hadDark) html.classList.add('dark'); };
+    return () => {
+      obs.disconnect();
+      if (hadDark) html.classList.add('dark');
+      html.style.backgroundColor = prevHtmlBg;
+      body.style.backgroundColor = prevBodyBg;
+      if (root) root.style.backgroundColor = prevRootBg;
+    };
   }, []);
 
   useEffect(() => {
@@ -369,6 +385,10 @@ export function LoginScreen() {
     : loginMode === 'emailOtp' && otpSent
       ? 'Email verification'
       : 'Welcome back';
+
+  if (!isAllowedMobileAppDevice()) {
+    return <MobileAppOnlyScreen variant="sign-in" />;
+  }
 
   return (
     <>

@@ -7,6 +7,7 @@
  */
 
 import { io } from 'socket.io-client';
+import { buildSocketDeviceAuth } from '../services/deviceGate';
 
 export function resolveSocketOrigin() {
   const configured = process.env.REACT_APP_SOCKET_URL?.trim();
@@ -21,11 +22,11 @@ export function resolveSocketOrigin() {
   return window.location.origin;
 }
 
-function buildSocketOptions(token) {
+function buildSocketOptions(token, deviceAuth = {}) {
   const isDev = process.env.NODE_ENV === 'development';
   return {
     path: '/socket.io',
-    auth: { token },
+    auth: { token, ...deviceAuth },
     // Prefer polling first in CRA/LAN proxy so presence/read receipts work even when
     // websocket upgrade through the webpack-dev-server proxy is flaky.
     transports: isDev ? ['polling', 'websocket'] : ['websocket', 'polling'],
@@ -36,8 +37,24 @@ function buildSocketOptions(token) {
     timeout: 15000,
     forceNew: false,
     multiplex: true,
-    autoConnect: true,
+    autoConnect: false,
   };
+}
+
+function connectWithDeviceAuth(socket, token) {
+  buildSocketDeviceAuth()
+    .then((deviceAuth) => {
+      if (!socket) return;
+      socket.auth = { token, ...deviceAuth };
+      socket.io?.reconnection?.(true);
+      if (!socket.connected) socket.connect();
+    })
+    .catch(() => {
+      if (!socket) return;
+      socket.auth = { token };
+      socket.io?.reconnection?.(true);
+      if (!socket.connected) socket.connect();
+    });
 }
 
 let sharedToken = null;
@@ -103,10 +120,9 @@ export function acquireAppSocket(holderId, token) {
 
   if (!appSocket) {
     appSocket = io(resolveSocketOrigin(), buildSocketOptions(token));
+    connectWithDeviceAuth(appSocket, token);
   } else if (!appSocket.connected) {
-    appSocket.auth = { token };
-    appSocket.io?.reconnection?.(true);
-    appSocket.connect();
+    connectWithDeviceAuth(appSocket, token);
   }
 
   appHolders.add(holderId);
@@ -137,10 +153,9 @@ export function acquireNotificationsSocket(holderId, token) {
 
   if (!notifSocket) {
     notifSocket = io(`${resolveSocketOrigin()}/notifications`, buildSocketOptions(token));
+    connectWithDeviceAuth(notifSocket, token);
   } else if (!notifSocket.connected) {
-    notifSocket.auth = { token };
-    notifSocket.io?.reconnection?.(true);
-    notifSocket.connect();
+    connectWithDeviceAuth(notifSocket, token);
   }
 
   notifHolders.add(holderId);

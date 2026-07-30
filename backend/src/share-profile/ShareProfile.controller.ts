@@ -4,6 +4,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { VerificationAccessGuard } from '../verification/verification-access.guard';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { Throttle } from '@nestjs/throttler';
+import { AllowDesktop } from '../security/allow-desktop.decorator';
 
 @Controller('share-profile')
 export class ShareProfileController {
@@ -18,6 +19,7 @@ export class ShareProfileController {
 		return this.shareProfileService.createShareLink(profileId, req.user);
 	}
 
+	@AllowDesktop()
 	@Get('public/:slug/:code')
 	@Throttle({ default: { limit: 60, ttl: 60 * 1000 } })
 	getSharedProfile(@Param('slug') slug: string, @Param('code') code: string) {

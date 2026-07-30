@@ -11,6 +11,7 @@ import { SendPublicOtpDto, VerifyPublicOtpDto } from './dto/public-otp.dto';
 import { Throttle } from '@nestjs/throttler';
 import { IsEmail, IsIn, IsOptional, IsString, Matches, MinLength } from 'class-validator';
 import { TurnstileService } from '../security/turnstile.service';
+import { AllowDesktop } from '../security/allow-desktop.decorator';
 
 class LoginDto {
   @IsString()
@@ -156,6 +157,7 @@ export class AuthController {
   ) {}
 
   // GET /auth/turnstile/config — public site key for the widget (safe to expose)
+  @AllowDesktop()
   @Get('turnstile/config')
   @Throttle({ default: { limit: 60, ttl: 60 * 1000 } })
   turnstileConfig() {
@@ -163,6 +165,7 @@ export class AuthController {
   }
 
   // POST /auth/signup/check-contact — public, throttled availability check
+  @AllowDesktop()
   @Post('signup/check-contact')
   @Throttle({ default: { limit: 20, ttl: 60 * 60 * 1000 } })
   checkSignupContact(@Body() body: CheckSignupContactDto) {
@@ -170,6 +173,7 @@ export class AuthController {
   }
 
   // POST /auth/signup/self — public, creates CANDIDATE user (OTP proofs required)
+  @AllowDesktop()
   @Post('signup/self')
   @Throttle({ default: { limit: 5, ttl: 60 * 60 * 1000 } })
   signupSelf(@Body() body: SignupSelfDto) {
@@ -177,6 +181,7 @@ export class AuthController {
   }
 
   // POST /auth/signup/creator — public, creates CREATOR user (OTP proofs required)
+  @AllowDesktop()
   @Post('signup/creator')
   @Throttle({ default: { limit: 5, ttl: 60 * 60 * 1000 } })
   signupCreator(@Body() body: SignupCreatorDto) {
@@ -222,6 +227,7 @@ export class AuthController {
   }
 
   // POST /auth/admin/login — public, but only accepts ADMIN credentials
+  @AllowDesktop()
   @Post('admin/login')
   @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
   async adminLogin(@Body() body: LoginDto, @Req() req: Request) {
@@ -230,6 +236,7 @@ export class AuthController {
   }
 
   // POST /auth/staff/login — public, but only accepts STAFF credentials
+  @AllowDesktop()
   @Post('staff/login')
   @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
   async staffLogin(@Body() body: LoginDto, @Req() req: Request) {
@@ -238,6 +245,7 @@ export class AuthController {
   }
 
   // POST /auth/community/login — public, but only accepts COMMUNITY_MANAGER credentials
+  @AllowDesktop()
   @Post('community/login')
   @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
   async communityManagerLogin(@Body() body: LoginDto, @Req() req: Request) {
@@ -246,6 +254,7 @@ export class AuthController {
   }
 
   // POST /auth/otp/send — public pre-signup only (EMAIL_VERIFY / PHONE_VERIFY)
+  @AllowDesktop()
   @Post('otp/send')
   @Throttle({ default: { limit: 10, ttl: 10 * 60 * 1000 } })
   async sendOtp(@Body() body: SendPublicOtpDto, @Req() req: Request) {
@@ -254,6 +263,7 @@ export class AuthController {
   }
 
   // POST /auth/otp/verify — public pre-signup; returns signupProof
+  @AllowDesktop()
   @Post('otp/verify')
   @Throttle({ default: { limit: 20, ttl: 15 * 60 * 1000 } })
   verifyOtp(@Body() body: VerifyPublicOtpDto) {
@@ -261,6 +271,7 @@ export class AuthController {
   }
 
   // POST /auth/forgot-password — public, sends PASSWORD_RESET OTP by email or WhatsApp
+  @AllowDesktop()
   @Post('forgot-password')
   @Throttle({ default: { limit: 5, ttl: 10 * 60 * 1000 } })
   async forgotPassword(@Body() body: ForgotPasswordDto, @Req() req: Request) {
@@ -269,6 +280,7 @@ export class AuthController {
   }
 
   // POST /auth/reset-password — public, verifies OTP + sets new password atomically
+  @AllowDesktop()
   @Post('reset-password')
   @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
   resetPassword(@Body() body: ResetPasswordDto) {
@@ -276,6 +288,7 @@ export class AuthController {
   }
 
   // POST /auth/staff/create — ADMIN only, creates a STAFF user
+  @AllowDesktop()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   @Post('staff/create')

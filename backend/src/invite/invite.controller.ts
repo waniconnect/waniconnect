@@ -11,6 +11,7 @@ import { InviteOtpSendDto } from './dto/invite-otp-send.dto';
 import { InviteOtpVerifyDto } from './dto/invite-otp-verify.dto';
 import { Throttle } from '@nestjs/throttler';
 import { VerificationAccessGuard } from '../verification/verification-access.guard';
+import { AllowDesktop } from '../security/allow-desktop.decorator';
 
 @Controller('invite')
 export class InviteController {
@@ -41,6 +42,7 @@ export class InviteController {
   }
 
   // POST /invite/accept — public (candidate not yet authenticated)
+  @AllowDesktop()
   @Post('accept')
   @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
   acceptInvite(@Body() body: AcceptInviteDto) {
@@ -48,6 +50,7 @@ export class InviteController {
   }
 
   // POST /invite/otp/send — public
+  @AllowDesktop()
   @Post('otp/send')
   @Throttle({ default: { limit: 8, ttl: 10 * 60 * 1000 } })
   sendInviteOtp(@Body() body: InviteOtpSendDto) {
@@ -55,6 +58,7 @@ export class InviteController {
   }
 
   // POST /invite/otp/verify — public
+  @AllowDesktop()
   @Post('otp/verify')
   @Throttle({ default: { limit: 12, ttl: 15 * 60 * 1000 } })
   verifyInviteOtp(@Body() body: InviteOtpVerifyDto) {
@@ -62,6 +66,7 @@ export class InviteController {
   }
 
   // GET /invite/:token — public (validate before showing accept form)
+  @AllowDesktop()
   @Get(':token')
   @Throttle({ default: { limit: 60, ttl: 60 * 1000 } })
   validateToken(@Param('token') token: string) {

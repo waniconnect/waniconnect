@@ -1,5 +1,6 @@
 ﻿import { createBrowserRouter, Navigate } from 'react-router';
 import { SplashScreen } from './dashboard/LandingPage';
+import { PwaLandingEntry } from './dashboard/PwaLandingEntry';
 import { LoginScreen } from './auth/LoginScreen';
 import { AdminLoginScreen } from './auth/AdminLoginScreen';
 import { StaffLoginScreen } from './auth/StaffLoginScreen';
@@ -46,7 +47,8 @@ import { JoinForm } from './community/JoinForm';
 
 export const router = createBrowserRouter([
   // ── Public routes ────────────────────────────────────────────────
-  { path: '/',               Component: SplashScreen },
+  { path: '/',               Component: PwaLandingEntry },
+  { path: '/welcome',        Component: SplashScreen },
   { path: '/login',          Component: LoginScreen },
   { path: '/admin/login',    Component: AdminLoginScreen },
   { path: '/staff/login',    Component: StaffLoginScreen },

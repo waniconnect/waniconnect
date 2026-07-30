@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { resolveApiBaseUrl } from '../config/devBackend';
+import { buildDeviceProofHeaders } from './deviceGate';
 
 const FORCED_LOGOUT_MESSAGE_KEY = 'forcedLogoutMessage';
 
@@ -51,11 +52,17 @@ function getForcedLogoutMessage(error) {
   return 'Your session has ended. Please sign in again.';
 }
 
-api.interceptors.request.use((config) => {
+api.interceptors.request.use(async (config) => {
   const token = sessionStorage.getItem('token') || localStorage.getItem('token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+
+  const deviceHeaders = await buildDeviceProofHeaders();
+  Object.entries(deviceHeaders).forEach(([key, value]) => {
+    if (value) config.headers[key] = value;
+  });
+
   return config;
 });
 
@@ -79,6 +86,20 @@ api.interceptors.response.use(
       && window.location.pathname !== '/profile/verification'
     ) {
       window.location.replace('/profile/verification');
+    }
+
+    if (status === 403 && forbiddenCode === 'MOBILE_DEVICE_REQUIRED') {
+      const path = window.location.pathname || '';
+      if (
+        !path.startsWith('/welcome')
+        && !path.startsWith('/signup')
+        && path !== '/'
+      ) {
+        // Stay put on gate screens; otherwise bounce to marketing.
+        if (!path.startsWith('/login')) {
+          window.location.replace('/welcome');
+        }
+      }
     }
 
     return Promise.reject(error);

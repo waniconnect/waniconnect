@@ -84,7 +84,7 @@ export function InstallPrompt() {
 
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-[#1A1A1A]">
-              Install WaniConnect
+              Install Wani Connect
             </p>
             <p className="text-xs text-[#6B7280] mt-0.5 leading-relaxed">
               {showIosTip
