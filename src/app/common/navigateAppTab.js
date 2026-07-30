@@ -3,16 +3,20 @@ import { noteHistoryEvent, setHistoryNavSource } from './historyDebug';
 /**
  * Navigation model (tabbed PWA):
  * - Bottom-bar tabs: replace onto the tab root; record active tab.
- * - Chat threads: replace onto /chat/:id (never push on top of /chat — that
- *   left Messages under every later tab and made edge-swipe land on /chat).
- * - Drill-ins (Settings, notifications, profiles, …): push with returnTo so
- *   edge-swipe / system back returns to the page you came from.
- * - Leaving a drill-in via the tab bar: pop drill-in frame(s), then go to the
- *   tab (so Settings/notifications are not the edge-swipe neighbour of a tab).
- * - Back from a drill-in: go to returnTo when set (keeps /chat/:id, ?section=).
- * - Tab roots stay correct by construction (replace between tabs; push only for
- *   drill-ins). AppHistoryGuard only syncs wani.activeTab — it must not rewrite history.
+ * - Chat threads: replace onto /chat/:id (never push on top of /chat).
+ * - Content drill-ins (other profiles, …): push with returnTo so browser Back
+ *   returns to the page you came from.
+ * - Utility screens (Notifications today; Settings later): REPLACE the tip and
+ *   store returnTo for in-app Back — do not push (avoids Safari peek under tabs).
+ * - Leaving a non-tab tip via the tab bar: pop push-drill-ins if needed, then
+ *   replace onto the destination tab.
+ * - AppHistoryGuard only syncs wani.activeTab — it must not rewrite history.
  */
+
+/** Routes opened with replace + returnTo (native-like utilities, not content). */
+const UTILITY_REPLACE_PATHS = new Set([
+  '/notifications',
+]);
 
 const APP_SHELL_TAB_PATHS = new Set([
   '/home',
@@ -46,6 +50,10 @@ export function isChatThreadPath(path) {
 
 export function isPrimaryTabPath(path) {
   return PRIMARY_TAB_PATHS.has(normalizeAppPath(path));
+}
+
+export function isUtilityReplacePath(path) {
+  return UTILITY_REPLACE_PATHS.has(normalizeAppPath(path));
 }
 
 export function isDrillInPath(path) {
@@ -182,6 +190,14 @@ export function navigateAppTab(navigate, path, opts = {}) {
   setActiveTab(to);
   if (to === from) return;
 
+  // Utility replace screens (Notifications): just replace the tip — they were
+  // never pushed, so popping would walk into unrelated earlier history.
+  if (isUtilityReplacePath(from)) {
+    tagNav(`navigateAppTab:utility→tab(${from}→${to})`);
+    navigate(to, { replace: true, state: TAB_LOCATION_STATE });
+    return;
+  }
+
   if (isDrillInPath(from)) {
     tagNav(`navigateAppTab:drill→tab(${from}→${to})`);
     void leaveDrillInForTab(navigate, to);
@@ -192,21 +208,33 @@ export function navigateAppTab(navigate, path, opts = {}) {
   navigate(to, { replace: true, state: TAB_LOCATION_STATE });
 }
 
+/**
+ * Content drill-in (other profiles, etc.): push by default so browser Back works.
+ * Pass replace:true only when the caller opts in.
+ */
 export function navigateDrillIn(navigate, to, opts = {}) {
   const fromPath = opts.fromPath
     || (typeof window !== 'undefined' ? window.location.pathname : '/home');
   const returnTo = opts.returnTo || shellReturnPath(fromPath);
-  // Always push unless the caller opts in — replace would wipe Home/Candidate
-  // and kill edge-swipe back from Notifications/Settings.
-  tagNav(`navigateDrillIn:${fromPath}→${to}:replace=${opts.replace === true}`);
+  const useReplace = opts.replace === true || isUtilityReplacePath(to);
+  tagNav(`navigateDrillIn:${fromPath}→${to}:replace=${useReplace}`);
   navigate(to, {
-    replace: opts.replace === true,
+    replace: useReplace,
     state: {
       ...(opts.state && typeof opts.state === 'object' ? opts.state : {}),
       returnTo,
       __waniDrill: true,
+      ...(useReplace ? { __waniUtility: true } : {}),
     },
   });
+}
+
+/**
+ * Native-like utility screen: always REPLACE the current tip and stash returnTo
+ * for the in-app Back button (not browser edge-swipe).
+ */
+export function navigateUtility(navigate, to, opts = {}) {
+  navigateDrillIn(navigate, to, { ...opts, replace: true });
 }
 
 /**

@@ -1,7 +1,8 @@
 ﻿import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
+  ArrowLeft,
   Bell,
   CheckCheck,
   Trash2,
@@ -17,6 +18,7 @@ import {
   PAGE_HEADER_ROW_CLASS,
   HEADER_ACTIONS_CLASS,
 } from '../common/navbar';
+import { navigateBack, navigateDrillIn } from '../common/navigateAppTab';
 import { DarkModeToggle } from '../components/DarkModeToggle';
 import { useAuthContext } from '../../context/AuthContext';
 import { useRealtimeNotifications } from '../../hooks/useRealtimeNotifications';
@@ -46,7 +48,9 @@ const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-muted';
 
 export function NotificationsScreen() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, token } = useAuthContext();
+  const returnToPath = location.state?.returnTo || '/home';
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [filter, setFilter] = useState('unread');
@@ -136,6 +140,12 @@ export function NotificationsScreen() {
     navigate(dest.path, dest.state ? { state: dest.state } : undefined);
   };
 
+  // In-app Back replaces to returnTo (Notifications was opened with replace, so
+  // browser Back is not the product gesture for leaving this screen).
+  const goBack = () => {
+    navigateBack(navigate, { returnTo: returnToPath, fallback: '/home' });
+  };
+
   return (
     <div className={`flex h-[100dvh] max-h-[100dvh] overflow-hidden ${pageBg}`}>
       <div className="hidden lg:flex h-full flex-shrink-0">
@@ -146,17 +156,27 @@ export function NotificationsScreen() {
         <header className={`sticky top-0 z-30 ${headerSurface} border-b ${shellBorder} shrink-0`}>
           <div className={PAGE_HEADER_SHELL_CLASS}>
             <div className={PAGE_HEADER_ROW_CLASS}>
-              <div className="min-w-0 pr-2">
-                <h1 className={`${textHeading} font-semibold text-[2.15rem] leading-none tracking-tight`}>
-                  Alerts
-                </h1>
-                <p className={`${textBody} text-xs mt-1.5`}>
-                  {loading
-                    ? 'Loading…'
-                    : unreadCount > 0
-                      ? `${unreadCount} unread`
-                      : 'You are all caught up'}
-                </p>
+              <div className="min-w-0 pr-2 flex items-start gap-2">
+                <button
+                  type="button"
+                  onClick={goBack}
+                  className={`mt-1 w-10 h-10 shrink-0 rounded-full flex items-center justify-center ${textHeading} ${hoverRow}`}
+                  aria-label="Go back"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </button>
+                <div className="min-w-0">
+                  <h1 className={`${textHeading} font-semibold text-[2.15rem] leading-none tracking-tight`}>
+                    Alerts
+                  </h1>
+                  <p className={`${textBody} text-xs mt-1.5`}>
+                    {loading
+                      ? 'Loading…'
+                      : unreadCount > 0
+                        ? `${unreadCount} unread`
+                        : 'You are all caught up'}
+                  </p>
+                </div>
               </div>
               <div className={`${HEADER_ACTIONS_CLASS} relative`}>
                 {unreadCount > 0 ? (
@@ -171,7 +191,7 @@ export function NotificationsScreen() {
                 ) : null}
                 <button
                   type="button"
-                  onClick={() => navigate('/settings')}
+                  onClick={() => navigateDrillIn(navigate, '/settings', { fromPath: location.pathname })}
                   className={`w-10 h-10 rounded-full flex items-center justify-center ${textHeading} ${hoverRow}`}
                   aria-label="Notification settings"
                 >

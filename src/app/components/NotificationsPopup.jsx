@@ -1,5 +1,5 @@
 import { useMemo, useRef, useEffect, useState, useCallback } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Bell,
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { useAuthContext } from '../../context/AuthContext';
+import { navigateDrillIn, navigateUtility } from '../common/navigateAppTab';
 import {
   deleteNotification,
   getMyNotifications,
@@ -52,6 +53,7 @@ function useIsCompact() {
 
 export function NotificationsPopup() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { token, user } = useAuthContext();
   const compact = useIsCompact();
   const [open, setOpen] = useState(false);
@@ -172,17 +174,17 @@ export function NotificationsPopup() {
 
   const openFullPage = () => {
     setOpen(false);
-    navigate('/notifications');
+    navigateUtility(navigate, '/notifications', { fromPath: location.pathname });
   };
 
   const openSettings = () => {
     setOpen(false);
-    navigate('/settings');
+    navigateDrillIn(navigate, '/settings', { fromPath: location.pathname });
   };
 
   const onBellClick = () => {
     if (compact) {
-      navigate('/notifications');
+      navigateUtility(navigate, '/notifications', { fromPath: location.pathname });
       return;
     }
     setOpen((value) => !value);
