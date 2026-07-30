@@ -203,13 +203,20 @@ function waitForHistoryPop(navigate) {
 
 /**
  * Leave Settings/notifications/etc. for a bottom-tab root (context-aware exit):
- * POP drill-in frame(s), wait until POP completes, then REPLACE onto the tab.
- * Open path stays PUSH so header Back still works.
+ * 1) POP drill-in frame(s) and wait until POP completes (header Back still uses
+ *    real history while the drill-in is open — open stays PUSH).
+ * 2) REPLACE onto the destination tab.
+ * 3) PUSH the same tab once to drop the abandoned drill-in from *forward*
+ *    history. Product rule: after an intentional tab-bar leave, Settings /
+ *    Notifications must not be reachable by browser gestures from the new tip.
+ *    (Only pushState truncates forward; may leave a same-URL duplicate under
+ *    the tip — same screen, not a foreign drill-in.)
  */
 async function leaveDrillInForTab(navigate, to) {
-  const entry = histSnap('entry', { destination: to });
+  histSnap('entry', { destination: to });
   tagNav(`leaveDrillInForTab:start→${to}`);
 
+  let popped = 0;
   for (let i = 0; i < 8; i += 1) {
     const current = normalizeAppPath(
       typeof window !== 'undefined' ? window.location.pathname : '',
@@ -236,6 +243,7 @@ async function leaveDrillInForTab(navigate, to) {
 
     // eslint-disable-next-line no-await-in-loop
     const popResult = await waitForHistoryPop(navigate);
+    popped += 1;
     histSnap('pop-complete', {
       destination: to,
       loop: i,
@@ -244,14 +252,37 @@ async function leaveDrillInForTab(navigate, to) {
   }
 
   setActiveTab(to);
-  const landed = histSnap('before-replace', { destination: to });
-  tagNav(`leaveDrillInForTab:replace(${landed.pathname}→${to})`);
-  navigate(to, { replace: true, state: TAB_LOCATION_STATE });
+  const landed = histSnap('before-replace', { destination: to, popped });
+  if (landed.pathname !== to) {
+    tagNav(`leaveDrillInForTab:replace(${landed.pathname}→${to})`);
+    navigate(to, { replace: true, state: TAB_LOCATION_STATE });
+  } else {
+    tagNav(`leaveDrillInForTab:replace-skip(already ${to})`);
+  }
 
-  // REPLACE is sync for history tip; read tip after microtask so RR state.idx settles.
   await Promise.resolve();
+
+  // Drop abandoned drill-in from forward (proven dump: pop+replace left
+  // Notifications at idx 1 while tip was Home at idx 0).
+  let canGoForward = false;
+  try {
+    canGoForward = window.navigation?.canGoForward === true;
+  } catch {
+    // ignore
+  }
+  if (popped > 0 || canGoForward) {
+    histSnap('before-discard-forward', { destination: to, popped, canGoForward });
+    tagNav(`leaveDrillInForTab:discard-forward→${to}`);
+    navigate(to, {
+      replace: false,
+      state: { ...TAB_LOCATION_STATE, __waniDiscardForward: true },
+    });
+    await Promise.resolve();
+  }
+
   histSnap('after-replace', {
     destination: to,
+    popped,
     finalPathname: normalizeAppPath(
       typeof window !== 'undefined' ? window.location.pathname : '',
     ),
