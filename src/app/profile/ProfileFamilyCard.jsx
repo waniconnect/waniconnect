@@ -1,0 +1,580 @@
+/**
+ * Family Background — warm, scannable people cards.
+ * Parents + Siblings always open. Color-coded facts:
+ * occupation (maroon) · location (gold) · mobile (teal).
+ */
+import { useMemo, useState } from 'react';
+import {
+  Briefcase,
+  ChevronDown,
+  MapPin,
+  Phone,
+} from 'lucide-react';
+import { formatPersonName } from '../../config/constants';
+import { sectionDomId } from './profileViewLayout';
+
+const RELATIVE_GROUPS = [
+  { key: 'KAKA', label: 'Kaka', plural: 'Kakas' },
+  { key: 'MAMA', label: 'Mama', plural: 'Mamas' },
+  { key: 'FUVA', label: 'Fuva', plural: 'Fuvas' },
+  { key: 'MAVSA', label: 'Mavsa', plural: 'Mavsas' },
+  { key: 'CUSTOM', label: 'Other', plural: 'Others' },
+];
+
+const PER_GROUP_VISIBLE = 2;
+
+const FACT_STYLE = {
+  occupation: {
+    Icon: Briefcase,
+    className: 'text-[#6B1428] dark:text-[#E8D5A3]',
+  },
+  location: {
+    Icon: MapPin,
+    className: 'text-[#9A7B4F] dark:text-[#C4A35A]',
+  },
+  mobile: {
+    Icon: Phone,
+    className: 'text-[#2F6F5E] dark:text-[#7DB8A5]',
+  },
+};
+
+function cleanText(value) {
+  if (value == null || value === '') return null;
+  const t = String(value).trim();
+  return t || null;
+}
+
+function shortName(displayName) {
+  const t = cleanText(displayName);
+  if (!t) return null;
+  return t.replace(/^(Mr\.|Mrs\.|Ms\.|Miss|Shri\.?|Smt\.?)\s+/i, '').trim() || t;
+}
+
+function shortenFact(value, maxLen = 32) {
+  const t = cleanText(value);
+  if (!t) return null;
+  if (t.length <= maxLen) return t;
+  const paren = t.indexOf(' (');
+  if (paren > 8 && paren <= maxLen) return t.slice(0, paren);
+  return `${t.slice(0, Math.max(12, maxLen - 1)).trimEnd()}…`;
+}
+
+function buildFacts(occupation, city, mobile, isDeceased) {
+  const facts = [];
+  if (cleanText(occupation)) {
+    facts.push({ kind: 'occupation', value: shortenFact(occupation, 36) });
+  }
+  if (cleanText(city)) {
+    facts.push({ kind: 'location', value: shortenFact(city, 22) });
+  }
+  if (!isDeceased && cleanText(mobile)) {
+    facts.push({ kind: 'mobile', value: cleanText(mobile) });
+  }
+  return facts;
+}
+
+function buildPerson(role, title, name, occupation, city, mobile, isDeceased) {
+  const displayName = cleanText(formatPersonName(title, name, isDeceased));
+  if (!displayName && !cleanText(name)) return null;
+  return {
+    role,
+    name: displayName || cleanText(name),
+    facts: buildFacts(occupation, city, mobile, isDeceased),
+  };
+}
+
+function siblingRole(sibling) {
+  if (sibling?.typeLabel) return sibling.typeLabel;
+  const t = String(sibling?.type || '').toUpperCase();
+  if (t === 'SISTER') return 'Sister';
+  if (t === 'BROTHER') return 'Brother';
+  return 'Sibling';
+}
+
+function buildSiblingBlock(sibling) {
+  const kind = siblingRole(sibling);
+  const isMarried = Boolean(sibling?.isMarried);
+  const self = buildPerson(
+    kind,
+    sibling?.title,
+    sibling?.name,
+    sibling?.occupation,
+    sibling?.city,
+    sibling?.mobile,
+    sibling?.isDeceased,
+  );
+  if (!self) return null;
+
+  const spouseRole = kind === 'Sister' ? 'Husband' : kind === 'Brother' ? 'Wife' : 'Spouse';
+  const related = {
+    spouse: buildPerson(
+      spouseRole,
+      sibling?.spouseTitle,
+      sibling?.spouseName,
+      sibling?.spouseOccupation,
+      sibling?.spouseCity,
+      sibling?.spouseMobile,
+      sibling?.spouseIsDeceased,
+    ),
+    fatherInLaw: buildPerson(
+      'Father-in-law',
+      sibling?.filTitle,
+      sibling?.filName,
+      sibling?.filOccupation,
+      sibling?.filCity,
+      sibling?.filMobile,
+      sibling?.filIsDeceased,
+    ),
+  };
+
+  return { key: sibling?.id || self.name, kind, isMarried, self, related };
+}
+
+function FactRow({ kind, value }) {
+  if (!value) return null;
+  const style = FACT_STYLE[kind] || FACT_STYLE.occupation;
+  const Icon = style.Icon;
+  return (
+    <span className={`inline-flex min-w-0 max-w-full items-center gap-1 text-[13px] font-bold leading-snug ${style.className}`}>
+      <Icon className="w-3.5 h-3.5 flex-shrink-0 opacity-95" aria-hidden="true" strokeWidth={2.5} />
+      <span className="truncate">{value}</span>
+    </span>
+  );
+}
+
+function FactList({ facts = [] }) {
+  if (!facts.length) return null;
+  const primary = facts.filter((f) => f.kind !== 'mobile');
+  const mobile = facts.find((f) => f.kind === 'mobile');
+  return (
+    <div className="mt-1 min-w-0 space-y-0.5">
+      {primary.length ? (
+        <div className="flex min-w-0 items-center gap-x-1.5 overflow-hidden">
+          {primary.map((f, i) => (
+            <span key={`${f.kind}-${f.value}`} className="inline-flex min-w-0 max-w-full items-center gap-x-1.5 overflow-hidden">
+              {i > 0 ? (
+                <span className="flex-shrink-0 text-[#9A7B4F] dark:text-[#E8D5A3]/70 select-none font-bold" aria-hidden="true">·</span>
+              ) : null}
+              <FactRow kind={f.kind} value={f.value} />
+            </span>
+          ))}
+        </div>
+      ) : null}
+      {mobile ? <FactRow kind={mobile.kind} value={mobile.value} /> : null}
+    </div>
+  );
+}
+
+function StatusPill({ married }) {
+  if (married) {
+    return (
+      <span className="inline-flex flex-shrink-0 items-center rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] px-2 py-0.5 text-[11px] font-bold text-[#6B1428] dark:text-[#E8D5A3] leading-none">
+        Married
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex flex-shrink-0 items-center rounded-full border border-[#D4C4B0] dark:border-[#5A5A5A] px-2 py-0.5 text-[11px] font-bold text-[#4B5563] dark:text-[#D1D5DB] leading-none">
+      Unmarried
+    </span>
+  );
+}
+
+/** Warm person card — parents, siblings, spouse, FIL share this shell. */
+function PersonCard({ role, name, facts = [], trailing = null }) {
+  if (!name) return null;
+  return (
+    <div
+      className="h-full min-w-0 rounded-lg border border-[#E8D5A3]/70 dark:border-[#E8D5A3]/25 bg-gradient-to-br from-[#FFF9F4] to-[#F5E6D3]/80 dark:from-[#241C20] dark:to-[#1A1418] px-2.5 py-2"
+      data-family-person={role || ''}
+    >
+      <div className="flex min-h-[16px] items-center justify-between gap-1">
+        {role ? (
+          <p className="min-w-0 text-[11px] font-bold uppercase tracking-[0.06em] text-[#7A5F3A] dark:text-[#E8D5A3] leading-none">
+            {role}
+          </p>
+        ) : (
+          <span />
+        )}
+        {trailing}
+      </div>
+      <p className="mt-1 text-[15px] font-bold leading-snug tracking-tight text-foreground line-clamp-2">
+        {name}
+      </p>
+      <FactList facts={facts} />
+    </div>
+  );
+}
+
+function SiblingBlock({ block }) {
+  const { kind, isMarried, self, related } = block;
+  const { spouse, fatherInLaw } = related;
+
+  // Married: couple left–right, father-in-law full row under.
+  if (isMarried && (spouse || fatherInLaw)) {
+    return (
+      <div className="space-y-1" data-sibling-showcase="married">
+        <div className="grid grid-cols-2 gap-1">
+          <PersonCard
+            role={kind}
+            name={self.name}
+            facts={self.facts}
+            trailing={<StatusPill married />}
+          />
+          {spouse ? (
+            <PersonCard
+              role={spouse.role}
+              name={spouse.name}
+              facts={spouse.facts}
+            />
+          ) : (
+            <div className="min-w-0" aria-hidden="true" />
+          )}
+        </div>
+        {fatherInLaw ? (
+          <PersonCard
+            role={fatherInLaw.role}
+            name={fatherInLaw.name}
+            facts={fatherInLaw.facts}
+          />
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <PersonCard
+      role={kind}
+      name={self.name}
+      facts={self.facts}
+      trailing={<StatusPill married={isMarried} />}
+    />
+  );
+}
+
+function ExpandMore({ hiddenCount, expanded, onExpand, onCollapse, singular, plural }) {
+  if (hiddenCount <= 0) return null;
+  const word = hiddenCount === 1 ? singular : plural;
+  if (!expanded) {
+    return (
+      <button
+        type="button"
+        onClick={onExpand}
+        className="mt-1.5 inline-flex items-center text-[13px] font-bold text-[#6B1428] dark:text-[#E8D5A3] underline-offset-2 hover:underline"
+      >
+        {`+${hiddenCount} more ${word}`}
+      </button>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={onCollapse}
+      className="mt-1.5 inline-flex items-center text-[13px] font-bold text-[#4B5563] dark:text-[#D1D5DB] underline-offset-2 hover:underline"
+    >
+      Show less
+    </button>
+  );
+}
+
+function RelativeGroup({ group, people }) {
+  const [expanded, setExpanded] = useState(false);
+  const visible = expanded ? people : people.slice(0, PER_GROUP_VISIBLE);
+  const hidden = Math.max(0, people.length - PER_GROUP_VISIBLE);
+  const showRole = group.key === 'CUSTOM';
+
+  return (
+    <div className="mb-1.5 last:mb-0" data-relative-group={group.key}>
+      <p className="text-[12px] font-bold text-[#7A5F3A] dark:text-[#E8D5A3] mb-1.5">
+        {people.length > 1 ? `${group.plural} · ${people.length}` : group.label}
+      </p>
+      <div className="grid grid-cols-2 gap-1">
+        {visible.map((p) => (
+          <PersonCard
+            key={p.key}
+            role={showRole ? p.role : group.label}
+            name={p.name}
+            facts={p.facts}
+          />
+        ))}
+      </div>
+      <ExpandMore
+        hiddenCount={hidden}
+        expanded={expanded}
+        singular={group.label}
+        plural={group.plural}
+        onExpand={() => setExpanded(true)}
+        onCollapse={() => setExpanded(false)}
+      />
+    </div>
+  );
+}
+
+function DisclosurePanel({ id, title, count = null, preview = null, open, onToggle, children }) {
+  const countLabel = count != null && count > 0 ? ` · ${count}` : '';
+  return (
+    <div className="border-t border-[#E8D5A3]/50 dark:border-[#E8D5A3]/20" data-family-disclosure={id}>
+      <button
+        type="button"
+        onClick={() => onToggle(id)}
+        aria-expanded={open}
+        className="w-full min-h-[44px] flex items-center justify-between gap-2 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-sm"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#7A5F3A] dark:text-[#E8D5A3]">
+            {title}{countLabel}
+          </span>
+          {!open && preview ? (
+            <span className="mt-0.5 block text-[13px] font-semibold leading-snug text-[#374151] dark:text-[#D1D5DB] line-clamp-1">
+              {preview}
+            </span>
+          ) : null}
+        </span>
+        <ChevronDown
+          className={`w-4 h-4 flex-shrink-0 text-[#7A5F3A] dark:text-[#E8D5A3] transition-transform ${open ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+      {open ? <div className="pb-2">{children}</div> : null}
+    </div>
+  );
+}
+
+function SectionTitle({ children }) {
+  return (
+    <div className="flex items-center gap-1.5 mb-1.5">
+      <span className="h-3.5 w-[3px] rounded-full bg-[#C4A35A] dark:bg-[#E8D5A3]" aria-hidden="true" />
+      <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#6B1428] dark:text-[#E8D5A3] leading-none">
+        {children}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * @param {{
+ *   profile: object,
+ *   siblings?: array,
+ *   className?: string,
+ * }} props
+ */
+export function ProfileFamilyCard({
+  profile,
+  siblings: siblingsProp = null,
+  className = '',
+}) {
+  const siblings = useMemo(() => {
+    if (Array.isArray(siblingsProp)) return siblingsProp;
+    return (profile?.siblings || []).map((s) => ({
+      ...s,
+      typeLabel: s.type === 'SISTER' ? 'Sister' : s.type === 'BROTHER' ? 'Brother' : s.typeLabel,
+    }));
+  }, [profile?.siblings, siblingsProp]);
+
+  const parents = useMemo(() => ([
+    buildPerson('Father', profile?.fatherTitle, profile?.fatherName, profile?.fatherOccupation, profile?.fatherCity, profile?.fatherMobile, profile?.fatherIsDeceased),
+    buildPerson('Mother', profile?.motherTitle, profile?.motherName, profile?.motherOccupation, profile?.motherCity, profile?.motherMobile, profile?.motherIsDeceased),
+  ].filter(Boolean)), [profile]);
+
+  const grandparents = useMemo(() => ([
+    buildPerson('Paternal', profile?.paternalGrandTitle, profile?.paternalGrandName, profile?.paternalGrandOccupation, profile?.paternalGrandCity, profile?.paternalGrandMobile, profile?.paternalGrandIsDeceased),
+    buildPerson('Maternal', profile?.maternalGrandTitle, profile?.maternalGrandName, profile?.maternalGrandOccupation, profile?.maternalGrandCity, profile?.maternalGrandMobile, profile?.maternalGrandIsDeceased),
+  ].filter(Boolean)), [profile]);
+
+  const siblingBlocks = useMemo(
+    () => siblings.map(buildSiblingBlock).filter(Boolean),
+    [siblings],
+  );
+
+  const relativeGroups = useMemo(() => {
+    const list = Array.isArray(profile?.relatives) ? profile.relatives : [];
+    return RELATIVE_GROUPS.map((group) => {
+      const people = list
+        .filter((r) => String(r.category || 'CUSTOM').toUpperCase() === group.key)
+        .map((r, i) => {
+          const p = buildPerson(
+            cleanText(r.customRelation) || group.label,
+            r.title,
+            r.name,
+            null, // occupation only for parents & siblings
+            r.city,
+            r.mobile,
+            r.isDeceased,
+          );
+          return p ? { ...p, key: r.id || `${group.key}-${i}` } : null;
+        })
+        .filter(Boolean);
+      return { group, people };
+    }).filter((g) => g.people.length > 0);
+  }, [profile?.relatives]);
+
+  const addresses = useMemo(() => {
+    const list = Array.isArray(profile?.addresses) ? profile.addresses : [];
+    return list.map((addr, i) => {
+      const label = cleanText(addr?.label) || `Address ${i + 1}`;
+      const line1 = cleanText(addr?.line1);
+      const cityPin = [cleanText(addr?.city), cleanText(addr?.pincode)].filter(Boolean).join(', ');
+      const detail = [line1, cityPin].filter(Boolean).join(' · ');
+      if (!detail && !cleanText(addr?.label)) return null;
+      return { label, value: detail || '—' };
+    }).filter(Boolean);
+  }, [profile?.addresses]);
+
+  const familyType = cleanText(profile?.familyType);
+  const relativeCount = relativeGroups.reduce((n, g) => n + g.people.length, 0);
+
+  const grandparentsPreview = grandparents
+    .map((p) => [p.role, shortName(p.name)].filter(Boolean).join(' '))
+    .join(' · ') || null;
+
+  const relativesPreview = relativeGroups.length
+    ? relativeGroups
+      .map(({ group, people }) => (
+        people.length === 1 ? group.label : `${people.length} ${group.plural}`
+      ))
+      .join(' · ')
+    : null;
+
+  const addressesPreview = addresses.length
+    ? addresses.map((a) => a.label).join(' · ')
+    : null;
+
+  const [openSecondary, setOpenSecondary] = useState(null);
+  const toggleSecondary = (id) => {
+    setOpenSecondary((prev) => (prev === id ? null : id));
+  };
+
+  const hasAny = Boolean(
+    familyType
+    || parents.length
+    || grandparents.length
+    || siblingBlocks.length
+    || relativeCount
+    || addresses.length,
+  );
+
+  if (!hasAny) return null;
+
+  const marriedBlocks = siblingBlocks.filter((b) => b.isMarried);
+  const unmarriedBlocks = siblingBlocks.filter((b) => !b.isMarried);
+
+  return (
+    <section
+      id={sectionDomId('family')}
+      data-profile-section="family"
+      data-profile-story-shell="family"
+      className={`rounded-[20px] border border-[#E8D5A3]/80 dark:border-[#E8D5A3]/25 bg-gradient-to-b from-[#FDF8F3] to-[#F7F0E8] dark:from-[#1A1A1A] dark:to-[#141414] p-3.5 sm:p-4 shadow-[0px_2px_12px_rgba(107,20,40,0.05)] scroll-mt-24 ${className}`.trim()}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#7A5F3A] dark:text-[#E8D5A3]">
+          Family Background
+        </p>
+        {familyType ? (
+          <span className="inline-flex items-center rounded-full bg-[#6B1428] dark:bg-[#E8D5A3] px-2.5 py-1 text-[13px] font-bold text-white dark:text-[#1A1418] leading-none">
+            {familyType}
+          </span>
+        ) : null}
+      </div>
+
+      {parents.length ? (
+        <div className="mt-2.5 pt-2 border-t border-[#E8D5A3]/50 dark:border-[#E8D5A3]/20">
+          <SectionTitle>Parents</SectionTitle>
+          <div className="grid grid-cols-2 gap-1">
+            {parents.map((p) => (
+              <PersonCard
+                key={p.role}
+                role={p.role}
+                name={p.name}
+                facts={p.facts}
+              />
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {siblingBlocks.length ? (
+        <div className="mt-2.5 pt-2 border-t border-[#E8D5A3]/50 dark:border-[#E8D5A3]/20" data-siblings-showcase="">
+          <SectionTitle>Siblings</SectionTitle>
+          <div className="flex flex-col gap-1.5">
+            {unmarriedBlocks.length === 1 ? (
+              <SiblingBlock key={unmarriedBlocks[0].key} block={unmarriedBlocks[0]} />
+            ) : unmarriedBlocks.length > 1 ? (
+              <div className="grid grid-cols-2 gap-1">
+                {unmarriedBlocks.map((block) => (
+                  <SiblingBlock key={block.key} block={block} />
+                ))}
+              </div>
+            ) : null}
+            {marriedBlocks.map((block) => (
+              <SiblingBlock key={block.key} block={block} />
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {grandparents.length ? (
+        <DisclosurePanel
+          id="grandparents"
+          title="Grandparents"
+          count={grandparents.length}
+          preview={grandparentsPreview}
+          open={openSecondary === 'grandparents'}
+          onToggle={toggleSecondary}
+        >
+          <div className="grid grid-cols-2 gap-1">
+            {grandparents.map((p) => (
+              <PersonCard key={p.role} role={p.role} name={p.name} facts={p.facts} />
+            ))}
+          </div>
+        </DisclosurePanel>
+      ) : null}
+
+      {relativeCount ? (
+        <DisclosurePanel
+          id="relatives"
+          title="Relatives"
+          count={relativeCount}
+          preview={relativesPreview}
+          open={openSecondary === 'relatives'}
+          onToggle={toggleSecondary}
+        >
+          <div className="flex flex-col">
+            {relativeGroups.map(({ group, people }) => (
+              <RelativeGroup key={group.key} group={group} people={people} />
+            ))}
+          </div>
+        </DisclosurePanel>
+      ) : null}
+
+      {addresses.length ? (
+        <DisclosurePanel
+          id="addresses"
+          title="Addresses"
+          count={addresses.length}
+          preview={addressesPreview}
+          open={openSecondary === 'addresses'}
+          onToggle={toggleSecondary}
+        >
+          <div className="flex flex-col gap-1">
+            {addresses.map((a) => (
+              <div
+                key={a.label}
+                className="rounded-lg border border-[#E8D5A3]/70 dark:border-[#E8D5A3]/25 bg-gradient-to-br from-[#FFF9F4] to-[#F5E6D3]/80 dark:from-[#241C20] dark:to-[#1A1418] px-2.5 py-2"
+              >
+                <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#7A5F3A] dark:text-[#E8D5A3] leading-none">
+                  {a.label}
+                </p>
+                <p className="mt-1 flex items-start gap-1.5 text-[14px] font-bold leading-snug text-[#7A5F3A] dark:text-[#E8D5A3]">
+                  <MapPin className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" aria-hidden="true" strokeWidth={2.5} />
+                  <span className="text-foreground">{a.value}</span>
+                </p>
+              </div>
+            ))}
+          </div>
+        </DisclosurePanel>
+      ) : null}
+
+      {/* Inventory: Father, Mother, Siblings, Spouse, Father-in-law, KAKA, MAMA, FUVA, MAVSA, Relatives, Addresses */}
+    </section>
+  );
+}

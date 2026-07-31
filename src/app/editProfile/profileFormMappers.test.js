@@ -1,6 +1,7 @@
 import {
-  EMPTY_EDUCATION,
+  hydrateEducationRow,
   hydrateProfileCollections,
+  serializeEducationForSave,
 } from './profileFormMappers';
 
 describe('profile form mappers', () => {
@@ -14,7 +15,6 @@ describe('profile form mappers', () => {
     });
 
     expect(hydrated.educations[0]).toEqual(expect.objectContaining({
-      ...EMPTY_EDUCATION,
       degreeType: 'MBA',
       collegeName: 'Example Institute',
     }));
@@ -30,6 +30,37 @@ describe('profile form mappers', () => {
       amount: '120000',
       amountCurrency: 'INR',
     });
+  });
+
+  it('merges universityName into collegeName and maps custom fields to Other', () => {
+    const row = hydrateEducationRow({
+      level: "Graduate/Bachelor's",
+      degreeType: 'Custom Degree X',
+      fieldOfStudy: 'Custom Spec Y',
+      universityName: 'Old Uni',
+      passingYear: '2018',
+      cgpa: '8.1',
+    });
+    expect(row.collegeName).toBe('Old Uni');
+    expect(row.degreeType).toBe('Other');
+    expect(row.degreeTypeOther).toBe('Custom Degree X');
+    expect(row.fieldOfStudy).toBe('Other');
+    expect(row.fieldOfStudyOther).toBe('Custom Spec Y');
+
+    const saved = serializeEducationForSave({
+      ...row,
+      collegeName: 'COEP',
+      fieldOfStudy: 'Other',
+      fieldOfStudyOther: 'Robotics',
+      degreeType: 'Other',
+      degreeTypeOther: 'B.Tech Special',
+    }, 0);
+    expect(saved.collegeName).toBe('COEP');
+    expect(saved.universityName).toBe('');
+    expect(saved.passingYear).toBe('');
+    expect(saved.cgpa).toBe('');
+    expect(saved.degreeType).toBe('B.Tech Special');
+    expect(saved.fieldOfStudy).toBe('Robotics');
   });
 
   it('uses independent empty row instances', () => {

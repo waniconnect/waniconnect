@@ -41,13 +41,13 @@ describe('profileViewLayout Phase 3', () => {
     expect(open.about).toBe(true);
     expect(open.career).toBe(true);
     expect(open.family).toBe(false);
-    expect(open.lifestyle).toBe(false);
   });
 
   it('normalizes hash aliases', () => {
     expect(normalizeSectionHash('#family')).toBe('family');
     expect(normalizeSectionHash('section-kundali')).toBe('about');
     expect(normalizeSectionHash('#kundali')).toBe('about');
+    expect(normalizeSectionHash('#lifestyle')).toBe('career');
     expect(normalizeSectionHash('#nope')).toBeNull();
     expect(sectionDomId('about')).toBe('section-about');
   });
@@ -58,18 +58,16 @@ describe('profileViewLayout Phase 3', () => {
     expect(displayOrPending('')).toBe('Not added yet');
   });
 
-  it('sticky pills are the five destinations', () => {
+  it('sticky pills are the four destinations', () => {
     expect(PROFILE_JUMP_LINKS.map((t) => t.id)).toEqual([
       'about',
       'career',
-      'lifestyle',
       'family',
       'compatibility',
     ]);
     expect(PROFILE_JUMP_LINKS.map((t) => t.label)).toEqual([
       'About',
       'Career',
-      'Lifestyle',
       'Family',
       'Compatibility',
     ]);

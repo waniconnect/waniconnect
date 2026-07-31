@@ -1,13 +1,12 @@
 /**
  * Phase 3 — Profile View layout contract.
- * Compact scroll: About, Career (always-visible card), Lifestyle, Family.
+ * Compact scroll: About, Career (About {name} card), Family.
  * Sheets: Compatibility hub (prefs / Milan / Rh / match %).
  */
 
 export const PROFILE_SECTION_IDS = Object.freeze([
   'about',
   'career',
-  'lifestyle',
   'family',
 ]);
 
@@ -29,6 +28,7 @@ export const PROFILE_COMPATIBILITY_HUB_IDS = Object.freeze([
 /** Legacy hash aliases → current section ids. */
 export const PROFILE_SECTION_ALIASES = Object.freeze({
   kundali: 'about',
+  lifestyle: 'career',
 });
 
 /** Open on first paint — story-first dossier. */
@@ -39,7 +39,6 @@ export const PROFILE_ESSENTIAL_SECTION_IDS = Object.freeze([
 
 /** Deeper dossier — always present, collapsed until jump / hash. */
 export const PROFILE_DETAIL_SECTION_IDS = Object.freeze([
-  'lifestyle',
   'family',
 ]);
 
@@ -48,9 +47,8 @@ export const PROFILE_SECTION_META = Object.freeze({
   kundaliMilan: { title: 'Kundali Milan', group: 'insights', hint: 'Traditional Ashtakoot score' },
   health: { title: 'Rh Blood Group Advisory', group: 'insights', hint: 'Plain-language Rh note' },
   about: { title: 'About', group: 'essentials', hint: 'Bio, birth & basics' },
-  career: { title: 'Career and Education', group: 'essentials', hint: 'Work & studies' },
+  career: { title: 'About', group: 'essentials', hint: 'Basics, work & studies' },
   preferences: { title: 'Preferences', group: 'essentials', hint: 'Profile Fit & looking for' },
-  lifestyle: { title: 'Lifestyle', group: 'details', hint: 'Habits & favourites' },
   kundali: { title: 'Kundali & Astrology', group: 'details', hint: 'Birth details as entered' },
   family: { title: 'Family Background', group: 'details', hint: 'Parents, relatives & addresses' },
 });
@@ -125,7 +123,6 @@ export function displayOrPending(value, emptyLabel = 'Not added yet') {
 export const PROFILE_JUMP_LINKS = Object.freeze([
   { id: 'about', label: 'About' },
   { id: 'career', label: 'Career' },
-  { id: 'lifestyle', label: 'Lifestyle' },
   { id: 'family', label: 'Family' },
   { id: 'compatibility', label: 'Compatibility', sheet: true },
 ]);

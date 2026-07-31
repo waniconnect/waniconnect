@@ -260,14 +260,42 @@ export const EMPLOYER_TYPE_OPTIONS = [
 export const EMPLOYER_TYPE_LEGACY_VALUES = ['Government / PSU'];
 
 export const INCOME_SOURCE_OPTIONS = [
-  'Rental Income',
-  'Agricultural Income',
+  'Rental',
+  'Agriculture / Farming',
   'Freelance / Consulting',
-  'Investment / Dividends',
+  'Investments / Dividends',
+  'Stocks / Mutual Funds',
+  'Fixed Deposit / Interest',
   'Pension',
-  'Family Business Profit',
+  'Family Business',
+  'Part-time Job',
   'Other',
 ];
+
+/** Map older stored labels into the current catalog for edit selects. */
+export const LEGACY_INCOME_SOURCE_MAP = {
+  Rental: 'Rental',
+  'Rental Income': 'Rental',
+  Agriculture: 'Agriculture / Farming',
+  'Agricultural Income': 'Agriculture / Farming',
+  'Agricultural Land': 'Agriculture / Farming',
+  Investments: 'Investments / Dividends',
+  'Investment / Dividends': 'Investments / Dividends',
+  'Stock / Mutual Funds': 'Stocks / Mutual Funds',
+  'Fixed Deposit / Savings': 'Fixed Deposit / Interest',
+  'Pension / Provident Fund': 'Pension',
+  'Family Business Profit': 'Family Business',
+  Business: 'Family Business',
+  'Part-time Job': 'Part-time Job',
+  'Freelance / Consulting': 'Freelance / Consulting',
+};
+
+export function normalizeIncomeSource(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (INCOME_SOURCE_OPTIONS.includes(s)) return s;
+  return LEGACY_INCOME_SOURCE_MAP[s] || s;
+}
 
 export const BUSINESS_TYPE_OPTIONS = [
   'Trading / Retail', 'Manufacturing', 'Services', 'Technology / IT', 'Food & Restaurant',

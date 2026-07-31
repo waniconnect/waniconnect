@@ -8,7 +8,6 @@ import {
   LogOut, Settings, Share2, Flag, MoreHorizontal, BookmarkPlus,
   X, UserX, UserPen, ChevronLeft, ChevronDown, Eye, Handshake,
   User, Check, BadgeCheck, MessageCircle, ShieldCheck, Ban,
-  Dumbbell, Leaf, CigaretteOff, WineOff, Wine, Cigarette,
 } from 'lucide-react';
 import { AppSidebar } from '../common/sidebar';
 import { NavbarUtils, HeaderUserAvatar, formatUserRoleLabel, AppNavbar } from '../common/navbar';
@@ -25,7 +24,6 @@ import { getChatConversations, ensureConversationForProfile } from '../../servic
 import { isAadhaarBrowseLimitError, getAadhaarBrowseLimitPayload } from '../../services/verificationService';
 import { AadhaarBrowseLockCard } from '../components/AadhaarBrowseLockCard';
 import { usePresence } from '../../context/PresenceContext';
-import { RelativeDetailsCards, SiblingDetailsCards } from '../components/FamilyDetailsDisplay';
 import { computeRhPregnancyAdvisory } from '../blood/bloodCompatibility';
 import { computeCompatibility, buildPreferenceMatchRows, buildCommonalities } from './compatibility';
 import { getRecommendedMatches } from '../../services/searchService';
@@ -60,7 +58,7 @@ import { ProfileGlanceStrip } from './ProfileGlanceStrip';
 import { ProfileNextMatchBar } from './ProfileNextMatchBar';
 import { ProfileDossierTabBar } from './ProfileDossierTabBar';
 import { ProfileCareerEducationCard } from './ProfileCareerEducationCard';
-import { ProfileCandidateDetailsCard } from './ProfileCandidateDetailsCard';
+import { ProfileFamilyCard } from './ProfileFamilyCard';
 import { ProfileCompatibilityHub } from './ProfileCompatibilityHub';
 import { ProfilePreferenceMatchSection } from './ProfilePreferenceMatchSection';
 import {
@@ -68,7 +66,6 @@ import {
   resolveEffectiveMatchQueue,
 } from './profileMatchQueue';
 import {
-  TRUST_FAMILY_CONTACT_PLAIN,
   TRUST_PRESENCE_PLAIN,
 } from './profileTrustCopy';
 import {
@@ -503,7 +500,6 @@ export function ProfileViewScreen() {
   const [compatibilityHubOpen, setCompatibilityHubOpen] = useState(false);
   const [compatibilityHubTab, setCompatibilityHubTab] = useState('match');
   const [preferencesSheetOpen, setPreferencesSheetOpen] = useState(false);
-  const [familyGroupOpen, setFamilyGroupOpen] = useState({});
   const [hidden, setHidden] = useState(false);
   const [denied, setDenied] = useState(false);
   const [interestDenied, setInterestDenied] = useState(false);
@@ -880,10 +876,16 @@ export function ProfileViewScreen() {
       return acc;
     }, {});
 
-    const educationPrimary = profile.educations?.[0]
-      ? `${resolveEducationOption(profile.educations[0].degreeType, profile.educations[0].degreeTypeOther)
-          || resolveEducationOption(profile.educations[0].level, profile.educations[0].levelOther)
-          || ''}${profile.educations[0].collegeName ? `, ${profile.educations[0].collegeName}` : ''}`.trim().replace(/^,\s*/, '')
+    const edu0 = profile.educations?.[0];
+    const educationPrimary = edu0
+      ? (() => {
+          const degreeOrLevel = resolveEducationOption(edu0.degreeType, edu0.degreeTypeOther)
+            || cleanText(edu0.fieldOfStudy)
+            || resolveEducationOption(edu0.level, edu0.levelOther)
+            || '';
+          const institution = cleanText(edu0.collegeName) || cleanText(edu0.universityName);
+          return [degreeOrLevel, institution].filter(Boolean).join(', ') || null;
+        })()
       : null;
 
     const occupationTitle = cleanText(profile.occupation) || cleanText(profile.designation) || null;
@@ -1824,7 +1826,7 @@ export function ProfileViewScreen() {
                 }
                 bloodGroup={displayOrPending(cleanText(profile.bloodGroup))}
                 onJumpAge={() => jumpToSection('about')}
-                onJumpLifestyle={() => jumpToSection('lifestyle')}
+                onJumpLifestyle={() => jumpToSection('career')}
                 onJumpHeight={() => jumpToSection('about')}
                 onJumpPreferences={() => jumpToSection('preferences')}
                 onJumpAstro={() => jumpToSection('kundaliMilan')}
@@ -1881,23 +1883,22 @@ export function ProfileViewScreen() {
                 />
               )}
 
-              {isCompact ? <ProfileCareerEducationCard profile={profile} /> : null}
+              {isCompact ? (
+                <ProfileCareerEducationCard
+                  profile={profile}
+                  isOwnProfile={isOwnProfile}
+                  showAstroLink={!isOwnProfile}
+                  onOpenAstro={() => jumpToSection('kundaliMilan')}
+                  onAddEducation={() => navigateDrillIn(navigate, '/profile/me/edit?step=3&tab=education', { fromPath: location.pathname })}
+                  onAddIncome={() => navigateDrillIn(navigate, '/profile/me/edit?step=3&tab=income', { fromPath: location.pathname })}
+                />
+              ) : null}
 
               {isCompact ? (
                 <ProfileStoryDetailsAndPrefs
                   lookingForItems={lookingForItems}
                   preferenceMatchSummary={preferenceMatchData.summary}
                   isOwnProfile={isOwnProfile}
-                  birthName={cleanText(profile.birthName)}
-                  dateOfBirth={profile.candidateDateOfBirth ? new Date(profile.candidateDateOfBirth).toLocaleDateString() : null}
-                  birthTime={cleanText(profile.birthTime)}
-                  birthPlace={cleanText(profile.birthPlace)}
-                  gotra={fmt(profile.gotra, profile.gotraOther)}
-                  kuldevi={fmt(profile.kuldevi, null)}
-                  bloodGroup={cleanText(profile.bloodGroup)}
-                  height={cleanText(profile.height)}
-                  complexion={cleanText(profile.complexion)}
-                  onOpenAstro={() => jumpToSection('kundaliMilan')}
                   onJumpToPreferences={() => jumpToSection('preferences')}
                 />
               ) : null}
@@ -2240,194 +2241,21 @@ export function ProfileViewScreen() {
               </CollapsibleSection>
               ) : null}
 
-              {!isCompact ? <ProfileCareerEducationCard profile={profile} /> : null}
-
               {!isCompact ? (
-                <ProfileCandidateDetailsCard
-                  birthName={cleanText(profile.birthName)}
-                  dateOfBirth={profile.candidateDateOfBirth ? new Date(profile.candidateDateOfBirth).toLocaleDateString() : null}
-                  birthTime={cleanText(profile.birthTime)}
-                  birthPlace={cleanText(profile.birthPlace)}
-                  gotra={fmt(profile.gotra, profile.gotraOther)}
-                  kuldevi={fmt(profile.kuldevi, null)}
-                  bloodGroup={cleanText(profile.bloodGroup)}
-                  height={cleanText(profile.height)}
-                  complexion={cleanText(profile.complexion)}
+                <ProfileCareerEducationCard
+                  profile={profile}
+                  isOwnProfile={isOwnProfile}
+                  showAstroLink={!isOwnProfile}
+                  onOpenAstro={() => jumpToSection('kundaliMilan')}
+                  onAddEducation={() => navigateDrillIn(navigate, '/profile/me/edit?step=3&tab=education', { fromPath: location.pathname })}
+                  onAddIncome={() => navigateDrillIn(navigate, '/profile/me/edit?step=3&tab=income', { fromPath: location.pathname })}
                 />
               ) : null}
 
-              <CollapsibleSection
-                id='lifestyle'
-                title={PROFILE_SECTION_META.lifestyle.title}
-                subtitle={PROFILE_SECTION_META.lifestyle.hint}
-                group={PROFILE_SECTION_META.lifestyle.group}
-                open={Boolean(openSections.lifestyle)}
-                onToggle={toggleSection}
-                className={isCompact ? 'border-[#E8DDD4] dark:border-border' : ''}
-              >
-                <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4'>
-                  {[
-                    { label: 'Exercise', value: cleanText(profile.exercise), Icon: Dumbbell },
-                    { label: 'Diet', value: cleanText(profile.diet), Icon: Leaf },
-                    {
-                      label: 'Smoking',
-                      value: cleanText(profile.smoking),
-                      Icon: /non[- ]?smok|never/i.test(String(profile.smoking || '')) ? CigaretteOff : Cigarette,
-                    },
-                    {
-                      label: 'Drinking',
-                      value: cleanText(profile.drinking),
-                      Icon: /non[- ]?drink|never/i.test(String(profile.drinking || '')) ? WineOff : Wine,
-                    },
-                  ].filter((row) => row.value).map(({ label, value, Icon }) => (
-                    <div
-                      key={label}
-                      className="flex items-start gap-3 rounded-2xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted p-3.5"
-                    >
-                      <span className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3]">
-                        <Icon className="w-4 h-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className={`text-sm ${textBody} mb-0.5`}>{label}</p>
-                        <p className={`text-base font-semibold ${textValue} leading-snug`}>{value}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className='grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 pt-4 border-t border-[#E8DDD4] dark:border-border'>
-                  <InfoRow label='Favourite Cuisine' value={derived.favCuisine.join(', ')} />
-                  <InfoRow label='Favourite Music' value={derived.favMusic.join(', ')} />
-                  <InfoRow label='Favourite Sports' value={derived.favSports.join(', ')} />
-                  <InfoRow label='Favourite Movies' value={derived.favMovies.join(', ')} />
-                  <InfoRow label='Travel Preferences' value={derived.favTravel.join(', ')} />
-                </div>
-              </CollapsibleSection>
-
-              <CollapsibleSection
-                id='family'
-                title={PROFILE_SECTION_META.family.title}
-                subtitle={PROFILE_SECTION_META.family.hint}
-                group={PROFILE_SECTION_META.family.group}
-                open={Boolean(openSections.family)}
-                onToggle={toggleSection}
-                className={isCompact ? 'border-[#E8DDD4] dark:border-border' : ''}
-              >
-                <ProfileTrustCallout variant='privacy' className='mb-4'>
-                  {TRUST_FAMILY_CONTACT_PLAIN}
-                </ProfileTrustCallout>
-                <div className='mb-5'>
-                  <InfoRow label='Family Type' value={cleanText(profile.familyType)} />
-                </div>
-                {(() => {
-                  const parentCount = 2;
-                  const grandCount = [profile.paternalGrandName, profile.maternalGrandName].filter(Boolean).length;
-                  const siblingCount = derived.siblings.length;
-                  const relativeCount = Array.isArray(profile.relatives) ? profile.relatives.length : 0;
-                  const addressCount = Array.isArray(profile.addresses) ? profile.addresses.length : 0;
-                  const toggleFamilyGroup = (key) => {
-                    setFamilyGroupOpen((prev) => ({ ...prev, [key]: !prev[key] }));
-                  };
-                  const FamilyGroupToggle = ({ id, label, count, children }) => {
-                    if (!count) return null;
-                    const open = Boolean(familyGroupOpen[id]);
-                    return (
-                      <div className="mb-3 rounded-2xl border border-[#E8DDD4] dark:border-border overflow-hidden">
-                        <button
-                          type="button"
-                          onClick={() => toggleFamilyGroup(id)}
-                          className="w-full min-h-[48px] px-4 flex items-center justify-between gap-3 bg-[#FDF8F3] dark:bg-muted text-left"
-                          aria-expanded={open}
-                        >
-                          <span className="text-base font-semibold text-foreground">
-                            {label} ({count})
-                          </span>
-                          <ChevronDown className={`w-4 h-4 text-[#6B7280] transition-transform ${open ? 'rotate-180' : ''}`} />
-                        </button>
-                        {open ? <div className="p-3 sm:p-4 bg-card">{children}</div> : null}
-                      </div>
-                    );
-                  };
-
-                  return (
-                    <div className="flex flex-col">
-                      <FamilyGroupToggle id="parents" label="Parents" count={parentCount}>
-                        <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
-                          <div className='p-3 bg-[#FDF8F3] dark:bg-muted rounded-xl border border-[#E8DDD4] dark:border-border'>
-                            <p className='text-sm text-[#9CA3AF] mb-2'>Father</p>
-                            <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                              <InfoRow label='Name' value={formatPersonName(profile.fatherTitle, profile.fatherName, profile.fatherIsDeceased)} />
-                              <InfoRow label='Occupation' value={cleanText(profile.fatherOccupation)} />
-                              <InfoRow label='City' value={cleanText(profile.fatherCity)} />
-                              {!profile.fatherIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.fatherMobile)} />}
-                            </div>
-                          </div>
-                          <div className='p-3 bg-[#FDF8F3] dark:bg-muted rounded-xl border border-[#E8DDD4] dark:border-border'>
-                            <p className='text-sm text-[#9CA3AF] mb-2'>Mother</p>
-                            <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                              <InfoRow label='Name' value={formatPersonName(profile.motherTitle, profile.motherName, profile.motherIsDeceased)} />
-                              <InfoRow label='Occupation' value={cleanText(profile.motherOccupation)} />
-                              <InfoRow label='City' value={cleanText(profile.motherCity)} />
-                              {!profile.motherIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.motherMobile)} />}
-                            </div>
-                          </div>
-                        </div>
-                      </FamilyGroupToggle>
-
-                      <FamilyGroupToggle id="grandparents" label="Grandparents" count={grandCount}>
-                        <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
-                          {profile.paternalGrandName && (
-                            <div className='p-3 bg-[#FDF8F3] dark:bg-muted rounded-xl border border-[#E8DDD4] dark:border-border'>
-                              <p className='text-sm text-[#9CA3AF] mb-2'>Paternal Grandfather</p>
-                              <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                                <InfoRow label='Name' value={formatPersonName(profile.paternalGrandTitle, profile.paternalGrandName, profile.paternalGrandIsDeceased)} />
-                                <InfoRow label='Occupation' value={cleanText(profile.paternalGrandOccupation)} />
-                                <InfoRow label='City' value={cleanText(profile.paternalGrandCity)} />
-                                {!profile.paternalGrandIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.paternalGrandMobile)} />}
-                              </div>
-                            </div>
-                          )}
-                          {profile.maternalGrandName && (
-                            <div className='p-3 bg-[#FDF8F3] dark:bg-muted rounded-xl border border-[#E8DDD4] dark:border-border'>
-                              <p className='text-sm text-[#9CA3AF] mb-2'>Maternal Grandfather</p>
-                              <div className='grid grid-cols-2 gap-x-3 gap-y-1.5'>
-                                <InfoRow label='Name' value={formatPersonName(profile.maternalGrandTitle, profile.maternalGrandName, profile.maternalGrandIsDeceased)} />
-                                <InfoRow label='Occupation' value={cleanText(profile.maternalGrandOccupation)} />
-                                <InfoRow label='City' value={cleanText(profile.maternalGrandCity)} />
-                                {!profile.maternalGrandIsDeceased && <InfoRow label='Mobile' value={cleanText(profile.maternalGrandMobile)} />}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </FamilyGroupToggle>
-
-                      <FamilyGroupToggle id="siblings" label="Siblings" count={siblingCount}>
-                        <SiblingDetailsCards siblings={derived.siblings} />
-                      </FamilyGroupToggle>
-
-                      <FamilyGroupToggle id="relatives" label="Relatives" count={relativeCount}>
-                        <RelativeDetailsCards relatives={profile.relatives} />
-                      </FamilyGroupToggle>
-
-                      <FamilyGroupToggle id="addresses" label="Addresses" count={addressCount}>
-                        <div className='flex flex-col gap-2'>
-                          {profile.addresses.map((addr, i) => (
-                            <div key={i} className='p-3 bg-[#FDF8F3] dark:bg-muted rounded-xl border border-[#E8DDD4] dark:border-border flex items-start gap-3'>
-                              <MapPin className='w-4 h-4 text-[#6B1428] dark:text-[#E8D5A3] mt-0.5 flex-shrink-0' />
-                              <div>
-                                <p className='text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] mb-0.5'>{cleanText(addr.label) || `Address ${i + 1}`}</p>
-                                <p className='text-base text-foreground'>{cleanText(addr.line1) || '-'}</p>
-                                <p className='text-sm text-[#7A5C20] dark:text-muted-foreground'>
-                                  {[cleanText(addr.city), cleanText(addr.pincode)].filter(Boolean).join(', ')}
-                                </p>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </FamilyGroupToggle>
-                    </div>
-                  );
-                })()}
-              </CollapsibleSection>
+              <ProfileFamilyCard
+                profile={profile}
+                siblings={derived?.siblings}
+              />
 
             </div>
           </div>

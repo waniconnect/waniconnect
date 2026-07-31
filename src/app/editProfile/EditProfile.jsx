@@ -25,17 +25,10 @@ import {
   GOTRA_OPTIONS,
   MARITAL_STATUS_OPTIONS,
   COMMUNITY_OPTIONS,
-  EDUCATION_LEVEL_OPTIONS,
-  DEGREE_TYPE_OPTIONS,
-  BASIC_EDUCATION_LEVEL_OPTIONS,
-  SCHOOL_STREAM_OPTIONS,
-  MAX_EDUCATIONS,
-  degreesForLevel,
-  isSchoolLevel,
-  passingYearOptions,
   INCOME_SOURCE_OPTIONS,
 } from '../../config/constants';
 import { EditEmploymentWorkSection } from './EditEmploymentWorkSection';
+import { EditEducationSection } from './EditEducationSection';
 import { GrandparentBlock } from '../components/GrandparentBlock';
 import { TitleSelect } from '../components/TitleSelect';
 import { LocationSelect } from '../components/LocationSelect';
@@ -63,6 +56,7 @@ import {
   EMPTY_RELATIVE,
   EMPTY_SIBLING,
   hydrateProfileCollections,
+  serializeEducationForSave,
 } from './profileFormMappers';
 import { BiodataImportButton } from '../components/biodata-import/BiodataImportDialog';
 import {
@@ -77,7 +71,6 @@ import {
   getSectionMissingLabels,
   partnerPreferencesDone,
   usePersistedTab,
-  educationSummary,
   incomeSourceSummary,
   parseEditProfileSearch,
 } from './editProfileHelpers';
@@ -276,7 +269,6 @@ function siblingCardSummary(sib, idx) {
 function relativeCardSummary(r) {
   const name = r.name?.trim();
   if (name) return name;
-  if (r.occupation?.trim()) return r.occupation.trim();
   if (r.city?.trim()) return r.city.trim();
   return 'Tap to add details';
 }
@@ -356,7 +348,6 @@ function FamilyRelativeSection({ label, items, setItem, addItem, removeItem, com
                   <div><Label>Title</Label><TitleSelect value={r.title} onChange={(v) => setItem(idx, 'title', v)} disabled={r.isDeceased} className={titleSelectDarkCls} /></div>
                   <div><Label>Full Name</Label><input type="text" value={r.name} onChange={(e) => setItem(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} /></div>
                 </div>
-                <div><Label>Occupation</Label><input type="text" value={r.occupation} onChange={(e) => setItem(idx, 'occupation', e.target.value)} placeholder="e.g. Retired, Farming, Business" className={inputCls} /></div>
                 {!r.isDeceased && <StoredPhoneInput label="Mobile Number" value={r.mobile} onChange={(v) => setItem(idx, 'mobile', v)} placeholder="Phone number" />}
                 <div><Label>City</Label><input type="text" value={r.city || ''} onChange={(e) => setItem(idx, 'city', e.target.value)} placeholder="e.g. Nashik" className={inputCls} /></div>
               </div>
@@ -881,7 +872,6 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
       onConsumePendingTab?.();
     }
   }, [pendingTab, onConsumePendingTab, setActiveTab]);
-  const setEdu = (i, k, v) => setEducations((p)  => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
   const setSrc = (i, k, v) => setIncomeSources((p) => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
 
   const sectionTabs = [
@@ -889,7 +879,7 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
       id: 'education',
       label: 'Education',
       done: educations.some((e) => e.level || e.degreeType || e.collegeName),
-      hint: 'Qualifications, college, location',
+      hint: 'Qualification, degree, college and location',
     },
     {
       id: 'work',
@@ -940,104 +930,7 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
           </div>
 
       {activeTab === 'education' && (
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <p className="text-sm font-semibold text-[#4A0D1C] dark:text-foreground">Education history</p>
-          <button
-            type="button"
-            disabled={educations.length >= MAX_EDUCATIONS}
-            onClick={() => setEducations((p) => (p.length >= MAX_EDUCATIONS ? p : [...p, { ...EMPTY_EDUCATION }]))}
-            className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-2 rounded-xl transition-colors disabled:opacity-40 disabled:pointer-events-none"
-          >
-            <Plus className="w-4 h-4" /> Add
-          </button>
-        </div>
-        <div className="space-y-2">
-          {educations.map((edu, idx) => {
-            const school = isSchoolLevel(edu.level);
-            const degreeOpts = degreesForLevel(edu.level);
-            const degreeValues = degreeOpts.length
-              ? degreeOpts.map((d) => d.value)
-              : DEGREE_TYPE_OPTIONS;
-            return (
-            <CollapsibleFormSection
-              key={idx}
-              title={`Education ${idx + 1}`}
-              summary={educationSummary(edu)}
-              defaultOpen={idx === educations.length - 1}
-              done={Boolean(edu.level || edu.collegeName)}
-            >
-              <div className="pt-3 space-y-4">
-              {educations.length > 1 && (
-                <div className="flex justify-end -mt-1 mb-1">
-                  <button type="button" onClick={() => setEducations((p) => p.filter((_, j) => j !== idx))} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>
-                </div>
-              )}
-              <div className="space-y-4">
-                <div>
-                  <Label>Qualification Level</Label>
-                  <Select value={edu.level} onValueChange={(v) => {
-                    setEducations((p) => p.map((x, j) => (j === idx ? {
-                      ...x,
-                      level: v,
-                      degreeType: '',
-                      degreeTypeOther: '',
-                      fieldOfStudy: isSchoolLevel(v) ? '' : x.fieldOfStudy,
-                    } : x)));
-                  }}>
-                    <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select level" /></SelectTrigger>
-                    <SelectContent>{EDUCATION_LEVEL_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-                {edu.level && school && (
-                  <div>
-                    <Label>Stream</Label>
-                    <Select value={edu.fieldOfStudy} onValueChange={(v) => setEdu(idx, 'fieldOfStudy', v)}>
-                      <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Science / Commerce / Arts" /></SelectTrigger>
-                      <SelectContent>{SCHOOL_STREAM_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-                    </Select>
-                  </div>
-                )}
-                {edu.level && !BASIC_EDUCATION_LEVEL_OPTIONS.includes(edu.level) && (
-                  <div className="space-y-4">
-                    <div>
-                      <Label>Degree Name</Label>
-                      <Select value={edu.degreeType} onValueChange={(v) => setEdu(idx, 'degreeType', v)}>
-                        <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="e.g. B.E./B.Tech" /></SelectTrigger>
-                        <SelectContent>{degreeValues.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-                      </Select>
-                      {edu.degreeType === 'Other' && <input type="text" value={edu.degreeTypeOther} onChange={(e) => setEdu(idx, 'degreeTypeOther', e.target.value)} placeholder="Enter degree name" className={`${inputCls} mt-2`} />}
-                    </div>
-                    <div><Label>Field / Specialisation</Label><input type="text" value={edu.fieldOfStudy} onChange={(e) => setEdu(idx, 'fieldOfStudy', e.target.value)} placeholder="e.g. Computer Science" className={inputCls} /></div>
-                  </div>
-                )}
-                <div><Label>{school ? 'School name' : 'College / Institute'}</Label><input type="text" value={edu.collegeName} onChange={(e) => setEdu(idx, 'collegeName', e.target.value)} placeholder={school ? 'e.g. Fergusson College' : 'e.g. COEP'} className={inputCls} /></div>
-                {!school ? (
-                  <div><Label>University / Board</Label><input type="text" value={edu.universityName} onChange={(e) => setEdu(idx, 'universityName', e.target.value)} placeholder="e.g. Pune University" className={inputCls} /></div>
-                ) : null}
-                {!school ? (
-                  <div>
-                    <Label>College Location</Label>
-                    <LocationSelect prefix="college" values={edu} onChange={(field, value) => setEdu(idx, field, value)} />
-                  </div>
-                ) : null}
-                <div>
-                  <Label>Passing year</Label>
-                  <Select value={edu.passingYear || ''} onValueChange={(v) => setEdu(idx, 'passingYear', v)}>
-                    <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select year" /></SelectTrigger>
-                    <SelectContent>{passingYearOptions().map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-                {!school ? (
-                  <div><Label>Percentage / CGPA</Label><input type="text" value={edu.cgpa} onChange={(e) => setEdu(idx, 'cgpa', e.target.value)} placeholder="e.g. 8.4 CGPA" className={inputCls} /></div>
-                ) : null}
-              </div>
-              </div>
-            </CollapsibleFormSection>
-            );
-          })}
-        </div>
-      </div>
+        <EditEducationSection educations={educations} setEducations={setEducations} />
       )}
       {activeTab === 'work' && (
       <div>
@@ -1086,9 +979,27 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                           <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select source" /></SelectTrigger>
                           <SelectContent>{INCOME_SOURCE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
                         </Select>
-                        {src.source === 'Other' && <input type="text" value={src.sourceOther} onChange={(e) => setSrc(idx, 'sourceOther', e.target.value)} placeholder="Specify source" className={`${inputCls} mt-2`} />}
                       </div>
-                      <IncomeInput label="Amount (per year)" amount={src.amount} currency={src.amountCurrency || 'INR'} onAmountChange={(v) => setSrc(idx, 'amount', v)} onCurrencyChange={(v) => setSrc(idx, 'amountCurrency', v)} placeholder="e.g. 120000" />
+                      <div>
+                        <Label>Short description</Label>
+                        <input
+                          type="text"
+                          value={src.sourceOther || ''}
+                          onChange={(e) => setSrc(idx, 'sourceOther', e.target.value)}
+                          placeholder="e.g. 2BHK in Pune · SIP returns"
+                          maxLength={80}
+                          className={inputCls}
+                        />
+                        <p className="text-xs text-[#9CA3AF] dark:text-muted-foreground mt-1.5">Optional — helps families understand this income</p>
+                      </div>
+                      <IncomeInput
+                        mode="package"
+                        label="Annual package"
+                        amount={src.amount}
+                        currency={src.amountCurrency || 'INR'}
+                        onAmountChange={(v) => setSrc(idx, 'amount', v)}
+                        onCurrencyChange={(v) => setSrc(idx, 'amountCurrency', v)}
+                      />
                     </div>
                   </div>
                   </CollapsibleFormSection>
@@ -2095,7 +2006,7 @@ export function EditProfileScreen() {
         assignLocationPayload(step4Payload, 'work', f);
         assignLocationPayload(step4Payload, 'current', f);
         const filledEdu = educations.filter((e) => e.level).slice(0, 3);
-        step4Payload.educations = filledEdu.map((e, i) => ({ ...e, sortOrder: i }));
+        step4Payload.educations = filledEdu.map((e, i) => serializeEducationForSave(e, i));
 
         // Normalize legacy Self-Employed → Business Owner when businesses are present
         let employmentStatus = f.employmentStatus || '';
@@ -2184,10 +2095,22 @@ export function EditProfileScreen() {
         }
 
         const filledSrc = incomeSources.filter((s) => s.source);
-        if (filledSrc.length > 0) step4Payload.incomeSources = filledSrc.map((s, i) => ({ ...s, sortOrder: i }));
+        // Always send the array (including []) so deletes persist on the server.
+        step4Payload.incomeSources = filledSrc.map((s, i) => ({ ...s, sortOrder: i }));
         await updateStep4(profileId, step4Payload);
       } else if (step === 4) {
-        const makeRels = (items, category) => items.filter((r) => r.name).map((r, i) => ({ ...r, category, sortOrder: i }));
+        const makeRels = (items, category) => items.filter((r) => r.name).map((r, i) => ({
+          title: r.title || undefined,
+          name: r.name,
+          city: r.city || undefined,
+          mobile: r.mobile || undefined,
+          isDeceased: Boolean(r.isDeceased),
+          ...(category === 'CUSTOM' && r.customRelation ? { customRelation: r.customRelation } : {}),
+          // Occupation is only collected for parents & siblings — never persist for other relatives.
+          occupation: undefined,
+          category,
+          sortOrder: i,
+        }));
         const allRelatives = [
           ...makeRels(kakas, 'KAKA'), ...makeRels(mamas, 'MAMA'),
           ...makeRels(fuvas, 'FUVA'), ...makeRels(mavsas, 'MAVSA'),

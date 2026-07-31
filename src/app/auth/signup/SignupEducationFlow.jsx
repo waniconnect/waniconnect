@@ -132,7 +132,7 @@ export function validateEducationStage(stage, draft) {
   }
 }
 
-function EducationPill({ label, selected, onSelect }) {
+export function EducationPill({ label, selected, onSelect, className = '' }) {
   return (
     <button
       type="button"
@@ -142,24 +142,27 @@ function EducationPill({ label, selected, onSelect }) {
       className={`inline-flex items-center justify-center px-4 py-2.5 rounded-full border text-[15px] font-medium transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] focus-visible:ring-offset-2 ${
         selected
           ? 'border-[#6B1428] bg-[#6B1428]/10 text-[#6B1428]'
-          : 'border-[#DACDC1] bg-white text-[#1A1A1A] hover:border-[#6B1428]/40'
-      }`}
+          : 'border-[#DACDC1] bg-white text-[#1A1A1A] hover:border-[#6B1428]/40 dark:bg-muted dark:border-border dark:text-foreground'
+      } ${className}`.trim()}
     >
       {label}
     </button>
   );
 }
 
-function SearchableOptionList({
+export function SearchableOptionList({
   options,
   mostSelected = [],
   value,
   onChange,
   searchPlaceholder = 'Type to search',
   error,
+  inputClassName,
+  listClassName = 'max-h-[min(52vh,420px)]',
 }) {
   const [q, setQ] = useState('');
   const query = q.trim().toLowerCase();
+  const fieldCls = inputClassName || flowInputCls;
 
   const filtered = useMemo(() => {
     if (!query) return options;
@@ -199,17 +202,17 @@ function SearchableOptionList({
         role="radio"
         aria-checked={selected}
         onClick={() => onChange(val)}
-        className="w-full flex items-center gap-3 py-3.5 px-1 text-left border-b border-[#F0E8E0] last:border-0 active:bg-[#FFF9F5]"
+        className="w-full flex items-center gap-3 py-3.5 px-1 text-left border-b border-[#F0E8E0] dark:border-border last:border-0 active:bg-[#FFF9F5] dark:active:bg-muted"
       >
         <span
           className={`flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-            selected ? 'border-[#6B1428]' : 'border-[#DACDC1]'
+            selected ? 'border-[#6B1428]' : 'border-[#DACDC1] dark:border-border'
           }`}
           aria-hidden
         >
           {selected ? <span className="w-2.5 h-2.5 rounded-full bg-[#6B1428]" /> : null}
         </span>
-        <span className="text-[16px] text-[#1A1A1A] leading-snug truncate">{label}</span>
+        <span className="text-[16px] text-[#1A1A1A] dark:text-foreground leading-snug truncate">{label}</span>
       </button>
     );
   };
@@ -221,20 +224,20 @@ function SearchableOptionList({
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder={searchPlaceholder}
-        className={`${flowInputCls} ${error ? flowInputErrorCls : ''}`}
+        className={`${fieldCls} ${error ? flowInputErrorCls : ''}`}
         aria-label={searchPlaceholder}
       />
       {error ? <p className="text-[13px] text-[#DC2626]" role="alert">{error}</p> : null}
-      <div className="max-h-[min(52vh,420px)] overflow-y-auto -mx-1 px-1">
+      <div className={`${listClassName} overflow-y-auto -mx-1 px-1`}>
         {most.length > 0 ? (
           <div className="mb-2">
-            <p className="text-[13px] font-bold text-[#1A1A1A] mb-1">Most Selected</p>
+            <p className="text-[13px] font-bold text-[#1A1A1A] dark:text-foreground mb-1">Most Selected</p>
             {most.map(renderRow)}
           </div>
         ) : null}
         {rest.map(renderRow)}
         {filtered.length === 0 ? (
-          <p className="py-6 text-center text-[14px] text-[#6B5344]">No matches</p>
+          <p className="py-6 text-center text-[14px] text-[#6B5344] dark:text-muted-foreground">No matches</p>
         ) : null}
       </div>
     </div>

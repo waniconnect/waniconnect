@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Briefcase, Building2, CalendarDays, ChevronUp, GraduationCap, House, Monitor } from 'lucide-react';
+import { Briefcase, Building2, CalendarDays, ChevronUp, CircleDollarSign, GraduationCap, House, Monitor } from 'lucide-react';
 import { formatFullLocation } from '../../config/constants';
 import { SIGNUP_EMPLOYMENT_TYPE } from '../../config/employmentOptions';
 import { formatPackageDisplay } from '../../config/currencyOptions';
 import { sectionDomId } from './profileViewLayout';
+import { CandidateDetailsBody, hasCandidateDetails } from './ProfileCandidateDetailsCard';
 
 function cleanText(value) {
   if (!value) return null;
@@ -44,7 +45,7 @@ function formatWorkTypeLabel(raw) {
 }
 
 /**
- * Weekly off for profile scan.
+ * Weekly holiday for profile scan.
  * Prefer specific days when present (even if leaveDays is Custom).
  */
 function formatWeeklyOffLabel(profile) {
@@ -53,15 +54,44 @@ function formatWeeklyOffLabel(profile) {
     : [];
   if (custom.length > 0) {
     const short = custom.map((d) => (d.length > 3 ? d.slice(0, 3) : d));
-    if (short.length === 1) return `Off ${short[0]}`;
-    if (short.length === 2) return `Off ${short[0]} & ${short[1]}`;
-    return `Off ${short.join(', ')}`;
+    if (short.length === 1) return `Holiday - ${short[0]}`;
+    if (short.length === 2) return `Holiday - ${short[0]} & ${short[1]}`;
+    return `Holiday - ${short.join(', ')}`;
   }
   const leave = cleanText(profile?.leaveDays);
   if (!leave || leave === 'Custom') return null;
-  if (/rotating/i.test(leave)) return 'Rotating offs';
-  if (/no fixed/i.test(leave)) return 'No fixed off';
-  return leave;
+  if (/rotating/i.test(leave)) return 'Rotating holidays';
+  if (/no fixed/i.test(leave)) return 'No fixed holiday';
+  // e.g. "Saturday & Sunday" presets — keep readable, swap Off wording if present
+  return leave.replace(/\bOff\b/gi, 'Holiday');
+}
+
+/** Prefer city · last segment; clamp long free-text addresses for scan parity with education. */
+function shortAddress(raw) {
+  const t = cleanText(raw);
+  if (!t) return null;
+  if (t.length <= 42) return t;
+  const parts = t.split(',').map((s) => s.trim()).filter(Boolean);
+  if (parts.length >= 2) {
+    const head = parts[0];
+    const tail = parts[parts.length - 1];
+    const compact = `${head}, ${tail}`;
+    return compact.length <= 48 ? compact : `${compact.slice(0, 45)}…`;
+  }
+  return `${t.slice(0, 42)}…`;
+}
+
+function workLocationLine(emp) {
+  const cityLine = formatFullLocation({
+    city: emp?.workCity,
+    cityOther: emp?.workCityOther,
+    state: emp?.workState,
+    stateOther: emp?.workStateOther,
+    country: emp?.workCountry,
+    countryOther: emp?.workCountryOther,
+  });
+  if (cityLine) return cityLine;
+  return shortAddress(emp?.companyAddress);
 }
 
 /** Package display for career pill (₹ LPA or $ absolute). */
@@ -72,7 +102,6 @@ function incomeToPackageParts(annualIncome, currency) {
 function buildCareerItems(employments, businesses, profile) {
   const fallbackIncome = profile?.annualIncome;
   const fallbackCurrency = profile?.annualIncomeCurrency || 'INR';
-  // workCity is stored on employment but intentionally not shown on this card.
   const jobs = (Array.isArray(employments) ? employments : []).map((emp, index) => ({
     kind: 'job',
     key: emp?.id || `job-${index}`,
@@ -81,7 +110,7 @@ function buildCareerItems(employments, businesses, profile) {
     title: cleanText(emp?.designation) || 'Employee',
     company: cleanText(emp?.companyName) || 'Company not specified',
     sector: cleanText(emp?.employerType),
-    address: cleanText(emp?.companyAddress),
+    address: workLocationLine(emp),
     packageParts: incomeToPackageParts(
       emp?.annualIncome || fallbackIncome,
       emp?.annualIncomeCurrency || fallbackCurrency,
@@ -103,7 +132,7 @@ function buildCareerItems(employments, businesses, profile) {
       title: cleanText(b?.businessName) || 'Business',
       company: typeLabel,
       sector: SIGNUP_EMPLOYMENT_TYPE.BUSINESS,
-      address: cleanText(b?.businessAddress),
+      address: shortAddress(b?.businessAddress),
       packageParts: incomeToPackageParts(
         b?.annualTurnover || fallbackIncome,
         b?.annualTurnoverCurrency || fallbackCurrency,
@@ -118,43 +147,89 @@ function buildCareerItems(employments, businesses, profile) {
   });
 }
 
+function resolveIncomeSourceLabel(src) {
+  const source = cleanText(src?.source);
+  if (!source) return null;
+  if (source === 'Other') return cleanText(src?.sourceOther) || 'Other income';
+  return source;
+}
+
+function buildIncomeSourceItems(incomeSources) {
+  return (Array.isArray(incomeSources) ? incomeSources : [])
+    .slice()
+    .sort((a, b) => (Number(a?.sortOrder) || 0) - (Number(b?.sortOrder) || 0))
+    .map((src, index) => {
+      const title = resolveIncomeSourceLabel(src);
+      if (!title) return null;
+      const description = cleanText(src?.source) === 'Other'
+        ? null
+        : cleanText(src?.sourceOther);
+      return {
+        key: src?.id || `income-${index}`,
+        title,
+        description,
+        packageParts: incomeToPackageParts(src?.amount, src?.amountCurrency || 'INR'),
+      };
+    })
+    .filter(Boolean);
+}
+
+function formatEducationLevelLabel(level) {
+  const raw = cleanText(level);
+  if (!raw) return null;
+  const short = {
+    Doctorate: 'Doctorate',
+    "Post graduate/Master's": "Master's",
+    "Graduate/Bachelor's": "Bachelor's",
+    'Diploma/Certifications': 'Diploma',
+    'Class XII': 'Class XII',
+    'Class X or below': 'Class X',
+  };
+  return short[raw] || raw;
+}
+
 function buildEducationItems(educations) {
   return (Array.isArray(educations) ? educations : [])
     .slice()
     .sort((a, b) => (Number(a?.sortOrder) || 0) - (Number(b?.sortOrder) || 0))
     .map((edu, index) => {
+      const level = resolveEducationOption(edu?.level, edu?.levelOther);
+      const degree = resolveEducationOption(edu?.degreeType, edu?.degreeTypeOther);
+      const field = cleanText(edu?.fieldOfStudy);
+      // Title = degree (or stream/field for school); field as quieter secondary
+      const title = degree || field || level || 'Qualification';
       const institution = cleanText(edu?.collegeName)
         || cleanText(edu?.universityName)
-        || 'Institute not specified';
-      const degree = [
-        resolveEducationOption(edu?.degreeType, edu?.degreeTypeOther),
-        cleanText(edu?.fieldOfStudy),
-      ].filter(Boolean).join(', ')
-        || resolveEducationOption(edu?.level, edu?.levelOther)
         || null;
-      const year = cleanText(edu?.passingYear);
-      const loc = educationLocation(edu);
-      const metaParts = [year, loc].filter(Boolean);
+      const location = educationLocation(edu);
+      // One quiet meta line: institution · location (like career address)
+      const meta = [institution, location].filter(Boolean).join(' · ') || null;
       return {
         key: edu?.id || `edu-${index}`,
-        title: institution,
-        subtitle: degree,
-        meta: metaParts.length ? metaParts.join(' · ') : null,
-        level: resolveEducationOption(edu?.level, edu?.levelOther),
+        levelLabel: formatEducationLevelLabel(level),
+        title,
+        subtitle: degree && field ? field : null,
+        meta,
       };
     });
 }
 
-function ShowMoreToggle({ hiddenCount, expanded, onExpand, onCollapse }) {
+function ExpandToggle({
+  hiddenCount,
+  expanded,
+  onExpand,
+  onCollapse,
+  moreLabel,
+}) {
   if (hiddenCount <= 0) return null;
   if (!expanded) {
     return (
       <button
         type="button"
         onClick={onExpand}
-        className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-sm"
+        className="mt-1.5 inline-flex items-center text-[13px] font-semibold text-[#6B1428] dark:text-[#E8D5A3] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-sm"
       >
-        {`Show ${hiddenCount} more`}
+        {moreLabel || `+${hiddenCount} more`}
       </button>
     );
   }
@@ -162,7 +237,7 @@ function ShowMoreToggle({ hiddenCount, expanded, onExpand, onCollapse }) {
     <button
       type="button"
       onClick={onCollapse}
-      className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-[#6B5344] dark:text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-sm"
+      className="mt-1.5 inline-flex items-center gap-1 text-[13px] font-semibold text-[#6B5344] dark:text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-sm"
     >
       <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
       Show less
@@ -210,7 +285,7 @@ function WorkRhythmChips({ workTypeLabel, weeklyOffLabel }) {
   if (!workTypeLabel && !weeklyOffLabel) return null;
   const TypeIcon = workTypeIcon(workTypeLabel);
   return (
-    <div className="flex flex-wrap items-center gap-2 mt-2 mb-3" data-work-rhythm="chips">
+    <div className="flex flex-wrap items-center gap-2 mt-1.5 mb-2" data-work-rhythm="chips">
       <WorkRhythmChip icon={TypeIcon} label={workTypeLabel} />
       <WorkRhythmChip icon={CalendarDays} label={weeklyOffLabel} />
     </div>
@@ -259,62 +334,114 @@ function CareerRow({ item, isLast }) {
           <img
             src={item.logoUrl}
             alt=""
-            width={40}
-            height={40}
-            className="mt-0.5 h-10 w-10 rounded-lg object-contain bg-white border border-[#E8DDD4] dark:border-border"
+            width={36}
+            height={36}
+            className="mt-0.5 h-9 w-9 rounded-lg object-contain bg-white border border-[#E8DDD4] dark:border-border"
           />
         ) : (
-          <span className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-lg bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3] border border-[#E8DDD4] dark:border-border">
-            <Icon className="w-5 h-5" aria-hidden="true" />
+          <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3] border border-[#E8DDD4] dark:border-border">
+            <Icon className="w-4 h-4" aria-hidden="true" />
           </span>
         )}
         {!isLast ? (
           <span className="w-px flex-1 min-h-[1.25rem] bg-[#E8DDD4] dark:bg-elevated mt-1" aria-hidden="true" />
         ) : null}
       </div>
-      <div className={`min-w-0 flex-1 ${isLast ? 'pb-0' : 'pb-5'}`}>
-        <div className="flex items-start justify-between gap-3">
+      <div className={`min-w-0 flex-1 ${isLast ? 'pb-0' : 'pb-3.5'}`}>
+        <div className="flex items-start justify-between gap-2.5">
           <div className="min-w-0 flex-1">
-            <p className="text-[17px] font-semibold text-foreground leading-tight">
+            <p className="text-[1.05rem] sm:text-[1.1rem] font-semibold leading-snug tracking-tight text-foreground">
               {item.title}
             </p>
             {item.company ? (
-              <p className="text-[15px] font-medium text-foreground/85 dark:text-foreground/90 leading-tight">
+              <p className="text-[13px] font-medium text-[#4A0D1C]/80 dark:text-foreground/80 leading-snug mt-0.5">
                 {item.company}
               </p>
             ) : null}
             {item.address ? (
-              <p className="text-sm text-[#6B5344] dark:text-muted-foreground mt-1 leading-snug">
+              <p className="text-[13px] font-medium text-[#9CA3AF] mt-0.5 leading-snug line-clamp-1">
                 {item.address}
               </p>
             ) : null}
           </div>
-          <LpaPill parts={item.packageParts} />
+          <LpaPill parts={item.packageParts} className="flex-shrink-0" />
         </div>
       </div>
     </li>
   );
 }
 
-function EducationRow({ item, isLast }) {
+/**
+ * Additional income — source title + package pill (same LPA language as career).
+ */
+function IncomeSourceRow({ item, isLast }) {
   return (
     <li className="relative flex gap-3 min-w-0">
       <div className="flex flex-col items-center flex-shrink-0">
         <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3] border border-[#E8DDD4] dark:border-border">
-          <GraduationCap className="w-4 h-4" aria-hidden="true" />
+          <CircleDollarSign className="w-4 h-4" aria-hidden="true" />
         </span>
         {!isLast ? (
           <span className="w-px flex-1 min-h-[1.25rem] bg-[#E8DDD4] dark:bg-elevated mt-1" aria-hidden="true" />
         ) : null}
       </div>
-      <div className={`min-w-0 flex-1 ${isLast ? 'pb-0' : 'pb-5'}`}>
-        <p className="text-base font-semibold text-foreground leading-snug">{item.title}</p>
-        {item.subtitle ? (
-          <p className="text-sm text-muted-foreground mt-0.5">{item.subtitle}</p>
-        ) : null}
-        {item.meta ? (
-          <p className="text-sm text-[#9CA3AF] mt-0.5">{item.meta}</p>
-        ) : null}
+      <div className={`min-w-0 flex-1 ${isLast ? 'pb-0' : 'pb-3.5'}`}>
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="min-w-0 flex-1">
+            <p className="text-[1.05rem] sm:text-[1.1rem] font-semibold leading-snug tracking-tight text-foreground">
+              {item.title}
+            </p>
+            {item.description ? (
+              <p className="text-[13px] font-medium text-[#4A0D1C]/80 dark:text-foreground/80 leading-snug mt-0.5">
+                {item.description}
+              </p>
+            ) : null}
+          </div>
+          <LpaPill parts={item.packageParts} className="flex-shrink-0" />
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/**
+ * Education entry — same scaffold as Career:
+ *   Level eyebrow full-bleed (aligned with sector)
+ *   Then icon row: Degree → specialization → institution · location
+ * Quieter type so location doesn’t overcrowding the card.
+ */
+function EducationEntry({ item, isLast }) {
+  return (
+    <li className={`list-none ${isLast ? '' : 'mb-3'}`}>
+      {item.levelLabel ? (
+        <div className="mb-1.5">
+          <SectorEyebrow label={item.levelLabel} />
+        </div>
+      ) : null}
+      <div className="flex gap-3 min-w-0">
+        <div className="flex flex-col items-center flex-shrink-0">
+          <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3] border border-[#E8DDD4] dark:border-border">
+            <GraduationCap className="w-4 h-4" aria-hidden="true" />
+          </span>
+          {!isLast ? (
+            <span className="w-px flex-1 min-h-[0.75rem] bg-[#E8DDD4] dark:bg-elevated mt-1" aria-hidden="true" />
+          ) : null}
+        </div>
+        <div className="min-w-0 flex-1 pt-0.5">
+          <p className="text-[1.05rem] sm:text-[1.1rem] font-semibold leading-snug tracking-tight text-foreground">
+            {item.title}
+          </p>
+          {item.subtitle ? (
+            <p className="text-[13px] font-medium text-[#4A0D1C]/80 dark:text-foreground/80 leading-snug mt-0.5">
+              {item.subtitle}
+            </p>
+          ) : null}
+          {item.meta ? (
+            <p className="text-[13px] font-medium text-[#9CA3AF] leading-snug mt-0.5">
+              {item.meta}
+            </p>
+          ) : null}
+        </div>
       </div>
     </li>
   );
@@ -330,12 +457,12 @@ function EmploymentStatusBlock({ profile }) {
         : null,
     ].filter(Boolean);
     return (
-      <div className="mt-4">
+      <div>
         <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#6B1428] dark:text-[#E8D5A3] leading-none">
           Student
         </p>
         {details.length > 0 ? (
-          <p className="text-sm text-muted-foreground">{details.join(' · ')}</p>
+          <p className="text-sm text-muted-foreground mt-1">{details.join(' · ')}</p>
         ) : null}
       </div>
     );
@@ -343,12 +470,12 @@ function EmploymentStatusBlock({ profile }) {
   if (status === 'Not Working') {
     const reason = cleanText(profile?.notWorkingReason);
     return (
-      <div className="mt-4">
+      <div>
         <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#6B1428] dark:text-[#E8D5A3] leading-none">
           Not working
         </p>
         {reason ? (
-          <p className="text-sm text-muted-foreground">{reason}</p>
+          <p className="text-sm text-muted-foreground mt-1">{reason}</p>
         ) : null}
       </div>
     );
@@ -357,26 +484,39 @@ function EmploymentStatusBlock({ profile }) {
 }
 
 /**
- * Inline LinkedIn/Tal-style Career + Education card for Profile View.
+ * Inline About {firstName} card for Profile View.
  *
  * Hierarchy:
- *   Sector (uppercase header, replaces static CAREER)
- *   Work rhythm once (Remote · Off Sat & Sun) — profile-level
- *   Per job: Title + LPA right → Company → Address → status
- *   Education block unchanged
+ *   Candidate: Birth → Personal (gotra, height, diet…)
+ *   Then Career / Other income / Education
  */
 export function ProfileCareerEducationCard({
   profile,
   initialVisible = 1,
   className = '',
+  isOwnProfile = false,
+  onAddEducation = null,
+  onAddIncome = null,
+  onOpenAstro = null,
+  showAstroLink = false,
 }) {
+  const firstName = cleanText(profile?.candidateFirstName)
+    || cleanText(String(profile?.candidateFullName || '').split(/\s+/)[0])
+    || null;
+  const cardTitle = firstName ? `About ${firstName}` : 'About';
   const careerItems = useMemo(
     () => buildCareerItems(profile?.employments, profile?.businesses, profile),
     [profile],
   );
+  // Product rule: one job/business only on profile display
+  const primaryCareer = careerItems.slice(0, 1);
   const educationItems = useMemo(
     () => buildEducationItems(profile?.educations),
     [profile?.educations],
+  );
+  const incomeItems = useMemo(
+    () => buildIncomeSourceItems(profile?.incomeSources),
+    [profile?.incomeSources],
   );
 
   const workTypeLabel = formatWorkTypeLabel(profile?.workType);
@@ -389,85 +529,184 @@ export function ProfileCareerEducationCard({
   }, [careerItems]);
 
   const status = cleanText(profile?.employmentStatus);
-  const showStatusBlock = careerItems.length === 0
+  const showStatusBlock = primaryCareer.length === 0
     && (status === 'Student' || status === 'Not Working');
 
-  const [careerExpanded, setCareerExpanded] = useState(false);
   const [educationExpanded, setEducationExpanded] = useState(false);
 
-  if (!careerItems.length && !educationItems.length && !showStatusBlock) return null;
+  const showCandidate = hasCandidateDetails(profile);
 
-  const visibleCareer = careerExpanded
-    ? careerItems
-    : careerItems.slice(0, initialVisible);
-  const careerHidden = Math.max(0, careerItems.length - initialVisible);
+  const showAddEducation = Boolean(
+    isOwnProfile
+    && typeof onAddEducation === 'function'
+    && educationItems.length === 0
+    && (primaryCareer.length > 0 || showStatusBlock || showCandidate),
+  );
+
+  const showAddIncome = Boolean(
+    isOwnProfile
+    && typeof onAddIncome === 'function'
+    && incomeItems.length === 0
+    && primaryCareer.length > 0,
+  );
+
+  const hasCareerContent = Boolean(
+    primaryCareer.length
+    || educationItems.length
+    || incomeItems.length
+    || showStatusBlock
+    || showAddEducation
+    || showAddIncome,
+  );
+
+  if (!showCandidate && !hasCareerContent) {
+    return null;
+  }
 
   const visibleEducation = educationExpanded
     ? educationItems
     : educationItems.slice(0, initialVisible);
   const educationHidden = Math.max(0, educationItems.length - initialVisible);
 
-  const hasCareerBlock = careerItems.length > 0 || showStatusBlock;
+  const hasCareerBlock = primaryCareer.length > 0 || showStatusBlock;
+  const hasIncomeBlock = incomeItems.length > 0;
+  const moreEduLabel = educationHidden === 1
+    ? '+1 more qualification'
+    : `+${educationHidden} more qualifications`;
+
+  const careerStartsWithDivider = showCandidate;
 
   return (
     <section
       id={sectionDomId('career')}
       data-profile-section="career"
-      data-profile-story-shell="career-education"
-      className={`rounded-[28px] border border-[#E8DDD4] dark:border-border bg-card p-5 shadow-[0px_2px_12px_rgba(107,20,40,0.04)] ${className}`.trim()}
+      data-profile-story-shell="about-career"
+      data-story-prompt="candidate-details"
+      className={`rounded-[28px] border border-[#E8DDD4] dark:border-[#3F3F3F] bg-[#FDF8F3] dark:bg-[#1A1A1A] p-5 sm:p-6 shadow-[0px_2px_16px_rgba(107,20,40,0.05)] ${className}`.trim()}
     >
-      <h3 className="text-xl font-semibold text-foreground leading-tight">
-        Career and Education
-      </h3>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9CA3AF] mb-2">
+        {cardTitle}
+      </p>
 
-      {showStatusBlock ? <EmploymentStatusBlock profile={profile} /> : null}
+      {showCandidate ? (
+        <CandidateDetailsBody
+          profile={profile}
+          firstSection
+          showAstroLink={showAstroLink}
+          onOpenAstro={onOpenAstro}
+        />
+      ) : null}
 
-      {careerItems.length > 0 ? (
-        <div className="mt-4">
+      {showStatusBlock ? (
+        <div className={careerStartsWithDivider ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-3'}>
+          <EmploymentStatusBlock profile={profile} />
+        </div>
+      ) : null}
+
+      {primaryCareer.length > 0 ? (
+        <div className={careerStartsWithDivider || showStatusBlock ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-3'}>
           <SectorEyebrow label={sectorHeader || 'Career'} />
           {(workTypeLabel || weeklyOffLabel) ? (
             <WorkRhythmChips workTypeLabel={workTypeLabel} weeklyOffLabel={weeklyOffLabel} />
           ) : (
-            <div className="mb-3" />
+            <div className="mb-2" />
           )}
           <ul className="list-none m-0 p-0">
-            {visibleCareer.map((item, i) => (
+            {primaryCareer.map((item) => (
               <CareerRow
                 key={item.key}
                 item={item}
-                isLast={i === visibleCareer.length - 1 && !(careerHidden > 0 && !careerExpanded)}
+                isLast
               />
             ))}
           </ul>
-          <ShowMoreToggle
-            hiddenCount={careerHidden}
-            expanded={careerExpanded}
-            onExpand={() => setCareerExpanded(true)}
-            onCollapse={() => setCareerExpanded(false)}
-          />
+        </div>
+      ) : null}
+
+      {hasIncomeBlock ? (
+        <div
+          className={(showCandidate || hasCareerBlock) ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-3'}
+          data-other-income-block=""
+        >
+          <SectorEyebrow label="Other income" />
+          <div className="mb-2" />
+          <ul className="list-none m-0 p-0">
+            {incomeItems.map((item, i) => (
+              <IncomeSourceRow
+                key={item.key}
+                item={item}
+                isLast={i === incomeItems.length - 1}
+              />
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {showAddIncome ? (
+        <div className={(showCandidate || hasCareerBlock) ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-3'}>
+          <button
+            type="button"
+            onClick={onAddIncome}
+            className="w-full flex items-center gap-3 rounded-2xl border border-dashed border-[#E8DDD4] dark:border-border bg-[#FDF8F3]/60 dark:bg-muted/40 px-3 py-3 text-left hover:border-[#6B1428]/40 dark:hover:border-[#E8D5A3]/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
+          >
+            <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3] border border-[#E8DDD4] dark:border-border">
+              <CircleDollarSign className="w-4 h-4" aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[15px] font-semibold text-[#6B1428] dark:text-[#E8D5A3]">
+                Add other income
+              </span>
+              <span className="block text-[13px] text-[#6B5344] dark:text-muted-foreground mt-0.5">
+                Rental, investments, farming, etc.
+              </span>
+            </span>
+          </button>
         </div>
       ) : null}
 
       {educationItems.length > 0 ? (
-        <div className={hasCareerBlock ? 'mt-6' : 'mt-4'}>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#9CA3AF] mb-3">
-            Education
-          </p>
+        <div
+          className={(showCandidate || hasCareerBlock || hasIncomeBlock || showAddIncome) ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-3'}
+          data-education-block=""
+        >
           <ul className="list-none m-0 p-0">
             {visibleEducation.map((item, i) => (
-              <EducationRow
+              <EducationEntry
                 key={item.key}
                 item={item}
                 isLast={i === visibleEducation.length - 1 && !(educationHidden > 0 && !educationExpanded)}
               />
             ))}
           </ul>
-          <ShowMoreToggle
+          <ExpandToggle
             hiddenCount={educationHidden}
             expanded={educationExpanded}
+            moreLabel={moreEduLabel}
             onExpand={() => setEducationExpanded(true)}
             onCollapse={() => setEducationExpanded(false)}
           />
+        </div>
+      ) : null}
+
+      {showAddEducation ? (
+        <div className={(showCandidate || hasCareerBlock || hasIncomeBlock || showAddIncome) ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-3'}>
+          <button
+            type="button"
+            onClick={onAddEducation}
+            className="w-full flex items-center gap-3 rounded-2xl border border-dashed border-[#E8DDD4] dark:border-border bg-[#FDF8F3]/60 dark:bg-muted/40 px-3 py-3 text-left hover:border-[#6B1428]/40 dark:hover:border-[#E8D5A3]/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
+          >
+            <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3] border border-[#E8DDD4] dark:border-border">
+              <GraduationCap className="w-4 h-4" aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[15px] font-semibold text-[#6B1428] dark:text-[#E8D5A3]">
+                Add education
+              </span>
+              <span className="block text-[13px] text-[#6B5344] dark:text-muted-foreground mt-0.5">
+                Degree, college and location
+              </span>
+            </span>
+          </button>
         </div>
       ) : null}
     </section>

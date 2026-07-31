@@ -109,7 +109,13 @@ export function estimateWhatsLeftMinutes(items) {
 }
 
 export function educationSummary(edu) {
-  const bits = [edu.level, edu.degreeType || edu.fieldOfStudy, edu.collegeName, edu.passingYear].filter(Boolean);
+  const degree = edu.degreeType === 'Other' && edu.degreeTypeOther
+    ? edu.degreeTypeOther
+    : edu.degreeType;
+  const field = edu.fieldOfStudy === 'Other' && edu.fieldOfStudyOther
+    ? edu.fieldOfStudyOther
+    : edu.fieldOfStudy;
+  const bits = [edu.level, degree || field, edu.collegeName].filter(Boolean);
   return bits.length ? bits.join(' · ') : 'Tap to add education';
 }
 
@@ -119,9 +125,12 @@ export function employmentSummary(emp) {
 }
 
 export function incomeSourceSummary(src) {
-  if (src.source) return src.source;
-  if (src.amount) return 'Income source added';
-  return 'Tap to add income source';
+  if (!src?.source && !src?.amount && !src?.sourceOther) return 'Tap to add income source';
+  const label = src.source === 'Other'
+    ? (src.sourceOther || 'Other')
+    : (src.source || 'Income');
+  const desc = src.source !== 'Other' && src.sourceOther ? src.sourceOther : null;
+  return desc ? `${label} · ${desc}` : label;
 }
 
 export function parseEditProfileSearch(search) {

@@ -1,9 +1,9 @@
 /**
- * Phase 2 — Tal-style story prompts for About + Candidate details + Preferences.
+ * Phase 2 — Tal-style story prompts for About + Preferences.
+ * Candidate birth/lineage/appearance lives in the About & Career card.
  */
 
 import { useState } from 'react';
-import { ProfileCandidateDetailsCard } from './ProfileCandidateDetailsCard';
 import { ProfilePreferenceMatchTeaser } from './ProfilePreferenceMatchSection';
 import { sectionDomId } from './profileViewLayout';
 
@@ -169,33 +169,10 @@ export function ProfileStoryDetailsAndPrefs({
   lookingForItems,
   preferenceMatchSummary = null,
   isOwnProfile = false,
-  birthName,
-  dateOfBirth,
-  birthTime,
-  birthPlace,
-  gotra,
-  kuldevi,
-  bloodGroup,
-  height,
-  complexion,
-  onOpenAstro,
   onJumpToPreferences,
 }) {
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
-      <ProfileCandidateDetailsCard
-        birthName={birthName}
-        dateOfBirth={dateOfBirth}
-        birthTime={birthTime}
-        birthPlace={birthPlace}
-        gotra={gotra}
-        kuldevi={kuldevi}
-        bloodGroup={bloodGroup}
-        height={height}
-        complexion={complexion}
-        showAstroLink={!isOwnProfile}
-        onOpenAstro={onOpenAstro}
-      />
       {!isOwnProfile ? (
         <ProfilePreferenceMatchTeaser
           summary={preferenceMatchSummary}

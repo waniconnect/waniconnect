@@ -21,10 +21,11 @@ export const PROFILE_VIEW_INVENTORY_FILES = [
   'ProfileDossierTabBar.jsx',
   'ProfileCompatibilityHub.jsx',
   'ProfileCandidateDetailsCard.jsx',
+  'ProfileFamilyCard.jsx',
+  'ProfileCareerEducationCard.jsx',
   'ProfilePreferenceMatchSection.jsx',
   'ProfileStoryPrompts.jsx',
   'ProfileGlanceStrip.jsx',
-  'ProfileCareerEducationCard.jsx',
   'ProfileInsightCards.jsx',
   'ProfileTrustShare.jsx',
   'ProfileNextMatchBar.jsx',
@@ -252,9 +253,9 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
   {
     id: 'shell.careerTimeline',
     section: 'career',
-    label: 'Career and Education card (inline)',
-    tokens: ['ProfileCareerEducationCard', 'data-profile-story-shell="career-education"', 'Show'],
-    files: ['ProfileViewScreen.jsx', 'ProfileCareerEducationCard.jsx'],
+    label: 'About & Career card (inline)',
+    tokens: ['ProfileCareerEducationCard', 'data-profile-story-shell="about-career"', 'About ', 'Show'],
+    files: ['ProfileViewScreen.jsx', 'ProfileCareerEducationCard.jsx', 'ProfileCandidateDetailsCard.jsx'],
   },
   {
     id: 'shell.insightCards',
@@ -302,19 +303,19 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
   },
   {
     id: 'stats.diet',
-    section: 'lifestyle',
+    section: 'career',
     label: 'Diet',
     sources: ['diet'],
-    tokens: ["label: 'Diet'", 'profile.diet'],
-    files: ['ProfileViewScreen.jsx'],
+    tokens: ["label: 'Diet'", 'Diet', 'profile.diet'],
+    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileCareerEducationCard.jsx'],
   },
   {
     id: 'stats.complexion',
-    section: 'lifestyle',
+    section: 'career',
     label: 'Complexion',
     sources: ['complexion'],
     tokens: ['Complexion', 'profile.complexion', 'complexion'],
-    files: ['ProfileViewScreen.jsx', 'ProfileCandidateDetailsCard.jsx'],
+    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileCareerEducationCard.jsx'],
   },
   {
     id: 'stats.bloodGroup',
@@ -558,7 +559,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     section: 'career',
     label: 'Weekly Off',
     sources: ['leaveDays', 'leaveDaysCustom'],
-    tokens: ['leaveDays', 'formatWeeklyOffLabel', 'WorkRhythmChips'],
+    tokens: ['leaveDays', 'formatWeeklyOffLabel', 'WorkRhythmChips', 'Holiday'],
     files: ['ProfileCareerEducationCard.jsx'],
   },
   {
@@ -636,9 +637,14 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     id: 'career.incomeSources',
     section: 'career',
     label: 'Income Sources',
-    sources: ['incomeSources[].source', 'incomeSources[].sourceOther', 'incomeSources[].amount'],
-    tokens: ['incomeSources'],
-    files: ['ProfileViewScreen.jsx'],
+    sources: [
+      'incomeSources[].source',
+      'incomeSources[].sourceOther',
+      'incomeSources[].amount',
+      'incomeSources[].amountCurrency',
+    ],
+    tokens: ['incomeSources', 'Other income', 'LpaPill'],
+    files: ['ProfileCareerEducationCard.jsx'],
   },
   {
     id: 'career.educations',
@@ -649,11 +655,8 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
       'educations[].degreeTypeOther',
       'educations[].fieldOfStudy',
       'educations[].level',
-      'educations[].levelOther',
       'educations[].collegeName',
       'educations[].collegeCity*',
-      'educations[].universityName',
-      'educations[].passingYear',
     ],
     tokens: [
       'Education',
@@ -661,8 +664,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
       'degreeType',
       'fieldOfStudy',
       'collegeName',
-      'universityName',
-      'passingYear',
+      'institution',
     ],
     files: ['ProfileCareerEducationCard.jsx'],
   },
@@ -674,7 +676,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     label: 'Date of Birth',
     sources: ['candidateDateOfBirth'],
     tokens: ['Date of Birth', 'candidateDateOfBirth'],
-    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileViewScreen.jsx'],
+    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileCareerEducationCard.jsx', 'ProfileViewScreen.jsx'],
   },
   {
     id: 'about.birth.name',
@@ -682,7 +684,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     label: 'Birth Name',
     sources: ['birthName'],
     tokens: ['Birth Name', 'profile.birthName'],
-    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileViewScreen.jsx'],
+    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileCareerEducationCard.jsx', 'ProfileViewScreen.jsx'],
   },
   {
     id: 'about.birth.time',
@@ -690,7 +692,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     label: 'Time of Birth',
     sources: ['birthTime'],
     tokens: ['Time of Birth', 'profile.birthTime'],
-    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileViewScreen.jsx'],
+    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileCareerEducationCard.jsx', 'ProfileViewScreen.jsx'],
   },
   {
     id: 'about.birth.place',
@@ -698,7 +700,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     label: 'Place of Birth',
     sources: ['birthPlace'],
     tokens: ['Place of Birth', 'profile.birthPlace'],
-    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileViewScreen.jsx'],
+    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileCareerEducationCard.jsx', 'ProfileViewScreen.jsx'],
   },
   {
     id: 'about.lineage.gotra',
@@ -706,7 +708,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     label: 'Gotra',
     sources: ['gotra', 'gotraOther'],
     tokens: ['Gotra & Kuldevi', "label=\"Gotra\"", 'Gotra', 'profile.gotra'],
-    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileViewScreen.jsx'],
+    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileCareerEducationCard.jsx', 'ProfileViewScreen.jsx'],
   },
   {
     id: 'about.lineage.kuldevi',
@@ -714,7 +716,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     label: 'Kuldevi',
     sources: ['kuldevi'],
     tokens: ["label=\"Kuldevi\"", 'Kuldevi', 'profile.kuldevi'],
-    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileViewScreen.jsx'],
+    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileCareerEducationCard.jsx', 'ProfileViewScreen.jsx'],
   },
 
   // â”€â”€ Lifestyle â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -790,6 +792,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
       'fatherCity',
       'fatherMobile',
     ],
+    files: ['ProfileFamilyCard.jsx', 'ProfileViewScreen.jsx'],
   },
   {
     id: 'family.mother',
@@ -805,6 +808,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
       'motherCity',
       'motherMobile',
     ],
+    files: ['ProfileFamilyCard.jsx', 'ProfileViewScreen.jsx'],
   },
   {
     id: 'family.paternalGrand',
@@ -850,7 +854,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
       'siblings[].isMarried',
       'siblings[].spouse*', 'siblings[].fil*',
     ],
-    tokens: ['Siblings', 'SiblingDetailsCards', 'derived.siblings'],
+    tokens: ['Siblings', 'ProfileFamilyCard', 'derived.siblings'],
     files: ['ProfileViewScreen.jsx', '../components/FamilyDetailsDisplay.jsx'],
   },
   {
@@ -878,7 +882,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
       'relatives[].title', 'relatives[].name', 'relatives[].isDeceased',
       'relatives[].occupation', 'relatives[].city', 'relatives[].mobile',
     ],
-    tokens: ['Relatives', 'RelativeDetailsCards', 'profile.relatives', 'KAKA', 'MAMA', 'FUVA', 'MAVSA'],
+    tokens: ['Relatives', 'ProfileFamilyCard', 'profile.relatives', 'KAKA', 'MAMA', 'FUVA', 'MAVSA'],
     files: ['ProfileViewScreen.jsx', '../components/FamilyDetailsDisplay.jsx'],
   },
   {

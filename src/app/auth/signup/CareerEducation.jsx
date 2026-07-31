@@ -26,6 +26,7 @@ import {
   EMPLOYEE_COUNT_OPTIONS,
   EXPECTED_COMPLETION_YEAR_OPTIONS,
   NOT_WORKING_REASON_OPTIONS,
+  INCOME_SOURCE_OPTIONS,
 } from '../../../config/constants';
 import { SignupSectionCard } from './SignupSectionCard';
 
@@ -627,32 +628,25 @@ export function SignupStep4({
                         <Select value={src.source} onValueChange={(v) => setIncomeSrc(idx, 'source', v)}>
                           <SelectTrigger><SelectValue placeholder="Select source" /></SelectTrigger>
                           <SelectContent>
-                            {[
-                              'Rental Income', 'Agricultural Land',
-                              'Stock / Mutual Funds', 'Fixed Deposit / Savings',
-                              'Freelance / Consulting', 'Part-time Job',
-                              'Pension / Provident Fund', 'Family Business',
-                              'Other',
-                            ].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                            {INCOME_SOURCE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
                           </SelectContent>
                         </Select>
-                        {src.source === 'Other' && (
-                          <input
-                            type="text"
-                            value={src.sourceOther || ''}
-                            onChange={(e) => setIncomeSrc(idx, 'sourceOther', e.target.value)}
-                            placeholder="Describe source"
-                            className={`${inputCls} mt-2`}
-                          />
-                        )}
+                        <input
+                          type="text"
+                          value={src.sourceOther || ''}
+                          onChange={(e) => setIncomeSrc(idx, 'sourceOther', e.target.value)}
+                          placeholder="Short description (optional)"
+                          maxLength={80}
+                          className={`${inputCls} mt-2`}
+                        />
                       </div>
                       <IncomeInput
-                        label="Annual Amount"
+                        mode="package"
+                        label="Annual package"
                         amount={src.amount}
                         currency={src.amountCurrency || 'INR'}
                         onAmountChange={(v) => setIncomeSrc(idx, 'amount', v)}
                         onCurrencyChange={(v) => setIncomeSrc(idx, 'amountCurrency', v)}
-                        placeholder="e.g. 120000"
                       />
                     </div>
                     <button
