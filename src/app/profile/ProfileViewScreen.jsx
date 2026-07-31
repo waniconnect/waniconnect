@@ -55,11 +55,12 @@ import { PROFILE_PWA_DOCK_BOTTOM, PROFILE_PWA_TAB_NAV_HEIGHT } from './profilePw
 import { ProfilePwaActionSheet } from './ProfilePwaActionSheet';
 import { ProfilePhotoLightbox } from './ProfilePhotoLightbox';
 import { ProfileCompactIdentityHeader } from './ProfileCompactIdentityHeader';
-import { ProfileStoryPromptStack } from './ProfileStoryPrompts';
+import { ProfileStoryPromptStack, ProfileStoryDetailsAndPrefs } from './ProfileStoryPrompts';
 import { ProfileGlanceStrip } from './ProfileGlanceStrip';
 import { ProfileNextMatchBar } from './ProfileNextMatchBar';
 import { ProfileDossierTabBar } from './ProfileDossierTabBar';
-import { ProfileCareerEducationContent } from './ProfileCareerEducationContent';
+import { ProfileCareerEducationCard } from './ProfileCareerEducationCard';
+import { ProfileCandidateDetailsCard } from './ProfileCandidateDetailsCard';
 import { ProfileCompatibilityHub } from './ProfileCompatibilityHub';
 import { ProfilePreferenceMatchSection } from './ProfilePreferenceMatchSection';
 import {
@@ -450,10 +451,6 @@ export function ProfileViewScreen() {
     if (!sectionId) return;
     if (isSheetSection(sectionId)) {
       setActiveDossierTab(isCompatibilityHubSection(sectionId) ? 'compatibility' : sectionId);
-      if (sectionId === 'career') {
-        setCareerSheetOpen(true);
-        return;
-      }
       if (sectionId === 'preferences') {
         setPreferencesSheetOpen(true);
         return;
@@ -506,7 +503,6 @@ export function ProfileViewScreen() {
   const [compatibilityHubOpen, setCompatibilityHubOpen] = useState(false);
   const [compatibilityHubTab, setCompatibilityHubTab] = useState('match');
   const [preferencesSheetOpen, setPreferencesSheetOpen] = useState(false);
-  const [careerSheetOpen, setCareerSheetOpen] = useState(false);
   const [familyGroupOpen, setFamilyGroupOpen] = useState({});
   const [hidden, setHidden] = useState(false);
   const [denied, setDenied] = useState(false);
@@ -632,10 +628,6 @@ export function ProfileViewScreen() {
     const sectionId = normalizeSectionHash(location.hash);
     if (!sectionId) return undefined;
     if (isSheetSection(sectionId)) {
-      if (sectionId === 'career') {
-        setCareerSheetOpen(true);
-        return undefined;
-      }
       if (sectionId === 'preferences') {
         setPreferencesSheetOpen(true);
         setActiveDossierTab('preferences');
@@ -1812,7 +1804,7 @@ export function ProfileViewScreen() {
                 title={t('profileView.atAGlance')}
                 ageLabel={displayOrPending(derived.age ? `${derived.age} yrs` : null)}
                 incomeLabel={isCompact ? displayOrPending(derived.incomePrimary) : null}
-                onJumpIncome={isCompact ? () => setCareerSheetOpen(true) : undefined}
+                onJumpIncome={isCompact ? () => jumpToSection('career') : undefined}
                 height={displayOrPending(cleanText(profile.height))}
                 preferencesValue={
                   !isOwnProfile && preferenceMatchData.summary.total > 0
@@ -1886,6 +1878,13 @@ export function ProfileViewScreen() {
                 <ProfileStoryPromptStack
                   aboutText={cleanText(profile.about)}
                   emptyBio={t('profileView.emptyBio')}
+                />
+              )}
+
+              {isCompact ? <ProfileCareerEducationCard profile={profile} /> : null}
+
+              {isCompact ? (
+                <ProfileStoryDetailsAndPrefs
                   lookingForItems={lookingForItems}
                   preferenceMatchSummary={preferenceMatchData.summary}
                   isOwnProfile={isOwnProfile}
@@ -1901,8 +1900,7 @@ export function ProfileViewScreen() {
                   onOpenAstro={() => jumpToSection('kundaliMilan')}
                   onJumpToPreferences={() => jumpToSection('preferences')}
                 />
-              )}
-
+              ) : null}
               <div className={`hidden lg:flex bg-card rounded-2xl p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none border ${shellBorder} flex-col gap-3`}>
                 {hidden ? (
                   <div className='flex items-center justify-center gap-2 rounded-xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted px-3 py-2.5'>
@@ -2226,33 +2224,6 @@ export function ProfileViewScreen() {
                     </p>
                   </div>
 
-                  <div className='flex flex-col gap-3'>
-                    <div className='rounded-2xl border border-[#E8D5A380] dark:border-border bg-[#FDF8F3]/80 dark:bg-muted p-4'>
-                      <p className='text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7A5C20] dark:text-[#C4A882] mb-3'>Birth</p>
-                      <div className='grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-4'>
-                        <InfoRow label='Date of Birth' value={profile.candidateDateOfBirth ? new Date(profile.candidateDateOfBirth).toLocaleDateString() : null} />
-                        <InfoRow label='Time of Birth' value={cleanText(profile.birthTime)} />
-                        <InfoRow label='Place of Birth' value={cleanText(profile.birthPlace)} />
-                        <InfoRow label='Birth Name' value={cleanText(profile.birthName)} />
-                      </div>
-                    </div>
-                    <div className='rounded-2xl border border-[#6B142825] dark:border-[#E8D5A340] bg-[#6B142808] dark:bg-[#E8D5A312] p-4'>
-                      <p className='text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6B1428] dark:text-[#E8D5A3] mb-3'>Gotra & Kuldevi</p>
-                      <div className='grid grid-cols-2 gap-x-5 gap-y-4'>
-                        <InfoRow label='Gotra' value={fmt(profile.gotra, profile.gotraOther)} />
-                        <InfoRow label='Kuldevi' value={fmt(profile.kuldevi, null)} />
-                      </div>
-                    </div>
-                    <div className='rounded-2xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted p-4'>
-                      <p className='text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9CA3AF] mb-3'>Physical</p>
-                      <div className='grid grid-cols-2 gap-x-5 gap-y-4'>
-                        <InfoRow label='Height' value={cleanText(profile.height)} />
-                        <InfoRow label='Blood Group' value={cleanText(profile.bloodGroup)} />
-                        <InfoRow label='Complexion' value={cleanText(profile.complexion)} />
-                      </div>
-                    </div>
-                  </div>
-
                   {derived.hobbies.length > 0 && (
                     <div>
                       <SectionHeading>Interests and Hobbies</SectionHeading>
@@ -2267,6 +2238,22 @@ export function ProfileViewScreen() {
                   )}
                 </div>
               </CollapsibleSection>
+              ) : null}
+
+              {!isCompact ? <ProfileCareerEducationCard profile={profile} /> : null}
+
+              {!isCompact ? (
+                <ProfileCandidateDetailsCard
+                  birthName={cleanText(profile.birthName)}
+                  dateOfBirth={profile.candidateDateOfBirth ? new Date(profile.candidateDateOfBirth).toLocaleDateString() : null}
+                  birthTime={cleanText(profile.birthTime)}
+                  birthPlace={cleanText(profile.birthPlace)}
+                  gotra={fmt(profile.gotra, profile.gotraOther)}
+                  kuldevi={fmt(profile.kuldevi, null)}
+                  bloodGroup={cleanText(profile.bloodGroup)}
+                  height={cleanText(profile.height)}
+                  complexion={cleanText(profile.complexion)}
+                />
               ) : null}
 
               <CollapsibleSection
@@ -2657,16 +2644,6 @@ export function ProfileViewScreen() {
           ]}
         />
       ) : null}
-
-      <ProfileBottomSheet
-        open={careerSheetOpen}
-        onClose={() => setCareerSheetOpen(false)}
-        title="Career and Education"
-        labelledBy="profile-career-sheet-title"
-        maxWidthClass="sm:max-w-lg"
-      >
-        <ProfileCareerEducationContent profile={profile} />
-      </ProfileBottomSheet>
 
       <ProfileBottomSheet
         open={compatibilityHubOpen}

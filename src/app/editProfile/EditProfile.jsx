@@ -33,11 +33,9 @@ import {
   degreesForLevel,
   isSchoolLevel,
   passingYearOptions,
-  EMPLOYMENT_STATUS_OPTIONS,
-  WORK_TYPE_OPTIONS,
-  EMPLOYER_TYPE_OPTIONS,
   INCOME_SOURCE_OPTIONS,
 } from '../../config/constants';
+import { EditEmploymentWorkSection } from './EditEmploymentWorkSection';
 import { GrandparentBlock } from '../components/GrandparentBlock';
 import { TitleSelect } from '../components/TitleSelect';
 import { LocationSelect } from '../components/LocationSelect';
@@ -46,7 +44,6 @@ import { BirthPlaceAutocomplete } from '../components/BirthPlaceAutocomplete';
 import { BirthTimeInput } from '../components/BirthTimeInput';
 import { IncomeInput } from '../components/IncomeInput';
 import { StoredPhoneInput } from '../components/PhoneInput';
-import CompanyAutocomplete from '../components/CompanyAutocomplete';
 import { DeceasedToggle, setDeceasedWithLateTitle } from '../components/DeceasedToggle';
 import { assignLocationPayload, emptyLocationFields } from '../utils/locationData';
 import {
@@ -81,7 +78,6 @@ import {
   partnerPreferencesDone,
   usePersistedTab,
   educationSummary,
-  employmentSummary,
   incomeSourceSummary,
   parseEditProfileSearch,
 } from './editProfileHelpers';
@@ -886,8 +882,6 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
     }
   }, [pendingTab, onConsumePendingTab, setActiveTab]);
   const setEdu = (i, k, v) => setEducations((p)  => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
-  const setEmp = (i, k, v) => setEmployments((p) => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
-  const setBiz = (i, k, v) => setBusinesses((p)  => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
   const setSrc = (i, k, v) => setIncomeSources((p) => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
 
   const sectionTabs = [
@@ -1048,191 +1042,14 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
       {activeTab === 'work' && (
       <div>
         <SectionHeader icon={Briefcase} title="Employment" />
-        <div className="mb-6">
-          <Label>Employment Status</Label>
-          <ButtonGroup options={[...EMPLOYMENT_STATUS_OPTIONS]} value={f.employmentStatus} onChange={(v) => set('employmentStatus', v)} />
-          <FieldHint>Choose the option that best describes your current situation.</FieldHint>
-        </div>
-        {(f.employmentStatus === 'Employed' || f.employmentStatus === 'Business Owner' || f.employmentStatus === 'Self-Employed') && (
-          <div className="space-y-5 mb-6">
-            <div><Label>Work Type</Label><ButtonGroup options={[...WORK_TYPE_OPTIONS]} value={f.workType} onChange={(v) => set('workType', v)} /></div>
-            <div>
-              <Label>Weekly Off Days</Label>
-              <div className="flex flex-wrap gap-2 mt-1">
-                {['Rotating / Variable','No Fixed Off'].map((opt) => (
-                  <button key={opt} type="button" onClick={() => { set('leaveDays', f.leaveDays === opt ? '' : opt); set('leaveDaysCustom', []); }} className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-all ${f.leaveDays === opt ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>{opt}</button>
-                ))}
-                <button type="button" onClick={() => { set('leaveDays', f.leaveDays === 'Custom' ? '' : 'Custom'); if (f.leaveDays === 'Custom') set('leaveDaysCustom', []); }} className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-all ${f.leaveDays === 'Custom' ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-muted border-dashed border-[#9CA3AF] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>Choose Specific Days</button>
-              </div>
-              {f.leaveDays === 'Custom' && (
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((day) => (
-                    <button key={day} type="button" onClick={() => { const days = Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : []; set('leaveDaysCustom', days.includes(day) ? days.filter((d) => d !== day) : [...days, day]); }} className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${(Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : []).includes(day) ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'}`}>{day}</button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-        {f.employmentStatus === 'Student' && (
-          <div className="space-y-4 mb-6">
-            <div><Label>Course / Programme</Label><input type="text" value={f.studentCourse} onChange={(e) => set('studentCourse', e.target.value)} placeholder="e.g. MBA at IIM Ahmedabad" className={inputCls} /></div>
-            <div><Label>Expected Completion Year</Label><input type="text" value={f.expectedYear} onChange={(e) => set('expectedYear', e.target.value)} placeholder="e.g. 2026" className={inputCls} /></div>
-            <div>
-              <Label>Current residence</Label>
-              <LocationSelect prefix="current" values={f} onChange={(field, value) => set(field, value)} placeholder="Where you live / study from" />
-            </div>
-          </div>
-        )}
-        {f.employmentStatus === 'Not Working' && (
-          <div className="mb-5 space-y-4">
-            <div><Label>Reason / Note</Label><input type="text" value={f.notWorkingReason} onChange={(e) => set('notWorkingReason', e.target.value)} placeholder="e.g. Sabbatical, Health reasons" className={inputCls} /></div>
-            <div>
-              <Label>Current residence</Label>
-              <LocationSelect prefix="current" values={f} onChange={(field, value) => set(field, value)} placeholder="Where you live" />
-            </div>
-          </div>
-        )}
-        {f.employmentStatus === 'Employed' && (
-          <div className="space-y-2">
-            {employments.map((emp, idx) => (
-              <CollapsibleFormSection
-                key={idx}
-                title={emp.isCurrent !== false ? 'Current job' : `Previous job ${idx}`}
-                summary={employmentSummary(emp)}
-                defaultOpen={idx === 0}
-                done={Boolean(emp.designation || emp.companyName)}
-              >
-              <div className="pt-3 space-y-4">
-                <div className="flex items-center justify-between mb-1">
-                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${emp.isCurrent ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#F3F4F6] dark:bg-muted text-[#9CA3AF]'}`}>{emp.isCurrent !== false ? 'Current' : 'Previous'}</span>
-                  {employments.length > 1 && <button type="button" onClick={() => setEmployments((p) => p.filter((_, j) => j !== idx))} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>}
-                </div>
-                <div className="space-y-4">
-                  <div><Label>Designation</Label><input type="text" value={emp.designation} onChange={(e) => setEmp(idx, 'designation', e.target.value)} placeholder="e.g. Software Engineer" className={inputCls} /></div>
-                  <div><Label>Employer Type</Label><Select value={emp.employerType} onValueChange={(v) => {
-                    setEmployments((p) => p.map((x, j) => {
-                      if (j !== idx) return x;
-                      const next = { ...x, employerType: v };
-                      if (v !== 'Private Sector' && v !== 'MNC') {
-                        next.companyDomain = '';
-                        next.companyLogoUrl = '';
-                      }
-                      return next;
-                    }));
-                  }}><SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select type" /></SelectTrigger><SelectContent>{EMPLOYER_TYPE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select></div>
-                  <div>
-                    <Label>Company Name</Label>
-                    {emp.employerType === 'Private Sector' || emp.employerType === 'MNC' ? (
-                      <CompanyAutocomplete
-                        value={emp.companyName || ''}
-                        domain={emp.companyDomain || ''}
-                        logoUrl={emp.companyLogoUrl || ''}
-                        placeholder="Type to search your company"
-                        onChange={(name, meta) => {
-                          setEmployments((p) => p.map((x, j) => (j === idx ? {
-                            ...x,
-                            companyName: name,
-                            companyDomain: meta?.domain || '',
-                            companyLogoUrl: meta?.logoUrl || '',
-                          } : x)));
-                        }}
-                      />
-                    ) : (
-                      <input type="text" value={emp.companyName} onChange={(e) => setEmp(idx, 'companyName', e.target.value)} placeholder="e.g. Amazon" className={inputCls} />
-                    )}
-                  </div>
-                  <div><Label>Company Address</Label><input type="text" value={emp.companyAddress} onChange={(e) => setEmp(idx, 'companyAddress', e.target.value)} placeholder="e.g. Electronic City" className={inputCls} /></div>
-                  <IncomeInput label="Annual Income" amount={emp.annualIncome} currency={emp.annualIncomeCurrency || 'INR'} onAmountChange={(v) => setEmp(idx, 'annualIncome', v)} onCurrencyChange={(v) => setEmp(idx, 'annualIncomeCurrency', v)} />
-                  <div className="col-span-2">
-                    {emp.isCurrent !== false ? (
-                      <WorkLocationWithSameResidence
-                        workType={f.workType}
-                        workSource={emp}
-                        workPrefix="work"
-                        currentSource={f}
-                        onWorkChange={(field, value) => setEmp(idx, field, value)}
-                        onCurrentChange={(field, value) => set(field, value)}
-                      />
-                    ) : (
-                      <>
-                        <Label>Work Location</Label>
-                        <LocationSelect prefix="work" values={emp} onChange={(field, value) => setEmp(idx, field, value)} />
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-              </CollapsibleFormSection>
-            ))}
-            <button type="button" onClick={() => setEmployments((p) => [...p, { ...EMPTY_EMPLOYMENT, isCurrent: false }])} className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-dashed border-[#E8D5A3] hover:bg-[#F5E6D3] min-h-[52px] rounded-2xl transition-colors"><Plus className="w-4 h-4" /> Add Previous Organisation</button>
-          </div>
-        )}
-        {f.employmentStatus === 'Business Owner' && (
-          <div className="space-y-3">
-            {businesses.map((biz, idx) => (
-              <div key={idx} className="relative border border-[#E5E7EB] dark:border-border rounded-2xl p-4 bg-[#FAFAFA] dark:bg-card">
-                <div className="flex items-center justify-between mb-4">
-                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${biz.isCurrent ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#F3F4F6] dark:bg-muted text-[#9CA3AF]'}`}>{biz.isCurrent ? 'Current' : `Previous ${idx}`}</span>
-                  {businesses.length > 1 && <button type="button" onClick={() => setBusinesses((p) => p.filter((_, j) => j !== idx))} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>}
-                </div>
-                <div className="space-y-4">
-                  <div><Label>Business Name</Label><input type="text" value={biz.businessName} onChange={(e) => setBiz(idx, 'businessName', e.target.value)} placeholder="e.g. Pooja Enterprises" className={inputCls} /></div>
-                  <div><Label>Business Address</Label><input type="text" value={biz.businessAddress} onChange={(e) => setBiz(idx, 'businessAddress', e.target.value)} placeholder="e.g. Cuff Parade, Mumbai" className={inputCls} /></div>
-                  <div>
-                    <Label>Business Type</Label>
-                    <Select value={biz.businessType} onValueChange={(v) => {
-                      setBiz(idx, 'businessType', v);
-                      if (v !== 'Other') setBiz(idx, 'businessTypeOther', '');
-                    }}>
-                      <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select type" /></SelectTrigger>
-                      <SelectContent>{['Trading / Retail','Manufacturing','Services','Technology / IT','Food & Restaurant','Real Estate','Healthcare','Education','Transport / Logistics','Other'].map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-                    </Select>
-                    {biz.businessType === 'Other' && (
-                      <input type="text" value={biz.businessTypeOther || ''} onChange={(event) => setBiz(idx, 'businessTypeOther', event.target.value)} placeholder="Please specify business type" className={`${inputCls} mt-2`} />
-                    )}
-                  </div>
-                  <div><Label>Nature of Business</Label><input type="text" value={biz.businessNature} onChange={(e) => setBiz(idx, 'businessNature', e.target.value)} placeholder="Brief description" className={inputCls} /></div>
-                  <IncomeInput label="Annual Turnover" amount={biz.annualTurnover} currency={biz.annualTurnoverCurrency || 'INR'} onAmountChange={(v) => setBiz(idx, 'annualTurnover', v)} onCurrencyChange={(v) => setBiz(idx, 'annualTurnoverCurrency', v)} placeholder="e.g. 2000000" />
-                  <div><Label>No. of Employees</Label><input type="text" inputMode="numeric" value={biz.employeeCount} onChange={(e) => setBiz(idx, 'employeeCount', e.target.value)} placeholder="e.g. 15" className={inputCls} /></div>
-                </div>
-              </div>
-            ))}
-            <button type="button" onClick={() => setBusinesses((p) => [...p, { ...EMPTY_BUSINESS, isCurrent: false }])} className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-dashed border-[#E8D5A3] hover:bg-[#F5E6D3] min-h-[52px] rounded-2xl transition-colors"><Plus className="w-4 h-4" /> Add Another Business</button>
-            <div className="rounded-xl border border-[#E5E7EB] dark:border-border p-4 bg-[#FAFAFA] dark:bg-card">
-              <WorkLocationWithSameResidence
-                workType={f.workType}
-                workSource={f}
-                workPrefix="work"
-                currentSource={f}
-                onWorkChange={(field, value) => set(field, value)}
-                onCurrentChange={(field, value) => set(field, value)}
-                label={isRemoteWorkType(f.workType) ? 'Works from (city)' : 'Business / Work Location'}
-                remoteHint="City you operate from when remote — not only the registered office."
-              />
-            </div>
-          </div>
-        )}
-        {f.employmentStatus === 'Self-Employed' && (
-          <div className="space-y-4 mb-6">
-            <div>
-              <Label>Profession / What do you do?</Label>
-              <input type="text" value={f.occupation} onChange={(e) => set('occupation', e.target.value)} placeholder="e.g. Freelance Designer, Consultant, Doctor" className={inputCls} />
-            </div>
-            <IncomeInput label="Annual Income" amount={f.annualIncome} currency={f.annualIncomeCurrency || 'INR'} onAmountChange={(v) => set('annualIncome', v)} onCurrencyChange={(v) => set('annualIncomeCurrency', v)} placeholder="e.g. 600000" />
-            <div>
-              <WorkLocationWithSameResidence
-                workType={f.workType}
-                workSource={f}
-                workPrefix="work"
-                currentSource={f}
-                onWorkChange={(field, value) => set(field, value)}
-                onCurrentChange={(field, value) => set(field, value)}
-                remoteHint="Your city while remote — not a client HQ abroad."
-              />
-            </div>
-          </div>
-        )}
+        <EditEmploymentWorkSection
+          f={f}
+          set={set}
+          employments={employments}
+          setEmployments={setEmployments}
+          businesses={businesses}
+          setBusinesses={setBusinesses}
+        />
       </div>
       )}
       {activeTab === 'income' && (
@@ -2279,20 +2096,93 @@ export function EditProfileScreen() {
         assignLocationPayload(step4Payload, 'current', f);
         const filledEdu = educations.filter((e) => e.level).slice(0, 3);
         step4Payload.educations = filledEdu.map((e, i) => ({ ...e, sortOrder: i }));
-        if (f.employmentStatus === 'Employed') {
+
+        // Normalize legacy Self-Employed → Business Owner when businesses are present
+        let employmentStatus = f.employmentStatus || '';
+        if (employmentStatus === 'Self-Employed') {
+          employmentStatus = 'Business Owner';
+          step4Payload.employmentStatus = 'Business Owner';
+        }
+
+        if (employmentStatus === 'Student' || employmentStatus === 'Not Working') {
+          step4Payload.employments = [];
+          step4Payload.businesses = [];
+          step4Payload.workType = undefined;
+          step4Payload.leaveDays = undefined;
+          step4Payload.leaveDaysCustom = undefined;
+          step4Payload.annualIncome = '';
+          step4Payload.occupation = '';
+          if (employmentStatus === 'Student') {
+            step4Payload.notWorkingReason = undefined;
+          }
+          if (employmentStatus === 'Not Working') {
+            step4Payload.studentCourse = undefined;
+            step4Payload.expectedYear = undefined;
+          }
+        } else if (employmentStatus === 'Employed') {
           const filledEmp = employments.filter((e) => e.designation || e.companyName);
+          step4Payload.employments = filledEmp.map((e, i) => ({
+            designation: e.designation || '',
+            employerType: e.employerType || '',
+            companyName: e.companyName || '',
+            companyDomain: e.companyDomain || '',
+            companyLogoUrl: e.companyLogoUrl || '',
+            companyAddress: e.companyAddress || '',
+            annualIncome: e.annualIncome || '',
+            annualIncomeCurrency: e.annualIncomeCurrency || 'INR',
+            workCity: e.workCity || '',
+            workCityOther: e.workCityOther || '',
+            workState: e.workState || '',
+            workStateOther: e.workStateOther || '',
+            workCountry: e.workCountry || '',
+            workCountryOther: e.workCountryOther || '',
+            isCurrent: e.isCurrent !== false,
+            sortOrder: i,
+          }));
+          step4Payload.businesses = [];
+          // Always persist work rhythm fields for employed (including empty custom days array)
+          step4Payload.leaveDaysCustom = Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : [];
           if (filledEmp.length > 0) {
-            step4Payload.employments = filledEmp.map((e, i) => ({ ...e, sortOrder: i }));
             const currentEmp = filledEmp.find((e) => e.isCurrent) || filledEmp[0];
             if (currentEmp && hasLocationCity(currentEmp, 'work')) {
               assignLocationPayload(step4Payload, 'work', currentEmp);
             }
+            if (currentEmp?.annualIncome) {
+              step4Payload.annualIncome = currentEmp.annualIncome;
+              step4Payload.annualIncomeCurrency = currentEmp.annualIncomeCurrency || 'INR';
+            }
+            if (currentEmp?.designation) {
+              step4Payload.occupation = currentEmp.designation;
+            }
+          }
+        } else if (employmentStatus === 'Business Owner') {
+          const filledBiz = businesses.filter((b) => b.businessName || b.businessNature);
+          step4Payload.businesses = filledBiz.map((b, i) => ({
+            businessName: b.businessName || '',
+            businessAddress: b.businessAddress || '',
+            businessType: b.businessType || '',
+            businessTypeOther: b.businessTypeOther || '',
+            businessNature: b.businessNature || '',
+            annualTurnover: b.annualTurnover || '',
+            annualTurnoverCurrency: b.annualTurnoverCurrency || 'INR',
+            employeeCount: b.employeeCount || '',
+            isCurrent: b.isCurrent !== false,
+            sortOrder: i,
+          }));
+          step4Payload.employments = [];
+          step4Payload.leaveDaysCustom = Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : [];
+          if (filledBiz.length > 0) {
+            const currentBiz = filledBiz.find((b) => b.isCurrent) || filledBiz[0];
+            if (currentBiz?.annualTurnover) {
+              step4Payload.annualIncome = currentBiz.annualTurnover;
+              step4Payload.annualIncomeCurrency = currentBiz.annualTurnoverCurrency || 'INR';
+            }
+            if (currentBiz?.businessNature) {
+              step4Payload.occupation = currentBiz.businessNature;
+            }
           }
         }
-        if (f.employmentStatus === 'Business Owner') {
-          const filledBiz = businesses.filter((b) => b.businessName);
-          if (filledBiz.length > 0) step4Payload.businesses = filledBiz.map((b, i) => ({ ...b, sortOrder: i }));
-        }
+
         const filledSrc = incomeSources.filter((s) => s.source);
         if (filledSrc.length > 0) step4Payload.incomeSources = filledSrc.map((s, i) => ({ ...s, sortOrder: i }));
         await updateStep4(profileId, step4Payload);

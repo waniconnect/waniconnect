@@ -3,16 +3,13 @@ import {
   SIGNUP_EMPLOYMENT_TYPE,
   SIGNUP_EMPLOYMENT_WORKING_TYPES,
   SIGNUP_EMPLOYMENT_NON_WORKING_TYPES,
-  LPA_SLIDER_MIN,
-  LPA_SLIDER_MAX,
-  LPA_SLIDER_STEP,
   isWorkingEmploymentType,
   usesCompanyLogoSearch,
   occupationsForType,
-  clampLpa,
-  formatLpaLabel,
 } from '../../../config/employmentOptions';
+import { currencyUsesLpa, parseAmountNumber } from '../../../config/currencyOptions';
 import CompanyAutocomplete from '../../components/CompanyAutocomplete';
+import { PackageIncomeField } from '../../components/PackageIncomeField';
 import { FlowField, flowInputCls, flowInputErrorCls } from './SignupFlowShell';
 
 export const EMP_STAGE = {
@@ -29,7 +26,8 @@ export function emptyEmploymentDraft() {
     companyName: '',
     companyDomain: '',
     companyLogoUrl: '',
-    packageLpa: 10,
+    packageCurrency: 'INR',
+    packageValue: '',
   };
 }
 
@@ -85,7 +83,7 @@ export function getEmploymentStageCopy(stage, draft) {
       }
       return { title: 'Organisation / department', subtitle: 'Enter where you work.' };
     case EMP_STAGE.PACKAGE:
-      return { title: "What's your annual package?", subtitle: 'Drag to select in LPA.' };
+      return { title: "What's your annual income?", subtitle: 'Choose currency, then enter amount.' };
     default:
       return { title: 'Employment', subtitle: '' };
   }
@@ -107,9 +105,17 @@ export function validateEmploymentStage(stage, draft) {
       }
       return null;
     case EMP_STAGE.PACKAGE: {
-      const lpa = Number(draft.packageLpa);
-      if (!Number.isFinite(lpa) || lpa < LPA_SLIDER_MIN) {
-        return { packageLpa: 'Please select your package.' };
+      const currency = draft.packageCurrency || 'INR';
+      const raw = draft.packageValue != null && draft.packageValue !== ''
+        ? draft.packageValue
+        : draft.packageLpa;
+      const n = parseAmountNumber(raw);
+      if (!Number.isFinite(n) || n <= 0) {
+        return {
+          packageValue: currencyUsesLpa(currency)
+            ? 'Please enter your package in LPA.'
+            : 'Please enter your annual package.',
+        };
       }
       return null;
     }
@@ -136,7 +142,7 @@ function EmploymentPill({ label, selected, onSelect }) {
   );
 }
 
-function ProfessionSearchList({ groups, value, onChange, error }) {
+export function ProfessionSearchList({ groups, value, onChange, error, inputClassName }) {
   const [q, setQ] = useState('');
   const query = q.trim().toLowerCase();
 
@@ -157,7 +163,7 @@ function ProfessionSearchList({ groups, value, onChange, error }) {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder="Type to search"
-        className={`${flowInputCls} ${error ? flowInputErrorCls : ''}`}
+        className={`${inputClassName || flowInputCls} ${error ? flowInputErrorCls : ''}`}
         aria-label="Search profession"
       />
       {error ? <p className="text-[13px] text-[#DC2626]" role="alert">{error}</p> : null}
@@ -306,28 +312,23 @@ export default function SignupEmploymentFlow({
   }
 
   if (stage === EMP_STAGE.PACKAGE) {
-    const lpa = clampLpa(draft.packageLpa);
+    const currency = draft.packageCurrency || 'INR';
+    const value = draft.packageValue != null && String(draft.packageValue) !== ''
+      ? String(draft.packageValue)
+      : (draft.packageLpa != null ? String(draft.packageLpa) : '');
     return (
-      <FlowField fieldKey="packageLpa" error={fieldErrors.packageLpa}>
-        <div className="space-y-5">
-          <p className="text-center text-[28px] font-bold text-[#1A1A1A] tabular-nums">
-            {formatLpaLabel(lpa)}
-          </p>
-          <input
-            type="range"
-            min={LPA_SLIDER_MIN}
-            max={LPA_SLIDER_MAX}
-            step={LPA_SLIDER_STEP}
-            value={lpa}
-            onChange={(e) => set({ packageLpa: clampLpa(e.target.value) })}
-            className="w-full accent-[#6B1428]"
-            aria-label="Annual package in LPA"
-          />
-          <div className="flex justify-between text-[12px] text-[#6B5344]">
-            <span>{LPA_SLIDER_MIN} LPA</span>
-            <span>{LPA_SLIDER_MAX}+ LPA</span>
-          </div>
-        </div>
+      <FlowField fieldKey="packageValue" error={fieldErrors.packageValue}>
+        <PackageIncomeField
+          currency={currency}
+          value={value}
+          variant="flow"
+          onCurrencyChange={(packageCurrency) => set({
+            packageCurrency,
+            packageValue: '',
+          })}
+          onValueChange={(packageValue) => set({ packageValue })}
+          error={fieldErrors.packageValue}
+        />
       </FlowField>
     );
   }

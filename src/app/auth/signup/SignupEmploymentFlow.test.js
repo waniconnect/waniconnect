@@ -44,12 +44,28 @@ describe('SignupEmploymentFlow helpers', () => {
       companyName: 'Please enter a company or organisation name.',
     });
     expect(
-      validateEmploymentStage(EMP_STAGE.PACKAGE, { ...emptyEmploymentDraft(), packageLpa: 0 }),
+      validateEmploymentStage(EMP_STAGE.PACKAGE, { ...emptyEmploymentDraft(), packageValue: '0' }),
     ).toEqual({
-      packageLpa: 'Please select your package.',
+      packageValue: 'Please enter your package in LPA.',
     });
     expect(
-      validateEmploymentStage(EMP_STAGE.PACKAGE, { ...emptyEmploymentDraft(), packageLpa: 10 }),
+      validateEmploymentStage(EMP_STAGE.PACKAGE, {
+        ...emptyEmploymentDraft(),
+        packageCurrency: 'USD',
+        packageValue: '',
+      }),
+    ).toEqual({
+      packageValue: 'Please enter your annual package.',
+    });
+    expect(
+      validateEmploymentStage(EMP_STAGE.PACKAGE, { ...emptyEmploymentDraft(), packageValue: '10' }),
+    ).toBeNull();
+    expect(
+      validateEmploymentStage(EMP_STAGE.PACKAGE, {
+        ...emptyEmploymentDraft(),
+        packageCurrency: 'USD',
+        packageValue: '120000',
+      }),
     ).toBeNull();
   });
 });

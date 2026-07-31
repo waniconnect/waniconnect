@@ -3,6 +3,8 @@
  * Occupation lists match product taxonomy — do not invent extra titles.
  */
 
+import { packageValueToStoredIncome } from './currencyOptions';
+
 export const SIGNUP_EMPLOYMENT_TYPE = {
   PRIVATE: 'Private Sector',
   BUSINESS: 'Business / Self-Employed',
@@ -349,6 +351,35 @@ export function mapSignupEmploymentToProfile(type) {
   }
 }
 
+/**
+ * Map stored Profile employmentStatus (+ first job employerType) → signup Sector chip.
+ * Legacy Self-Employed / MNC / Defence / NGO fold into Business or Private catalogs.
+ */
+export function mapProfileToSignupEmploymentType(profile = {}) {
+  const status = String(profile?.employmentStatus || '').trim();
+  if (status === 'Student') return SIGNUP_EMPLOYMENT_TYPE.STUDENT;
+  if (status === 'Not Working') return SIGNUP_EMPLOYMENT_TYPE.NOT_WORKING;
+  if (status === 'Business Owner' || status === 'Self-Employed') {
+    return SIGNUP_EMPLOYMENT_TYPE.BUSINESS;
+  }
+  if (status === 'Employed') {
+    const employerType = String(
+      profile?.employments?.[0]?.employerType
+      || profile?.employerType
+      || '',
+    ).trim();
+    if (
+      employerType === 'Government / Public Sector'
+      || employerType === 'Government / PSU'
+      || employerType === 'Defence / Paramilitary'
+    ) {
+      return SIGNUP_EMPLOYMENT_TYPE.GOVERNMENT;
+    }
+    return SIGNUP_EMPLOYMENT_TYPE.PRIVATE;
+  }
+  return '';
+}
+
 /** LPA → absolute INR string for Profile.annualIncome. */
 export function lpaToAnnualIncome(lpa) {
   const n = Number(lpa);
@@ -387,7 +418,13 @@ export function formatLpaLabel(lpa) {
 export function buildSignupEmploymentStep4Payload(draft, extra = {}) {
   const type = draft?.employmentType || '';
   const mapped = mapSignupEmploymentToProfile(type);
-  const income = asksPackage(type) ? lpaToAnnualIncome(draft?.packageLpa) : '';
+  const currency = draft?.packageCurrency || 'INR';
+  const packageRaw = draft?.packageValue != null && String(draft.packageValue) !== ''
+    ? draft.packageValue
+    : draft?.packageLpa;
+  const income = asksPackage(type)
+    ? packageValueToStoredIncome(packageRaw, currency)
+    : '';
   const profession = String(draft?.profession || '').trim();
   const companyName = String(draft?.companyName || '').trim();
   const companyDomain = String(draft?.companyDomain || '').trim();
@@ -397,7 +434,7 @@ export function buildSignupEmploymentStep4Payload(draft, extra = {}) {
     employmentStatus: mapped.employmentStatus || '',
     occupation: profession || '',
     annualIncome: income || '',
-    annualIncomeCurrency: 'INR',
+    annualIncomeCurrency: asksPackage(type) ? currency : 'INR',
   };
 
   if (Array.isArray(extra.educations) && extra.educations.length > 0) {
@@ -412,7 +449,7 @@ export function buildSignupEmploymentStep4Payload(draft, extra = {}) {
       companyDomain,
       companyLogoUrl,
       annualIncome: income || '',
-      annualIncomeCurrency: 'INR',
+      annualIncomeCurrency: currency || 'INR',
       isCurrent: true,
       sortOrder: 0,
     }];
@@ -424,7 +461,7 @@ export function buildSignupEmploymentStep4Payload(draft, extra = {}) {
       businessTypeOther: profession || 'Business',
       businessNature: profession,
       annualTurnover: income || '',
-      annualTurnoverCurrency: 'INR',
+      annualTurnoverCurrency: currency || 'INR',
       isCurrent: true,
       sortOrder: 0,
     }];

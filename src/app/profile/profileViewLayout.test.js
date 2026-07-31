@@ -39,6 +39,7 @@ describe('profileViewLayout Phase 3', () => {
   it('collapseDetailSections keeps essentials open', () => {
     const open = collapseDetailSections(expandAllSections());
     expect(open.about).toBe(true);
+    expect(open.career).toBe(true);
     expect(open.family).toBe(false);
     expect(open.lifestyle).toBe(false);
   });

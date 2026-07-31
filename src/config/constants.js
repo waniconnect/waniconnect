@@ -1,4 +1,5 @@
 import { formatFullLocation, resolveLocationPart, LOCATION_OTHER } from '../app/utils/locationData';
+import { formatPackageDisplay, getCurrencyOption } from './currencyOptions';
 
 export { formatFullLocation, resolveLocationPart, LOCATION_OTHER };
 
@@ -234,6 +235,7 @@ export {
   occupationsForType,
   flatOccupationsForType,
   mapSignupEmploymentToProfile,
+  mapProfileToSignupEmploymentType,
   lpaToAnnualIncome,
   annualIncomeToLpa,
   clampLpa,
@@ -334,29 +336,29 @@ export const CURRENCY_OPTIONS = [
   { code: 'NZD', symbol: 'NZ$', label: 'NZD (NZ$)' },
 ];
 
+export {
+  CURRENCY_OPTIONS as CURRENCY_CATALOG,
+  POPULAR_CURRENCY_CODES,
+  INDIA_LPA_QUICK_PICKS,
+  getCurrencyOption,
+  currencyUsesLpa,
+  currencySymbol,
+  sanitizeAmountInput,
+  sanitizeLpaInput,
+  parseAmountNumber,
+  packageValueToStoredIncome,
+  storedIncomeToPackageValue,
+  formatPackageDisplay,
+  sortedCurrencyOptions,
+} from './currencyOptions';
+
 export function formatMoney(amount, currency = 'INR') {
   if (amount === null || amount === undefined || amount === '') return '';
+  const display = formatPackageDisplay(amount, currency);
+  if (display) return display.label;
   const raw = String(amount).trim();
   if (!raw) return '';
-
-  const entry = CURRENCY_OPTIONS.find((c) => c.code === currency) || CURRENCY_OPTIONS[0];
-  const lower = raw.toLowerCase().replace(/,/g, '');
-  const numeric = Number(lower.match(/-?\d+(?:\.\d+)?/)?.[0]);
-  if (!Number.isFinite(numeric)) {
-    return `${entry.symbol} ${raw}`.trim();
-  }
-
-  const isInr = (currency || 'INR') === 'INR' || /₹|\binr\b|\brs\.?\b/i.test(raw);
-  if (!isInr) {
-    return `${entry.symbol} ${numeric.toLocaleString('en-IN')}`.trim();
-  }
-
-  // Stored values may be absolute rupees (1455000) or already LPA (14 / "14 LPA").
-  const markedAsLpa = /\blpa\b|\blakh\b|\blac\b|\blacs\b|\blakhs\b/i.test(lower);
-  const absoluteRupees = !markedAsLpa && Math.abs(numeric) >= 1000;
-  const lpa = absoluteRupees ? numeric / 100_000 : numeric;
-  const display = Number(lpa.toFixed(2));
-  return `₹ ${display} LPA`;
+  return `${getCurrencyOption(currency).symbol} ${raw}`.trim();
 }
 
 /** @deprecated Prefer formatFullLocation with city/state/country + Other fields */

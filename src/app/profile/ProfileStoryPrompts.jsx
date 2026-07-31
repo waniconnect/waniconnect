@@ -13,12 +13,14 @@ function PromptCard({
   children,
   onJump,
   jumpLabel,
+  id,
   'data-story-prompt': dataStoryPrompt,
 }) {
   return (
     <article
+      id={id}
       data-story-prompt={dataStoryPrompt}
-      className="rounded-[28px] border border-[#E8DDD4] dark:border-[#3F3F3F] bg-[#FDF8F3] dark:bg-[#1A1A1A] p-5 sm:p-6 shadow-[0px_2px_16px_rgba(107,20,40,0.05)]"
+      className="rounded-[28px] border border-[#E8DDD4] dark:border-[#3F3F3F] bg-[#FDF8F3] dark:bg-[#1A1A1A] p-5 sm:p-6 shadow-[0px_2px_16px_rgba(107,20,40,0.05)] scroll-mt-24"
     >
       {eyebrow ? (
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9CA3AF] mb-2">
@@ -55,6 +57,7 @@ function PromptCard({
 export function ProfileAboutStoryPrompt({
   aboutText,
   emptyBio = 'No introduction has been added yet.',
+  id,
 }) {
   const [expanded, setExpanded] = useState(false);
   const text = String(aboutText || '').trim();
@@ -63,6 +66,7 @@ export function ProfileAboutStoryPrompt({
 
   return (
     <PromptCard
+      id={id}
       data-story-prompt="about"
       eyebrow="About Me"
       lead={hasBio ? null : 'About me'}
@@ -141,11 +145,27 @@ export function ProfileLookingForStoryPrompt({
 }
 
 /**
- * Compact story stack: About Me → Candidate details → Preferences.
+ * Compact story stack: About Me only (Career / details / prefs rendered by ProfileViewScreen).
  */
 export function ProfileStoryPromptStack({
   aboutText,
   emptyBio,
+}) {
+  return (
+    <div
+      data-profile-story-shell="prompts"
+      className="flex flex-col gap-3 sm:gap-4"
+    >
+      <ProfileAboutStoryPrompt
+        id={sectionDomId('about')}
+        aboutText={aboutText}
+        emptyBio={emptyBio}
+      />
+    </div>
+  );
+}
+
+export function ProfileStoryDetailsAndPrefs({
   lookingForItems,
   preferenceMatchSummary = null,
   isOwnProfile = false,
@@ -162,16 +182,8 @@ export function ProfileStoryPromptStack({
   onJumpToPreferences,
 }) {
   return (
-    <div
-      data-profile-story-shell="prompts"
-      className="flex flex-col gap-3 sm:gap-4"
-    >
-      <ProfileAboutStoryPrompt
-        aboutText={aboutText}
-        emptyBio={emptyBio}
-      />
+    <div className="flex flex-col gap-3 sm:gap-4">
       <ProfileCandidateDetailsCard
-        id={sectionDomId('about')}
         birthName={birthName}
         dateOfBirth={dateOfBirth}
         birthTime={birthTime}
