@@ -12,6 +12,7 @@ import { Step2Dto } from './dto/step2.dto';
 import { Step3Dto } from './dto/step3.dto';
 import { Step4Dto } from './dto/step4.dto';
 import { Step5Dto } from './dto/step5.dto';
+import { VerificationService } from '../verification/verification.service';
 
 const PROFILE_FOR_MAP: Record<string, ProfileFor> = {
 	Self: ProfileFor.SELF,
@@ -24,7 +25,10 @@ const PROFILE_FOR_MAP: Record<string, ProfileFor> = {
 
 @Injectable()
 export class ProfileService {
-	constructor(private readonly prisma: PrismaService) {}
+	constructor(
+		private readonly prisma: PrismaService,
+		private readonly verificationService: VerificationService,
+	) {}
 
 	/** Full include used by every GET-profile query */
 	private get profileInclude() {
@@ -93,6 +97,9 @@ export class ProfileService {
 					throw new NotFoundException('Profile not found');
 				}
 				await this.assertProfileVisibleToActor(profile, actor);
+				await this.verificationService.assertAndRecordBrowseView(actor, profile.id, {
+					isOwnProfile: false,
+				});
 			}
 			await this.logProfileVisit(actor, profile.id, profile.createdByUserId, profile.candidateUserId);
 		}
@@ -386,6 +393,9 @@ export class ProfileService {
 			dto.birthPlace !== undefined && dto.birthPlace.trim() !== (profile.birthPlace || '').trim();
 		const birthCoordinatesProvided =
 			dto.birthLatitude !== undefined && dto.birthLongitude !== undefined;
+		const currentCoordinatesProvided =
+			dto.currentLatitude !== undefined && dto.currentLongitude !== undefined;
+		const currentCityTouched = dto.currentCity !== undefined;
 
 		return this.prisma.profile.update({
 			where: { id },
@@ -405,6 +415,12 @@ export class ProfileService {
 				currentStateOther:   dto.currentStateOther   ?? undefined,
 				currentCountry:      dto.currentCountry      ?? undefined,
 				currentCountryOther: dto.currentCountryOther ?? undefined,
+				currentLatitude: currentCoordinatesProvided
+					? dto.currentLatitude
+					: currentCityTouched ? null : undefined,
+				currentLongitude: currentCoordinatesProvided
+					? dto.currentLongitude
+					: currentCityTouched ? null : undefined,
 				about:              dto.about              ?? undefined,
 				expectations:       dto.expectations       ?? undefined,
 				expectationsOther:  dto.expectationsOther  ?? undefined,
@@ -507,6 +523,13 @@ export class ProfileService {
 		this.assertCanEdit(profile, actor);
 
 		return this.prisma.$transaction(async (tx) => {
+			const currentCoordinatesProvided =
+				dto.currentLatitude !== undefined && dto.currentLongitude !== undefined;
+			const workCoordinatesProvided =
+				dto.workLatitude !== undefined && dto.workLongitude !== undefined;
+			const currentCityTouched = dto.currentCity !== undefined;
+			const workCityTouched = dto.workCity !== undefined;
+
 			// Scalar employment meta fields
 			await tx.profile.update({
 				where: { id },
@@ -524,12 +547,24 @@ export class ProfileService {
 					workStateOther:   dto.workStateOther   ?? undefined,
 					workCountry:      dto.workCountry      ?? undefined,
 					workCountryOther: dto.workCountryOther ?? undefined,
+					workLatitude: workCoordinatesProvided
+						? dto.workLatitude
+						: workCityTouched ? null : undefined,
+					workLongitude: workCoordinatesProvided
+						? dto.workLongitude
+						: workCityTouched ? null : undefined,
 					currentCity:         dto.currentCity         ?? undefined,
 					currentCityOther:    dto.currentCityOther    ?? undefined,
 					currentState:        dto.currentState        ?? undefined,
 					currentStateOther:   dto.currentStateOther   ?? undefined,
 					currentCountry:      dto.currentCountry      ?? undefined,
 					currentCountryOther: dto.currentCountryOther ?? undefined,
+					currentLatitude: currentCoordinatesProvided
+						? dto.currentLatitude
+						: currentCityTouched ? null : undefined,
+					currentLongitude: currentCoordinatesProvided
+						? dto.currentLongitude
+						: currentCityTouched ? null : undefined,
 					studentCourse:    dto.studentCourse    ?? undefined,
 					expectedYear:     dto.expectedYear     ?? undefined,
 					notWorkingReason: dto.notWorkingReason ?? undefined,

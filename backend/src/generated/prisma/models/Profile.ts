@@ -27,19 +27,27 @@ export type AggregateProfile = {
 }
 
 export type ProfileAvgAggregateOutputType = {
+  currentLatitude: runtime.Decimal | null
+  currentLongitude: runtime.Decimal | null
   birthLatitude: runtime.Decimal | null
   birthLongitude: runtime.Decimal | null
   prefAgeMin: number | null
   prefAgeMax: number | null
   prefIncomeMinLpa: number | null
+  workLatitude: runtime.Decimal | null
+  workLongitude: runtime.Decimal | null
 }
 
 export type ProfileSumAggregateOutputType = {
+  currentLatitude: runtime.Decimal | null
+  currentLongitude: runtime.Decimal | null
   birthLatitude: runtime.Decimal | null
   birthLongitude: runtime.Decimal | null
   prefAgeMin: number | null
   prefAgeMax: number | null
   prefIncomeMinLpa: number | null
+  workLatitude: runtime.Decimal | null
+  workLongitude: runtime.Decimal | null
 }
 
 export type ProfileMinAggregateOutputType = {
@@ -76,6 +84,8 @@ export type ProfileMinAggregateOutputType = {
   currentStateOther: string | null
   currentCountry: string | null
   currentCountryOther: string | null
+  currentLatitude: runtime.Decimal | null
+  currentLongitude: runtime.Decimal | null
   about: string | null
   birthName: string | null
   birthPlace: string | null
@@ -120,6 +130,8 @@ export type ProfileMinAggregateOutputType = {
   workStateOther: string | null
   workCountry: string | null
   workCountryOther: string | null
+  workLatitude: runtime.Decimal | null
+  workLongitude: runtime.Decimal | null
   studentCourse: string | null
   expectedYear: string | null
   notWorkingReason: string | null
@@ -205,6 +217,8 @@ export type ProfileMaxAggregateOutputType = {
   currentStateOther: string | null
   currentCountry: string | null
   currentCountryOther: string | null
+  currentLatitude: runtime.Decimal | null
+  currentLongitude: runtime.Decimal | null
   about: string | null
   birthName: string | null
   birthPlace: string | null
@@ -249,6 +263,8 @@ export type ProfileMaxAggregateOutputType = {
   workStateOther: string | null
   workCountry: string | null
   workCountryOther: string | null
+  workLatitude: runtime.Decimal | null
+  workLongitude: runtime.Decimal | null
   studentCourse: string | null
   expectedYear: string | null
   notWorkingReason: string | null
@@ -334,6 +350,8 @@ export type ProfileCountAggregateOutputType = {
   currentStateOther: number
   currentCountry: number
   currentCountryOther: number
+  currentLatitude: number
+  currentLongitude: number
   about: number
   birthName: number
   birthPlace: number
@@ -390,6 +408,8 @@ export type ProfileCountAggregateOutputType = {
   workStateOther: number
   workCountry: number
   workCountryOther: number
+  workLatitude: number
+  workLongitude: number
   studentCourse: number
   expectedYear: number
   notWorkingReason: number
@@ -444,19 +464,27 @@ export type ProfileCountAggregateOutputType = {
 
 
 export type ProfileAvgAggregateInputType = {
+  currentLatitude?: true
+  currentLongitude?: true
   birthLatitude?: true
   birthLongitude?: true
   prefAgeMin?: true
   prefAgeMax?: true
   prefIncomeMinLpa?: true
+  workLatitude?: true
+  workLongitude?: true
 }
 
 export type ProfileSumAggregateInputType = {
+  currentLatitude?: true
+  currentLongitude?: true
   birthLatitude?: true
   birthLongitude?: true
   prefAgeMin?: true
   prefAgeMax?: true
   prefIncomeMinLpa?: true
+  workLatitude?: true
+  workLongitude?: true
 }
 
 export type ProfileMinAggregateInputType = {
@@ -493,6 +521,8 @@ export type ProfileMinAggregateInputType = {
   currentStateOther?: true
   currentCountry?: true
   currentCountryOther?: true
+  currentLatitude?: true
+  currentLongitude?: true
   about?: true
   birthName?: true
   birthPlace?: true
@@ -537,6 +567,8 @@ export type ProfileMinAggregateInputType = {
   workStateOther?: true
   workCountry?: true
   workCountryOther?: true
+  workLatitude?: true
+  workLongitude?: true
   studentCourse?: true
   expectedYear?: true
   notWorkingReason?: true
@@ -622,6 +654,8 @@ export type ProfileMaxAggregateInputType = {
   currentStateOther?: true
   currentCountry?: true
   currentCountryOther?: true
+  currentLatitude?: true
+  currentLongitude?: true
   about?: true
   birthName?: true
   birthPlace?: true
@@ -666,6 +700,8 @@ export type ProfileMaxAggregateInputType = {
   workStateOther?: true
   workCountry?: true
   workCountryOther?: true
+  workLatitude?: true
+  workLongitude?: true
   studentCourse?: true
   expectedYear?: true
   notWorkingReason?: true
@@ -751,6 +787,8 @@ export type ProfileCountAggregateInputType = {
   currentStateOther?: true
   currentCountry?: true
   currentCountryOther?: true
+  currentLatitude?: true
+  currentLongitude?: true
   about?: true
   birthName?: true
   birthPlace?: true
@@ -807,6 +845,8 @@ export type ProfileCountAggregateInputType = {
   workStateOther?: true
   workCountry?: true
   workCountryOther?: true
+  workLatitude?: true
+  workLongitude?: true
   studentCourse?: true
   expectedYear?: true
   notWorkingReason?: true
@@ -979,6 +1019,8 @@ export type ProfileGroupByOutputType = {
   currentStateOther: string | null
   currentCountry: string | null
   currentCountryOther: string | null
+  currentLatitude: runtime.Decimal | null
+  currentLongitude: runtime.Decimal | null
   about: string | null
   birthName: string | null
   birthPlace: string | null
@@ -1035,6 +1077,8 @@ export type ProfileGroupByOutputType = {
   workStateOther: string | null
   workCountry: string | null
   workCountryOther: string | null
+  workLatitude: runtime.Decimal | null
+  workLongitude: runtime.Decimal | null
   studentCourse: string | null
   expectedYear: string | null
   notWorkingReason: string | null
@@ -1143,6 +1187,8 @@ export type ProfileWhereInput = {
   currentStateOther?: Prisma.StringNullableFilter<"Profile"> | string | null
   currentCountry?: Prisma.StringNullableFilter<"Profile"> | string | null
   currentCountryOther?: Prisma.StringNullableFilter<"Profile"> | string | null
+  currentLatitude?: Prisma.DecimalNullableFilter<"Profile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.DecimalNullableFilter<"Profile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.StringNullableFilter<"Profile"> | string | null
   birthName?: Prisma.StringNullableFilter<"Profile"> | string | null
   birthPlace?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -1199,6 +1245,8 @@ export type ProfileWhereInput = {
   workStateOther?: Prisma.StringNullableFilter<"Profile"> | string | null
   workCountry?: Prisma.StringNullableFilter<"Profile"> | string | null
   workCountryOther?: Prisma.StringNullableFilter<"Profile"> | string | null
+  workLatitude?: Prisma.DecimalNullableFilter<"Profile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.DecimalNullableFilter<"Profile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.StringNullableFilter<"Profile"> | string | null
   expectedYear?: Prisma.StringNullableFilter<"Profile"> | string | null
   notWorkingReason?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -1313,6 +1361,8 @@ export type ProfileOrderByWithRelationInput = {
   currentStateOther?: Prisma.SortOrderInput | Prisma.SortOrder
   currentCountry?: Prisma.SortOrderInput | Prisma.SortOrder
   currentCountryOther?: Prisma.SortOrderInput | Prisma.SortOrder
+  currentLatitude?: Prisma.SortOrderInput | Prisma.SortOrder
+  currentLongitude?: Prisma.SortOrderInput | Prisma.SortOrder
   about?: Prisma.SortOrderInput | Prisma.SortOrder
   birthName?: Prisma.SortOrderInput | Prisma.SortOrder
   birthPlace?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -1369,6 +1419,8 @@ export type ProfileOrderByWithRelationInput = {
   workStateOther?: Prisma.SortOrderInput | Prisma.SortOrder
   workCountry?: Prisma.SortOrderInput | Prisma.SortOrder
   workCountryOther?: Prisma.SortOrderInput | Prisma.SortOrder
+  workLatitude?: Prisma.SortOrderInput | Prisma.SortOrder
+  workLongitude?: Prisma.SortOrderInput | Prisma.SortOrder
   studentCourse?: Prisma.SortOrderInput | Prisma.SortOrder
   expectedYear?: Prisma.SortOrderInput | Prisma.SortOrder
   notWorkingReason?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -1486,6 +1538,8 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   currentStateOther?: Prisma.StringNullableFilter<"Profile"> | string | null
   currentCountry?: Prisma.StringNullableFilter<"Profile"> | string | null
   currentCountryOther?: Prisma.StringNullableFilter<"Profile"> | string | null
+  currentLatitude?: Prisma.DecimalNullableFilter<"Profile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.DecimalNullableFilter<"Profile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.StringNullableFilter<"Profile"> | string | null
   birthName?: Prisma.StringNullableFilter<"Profile"> | string | null
   birthPlace?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -1542,6 +1596,8 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   workStateOther?: Prisma.StringNullableFilter<"Profile"> | string | null
   workCountry?: Prisma.StringNullableFilter<"Profile"> | string | null
   workCountryOther?: Prisma.StringNullableFilter<"Profile"> | string | null
+  workLatitude?: Prisma.DecimalNullableFilter<"Profile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.DecimalNullableFilter<"Profile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.StringNullableFilter<"Profile"> | string | null
   expectedYear?: Prisma.StringNullableFilter<"Profile"> | string | null
   notWorkingReason?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -1656,6 +1712,8 @@ export type ProfileOrderByWithAggregationInput = {
   currentStateOther?: Prisma.SortOrderInput | Prisma.SortOrder
   currentCountry?: Prisma.SortOrderInput | Prisma.SortOrder
   currentCountryOther?: Prisma.SortOrderInput | Prisma.SortOrder
+  currentLatitude?: Prisma.SortOrderInput | Prisma.SortOrder
+  currentLongitude?: Prisma.SortOrderInput | Prisma.SortOrder
   about?: Prisma.SortOrderInput | Prisma.SortOrder
   birthName?: Prisma.SortOrderInput | Prisma.SortOrder
   birthPlace?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -1712,6 +1770,8 @@ export type ProfileOrderByWithAggregationInput = {
   workStateOther?: Prisma.SortOrderInput | Prisma.SortOrder
   workCountry?: Prisma.SortOrderInput | Prisma.SortOrder
   workCountryOther?: Prisma.SortOrderInput | Prisma.SortOrder
+  workLatitude?: Prisma.SortOrderInput | Prisma.SortOrder
+  workLongitude?: Prisma.SortOrderInput | Prisma.SortOrder
   studentCourse?: Prisma.SortOrderInput | Prisma.SortOrder
   expectedYear?: Prisma.SortOrderInput | Prisma.SortOrder
   notWorkingReason?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -1805,6 +1865,8 @@ export type ProfileScalarWhereWithAggregatesInput = {
   currentStateOther?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   currentCountry?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   currentCountryOther?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
+  currentLatitude?: Prisma.DecimalNullableWithAggregatesFilter<"Profile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.DecimalNullableWithAggregatesFilter<"Profile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   birthName?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   birthPlace?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
@@ -1861,6 +1923,8 @@ export type ProfileScalarWhereWithAggregatesInput = {
   workStateOther?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   workCountry?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   workCountryOther?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
+  workLatitude?: Prisma.DecimalNullableWithAggregatesFilter<"Profile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.DecimalNullableWithAggregatesFilter<"Profile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   expectedYear?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   notWorkingReason?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
@@ -1944,6 +2008,8 @@ export type ProfileCreateInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -2000,6 +2066,8 @@ export type ProfileCreateInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -2114,6 +2182,8 @@ export type ProfileUncheckedCreateInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -2170,6 +2240,8 @@ export type ProfileUncheckedCreateInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -2280,6 +2352,8 @@ export type ProfileUpdateInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2336,6 +2410,8 @@ export type ProfileUpdateInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2450,6 +2526,8 @@ export type ProfileUncheckedUpdateInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2506,6 +2584,8 @@ export type ProfileUncheckedUpdateInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2618,6 +2698,8 @@ export type ProfileCreateManyInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -2674,6 +2756,8 @@ export type ProfileCreateManyInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -2757,6 +2841,8 @@ export type ProfileUpdateManyMutationInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2813,6 +2899,8 @@ export type ProfileUpdateManyMutationInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2898,6 +2986,8 @@ export type ProfileUncheckedUpdateManyInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2954,6 +3044,8 @@ export type ProfileUncheckedUpdateManyInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3062,6 +3154,8 @@ export type ProfileCountOrderByAggregateInput = {
   currentStateOther?: Prisma.SortOrder
   currentCountry?: Prisma.SortOrder
   currentCountryOther?: Prisma.SortOrder
+  currentLatitude?: Prisma.SortOrder
+  currentLongitude?: Prisma.SortOrder
   about?: Prisma.SortOrder
   birthName?: Prisma.SortOrder
   birthPlace?: Prisma.SortOrder
@@ -3118,6 +3212,8 @@ export type ProfileCountOrderByAggregateInput = {
   workStateOther?: Prisma.SortOrder
   workCountry?: Prisma.SortOrder
   workCountryOther?: Prisma.SortOrder
+  workLatitude?: Prisma.SortOrder
+  workLongitude?: Prisma.SortOrder
   studentCourse?: Prisma.SortOrder
   expectedYear?: Prisma.SortOrder
   notWorkingReason?: Prisma.SortOrder
@@ -3170,11 +3266,15 @@ export type ProfileCountOrderByAggregateInput = {
 }
 
 export type ProfileAvgOrderByAggregateInput = {
+  currentLatitude?: Prisma.SortOrder
+  currentLongitude?: Prisma.SortOrder
   birthLatitude?: Prisma.SortOrder
   birthLongitude?: Prisma.SortOrder
   prefAgeMin?: Prisma.SortOrder
   prefAgeMax?: Prisma.SortOrder
   prefIncomeMinLpa?: Prisma.SortOrder
+  workLatitude?: Prisma.SortOrder
+  workLongitude?: Prisma.SortOrder
 }
 
 export type ProfileMaxOrderByAggregateInput = {
@@ -3211,6 +3311,8 @@ export type ProfileMaxOrderByAggregateInput = {
   currentStateOther?: Prisma.SortOrder
   currentCountry?: Prisma.SortOrder
   currentCountryOther?: Prisma.SortOrder
+  currentLatitude?: Prisma.SortOrder
+  currentLongitude?: Prisma.SortOrder
   about?: Prisma.SortOrder
   birthName?: Prisma.SortOrder
   birthPlace?: Prisma.SortOrder
@@ -3255,6 +3357,8 @@ export type ProfileMaxOrderByAggregateInput = {
   workStateOther?: Prisma.SortOrder
   workCountry?: Prisma.SortOrder
   workCountryOther?: Prisma.SortOrder
+  workLatitude?: Prisma.SortOrder
+  workLongitude?: Prisma.SortOrder
   studentCourse?: Prisma.SortOrder
   expectedYear?: Prisma.SortOrder
   notWorkingReason?: Prisma.SortOrder
@@ -3340,6 +3444,8 @@ export type ProfileMinOrderByAggregateInput = {
   currentStateOther?: Prisma.SortOrder
   currentCountry?: Prisma.SortOrder
   currentCountryOther?: Prisma.SortOrder
+  currentLatitude?: Prisma.SortOrder
+  currentLongitude?: Prisma.SortOrder
   about?: Prisma.SortOrder
   birthName?: Prisma.SortOrder
   birthPlace?: Prisma.SortOrder
@@ -3384,6 +3490,8 @@ export type ProfileMinOrderByAggregateInput = {
   workStateOther?: Prisma.SortOrder
   workCountry?: Prisma.SortOrder
   workCountryOther?: Prisma.SortOrder
+  workLatitude?: Prisma.SortOrder
+  workLongitude?: Prisma.SortOrder
   studentCourse?: Prisma.SortOrder
   expectedYear?: Prisma.SortOrder
   notWorkingReason?: Prisma.SortOrder
@@ -3436,11 +3544,15 @@ export type ProfileMinOrderByAggregateInput = {
 }
 
 export type ProfileSumOrderByAggregateInput = {
+  currentLatitude?: Prisma.SortOrder
+  currentLongitude?: Prisma.SortOrder
   birthLatitude?: Prisma.SortOrder
   birthLongitude?: Prisma.SortOrder
   prefAgeMin?: Prisma.SortOrder
   prefAgeMax?: Prisma.SortOrder
   prefIncomeMinLpa?: Prisma.SortOrder
+  workLatitude?: Prisma.SortOrder
+  workLongitude?: Prisma.SortOrder
 }
 
 export type ProfileScalarRelationFilter = {
@@ -4076,6 +4188,8 @@ export type ProfileCreateWithoutCreatedByUserInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -4132,6 +4246,8 @@ export type ProfileCreateWithoutCreatedByUserInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -4244,6 +4360,8 @@ export type ProfileUncheckedCreateWithoutCreatedByUserInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -4300,6 +4418,8 @@ export type ProfileUncheckedCreateWithoutCreatedByUserInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -4420,6 +4540,8 @@ export type ProfileCreateWithoutCandidateUserInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -4476,6 +4598,8 @@ export type ProfileCreateWithoutCandidateUserInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -4588,6 +4712,8 @@ export type ProfileUncheckedCreateWithoutCandidateUserInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -4644,6 +4770,8 @@ export type ProfileUncheckedCreateWithoutCandidateUserInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -4780,6 +4908,8 @@ export type ProfileScalarWhereInput = {
   currentStateOther?: Prisma.StringNullableFilter<"Profile"> | string | null
   currentCountry?: Prisma.StringNullableFilter<"Profile"> | string | null
   currentCountryOther?: Prisma.StringNullableFilter<"Profile"> | string | null
+  currentLatitude?: Prisma.DecimalNullableFilter<"Profile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.DecimalNullableFilter<"Profile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.StringNullableFilter<"Profile"> | string | null
   birthName?: Prisma.StringNullableFilter<"Profile"> | string | null
   birthPlace?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -4836,6 +4966,8 @@ export type ProfileScalarWhereInput = {
   workStateOther?: Prisma.StringNullableFilter<"Profile"> | string | null
   workCountry?: Prisma.StringNullableFilter<"Profile"> | string | null
   workCountryOther?: Prisma.StringNullableFilter<"Profile"> | string | null
+  workLatitude?: Prisma.DecimalNullableFilter<"Profile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.DecimalNullableFilter<"Profile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.StringNullableFilter<"Profile"> | string | null
   expectedYear?: Prisma.StringNullableFilter<"Profile"> | string | null
   notWorkingReason?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -4930,6 +5062,8 @@ export type ProfileUpdateWithoutCandidateUserInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4986,6 +5120,8 @@ export type ProfileUpdateWithoutCandidateUserInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5098,6 +5234,8 @@ export type ProfileUncheckedUpdateWithoutCandidateUserInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5154,6 +5292,8 @@ export type ProfileUncheckedUpdateWithoutCandidateUserInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5264,6 +5404,8 @@ export type ProfileCreateWithoutBiodataImportsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -5320,6 +5462,8 @@ export type ProfileCreateWithoutBiodataImportsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -5433,6 +5577,8 @@ export type ProfileUncheckedCreateWithoutBiodataImportsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -5489,6 +5635,8 @@ export type ProfileUncheckedCreateWithoutBiodataImportsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -5614,6 +5762,8 @@ export type ProfileUpdateWithoutBiodataImportsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5670,6 +5820,8 @@ export type ProfileUpdateWithoutBiodataImportsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5783,6 +5935,8 @@ export type ProfileUncheckedUpdateWithoutBiodataImportsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5839,6 +5993,8 @@ export type ProfileUncheckedUpdateWithoutBiodataImportsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5948,6 +6104,8 @@ export type ProfileCreateWithoutVerificationDocumentsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -6004,6 +6162,8 @@ export type ProfileCreateWithoutVerificationDocumentsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -6117,6 +6277,8 @@ export type ProfileUncheckedCreateWithoutVerificationDocumentsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -6173,6 +6335,8 @@ export type ProfileUncheckedCreateWithoutVerificationDocumentsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -6298,6 +6462,8 @@ export type ProfileUpdateWithoutVerificationDocumentsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6354,6 +6520,8 @@ export type ProfileUpdateWithoutVerificationDocumentsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6467,6 +6635,8 @@ export type ProfileUncheckedUpdateWithoutVerificationDocumentsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6523,6 +6693,8 @@ export type ProfileUncheckedUpdateWithoutVerificationDocumentsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6632,6 +6804,8 @@ export type ProfileCreateWithoutProfileVisitsReceivedInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -6688,6 +6862,8 @@ export type ProfileCreateWithoutProfileVisitsReceivedInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -6801,6 +6977,8 @@ export type ProfileUncheckedCreateWithoutProfileVisitsReceivedInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -6857,6 +7035,8 @@ export type ProfileUncheckedCreateWithoutProfileVisitsReceivedInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -6982,6 +7162,8 @@ export type ProfileUpdateWithoutProfileVisitsReceivedInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7038,6 +7220,8 @@ export type ProfileUpdateWithoutProfileVisitsReceivedInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7151,6 +7335,8 @@ export type ProfileUncheckedUpdateWithoutProfileVisitsReceivedInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7207,6 +7393,8 @@ export type ProfileUncheckedUpdateWithoutProfileVisitsReceivedInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7316,6 +7504,8 @@ export type ProfileCreateWithoutPhotosInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -7372,6 +7562,8 @@ export type ProfileCreateWithoutPhotosInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -7485,6 +7677,8 @@ export type ProfileUncheckedCreateWithoutPhotosInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -7541,6 +7735,8 @@ export type ProfileUncheckedCreateWithoutPhotosInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -7666,6 +7862,8 @@ export type ProfileUpdateWithoutPhotosInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7722,6 +7920,8 @@ export type ProfileUpdateWithoutPhotosInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7835,6 +8035,8 @@ export type ProfileUncheckedUpdateWithoutPhotosInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7891,6 +8093,8 @@ export type ProfileUncheckedUpdateWithoutPhotosInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8000,6 +8204,8 @@ export type ProfileCreateWithoutEducationsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -8056,6 +8262,8 @@ export type ProfileCreateWithoutEducationsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -8169,6 +8377,8 @@ export type ProfileUncheckedCreateWithoutEducationsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -8225,6 +8435,8 @@ export type ProfileUncheckedCreateWithoutEducationsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -8350,6 +8562,8 @@ export type ProfileUpdateWithoutEducationsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8406,6 +8620,8 @@ export type ProfileUpdateWithoutEducationsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8519,6 +8735,8 @@ export type ProfileUncheckedUpdateWithoutEducationsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8575,6 +8793,8 @@ export type ProfileUncheckedUpdateWithoutEducationsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8684,6 +8904,8 @@ export type ProfileCreateWithoutEmploymentsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -8740,6 +8962,8 @@ export type ProfileCreateWithoutEmploymentsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -8853,6 +9077,8 @@ export type ProfileUncheckedCreateWithoutEmploymentsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -8909,6 +9135,8 @@ export type ProfileUncheckedCreateWithoutEmploymentsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -9034,6 +9262,8 @@ export type ProfileUpdateWithoutEmploymentsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9090,6 +9320,8 @@ export type ProfileUpdateWithoutEmploymentsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9203,6 +9435,8 @@ export type ProfileUncheckedUpdateWithoutEmploymentsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9259,6 +9493,8 @@ export type ProfileUncheckedUpdateWithoutEmploymentsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9368,6 +9604,8 @@ export type ProfileCreateWithoutBusinessesInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -9424,6 +9662,8 @@ export type ProfileCreateWithoutBusinessesInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -9537,6 +9777,8 @@ export type ProfileUncheckedCreateWithoutBusinessesInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -9593,6 +9835,8 @@ export type ProfileUncheckedCreateWithoutBusinessesInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -9718,6 +9962,8 @@ export type ProfileUpdateWithoutBusinessesInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9774,6 +10020,8 @@ export type ProfileUpdateWithoutBusinessesInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9887,6 +10135,8 @@ export type ProfileUncheckedUpdateWithoutBusinessesInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9943,6 +10193,8 @@ export type ProfileUncheckedUpdateWithoutBusinessesInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10052,6 +10304,8 @@ export type ProfileCreateWithoutIncomeSourcesInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -10108,6 +10362,8 @@ export type ProfileCreateWithoutIncomeSourcesInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -10221,6 +10477,8 @@ export type ProfileUncheckedCreateWithoutIncomeSourcesInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -10277,6 +10535,8 @@ export type ProfileUncheckedCreateWithoutIncomeSourcesInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -10402,6 +10662,8 @@ export type ProfileUpdateWithoutIncomeSourcesInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10458,6 +10720,8 @@ export type ProfileUpdateWithoutIncomeSourcesInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10571,6 +10835,8 @@ export type ProfileUncheckedUpdateWithoutIncomeSourcesInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10627,6 +10893,8 @@ export type ProfileUncheckedUpdateWithoutIncomeSourcesInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10736,6 +11004,8 @@ export type ProfileCreateWithoutSiblingsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -10792,6 +11062,8 @@ export type ProfileCreateWithoutSiblingsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -10905,6 +11177,8 @@ export type ProfileUncheckedCreateWithoutSiblingsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -10961,6 +11235,8 @@ export type ProfileUncheckedCreateWithoutSiblingsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -11086,6 +11362,8 @@ export type ProfileUpdateWithoutSiblingsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11142,6 +11420,8 @@ export type ProfileUpdateWithoutSiblingsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11255,6 +11535,8 @@ export type ProfileUncheckedUpdateWithoutSiblingsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11311,6 +11593,8 @@ export type ProfileUncheckedUpdateWithoutSiblingsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11420,6 +11704,8 @@ export type ProfileCreateWithoutRelativesInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -11476,6 +11762,8 @@ export type ProfileCreateWithoutRelativesInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -11589,6 +11877,8 @@ export type ProfileUncheckedCreateWithoutRelativesInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -11645,6 +11935,8 @@ export type ProfileUncheckedCreateWithoutRelativesInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -11770,6 +12062,8 @@ export type ProfileUpdateWithoutRelativesInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11826,6 +12120,8 @@ export type ProfileUpdateWithoutRelativesInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11939,6 +12235,8 @@ export type ProfileUncheckedUpdateWithoutRelativesInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11995,6 +12293,8 @@ export type ProfileUncheckedUpdateWithoutRelativesInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12104,6 +12404,8 @@ export type ProfileCreateWithoutAddressesInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -12160,6 +12462,8 @@ export type ProfileCreateWithoutAddressesInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -12273,6 +12577,8 @@ export type ProfileUncheckedCreateWithoutAddressesInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -12329,6 +12635,8 @@ export type ProfileUncheckedCreateWithoutAddressesInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -12454,6 +12762,8 @@ export type ProfileUpdateWithoutAddressesInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12510,6 +12820,8 @@ export type ProfileUpdateWithoutAddressesInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12623,6 +12935,8 @@ export type ProfileUncheckedUpdateWithoutAddressesInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12679,6 +12993,8 @@ export type ProfileUncheckedUpdateWithoutAddressesInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12788,6 +13104,8 @@ export type ProfileCreateWithoutInviteInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -12844,6 +13162,8 @@ export type ProfileCreateWithoutInviteInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -12957,6 +13277,8 @@ export type ProfileUncheckedCreateWithoutInviteInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -13013,6 +13335,8 @@ export type ProfileUncheckedCreateWithoutInviteInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -13138,6 +13462,8 @@ export type ProfileUpdateWithoutInviteInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13194,6 +13520,8 @@ export type ProfileUpdateWithoutInviteInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13307,6 +13635,8 @@ export type ProfileUncheckedUpdateWithoutInviteInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13363,6 +13693,8 @@ export type ProfileUncheckedUpdateWithoutInviteInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13472,6 +13804,8 @@ export type ProfileCreateWithoutInteractionsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -13528,6 +13862,8 @@ export type ProfileCreateWithoutInteractionsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -13641,6 +13977,8 @@ export type ProfileUncheckedCreateWithoutInteractionsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -13697,6 +14035,8 @@ export type ProfileUncheckedCreateWithoutInteractionsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -13822,6 +14162,8 @@ export type ProfileUpdateWithoutInteractionsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13878,6 +14220,8 @@ export type ProfileUpdateWithoutInteractionsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13991,6 +14335,8 @@ export type ProfileUncheckedUpdateWithoutInteractionsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14047,6 +14393,8 @@ export type ProfileUncheckedUpdateWithoutInteractionsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14156,6 +14504,8 @@ export type ProfileCreateWithoutMatchesAsLowInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -14212,6 +14562,8 @@ export type ProfileCreateWithoutMatchesAsLowInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -14325,6 +14677,8 @@ export type ProfileUncheckedCreateWithoutMatchesAsLowInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -14381,6 +14735,8 @@ export type ProfileUncheckedCreateWithoutMatchesAsLowInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -14495,6 +14851,8 @@ export type ProfileCreateWithoutMatchesAsHighInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -14551,6 +14909,8 @@ export type ProfileCreateWithoutMatchesAsHighInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -14664,6 +15024,8 @@ export type ProfileUncheckedCreateWithoutMatchesAsHighInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -14720,6 +15082,8 @@ export type ProfileUncheckedCreateWithoutMatchesAsHighInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -14845,6 +15209,8 @@ export type ProfileUpdateWithoutMatchesAsLowInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14901,6 +15267,8 @@ export type ProfileUpdateWithoutMatchesAsLowInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15014,6 +15382,8 @@ export type ProfileUncheckedUpdateWithoutMatchesAsLowInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15070,6 +15440,8 @@ export type ProfileUncheckedUpdateWithoutMatchesAsLowInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15190,6 +15562,8 @@ export type ProfileUpdateWithoutMatchesAsHighInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15246,6 +15620,8 @@ export type ProfileUpdateWithoutMatchesAsHighInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15359,6 +15735,8 @@ export type ProfileUncheckedUpdateWithoutMatchesAsHighInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15415,6 +15793,8 @@ export type ProfileUncheckedUpdateWithoutMatchesAsHighInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15524,6 +15904,8 @@ export type ProfileCreateWithoutActorNotificationsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -15580,6 +15962,8 @@ export type ProfileCreateWithoutActorNotificationsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -15693,6 +16077,8 @@ export type ProfileUncheckedCreateWithoutActorNotificationsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -15749,6 +16135,8 @@ export type ProfileUncheckedCreateWithoutActorNotificationsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -15863,6 +16251,8 @@ export type ProfileCreateWithoutTargetNotificationsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -15919,6 +16309,8 @@ export type ProfileCreateWithoutTargetNotificationsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -16032,6 +16424,8 @@ export type ProfileUncheckedCreateWithoutTargetNotificationsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -16088,6 +16482,8 @@ export type ProfileUncheckedCreateWithoutTargetNotificationsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -16213,6 +16609,8 @@ export type ProfileUpdateWithoutActorNotificationsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16269,6 +16667,8 @@ export type ProfileUpdateWithoutActorNotificationsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16382,6 +16782,8 @@ export type ProfileUncheckedUpdateWithoutActorNotificationsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16438,6 +16840,8 @@ export type ProfileUncheckedUpdateWithoutActorNotificationsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16558,6 +16962,8 @@ export type ProfileUpdateWithoutTargetNotificationsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16614,6 +17020,8 @@ export type ProfileUpdateWithoutTargetNotificationsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16727,6 +17135,8 @@ export type ProfileUncheckedUpdateWithoutTargetNotificationsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16783,6 +17193,8 @@ export type ProfileUncheckedUpdateWithoutTargetNotificationsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16892,6 +17304,8 @@ export type ProfileCreateWithoutReportedByInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -16948,6 +17362,8 @@ export type ProfileCreateWithoutReportedByInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -17061,6 +17477,8 @@ export type ProfileUncheckedCreateWithoutReportedByInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -17117,6 +17535,8 @@ export type ProfileUncheckedCreateWithoutReportedByInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -17242,6 +17662,8 @@ export type ProfileUpdateWithoutReportedByInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17298,6 +17720,8 @@ export type ProfileUpdateWithoutReportedByInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17411,6 +17835,8 @@ export type ProfileUncheckedUpdateWithoutReportedByInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17467,6 +17893,8 @@ export type ProfileUncheckedUpdateWithoutReportedByInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17576,6 +18004,8 @@ export type ProfileCreateWithoutBlockedByInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -17632,6 +18062,8 @@ export type ProfileCreateWithoutBlockedByInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -17745,6 +18177,8 @@ export type ProfileUncheckedCreateWithoutBlockedByInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -17801,6 +18235,8 @@ export type ProfileUncheckedCreateWithoutBlockedByInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -17926,6 +18362,8 @@ export type ProfileUpdateWithoutBlockedByInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17982,6 +18420,8 @@ export type ProfileUpdateWithoutBlockedByInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18095,6 +18535,8 @@ export type ProfileUncheckedUpdateWithoutBlockedByInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18151,6 +18593,8 @@ export type ProfileUncheckedUpdateWithoutBlockedByInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18260,6 +18704,8 @@ export type ProfileCreateWithoutKundaliProfileDataInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -18316,6 +18762,8 @@ export type ProfileCreateWithoutKundaliProfileDataInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -18429,6 +18877,8 @@ export type ProfileUncheckedCreateWithoutKundaliProfileDataInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -18485,6 +18935,8 @@ export type ProfileUncheckedCreateWithoutKundaliProfileDataInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -18610,6 +19062,8 @@ export type ProfileUpdateWithoutKundaliProfileDataInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18666,6 +19120,8 @@ export type ProfileUpdateWithoutKundaliProfileDataInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18779,6 +19235,8 @@ export type ProfileUncheckedUpdateWithoutKundaliProfileDataInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18835,6 +19293,8 @@ export type ProfileUncheckedUpdateWithoutKundaliProfileDataInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18944,6 +19404,8 @@ export type ProfileCreateWithoutKundaliBoyMatchesInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -19000,6 +19462,8 @@ export type ProfileCreateWithoutKundaliBoyMatchesInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -19113,6 +19577,8 @@ export type ProfileUncheckedCreateWithoutKundaliBoyMatchesInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -19169,6 +19635,8 @@ export type ProfileUncheckedCreateWithoutKundaliBoyMatchesInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -19283,6 +19751,8 @@ export type ProfileCreateWithoutKundaliGirlMatchesInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -19339,6 +19809,8 @@ export type ProfileCreateWithoutKundaliGirlMatchesInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -19452,6 +19924,8 @@ export type ProfileUncheckedCreateWithoutKundaliGirlMatchesInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -19508,6 +19982,8 @@ export type ProfileUncheckedCreateWithoutKundaliGirlMatchesInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -19633,6 +20109,8 @@ export type ProfileUpdateWithoutKundaliBoyMatchesInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19689,6 +20167,8 @@ export type ProfileUpdateWithoutKundaliBoyMatchesInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19802,6 +20282,8 @@ export type ProfileUncheckedUpdateWithoutKundaliBoyMatchesInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19858,6 +20340,8 @@ export type ProfileUncheckedUpdateWithoutKundaliBoyMatchesInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19978,6 +20462,8 @@ export type ProfileUpdateWithoutKundaliGirlMatchesInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20034,6 +20520,8 @@ export type ProfileUpdateWithoutKundaliGirlMatchesInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20147,6 +20635,8 @@ export type ProfileUncheckedUpdateWithoutKundaliGirlMatchesInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20203,6 +20693,8 @@ export type ProfileUncheckedUpdateWithoutKundaliGirlMatchesInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20312,6 +20804,8 @@ export type ProfileCreateWithoutAdoptRequestsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -20368,6 +20862,8 @@ export type ProfileCreateWithoutAdoptRequestsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -20481,6 +20977,8 @@ export type ProfileUncheckedCreateWithoutAdoptRequestsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -20537,6 +21035,8 @@ export type ProfileUncheckedCreateWithoutAdoptRequestsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -20662,6 +21162,8 @@ export type ProfileUpdateWithoutAdoptRequestsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20718,6 +21220,8 @@ export type ProfileUpdateWithoutAdoptRequestsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20831,6 +21335,8 @@ export type ProfileUncheckedUpdateWithoutAdoptRequestsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20887,6 +21393,8 @@ export type ProfileUncheckedUpdateWithoutAdoptRequestsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20996,6 +21504,8 @@ export type ProfileCreateWithoutIntroAsAInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -21052,6 +21562,8 @@ export type ProfileCreateWithoutIntroAsAInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -21165,6 +21677,8 @@ export type ProfileUncheckedCreateWithoutIntroAsAInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -21221,6 +21735,8 @@ export type ProfileUncheckedCreateWithoutIntroAsAInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -21335,6 +21851,8 @@ export type ProfileCreateWithoutIntroAsBInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -21391,6 +21909,8 @@ export type ProfileCreateWithoutIntroAsBInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -21504,6 +22024,8 @@ export type ProfileUncheckedCreateWithoutIntroAsBInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -21560,6 +22082,8 @@ export type ProfileUncheckedCreateWithoutIntroAsBInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -21685,6 +22209,8 @@ export type ProfileUpdateWithoutIntroAsAInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -21741,6 +22267,8 @@ export type ProfileUpdateWithoutIntroAsAInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -21854,6 +22382,8 @@ export type ProfileUncheckedUpdateWithoutIntroAsAInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -21910,6 +22440,8 @@ export type ProfileUncheckedUpdateWithoutIntroAsAInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22030,6 +22562,8 @@ export type ProfileUpdateWithoutIntroAsBInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22086,6 +22620,8 @@ export type ProfileUpdateWithoutIntroAsBInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22199,6 +22735,8 @@ export type ProfileUncheckedUpdateWithoutIntroAsBInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22255,6 +22793,8 @@ export type ProfileUncheckedUpdateWithoutIntroAsBInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22364,6 +22904,8 @@ export type ProfileCreateWithoutManagerNotesInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -22420,6 +22962,8 @@ export type ProfileCreateWithoutManagerNotesInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -22533,6 +23077,8 @@ export type ProfileUncheckedCreateWithoutManagerNotesInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -22589,6 +23135,8 @@ export type ProfileUncheckedCreateWithoutManagerNotesInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -22714,6 +23262,8 @@ export type ProfileUpdateWithoutManagerNotesInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22770,6 +23320,8 @@ export type ProfileUpdateWithoutManagerNotesInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22883,6 +23435,8 @@ export type ProfileUncheckedUpdateWithoutManagerNotesInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22939,6 +23493,8 @@ export type ProfileUncheckedUpdateWithoutManagerNotesInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23048,6 +23604,8 @@ export type ProfileCreateWithoutEditPermissionsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -23104,6 +23662,8 @@ export type ProfileCreateWithoutEditPermissionsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -23217,6 +23777,8 @@ export type ProfileUncheckedCreateWithoutEditPermissionsInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -23273,6 +23835,8 @@ export type ProfileUncheckedCreateWithoutEditPermissionsInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -23398,6 +23962,8 @@ export type ProfileUpdateWithoutEditPermissionsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23454,6 +24020,8 @@ export type ProfileUpdateWithoutEditPermissionsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23567,6 +24135,8 @@ export type ProfileUncheckedUpdateWithoutEditPermissionsInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23623,6 +24193,8 @@ export type ProfileUncheckedUpdateWithoutEditPermissionsInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23733,6 +24305,8 @@ export type ProfileCreateManyCreatedByUserInput = {
   currentStateOther?: string | null
   currentCountry?: string | null
   currentCountryOther?: string | null
+  currentLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: string | null
   birthName?: string | null
   birthPlace?: string | null
@@ -23789,6 +24363,8 @@ export type ProfileCreateManyCreatedByUserInput = {
   workStateOther?: string | null
   workCountry?: string | null
   workCountryOther?: string | null
+  workLatitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: string | null
   expectedYear?: string | null
   notWorkingReason?: string | null
@@ -23872,6 +24448,8 @@ export type ProfileUpdateWithoutCreatedByUserInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23928,6 +24506,8 @@ export type ProfileUpdateWithoutCreatedByUserInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -24040,6 +24620,8 @@ export type ProfileUncheckedUpdateWithoutCreatedByUserInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -24096,6 +24678,8 @@ export type ProfileUncheckedUpdateWithoutCreatedByUserInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -24207,6 +24791,8 @@ export type ProfileUncheckedUpdateManyWithoutCreatedByUserInput = {
   currentStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currentCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   birthPlace?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -24263,6 +24849,8 @@ export type ProfileUncheckedUpdateManyWithoutCreatedByUserInput = {
   workStateOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workLatitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  workLongitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   studentCourse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -24595,6 +25183,8 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   currentStateOther?: boolean
   currentCountry?: boolean
   currentCountryOther?: boolean
+  currentLatitude?: boolean
+  currentLongitude?: boolean
   about?: boolean
   birthName?: boolean
   birthPlace?: boolean
@@ -24651,6 +25241,8 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   workStateOther?: boolean
   workCountry?: boolean
   workCountryOther?: boolean
+  workLatitude?: boolean
+  workLongitude?: boolean
   studentCourse?: boolean
   expectedYear?: boolean
   notWorkingReason?: boolean
@@ -24766,6 +25358,8 @@ export type ProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   currentStateOther?: boolean
   currentCountry?: boolean
   currentCountryOther?: boolean
+  currentLatitude?: boolean
+  currentLongitude?: boolean
   about?: boolean
   birthName?: boolean
   birthPlace?: boolean
@@ -24822,6 +25416,8 @@ export type ProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   workStateOther?: boolean
   workCountry?: boolean
   workCountryOther?: boolean
+  workLatitude?: boolean
+  workLongitude?: boolean
   studentCourse?: boolean
   expectedYear?: boolean
   notWorkingReason?: boolean
@@ -24909,6 +25505,8 @@ export type ProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   currentStateOther?: boolean
   currentCountry?: boolean
   currentCountryOther?: boolean
+  currentLatitude?: boolean
+  currentLongitude?: boolean
   about?: boolean
   birthName?: boolean
   birthPlace?: boolean
@@ -24965,6 +25563,8 @@ export type ProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   workStateOther?: boolean
   workCountry?: boolean
   workCountryOther?: boolean
+  workLatitude?: boolean
+  workLongitude?: boolean
   studentCourse?: boolean
   expectedYear?: boolean
   notWorkingReason?: boolean
@@ -25052,6 +25652,8 @@ export type ProfileSelectScalar = {
   currentStateOther?: boolean
   currentCountry?: boolean
   currentCountryOther?: boolean
+  currentLatitude?: boolean
+  currentLongitude?: boolean
   about?: boolean
   birthName?: boolean
   birthPlace?: boolean
@@ -25108,6 +25710,8 @@ export type ProfileSelectScalar = {
   workStateOther?: boolean
   workCountry?: boolean
   workCountryOther?: boolean
+  workLatitude?: boolean
+  workLongitude?: boolean
   studentCourse?: boolean
   expectedYear?: boolean
   notWorkingReason?: boolean
@@ -25159,7 +25763,7 @@ export type ProfileSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdByUserId" | "candidateUserId" | "profileFor" | "profileForOther" | "creatorRelation" | "candidateTitle" | "candidateTitleOther" | "candidateFirstName" | "candidateLastName" | "candidateFullName" | "candidateEmail" | "candidatePhone" | "candidatePhoneCountryCode" | "candidatePhoneVerified" | "candidateEmailVerified" | "candidateGender" | "candidateDateOfBirth" | "community" | "maritalStatus" | "gotra" | "gotraOther" | "kuldevi" | "motherTongue" | "motherTongueOther" | "religiousPractice" | "nativePlace" | "currentCity" | "currentCityOther" | "currentState" | "currentStateOther" | "currentCountry" | "currentCountryOther" | "about" | "birthName" | "birthPlace" | "birthTime" | "birthLatitude" | "birthLongitude" | "birthTimezone" | "manglik" | "kundaliAvailable" | "rashi" | "nakshatra" | "complexion" | "height" | "bloodGroup" | "disability" | "disabilityOther" | "diet" | "exercise" | "smoking" | "drinking" | "hobbies" | "favCuisine" | "favCuisineOther" | "favMusic" | "favMusicOther" | "favSports" | "favSportsOther" | "languagesKnown" | "languagesKnownOther" | "favMovies" | "favMoviesOther" | "favTravel" | "favTravelOther" | "expectations" | "expectationsOther" | "prefAgeMin" | "prefAgeMax" | "prefHeightMin" | "prefHeightMax" | "prefIncomeMinLpa" | "prefMaritalStatuses" | "prefEducationLevels" | "prefLocations" | "employmentStatus" | "workType" | "leaveDays" | "leaveDaysCustom" | "occupation" | "annualIncome" | "annualIncomeCurrency" | "workCity" | "workCityOther" | "workState" | "workStateOther" | "workCountry" | "workCountryOther" | "studentCourse" | "expectedYear" | "notWorkingReason" | "familyType" | "fatherTitle" | "fatherName" | "fatherOccupation" | "fatherMobile" | "fatherCity" | "fatherIsDeceased" | "motherTitle" | "motherName" | "motherOccupation" | "motherMobile" | "motherCity" | "motherIsDeceased" | "paternalGrandTitle" | "paternalGrandName" | "paternalGrandOccupation" | "paternalGrandMobile" | "paternalGrandCity" | "paternalGrandIsDeceased" | "paternalGrandmotherTitle" | "paternalGrandmotherName" | "paternalGrandmotherOccupation" | "paternalGrandmotherMobile" | "paternalGrandmotherCity" | "paternalGrandmotherIsDeceased" | "maternalGrandTitle" | "maternalGrandName" | "maternalGrandOccupation" | "maternalGrandMobile" | "maternalGrandCity" | "maternalGrandIsDeceased" | "maternalGrandmotherTitle" | "maternalGrandmotherName" | "maternalGrandmotherOccupation" | "maternalGrandmotherMobile" | "maternalGrandmotherCity" | "maternalGrandmotherIsDeceased" | "isClaimed" | "verificationStatus" | "verificationGrandfatheredAt" | "verificationSubmittedAt" | "verificationReviewedAt" | "verificationReviewedByUserId" | "verificationDecisionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
+export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdByUserId" | "candidateUserId" | "profileFor" | "profileForOther" | "creatorRelation" | "candidateTitle" | "candidateTitleOther" | "candidateFirstName" | "candidateLastName" | "candidateFullName" | "candidateEmail" | "candidatePhone" | "candidatePhoneCountryCode" | "candidatePhoneVerified" | "candidateEmailVerified" | "candidateGender" | "candidateDateOfBirth" | "community" | "maritalStatus" | "gotra" | "gotraOther" | "kuldevi" | "motherTongue" | "motherTongueOther" | "religiousPractice" | "nativePlace" | "currentCity" | "currentCityOther" | "currentState" | "currentStateOther" | "currentCountry" | "currentCountryOther" | "currentLatitude" | "currentLongitude" | "about" | "birthName" | "birthPlace" | "birthTime" | "birthLatitude" | "birthLongitude" | "birthTimezone" | "manglik" | "kundaliAvailable" | "rashi" | "nakshatra" | "complexion" | "height" | "bloodGroup" | "disability" | "disabilityOther" | "diet" | "exercise" | "smoking" | "drinking" | "hobbies" | "favCuisine" | "favCuisineOther" | "favMusic" | "favMusicOther" | "favSports" | "favSportsOther" | "languagesKnown" | "languagesKnownOther" | "favMovies" | "favMoviesOther" | "favTravel" | "favTravelOther" | "expectations" | "expectationsOther" | "prefAgeMin" | "prefAgeMax" | "prefHeightMin" | "prefHeightMax" | "prefIncomeMinLpa" | "prefMaritalStatuses" | "prefEducationLevels" | "prefLocations" | "employmentStatus" | "workType" | "leaveDays" | "leaveDaysCustom" | "occupation" | "annualIncome" | "annualIncomeCurrency" | "workCity" | "workCityOther" | "workState" | "workStateOther" | "workCountry" | "workCountryOther" | "workLatitude" | "workLongitude" | "studentCourse" | "expectedYear" | "notWorkingReason" | "familyType" | "fatherTitle" | "fatherName" | "fatherOccupation" | "fatherMobile" | "fatherCity" | "fatherIsDeceased" | "motherTitle" | "motherName" | "motherOccupation" | "motherMobile" | "motherCity" | "motherIsDeceased" | "paternalGrandTitle" | "paternalGrandName" | "paternalGrandOccupation" | "paternalGrandMobile" | "paternalGrandCity" | "paternalGrandIsDeceased" | "paternalGrandmotherTitle" | "paternalGrandmotherName" | "paternalGrandmotherOccupation" | "paternalGrandmotherMobile" | "paternalGrandmotherCity" | "paternalGrandmotherIsDeceased" | "maternalGrandTitle" | "maternalGrandName" | "maternalGrandOccupation" | "maternalGrandMobile" | "maternalGrandCity" | "maternalGrandIsDeceased" | "maternalGrandmotherTitle" | "maternalGrandmotherName" | "maternalGrandmotherOccupation" | "maternalGrandmotherMobile" | "maternalGrandmotherCity" | "maternalGrandmotherIsDeceased" | "isClaimed" | "verificationStatus" | "verificationGrandfatheredAt" | "verificationSubmittedAt" | "verificationReviewedAt" | "verificationReviewedByUserId" | "verificationDecisionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
 export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   candidateUser?: boolean | Prisma.Profile$candidateUserArgs<ExtArgs>
@@ -25277,6 +25881,8 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     currentStateOther: string | null
     currentCountry: string | null
     currentCountryOther: string | null
+    currentLatitude: runtime.Decimal | null
+    currentLongitude: runtime.Decimal | null
     about: string | null
     birthName: string | null
     birthPlace: string | null
@@ -25333,6 +25939,8 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     workStateOther: string | null
     workCountry: string | null
     workCountryOther: string | null
+    workLatitude: runtime.Decimal | null
+    workLongitude: runtime.Decimal | null
     studentCourse: string | null
     expectedYear: string | null
     notWorkingReason: string | null
@@ -25867,6 +26475,8 @@ export interface ProfileFieldRefs {
   readonly currentStateOther: Prisma.FieldRef<"Profile", 'String'>
   readonly currentCountry: Prisma.FieldRef<"Profile", 'String'>
   readonly currentCountryOther: Prisma.FieldRef<"Profile", 'String'>
+  readonly currentLatitude: Prisma.FieldRef<"Profile", 'Decimal'>
+  readonly currentLongitude: Prisma.FieldRef<"Profile", 'Decimal'>
   readonly about: Prisma.FieldRef<"Profile", 'String'>
   readonly birthName: Prisma.FieldRef<"Profile", 'String'>
   readonly birthPlace: Prisma.FieldRef<"Profile", 'String'>
@@ -25923,6 +26533,8 @@ export interface ProfileFieldRefs {
   readonly workStateOther: Prisma.FieldRef<"Profile", 'String'>
   readonly workCountry: Prisma.FieldRef<"Profile", 'String'>
   readonly workCountryOther: Prisma.FieldRef<"Profile", 'String'>
+  readonly workLatitude: Prisma.FieldRef<"Profile", 'Decimal'>
+  readonly workLongitude: Prisma.FieldRef<"Profile", 'Decimal'>
   readonly studentCourse: Prisma.FieldRef<"Profile", 'String'>
   readonly expectedYear: Prisma.FieldRef<"Profile", 'String'>
   readonly notWorkingReason: Prisma.FieldRef<"Profile", 'String'>

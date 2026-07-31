@@ -121,6 +121,18 @@ export async function verifyEmailOtp(email, code) {
   return res.data;
 }
 
+/** Confirm post-signup email ownership via secure link token. */
+export async function verifyEmailLink(token) {
+  const res = await api.post('/auth/email/verify', { token });
+  return res.data;
+}
+
+/** Logged-in resend of the 7-day email verification link. */
+export async function resendEmailVerification() {
+  const res = await api.post('/auth/email/verification/resend');
+  return res.data;
+}
+
 export async function sendPhoneOtp(phone, phoneCountryCode, captchaToken) {
   const res = await api.post('/auth/otp/send', {
     phone,

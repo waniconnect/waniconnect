@@ -11,8 +11,22 @@ export function groupBiodataProposals(proposals = []) {
 }
 
 export function locationCompanions(path) {
-  if (path === 'currentCity') return { state: 'currentState', country: 'currentCountry' };
-  if (path === 'workCity') return { state: 'workState', country: 'workCountry' };
+  if (path === 'currentCity') {
+    return {
+      state: 'currentState',
+      country: 'currentCountry',
+      latitude: 'currentLatitude',
+      longitude: 'currentLongitude',
+    };
+  }
+  if (path === 'workCity') {
+    return {
+      state: 'workState',
+      country: 'workCountry',
+      latitude: 'workLatitude',
+      longitude: 'workLongitude',
+    };
+  }
   if (path === 'birthPlace') return {};
   if (path.endsWith('.collegeCity')) {
     return { state: path.replace(/collegeCity$/, 'collegeState'), country: path.replace(/collegeCity$/, 'collegeCountry') };
@@ -24,11 +38,11 @@ export function locationCompanions(path) {
 }
 
 /**
- * Auto-resolve location proposals to canonical city rows.
+ * Auto-resolve location proposals to canonical city rows (async; uses DB catalog).
  * High-confidence matches fill values + locations and are selected
  * (including birthPlace). Low-confidence matches stay for manual confirm.
  */
-export function hydrateBiodataLocations(proposals = [], values = {}, selected = new Set()) {
+export async function hydrateBiodataLocations(proposals = [], values = {}, selected = new Set()) {
   const nextValues = { ...values };
   const nextSelected = new Set(selected);
   const locations = {};
@@ -38,7 +52,7 @@ export function hydrateBiodataLocations(proposals = [], values = {}, selected = 
     const raw = String(nextValues[proposal.path] ?? proposal.value ?? '').trim();
     if (!raw) continue;
 
-    const resolved = resolveLocationText(raw);
+    const resolved = await resolveLocationText(raw);
     if (resolved.confidence !== 'high' || !resolved.match) continue;
 
     const match = resolved.match;
@@ -53,6 +67,12 @@ export function hydrateBiodataLocations(proposals = [], values = {}, selected = 
     if (companions.country) {
       nextValues[companions.country] = match.country;
       nextSelected.add(companions.country);
+    }
+    if (companions.latitude && Number.isFinite(match.latitude)) {
+      nextValues[companions.latitude] = match.latitude;
+    }
+    if (companions.longitude && Number.isFinite(match.longitude)) {
+      nextValues[companions.longitude] = match.longitude;
     }
     nextSelected.add(proposal.path);
   }

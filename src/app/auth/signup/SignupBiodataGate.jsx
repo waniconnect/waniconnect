@@ -33,7 +33,7 @@ export function hydrateSignupFormFromProfile(setFormField, profile) {
   const keys = [
     'community', 'maritalStatus', 'gotra', 'gotraOther', 'kuldevi',
     'currentCountry', 'currentCountryOther', 'currentState', 'currentStateOther',
-    'currentCity', 'currentCityOther',
+    'currentCity', 'currentCityOther', 'currentLatitude', 'currentLongitude',
     'birthName', 'birthPlace', 'birthLatitude', 'birthLongitude', 'birthTime',
     'about', 'expectations', 'expectationsOther',
   ];
@@ -81,6 +81,12 @@ export function SignupBiodataGate({
       currentStateOther: formData.currentStateOther || appliedProfileRef.current.currentStateOther || '',
       currentCity: formData.currentCity || appliedProfileRef.current.currentCity || '',
       currentCityOther: formData.currentCityOther || appliedProfileRef.current.currentCityOther || '',
+      currentLatitude: Number.isFinite(formData.currentLatitude)
+        ? formData.currentLatitude
+        : appliedProfileRef.current.currentLatitude,
+      currentLongitude: Number.isFinite(formData.currentLongitude)
+        ? formData.currentLongitude
+        : appliedProfileRef.current.currentLongitude,
       birthName: formData.birthName || appliedProfileRef.current.birthName || '',
       birthPlace: formData.birthPlace || appliedProfileRef.current.birthPlace || '',
       birthLatitude: Number.isFinite(formData.birthLatitude)

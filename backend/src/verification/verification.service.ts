@@ -21,6 +21,21 @@ import {
   DecideVerificationDocumentDto,
   PresignVerificationDocumentDto,
 } from './dto/verification-document.dto';
+import {
+  AADHAAR_BROWSE_LIMIT_CODE,
+  aadhaarBrowseCopy,
+  getAadhaarBrowseLimit,
+  isAadhaarBrowseGateEnabled,
+  isAadhaarBrowseUnlocked,
+  relationPossessiveLabel,
+} from './aadhaar-browse-gate';
+import {
+  getMatchingEssentialsGaps,
+  isMatchingEssentialsGateEnabled,
+  matchingEssentialsCopy,
+  matchingEssentialsNextRoute,
+  MATCHING_FIELD_LABELS,
+} from './matching-essentials-gate';
 
 const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
 const UPLOAD_TTL_MS = 15 * 60 * 1000;
@@ -270,7 +285,12 @@ export class VerificationService {
     await this.purgeDueDocuments();
     const profile = await this.findManagedProfile(actor);
     if (!profile) {
-      return { profileId: null, verificationStatus: 'DOCUMENT_PENDING', document: null };
+      return {
+        profileId: null,
+        verificationStatus: 'DOCUMENT_PENDING',
+        document: null,
+        browseAccess: await this.getBrowseAccess(actor),
+      };
     }
 
     const document = await this.prisma.verificationDocument.findFirst({
@@ -303,7 +323,219 @@ export class VerificationService {
       verificationDecisionReason: profile.verificationDecisionReason,
       contactVerified,
       document,
+      browseAccess: await this.getBrowseAccess(actor),
     };
+  }
+
+  async getBrowseAccess(actor: AuthenticatedUser) {
+    const enabled = isAadhaarBrowseGateEnabled();
+    const limit = getAadhaarBrowseLimit();
+    const profile = await this.findManagedProfile(actor);
+    const verificationStatus = profile?.verificationStatus || 'DOCUMENT_PENDING';
+    const unlocked = !enabled || isAadhaarBrowseUnlocked(verificationStatus);
+    const uniqueViewed = enabled
+      ? await this.countUniqueBrowseViews(actor.userId)
+      : 0;
+    const remaining = unlocked ? null : Math.max(0, limit - uniqueViewed);
+    const copy = aadhaarBrowseCopy({
+      profileFor: profile?.profileFor,
+      profileForOther: profile?.profileForOther,
+      unlocked: isAadhaarBrowseUnlocked(verificationStatus),
+      verificationStatus,
+    });
+
+    return {
+      enabled,
+      unlocked,
+      limit,
+      uniqueViewed,
+      remaining,
+      profileId: profile?.id || null,
+      profileFor: profile?.profileFor || null,
+      profileForOther: profile?.profileForOther || null,
+      relationLabel: relationPossessiveLabel(profile?.profileFor, profile?.profileForOther),
+      verificationStatus,
+      copy,
+    };
+  }
+
+  async getMatchingEssentialsAccess(
+    actor: AuthenticatedUser,
+    surface: 'search' | 'chat' | 'matches' | 'matching' | 'kundali' = 'matching',
+  ) {
+    const enabled = isMatchingEssentialsGateEnabled();
+    if (![Role.CREATOR, Role.CANDIDATE].includes(actor.role)) {
+      return {
+        enabled: false,
+        complete: true,
+        missingFields: [] as string[],
+        missingLabels: [] as string[],
+        nextRoute: '/profile/me/edit',
+        profileId: null as string | null,
+        profileFor: null as string | null,
+        profileForOther: null as string | null,
+        relationLabel: 'your',
+        copy: matchingEssentialsCopy({ missingFields: [], surface }),
+      };
+    }
+
+    const profile = await this.prisma.profile.findFirst({
+      where: actor.role === Role.CANDIDATE
+        ? { candidateUserId: actor.userId }
+        : { createdByUserId: actor.userId },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        profileFor: true,
+        profileForOther: true,
+        community: true,
+        currentCountry: true,
+        currentCountryOther: true,
+        currentCity: true,
+        currentCityOther: true,
+        birthName: true,
+        birthPlace: true,
+        birthLatitude: true,
+        birthLongitude: true,
+        birthTime: true,
+        photos: { select: { id: true }, take: 1 },
+      },
+    });
+
+    const missingFields = enabled ? getMatchingEssentialsGaps(profile) : [];
+    const complete = missingFields.length === 0;
+    const copy = matchingEssentialsCopy({
+      missingFields,
+      profileFor: profile?.profileFor,
+      profileForOther: profile?.profileForOther,
+      surface,
+    });
+
+    return {
+      enabled,
+      complete: !enabled || complete,
+      missingFields,
+      missingLabels: missingFields.map((key) => MATCHING_FIELD_LABELS[key] || key),
+      nextRoute: matchingEssentialsNextRoute(missingFields),
+      profileId: profile?.id || null,
+      profileFor: profile?.profileFor || null,
+      profileForOther: profile?.profileForOther || null,
+      relationLabel: relationPossessiveLabel(profile?.profileFor, profile?.profileForOther),
+      copy,
+    };
+  }
+
+  /**
+   * Soft Aadhaar browse gate: allow up to N unique other-profile views, then
+   * require masked Aadhaar upload (PENDING_REVIEW / APPROVED unlocks).
+   * When the env flag is off, this is a no-op allow.
+   */
+  async assertAndRecordBrowseView(
+    actor: AuthenticatedUser,
+    targetProfileId: string,
+    options?: { isOwnProfile?: boolean },
+  ) {
+    if (options?.isOwnProfile) {
+      return this.getBrowseAccess(actor);
+    }
+    if (!isAadhaarBrowseGateEnabled()) {
+      return this.getBrowseAccess(actor);
+    }
+    if (![Role.CREATOR, Role.CANDIDATE].includes(actor.role)) {
+      return this.getBrowseAccess(actor);
+    }
+
+    const profile = await this.findManagedProfile(actor);
+    const verificationStatus = profile?.verificationStatus || 'DOCUMENT_PENDING';
+    if (isAadhaarBrowseUnlocked(verificationStatus)) {
+      return this.getBrowseAccess(actor);
+    }
+
+    const alreadyViewed = await this.prisma.profileVisit.findFirst({
+      where: {
+        viewerUserId: actor.userId,
+        targetProfileId,
+      },
+      select: { id: true },
+    });
+    if (alreadyViewed) {
+      return this.getBrowseAccess(actor);
+    }
+
+    const limit = getAadhaarBrowseLimit();
+    const uniqueViewed = await this.countUniqueBrowseViews(actor.userId);
+    if (uniqueViewed >= limit) {
+      const access = await this.getBrowseAccess(actor);
+      throw new ForbiddenException({
+        code: AADHAAR_BROWSE_LIMIT_CODE,
+        message: access.copy.body,
+        title: access.copy.title,
+        ...access,
+      });
+    }
+
+    return this.getBrowseAccess(actor);
+  }
+
+  /**
+   * Discover / glance impressions: enforce soft gate and record a unique visit.
+   */
+  async recordDiscoverBrowseView(actor: AuthenticatedUser, targetProfileId: string) {
+    const id = String(targetProfileId || '').trim();
+    if (!id) {
+      throw new BadRequestException('profileId is required');
+    }
+
+    const target = await this.prisma.profile.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        createdByUserId: true,
+        candidateUserId: true,
+        verificationStatus: true,
+      },
+    });
+    if (!target || target.verificationStatus !== 'APPROVED') {
+      throw new NotFoundException('Profile not found');
+    }
+
+    const isOwnProfile =
+      target.createdByUserId === actor.userId
+      || (target.candidateUserId ? target.candidateUserId === actor.userId : false);
+
+    const access = await this.assertAndRecordBrowseView(actor, target.id, { isOwnProfile });
+    if (!isOwnProfile) {
+      await this.recordProfileVisit(actor.userId, target.id);
+      return this.getBrowseAccess(actor);
+    }
+    return access;
+  }
+
+  async recordProfileVisit(viewerUserId: string, targetProfileId: string) {
+    const dedupeWindowStart = new Date(Date.now() - 30 * 60 * 1000);
+    const existing = await this.prisma.$queryRaw<Array<{ id: string }>>`
+      SELECT "id"
+      FROM "profile_visits"
+      WHERE "viewerUserId" = ${viewerUserId}
+        AND "targetProfileId" = ${targetProfileId}
+        AND "viewedAt" >= ${dedupeWindowStart}
+      LIMIT 1
+    `;
+    if (existing.length > 0) return;
+
+    await this.prisma.$executeRaw`
+      INSERT INTO "profile_visits" ("id", "viewerUserId", "targetProfileId", "viewedAt")
+      VALUES (${`pv_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`}, ${viewerUserId}, ${targetProfileId}, NOW())
+    `;
+  }
+
+  private async countUniqueBrowseViews(viewerUserId: string): Promise<number> {
+    const rows = await this.prisma.$queryRaw<Array<{ count: bigint | number }>>`
+      SELECT COUNT(DISTINCT "targetProfileId")::int AS count
+      FROM "profile_visits"
+      WHERE "viewerUserId" = ${viewerUserId}
+    `;
+    return Number(rows[0]?.count || 0);
   }
 
   async listPendingForAdmin(params?: {
@@ -621,6 +853,8 @@ export class VerificationService {
       orderBy: { createdAt: 'desc' },
       select: {
         id: true,
+        profileFor: true,
+        profileForOther: true,
         verificationStatus: true,
         verificationSubmittedAt: true,
         verificationReviewedAt: true,

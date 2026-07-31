@@ -96,7 +96,10 @@ export const ModelName = {
   CommunityNetwork: 'CommunityNetwork',
   CommunityNetworkMember: 'CommunityNetworkMember',
   ManagerProfileNote: 'ManagerProfileNote',
-  ProfileEditPermission: 'ProfileEditPermission'
+  ProfileEditPermission: 'ProfileEditPermission',
+  GeoCountry: 'GeoCountry',
+  GeoState: 'GeoState',
+  GeoCity: 'GeoCity'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -130,6 +133,10 @@ export const UserScalarFieldEnum = {
   phoneCountryCode: 'phoneCountryCode',
   phoneVerified: 'phoneVerified',
   emailVerified: 'emailVerified',
+  emailVerifiedAt: 'emailVerifiedAt',
+  emailVerificationTokenHash: 'emailVerificationTokenHash',
+  emailVerificationExpiresAt: 'emailVerificationExpiresAt',
+  emailVerificationSentAt: 'emailVerificationSentAt',
   tokenVersion: 'tokenVersion',
   contactVerificationDeadline: 'contactVerificationDeadline',
   verificationHeldAt: 'verificationHeldAt',
@@ -221,6 +228,8 @@ export const ProfileScalarFieldEnum = {
   currentStateOther: 'currentStateOther',
   currentCountry: 'currentCountry',
   currentCountryOther: 'currentCountryOther',
+  currentLatitude: 'currentLatitude',
+  currentLongitude: 'currentLongitude',
   about: 'about',
   birthName: 'birthName',
   birthPlace: 'birthPlace',
@@ -277,6 +286,8 @@ export const ProfileScalarFieldEnum = {
   workStateOther: 'workStateOther',
   workCountry: 'workCountry',
   workCountryOther: 'workCountryOther',
+  workLatitude: 'workLatitude',
+  workLongitude: 'workLongitude',
   studentCourse: 'studentCourse',
   expectedYear: 'expectedYear',
   notWorkingReason: 'notWorkingReason',
@@ -1030,6 +1041,45 @@ export const ProfileEditPermissionScalarFieldEnum = {
 } as const
 
 export type ProfileEditPermissionScalarFieldEnum = (typeof ProfileEditPermissionScalarFieldEnum)[keyof typeof ProfileEditPermissionScalarFieldEnum]
+
+
+export const GeoCountryScalarFieldEnum = {
+  id: 'id',
+  geonameId: 'geonameId',
+  name: 'name',
+  isoCode: 'isoCode'
+} as const
+
+export type GeoCountryScalarFieldEnum = (typeof GeoCountryScalarFieldEnum)[keyof typeof GeoCountryScalarFieldEnum]
+
+
+export const GeoStateScalarFieldEnum = {
+  id: 'id',
+  geonameId: 'geonameId',
+  name: 'name',
+  admin1Code: 'admin1Code',
+  countryId: 'countryId'
+} as const
+
+export type GeoStateScalarFieldEnum = (typeof GeoStateScalarFieldEnum)[keyof typeof GeoStateScalarFieldEnum]
+
+
+export const GeoCityScalarFieldEnum = {
+  id: 'id',
+  geonameId: 'geonameId',
+  name: 'name',
+  asciiName: 'asciiName',
+  district: 'district',
+  stateId: 'stateId',
+  countryId: 'countryId',
+  latitude: 'latitude',
+  longitude: 'longitude',
+  population: 'population',
+  featureCode: 'featureCode',
+  searchName: 'searchName'
+} as const
+
+export type GeoCityScalarFieldEnum = (typeof GeoCityScalarFieldEnum)[keyof typeof GeoCityScalarFieldEnum]
 
 
 export const SortOrder = {

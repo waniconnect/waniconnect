@@ -16,47 +16,60 @@ import {
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
-const STATUS_COPY = {
-  DOCUMENT_PENDING: {
-    title: 'Complete profile verification',
-    body: 'Upload the candidate’s masked Aadhaar to submit this profile for admin review.',
-    tone: 'amber',
-    Icon: ShieldCheck,
-  },
-  PENDING_REVIEW: {
-    title: 'Verification under review',
-    body: 'Your document was submitted securely. Matching features unlock after admin approval.',
-    tone: 'blue',
-    Icon: Clock3,
-  },
-  APPROVED: {
-    title: 'Profile verified',
-    body: 'Admin approval is complete and matching features are available.',
-    tone: 'green',
-    Icon: CheckCircle2,
-  },
-  REJECTED: {
-    title: 'Verification needs attention',
-    body: 'Please review the reason below and upload a corrected masked Aadhaar.',
-    tone: 'red',
-    Icon: AlertCircle,
-  },
-  ON_HOLD: {
-    title: 'Profile verification is on hold',
-    body: 'Complete contact verification and upload a masked Aadhaar to continue.',
-    tone: 'red',
-    Icon: AlertCircle,
-  },
-};
+function buildStatusCopy(status) {
+  const browse = status?.browseAccess;
+  const relation = browse?.relationLabel || 'your';
+  const isSelf = String(browse?.profileFor || 'SELF').toUpperCase() === 'SELF';
+  const whose = isSelf ? 'your masked Aadhaar' : `${relation} masked Aadhaar`;
+  const softBody = browse?.copy?.body;
+
+  return {
+    DOCUMENT_PENDING: {
+      title: browse?.copy?.title || 'Upload masked Aadhaar to see more',
+      body: softBody
+        || `To see more profiles and maintain privacy, upload ${whose}. It is not stored long-term — after admin approval the file is deleted. This keeps genuine profiles on WaniConnect.`,
+      tone: 'amber',
+      Icon: ShieldCheck,
+    },
+    PENDING_REVIEW: {
+      title: 'Verification under review',
+      body: softBody
+        || `Your document was submitted securely. Browsing is unlocked while admin reviews. After approval, ${whose} is deleted.`,
+      tone: 'blue',
+      Icon: Clock3,
+    },
+    APPROVED: {
+      title: 'Profile verified',
+      body: 'Admin approval is complete.',
+      tone: 'green',
+      Icon: CheckCircle2,
+    },
+    REJECTED: {
+      title: 'Verification needs attention',
+      body: softBody
+        || `Please review the reason below and re-upload ${whose}. Browsing locks again until you upload a corrected document.`,
+      tone: 'red',
+      Icon: AlertCircle,
+    },
+    ON_HOLD: {
+      title: 'Upload masked Aadhaar to continue browsing',
+      body: softBody
+        || `Complete contact checks if needed, then upload ${whose} to unlock more profiles.`,
+      tone: 'red',
+      Icon: AlertCircle,
+    },
+  };
+}
 
 const TONES = {
   amber: 'border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100',
   blue: 'border-blue-200 bg-blue-50 text-blue-950 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-100',
   green: 'border-emerald-200 bg-emerald-50 text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-100',
   red: 'border-red-200 bg-red-50 text-red-950 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-100',
+  soft: 'border-[#E8C9A0]/80 bg-[#FFF8F0] text-[#4A0D1C] dark:border-border dark:bg-card dark:text-foreground',
 };
 
-export function ProfileVerificationCard({ onStatusChange, className = '' }) {
+export function ProfileVerificationCard({ onStatusChange, className = '', tone }) {
   const inputRef = useRef(null);
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -122,14 +135,19 @@ export function ProfileVerificationCard({ onStatusChange, className = '' }) {
     return null;
   }
 
+  const STATUS_COPY = buildStatusCopy(status);
   const current = STATUS_COPY[status?.verificationStatus] || STATUS_COPY.DOCUMENT_PENDING;
   const Icon = current.Icon;
   const canUpload = ['DOCUMENT_PENDING', 'REJECTED', 'ON_HOLD'].includes(
     status?.verificationStatus || 'DOCUMENT_PENDING',
   );
+  const toneClass = tone === 'soft' ? TONES.soft : TONES[current.tone];
+  const uploadLabel = String(status?.browseAccess?.profileFor || 'SELF').toUpperCase() === 'SELF'
+    ? 'Upload masked Aadhaar'
+    : `Upload ${status?.browseAccess?.relationLabel || "candidate's"} Aadhaar`;
 
   return (
-    <section className={`rounded-2xl border p-4 sm:p-5 ${TONES[current.tone]} ${className}`}>
+    <section className={`rounded-2xl border p-4 sm:p-5 ${toneClass} ${className}`}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 gap-3">
           <div className="mt-0.5 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white/70 dark:bg-black/20">
@@ -146,7 +164,7 @@ export function ProfileVerificationCard({ onStatusChange, className = '' }) {
             {canUpload && (
               <div className="mt-3 space-y-1 text-xs opacity-80">
                 <p className="font-semibold">Upload only a masked Aadhaar showing the last 4 digits.</p>
-                <p>PDF, JPG, or PNG · maximum 10 MB · stored privately · deleted 7 days after review.</p>
+                <p>PDF, JPG, or PNG · maximum 10 MB · not stored long-term · deleted after admin approval.</p>
               </div>
             )}
           </div>
@@ -172,7 +190,7 @@ export function ProfileVerificationCard({ onStatusChange, className = '' }) {
               ) : (
                 <Upload className="h-4 w-4" />
               )}
-              {uploading ? 'Uploading…' : 'Upload masked Aadhaar'}
+              {uploading ? 'Uploading…' : uploadLabel}
             </button>
           </>
         )}

@@ -1,13 +1,17 @@
 import {
   CanActivate,
   ExecutionContext,
-  ForbiddenException,
   Injectable,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { Role } from '../auth/roles.enum';
 
+/**
+ * Legacy hard Aadhaar/contact gate is retired in favor of the soft browse
+ * limit (AADHAAR_BROWSE_GATE_ENABLED). This guard still applies the contact
+ * deadline → ON_HOLD side-effect for admin queues, but never blocks routes.
+ */
 @Injectable()
 export class VerificationAccessGuard implements CanActivate {
   constructor(private readonly prisma: PrismaService) {}
@@ -25,42 +29,26 @@ export class VerificationAccessGuard implements CanActivate {
         contactVerificationDeadline: true,
         verificationHeldAt: true,
         candidateProfile: {
-          select: {
-            id: true,
-            verificationStatus: true,
-          },
+          select: { id: true },
         },
         createdProfiles: {
           orderBy: { createdAt: 'desc' },
           take: 1,
-          select: {
-            id: true,
-            verificationStatus: true,
-            candidateEmailVerified: true,
-            candidatePhoneVerified: true,
-          },
+          select: { id: true },
         },
       },
     });
-    if (!user) {
-      throw new ForbiddenException({
-        code: 'PROFILE_VERIFICATION_REQUIRED',
-        message: 'Complete profile verification to use matching features.',
-      });
-    }
+    if (!user) return true;
 
     const profile = actor.role === Role.CANDIDATE
       ? user.candidateProfile
       : user.createdProfiles[0];
-    // Unlock is based on the signed-in account's own contacts.
-    // Creators must not wait for the invited candidate to verify — that happens
-    // later via invite / candidate login (chat stays candidate-only).
     const contactsVerified = Boolean(user.emailVerified && user.phoneVerified);
-
     const deadlinePassed = Boolean(
       user.contactVerificationDeadline
       && user.contactVerificationDeadline <= new Date(),
     );
+
     if (!contactsVerified && deadlinePassed && !user.verificationHeldAt) {
       await this.prisma.$transaction([
         this.prisma.user.update({
@@ -76,17 +64,6 @@ export class VerificationAccessGuard implements CanActivate {
             ]
           : []),
       ]);
-    }
-
-    if (!profile || !contactsVerified || profile.verificationStatus !== 'APPROVED') {
-      throw new ForbiddenException({
-        code: 'PROFILE_VERIFICATION_REQUIRED',
-        message: 'Verify your profile to view profiles and use matching features.',
-        verificationStatus: !contactsVerified && deadlinePassed
-          ? 'ON_HOLD'
-          : profile?.verificationStatus || 'DOCUMENT_PENDING',
-        profileId: profile?.id || null,
-      });
     }
 
     return true;

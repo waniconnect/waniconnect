@@ -5,6 +5,36 @@ export async function getVerificationStatus() {
   return response.data;
 }
 
+export async function getBrowseAccess() {
+  const response = await api.get('/verification/browse-access');
+  return response.data;
+}
+
+export async function getMatchingEssentialsAccess(surface = 'matching') {
+  const response = await api.get('/verification/matching-essentials', {
+    params: { surface },
+  });
+  return response.data;
+}
+
+export async function recordBrowseView(profileId) {
+  const response = await api.post('/verification/browse/view', { profileId });
+  return response.data;
+}
+
+export function isAadhaarBrowseLimitError(error) {
+  const payload = error?.response?.data;
+  const nested = typeof payload?.message === 'object' ? payload.message : null;
+  const code = payload?.code || nested?.code || null;
+  return error?.response?.status === 403 && code === 'AADHAAR_BROWSE_LIMIT_REACHED';
+}
+
+export function getAadhaarBrowseLimitPayload(error) {
+  const payload = error?.response?.data || {};
+  const nested = typeof payload?.message === 'object' ? payload.message : null;
+  return { ...payload, ...(nested || {}) };
+}
+
 export function resolveAadhaarContentType(file) {
   const raw = String(file?.type || '').toLowerCase();
   if (raw === 'image/jpg') return 'image/jpeg';

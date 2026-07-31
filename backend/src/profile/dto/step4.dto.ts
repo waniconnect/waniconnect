@@ -3,8 +3,11 @@ import {
   IsArray,
   IsBoolean,
   IsInt,
+  IsNumber,
   IsOptional,
   IsString,
+  Max,
+  Min,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -84,6 +87,8 @@ export class Step4Dto {
   @IsOptional() @IsString() workStateOther?: string;
   @IsOptional() @IsString() workCountry?: string;
   @IsOptional() @IsString() workCountryOther?: string;
+  @IsOptional() @IsNumber() @Min(-90) @Max(90) workLatitude?: number | null;
+  @IsOptional() @IsNumber() @Min(-180) @Max(180) workLongitude?: number | null;
   /** Optional: update residence from career (e.g. remote lives-elsewhere). */
   @IsOptional() @IsString() currentCity?: string;
   @IsOptional() @IsString() currentCityOther?: string;
@@ -91,6 +96,8 @@ export class Step4Dto {
   @IsOptional() @IsString() currentStateOther?: string;
   @IsOptional() @IsString() currentCountry?: string;
   @IsOptional() @IsString() currentCountryOther?: string;
+  @IsOptional() @IsNumber() @Min(-90) @Max(90) currentLatitude?: number | null;
+  @IsOptional() @IsNumber() @Min(-180) @Max(180) currentLongitude?: number | null;
   @IsOptional() @IsString() studentCourse?: string;
   @IsOptional() @IsString() expectedYear?: string;
   @IsOptional() @IsString() notWorkingReason?: string;

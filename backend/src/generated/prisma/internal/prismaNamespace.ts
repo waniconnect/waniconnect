@@ -429,7 +429,10 @@ export const ModelName = {
   CommunityNetwork: 'CommunityNetwork',
   CommunityNetworkMember: 'CommunityNetworkMember',
   ManagerProfileNote: 'ManagerProfileNote',
-  ProfileEditPermission: 'ProfileEditPermission'
+  ProfileEditPermission: 'ProfileEditPermission',
+  GeoCountry: 'GeoCountry',
+  GeoState: 'GeoState',
+  GeoCity: 'GeoCity'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -445,7 +448,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "searchFilterPreset" | "userSettings" | "profile" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "profileMatch" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission"
+    modelProps: "user" | "searchFilterPreset" | "userSettings" | "profile" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "profileMatch" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission" | "geoCountry" | "geoState" | "geoCity"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3853,6 +3856,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    GeoCountry: {
+      payload: Prisma.$GeoCountryPayload<ExtArgs>
+      fields: Prisma.GeoCountryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GeoCountryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCountryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GeoCountryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCountryPayload>
+        }
+        findFirst: {
+          args: Prisma.GeoCountryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCountryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GeoCountryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCountryPayload>
+        }
+        findMany: {
+          args: Prisma.GeoCountryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCountryPayload>[]
+        }
+        create: {
+          args: Prisma.GeoCountryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCountryPayload>
+        }
+        createMany: {
+          args: Prisma.GeoCountryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GeoCountryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCountryPayload>[]
+        }
+        delete: {
+          args: Prisma.GeoCountryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCountryPayload>
+        }
+        update: {
+          args: Prisma.GeoCountryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCountryPayload>
+        }
+        deleteMany: {
+          args: Prisma.GeoCountryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GeoCountryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GeoCountryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCountryPayload>[]
+        }
+        upsert: {
+          args: Prisma.GeoCountryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCountryPayload>
+        }
+        aggregate: {
+          args: Prisma.GeoCountryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGeoCountry>
+        }
+        groupBy: {
+          args: Prisma.GeoCountryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GeoCountryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GeoCountryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GeoCountryCountAggregateOutputType> | number
+        }
+      }
+    }
+    GeoState: {
+      payload: Prisma.$GeoStatePayload<ExtArgs>
+      fields: Prisma.GeoStateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GeoStateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoStatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GeoStateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoStatePayload>
+        }
+        findFirst: {
+          args: Prisma.GeoStateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoStatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GeoStateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoStatePayload>
+        }
+        findMany: {
+          args: Prisma.GeoStateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoStatePayload>[]
+        }
+        create: {
+          args: Prisma.GeoStateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoStatePayload>
+        }
+        createMany: {
+          args: Prisma.GeoStateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GeoStateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoStatePayload>[]
+        }
+        delete: {
+          args: Prisma.GeoStateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoStatePayload>
+        }
+        update: {
+          args: Prisma.GeoStateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoStatePayload>
+        }
+        deleteMany: {
+          args: Prisma.GeoStateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GeoStateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GeoStateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoStatePayload>[]
+        }
+        upsert: {
+          args: Prisma.GeoStateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoStatePayload>
+        }
+        aggregate: {
+          args: Prisma.GeoStateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGeoState>
+        }
+        groupBy: {
+          args: Prisma.GeoStateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GeoStateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GeoStateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GeoStateCountAggregateOutputType> | number
+        }
+      }
+    }
+    GeoCity: {
+      payload: Prisma.$GeoCityPayload<ExtArgs>
+      fields: Prisma.GeoCityFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GeoCityFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCityPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GeoCityFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCityPayload>
+        }
+        findFirst: {
+          args: Prisma.GeoCityFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCityPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GeoCityFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCityPayload>
+        }
+        findMany: {
+          args: Prisma.GeoCityFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCityPayload>[]
+        }
+        create: {
+          args: Prisma.GeoCityCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCityPayload>
+        }
+        createMany: {
+          args: Prisma.GeoCityCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GeoCityCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCityPayload>[]
+        }
+        delete: {
+          args: Prisma.GeoCityDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCityPayload>
+        }
+        update: {
+          args: Prisma.GeoCityUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCityPayload>
+        }
+        deleteMany: {
+          args: Prisma.GeoCityDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GeoCityUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GeoCityUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCityPayload>[]
+        }
+        upsert: {
+          args: Prisma.GeoCityUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GeoCityPayload>
+        }
+        aggregate: {
+          args: Prisma.GeoCityAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGeoCity>
+        }
+        groupBy: {
+          args: Prisma.GeoCityGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GeoCityGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GeoCityCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GeoCityCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3907,6 +4132,10 @@ export const UserScalarFieldEnum = {
   phoneCountryCode: 'phoneCountryCode',
   phoneVerified: 'phoneVerified',
   emailVerified: 'emailVerified',
+  emailVerifiedAt: 'emailVerifiedAt',
+  emailVerificationTokenHash: 'emailVerificationTokenHash',
+  emailVerificationExpiresAt: 'emailVerificationExpiresAt',
+  emailVerificationSentAt: 'emailVerificationSentAt',
   tokenVersion: 'tokenVersion',
   contactVerificationDeadline: 'contactVerificationDeadline',
   verificationHeldAt: 'verificationHeldAt',
@@ -3998,6 +4227,8 @@ export const ProfileScalarFieldEnum = {
   currentStateOther: 'currentStateOther',
   currentCountry: 'currentCountry',
   currentCountryOther: 'currentCountryOther',
+  currentLatitude: 'currentLatitude',
+  currentLongitude: 'currentLongitude',
   about: 'about',
   birthName: 'birthName',
   birthPlace: 'birthPlace',
@@ -4054,6 +4285,8 @@ export const ProfileScalarFieldEnum = {
   workStateOther: 'workStateOther',
   workCountry: 'workCountry',
   workCountryOther: 'workCountryOther',
+  workLatitude: 'workLatitude',
+  workLongitude: 'workLongitude',
   studentCourse: 'studentCourse',
   expectedYear: 'expectedYear',
   notWorkingReason: 'notWorkingReason',
@@ -4809,6 +5042,45 @@ export const ProfileEditPermissionScalarFieldEnum = {
 export type ProfileEditPermissionScalarFieldEnum = (typeof ProfileEditPermissionScalarFieldEnum)[keyof typeof ProfileEditPermissionScalarFieldEnum]
 
 
+export const GeoCountryScalarFieldEnum = {
+  id: 'id',
+  geonameId: 'geonameId',
+  name: 'name',
+  isoCode: 'isoCode'
+} as const
+
+export type GeoCountryScalarFieldEnum = (typeof GeoCountryScalarFieldEnum)[keyof typeof GeoCountryScalarFieldEnum]
+
+
+export const GeoStateScalarFieldEnum = {
+  id: 'id',
+  geonameId: 'geonameId',
+  name: 'name',
+  admin1Code: 'admin1Code',
+  countryId: 'countryId'
+} as const
+
+export type GeoStateScalarFieldEnum = (typeof GeoStateScalarFieldEnum)[keyof typeof GeoStateScalarFieldEnum]
+
+
+export const GeoCityScalarFieldEnum = {
+  id: 'id',
+  geonameId: 'geonameId',
+  name: 'name',
+  asciiName: 'asciiName',
+  district: 'district',
+  stateId: 'stateId',
+  countryId: 'countryId',
+  latitude: 'latitude',
+  longitude: 'longitude',
+  population: 'population',
+  featureCode: 'featureCode',
+  searchName: 'searchName'
+} as const
+
+export type GeoCityScalarFieldEnum = (typeof GeoCityScalarFieldEnum)[keyof typeof GeoCityScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -5459,6 +5731,9 @@ export type GlobalOmitConfig = {
   communityNetworkMember?: Prisma.CommunityNetworkMemberOmit
   managerProfileNote?: Prisma.ManagerProfileNoteOmit
   profileEditPermission?: Prisma.ProfileEditPermissionOmit
+  geoCountry?: Prisma.GeoCountryOmit
+  geoState?: Prisma.GeoStateOmit
+  geoCity?: Prisma.GeoCityOmit
 }
 
 /* Types for Logging */

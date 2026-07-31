@@ -11,9 +11,9 @@ import {
 } from './SignupFlowShell';
 
 describe('getAccountScreens', () => {
-  it('gives Self name → gender → birthday → height → marital → education → employment → contact → codes → password', () => {
+  it('gives Self name → gender → birthday → height → marital → education → employment → location → contact → codes → password', () => {
     expect(getAccountScreens('Self', 'creator')).toEqual([
-      'identity', 'gender', 'dob', 'height', 'maritalStatus', 'education', 'employment', 'contact', 'verify', 'password',
+      'identity', 'gender', 'dob', 'height', 'maritalStatus', 'education', 'employment', 'location', 'contact', 'verify', 'password',
     ]);
   });
 
@@ -58,15 +58,12 @@ describe('getAccountScreens', () => {
 
 describe('signup OTP screen guards', () => {
   const fullSelfProofs = {
-    candidateEmailVerified: true,
     candidatePhoneVerified: true,
-    candidateEmailProof: 'email-proof',
     candidatePhoneProof: 'phone-proof',
   };
 
   it('requires server proofs, not just verified flags', () => {
     expect(hasSignupOtpProofs({
-      candidateEmailVerified: true,
       candidatePhoneVerified: true,
     }, 'Self', 'creator')).toBe(false);
     expect(hasSignupOtpProofs(fullSelfProofs, 'Self', 'creator')).toBe(true);
@@ -254,6 +251,8 @@ describe('getAccountScreenCopy', () => {
       .toMatch(/qualification/i);
     expect(getAccountScreenCopy('employment', { profileFor: 'Self', phase: 'creator' }).title)
       .toMatch(/sector/i);
+    expect(getAccountScreenCopy('location', { profileFor: 'Self', phase: 'creator' }).title)
+      .toMatch(/currently live/i);
   });
 
   it('keeps creator candidate screens without height or marital status', () => {
@@ -261,6 +260,7 @@ describe('getAccountScreenCopy', () => {
     expect(getAccountScreens('Son', 'candidate')).not.toContain('maritalStatus');
     expect(getAccountScreens('Son', 'creator')).not.toContain('education');
     expect(getAccountScreens('Son', 'creator')).not.toContain('employment');
+    expect(getAccountScreens('Son', 'creator')).not.toContain('location');
   });
 
   it('always returns a title for an unknown screen rather than throwing', () => {

@@ -18,6 +18,8 @@ export class Step2Dto {
   @IsOptional() @IsString() currentStateOther?: string;
   @IsOptional() @IsString() currentCountry?: string;
   @IsOptional() @IsString() currentCountryOther?: string;
+  @IsOptional() @IsNumber() @Min(-90) @Max(90) currentLatitude?: number | null;
+  @IsOptional() @IsNumber() @Min(-180) @Max(180) currentLongitude?: number | null;
   @IsOptional() @IsString() about?: string;
 
   // Partner expectations (soft “looking for” chips — display only)

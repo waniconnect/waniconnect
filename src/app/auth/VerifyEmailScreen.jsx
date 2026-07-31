@@ -1,0 +1,154 @@
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
+import toast from 'react-hot-toast';
+import { CheckCircle2, MailWarning } from 'lucide-react';
+import { verifyEmailLink, resendEmailVerification } from '../../services/authService';
+import { useAuthContext } from '../../context/AuthContext';
+import { FlowScreen, FlowFormAlert } from './signup/SignupFlowShell';
+
+/**
+ * Public page opened from the post-signup email verification link.
+ * Works logged out; resend requires a logged-in session.
+ */
+export function VerifyEmailScreen() {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { token: authToken, user } = useAuthContext();
+  const token = String(params.get('token') || '').trim();
+
+  const [status, setStatus] = useState(token ? 'loading' : 'invalid');
+  const [message, setMessage] = useState(
+    token ? 'Verifying your email…' : 'This verification link is invalid.',
+  );
+  const [resending, setResending] = useState(false);
+
+  useEffect(() => {
+    if (!token) return undefined;
+    let cancelled = false;
+    (async () => {
+      try {
+        const result = await verifyEmailLink(token);
+        if (cancelled) return;
+        setStatus(result?.status || (result?.success ? 'verified' : 'invalid'));
+        setMessage(result?.message || 'Unable to verify this link.');
+      } catch (err) {
+        if (cancelled) return;
+        setStatus('invalid');
+        setMessage(err?.response?.data?.message || 'This verification link is invalid.');
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [token]);
+
+  const handleResend = async () => {
+    if (!authToken) {
+      navigate('/login', { state: { from: '/verify-email', reason: 'resend-email' } });
+      return;
+    }
+    setResending(true);
+    try {
+      await resendEmailVerification();
+      toast.success('Verification email sent. Check your inbox.');
+      setMessage('A new verification email is on its way. It is valid for 7 days.');
+      setStatus('resent');
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not resend verification email.');
+    } finally {
+      setResending(false);
+    }
+  };
+
+  const isSuccess = status === 'verified' || status === 'already_verified';
+  const isExpired = status === 'expired';
+  const loggedIn = Boolean(authToken);
+
+  return (
+    <FlowScreen
+      progress={isSuccess ? 100 : 35}
+      title={
+        isSuccess
+          ? 'Email verified'
+          : isExpired
+            ? 'Link expired'
+            : status === 'loading'
+              ? 'Verifying…'
+              : status === 'resent'
+                ? 'Check your email'
+                : 'Verification failed'
+      }
+      subtitle={
+        isSuccess
+          ? 'You can use email login and password reset with this address.'
+          : isExpired
+            ? 'This verification link has expired.'
+            : null
+      }
+      nextLabel={isSuccess ? 'Continue' : loggedIn ? 'Go to Home' : 'Sign in'}
+      nextLoading={status === 'loading'}
+      onNext={() => navigate(loggedIn ? '/home' : '/login')}
+      onBack={() => navigate(loggedIn ? '/home' : '/login')}
+      showBack
+    >
+      {status === 'loading' ? (
+        <div className="flex justify-center py-8">
+          <span className="w-8 h-8 rounded-full border-2 border-[#6B1428]/25 border-t-[#6B1428] animate-spin" />
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <div className={`rounded-2xl border px-4 py-4 flex items-start gap-3 ${
+            isSuccess
+              ? 'border-[#BBF7D0] bg-[#F0FDF4]'
+              : 'border-[#E8DDD4] bg-[#FFF9F5]'
+          }`}
+          >
+            {isSuccess ? (
+              <CheckCircle2 className="w-5 h-5 text-[#15803D] flex-shrink-0 mt-0.5" />
+            ) : (
+              <MailWarning className="w-5 h-5 text-[#6B1428] flex-shrink-0 mt-0.5" />
+            )}
+            <p className="text-[14px] leading-snug text-[#1A1A1A]">{message}</p>
+          </div>
+
+          {isExpired ? (
+            <div className="space-y-3">
+              {loggedIn ? (
+                <button
+                  type="button"
+                  disabled={resending}
+                  onClick={handleResend}
+                  className="w-full min-h-12 rounded-2xl text-[15px] font-bold text-white disabled:opacity-50"
+                  style={{ background: 'linear-gradient(135deg, #6B1428, #8B2540)' }}
+                >
+                  {resending ? 'Sending…' : 'Resend verification email'}
+                </button>
+              ) : (
+                <>
+                  <FlowFormAlert message="Sign in to resend a new verification email (valid for 7 days)." />
+                  <button
+                    type="button"
+                    onClick={() => navigate('/login', { state: { from: '/verify-email', reason: 'resend-email' } })}
+                    className="w-full min-h-12 rounded-2xl text-[15px] font-bold text-white"
+                    style={{ background: 'linear-gradient(135deg, #6B1428, #8B2540)' }}
+                  >
+                    Sign in to resend
+                  </button>
+                </>
+              )}
+            </div>
+          ) : null}
+
+          {loggedIn && !user?.emailVerified && (status === 'invalid' || status === 'resent') ? (
+            <button
+              type="button"
+              disabled={resending}
+              onClick={handleResend}
+              className="w-full min-h-11 rounded-xl text-[14px] font-semibold border border-[#E8DDD4] text-[#6B1428] disabled:opacity-50"
+            >
+              {resending ? 'Sending…' : 'Resend verification email'}
+            </button>
+          ) : null}
+        </div>
+      )}
+    </FlowScreen>
+  );
+}

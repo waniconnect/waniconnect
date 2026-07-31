@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { LocationSelect } from './LocationSelect';
 
-const LOCATION_SUFFIXES = ['City', 'CityOther', 'State', 'StateOther', 'Country', 'CountryOther'];
+const LOCATION_STRING_SUFFIXES = ['City', 'CityOther', 'State', 'StateOther', 'Country', 'CountryOther'];
+const LOCATION_COORD_SUFFIXES = ['Latitude', 'Longitude'];
+const LOCATION_SUFFIXES = [...LOCATION_STRING_SUFFIXES, ...LOCATION_COORD_SUFFIXES];
 
 /** Shared helpers for remote work location labeling / profile captions. */
 
@@ -18,14 +20,25 @@ export function hasLocationCity(source = {}, prefix = 'work') {
 }
 
 export function locationBundlesEqual(a = {}, aPrefix = 'work', b = {}, bPrefix = 'current') {
-  return LOCATION_SUFFIXES.every(
+  const stringsMatch = LOCATION_STRING_SUFFIXES.every(
     (suffix) => String(a[`${aPrefix}${suffix}`] || '') === String(b[`${bPrefix}${suffix}`] || ''),
   );
+  if (!stringsMatch) return false;
+  return LOCATION_COORD_SUFFIXES.every((suffix) => {
+    const left = a[`${aPrefix}${suffix}`];
+    const right = b[`${bPrefix}${suffix}`];
+    if (Number.isFinite(left) && Number.isFinite(right)) return Number(left) === Number(right);
+    return !Number.isFinite(left) && !Number.isFinite(right);
+  });
 }
 
 export function copyLocationBundle(from = {}, fromPrefix, onChange, toPrefix) {
-  for (const suffix of LOCATION_SUFFIXES) {
+  for (const suffix of LOCATION_STRING_SUFFIXES) {
     onChange(`${toPrefix}${suffix}`, from[`${fromPrefix}${suffix}`] || '');
+  }
+  for (const suffix of LOCATION_COORD_SUFFIXES) {
+    const value = from[`${fromPrefix}${suffix}`];
+    onChange(`${toPrefix}${suffix}`, Number.isFinite(value) ? value : null);
   }
 }
 

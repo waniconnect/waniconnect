@@ -13,7 +13,13 @@ export default function App() {
       <PresenceProvider>
         <ThemeProvider>
           <RouterProvider router={router} />
-          <Toaster position="bottom-center" toastOptions={{ duration: 2500 }} />
+          <Toaster
+            position="bottom-center"
+            toastOptions={{ duration: 2500 }}
+            containerStyle={{
+              bottom: 'calc(5.75rem + env(safe-area-inset-bottom, 0px))',
+            }}
+          />
           <InstallPrompt />
           <UpdateNotification />
         </ThemeProvider>

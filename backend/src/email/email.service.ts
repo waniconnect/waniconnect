@@ -374,4 +374,78 @@ export class EmailService {
         `,
     });
   }
+
+  async sendEmailVerificationLink(params: {
+    to: string;
+    verifyUrl: string;
+    name?: string | null;
+    expiresAt: Date;
+  }): Promise<void> {
+    const { to, verifyUrl, name, expiresAt } = params;
+    const formattedExpiry = expiresAt.toLocaleString('en-IN', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
+
+    await this.sendHtmlEmail({
+      to,
+      subject: 'Verify your email for Wani Connect',
+      errorMessage: 'Failed to send email verification link',
+      html: `
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>Verify your email</title>
+          </head>
+          <body style="margin:0;padding:0;background-color:#F7F7F8;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+            <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background-color:#F7F7F8;padding:48px 16px;">
+              <tr>
+                <td align="center">
+                  <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:560px;background-color:#FFFFFF;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.06);">
+                    <tr>
+                      <td style="background:linear-gradient(135deg,#6B1428 0%,#8B2540 100%);padding:36px 40px 32px;text-align:center;">
+                        <p style="margin:0;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.75);">Wani Connect</p>
+                        <h1 style="margin:12px 0 0;font-size:26px;font-weight:700;color:#FFFFFF;letter-spacing:-0.5px;">Verify your email</h1>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding:36px 40px 32px;">
+                        <p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:#4B5563;">
+                          ${name ? `Hi <strong style="color:#1F2937;">${name}</strong>,` : 'Hi,'}
+                        </p>
+                        <p style="margin:0 0 20px;font-size:15px;line-height:1.7;color:#4B5563;">
+                          Please confirm this email address for your Wani Connect account. This helps with account recovery and important updates.
+                        </p>
+
+                        <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+                          <tr>
+                            <td align="center" style="padding:8px 0 18px;">
+                              <a href="${verifyUrl}" style="display:inline-block;background:#6B1428;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:700;padding:12px 22px;border-radius:10px;">
+                                Verify email
+                              </a>
+                            </td>
+                          </tr>
+                        </table>
+
+                        <p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:#6B7280;">
+                          If the button does not work, copy this link into your browser:
+                        </p>
+                        <p style="margin:0 0 20px;font-size:12px;line-height:1.6;word-break:break-all;color:#6B1428;">${verifyUrl}</p>
+
+                        <p style="margin:0;font-size:13px;line-height:1.6;color:#9CA3AF;">
+                          This link is valid until <strong style="color:#4B5563;">${formattedExpiry}</strong> (7 days). If you did not create an account, you can ignore this email.
+                        </p>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </body>
+          </html>
+        `,
+    });
+  }
 }

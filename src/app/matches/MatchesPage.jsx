@@ -32,7 +32,9 @@ import { buildProfilePath } from '../profile/profileNavPath';
 import { buildProfileNavState } from '../profile/profileMatchQueue';
 import { canShowProfilePhotos } from '../profile/profileViewModel';
 import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
-import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
+import { handleMatchingFieldsRequiredError, isMatchingEssentialsLocked } from '../utils/matchingAccess';
+import { getMatchingEssentialsAccess } from '../../services/verificationService';
+import { MatchingEssentialsLockCard } from '../components/MatchingEssentialsLockCard';
 import toast from 'react-hot-toast';
 import { usePresence } from '../../context/PresenceContext';
 import { MatchListRow } from './MatchListRow';
@@ -163,6 +165,7 @@ export function MatchesPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [matchingAccess, setMatchingAccess] = useState(null);
   const [dashboard, setDashboard] = useState(null);
   const [pendingReceived, setPendingReceived] = useState([]);
   const [pendingSent, setPendingSent] = useState([]);
@@ -203,6 +206,16 @@ export function MatchesPage() {
   const refresh = useCallback(async () => {
     setError('');
     try {
+      const essentials = await getMatchingEssentialsAccess('matches').catch(() => null);
+      setMatchingAccess(essentials);
+      if (isMatchingEssentialsLocked(essentials)) {
+        setDashboard(null);
+        setPendingReceived([]);
+        setPendingSent([]);
+        setMyMatches([]);
+        return;
+      }
+
       const [dash, pending, matchesRes, hidden, blocked, reported] = await Promise.all([
         getHomeDashboard(),
         getPendingInterests().catch(() => null),
@@ -1131,6 +1144,16 @@ export function MatchesPage() {
     if (loading) {
       if (!safetyView && tab === 'overview') return <MatchesOverviewSkeleton />;
       return <MatchesListSkeleton count={3} />;
+    }
+    if (isMatchingEssentialsLocked(matchingAccess)) {
+      return (
+        <div className="mx-auto w-full max-w-md px-4 py-6 min-h-[420px]">
+          <MatchingEssentialsLockCard
+            access={matchingAccess}
+            onComplete={() => navigate(matchingAccess?.nextRoute || '/profile/me/edit?step=1')}
+          />
+        </div>
+      );
     }
     if (tab === 'overview') return renderOverview();
     if (tab === 'pending') return renderPending();

@@ -14,6 +14,7 @@ import { NotificationsScreen } from './notifications/Notifications';
 import { SettingsScreen } from './settings/Settings';
 import { ForgotPasswordScreen } from './auth/ForgotPasswordScreen';
 import { InviteAcceptScreen } from './auth/InviteAcceptScreen';
+import { VerifyEmailScreen } from './auth/VerifyEmailScreen';
 import { TermsScreen } from './settings/TermsScreen';
 import { PrivacyPolicyScreen } from './settings/PrivacyPolicyScreen';
 import { UsagePolicyScreen } from './settings/UsagePolicyScreen';
@@ -57,6 +58,7 @@ export const router = createBrowserRouter([
   { path: '/join/:slug',     Component: JoinForm },
   { path: '/signup',         Component: SignupScreen },
   { path: '/forgot-password',Component: ForgotPasswordScreen },
+  { path: '/verify-email',   Component: VerifyEmailScreen },
   { path: '/invite/:slug',   Component: InviteAcceptScreen },
   { path: '/terms',          Component: TermsScreen },
   { path: '/usage',          Component: UsagePolicyScreen },

@@ -848,11 +848,13 @@ export function FilterModal({
     let cancelled = false;
     const load = () => {
       if (cancelled) return;
-      try {
-        setLazyIndiaCities(getIndiaCityNames());
-      } catch {
-        setLazyIndiaCities(indianCities);
-      }
+      getIndiaCityNames({ limit: 8000 })
+        .then((names) => {
+          if (!cancelled) setLazyIndiaCities(Array.isArray(names) ? names : []);
+        })
+        .catch(() => {
+          if (!cancelled) setLazyIndiaCities(indianCities);
+        });
     };
     const ric = typeof window !== 'undefined' && window.requestIdleCallback;
     const id = ric ? window.requestIdleCallback(load, { timeout: 400 }) : window.setTimeout(load, 0);

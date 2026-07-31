@@ -104,7 +104,7 @@ export function LocationSelect({
   values,
   onChange,
   className = '',
-  placeholder = 'Type at least 3 characters, e.g. Pune',
+  placeholder = 'Type to search your city',
 }) {
   const fields = {
     country: values[`${prefix}Country`] || '',
@@ -138,6 +138,8 @@ export function LocationSelect({
     onChange(`${prefix}StateOther`, '');
     onChange(`${prefix}City`, '');
     onChange(`${prefix}CityOther`, '');
+    onChange(`${prefix}Latitude`, null);
+    onChange(`${prefix}Longitude`, null);
   };
 
   const useManualEntry = () => {
@@ -145,6 +147,8 @@ export function LocationSelect({
     onChange(`${prefix}Country`, LOCATION_OTHER);
     onChange(`${prefix}State`, LOCATION_OTHER);
     onChange(`${prefix}City`, LOCATION_OTHER);
+    onChange(`${prefix}Latitude`, null);
+    onChange(`${prefix}Longitude`, null);
     setManualMode(true);
   };
 
@@ -183,7 +187,7 @@ export function LocationSelect({
               className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8F9FB] px-4 py-3 text-sm text-[#1A1A1A] outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10"
             />
           </div>
-          <button type="button" onClick={useAutocomplete} className="text-xs font-semibold text-[#6C5CE7] hover:underline">
+          <button type="button" onClick={useAutocomplete} className="text-xs font-semibold text-[#6B1428] hover:underline">
             Search a listed city instead
           </button>
         </div>
@@ -201,9 +205,17 @@ export function LocationSelect({
               onChange(`${prefix}StateOther`, '');
               onChange(`${prefix}City`, location.city);
               onChange(`${prefix}CityOther`, '');
+              onChange(
+                `${prefix}Latitude`,
+                Number.isFinite(location.latitude) ? location.latitude : null,
+              );
+              onChange(
+                `${prefix}Longitude`,
+                Number.isFinite(location.longitude) ? location.longitude : null,
+              );
             }}
           />
-          <button type="button" onClick={useManualEntry} className="mt-2 text-xs font-semibold text-[#6C5CE7] hover:underline">
+          <button type="button" onClick={useManualEntry} className="mt-2 text-xs font-semibold text-[#6B1428] hover:underline">
             Can&apos;t find this location? Enter it manually
           </button>
         </>

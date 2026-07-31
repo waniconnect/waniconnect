@@ -9,6 +9,7 @@ backend/dist/
 # Runtime/generated data (do not commit)
 backend/backups/
 backend/storage/
+backend/data/geonames/
 
 # Biodata QA local drop folders (may contain personal biodatas)
 backend/biodata-qa/inbox/**

@@ -13,8 +13,14 @@ export function getApiErrorMessage(error, fallback = 'Something went wrong') {
   return fallback;
 }
 
+export function isMatchingEssentialsLocked(access) {
+  return Boolean(access?.enabled && !access?.complete);
+}
+
 /**
- * @returns {boolean} true when the error was a matching-fields soft-block
+ * Legacy safety net if an old server still returns MATCHING_PROFILE_INCOMPLETE.
+ * Soft: toast only — no forced hard redirect jail.
+ * @returns {boolean}
  */
 export function handleMatchingFieldsRequiredError(error, navigate) {
   const data = error?.response?.data;
@@ -32,6 +38,10 @@ export function handleMatchingFieldsRequiredError(error, navigate) {
 
   const missing = data?.missingFields || data?.message?.missingFields || [];
   const photoOnly = Array.isArray(missing) && missing.length === 1 && missing[0] === 'photo';
+  const nextRoute = data?.nextRoute
+    || data?.message?.nextRoute
+    || (photoOnly ? '/profile/me/edit?step=2' : '/profile/me/edit?step=1');
+
   toast.error(
     photoOnly
       ? 'Add at least one profile photo to unlock matching.'
@@ -42,7 +52,7 @@ export function handleMatchingFieldsRequiredError(error, navigate) {
     },
   );
   if (typeof navigate === 'function') {
-    navigate(photoOnly ? '/profile/me/edit?step=2' : '/profile/me/edit?step=1');
+    navigate(nextRoute);
   }
   return true;
 }

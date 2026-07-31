@@ -22,6 +22,8 @@ import { getKundaliMatchForProfile } from '../../services/kundaliService';
 import { getMyProfile } from '../../services/profileService';
 import { createSharedProfileLink } from '../../services/shareProfileService';
 import { getChatConversations, ensureConversationForProfile } from '../../services/chatService';
+import { isAadhaarBrowseLimitError, getAadhaarBrowseLimitPayload } from '../../services/verificationService';
+import { AadhaarBrowseLockCard } from '../components/AadhaarBrowseLockCard';
 import { usePresence } from '../../context/PresenceContext';
 import { RelativeDetailsCards, SiblingDetailsCards } from '../components/FamilyDetailsDisplay';
 import { computeRhPregnancyAdvisory } from '../blood/bloodCompatibility';
@@ -514,6 +516,7 @@ export function ProfileViewScreen() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [browseLock, setBrowseLock] = useState(null);
   const [profile, setProfile] = useState(null);
   const [kundali, setKundali] = useState(null);
   const [kundaliLoading, setKundaliLoading] = useState(false);
@@ -662,6 +665,7 @@ export function ProfileViewScreen() {
       try {
         setLoading(true);
         setError('');
+        setBrowseLock(null);
         clearInteractionFlagsForProfileChange({
           setInterestSent,
           setInterestReceived,
@@ -746,6 +750,12 @@ export function ProfileViewScreen() {
         }
       } catch (err) {
         if (cancelled) return;
+        if (isAadhaarBrowseLimitError(err)) {
+          setBrowseLock(getAadhaarBrowseLimitPayload(err));
+          setError('');
+          setProfile(null);
+          return;
+        }
         setError(err?.response?.data?.message || 'Failed to load profile.');
       } finally {
         if (!cancelled) setLoading(false);
@@ -1410,6 +1420,26 @@ export function ProfileViewScreen() {
         <ProfileViewSkeleton showTabBar={isPreviewMode} />
         {isPreviewMode ? <AppNavbar /> : null}
       </>
+    );
+  }
+
+  if (browseLock) {
+    return (
+      <div className={`flex min-h-[100dvh] items-center justify-center ${pageBg} px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]`}>
+        <div className="w-full max-w-md">
+          <AadhaarBrowseLockCard
+            browseAccess={browseLock}
+            onVerify={() => navigate('/profile/verification')}
+          />
+          <button
+            type="button"
+            onClick={() => navigateBack(navigate, { returnTo: returnToPath, fallback: '/search' })}
+            className="mt-4 min-h-[44px] w-full rounded-xl border border-[#E8DDD4] dark:border-border text-[#6B1428] dark:text-[#E8D5A3] font-semibold text-sm"
+          >
+            Go back
+          </button>
+        </div>
+      </div>
     );
   }
 

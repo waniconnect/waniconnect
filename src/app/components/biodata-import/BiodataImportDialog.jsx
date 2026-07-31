@@ -152,12 +152,21 @@ export function BiodataImportDialog({
         baseValues,
         getDefaultBiodataSelections(record.proposals),
       );
-      const located = hydrateBiodataLocations(record.proposals, titled.values, titled.selected);
-      setSelected(located.selected);
-      setValues(located.values);
-      setLocations(located.locations);
-      setReviewStep(1);
-      setStage('review');
+      void hydrateBiodataLocations(record.proposals, titled.values, titled.selected)
+        .then((located) => {
+          setSelected(located.selected);
+          setValues(located.values);
+          setLocations(located.locations);
+          setReviewStep(1);
+          setStage('review');
+        })
+        .catch(() => {
+          setSelected(titled.selected);
+          setValues(titled.values);
+          setLocations({});
+          setReviewStep(1);
+          setStage('review');
+        });
     } else if (record.status === 'FAILED') {
       setError(record.error?.message || 'We could not read this biodata.');
       setStage('failed');

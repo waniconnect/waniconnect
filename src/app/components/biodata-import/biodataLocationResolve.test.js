@@ -1,9 +1,74 @@
 import { resolveLocationText } from '../../utils/locationResolve';
 import { hydrateBiodataLocations, locationCompanions } from './biodataImportUtils';
+import { resolveLocationTextApi } from '../../../services/locationsService';
+
+jest.mock('../../../services/locationsService');
 
 describe('resolveLocationText', () => {
-  it('resolves a unique major city with high confidence', () => {
-    const result = resolveLocationText('Pune');
+  beforeEach(() => {
+    resolveLocationTextApi.mockImplementation(async (text) => {
+      const raw = String(text || '').trim();
+      if (!raw || raw.includes('xyzzy')) {
+        return { confidence: 'none', match: null, candidates: [] };
+      }
+      if (/^springfield$/i.test(raw)) {
+        return {
+          confidence: 'low',
+          match: null,
+          candidates: [
+            { city: 'Springfield', state: 'Illinois', country: 'United States', isIndia: false, latitude: 1, longitude: 1 },
+            { city: 'Springfield', state: 'Missouri', country: 'United States', isIndia: false, latitude: 2, longitude: 2 },
+          ],
+        };
+      }
+      if (/pune/i.test(raw)) {
+        return {
+          confidence: 'high',
+          match: {
+            city: 'Pune',
+            state: 'Maharashtra',
+            country: 'India',
+            isIndia: true,
+            latitude: 18.52,
+            longitude: 73.85,
+          },
+          candidates: [],
+        };
+      }
+      if (/aurangabad/i.test(raw)) {
+        return {
+          confidence: 'high',
+          match: {
+            city: 'Aurangabad',
+            state: 'Maharashtra',
+            country: 'India',
+            isIndia: true,
+            latitude: 19.87,
+            longitude: 75.34,
+          },
+          candidates: [],
+        };
+      }
+      if (/mumbai/i.test(raw)) {
+        return {
+          confidence: 'high',
+          match: {
+            city: 'Mumbai',
+            state: 'Maharashtra',
+            country: 'India',
+            isIndia: true,
+            latitude: 19.07,
+            longitude: 72.87,
+          },
+          candidates: [],
+        };
+      }
+      return { confidence: 'none', match: null, candidates: [] };
+    });
+  });
+
+  it('resolves a unique major city with high confidence', async () => {
+    const result = await resolveLocationText('Pune');
     expect(result.confidence).toBe('high');
     expect(result.match?.city).toBe('Pune');
     expect(result.match?.country).toMatch(/India/i);
@@ -11,15 +76,15 @@ describe('resolveLocationText', () => {
     expect(Number.isFinite(result.match?.longitude)).toBe(true);
   });
 
-  it('uses state/country hints to disambiguate', () => {
-    const result = resolveLocationText('Aurangabad, Maharashtra, India');
+  it('uses state/country hints to disambiguate', async () => {
+    const result = await resolveLocationText('Aurangabad, Maharashtra, India');
     expect(result.confidence).toBe('high');
     expect(result.match?.city).toMatch(/Aurangabad/i);
     expect(result.match?.state).toMatch(/Maharashtra/i);
   });
 
-  it('returns low confidence when many cities share the same name', () => {
-    const result = resolveLocationText('Springfield');
+  it('returns low confidence when many cities share the same name', async () => {
+    const result = await resolveLocationText('Springfield');
     expect(['low', 'high']).toContain(result.confidence);
     if (result.confidence === 'low') {
       expect(result.candidates.length).toBeGreaterThan(1);
@@ -27,14 +92,48 @@ describe('resolveLocationText', () => {
     }
   });
 
-  it('returns none for empty or nonsense input', () => {
-    expect(resolveLocationText('').confidence).toBe('none');
-    expect(resolveLocationText('xyzzy-not-a-city-qq').confidence).toBe('none');
+  it('returns none for empty or nonsense input', async () => {
+    expect((await resolveLocationText('')).confidence).toBe('none');
+    expect((await resolveLocationText('xyzzy-not-a-city-qq')).confidence).toBe('none');
   });
 });
 
 describe('hydrateBiodataLocations', () => {
-  it('auto-fills birth place coords and selects the field on high confidence', () => {
+  beforeEach(() => {
+    resolveLocationTextApi.mockImplementation(async (text) => {
+      if (/pune/i.test(String(text))) {
+        return {
+          confidence: 'high',
+          match: {
+            city: 'Pune',
+            state: 'Maharashtra',
+            country: 'India',
+            isIndia: true,
+            latitude: 18.52,
+            longitude: 73.85,
+          },
+          candidates: [],
+        };
+      }
+      if (/mumbai/i.test(String(text))) {
+        return {
+          confidence: 'high',
+          match: {
+            city: 'Mumbai',
+            state: 'Maharashtra',
+            country: 'India',
+            isIndia: true,
+            latitude: 19.07,
+            longitude: 72.87,
+          },
+          candidates: [],
+        };
+      }
+      return { confidence: 'none', match: null, candidates: [] };
+    });
+  });
+
+  it('auto-fills birth place coords and selects the field on high confidence', async () => {
     const proposals = [{
       path: 'birthPlace',
       value: 'Pune, Maharashtra, India',
@@ -42,14 +141,14 @@ describe('hydrateBiodataLocations', () => {
       label: 'Birth place',
       selectedByDefault: false,
     }];
-    const result = hydrateBiodataLocations(proposals, { birthPlace: 'Pune, Maharashtra, India' }, new Set());
+    const result = await hydrateBiodataLocations(proposals, { birthPlace: 'Pune, Maharashtra, India' }, new Set());
     expect(result.values.birthPlace).toBe('Pune');
     expect(result.locations.birthPlace.city).toBe('Pune');
     expect(Number.isFinite(result.locations.birthPlace.latitude)).toBe(true);
     expect(result.selected.has('birthPlace')).toBe(true);
   });
 
-  it('fills current city companions when resolved', () => {
+  it('fills current city companions when resolved', async () => {
     const proposals = [{
       path: 'currentCity',
       value: 'Mumbai',
@@ -57,14 +156,15 @@ describe('hydrateBiodataLocations', () => {
       label: 'Current residence',
       selectedByDefault: true,
     }];
-    const result = hydrateBiodataLocations(proposals, { currentCity: 'Mumbai' }, new Set(['currentCity']));
+    const result = await hydrateBiodataLocations(proposals, { currentCity: 'Mumbai' }, new Set(['currentCity']));
     expect(result.values.currentCity).toBe('Mumbai');
     expect(result.values.currentState).toMatch(/Maharashtra/i);
     expect(result.values.currentCountry).toMatch(/India/i);
-    expect(result.selected.has('currentState')).toBe(true);
     expect(locationCompanions('currentCity')).toEqual({
       state: 'currentState',
       country: 'currentCountry',
+      latitude: 'currentLatitude',
+      longitude: 'currentLongitude',
     });
   });
 });

@@ -14,7 +14,7 @@ import { setProfileInteraction } from '../../services/interactionsService';
 import { searchProfiles } from '../../services/searchService';
 import { getMyProfile } from '../../services/profileService';
 import { createFilterPreset } from '../../services/searchFilterPresetsService';
-import { getCountryNames } from '../utils/locationData';
+import { listLocationCountries } from '../../services/locationsService';
 import { buildProfilePath } from '../profile/profileNavPath';
 import { buildProfileNavState } from '../profile/profileMatchQueue';
 import { canShowProfilePhotos } from '../profile/profileViewModel';
@@ -23,7 +23,16 @@ import { MatchCelebration } from './MatchCelebration';
 import { DiscoverGlanceCard } from './DiscoverGlanceCard';
 import { DiscoverFeedSkeleton } from './DiscoverSkeleton';
 import { rankDiscoverFeed, hasPartnerFitCriteria } from './discoverFeed';
-import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
+import { handleMatchingFieldsRequiredError, isMatchingEssentialsLocked } from '../utils/matchingAccess';
+import { AadhaarBrowseLockCard } from '../components/AadhaarBrowseLockCard';
+import { MatchingEssentialsLockCard } from '../components/MatchingEssentialsLockCard';
+import {
+  getBrowseAccess,
+  getAadhaarBrowseLimitPayload,
+  getMatchingEssentialsAccess,
+  isAadhaarBrowseLimitError,
+  recordBrowseView,
+} from '../../services/verificationService';
 import {
   KuldeviOptions,
   MARITAL_STATUS_OPTIONS,
@@ -64,7 +73,6 @@ const ageOptions          = SEARCH_AGE_OPTIONS;
 const heightOptions       = SEARCH_HEIGHT_OPTIONS;
 const maritalOptions          = MARITAL_STATUS_OPTIONS;
 const indianCities            = SEARCH_CITY_OPTIONS;
-const allCountries            = getCountryNames();
 const gotraOptions            = GOTRA_OPTIONS.filter((option) => option !== 'Other');
 const kuldeviOptions          = KuldeviOptions;
 const complexionOptions       = COMPLEXION_OPTIONS;
@@ -213,6 +221,11 @@ export function SearchScreen() {
   const [snapPaneHeight,      setSnapPaneHeight]      = useState(0);
   const [feedMode,            setFeedMode]            = useState('Discover'); // 'Discover' | 'For You'
   const [myPartnerPrefs,      setMyPartnerPrefs]      = useState(null);
+  const [browseAccess,        setBrowseAccess]        = useState(null);
+  const [browseLockActive,    setBrowseLockActive]    = useState(false);
+  const [browseRecordedIds,   setBrowseRecordedIds]   = useState([]);
+  const [matchingAccess,     setMatchingAccess]      = useState(null);
+  const [matchingAccessReady, setMatchingAccessReady] = useState(false);
   const isCompact = useIsCompact();
   const feedRef = useRef(null);
   const interestArmTimerRef = useRef(null);
@@ -220,6 +233,7 @@ export function SearchScreen() {
   const acceptInterestRef = useRef(null);
   const denyInterestRef = useRef(null);
   const interestCommitInFlightRef = useRef(new Set());
+  const browseRecordedRef = useRef(new Set());
 
   const INTEREST_ARM_MS = 4000;
 
@@ -280,6 +294,10 @@ export function SearchScreen() {
 
   const openProfile = (profileId, profileName, queueList = null) => {
     if (!profileId) return;
+    if (browseLockActive && browseAccess?.enabled && !browseAccess?.unlocked) {
+      navigate('/profile/verification');
+      return;
+    }
     navigate(buildProfilePath(profileName, profileId), {
       state: buildProfileNavState({
         profileId,
@@ -290,11 +308,61 @@ export function SearchScreen() {
     });
   };
 
+  useEffect(() => {
+    let cancelled = false;
+    setMatchingAccessReady(false);
+    getMatchingEssentialsAccess('search')
+      .then((next) => {
+        if (cancelled) return;
+        setMatchingAccess(next);
+      })
+      .catch(() => {
+        if (!cancelled) setMatchingAccess(null);
+      })
+      .finally(() => {
+        if (!cancelled) setMatchingAccessReady(true);
+      });
+    return () => { cancelled = true; };
+  }, [user?.id]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getBrowseAccess()
+      .then((next) => {
+        if (cancelled) return;
+        setBrowseAccess(next);
+        if (next?.unlocked || !next?.enabled) {
+          setBrowseLockActive(false);
+          return;
+        }
+        if (Number(next?.remaining) === 0) {
+          setBrowseLockActive(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setBrowseAccess(null);
+      });
+    return () => { cancelled = true; };
+  }, [user?.id]);
+
   const displayName = user?.fullName || user?.name || 'User';
   const displayInitials = displayName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
   const [filterDraft, setFilterDraft] = useState(DEFAULT_FILTER_DRAFT);
   const [appliedFilters, setAppliedFilters] = useState(EMPTY_FILTERS);
+  const [allCountries, setAllCountries] = useState([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    listLocationCountries()
+      .then((rows) => {
+        if (!cancelled) setAllCountries(rows.map((r) => r.name).filter(Boolean));
+      })
+      .catch(() => {
+        if (!cancelled) setAllCountries([]);
+      });
+    return () => { cancelled = true; };
+  }, []);
 
   const filterOptions = useMemo(() => ({
     ageOptions,
@@ -318,7 +386,7 @@ export function SearchScreen() {
     exerciseOptions,
     hobbiesOptions,
     familyTypeOptions,
-  }), []);
+  }), [allCountries]);
 
   /* filters ready */
   useEffect(() => {
@@ -355,7 +423,14 @@ export function SearchScreen() {
   }, [user?.id]);
 
   useEffect(() => {
-    if (!lastAppliedReady) return;
+    if (!lastAppliedReady || !matchingAccessReady) return;
+    if (isMatchingEssentialsLocked(matchingAccess)) {
+      setLoading(false);
+      setServerMatches([]);
+      setServerTotal(0);
+      setLoadError('');
+      return undefined;
+    }
     let cancelled = false;
 
     (async () => {
@@ -444,7 +519,7 @@ export function SearchScreen() {
     return () => {
       cancelled = true;
     };
-  }, [appliedFilters, retryTick, lastAppliedReady, navigate, feedMode]);
+  }, [appliedFilters, retryTick, lastAppliedReady, navigate, feedMode, matchingAccessReady, matchingAccess]);
 
   const setMatchInteractionState = (profileId, patch) => {
     setServerMatches((prev) => prev.map((match) => (
@@ -808,9 +883,24 @@ export function SearchScreen() {
   const displayedMatches = useMemo(() => {
     const eligible = serverMatches.filter((m) => !m.skipped);
     // Backend already ranks For You; Discover still uses browse ranking locally.
-    if (feedMode === 'For You') return eligible;
-    return rankDiscoverFeed('Discover', eligible, getOnlineStatus);
-  }, [serverMatches, getOnlineStatus, feedMode]);
+    const ranked = feedMode === 'For You'
+      ? eligible
+      : rankDiscoverFeed('Discover', eligible, getOnlineStatus);
+    if (!browseAccess?.enabled || browseAccess?.unlocked || !browseLockActive) {
+      return ranked;
+    }
+    // Soft lock: keep only profiles already counted toward the free quota.
+    const allowed = new Set(browseRecordedIds);
+    return ranked.filter((m) => allowed.has(m.id));
+  }, [
+    serverMatches,
+    getOnlineStatus,
+    feedMode,
+    browseAccess?.enabled,
+    browseAccess?.unlocked,
+    browseLockActive,
+    browseRecordedIds,
+  ]);
 
   const showLowMatchNudge = (
     !loading
@@ -853,6 +943,47 @@ export function SearchScreen() {
     const idx = Math.round(el.scrollTop / cardH);
     setActiveGlanceIndex(Math.max(0, Math.min(idx, Math.max(0, visibleMatches.length - 1))));
   };
+
+  useEffect(() => {
+    if (!browseAccess?.enabled || browseAccess?.unlocked || browseLockActive) return undefined;
+    const match = visibleMatches[activeGlanceIndex];
+    if (!match?.id || browseRecordedRef.current.has(match.id)) return undefined;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const next = await recordBrowseView(match.id);
+        if (cancelled) return;
+        browseRecordedRef.current.add(match.id);
+        setBrowseRecordedIds((prev) => (prev.includes(match.id) ? prev : [...prev, match.id]));
+        setBrowseAccess(next);
+        if (next?.enabled && !next?.unlocked && Number(next?.remaining) === 0) {
+          // Soft-lock the *next* profile after the free quota is used.
+          setBrowseLockActive(true);
+        }
+      } catch (err) {
+        if (cancelled) return;
+        if (isAadhaarBrowseLimitError(err)) {
+          const payload = getAadhaarBrowseLimitPayload(err);
+          setBrowseAccess((prev) => ({ ...(prev || {}), ...payload }));
+          setBrowseLockActive(true);
+        }
+      }
+    })();
+
+    return () => { cancelled = true; };
+  }, [
+    activeGlanceIndex,
+    browseAccess?.enabled,
+    browseAccess?.unlocked,
+    browseLockActive,
+    visibleMatches,
+  ]);
+
+  const showBrowseLockPane = Boolean(
+    browseAccess?.enabled && !browseAccess?.unlocked && browseLockActive,
+  );
+  const showMatchingLockPane = isMatchingEssentialsLocked(matchingAccess);
 
   return (
     <div className="flex min-h-[100dvh] h-[100dvh] bg-background overflow-hidden">
@@ -1018,8 +1149,21 @@ export function SearchScreen() {
           onScroll={onFeedScroll}
           className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden snap-y snap-mandatory overscroll-y-contain [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
-          {loading ? (
+          {!matchingAccessReady || loading ? (
             <DiscoverFeedSkeleton isCompact={isCompact} snapPaneHeight={snapPaneHeight} />
+          ) : showMatchingLockPane ? (
+            <div
+              className={`mx-auto w-full shrink-0 snap-start ${isCompact ? '' : 'max-w-[520px]'}`}
+              style={{ height: snapPaneHeight > 0 ? snapPaneHeight : '100%' }}
+            >
+              <div className="h-full p-3 sm:p-4">
+                <MatchingEssentialsLockCard
+                  access={matchingAccess}
+                  compact={isCompact}
+                  onComplete={() => navigate(matchingAccess?.nextRoute || '/profile/me/edit?step=1')}
+                />
+              </div>
+            </div>
           ) : loadError ? (
             <div className={`mx-auto w-full h-full flex flex-col items-center justify-center text-center px-6 ${isCompact ? '' : 'max-w-[520px]'}`}>
               <p className="text-[#EF4444] font-medium mb-2">{loadError}</p>
@@ -1027,7 +1171,7 @@ export function SearchScreen() {
                 Retry
               </button>
             </div>
-          ) : displayedMatches.length === 0 ? (
+          ) : displayedMatches.length === 0 && !showBrowseLockPane ? (
             <div className={`mx-auto w-full h-full flex flex-col items-center justify-center text-center px-6 ${isCompact ? '' : 'max-w-[520px]'}`}>
               <div className="w-16 h-16 rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] flex items-center justify-center mb-4">
                 {feedMode === 'For You' ? (
@@ -1117,6 +1261,19 @@ export function SearchScreen() {
                 </>
               )}
             </div>
+          ) : showBrowseLockPane && visibleMatches.length === 0 ? (
+            <div
+              className={`mx-auto w-full shrink-0 snap-start ${isCompact ? '' : 'max-w-[520px]'}`}
+              style={{ height: snapPaneHeight > 0 ? snapPaneHeight : '100%' }}
+            >
+              <div className="h-full p-3 sm:p-4">
+                <AadhaarBrowseLockCard
+                  browseAccess={browseAccess}
+                  compact={isCompact}
+                  onVerify={() => navigate('/profile/verification')}
+                />
+              </div>
+            </div>
           ) : (
             <>
               {showLowMatchNudge ? (
@@ -1158,7 +1315,7 @@ export function SearchScreen() {
                     <DiscoverGlanceCard
                       match={match}
                       index={index}
-                      total={visibleMatches.length}
+                      total={visibleMatches.length + (showBrowseLockPane ? 1 : 0)}
                       online={profileOnline}
                       interestPending={interestPending}
                       shortlistPending={shortlistPending}
@@ -1184,7 +1341,22 @@ export function SearchScreen() {
                   </div>
                 );
               })}
-              {canLoadMore ? (
+              {showBrowseLockPane ? (
+                <div
+                  key="aadhaar-browse-lock"
+                  className={`mx-auto w-full shrink-0 snap-start snap-always ${isCompact ? '' : 'max-w-[520px]'}`}
+                  style={{ height: snapPaneHeight > 0 ? snapPaneHeight : '100%' }}
+                >
+                  <div className="h-full p-3 sm:p-4">
+                    <AadhaarBrowseLockCard
+                      browseAccess={browseAccess}
+                      compact={isCompact}
+                      onVerify={() => navigate('/profile/verification')}
+                    />
+                  </div>
+                </div>
+              ) : null}
+              {!showBrowseLockPane && canLoadMore ? (
                 <div className={`mx-auto w-full snap-start flex items-center justify-center py-10 ${isCompact ? '' : 'max-w-[520px]'}`}>
                   <button
                     type="button"

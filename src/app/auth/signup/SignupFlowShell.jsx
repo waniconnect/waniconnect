@@ -102,28 +102,24 @@ const SIGNUP_BRAND_HIGHLIGHTS = [
  */
 export function getAccountScreens(profileFor, phase) {
   if (profileFor === 'Self') {
-    return ['identity', 'gender', 'dob', 'height', 'maritalStatus', 'education', 'employment', 'contact', 'verify', 'password'];
+    return ['identity', 'gender', 'dob', 'height', 'maritalStatus', 'education', 'employment', 'location', 'contact', 'verify', 'password'];
   }
   if (phase === 'creator') return ['identity', 'contact', 'verify', 'password'];
   if (profileFor === 'Other') return ['contact', 'gender', 'dob'];
   return ['contact', 'dob'];
 }
 
-/** True only when both channels are verified and server proofs are stored. */
+/** True when WhatsApp is verified and the signup phone proof is stored. */
 export function hasSignupOtpProofs(verification = {}, profileFor, phase) {
   const isCreator = profileFor !== 'Self' && phase === 'creator';
   if (isCreator) {
     return Boolean(
-      verification.creatorEmailVerified
-      && verification.creatorPhoneVerified
-      && verification.creatorEmailProof
+      verification.creatorPhoneVerified
       && verification.creatorPhoneProof,
     );
   }
   return Boolean(
-    verification.candidateEmailVerified
-    && verification.candidatePhoneVerified
-    && verification.candidateEmailProof
+    verification.candidatePhoneVerified
     && verification.candidatePhoneProof,
   );
 }
@@ -283,7 +279,7 @@ function getAccountScreenCopyMr(screen, ctx) {
           : `तुमचा ईमेल आणि WhatsApp टाका — ${whose} नाही.`;
       return {
         title: creatorName ? `${creatorGen} ईमेल आणि WhatsApp` : 'तुमचा ईमेल आणि WhatsApp',
-        subtitle: '',
+        subtitle: 'सत्यापनासाठी WhatsApp वर वन-टाइम कोड पाठवू. खाते तयार झाल्यावर ईमेलवर पडताळणी लिंक जाईल.',
         footnote: '',
         guide: {
           tone: 'you',
@@ -300,7 +296,7 @@ function getAccountScreenCopyMr(screen, ctx) {
       : `आता ${whose} ईमेल आणि WhatsApp टाका — तुमचे नाही.`;
     return {
       title: candidateName ? `${candidateGen} ईमेल आणि WhatsApp` : `${whose} ईमेल आणि WhatsApp`,
-      subtitle: '',
+      subtitle: 'आवश्यकतेनुसार WhatsApp कोड पाठवला जाऊ शकतो. ईमेल आमंत्रण आणि खाते पुनर्प्राप्तीसाठी आहे.',
       footnote: '',
       guide: {
         tone: 'them',
@@ -483,7 +479,7 @@ export function getAccountScreenCopy(screen, {
     if (isSelf) {
       return {
         title: 'How can we reach you?',
-        subtitle: 'We check email and WhatsApp so accounts stay safe.',
+        subtitle: "We'll send a WhatsApp code to verify your number. We'll also email a verification link after you create your account.",
         footnote: '',
         guide: null,
       };
@@ -496,7 +492,7 @@ export function getAccountScreenCopy(screen, {
           : `Use YOUR email and WhatsApp — not ${whose}.`;
       return {
         title: creatorName !== 'you' ? `${creatorPossessive} email & WhatsApp` : 'Your email & WhatsApp',
-        subtitle: '',
+        subtitle: "We'll send a WhatsApp code to verify this number. A verification link will go to this email after account creation.",
         footnote: '',
         guide: {
           tone: 'you',
@@ -512,10 +508,8 @@ export function getAccountScreenCopy(screen, {
       ? `Enter ${candidatePossessive} email and WhatsApp number. Do not enter ${creatorPossessive} email and WhatsApp here.`
       : `Now enter ${whose} email and WhatsApp — not yours.`;
     return {
-      title: candidateName !== childCap
-        ? `${candidatePossessive} email & WhatsApp`
-        : `${childCap}'s email & WhatsApp`,
-      subtitle: '',
+      title: candidateName !== childCap ? `${candidatePossessive} email & WhatsApp` : `${childCap}'s email & WhatsApp`,
+      subtitle: "We'll send a WhatsApp code for this number when needed. Email is collected for invites and account recovery.",
       footnote: '',
       guide: {
         tone: 'them',
@@ -531,23 +525,23 @@ export function getAccountScreenCopy(screen, {
   if (screen === 'verify') {
     if (isCreatorPhase || isSelf) {
       return {
-        title: 'Enter your codes',
+        title: 'Enter your WhatsApp code',
         subtitle: '',
         footnote: '',
         guide: isCreatorPhase
           ? {
             tone: 'you',
             tip: creatorName !== 'you'
-              ? `Check ${creatorPossessive} email and WhatsApp for the codes.`
-              : 'Check YOUR email and WhatsApp for the codes.',
+              ? `Check ${creatorPossessive} WhatsApp for the code.`
+              : 'Check YOUR WhatsApp for the code.',
             title: 'Where to look',
             detail: candidateName !== childCap
-              ? `Open ${creatorName === 'you' ? 'your' : creatorPossessive} messages — not ${candidatePossessive}.`
-              : 'Open your own messages — not your child’s.',
+              ? `Open ${creatorName === 'you' ? 'your' : creatorPossessive} WhatsApp — not ${candidatePossessive}.`
+              : 'Open your own WhatsApp — not your child’s.',
           }
           : {
             tone: 'you',
-            tip: 'Check your email and WhatsApp for the codes.',
+            tip: 'Check your WhatsApp for the verification code.',
           },
       };
     }
@@ -558,10 +552,10 @@ export function getAccountScreenCopy(screen, {
       guide: {
         tone: 'them',
         tip: candidateName !== childCap
-          ? `Codes were sent for ${candidateName}. Ask them if you need help.`
-          : `Codes were sent for ${child}. Ask them if you need help.`,
-        title: 'About these codes',
-        detail: `They went to ${candidatePossessive} email and WhatsApp.`,
+          ? `A WhatsApp code was sent for ${candidateName}. Ask them if you need help.`
+          : `A WhatsApp code was sent for ${child}. Ask them if you need help.`,
+        title: 'About this code',
+        detail: `It went to ${candidatePossessive} WhatsApp.`,
       },
     };
   }
@@ -635,6 +629,15 @@ export function getAccountScreenCopy(screen, {
     return {
       title: 'Which sector do you work in?',
       subtitle: '',
+      footnote: '',
+      guide: null,
+    };
+  }
+
+  if (screen === 'location') {
+    return {
+      title: 'Where do you currently live?',
+      subtitle: 'Choose a city or district headquarters — villages are not listed.',
       footnote: '',
       guide: null,
     };

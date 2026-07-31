@@ -1,4 +1,3 @@
-import { Country } from 'country-state-city';
 import {
   getCountries,
   getCountryCallingCode,
@@ -18,6 +17,24 @@ const PREFERRED_ISO_BY_CODE = {
 
 const POPULAR_ISOS = ['IN', 'US', 'CA', 'GB', 'AE', 'AU', 'SG', 'DE', 'FR', 'JP', 'QA', 'SA'];
 
+let regionNames = null;
+function countryDisplayName(iso) {
+  try {
+    if (!regionNames) {
+      regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+    }
+    return regionNames.of(iso) || iso;
+  } catch {
+    return iso;
+  }
+}
+
+function isoToFlag(iso) {
+  const code = String(iso || '').toUpperCase();
+  if (!/^[A-Z]{2}$/.test(code)) return '';
+  return [...code].map((ch) => String.fromCodePoint(127397 + ch.charCodeAt(0))).join('');
+}
+
 export function normalizeCountryCodeDigits(code) {
   const digits = String(code || '91').replace(/\D/g, '');
   return digits || '91';
@@ -25,23 +42,29 @@ export function normalizeCountryCodeDigits(code) {
 
 /**
  * One row per country (screenshot-style picker).
- * Multiple countries may share the same calling code (e.g. US / CA → 1).
+ * Built from libphonenumber metadata — no country-state-city dependency.
  */
 export function getPhoneCountryCodes() {
   if (phoneCodesCache) return phoneCodesCache;
 
   const rows = [];
-  for (const c of Country.getAllCountries()) {
-    if (!c.phonecode || !c.isoCode) continue;
-    const code = normalizeCountryCodeDigits(c.phonecode);
+  for (const iso of getCountries()) {
+    let callingCode;
+    try {
+      callingCode = getCountryCallingCode(iso);
+    } catch {
+      continue;
+    }
+    const code = normalizeCountryCodeDigits(callingCode);
+    const name = countryDisplayName(iso);
     rows.push({
       code,
-      iso: c.isoCode,
-      name: c.name,
-      flag: c.flag || '',
+      iso,
+      name,
+      flag: isoToFlag(iso),
       label: `+${code}`,
-      names: [c.name],
-      searchText: `+${code} ${code} ${c.name} ${c.isoCode}`.toLowerCase(),
+      names: [name],
+      searchText: `+${code} ${code} ${name} ${iso}`.toLowerCase(),
     });
   }
 
@@ -65,14 +88,9 @@ export function getPhoneCountryCodes() {
 
 export function normalizePhoneDigits(value) {
   const digits = String(value || '').replace(/\D/g, '');
-  // Drop trunk prefix zeros on national numbers (India 07620… → 7620…).
   return digits.replace(/^0+/, '') || digits;
 }
 
-/**
- * Parse a country calling code + national number as a real international number.
- * `max` metadata is intentional: it validates mobile/area prefixes, not only length.
- */
 export function parseInternationalPhone(countryCode, nationalNumber) {
   const code = normalizeCountryCodeDigits(countryCode);
   const national = normalizePhoneDigits(nationalNumber);
@@ -93,9 +111,6 @@ export function isValidInternationalPhone(countryCode, nationalNumber) {
   return Boolean(parseInternationalPhone(countryCode, nationalNumber));
 }
 
-/**
- * Short national-number hint for the selected calling code (WhatsApp / OTP fields).
- */
 export function getWhatsAppFormatHint(countryCode) {
   const code = normalizeCountryCodeDigits(countryCode);
   if (!code) return 'Enter a valid WhatsApp number for this country.';

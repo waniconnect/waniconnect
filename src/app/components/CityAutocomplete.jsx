@@ -1,22 +1,37 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, MapPin, Search, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { MapPin, Search, X } from 'lucide-react';
 import { searchCities } from '../utils/locationResolve';
+import { flowInputCls, flowInputErrorCls } from '../auth/signup/SignupFlowShell';
 
-const inputCls = 'w-full py-3 pl-10 pr-10 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] dark:border-border dark:bg-muted dark:text-foreground focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
+const DEBOUNCE_MS = 250;
 
+/**
+ * City combobox — same visual language as CompanyAutocomplete (signup flow inputs).
+ */
 export function CityAutocomplete({
   value = '',
   onSelect,
   onClear,
-  placeholder = 'Type at least 3 characters, e.g. Pune',
+  placeholder = 'Type to search your city',
   ariaLabel = 'Search city',
+  popularOnly = false,
+  cityNameOnly = false,
+  countryIso = '',
+  minChars = 3,
+  error = '',
+  disabled = false,
 }) {
+  const listId = useId();
   const [query, setQuery] = useState(value);
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [suggestions, setSuggestions] = useState([]);
+  const [highlight, setHighlight] = useState(-1);
   const rootRef = useRef(null);
+  const abortRef = useRef(null);
+  const debounceRef = useRef(null);
 
-  // Sync from parent only when not editing — prevents backspace from resetting the input.
   useEffect(() => {
     if (!focused) setQuery(value || '');
   }, [value, focused]);
@@ -26,97 +41,179 @@ export function CityAutocomplete({
       if (rootRef.current && !rootRef.current.contains(event.target)) {
         setOpen(false);
         setFocused(false);
+        setHighlight(-1);
       }
     };
     document.addEventListener('mousedown', close);
     return () => document.removeEventListener('mousedown', close);
   }, []);
 
-  const suggestions = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    if (normalized.length < 3) return [];
-    return searchCities(query, { limit: 20 });
-  }, [query]);
+  useEffect(() => () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    abortRef.current?.abort();
+  }, []);
 
-  const clear = () => {
-    setQuery('');
+  function runSearch(nextQuery) {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    abortRef.current?.abort();
+
+    const q = String(nextQuery || '').trim();
+    if (q.length < minChars) {
+      setSuggestions([]);
+      setLoading(false);
+      setHighlight(-1);
+      return;
+    }
+
+    debounceRef.current = setTimeout(async () => {
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setLoading(true);
+      try {
+        const rows = await searchCities(q, {
+          limit: 20,
+          signal: controller.signal,
+          popularOnly,
+          countryIso: countryIso || undefined,
+        });
+        if (controller.signal.aborted) return;
+        setSuggestions(rows);
+        setHighlight(rows.length ? 0 : -1);
+      } catch (err) {
+        if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED' || controller.signal.aborted) return;
+        setSuggestions([]);
+        setHighlight(-1);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }, DEBOUNCE_MS);
+  }
+
+  function applySelection(row) {
+    setQuery(row.city);
     setOpen(false);
-    onClear();
-  };
+    setFocused(false);
+    setHighlight(-1);
+    onSelect?.(row);
+  }
+
+  function clear() {
+    setQuery('');
+    setSuggestions([]);
+    setOpen(false);
+    setHighlight(-1);
+    onClear?.();
+  }
+
+  const showList = open && (loading || suggestions.length > 0 || String(query).trim().length >= minChars);
 
   return (
     <div ref={rootRef} className="relative">
-      <MapPin className="absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-[#9CA3AF] pointer-events-none" />
-      <input
-        type="text"
-        value={query}
-        onChange={(event) => {
-          const next = event.target.value;
-          setQuery(next);
-          setOpen(next.trim().length >= 3);
-          if (value) onClear();
-        }}
-        onFocus={() => {
-          setFocused(true);
-          if (query.trim().length >= 3) setOpen(true);
-        }}
-        onBlur={() => {
-          window.setTimeout(() => setFocused(false), 120);
-        }}
-        placeholder={placeholder}
-        className={inputCls}
-        autoComplete="off"
-        role="combobox"
-        aria-label={ariaLabel}
-        aria-expanded={open}
-        aria-autocomplete="list"
-      />
+      <div className="relative">
+        <MapPin className="absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-[#9CA3AF] pointer-events-none" />
+        <input
+          type="text"
+          value={query}
+          disabled={disabled}
+          onChange={(event) => {
+            const next = event.target.value;
+            setQuery(next);
+            setFocused(true);
+            setOpen(true);
+            runSearch(next);
+          }}
+          onFocus={() => {
+            setFocused(true);
+            if (String(query).trim().length >= minChars) {
+              setOpen(true);
+              runSearch(query);
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowDown') {
+              event.preventDefault();
+              if (!showList) setOpen(true);
+              setHighlight((i) => Math.min((suggestions.length || 1) - 1, Math.max(0, i + 1)));
+            } else if (event.key === 'ArrowUp') {
+              event.preventDefault();
+              setHighlight((i) => Math.max(0, i - 1));
+            } else if (event.key === 'Enter') {
+              event.preventDefault();
+              if (highlight >= 0 && suggestions[highlight]) applySelection(suggestions[highlight]);
+            } else if (event.key === 'Escape') {
+              setOpen(false);
+              setHighlight(-1);
+              setQuery(value || '');
+              event.currentTarget.blur();
+            }
+          }}
+          placeholder={placeholder}
+          className={`${flowInputCls} pl-11 pr-10 ${error ? flowInputErrorCls : ''}`}
+          autoComplete="off"
+          role="combobox"
+          aria-label={ariaLabel}
+          aria-expanded={showList}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={highlight >= 0 ? `${listId}-opt-${highlight}` : undefined}
+        />
+        {query ? (
+          <button
+            type="button"
+            onClick={clear}
+            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#A69384] hover:text-[#1A1A1A]"
+            aria-label="Clear location"
+          >
+            <X className="size-4" />
+          </button>
+        ) : null}
+      </div>
 
-      {query ? (
-        <button
-          type="button"
-          onClick={clear}
-          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#9CA3AF] hover:text-[#374151]"
-          aria-label={`Clear ${ariaLabel.toLowerCase()}`}
+      {showList ? (
+        <div
+          id={listId}
+          role="listbox"
+          className="absolute z-[100] mt-1 w-full overflow-hidden rounded-2xl border border-[#E8DDD4] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
         >
-          <X className="size-4" />
-        </button>
-      ) : null}
-
-      {value && !open ? (
-        <Check className="absolute right-10 top-1/2 size-4 -translate-y-1/2 text-[#22C55E]" />
-      ) : null}
-
-      {open ? (
-        <div className="absolute z-[100] mt-1 w-full min-w-[260px] overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.14)]">
-          <div className="flex items-center gap-2 border-b border-[#F3F4F6] px-3 py-2 text-xs text-[#6B7280]">
+          <div className="flex items-center gap-2 border-b border-[#F0E8E0] px-3 py-2 text-[12px] text-[#6B5344]">
             <Search className="size-3.5" />
-            Select a city
+            {loading ? 'Searching…' : 'Select a city'}
           </div>
-          <div className="max-h-60 overflow-y-auto py-1">
-            {suggestions.length === 0 ? (
-              <p className="px-3 py-3 text-xs text-[#9CA3AF]">
-                No matching city found. Try a nearby major city.
-              </p>
-            ) : (
-              suggestions.map((city) => (
-                <button
-                  key={`${city.label}:${city.latitude}:${city.longitude}`}
-                  type="button"
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => {
-                    setQuery(city.city);
-                    setOpen(false);
-                    setFocused(false);
-                    onSelect(city);
-                  }}
-                  className="w-full px-3 py-2.5 text-left text-sm font-medium text-[#1A1A1A] transition-colors hover:bg-[#F8ECEF]"
-                >
-                  {city.city}
-                </button>
-              ))
-            )}
-          </div>
+          <ul className="max-h-64 overflow-y-auto py-1">
+            {suggestions.map((row, index) => {
+              const active = index === highlight;
+              return (
+                <li key={row.id || `${row.city}-${row.state}-${row.country}`}>
+                  <button
+                    type="button"
+                    id={`${listId}-opt-${index}`}
+                    role="option"
+                    aria-selected={active}
+                    onMouseEnter={() => setHighlight(index)}
+                    onClick={() => applySelection(row)}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 text-left ${
+                      active ? 'bg-[#6B1428]/8' : 'hover:bg-[#FFF9F5]'
+                    }`}
+                  >
+                    <span className="h-8 w-8 flex-shrink-0 rounded bg-[#F7EFE6] border border-[#F0E8E0] flex items-center justify-center">
+                      <MapPin className="size-4 text-[#9CA3AF]" aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[15px] font-medium text-[#1A1A1A] truncate">{row.city}</span>
+                      {!cityNameOnly ? (
+                        <span className="block text-[12px] text-[#6B5344] truncate">
+                          {[row.district, row.state, row.country].filter(Boolean).join(', ')}
+                        </span>
+                      ) : null}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+            {!loading && suggestions.length === 0 && String(query).trim().length >= minChars ? (
+              <li className="px-3 py-3 text-[13px] text-[#6B5344]">No matches</li>
+            ) : null}
+          </ul>
         </div>
       ) : null}
     </div>

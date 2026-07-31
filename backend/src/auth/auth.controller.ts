@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseGuards, Req, Get } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Req, Get, BadRequestException } from '@nestjs/common';
 import type { Request } from 'express';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
@@ -285,6 +285,26 @@ export class AuthController {
   @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
   resetPassword(@Body() body: ResetPasswordDto) {
     return this.authService.resetPassword(body);
+  }
+
+  // POST /auth/email/verify — public; confirms email from verification link token
+  @AllowDesktop()
+  @Post('email/verify')
+  @Throttle({ default: { limit: 30, ttl: 15 * 60 * 1000 } })
+  verifyEmailLink(@Body() body: { token?: string }) {
+    return this.authService.verifyEmailByToken(String(body?.token || ''));
+  }
+
+  // POST /auth/email/verification/resend — logged-in; issues a new 7-day link
+  @AllowDesktop()
+  @UseGuards(JwtAuthGuard)
+  @Post('email/verification/resend')
+  @Throttle({ default: { limit: 5, ttl: 10 * 60 * 1000 } })
+  resendEmailVerification(@Req() req: Request) {
+    const user = req.user as { userId?: string; id?: string };
+    const userId = user?.userId || user?.id;
+    if (!userId) throw new BadRequestException('Unauthorized');
+    return this.authService.resendEmailVerification(userId);
   }
 
   // POST /auth/staff/create — ADMIN only, creates a STAFF user

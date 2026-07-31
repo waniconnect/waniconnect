@@ -4,6 +4,10 @@ import { Role } from '../auth/roles.enum';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { PrismaService } from '../prisma/prisma.service';
 import { SearchService } from '../search/search.service';
+import {
+  getMatchingEssentialsGaps,
+  isMatchingEssentialsGateEnabled,
+} from '../verification/matching-essentials-gate';
 
 const DENY_INTERACTION = 'DENY' as unknown as InteractionType;
 
@@ -1058,37 +1062,8 @@ export class DashboardService {
   }
 
   private getMatchingFieldGaps(profile: ViewerProfile | null): string[] {
-    if (!profile) return [];
-    const missing: string[] = [];
-    if (!profile.community) missing.push('community');
-    if (
-      !profile.currentCountry
-      || (profile.currentCountry === 'Other' && !String(profile.currentCountryOther || '').trim())
-    ) {
-      missing.push('currentResidence');
-    } else if (
-      !profile.currentCity
-      || (profile.currentCity === 'Other' && !String(profile.currentCityOther || '').trim())
-    ) {
-      missing.push('currentResidence');
-    }
-    if (!String(profile.birthName || '').trim()) missing.push('birthName');
-    if (
-      !String(profile.birthPlace || '').trim()
-      || profile.birthLatitude == null
-      || profile.birthLongitude == null
-      || !Number.isFinite(Number(profile.birthLatitude))
-      || !Number.isFinite(Number(profile.birthLongitude))
-    ) {
-      missing.push('birthPlace');
-    }
-    if (!/^(0[1-9]|1[0-2]):[0-5]\d (AM|PM)$/.test(String(profile.birthTime || ''))) {
-      missing.push('birthTime');
-    }
-    if (!Array.isArray(profile.photos) || profile.photos.length === 0) {
-      missing.push('photo');
-    }
-    return missing;
+    if (!isMatchingEssentialsGateEnabled()) return [];
+    return getMatchingEssentialsGaps(profile);
   }
 
   private buildCreatorInviteSummary(

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Param, Request, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Post, Param, Query, Request, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -21,6 +21,34 @@ export class VerificationController {
   @Get('me')
   getMyStatus(@Request() req: { user: AuthenticatedUser }) {
     return this.verificationService.getMyStatus(req.user);
+  }
+
+  @Get('browse-access')
+  getBrowseAccess(@Request() req: { user: AuthenticatedUser }) {
+    return this.verificationService.getBrowseAccess(req.user);
+  }
+
+  @Get('matching-essentials')
+  getMatchingEssentials(
+    @Request() req: { user: AuthenticatedUser },
+    @Query('surface') surface?: string,
+  ) {
+    const allowed = ['search', 'chat', 'matches', 'matching', 'kundali'] as const;
+    const normalized = String(surface || 'matching').toLowerCase();
+    const safe = (allowed as readonly string[]).includes(normalized)
+      ? (normalized as typeof allowed[number])
+      : 'matching';
+    return this.verificationService.getMatchingEssentialsAccess(req.user, safe);
+  }
+
+  @Post('browse/view')
+  @Throttle({ default: { limit: 120, ttl: 60 * 1000 } })
+  recordBrowseView(
+    @Request() req: { user: AuthenticatedUser },
+    @Body() body: { profileId?: string },
+  ) {
+    const profileId = String(body?.profileId || '').trim();
+    return this.verificationService.recordDiscoverBrowseView(req.user, profileId);
   }
 
   @Post('masked-aadhaar/presign')

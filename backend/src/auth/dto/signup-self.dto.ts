@@ -51,11 +51,6 @@ export class SignupSelfDto {
 	})
 	password!: string;
 
-	/** One-time proof from POST /auth/otp/verify (email). */
-	@IsString()
-	@MinLength(20)
-	emailProof!: string;
-
 	/** One-time proof from POST /auth/otp/verify (WhatsApp). */
 	@IsString()
 	@MinLength(20)

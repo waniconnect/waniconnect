@@ -100,11 +100,6 @@ export class SignupCreatorDto {
 	@IsString()
 	dob?: string;
 
-	/** One-time proof from POST /auth/otp/verify for the creator email. */
-	@IsString()
-	@MinLength(20)
-	emailProof!: string;
-
 	/** One-time proof from POST /auth/otp/verify for the creator WhatsApp. */
 	@IsString()
 	@MinLength(20)

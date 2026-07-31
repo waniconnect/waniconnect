@@ -1,53 +1,4 @@
-import { Country, State, City } from 'country-state-city';
-
 export const LOCATION_OTHER = 'Other';
-
-let countriesCache = null;
-
-export function getAllCountries() {
-  if (!countriesCache) {
-    countriesCache = Country.getAllCountries()
-      .map((c) => ({ name: c.name, isoCode: c.isoCode }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }
-  return countriesCache;
-}
-
-export function getCountryNames() {
-  return getAllCountries().map((c) => c.name);
-}
-
-export function findCountryByName(name) {
-  if (!name || name === LOCATION_OTHER) return null;
-  return getAllCountries().find((c) => c.name === name) || null;
-}
-
-export function getStateNamesForCountry(countryName) {
-  const country = findCountryByName(countryName);
-  if (!country) return [];
-  return State.getStatesOfCountry(country.isoCode)
-    .map((s) => s.name)
-    .sort((a, b) => a.localeCompare(b));
-}
-
-export function getCityNamesForLocation(countryName, stateName) {
-  const country = findCountryByName(countryName);
-  if (!country) return [];
-
-  if (!stateName || stateName === LOCATION_OTHER) {
-    const cities = City.getCitiesOfCountry(country.isoCode) || [];
-    return [...new Set(cities.map((c) => c.name))].sort((a, b) => a.localeCompare(b));
-  }
-
-  const state = State.getStatesOfCountry(country.isoCode).find((s) => s.name === stateName);
-  if (!state) {
-    const cities = City.getCitiesOfCountry(country.isoCode) || [];
-    return [...new Set(cities.map((c) => c.name))].sort((a, b) => a.localeCompare(b));
-  }
-
-  const cities = City.getCitiesOfState(country.isoCode, state.isoCode) || [];
-  return [...new Set(cities.map((c) => c.name))].sort((a, b) => a.localeCompare(b));
-}
 
 export function resolveLocationPart(value, other) {
   if (!value) return '';
@@ -79,7 +30,23 @@ export function emptyLocationFields(prefix) {
     [`${prefix}StateOther`]: '',
     [`${prefix}City`]: '',
     [`${prefix}CityOther`]: '',
+    [`${prefix}Latitude`]: null,
+    [`${prefix}Longitude`]: null,
   };
+}
+
+function assignCoordPair(target, prefix, source) {
+  const latKey = `${prefix}Latitude`;
+  const lngKey = `${prefix}Longitude`;
+  const lat = source[latKey];
+  const lng = source[lngKey];
+  if (Number.isFinite(lat) && Number.isFinite(lng)) {
+    target[latKey] = lat;
+    target[lngKey] = lng;
+  } else if (lat === null && lng === null) {
+    target[latKey] = null;
+    target[lngKey] = null;
+  }
 }
 
 export function assignLocationPayload(target, prefix, source) {
@@ -93,4 +60,20 @@ export function assignLocationPayload(target, prefix, source) {
   ].forEach((key) => {
     if (source[key]) target[key] = source[key];
   });
+  assignCoordPair(target, prefix, source);
+}
+
+/** @deprecated Use listLocationCountries() from locationsService — kept for sync call sites during migration. */
+export function getCountryNames() {
+  return [];
+}
+
+/** @deprecated Cascading CSC lists removed — LocationSelect uses city autocomplete only. */
+export function getStateNamesForCountry() {
+  return [];
+}
+
+/** @deprecated Cascading CSC lists removed — LocationSelect uses city autocomplete only. */
+export function getCityNamesForLocation() {
+  return [];
 }

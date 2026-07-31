@@ -269,3 +269,18 @@ export type ManagerProfileNote = Prisma.ManagerProfileNoteModel
  * 
  */
 export type ProfileEditPermission = Prisma.ProfileEditPermissionModel
+/**
+ * Model GeoCountry
+ * GeoNames-backed location catalog (imported once; autocomplete reads from DB).
+ */
+export type GeoCountry = Prisma.GeoCountryModel
+/**
+ * Model GeoState
+ * 
+ */
+export type GeoState = Prisma.GeoStateModel
+/**
+ * Model GeoCity
+ * 
+ */
+export type GeoCity = Prisma.GeoCityModel

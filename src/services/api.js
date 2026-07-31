@@ -80,13 +80,8 @@ api.interceptors.response.use(
     const forbiddenPayload = error?.response?.data;
     const forbiddenCode = forbiddenPayload?.code
       || (typeof forbiddenPayload?.message === 'object' ? forbiddenPayload.message?.code : null);
-    if (
-      status === 403
-      && forbiddenCode === 'PROFILE_VERIFICATION_REQUIRED'
-      && window.location.pathname !== '/profile/verification'
-    ) {
-      window.location.replace('/profile/verification');
-    }
+    // Soft Aadhaar browse limit is handled in Discover / Profile View UI — do not
+    // hard-redirect the whole app. Legacy PROFILE_VERIFICATION_REQUIRED no longer gates routes.
 
     if (status === 403 && forbiddenCode === 'MOBILE_DEVICE_REQUIRED') {
       const path = window.location.pathname || '';

@@ -15,7 +15,8 @@
     "db:export": "node scripts/export-db-snapshot.cjs",
     "db:upsert-admin": "node scripts/upsert-admin-user.cjs",
     "db:seed-dummy": "node scripts/seed-dummy-candidates.cjs",
-    "db:seed-community-crm": "node scripts/seed-community-crm.cjs"
+    "db:seed-community-crm": "node scripts/seed-community-crm.cjs",
+    "locations:import": "node scripts/import-geonames.cjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1044.0",

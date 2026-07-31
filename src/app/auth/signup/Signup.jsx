@@ -520,7 +520,6 @@ export function SignupScreen() {
     if (!isValidNationalPhone(data.creatorPhone, data.creatorPhoneCountryCode)) return 'Please enter a valid creator phone number.';
     if (!String(data.creatorEmail || '').trim()) return 'Please enter creator email address.';
     if (!isValidEmail(data.creatorEmail)) return 'Please enter a valid creator email address.';
-    if (!creatorEmailVerified) return 'Please verify creator email OTP before continuing.';
     if (!creatorPhoneVerified) return 'Please verify creator WhatsApp OTP before continuing.';
     if (!String(data.password || '').trim()) return 'Please enter password.';
     if (!passwordRegex.test(data.password)) return 'Password must include at least 6 letters, 1 number, and 1 special character.';
@@ -556,12 +555,10 @@ export function SignupScreen() {
       return 'Please select your employment type.';
     }
 
-    // A Self signup owns these credentials and must verify them now.
+    // A Self signup owns these credentials and must verify WhatsApp now.
+    // Email is verified later via a link sent after account creation.
     // For creator-owned profiles, the candidate verifies independently through
     // the invite flow and can finish phone verification from Edit Profile.
-    if (data.profileFor === 'Self' && !candidateEmailVerified) {
-      return 'Please verify your email OTP before continuing.';
-    }
     if (data.profileFor === 'Self' && !candidatePhoneVerified) {
       return 'Please verify your WhatsApp OTP before continuing.';
     }
@@ -708,18 +705,10 @@ export function SignupScreen() {
 
     if (screen === 'verify') {
       if (isCreator) {
-        if (!creatorEmailVerified || !creatorEmailProof) {
-          errors.emailOtp = mr ? mr.emailOtp : 'Please enter the code sent to your email address.';
-        }
         if (!creatorPhoneVerified || !creatorPhoneProof) {
           errors.phoneOtp = mr ? mr.whatsappOtp : 'Please enter the code sent to your WhatsApp number.';
         }
         return errors;
-      }
-      if (!candidateEmailVerified || !candidateEmailProof) {
-        errors.emailOtp = isSelf
-          ? 'Please enter the code sent to your email address.'
-          : (mr ? mr.theirEmailOtp : 'Please enter the code sent to the candidate email address.');
       }
       if (!candidatePhoneVerified || !candidatePhoneProof) {
         errors.phoneOtp = isSelf
@@ -731,16 +720,16 @@ export function SignupScreen() {
 
     if (screen === 'password') {
       if (isCreator) {
-        if (!creatorEmailVerified || !creatorEmailProof || !creatorPhoneVerified || !creatorPhoneProof) {
+        if (!creatorPhoneVerified || !creatorPhoneProof) {
           errors.password = mr
             ? mr.verifyBeforePassword
-            : 'Please verify your email and WhatsApp codes before setting a password.';
+            : 'Please verify your WhatsApp code before setting a password.';
           return errors;
         }
-      } else if (!candidateEmailVerified || !candidateEmailProof || !candidatePhoneVerified || !candidatePhoneProof) {
+      } else if (!candidatePhoneVerified || !candidatePhoneProof) {
         errors.password = mr
           ? mr.verifyBeforePassword
-          : 'Please verify your email and WhatsApp codes before setting a password.';
+          : 'Please verify your WhatsApp code before setting a password.';
         return errors;
       }
       if (!String(data.password || '').trim()) {
@@ -803,6 +792,13 @@ export function SignupScreen() {
     }
 
     if (screen === 'employment') {
+      return errors;
+    }
+
+    if (screen === 'location') {
+      if (!String(data.currentCity || '').trim()) {
+        errors.currentCity = 'Please select the city where you live.';
+      }
       return errors;
     }
 
@@ -1052,26 +1048,20 @@ export function SignupScreen() {
     if (accountProfileId) return accountProfileId;
 
     const proofTimestamps = f.profileFor === 'Self'
-      ? [candidateEmailVerifiedAt, candidatePhoneVerifiedAt]
-      : [creatorEmailVerifiedAt, creatorPhoneVerifiedAt];
+      ? [candidatePhoneVerifiedAt]
+      : [creatorPhoneVerifiedAt];
     const proofAges = proofTimestamps
       .map((value) => (value ? Date.now() - new Date(value).getTime() : Number.POSITIVE_INFINITY));
     const oldestProofAge = Math.max(...proofAges);
     if (!Number.isFinite(oldestProofAge) || oldestProofAge > OTP_PROOF_WINDOW_MS) {
-      showValidationError('Your email/WhatsApp verification expired. Please verify again before creating the account.');
+      showValidationError('Your WhatsApp verification expired. Please verify again before creating the account.');
       if (f.profileFor === 'Self') {
-        setCandidateEmailVerified(false);
         setCandidatePhoneVerified(false);
-        setCandidateEmailVerifiedAt(null);
         setCandidatePhoneVerifiedAt(null);
-        setCandidateEmailProof('');
         setCandidatePhoneProof('');
       } else {
-        setCreatorEmailVerified(false);
         setCreatorPhoneVerified(false);
-        setCreatorEmailVerifiedAt(null);
         setCreatorPhoneVerifiedAt(null);
-        setCreatorEmailProof('');
         setCreatorPhoneProof('');
       }
       const screens = getAccountScreens(f.profileFor, f.profileFor === 'Self' ? 'creator' : 'creator');
@@ -1091,8 +1081,8 @@ export function SignupScreen() {
 
     let result;
     if (f.profileFor === 'Self') {
-      if (!candidateEmailProof || !candidatePhoneProof) {
-        showValidationError('Please verify your email and WhatsApp codes before creating the account.');
+      if (!candidatePhoneProof) {
+        showValidationError('Please verify your WhatsApp code before creating the account.');
         throw new Error('Missing signup proofs');
       }
       result = await signupSelf({
@@ -1100,12 +1090,11 @@ export function SignupScreen() {
         name: [f.firstName, f.lastName].map((p) => String(p || '').trim()).filter(Boolean).join(' '),
         email: f.email, phone: f.phone, phoneCountryCode: f.phoneCountryCode,
         gender: f.gender, dob: f.dob, password: f.password,
-        emailProof: candidateEmailProof,
         phoneProof: candidatePhoneProof,
       });
     } else {
-      if (!creatorEmailProof || !creatorPhoneProof) {
-        showValidationError('Please verify your email and WhatsApp codes before creating the account.');
+      if (!creatorPhoneProof) {
+        showValidationError('Please verify your WhatsApp code before creating the account.');
         throw new Error('Missing signup proofs');
       }
       result = await signupCreator({
@@ -1121,7 +1110,6 @@ export function SignupScreen() {
         name: [f.firstName, f.lastName].map((p) => String(p || '').trim()).filter(Boolean).join(' '),
         phone: f.phone, phoneCountryCode: f.phoneCountryCode, email: f.email,
         gender: f.gender, dob: f.dob,
-        emailProof: creatorEmailProof,
         phoneProof: creatorPhoneProof,
       });
     }
@@ -1213,7 +1201,7 @@ export function SignupScreen() {
     try {
       // Both Self and Creator need a profileId before the biodata gate can upload.
       const profileId = await ensureAccount();
-      // Self collects height + marital + education + employment early — persist before biodata.
+      // Self collects height + marital + education + employment + location early — persist before biodata.
       if (f.profileFor === 'Self' && profileId) {
         const marital = String(f.maritalStatus || '').trim();
         const height = String(f.height || '').trim();
@@ -1221,7 +1209,8 @@ export function SignupScreen() {
         if (height) await updateStep3(profileId, { height });
         const hasEducation = signupEducationEntries.length > 0;
         const hasEmployment = Boolean(String(employmentDraft.employmentType || '').trim());
-        if (hasEducation || hasEmployment) {
+        const hasLocation = Boolean(String(f.currentCity || '').trim());
+        if (hasEducation || hasEmployment || hasLocation) {
           const step4 = buildSignupEmploymentStep4Payload(
             hasEmployment ? employmentDraft : { employmentType: '' },
             hasEducation
@@ -1240,6 +1229,18 @@ export function SignupScreen() {
             delete step4.annualIncomeCurrency;
             delete step4.employments;
             delete step4.businesses;
+          }
+          if (hasLocation) {
+            step4.currentCity = f.currentCity || '';
+            step4.currentCityOther = f.currentCityOther || '';
+            step4.currentState = f.currentState || '';
+            step4.currentStateOther = f.currentStateOther || '';
+            step4.currentCountry = f.currentCountry || '';
+            step4.currentCountryOther = f.currentCountryOther || '';
+            if (Number.isFinite(f.currentLatitude) && Number.isFinite(f.currentLongitude)) {
+              step4.currentLatitude = f.currentLatitude;
+              step4.currentLongitude = f.currentLongitude;
+            }
           }
           await updateStep4(profileId, step4);
         }
@@ -1635,86 +1636,22 @@ export function SignupScreen() {
   const isCreatorPhase = f.profileFor !== 'Self' && mobileAccountPhase === 'creator';
 
   /**
-   * Contact and verification are separate screens, so the codes go out the
-   * moment the user leaves the contact screen — they arrive while the next
-   * screen is still rendering. Already-verified channels are left alone.
-   * Email + phone share one captcha token (single Turnstile response).
+   * Send WhatsApp OTP when leaving the contact screen (Self / creator phase).
+   * Email is verified asynchronously via a link after account creation.
    */
   const sendPendingOtps = async () => {
-    const needEmail = isCreatorPhase
-      ? !creatorEmailVerified
-      : (f.profileFor === 'Self' && !candidateEmailVerified);
     const needPhone = isCreatorPhase
       ? !creatorPhoneVerified
       : (f.profileFor === 'Self' && !candidatePhoneVerified);
-    if (!needEmail && !needPhone) return true;
+    if (!needPhone) return true;
 
     const captchaToken = requireCaptchaToken();
     if (captcha.enabled && captchaToken == null) return false;
 
-    const email = isCreatorPhase ? f.creatorEmail : f.email;
     const phone = isCreatorPhase ? f.creatorPhone : f.phone;
     const phoneCountryCode = isCreatorPhase ? f.creatorPhoneCountryCode : f.phoneCountryCode;
 
     try {
-      if (needEmail && needPhone) {
-        const res = await sendSignupContactOtps({
-          email,
-          phone,
-          phoneCountryCode,
-          captchaToken,
-        });
-        captcha.reset();
-        if (isCreatorPhase) {
-          setCreatorEmailOtpSent(true);
-          setCreatorEmailVerified(false);
-          setCreatorEmailVerifiedAt(null);
-          setCreatorEmailOtp('');
-          setCreatorPhoneOtpSent(true);
-          setCreatorPhoneVerified(false);
-          setCreatorPhoneVerifiedAt(null);
-          setCreatorPhoneOtp('');
-        } else {
-          setCandidateEmailOtpSent(true);
-          setCandidateEmailVerified(false);
-          setCandidateEmailVerifiedAt(null);
-          setCandidateEmailOtp('');
-          setCandidatePhoneOtpSent(true);
-          setCandidatePhoneVerified(false);
-          setCandidatePhoneVerifiedAt(null);
-          setCandidatePhoneOtp('');
-        }
-        if (res?.devOtp || res?.phoneDevOtp) {
-          toast(`Dev OTP (WhatsApp): ${res.devOtp || res.phoneDevOtp}`, {
-            position: 'top-center',
-            icon: '📱',
-            duration: 12000,
-          });
-        } else {
-          toast.success('Verification codes sent.');
-        }
-        setWhatsappSendError('');
-        return true;
-      }
-
-      if (needEmail) {
-        await sendEmailOtp(email, captchaToken);
-        captcha.reset();
-        if (isCreatorPhase) {
-          setCreatorEmailOtpSent(true);
-          setCreatorEmailVerified(false);
-          setCreatorEmailVerifiedAt(null);
-          setCreatorEmailOtp('');
-        } else {
-          setCandidateEmailOtpSent(true);
-          setCandidateEmailVerified(false);
-          setCandidateEmailVerifiedAt(null);
-          setCandidateEmailOtp('');
-        }
-        toast.success('Email OTP sent.');
-        return true;
-      }
-
       const res = await sendPhoneOtp(phone, phoneCountryCode, captchaToken);
       captcha.reset();
       if (isCreatorPhase) {
@@ -1730,7 +1667,6 @@ export function SignupScreen() {
       }
       if (res?.devOtp) {
         toast(`Dev OTP (WhatsApp not enabled): ${res.devOtp}`, {
-          position: 'top-center',
           icon: '📱',
           duration: 12000,
         });
@@ -1741,10 +1677,8 @@ export function SignupScreen() {
       return true;
     } catch (err) {
       captcha.reset();
-      const message = needPhone && !needEmail
-        ? formatWhatsAppOtpError(err, 'Failed to send WhatsApp OTP.')
-        : (err?.response?.data?.message || 'Failed to send verification codes.');
-      if (needPhone) setWhatsappSendError(message);
+      const message = formatWhatsAppOtpError(err, 'Failed to send WhatsApp OTP.');
+      setWhatsappSendError(message);
       setSubmitError(message);
       showValidationError(message);
       return false;
@@ -1752,18 +1686,8 @@ export function SignupScreen() {
   };
 
   const accountOtpsVerified = isCreatorPhase
-    ? Boolean(
-      creatorEmailVerified
-      && creatorPhoneVerified
-      && creatorEmailProof
-      && creatorPhoneProof,
-    )
-    : Boolean(
-      candidateEmailVerified
-      && candidatePhoneVerified
-      && candidateEmailProof
-      && candidatePhoneProof,
-    );
+    ? Boolean(creatorPhoneVerified && creatorPhoneProof)
+    : Boolean(candidatePhoneVerified && candidatePhoneProof);
 
   useEffect(() => {
     if (step !== 1 || showSignupLangPrompt || showProfileForPrompt) return;
@@ -1860,43 +1784,57 @@ export function SignupScreen() {
     setFieldErrors({});
     setSubmitError('');
 
-    // Early duplicate-contact check when leaving the contact screen.
+    // Early duplicate-contact check + OTP send when leaving the contact screen.
     if (currentAccountScreen === 'contact') {
       const email = isCreatorPhase ? f.creatorEmail : f.email;
       const phone = isCreatorPhase ? f.creatorPhone : f.phone;
       const phoneCountryCode = isCreatorPhase ? f.creatorPhoneCountryCode : f.phoneCountryCode;
+      setLoading(true);
       try {
-        const result = await checkSignupContactAvailability({
-          email,
-          phone,
-          phoneCountryCode,
-        });
-        if (result && result.available === false) {
-          const message = result.message
-            || 'This email or WhatsApp number already belongs to an account. Ask them to sign in, or use different contact details.';
-          trackSignupEvent('signup_duplicate_contact_blocked', {
-            signupType: f.profileFor === 'Self' ? 'self' : 'creator',
-            phase: mobileAccountPhase,
-            screen: 'contact',
+        try {
+          const result = await checkSignupContactAvailability({
+            email,
+            phone,
+            phoneCountryCode,
           });
-          applyFieldErrors({ email: message, phone: message });
-          return;
+          if (result && result.available === false) {
+            const message = result.message
+              || 'This email or WhatsApp number already belongs to an account. Ask them to sign in, or use different contact details.';
+            trackSignupEvent('signup_duplicate_contact_blocked', {
+              signupType: f.profileFor === 'Self' ? 'self' : 'creator',
+              phase: mobileAccountPhase,
+              screen: 'contact',
+            });
+            applyFieldErrors({ email: message, phone: message });
+            return;
+          }
+        } catch (err) {
+          // Non-blocking if the check endpoint fails — final signup still enforces uniqueness.
+          const message = err?.response?.data?.message;
+          if (typeof message === 'string' && message.toLowerCase().includes('already')) {
+            applyFieldErrors({ email: message, phone: message });
+            return;
+          }
         }
-      } catch (err) {
-        // Non-blocking if the check endpoint fails — final signup still enforces uniqueness.
-        const message = err?.response?.data?.message;
-        if (typeof message === 'string' && message.toLowerCase().includes('already')) {
-          applyFieldErrors({ email: message, phone: message });
-          return;
+
+        if (accountScreen < accountScreens.length - 1) {
+          const sent = await sendPendingOtps();
+          if (!sent) return;
+
+          trackSignupEvent('signup_screen_completed', {
+            screen: currentAccountScreen,
+            phase: mobileAccountPhase,
+            signupType: f.profileFor === 'Self' ? 'self' : 'creator',
+          });
+          setAccountScreen((index) => index + 1);
         }
+      } finally {
+        setLoading(false);
       }
+      return;
     }
 
     if (accountScreen < accountScreens.length - 1) {
-      if (currentAccountScreen === 'contact') {
-        const sent = await sendPendingOtps();
-        if (!sent) return;
-      }
       // After OTPs are already verified, skip re-showing contact/verify when
       // the user only went back to fix name / gender / DOB.
       if (
@@ -1907,7 +1845,8 @@ export function SignupScreen() {
           || currentAccountScreen === 'height'
           || currentAccountScreen === 'maritalStatus'
           || currentAccountScreen === 'education'
-          || currentAccountScreen === 'employment')
+          || currentAccountScreen === 'employment'
+          || currentAccountScreen === 'location')
       ) {
         const passwordIdx = accountScreens.indexOf('password');
         const verifyIdx = accountScreens.indexOf('verify');

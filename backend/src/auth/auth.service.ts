@@ -12,7 +12,7 @@ import {
 } from '../prisma/client';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
-import { randomInt } from 'crypto';
+import { randomBytes, randomInt, createHash } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { EmailService } from '../email/email.service';
 import { WhatsAppService } from '../whatsapp/whatsapp.service';
@@ -29,6 +29,16 @@ import {
 	SignupProofPayload,
 } from './otp-security';
 
+const EMAIL_VERIFY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const EMAIL_VERIFY_RESEND_COOLDOWN_MS = 60 * 1000;
+const EMAIL_NOT_VERIFIED_MESSAGE =
+	'Please verify your email before using email login or password reset. You can sign in with WhatsApp, or resend the verification link from Settings.';
+
+function hashEmailVerificationToken(token: string): string {
+	return createHash('sha256')
+		.update(`wani-email-verify:${String(token || '').trim()}`)
+		.digest('hex');
+}
 const GENERIC_LOGIN_OTP_MESSAGE =
 	'If an eligible account exists, a one-time code has been sent.';
 const GENERIC_INVALID_CREDENTIALS = 'Invalid credentials';
@@ -133,7 +143,6 @@ export class AuthService {
 		const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
 
 		await this.assertPreSignupVerifications(email, phone, phoneCountryCode, {
-			emailProof: dto.emailProof,
 			phoneProof: dto.phoneProof,
 			requireProofs: options.requireProofs !== false,
 		});
@@ -163,7 +172,7 @@ export class AuthService {
 					email,
 					phone,
 					phoneCountryCode,
-					emailVerified: true,
+					emailVerified: false,
 					phoneVerified: true,
 					passwordHash,
 				},
@@ -182,7 +191,7 @@ export class AuthService {
 					candidateEmail: email,
 					candidatePhone: phone,
 					candidatePhoneCountryCode: phoneCountryCode,
-					candidateEmailVerified: true,
+					candidateEmailVerified: false,
 					candidatePhoneVerified: true,
 					candidateGender: dto.gender,
 					candidateDateOfBirth: dob,
@@ -192,6 +201,8 @@ export class AuthService {
 
 			return { user, profile };
 		});
+
+		await this.issueAndSendEmailVerification(result.user.id).catch(() => undefined);
 
 		return {
 			user: this.safeUser(result.user),
@@ -264,6 +275,11 @@ export class AuthService {
 		);
 		if (!eligible || !ok) {
 			throw new UnauthorizedException(GENERIC_INVALID_CREDENTIALS);
+		}
+
+		// Email-identifier login requires a verified email (WhatsApp identifier does not).
+		if (maybeEmail && !user!.emailVerified) {
+			throw new UnauthorizedException(EMAIL_NOT_VERIFIED_MESSAGE);
 		}
 
 		// Heal legacy trunk-prefixed phone storage so later OTP login matches too.
@@ -440,6 +456,13 @@ export class AuthService {
 			};
 		}
 
+		if (!user.emailVerified) {
+			return {
+				success: true,
+				message: GENERIC_LOGIN_OTP_MESSAGE,
+			};
+		}
+
 		try {
 			await this.assertOtpSendRateLimit({
 				userId: user.id,
@@ -494,6 +517,10 @@ export class AuthService {
 			throw new UnauthorizedException('Invalid or expired OTP');
 		}
 
+		if (!user.emailVerified) {
+			throw new UnauthorizedException(EMAIL_NOT_VERIFIED_MESSAGE);
+		}
+
 		await this.consumeOtpOrThrow({
 			lookup: {
 				userId: user.id,
@@ -505,16 +532,9 @@ export class AuthService {
 			asUnauthorized: true,
 		});
 
-		if (!user.emailVerified) {
-			await this.prisma.user.update({
-				where: { id: user.id },
-				data: { emailVerified: true },
-			});
-		}
-
 		const profileId = await this.findProfileIdForUser(user.id, user.role);
 		return {
-			user: this.safeUser({ ...user, emailVerified: true }),
+			user: this.safeUser(user),
 			profileId,
 			accessToken: await this.signToken(user),
 		};
@@ -659,7 +679,6 @@ export class AuthService {
 						gender: item.gender,
 						dob: item.dob,
 						password: item.password,
-						emailProof: 'staff-bulk',
 						phoneProof: 'staff-bulk',
 					}, { requireProofs: false });
 					results.push({
@@ -690,7 +709,6 @@ export class AuthService {
 							email: item.email,
 							gender: item.gender,
 							dob: item.dob,
-							emailProof: 'staff-bulk',
 							phoneProof: 'staff-bulk',
 						},
 						{
@@ -953,6 +971,10 @@ export class AuthService {
 			return genericResponse;
 		}
 
+		if (channel === 'email' && !user.emailVerified) {
+			return genericResponse;
+		}
+
 		try {
 			await this.assertOtpSendRateLimit({
 				userId: user.id,
@@ -1143,7 +1165,6 @@ export class AuthService {
 			creatorPhone,
 			creatorPhoneCountryCode,
 			{
-				emailProof: dto.emailProof,
 				phoneProof: dto.phoneProof,
 				requireProofs: options.requireProofs !== false,
 			},
@@ -1223,7 +1244,7 @@ export class AuthService {
 					email: creatorEmail,
 					phone: creatorPhone,
 					phoneCountryCode: creatorPhoneCountryCode,
-					emailVerified: true,
+					emailVerified: false,
 					phoneVerified: true,
 					passwordHash,
 				},
@@ -1290,6 +1311,8 @@ export class AuthService {
 				data: { lastSentAt: new Date() },
 			});
 		}
+
+		await this.issueAndSendEmailVerification(result.creator.id).catch(() => undefined);
 
 		return result;
 	}
@@ -1371,8 +1394,7 @@ export class AuthService {
 	}
 
 	/**
-	 * Availability check only after the requester proved ownership of the contact
-	 * via signup OTP proof — otherwise always returns available:true (no oracle).
+	 * Public availability check — rejects taken email/phone immediately (no OTP proof required).
 	 */
 	async checkSignupContactAvailability(dto: {
 		email?: string;
@@ -1387,28 +1409,6 @@ export class AuthService {
 			throw new BadRequestException('Email or WhatsApp number is required.');
 		}
 
-		const phoneCountryCode = phone
-			? this.normalizeCountryCode(dto.phoneCountryCode)
-			: undefined;
-
-		let mayReveal = false;
-		if (email && dto.emailProof) {
-			mayReveal = await this.isValidUnconsumedSignupProof(dto.emailProof, {
-				typ: 'signup_email',
-				email,
-			});
-		} else if (phone && dto.phoneProof) {
-			mayReveal = await this.isValidUnconsumedSignupProof(dto.phoneProof, {
-				typ: 'signup_phone',
-				phone,
-				phoneCountryCode,
-			});
-		}
-
-		if (!mayReveal) {
-			return { available: true };
-		}
-
 		const exists = await this.prisma.user.findFirst({
 			where: {
 				OR: [
@@ -1419,12 +1419,15 @@ export class AuthService {
 			select: { id: true },
 		});
 
-		return {
-			available: !exists,
-			message: exists
-				? 'This email or WhatsApp number already belongs to an account. Ask them to sign in, or use different contact details.'
-				: undefined,
-		};
+		if (exists) {
+			return {
+				available: false,
+				message:
+					'This email or WhatsApp number already belongs to an account. Ask them to sign in, or use different contact details.',
+			};
+		}
+
+		return { available: true };
 	}
 
 	private ensureDistinctCreatorAndCandidateIdentity(args: {
@@ -1562,7 +1565,6 @@ export class AuthService {
 		phone: string,
 		phoneCountryCode: string,
 		options: {
-			emailProof?: string;
 			phoneProof?: string;
 			requireProofs?: boolean;
 		} = {},
@@ -1571,16 +1573,12 @@ export class AuthService {
 			return;
 		}
 
-		if (!options.emailProof || !options.phoneProof) {
+		if (!options.phoneProof) {
 			throw new BadRequestException(
-				'Please verify your email and WhatsApp OTP before creating an account.',
+				'Please verify your WhatsApp number before creating an account.',
 			);
 		}
 
-		await this.consumeSignupProof(options.emailProof, {
-			typ: 'signup_email',
-			email,
-		});
 		await this.consumeSignupProof(options.phoneProof, {
 			typ: 'signup_phone',
 			phone,
@@ -1759,8 +1757,167 @@ export class AuthService {
 		return record;
 	}
 
+	private frontendBaseUrl(): string {
+		return (
+			process.env.CLIENT_URL
+			|| process.env.FRONTEND_BASE_URL
+			|| process.env.FRONTEND_URL
+			|| 'http://localhost:3000'
+		).replace(/\/$/, '');
+	}
+
+	/**
+	 * Issues a new 7-day email verification link, invalidating any previous token.
+	 */
+	async issueAndSendEmailVerification(userId: string): Promise<{
+		success: true;
+		message: string;
+		sentAt: Date;
+		expiresAt: Date;
+	}> {
+		const user = await this.prisma.user.findUnique({ where: { id: userId } });
+		if (!user || !user.email) {
+			throw new BadRequestException('No email address on this account.');
+		}
+		if (user.emailVerified) {
+			throw new BadRequestException('This email is already verified.');
+		}
+
+		const now = Date.now();
+		if (
+			user.emailVerificationSentAt
+			&& now - user.emailVerificationSentAt.getTime() < EMAIL_VERIFY_RESEND_COOLDOWN_MS
+		) {
+			throw new BadRequestException(
+				'Please wait about a minute before requesting another verification email.',
+			);
+		}
+
+		const rawToken = randomBytes(32).toString('hex');
+		const tokenHash = hashEmailVerificationToken(rawToken);
+		const expiresAt = new Date(now + EMAIL_VERIFY_TTL_MS);
+		const sentAt = new Date(now);
+
+		await this.prisma.user.update({
+			where: { id: user.id },
+			data: {
+				emailVerificationTokenHash: tokenHash,
+				emailVerificationExpiresAt: expiresAt,
+				emailVerificationSentAt: sentAt,
+			},
+		});
+
+		const verifyUrl = `${this.frontendBaseUrl()}/verify-email?token=${encodeURIComponent(rawToken)}`;
+		await this.emailService.sendEmailVerificationLink({
+			to: user.email,
+			verifyUrl,
+			name: user.fullName || user.firstName,
+			expiresAt,
+		});
+
+		return {
+			success: true,
+			message: 'Verification email sent.',
+			sentAt,
+			expiresAt,
+		};
+	}
+
+	async resendEmailVerification(userId: string) {
+		return this.issueAndSendEmailVerification(userId);
+	}
+
+	/**
+	 * Confirms email ownership from a verification link token (works logged out).
+	 */
+	async verifyEmailByToken(token: string): Promise<{
+		success: boolean;
+		status: 'verified' | 'already_verified' | 'expired' | 'invalid';
+		message: string;
+	}> {
+		const raw = String(token || '').trim();
+		if (!raw || raw.length < 20) {
+			return {
+				success: false,
+				status: 'invalid',
+				message: 'This verification link is invalid.',
+			};
+		}
+
+		const tokenHash = hashEmailVerificationToken(raw);
+		const user = await this.prisma.user.findFirst({
+			where: { emailVerificationTokenHash: tokenHash },
+		});
+
+		if (!user) {
+			return {
+				success: false,
+				status: 'invalid',
+				message: 'This verification link is invalid.',
+			};
+		}
+
+		if (user.emailVerified) {
+			await this.prisma.user.update({
+				where: { id: user.id },
+				data: {
+					emailVerificationTokenHash: null,
+					emailVerificationExpiresAt: null,
+				},
+			});
+			return {
+				success: true,
+				status: 'already_verified',
+				message: 'This email is already verified.',
+			};
+		}
+
+		if (
+			!user.emailVerificationExpiresAt
+			|| user.emailVerificationExpiresAt.getTime() < Date.now()
+		) {
+			return {
+				success: false,
+				status: 'expired',
+				message: 'This verification link has expired.',
+			};
+		}
+
+		const verifiedAt = new Date();
+		await this.prisma.$transaction(async (tx) => {
+			await tx.user.update({
+				where: { id: user.id },
+				data: {
+					emailVerified: true,
+					emailVerifiedAt: verifiedAt,
+					emailVerificationTokenHash: null,
+					emailVerificationExpiresAt: null,
+				},
+			});
+			await tx.profile.updateMany({
+				where: {
+					OR: [
+						{ candidateUserId: user.id },
+						{ createdByUserId: user.id, candidateEmail: user.email },
+					],
+				},
+				data: { candidateEmailVerified: true },
+			});
+		});
+
+		return {
+			success: true,
+			status: 'verified',
+			message: 'Your email has been verified.',
+		};
+	}
+
 	private safeUser(user: User) {
-		const { passwordHash, ...safe } = user;
+		const {
+			passwordHash,
+			emailVerificationTokenHash,
+			...safe
+		} = user as User & { emailVerificationTokenHash?: string | null };
 		return safe;
 	}
 }

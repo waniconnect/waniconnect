@@ -679,9 +679,10 @@ export function HomeScreen() {
   const commitInterestChange = async (targetProfileId, nextActive) => {
     if (!targetProfileId || interestCommitInFlightRef.current.has(targetProfileId)) return;
     if (showFinishMatching) {
-      handleMatchingFieldsRequiredError(
-        { response: { data: { code: 'MATCHING_FIELDS_REQUIRED' } } },
-        navigate,
+      navigate(
+        matchingGaps.includes('photo') && matchingGaps.length === 1
+          ? '/profile/me/edit?step=2'
+          : '/profile/me/edit?step=1',
       );
       return;
     }

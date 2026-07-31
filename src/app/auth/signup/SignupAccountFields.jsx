@@ -16,6 +16,7 @@ import {
   yourNameLabel,
 } from './signupCreatorI18n';
 import { GENDER_OPTIONS, MARITAL_STATUS_OPTIONS } from '../../../config/constants';
+import { CityAutocomplete } from '../../components/CityAutocomplete';
 
 const RESEND_COOLDOWN_SECONDS = 30;
 
@@ -547,26 +548,6 @@ export function AccountScreenFields({
     return (
       <div className="space-y-4">
         <OtpBlock
-          heading={resolvedLang === 'mr' ? 'ईमेल कोड' : 'Email code'}
-          destination={email.value}
-          onEdit={onEditContact}
-          otp={email.otp}
-          onOtpChange={(value) => {
-            clearError('emailOtp');
-            email.onOtpChange(value);
-          }}
-          verified={email.verified}
-          otpSent={email.otpSent}
-          onSend={email.onSend}
-          onVerify={email.onVerify}
-          error={fieldErrors.emailOtp}
-          fieldKey="emailOtp"
-          editLabel={editLabel}
-          resendLabel={resendLabel}
-          resendWaitLabel={resendWaitLabel}
-          verifiedLabel={verifiedLabel}
-        />
-        <OtpBlock
           heading={resolvedLang === 'mr' ? 'WhatsApp कोड' : 'WhatsApp code'}
           destination={`+${normalizeCountryCodeDigits(phone.countryCode)} ${phone.national}`}
           onEdit={onEditContact}
@@ -679,6 +660,46 @@ export function AccountScreenFields({
             />
           ))}
         </div>
+      </FlowField>
+    );
+  }
+
+  if (screen === 'location') {
+    return (
+      <FlowField fieldKey="currentCity" error={fieldErrors.currentCity}>
+        <CityAutocomplete
+          value={f.currentCity || ''}
+          placeholder="Type to search your city"
+          ariaLabel="Current city"
+          error={fieldErrors.currentCity || ''}
+          popularOnly
+          onClear={() => {
+            clearError('currentCity');
+            applyPatch({
+              currentCity: '',
+              currentCityOther: '',
+              currentState: '',
+              currentStateOther: '',
+              currentCountry: '',
+              currentCountryOther: '',
+              currentLatitude: null,
+              currentLongitude: null,
+            });
+          }}
+          onSelect={(location) => {
+            clearError('currentCity');
+            applyPatch({
+              currentCity: location.city || '',
+              currentCityOther: '',
+              currentState: location.state || '',
+              currentStateOther: '',
+              currentCountry: location.country || '',
+              currentCountryOther: '',
+              currentLatitude: Number.isFinite(location.latitude) ? location.latitude : null,
+              currentLongitude: Number.isFinite(location.longitude) ? location.longitude : null,
+            });
+          }}
+        />
       </FlowField>
     );
   }

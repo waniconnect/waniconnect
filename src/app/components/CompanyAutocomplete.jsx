@@ -171,9 +171,9 @@ export default function CompanyAutocomplete({
           <img
             src={displayLogo}
             alt=""
-            width={24}
-            height={24}
-            className="absolute left-3.5 top-1/2 z-10 h-6 w-6 -translate-y-1/2 rounded object-contain bg-white"
+            width={48}
+            height={48}
+            className="absolute left-3 top-1/2 z-10 h-8 w-8 -translate-y-1/2 rounded-md object-contain bg-white"
             onError={() => markBroken(displayLogo)}
           />
         ) : (
@@ -221,7 +221,7 @@ export default function CompanyAutocomplete({
             }
           }}
           placeholder={limited ? 'Type your company name' : placeholder}
-          className={`${flowInputCls} pl-11 pr-10 ${error ? flowInputErrorCls : ''}`}
+          className={`${flowInputCls} ${displayLogo && !brokenLogos.has(displayLogo) ? 'pl-14' : 'pl-11'} pr-10 ${error ? flowInputErrorCls : ''}`}
           autoComplete="off"
           role="combobox"
           aria-label={ariaLabel}
@@ -286,14 +286,14 @@ export default function CompanyAutocomplete({
                       <img
                         src={rowLogo}
                         alt=""
-                        width={32}
-                        height={32}
-                        className="h-8 w-8 flex-shrink-0 rounded object-contain bg-white border border-[#F0E8E0]"
+                        width={48}
+                        height={48}
+                        className="h-12 w-12 flex-shrink-0 rounded-lg object-contain bg-white border border-[#F0E8E0] p-1"
                         onError={() => markBroken(rowLogo)}
                       />
                     ) : (
-                      <span className="h-8 w-8 flex-shrink-0 rounded bg-[#F7EFE6] border border-[#F0E8E0] flex items-center justify-center">
-                        <Building2 className="size-4 text-[#9CA3AF]" aria-hidden />
+                      <span className="h-12 w-12 flex-shrink-0 rounded-lg bg-[#F7EFE6] border border-[#F0E8E0] flex items-center justify-center">
+                        <Building2 className="size-5 text-[#9CA3AF]" aria-hidden />
                       </span>
                     )}
                     <span className="min-w-0 flex-1">

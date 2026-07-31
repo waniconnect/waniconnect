@@ -224,6 +224,12 @@ model User {
   phoneCountryCode String? @default("91")
   phoneVerified Boolean  @default(false)
   emailVerified Boolean  @default(false)
+  /// Set when the account email is confirmed via verification link (or legacy OTP).
+  emailVerifiedAt DateTime?
+  /// SHA-256 hash of the current email verification link token (raw token never stored).
+  emailVerificationTokenHash String?
+  emailVerificationExpiresAt DateTime?
+  emailVerificationSentAt DateTime?
   /// Bumped on password reset/change so existing JWTs stop validating.
   tokenVersion  Int      @default(0)
   /// Unverified accounts remain login-capable but matching access is held after this deadline.
@@ -375,6 +381,8 @@ model Profile {
   currentStateOther    String?
   currentCountry       String?
   currentCountryOther  String?
+  currentLatitude      Decimal? @db.Decimal(9, 6)
+  currentLongitude     Decimal? @db.Decimal(9, 6)
   about                String?
 
   // Step 2: Kundali/astrology details
@@ -441,6 +449,8 @@ model Profile {
   workStateOther       String?
   workCountry          String?
   workCountryOther     String?
+  workLatitude         Decimal? @db.Decimal(9, 6)
+  workLongitude        Decimal? @db.Decimal(9, 6)
   studentCourse        String?
   expectedYear         String?
   notWorkingReason     String?
@@ -1413,4 +1423,56 @@ model ProfileEditPermission {
   @@unique([managerId, profileId])
   @@index([profileId, status])
   @@map("profile_edit_permissions")
+}
+
+/// GeoNames-backed location catalog (imported once; autocomplete reads from DB).
+model GeoCountry {
+  id        String     @id @default(cuid())
+  geonameId Int        @unique
+  name      String
+  isoCode   String     @unique @db.Char(2)
+  states    GeoState[]
+  cities    GeoCity[]
+
+  @@index([name])
+  @@map("geo_countries")
+}
+
+model GeoState {
+  id         String     @id @default(cuid())
+  geonameId  Int?       @unique
+  name       String
+  admin1Code String
+  countryId  String
+  country    GeoCountry @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  cities     GeoCity[]
+
+  @@unique([countryId, admin1Code])
+  @@index([name])
+  @@map("geo_states")
+}
+
+model GeoCity {
+  id          String     @id @default(cuid())
+  geonameId   Int        @unique
+  name        String
+  asciiName   String
+  /// Admin2 / district name when GeoNames provides it (common in India).
+  district    String?
+  stateId     String?
+  state       GeoState?  @relation(fields: [stateId], references: [id], onDelete: SetNull)
+  countryId   String
+  country     GeoCountry @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  latitude    Float
+  longitude   Float
+  population  Int        @default(0)
+  featureCode String?
+  /// Lowercased ascii name for prefix / contains search.
+  searchName  String
+
+  @@index([searchName])
+  @@index([countryId, searchName])
+  @@index([population(sort: Desc)])
+  @@index([name])
+  @@map("geo_cities")
 }
