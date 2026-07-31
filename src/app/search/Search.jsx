@@ -23,13 +23,11 @@ import { MatchCelebration } from './MatchCelebration';
 import { DiscoverGlanceCard } from './DiscoverGlanceCard';
 import { DiscoverFeedSkeleton } from './DiscoverSkeleton';
 import { rankDiscoverFeed, hasPartnerFitCriteria } from './discoverFeed';
-import { handleMatchingFieldsRequiredError, isMatchingEssentialsLocked } from '../utils/matchingAccess';
+import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import { AadhaarBrowseLockCard } from '../components/AadhaarBrowseLockCard';
-import { MatchingEssentialsLockCard } from '../components/MatchingEssentialsLockCard';
 import {
   getBrowseAccess,
   getAadhaarBrowseLimitPayload,
-  getMatchingEssentialsAccess,
   isAadhaarBrowseLimitError,
   recordBrowseView,
 } from '../../services/verificationService';
@@ -224,8 +222,6 @@ export function SearchScreen() {
   const [browseAccess,        setBrowseAccess]        = useState(null);
   const [browseLockActive,    setBrowseLockActive]    = useState(false);
   const [browseRecordedIds,   setBrowseRecordedIds]   = useState([]);
-  const [matchingAccess,     setMatchingAccess]      = useState(null);
-  const [matchingAccessReady, setMatchingAccessReady] = useState(false);
   const isCompact = useIsCompact();
   const feedRef = useRef(null);
   const interestArmTimerRef = useRef(null);
@@ -307,23 +303,6 @@ export function SearchScreen() {
       }),
     });
   };
-
-  useEffect(() => {
-    let cancelled = false;
-    setMatchingAccessReady(false);
-    getMatchingEssentialsAccess('search')
-      .then((next) => {
-        if (cancelled) return;
-        setMatchingAccess(next);
-      })
-      .catch(() => {
-        if (!cancelled) setMatchingAccess(null);
-      })
-      .finally(() => {
-        if (!cancelled) setMatchingAccessReady(true);
-      });
-    return () => { cancelled = true; };
-  }, [user?.id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -423,14 +402,7 @@ export function SearchScreen() {
   }, [user?.id]);
 
   useEffect(() => {
-    if (!lastAppliedReady || !matchingAccessReady) return;
-    if (isMatchingEssentialsLocked(matchingAccess)) {
-      setLoading(false);
-      setServerMatches([]);
-      setServerTotal(0);
-      setLoadError('');
-      return undefined;
-    }
+    if (!lastAppliedReady) return;
     let cancelled = false;
 
     (async () => {
@@ -519,7 +491,7 @@ export function SearchScreen() {
     return () => {
       cancelled = true;
     };
-  }, [appliedFilters, retryTick, lastAppliedReady, navigate, feedMode, matchingAccessReady, matchingAccess]);
+  }, [appliedFilters, retryTick, lastAppliedReady, navigate, feedMode]);
 
   const setMatchInteractionState = (profileId, patch) => {
     setServerMatches((prev) => prev.map((match) => (
@@ -983,7 +955,6 @@ export function SearchScreen() {
   const showBrowseLockPane = Boolean(
     browseAccess?.enabled && !browseAccess?.unlocked && browseLockActive,
   );
-  const showMatchingLockPane = isMatchingEssentialsLocked(matchingAccess);
 
   return (
     <div className="flex min-h-[100dvh] h-[100dvh] bg-background overflow-hidden">
@@ -1149,21 +1120,8 @@ export function SearchScreen() {
           onScroll={onFeedScroll}
           className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden snap-y snap-mandatory overscroll-y-contain [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
-          {!matchingAccessReady || loading ? (
+          {loading ? (
             <DiscoverFeedSkeleton isCompact={isCompact} snapPaneHeight={snapPaneHeight} />
-          ) : showMatchingLockPane ? (
-            <div
-              className={`mx-auto w-full shrink-0 snap-start ${isCompact ? '' : 'max-w-[520px]'}`}
-              style={{ height: snapPaneHeight > 0 ? snapPaneHeight : '100%' }}
-            >
-              <div className="h-full p-3 sm:p-4">
-                <MatchingEssentialsLockCard
-                  access={matchingAccess}
-                  compact={isCompact}
-                  onComplete={() => navigate(matchingAccess?.nextRoute || '/profile/me/edit?step=1')}
-                />
-              </div>
-            </div>
           ) : loadError ? (
             <div className={`mx-auto w-full h-full flex flex-col items-center justify-center text-center px-6 ${isCompact ? '' : 'max-w-[520px]'}`}>
               <p className="text-[#EF4444] font-medium mb-2">{loadError}</p>

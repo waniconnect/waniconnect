@@ -73,7 +73,6 @@ import { SignupBiodataGate } from './SignupBiodataGate';
 import { getEffectiveCreatorRelation, getPartnerPreferencesPayload } from './signupFieldUtils';
 import { formatWhatsAppOtpError } from '../../utils/whatsappOtpErrors';
 import { trackSignupEvent } from '../../../services/signupAnalytics';
-import { useTurnstileCaptcha } from '../TurnstileWidget';
 import { isAllowedMobileAppDevice } from '../../utils/deviceAccess';
 import { MobileAppOnlyScreen } from '../MobileAppOnlyScreen';
 import { getSignupStageMeta } from './signupProgress';
@@ -165,7 +164,6 @@ export function SignupScreen() {
   const location = useLocation();
   const navigationType = useNavigationType();
   const { login: authLogin } = useAuthContext();
-  const captcha = useTurnstileCaptcha();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [saveStatus, setSaveStatus] = useState('');
@@ -290,30 +288,16 @@ export function SignupScreen() {
     if (implied) set('creatorGender', implied);
   };
 
-  const requireCaptchaToken = () => {
-    const check = captcha.takeTokenOrError();
-    if (!check.ok) {
-      setSubmitError(check.message);
-      showValidationError(check.message);
-      return null;
-    }
-    return check.token;
-  };
-
   const handleCandidateOtpSend = async () => {
     if (!isValidEmail(f.email)) return;
-    const captchaToken = requireCaptchaToken();
-    if (captcha.enabled && captchaToken == null) return;
     try {
-      await sendEmailOtp(f.email, captchaToken);
-      captcha.reset();
+      await sendEmailOtp(f.email);
       setCandidateEmailOtpSent(true);
       setCandidateEmailVerified(false);
       setCandidateEmailVerifiedAt(null);
       setCandidateEmailOtp('');
       toast.success('Email OTP sent.');
     } catch (err) {
-      captcha.reset();
       const message = err?.response?.data?.message || 'Failed to send OTP.';
       setSubmitError(message);
       showValidationError(message);
@@ -337,18 +321,14 @@ export function SignupScreen() {
 
   const handleCreatorOtpSend = async () => {
     if (!isValidEmail(f.creatorEmail)) return;
-    const captchaToken = requireCaptchaToken();
-    if (captcha.enabled && captchaToken == null) return;
     try {
-      await sendEmailOtp(f.creatorEmail, captchaToken);
-      captcha.reset();
+      await sendEmailOtp(f.creatorEmail);
       setCreatorEmailOtpSent(true);
       setCreatorEmailVerified(false);
       setCreatorEmailVerifiedAt(null);
       setCreatorEmailOtp('');
       toast.success('Email OTP sent.');
     } catch (err) {
-      captcha.reset();
       const message = err?.response?.data?.message || 'Failed to send OTP.';
       setSubmitError(message);
       showValidationError(message);
@@ -372,11 +352,8 @@ export function SignupScreen() {
 
   const handleCreatorPhoneOtpSend = async () => {
     if (!isValidNationalPhone(f.creatorPhone, f.creatorPhoneCountryCode)) return;
-    const captchaToken = requireCaptchaToken();
-    if (captcha.enabled && captchaToken == null) return;
     try {
-      const res = await sendPhoneOtp(f.creatorPhone, f.creatorPhoneCountryCode, captchaToken);
-      captcha.reset();
+      const res = await sendPhoneOtp(f.creatorPhone, f.creatorPhoneCountryCode);
       setCreatorPhoneOtpSent(true);
       setCreatorPhoneVerified(false);
       setCreatorPhoneVerifiedAt(null);
@@ -392,7 +369,6 @@ export function SignupScreen() {
       }
       setWhatsappSendError('');
     } catch (err) {
-      captcha.reset();
       const message = formatWhatsAppOtpError(err, 'Failed to send WhatsApp OTP.');
       setWhatsappSendError(message);
       setSubmitError(message);
@@ -417,11 +393,8 @@ export function SignupScreen() {
 
   const handleCandidatePhoneOtpSend = async () => {
     if (!isValidNationalPhone(f.phone, f.phoneCountryCode)) return;
-    const captchaToken = requireCaptchaToken();
-    if (captcha.enabled && captchaToken == null) return;
     try {
-      const res = await sendPhoneOtp(f.phone, f.phoneCountryCode, captchaToken);
-      captcha.reset();
+      const res = await sendPhoneOtp(f.phone, f.phoneCountryCode);
       setCandidatePhoneOtpSent(true);
       setCandidatePhoneVerified(false);
       setCandidatePhoneVerifiedAt(null);
@@ -437,7 +410,6 @@ export function SignupScreen() {
       }
       setWhatsappSendError('');
     } catch (err) {
-      captcha.reset();
       const message = formatWhatsAppOtpError(err, 'Failed to send WhatsApp OTP.');
       setWhatsappSendError(message);
       setSubmitError(message);
@@ -476,7 +448,7 @@ export function SignupScreen() {
     setCandidatePhoneOtpSent(false);
   };
 
-  /** Form-level errors (API / captcha). Field validation uses `fieldErrors` instead of toasts. */
+  /** Form-level errors (API). Field validation uses `fieldErrors` instead of toasts. */
   const showValidationError = (message) => {
     setSubmitError(message || '');
   };
@@ -1645,15 +1617,11 @@ export function SignupScreen() {
       : (f.profileFor === 'Self' && !candidatePhoneVerified);
     if (!needPhone) return true;
 
-    const captchaToken = requireCaptchaToken();
-    if (captcha.enabled && captchaToken == null) return false;
-
     const phone = isCreatorPhase ? f.creatorPhone : f.phone;
     const phoneCountryCode = isCreatorPhase ? f.creatorPhoneCountryCode : f.phoneCountryCode;
 
     try {
-      const res = await sendPhoneOtp(phone, phoneCountryCode, captchaToken);
-      captcha.reset();
+      const res = await sendPhoneOtp(phone, phoneCountryCode);
       if (isCreatorPhase) {
         setCreatorPhoneOtpSent(true);
         setCreatorPhoneVerified(false);
@@ -1676,7 +1644,6 @@ export function SignupScreen() {
       setWhatsappSendError('');
       return true;
     } catch (err) {
-      captcha.reset();
       const message = formatWhatsAppOtpError(err, 'Failed to send WhatsApp OTP.');
       setWhatsappSendError(message);
       setSubmitError(message);
@@ -2365,9 +2332,6 @@ export function SignupScreen() {
           }}
         />
       )}
-      {captcha.enabled
-        && (currentAccountScreen === 'contact' || currentAccountScreen === 'verify')
-        && captcha.widget}
     </FlowScreen>
   );
 

@@ -1,7 +1,4 @@
 import api from './api';
-import { getTurnstileConfig } from './turnstileService';
-
-export { getTurnstileConfig };
 
 export async function signupSelf(data) {
   const res = await api.post('/auth/signup/self', data);
@@ -36,11 +33,10 @@ export async function login(data) {
   return res.data;
 }
 
-export async function sendWhatsAppLoginOtp(phone, phoneCountryCode, captchaToken) {
+export async function sendWhatsAppLoginOtp(phone, phoneCountryCode) {
   const res = await api.post('/auth/login/whatsapp/send', {
     phone,
     phoneCountryCode,
-    ...(captchaToken ? { captchaToken } : {}),
   });
   return res.data;
 }
@@ -54,10 +50,9 @@ export async function verifyWhatsAppLoginOtp(phone, phoneCountryCode, code) {
   return res.data;
 }
 
-export async function sendEmailLoginOtp(email, captchaToken) {
+export async function sendEmailLoginOtp(email) {
   const res = await api.post('/auth/login/email/send', {
     email,
-    ...(captchaToken ? { captchaToken } : {}),
   });
   return res.data;
 }
@@ -107,11 +102,10 @@ export async function resetPassword(identifier, code, newPassword, options = {})
   return res.data;
 }
 
-export async function sendEmailOtp(email, captchaToken) {
+export async function sendEmailOtp(email) {
   const res = await api.post('/auth/otp/send', {
     email,
     purpose: 'EMAIL_VERIFY',
-    ...(captchaToken ? { captchaToken } : {}),
   });
   return res.data;
 }
@@ -133,29 +127,26 @@ export async function resendEmailVerification() {
   return res.data;
 }
 
-export async function sendPhoneOtp(phone, phoneCountryCode, captchaToken) {
+export async function sendPhoneOtp(phone, phoneCountryCode) {
   const res = await api.post('/auth/otp/send', {
     phone,
     phoneCountryCode,
     purpose: 'PHONE_VERIFY',
-    ...(captchaToken ? { captchaToken } : {}),
   });
   return res.data;
 }
 
-/** Sends email + WhatsApp OTP in one request (single captcha). */
+/** Sends email + WhatsApp OTP in one request (dual-channel). */
 export async function sendSignupContactOtps({
   email,
   phone,
   phoneCountryCode,
-  captchaToken,
 }) {
   const res = await api.post('/auth/otp/send', {
     email,
     phone,
     phoneCountryCode,
     purpose: 'SIGNUP_VERIFY',
-    ...(captchaToken ? { captchaToken } : {}),
   });
   return res.data;
 }

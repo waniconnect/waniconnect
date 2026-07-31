@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseGuards, Req, Get, BadRequestException } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Req, BadRequestException } from '@nestjs/common';
 import type { Request } from 'express';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
@@ -10,7 +10,6 @@ import { SignupCreatorDto } from './dto/signup-creator.dto';
 import { SendPublicOtpDto, VerifyPublicOtpDto } from './dto/public-otp.dto';
 import { Throttle } from '@nestjs/throttler';
 import { IsEmail, IsIn, IsOptional, IsString, Matches, MinLength } from 'class-validator';
-import { TurnstileService } from '../security/turnstile.service';
 import { AllowDesktop } from '../security/allow-desktop.decorator';
 
 class LoginDto {
@@ -23,10 +22,6 @@ class LoginDto {
   @IsOptional()
   @IsString()
   phoneCountryCode?: string;
-
-  @IsOptional()
-  @IsString()
-  captchaToken?: string;
 }
 
 class WhatsAppLoginSendDto {
@@ -36,10 +31,6 @@ class WhatsAppLoginSendDto {
   @IsOptional()
   @IsString()
   phoneCountryCode?: string;
-
-  @IsOptional()
-  @IsString()
-  captchaToken?: string;
 }
 
 class WhatsAppLoginVerifyDto extends WhatsAppLoginSendDto {
@@ -50,10 +41,6 @@ class WhatsAppLoginVerifyDto extends WhatsAppLoginSendDto {
 class EmailLoginSendDto {
   @IsEmail()
   email!: string;
-
-  @IsOptional()
-  @IsString()
-  captchaToken?: string;
 }
 
 class EmailLoginVerifyDto extends EmailLoginSendDto {
@@ -72,10 +59,6 @@ class ForgotPasswordDto {
   @IsOptional()
   @IsIn(['email', 'whatsapp'])
   channel?: 'email' | 'whatsapp';
-
-  @IsOptional()
-  @IsString()
-  captchaToken?: string;
 }
 
 class ResetPasswordDto {
@@ -138,31 +121,11 @@ class CheckSignupContactDto {
   phoneProof?: string;
 }
 
-function clientIp(req: Request): string | undefined {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.trim()) {
-    return forwarded.split(',')[0]?.trim();
-  }
-  if (Array.isArray(forwarded) && forwarded[0]) {
-    return forwarded[0].split(',')[0]?.trim();
-  }
-  return req.ip;
-}
-
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
-    private readonly turnstile: TurnstileService,
   ) {}
-
-  // GET /auth/turnstile/config — public site key for the widget (safe to expose)
-  @AllowDesktop()
-  @Get('turnstile/config')
-  @Throttle({ default: { limit: 60, ttl: 60 * 1000 } })
-  turnstileConfig() {
-    return this.turnstile.getPublicConfig();
-  }
 
   // POST /auth/signup/check-contact — public, throttled availability check
   @AllowDesktop()
@@ -191,16 +154,14 @@ export class AuthController {
   // POST /auth/login — public
   @Post('login')
   @Throttle({ default: { limit: 20, ttl: 15 * 60 * 1000 } })
-  async login(@Body() body: LoginDto, @Req() req: Request) {
-    await this.turnstile.assertValid(body.captchaToken, clientIp(req));
+  login(@Body() body: LoginDto) {
     return this.authService.login(body);
   }
 
   // POST /auth/login/whatsapp/send — public consumer login OTP
   @Post('login/whatsapp/send')
   @Throttle({ default: { limit: 5, ttl: 10 * 60 * 1000 } })
-  async sendWhatsAppLoginOtp(@Body() body: WhatsAppLoginSendDto, @Req() req: Request) {
-    await this.turnstile.assertValid(body.captchaToken, clientIp(req));
+  sendWhatsAppLoginOtp(@Body() body: WhatsAppLoginSendDto) {
     return this.authService.sendWhatsAppLoginOtp(body);
   }
 
@@ -214,8 +175,7 @@ export class AuthController {
   // POST /auth/login/email/send — public consumer login OTP
   @Post('login/email/send')
   @Throttle({ default: { limit: 5, ttl: 10 * 60 * 1000 } })
-  async sendEmailLoginOtp(@Body() body: EmailLoginSendDto, @Req() req: Request) {
-    await this.turnstile.assertValid(body.captchaToken, clientIp(req));
+  sendEmailLoginOtp(@Body() body: EmailLoginSendDto) {
     return this.authService.sendEmailLoginOtp(body);
   }
 
@@ -230,8 +190,7 @@ export class AuthController {
   @AllowDesktop()
   @Post('admin/login')
   @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
-  async adminLogin(@Body() body: LoginDto, @Req() req: Request) {
-    await this.turnstile.assertValid(body.captchaToken, clientIp(req));
+  adminLogin(@Body() body: LoginDto) {
     return this.authService.adminLogin(body);
   }
 
@@ -239,8 +198,7 @@ export class AuthController {
   @AllowDesktop()
   @Post('staff/login')
   @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
-  async staffLogin(@Body() body: LoginDto, @Req() req: Request) {
-    await this.turnstile.assertValid(body.captchaToken, clientIp(req));
+  staffLogin(@Body() body: LoginDto) {
     return this.authService.staffLogin(body);
   }
 
@@ -248,8 +206,7 @@ export class AuthController {
   @AllowDesktop()
   @Post('community/login')
   @Throttle({ default: { limit: 10, ttl: 15 * 60 * 1000 } })
-  async communityManagerLogin(@Body() body: LoginDto, @Req() req: Request) {
-    await this.turnstile.assertValid(body.captchaToken, clientIp(req));
+  communityManagerLogin(@Body() body: LoginDto) {
     return this.authService.communityManagerLogin(body);
   }
 
@@ -257,8 +214,7 @@ export class AuthController {
   @AllowDesktop()
   @Post('otp/send')
   @Throttle({ default: { limit: 10, ttl: 10 * 60 * 1000 } })
-  async sendOtp(@Body() body: SendPublicOtpDto, @Req() req: Request) {
-    await this.turnstile.assertValid(body.captchaToken, clientIp(req));
+  sendOtp(@Body() body: SendPublicOtpDto) {
     return this.authService.sendOtp(body);
   }
 
@@ -274,8 +230,7 @@ export class AuthController {
   @AllowDesktop()
   @Post('forgot-password')
   @Throttle({ default: { limit: 5, ttl: 10 * 60 * 1000 } })
-  async forgotPassword(@Body() body: ForgotPasswordDto, @Req() req: Request) {
-    await this.turnstile.assertValid(body.captchaToken, clientIp(req));
+  forgotPassword(@Body() body: ForgotPasswordDto) {
     return this.authService.sendPasswordResetOtp(body);
   }
 

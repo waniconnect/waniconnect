@@ -10,7 +10,6 @@ describe('Biodata import safeguards', () => {
   const service = new BiodataImportService(
     {} as never,
     { isConfigured: () => true } as never,
-    { assertClean: async () => undefined } as never,
   );
 
   test('allows supported indexed fields but excludes verified contacts', () => {
@@ -206,7 +205,6 @@ describe('Biodata import safeguards', () => {
     const ownedService = new BiodataImportService(
       prisma as never,
       { isConfigured: () => true } as never,
-      { assertClean: async () => undefined } as never,
     );
     await expect(ownedService.getStatus(
       { userId: 'other-user', role: 'CANDIDATE' } as never,
@@ -246,7 +244,6 @@ describe('Biodata import safeguards', () => {
     const applyService = new BiodataImportService(
       prisma as never,
       { isConfigured: () => true } as never,
-      { assertClean: async () => undefined } as never,
     );
     jest.spyOn(applyService as any, 'getOwnedImport').mockResolvedValue({
       id: 'import-1',
@@ -290,7 +287,6 @@ describe('Biodata import safeguards', () => {
     const purgeService = new BiodataImportService(
       prisma as never,
       { isConfigured: () => true } as never,
-      { assertClean: async () => undefined } as never,
     );
     await purgeService.purgeExpired();
     expect(prisma.biodataImport.updateMany).toHaveBeenCalledWith(expect.objectContaining({

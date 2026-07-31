@@ -55,7 +55,7 @@ export function focusFlowField(fieldKey) {
   }
 }
 
-/** Persistent form-level alert for API / captcha errors (not field validation). */
+/** Persistent form-level alert for API errors (not field validation). */
 export function FlowFormAlert({ message }) {
   if (!message) return null;
   return (

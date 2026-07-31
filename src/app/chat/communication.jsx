@@ -64,9 +64,7 @@ import { MessageActionSheet } from './MessageActionSheet';
 import { MessageComposer } from './MessageComposer';
 import { useMobileChatViewport } from './useKeyboardOpen';
 import { readMessageCache, persistMessageCache, readConversationCache, persistConversationCache } from './chatMessageCache';
-import { getApiErrorMessage, handleMatchingFieldsRequiredError, isMatchingEssentialsLocked } from '../utils/matchingAccess';
-import { getMatchingEssentialsAccess } from '../../services/verificationService';
-import { MatchingEssentialsLockCard } from '../components/MatchingEssentialsLockCard';
+import { getApiErrorMessage, handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 
 const SOCKET_HOLDER_ID = 'chat-screen';
 const API_BASE_URL = window.location.origin;
@@ -138,8 +136,6 @@ export function ChatScreen() {
   const [chatRestricted, setChatRestricted] = useState(false);
   const [chatBlocked, setChatBlocked] = useState(false);
   const [error, setError] = useState('');
-  const [matchingAccess, setMatchingAccess] = useState(null);
-  const [matchingAccessReady, setMatchingAccessReady] = useState(false);
   const [searchConvo, setSearchConvo] = useState('');
   const [showChat, setShowChat] = useState(() => Boolean(id));
   const [listFilter, setListFilter] = useState('all');
@@ -189,23 +185,6 @@ export function ChatScreen() {
     setIsMobileShell(mql.matches);
     return () => mql.removeEventListener('change', onChange);
   }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    setMatchingAccessReady(false);
-    getMatchingEssentialsAccess('chat')
-      .then((next) => {
-        if (cancelled) return;
-        setMatchingAccess(next);
-      })
-      .catch(() => {
-        if (!cancelled) setMatchingAccess(null);
-      })
-      .finally(() => {
-        if (!cancelled) setMatchingAccessReady(true);
-      });
-    return () => { cancelled = true; };
-  }, [user?.id]);
 
   useEffect(() => {
     activeConversationIdRef.current = activeConversationId;
@@ -540,11 +519,6 @@ export function ChatScreen() {
       setListLoading(false);
       return;
     }
-    if (!matchingAccessReady) return;
-    if (isMatchingEssentialsLocked(matchingAccess)) {
-      setListLoading(false);
-      return;
-    }
 
     // Load the conversation list once per mount — never again on thread open.
     if (!conversationsLoadedRef.current || conversations.length === 0) {
@@ -552,12 +526,11 @@ export function ChatScreen() {
     } else {
       void refreshConversations();
     }
-  }, [user?.role, matchingAccessReady, matchingAccess?.enabled, matchingAccess?.complete]);
+  }, [user?.role]);
 
   // Keep URL and thread panel in sync. `/chat/:id` may be a conversation id
   // or a profile id (from profile / home / discover CTAs).
   useEffect(() => {
-    if (isMatchingEssentialsLocked(matchingAccess)) return undefined;
     if (!id) {
       setShowChat(false);
       showChatRef.current = false;
@@ -1360,27 +1333,6 @@ export function ChatScreen() {
         </div>
         <p className={`${textHeading} font-medium`}>Messages are for candidates</p>
         <p className={`text-sm ${textBody}`}>Chat is available only for candidate accounts.</p>
-      </div>
-    );
-  }
-
-  if (matchingAccessReady && isMatchingEssentialsLocked(matchingAccess)) {
-    return (
-      <div className={`flex ${pageBg} overflow-hidden min-h-[100dvh] max-h-[100dvh] sm:relative`}>
-        <div className="hidden lg:flex h-full flex-shrink-0">
-          <AppSidebar />
-        </div>
-        <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden pb-[calc(3.75rem+env(safe-area-inset-bottom))] lg:pb-0">
-          <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6">
-            <div className="mx-auto h-full min-h-[420px] max-w-md">
-              <MatchingEssentialsLockCard
-                access={matchingAccess}
-                onComplete={() => navigate(matchingAccess?.nextRoute || '/profile/me/edit?step=1')}
-              />
-            </div>
-          </div>
-          <AppNavbar />
-        </div>
       </div>
     );
   }

@@ -21,40 +21,40 @@ function buildStatusCopy(status) {
   const relation = browse?.relationLabel || 'your';
   const isSelf = String(browse?.profileFor || 'SELF').toUpperCase() === 'SELF';
   const whose = isSelf ? 'your masked Aadhaar' : `${relation} masked Aadhaar`;
-  const softBody = browse?.copy?.body;
 
   return {
     DOCUMENT_PENDING: {
+      eyebrow: 'Profile privacy',
       title: browse?.copy?.title || 'Upload masked Aadhaar to see more',
-      body: softBody
-        || `To see more profiles and maintain privacy, upload ${whose}. It is not stored long-term — after admin approval the file is deleted. This keeps genuine profiles on WaniConnect.`,
+      detail: `Upload ${whose} · deleted after approval`,
       tone: 'amber',
       Icon: ShieldCheck,
     },
     PENDING_REVIEW: {
+      eyebrow: 'Under review',
       title: 'Verification under review',
-      body: softBody
-        || `Your document was submitted securely. Browsing is unlocked while admin reviews. After approval, ${whose} is deleted.`,
+      detail: 'Browsing is unlocked while we check your document.',
       tone: 'blue',
       Icon: Clock3,
     },
     APPROVED: {
+      eyebrow: 'Verified',
       title: 'Profile verified',
-      body: 'Admin approval is complete.',
+      detail: 'Admin approval is complete.',
       tone: 'green',
       Icon: CheckCircle2,
     },
     REJECTED: {
-      title: 'Verification needs attention',
-      body: softBody
-        || `Please review the reason below and re-upload ${whose}. Browsing locks again until you upload a corrected document.`,
+      eyebrow: 'Needs attention',
+      title: 'Re-upload masked Aadhaar',
+      detail: `Please upload a corrected ${whose}.`,
       tone: 'red',
       Icon: AlertCircle,
     },
     ON_HOLD: {
-      title: 'Upload masked Aadhaar to continue browsing',
-      body: softBody
-        || `Complete contact checks if needed, then upload ${whose} to unlock more profiles.`,
+      eyebrow: 'Action needed',
+      title: 'Upload masked Aadhaar to continue',
+      detail: `Upload ${whose} to unlock more profiles.`,
       tone: 'red',
       Icon: AlertCircle,
     },
@@ -62,11 +62,11 @@ function buildStatusCopy(status) {
 }
 
 const TONES = {
-  amber: 'border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100',
-  blue: 'border-blue-200 bg-blue-50 text-blue-950 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-100',
-  green: 'border-emerald-200 bg-emerald-50 text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-100',
-  red: 'border-red-200 bg-red-50 text-red-950 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-100',
-  soft: 'border-[#E8C9A0]/80 bg-[#FFF8F0] text-[#4A0D1C] dark:border-border dark:bg-card dark:text-foreground',
+  amber: 'border-[#E8D5A3]/70 bg-[#FFF8F0] dark:border-[#C4A052]/25 dark:bg-muted',
+  blue: 'border-blue-200/80 bg-blue-50/80 dark:border-blue-900/40 dark:bg-blue-950/25',
+  green: 'border-emerald-200/80 bg-emerald-50/80 dark:border-emerald-900/40 dark:bg-emerald-950/25',
+  red: 'border-red-200/80 bg-red-50/80 dark:border-red-900/40 dark:bg-red-950/25',
+  soft: 'border-[#E8D5A3]/70 bg-[#F6EEF4] dark:border-[#C4A052]/25 dark:bg-muted',
 };
 
 export function ProfileVerificationCard({ onStatusChange, className = '', tone }) {
@@ -143,34 +143,44 @@ export function ProfileVerificationCard({ onStatusChange, className = '', tone }
   );
   const toneClass = tone === 'soft' ? TONES.soft : TONES[current.tone];
   const uploadLabel = String(status?.browseAccess?.profileFor || 'SELF').toUpperCase() === 'SELF'
-    ? 'Upload masked Aadhaar'
-    : `Upload ${status?.browseAccess?.relationLabel || "candidate's"} Aadhaar`;
+    ? 'Upload'
+    : 'Upload';
 
   return (
-    <section className={`rounded-2xl border p-4 sm:p-5 ${toneClass} ${className}`}>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 gap-3">
-          <div className="mt-0.5 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white/70 dark:bg-black/20">
-            <Icon className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <h2 className="font-semibold">{current.title}</h2>
-            <p className="mt-1 text-sm opacity-80">{current.body}</p>
-            {status?.verificationDecisionReason && (
-              <p className="mt-2 rounded-lg bg-white/70 px-3 py-2 text-sm font-medium dark:bg-black/20">
-                Reason: {status.verificationDecisionReason}
-              </p>
-            )}
-            {canUpload && (
-              <div className="mt-3 space-y-1 text-xs opacity-80">
-                <p className="font-semibold">Upload only a masked Aadhaar showing the last 4 digits.</p>
-                <p>PDF, JPG, or PNG · maximum 10 MB · not stored long-term · deleted after admin approval.</p>
-              </div>
-            )}
-          </div>
+    <section
+      className={`w-full rounded-2xl border px-4 py-3.5 relative overflow-hidden ${toneClass} ${className}`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-1.5 min-w-0">
+          <Icon className="w-3.5 h-3.5 shrink-0 text-[#C45C3E] dark:text-[#E8A878]" />
+          <p className="text-sm font-semibold text-[#4A0D1C] dark:text-[#E8D5A3] truncate">
+            {current.eyebrow}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-3 flex items-end justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] leading-snug text-[#4A0D1C]/90 dark:text-muted-foreground">
+            {current.title}
+          </p>
+          <p className="text-[15px] font-bold leading-snug text-[#4A0D1C] dark:text-foreground mt-0.5">
+            {current.detail}
+          </p>
+          {status?.verificationDecisionReason ? (
+            <p className="mt-1.5 text-[11px] leading-snug text-red-700/90 dark:text-red-300 line-clamp-2">
+              Reason: {status.verificationDecisionReason}
+            </p>
+          ) : null}
+          {status?.document?.originalFileName && !canUpload ? (
+            <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] opacity-70 truncate max-w-full">
+              <FileCheck2 className="h-3 w-3 shrink-0" />
+              <span className="truncate">{status.document.originalFileName}</span>
+            </p>
+          ) : null}
         </div>
 
-        {canUpload && (
+        {canUpload ? (
           <>
             <input
               ref={inputRef}
@@ -183,26 +193,22 @@ export function ProfileVerificationCard({ onStatusChange, className = '', tone }
               type="button"
               disabled={uploading || !status?.profileId}
               onClick={() => inputRef.current?.click()}
-              className="inline-flex min-h-[42px] flex-shrink-0 items-center justify-center gap-2 rounded-xl bg-[#6B1428] px-4 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="shrink-0 min-h-[34px] h-[34px] px-3.5 rounded-full bg-card border border-[#E8DDD4] dark:border-border text-[12px] font-semibold text-[#4A0D1C] dark:text-[#E8D5A3] inline-flex items-center gap-1.5 shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
             >
               {uploading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <Upload className="h-4 w-4" />
+                <Upload className="h-3.5 w-3.5" />
               )}
               {uploading ? 'Uploading…' : uploadLabel}
             </button>
           </>
-        )}
+        ) : null}
       </div>
 
-      {status?.document?.originalFileName && (
-        <div className="mt-3 flex items-center gap-2 border-t border-current/10 pt-3 text-xs opacity-75">
-          <FileCheck2 className="h-4 w-4 flex-shrink-0" />
-          <span className="truncate">{status.document.originalFileName}</span>
-        </div>
-      )}
-      {error && <p className="mt-3 text-sm font-medium text-red-700 dark:text-red-300">{error}</p>}
+      {error ? (
+        <p className="mt-2 text-xs font-medium text-red-700 dark:text-red-300">{error}</p>
+      ) : null}
     </section>
   );
 }

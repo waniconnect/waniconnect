@@ -79,7 +79,6 @@ export function validateEnv(): void {
 			'GOOGLE_CLOUD_PROJECT',
 			'GOOGLE_VERTEX_LOCATION',
 		];
-		if (process.env.NODE_ENV === 'production') biodataRequired.push('BIODATA_CLAMAV_HOST');
 		const missingBiodata = biodataRequired.filter((key) => !process.env[key]?.trim());
 		if (missingBiodata.length > 0) {
 			process.stderr.write(
@@ -112,49 +111,6 @@ export function validateEnv(): void {
 			);
 			process.exit(1);
 		}
-	}
-
-	const turnstileSecret = () =>
-		process.env.TURNSTILE_SECRET?.trim() || process.env.TURNSTILE_SECRET_KEY?.trim() || '';
-
-	// Bot protection (Spin: TURNSTILE_SECRET; legacy alias TURNSTILE_SECRET_KEY also accepted)
-	if (process.env.TURNSTILE_REQUIRED === 'true' && !turnstileSecret()) {
-		process.stderr.write(
-			'\nSTARTUP FAILED: TURNSTILE_REQUIRED=true but TURNSTILE_SECRET is missing.\n' +
-			'Set TURNSTILE_SECRET + TURNSTILE_SITE_KEY from your Cloudflare Turnstile widget.\n\n',
-		);
-		process.exit(1);
-	}
-
-	if (
-		process.env.TURNSTILE_REQUIRED === 'true'
-		&& turnstileSecret()
-		&& !process.env.TURNSTILE_SITE_KEY?.trim()
-	) {
-		process.stderr.write(
-			'\nSTARTUP FAILED: TURNSTILE_REQUIRED=true but TURNSTILE_SITE_KEY is missing.\n' +
-			'Set TURNSTILE_SITE_KEY from your Cloudflare Turnstile widget (public site key).\n\n',
-		);
-		process.exit(1);
-	}
-
-	if (
-		process.env.NODE_ENV === 'production'
-		&& !turnstileSecret()
-		&& process.env.TURNSTILE_REQUIRED !== 'false'
-	) {
-		process.stderr.write(
-			'\nWARNING: TURNSTILE_SECRET is unset. Auth/OTP endpoints will not require a CAPTCHA.\n' +
-			'For botnet resistance, set TURNSTILE_SITE_KEY + TURNSTILE_SECRET and put Cloudflare in front of the origin.\n' +
-			'Set TURNSTILE_REQUIRED=true to fail closed until configured.\n\n',
-		);
-	}
-
-	if (turnstileSecret() && !process.env.TURNSTILE_SITE_KEY?.trim()) {
-		process.stderr.write(
-			'\nWARNING: TURNSTILE_SECRET is set but TURNSTILE_SITE_KEY is missing.\n' +
-			'Captcha enforcement is disabled until both keys are present.\n\n',
-		);
 	}
 
 	if (!process.env.LOGO_DEV_SECRET_KEY?.trim()) {

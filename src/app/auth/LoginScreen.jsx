@@ -23,7 +23,6 @@ import {
   focusFlowField,
 } from './signup/SignupFlowShell';
 import { formatWhatsAppOtpError } from '../utils/whatsappOtpErrors';
-import { useTurnstileCaptcha } from './TurnstileWidget';
 import { isAllowedMobileAppDevice } from '../utils/deviceAccess';
 import { MobileAppOnlyScreen } from './MobileAppOnlyScreen';
 import { LegalConsentNote } from '../settings/legalShared';
@@ -140,7 +139,6 @@ export function LoginScreen() {
   const [statusMessage, setStatusMessage] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
-  const captcha = useTurnstileCaptcha();
 
   const loginMode = loginMethod;
   const isWhatsAppChannel = idChannel === 'whatsapp';
@@ -288,11 +286,6 @@ export function LoginScreen() {
       showFieldErrors(errors);
       return;
     }
-    const captchaCheck = captcha.takeTokenOrError();
-    if (!captchaCheck.ok) {
-      showFormError(captchaCheck.message);
-      return;
-    }
     setStatusMessage('Signing in securely.');
     setFormError('');
     setLoading(true);
@@ -301,12 +294,9 @@ export function LoginScreen() {
         identifier: isWhatsAppChannel ? phone.trim() : email.trim(),
         password,
         ...(isWhatsAppChannel ? { phoneCountryCode } : {}),
-        ...(captchaCheck.token ? { captchaToken: captchaCheck.token } : {}),
       });
-      captcha.reset();
       completeLogin(result);
     } catch (err) {
-      captcha.reset();
       if (!err?.response) {
         showFormError('Unable to reach server. Please ensure backend is running and try again.');
       } else {
@@ -323,17 +313,11 @@ export function LoginScreen() {
       showFieldErrors({ phone: 'Enter a valid WhatsApp number for the selected country.' });
       return;
     }
-    const captchaCheck = captcha.takeTokenOrError();
-    if (!captchaCheck.ok) {
-      showFormError(captchaCheck.message);
-      return;
-    }
     setStatusMessage('Sending a one-time code to WhatsApp.');
     setFormError('');
     setLoading(true);
     try {
-      const result = await sendWhatsAppLoginOtp(national, phoneCountryCode, captchaCheck.token);
-      captcha.reset();
+      const result = await sendWhatsAppLoginOtp(national, phoneCountryCode);
       setOtpSent(true);
       setOtp('');
       setResendSeconds(30);
@@ -342,7 +326,6 @@ export function LoginScreen() {
       }
       setStatusMessage('WhatsApp OTP sent successfully.');
     } catch (err) {
-      captcha.reset();
       showFormError(formatWhatsAppOtpError(err, 'Could not send WhatsApp OTP. Please try again.'));
     } finally {
       setLoading(false);
@@ -378,23 +361,16 @@ export function LoginScreen() {
       showFieldErrors({ email: 'Enter a valid email address.' });
       return;
     }
-    const captchaCheck = captcha.takeTokenOrError();
-    if (!captchaCheck.ok) {
-      showFormError(captchaCheck.message);
-      return;
-    }
     setStatusMessage('Sending a one-time code to your email.');
     setFormError('');
     setLoading(true);
     try {
-      await sendEmailLoginOtp(value, captchaCheck.token);
-      captcha.reset();
+      await sendEmailLoginOtp(value);
       setOtpSent(true);
       setOtp('');
       setResendSeconds(30);
       setStatusMessage('Email OTP sent successfully.');
     } catch (err) {
-      captcha.reset();
       showFormError(err?.response?.data?.message || 'Could not send email OTP. Please try again.');
     } finally {
       setLoading(false);
@@ -437,10 +413,7 @@ export function LoginScreen() {
     }
   };
 
-  const nextDisabled = loading
-    || captcha.loading
-    || (captcha.enabled && loginMode === 'password' && !captcha.token)
-    || (captcha.enabled && (loginMode === 'whatsapp' || loginMode === 'emailOtp') && !otpSent && !captcha.token);
+  const nextDisabled = loading;
 
   const title = loginMode === 'whatsapp' && otpSent
     ? 'Enter WhatsApp code'
@@ -677,10 +650,6 @@ export function LoginScreen() {
             </button>
           </div>
         )}
-
-        {captcha.enabled
-          && (loginMode === 'password' || !otpSent || resendSeconds === 0)
-          && captcha.widget}
 
         {loginMode === 'whatsapp' && otpSent && (
           <>

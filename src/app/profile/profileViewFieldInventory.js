@@ -400,13 +400,6 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     files: ['compatibility.js'],
   },
   {
-    id: 'compatibility.dimensions.cultural',
-    section: 'compatibility',
-    label: 'Dimension: Cultural Background',
-    tokens: ["label: 'Cultural Background'"],
-    files: ['compatibility.js'],
-  },
-  {
     id: 'compatibility.dimensions.education',
     section: 'compatibility',
     label: 'Dimension: Education',
@@ -425,20 +418,6 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     section: 'compatibility',
     label: 'Dimension: Location',
     tokens: ["key: 'location', label: 'Location'"],
-    files: ['compatibility.js'],
-  },
-  {
-    id: 'compatibility.dimensions.family',
-    section: 'compatibility',
-    label: 'Dimension: Family Setup',
-    tokens: ["label: 'Family Setup'"],
-    files: ['compatibility.js'],
-  },
-  {
-    id: 'compatibility.dimensions.marital',
-    section: 'compatibility',
-    label: 'Dimension: Marital Status',
-    tokens: ["label: 'Marital Status'"],
     files: ['compatibility.js'],
   },
   {
@@ -906,7 +885,6 @@ export const PROFILE_VIEW_NOT_CURRENTLY_RENDERED = [
   { id: 'schema.community', note: 'Used in completion scoring only; no dedicated About/stats row.' },
   { id: 'schema.otherInfo', note: 'Not shown on ProfileViewScreen.' },
   { id: 'schema.property', note: 'Not shown on ProfileViewScreen.' },
-  { id: 'schema.religiosity', note: 'Used by compatibility engine internals; no dedicated Lifestyle row.' },
   { id: 'schema.manglik', note: 'Not shown on Candidate Details; not collected in signup.' },
   { id: 'schema.rashi', note: 'Not shown on Candidate Details; Kundali glance fallback only when present.' },
   { id: 'schema.nakshatra', note: 'Not shown on Candidate Details; not collected in signup.' },

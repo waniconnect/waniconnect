@@ -10,13 +10,6 @@ export async function getBrowseAccess() {
   return response.data;
 }
 
-export async function getMatchingEssentialsAccess(surface = 'matching') {
-  const response = await api.get('/verification/matching-essentials', {
-    params: { surface },
-  });
-  return response.data;
-}
-
 export async function recordBrowseView(profileId) {
   const response = await api.post('/verification/browse/view', { profileId });
   return response.data;

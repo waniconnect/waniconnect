@@ -26,14 +26,6 @@ services:
       retries: 12
       start_period: 10s
 
-  clamav:
-    image: clamav/clamav:1.4
-    restart: unless-stopped
-    expose:
-      - "3310"
-    volumes:
-      - clamav_data:/var/lib/clamav
-
   backend:
     build:
       context: ../backend
@@ -51,8 +43,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      clamav:
-        condition: service_started
     healthcheck:
       test:
         [
@@ -105,4 +95,3 @@ services:
 
 volumes:
   postgres_data:
-  clamav_data:

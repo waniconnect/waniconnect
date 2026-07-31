@@ -29,7 +29,8 @@ export type MatchingEssentialsProfile = {
 };
 
 export function isMatchingEssentialsGateEnabled(): boolean {
-  return String(process.env.MATCHING_ESSENTIALS_GATE_ENABLED || '').trim().toLowerCase() === 'true';
+  // Profile-essentials matching lock is retired. Always allow Search/Chat/Matches/Kundali.
+  return false;
 }
 
 /**

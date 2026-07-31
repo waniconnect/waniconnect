@@ -71,16 +71,8 @@ export class SearchService {
 		const viewerProfileId = viewerProfile?.id ?? null;
 		const blockedProfileIds = await this.getBlockedProfileIds(actor.userId);
 
-		if (forYou && !this.hasPartnerFitCriteria(viewerProfile)) {
-			return {
-				items: [],
-				total: 0,
-				page,
-				limit,
-				mode: 'forYou',
-			};
-		}
-
+		// forYou without partner prefs still ranks opposite-gender profiles by
+		// compatibility (Home / Matches). Pref chips only tighten the pool.
 		const effectiveQuery = forYou
 			? this.buildForYouSearchQuery(viewerProfile, query)
 			: query;
@@ -545,7 +537,7 @@ export class SearchService {
 			prefLocations?: string[];
 		} | null,
 	): boolean {
-		if (!this.hasPartnerFitCriteria(viewer)) return false;
+		if (!this.hasPartnerFitCriteria(viewer)) return true;
 
 		const age = this.calcAge(profile.candidateDateOfBirth);
 		if (viewer!.prefAgeMin != null || viewer!.prefAgeMax != null) {

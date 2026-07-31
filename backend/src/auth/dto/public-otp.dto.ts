@@ -13,14 +13,10 @@ export class SendPublicOtpDto {
 	@IsString()
 	phoneCountryCode?: string;
 
-	/** When set with both contacts, both channels are sent in one call (one captcha). */
+	/** When set with both contacts, both channels are sent in one call. */
 	@IsOptional()
 	@IsIn(['EMAIL_VERIFY', 'PHONE_VERIFY', 'SIGNUP_VERIFY'])
 	purpose?: 'EMAIL_VERIFY' | 'PHONE_VERIFY' | 'SIGNUP_VERIFY';
-
-	@IsOptional()
-	@IsString()
-	captchaToken?: string;
 }
 
 export class VerifyPublicOtpDto {

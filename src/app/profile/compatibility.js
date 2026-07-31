@@ -50,13 +50,6 @@ function statusFromScore(score) {
 const SMOKING_RANK = { 'non-smoker': 0, 'occasionally': 1, 'regular smoker': 2 };
 const DRINKING_RANK = { 'non-drinker': 0, 'occasionally': 1, 'regular drinker': 2 };
 const EXERCISE_RANK = { 'never': 0, 'sometimes': 1, 'regularly': 2 };
-const RELIGIOSITY_RANK = {
-  'not religious': 0,
-  'spiritual but not religious': 1,
-  'moderately religious': 2,
-  'very religious': 3,
-};
-
 const EDUCATION_RANK = {
   '10th (ssc)': 1,
   '12th (hsc)': 2,
@@ -69,8 +62,6 @@ const EDUCATION_RANK = {
   'phd (pursuing)': 8,
   'phd (completed)': 9,
 };
-
-const PREVIOUSLY_MARRIED = new Set(['divorced', 'widowed', 'separated', 'nominal divorce']);
 
 // Soft expectation tags are display-only — not scored against profiles.
 
@@ -143,32 +134,6 @@ function lifestyleDimension(me, them) {
   return { score, detail };
 }
 
-function culturalDimension(me, them) {
-  const subs = [];
-
-  const commA = norm(me.community);
-  const commB = norm(them.community);
-  if (commA && commB) subs.push({ s: commA === commB ? 100 : 45 });
-
-  const mtA = norm(me.motherTongue === 'Other' ? me.motherTongueOther : me.motherTongue);
-  const mtB = norm(them.motherTongue === 'Other' ? them.motherTongueOther : them.motherTongue);
-  if (mtA && mtB) subs.push({ s: mtA === mtB ? 100 : 55 });
-
-  const rel = ordinalScore(RELIGIOSITY_RANK, me.religiousPractice, them.religiousPractice, 25);
-  if (rel != null) subs.push({ s: rel });
-
-  if (!subs.length) return { score: null, detail: 'Community / language not filled on both profiles.' };
-  const score = Math.round(subs.reduce((a, x) => a + x.s, 0) / subs.length);
-  const sameComm = commA && commB && commA === commB;
-  const sameLang = mtA && mtB && mtA === mtB;
-  let detail;
-  if (sameComm && sameLang) detail = 'Same community and mother tongue.';
-  else if (sameComm) detail = 'Same community; some cultural differences.';
-  else if (sameLang) detail = 'Shared mother tongue; different community.';
-  else detail = 'Different cultural background.';
-  return { score, detail };
-}
-
 function locationDimension(me, them) {
   const a = locationParts(me);
   const b = locationParts(them);
@@ -234,28 +199,6 @@ function ageDimension(me, them) {
   return { score, detail };
 }
 
-function familyDimension(me, them) {
-  const a = norm(me.familyType);
-  const b = norm(them.familyType);
-  if (!a || !b) return { score: null, detail: 'Family type not filled on both profiles.' };
-  let score;
-  if (a === b) score = 100;
-  else if ([a, b].includes('nuclear')) score = 60;
-  else score = 80;
-  return { score, detail: a === b ? 'Same family setup.' : 'Different family setup.' };
-}
-
-function maritalDimension(me, them) {
-  const a = norm(me.maritalStatus);
-  const b = norm(them.maritalStatus);
-  if (!a || !b) return { score: null, detail: 'Marital status not filled on both profiles.' };
-  const aPrev = PREVIOUSLY_MARRIED.has(a);
-  const bPrev = PREVIOUSLY_MARRIED.has(b);
-  if (a === 'never married' && b === 'never married') return { score: 100, detail: 'Both never married.' };
-  if (aPrev && bPrev) return { score: 90, detail: 'Both previously married.' };
-  return { score: 60, detail: 'One never married, one previously married.' };
-}
-
 /**
  * Structured partner-fit (saved criteria vs their profile). Soft expectation chips are not scored.
  */
@@ -276,14 +219,11 @@ function partnerFitDimension(me, them) {
 // ----- public API ----------------------------------------------------------
 
 const DIMENSIONS = [
-  { key: 'preferences', label: 'Profile Fit', weight: 18, calc: partnerFitDimension },
-  { key: 'lifestyle', label: 'Lifestyle & Habits', weight: 18, calc: lifestyleDimension },
-  { key: 'cultural', label: 'Cultural Background', weight: 17, calc: culturalDimension },
-  { key: 'education', label: 'Education', weight: 14, calc: educationDimension },
-  { key: 'age', label: 'Age', weight: 13, calc: ageDimension },
-  { key: 'location', label: 'Location', weight: 10, calc: locationDimension },
-  { key: 'family', label: 'Family Setup', weight: 6, calc: familyDimension },
-  { key: 'marital', label: 'Marital Status', weight: 4, calc: maritalDimension },
+  { key: 'preferences', label: 'Profile Fit', weight: 24, calc: partnerFitDimension },
+  { key: 'lifestyle', label: 'Lifestyle & Habits', weight: 24, calc: lifestyleDimension },
+  { key: 'education', label: 'Education', weight: 19, calc: educationDimension },
+  { key: 'age', label: 'Age', weight: 18, calc: ageDimension },
+  { key: 'location', label: 'Location', weight: 15, calc: locationDimension },
 ];
 
 export function computeCompatibility(me, them) {
@@ -753,15 +693,6 @@ export function buildCommonalities(me, them) {
   if (!me || !them) return [];
 
   const items = [];
-
-  const familyA = norm(me.familyType);
-  const familyB = norm(them.familyType);
-  if (familyA && familyB && familyA === familyB) {
-    items.push({
-      id: 'common-family-type',
-      text: `Same family setup · ${me.familyType}`,
-    });
-  }
 
   const rashiA = norm(me.rashi);
   const rashiB = norm(them.rashi);

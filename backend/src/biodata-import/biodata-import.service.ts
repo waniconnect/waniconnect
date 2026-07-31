@@ -30,7 +30,6 @@ import {
 } from './biodata-field-catalog';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { GeminiBiodataService, BiodataVisionMimeType } from './gemini-biodata.service';
-import { BiodataMalwareScannerService } from './biodata-malware-scanner.service';
 import { fillMissingSiblingOccupations } from './biodata-normalization';
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -63,7 +62,6 @@ export class BiodataImportService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly gemini: GeminiBiodataService,
-    private readonly malwareScanner: BiodataMalwareScannerService,
   ) {
     this.s3 = new S3Client({
       region: process.env.AWS_REGION ?? 'ap-south-1',
@@ -78,7 +76,6 @@ export class BiodataImportService {
       available: Boolean(
         process.env.BIODATA_IMPORT_ENABLED === 'true'
         && this.bucket
-        && (process.env.NODE_ENV !== 'production' || process.env.BIODATA_CLAMAV_HOST?.trim())
         && this.gemini.isConfigured(),
       ),
       acceptedTypes: Object.keys(EXTENSIONS),
@@ -660,7 +657,6 @@ export class BiodataImportService {
     const strategy = 'GEMINI_VISION';
     try {
       const buffer = await this.download(candidate.storageKey);
-      await this.malwareScanner.assertClean(buffer);
       const mimeType = candidate.mimeType as BiodataVisionMimeType;
       if (
         mimeType !== 'image/jpeg'
@@ -717,16 +713,6 @@ export class BiodataImportService {
         // Maintenance retries source deletion without discarding the review draft.
       }
     } catch (error) {
-      if (this.errorCode(error) === 'MALWARE_DETECTED') {
-        await this.failAndDelete(
-          candidate.id,
-          candidate.storageKey,
-          'MALWARE_DETECTED',
-          true,
-          'PROCESSING',
-        );
-        return true;
-      }
       const retryCount = candidate.retryCount + 1;
       if (retryCount < MAX_RETRIES) {
         const retry = await this.prisma.biodataImport.updateMany({
@@ -997,10 +983,8 @@ export class BiodataImportService {
         sourceDeletedAt: deleted ? new Date() : undefined,
         leaseExpiresAt: null,
         errorCode: code,
-        errorMessage: code === 'MALWARE_DETECTED'
-          ? 'This file failed the security scan and was deleted.'
-          : code === 'GEMINI_MODEL_NOT_FOUND'
-            ? 'Biodata AI model is misconfigured. Ask an admin to set GOOGLE_GEMINI_MODEL to a valid Vertex model (e.g. gemini-2.5-flash).'
+        errorMessage: code === 'GEMINI_MODEL_NOT_FOUND'
+          ? 'Biodata AI model is misconfigured. Ask an admin to set GOOGLE_GEMINI_MODEL to a valid Vertex model (e.g. gemini-2.5-flash).'
           : processingFailure
             ? 'We could not read this biodata. Try a clearer image or PDF.'
           : 'The uploaded biodata file was invalid.',

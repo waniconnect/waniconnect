@@ -51,12 +51,6 @@ function harmonic(a: number | null, b: number | null): number | null {
 const SMOKING_RANK: Record<string, number> = { 'non-smoker': 0, occasionally: 1, 'regular smoker': 2 };
 const DRINKING_RANK: Record<string, number> = { 'non-drinker': 0, occasionally: 1, 'regular drinker': 2 };
 const EXERCISE_RANK: Record<string, number> = { never: 0, sometimes: 1, regularly: 2 };
-const RELIGIOSITY_RANK: Record<string, number> = {
-  'not religious': 0,
-  'spiritual but not religious': 1,
-  'moderately religious': 2,
-  'very religious': 3,
-};
 const EDUCATION_RANK: Record<string, number> = {
   '10th (ssc)': 1,
   '12th (hsc)': 2,
@@ -69,7 +63,6 @@ const EDUCATION_RANK: Record<string, number> = {
   'phd (pursuing)': 8,
   'phd (completed)': 9,
 };
-const PREVIOUSLY_MARRIED = new Set(['divorced', 'widowed', 'separated', 'nominal divorce']);
 
 const EXPECTATION_CHECKS: Record<string, (p: CompatProfile) => boolean> = {
   graduate: (p) => rankEdu(p) != null && (rankEdu(p) as number) >= 5,
@@ -137,20 +130,6 @@ function lifestyleDim(me: CompatProfile, them: CompatProfile): DimResult {
   return { score: Math.round(subs.reduce((a, x) => a + x, 0) / subs.length) };
 }
 
-function culturalDim(me: CompatProfile, them: CompatProfile): DimResult {
-  const subs: number[] = [];
-  const commA = norm(me.community);
-  const commB = norm(them.community);
-  if (commA && commB) subs.push(commA === commB ? 100 : 45);
-  const mtA = norm(me.motherTongue === 'Other' ? me.motherTongueOther : me.motherTongue);
-  const mtB = norm(them.motherTongue === 'Other' ? them.motherTongueOther : them.motherTongue);
-  if (mtA && mtB) subs.push(mtA === mtB ? 100 : 55);
-  const rel = ordinalScore(RELIGIOSITY_RANK, me.religiousPractice, them.religiousPractice, 25);
-  if (rel != null) subs.push(rel);
-  if (!subs.length) return { score: null };
-  return { score: Math.round(subs.reduce((a, x) => a + x, 0) / subs.length) };
-}
-
 function locationDim(me: CompatProfile, them: CompatProfile): DimResult {
   const a = locationParts(me);
   const b = locationParts(them);
@@ -199,26 +178,6 @@ function ageDim(me: CompatProfile, them: CompatProfile): DimResult {
   return { score };
 }
 
-function familyDim(me: CompatProfile, them: CompatProfile): DimResult {
-  const a = norm(me.familyType);
-  const b = norm(them.familyType);
-  if (!a || !b) return { score: null };
-  if (a === b) return { score: 100 };
-  if ([a, b].includes('nuclear')) return { score: 60 };
-  return { score: 80 };
-}
-
-function maritalDim(me: CompatProfile, them: CompatProfile): DimResult {
-  const a = norm(me.maritalStatus);
-  const b = norm(them.maritalStatus);
-  if (!a || !b) return { score: null };
-  const aPrev = PREVIOUSLY_MARRIED.has(a);
-  const bPrev = PREVIOUSLY_MARRIED.has(b);
-  if (a === 'never married' && b === 'never married') return { score: 100 };
-  if (aPrev && bPrev) return { score: 90 };
-  return { score: 60 };
-}
-
 function preferenceDim(me: CompatProfile, them: CompatProfile): DimResult {
   const sideFit = (wants: string[] | null | undefined, candidate: CompatProfile): number | null => {
     const tags = Array.isArray(wants) ? wants.map(norm) : [];
@@ -236,14 +195,11 @@ function preferenceDim(me: CompatProfile, them: CompatProfile): DimResult {
 }
 
 const DIMENSIONS: Array<{ weight: number; calc: (me: CompatProfile, them: CompatProfile) => DimResult }> = [
-  { weight: 18, calc: preferenceDim },
-  { weight: 18, calc: lifestyleDim },
-  { weight: 17, calc: culturalDim },
-  { weight: 14, calc: educationDim },
-  { weight: 13, calc: ageDim },
-  { weight: 10, calc: locationDim },
-  { weight: 6, calc: familyDim },
-  { weight: 4, calc: maritalDim },
+  { weight: 24, calc: preferenceDim },
+  { weight: 24, calc: lifestyleDim },
+  { weight: 19, calc: educationDim },
+  { weight: 18, calc: ageDim },
+  { weight: 15, calc: locationDim },
 ];
 
 /**

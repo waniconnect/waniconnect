@@ -63,7 +63,6 @@ export function isAlwaysDesktopAllowedPath(path: string): boolean {
     || normalized === '/auth/staff/login'
     || normalized === '/auth/community/login'
     || normalized === '/auth/staff/create'
-    || normalized === '/auth/turnstile/config'
   ) {
     return true;
   }

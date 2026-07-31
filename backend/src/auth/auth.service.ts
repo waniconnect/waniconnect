@@ -789,7 +789,7 @@ export class AuthService {
 			throw new BadRequestException('phone or email is required');
 		}
 
-		// Dual-channel signup: one request (and one captcha) sends both OTPs.
+		// Dual-channel signup: one request sends both OTPs.
 		if (dto.phone && dto.email) {
 			const emailResult = await this.sendSingleChannelOtp({
 				email: dto.email,

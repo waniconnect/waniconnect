@@ -26,7 +26,6 @@ import {
   FlowField, FlowScreen, OtpBoxes, flowInputCls, flowPhoneCodeTriggerCls, flowPhoneCodeWrapperCls,
 } from './signup/SignupFlowShell';
 import { formatWhatsAppOtpError } from '../utils/whatsappOtpErrors';
-import { useTurnstileCaptcha } from './TurnstileWidget';
 
 const phoneCountryCodes = getPhoneCountryCodes();
 
@@ -82,7 +81,6 @@ export function ForgotPasswordScreen() {
   const [showConfirmPwd, setShowConfirmPwd] = useState(false);
   const [loading, setLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
-  const captcha = useTurnstileCaptcha();
 
   const letterCount = (identifier.match(/[a-z]/gi) || []).length;
   const numericInput = identifier.trim() !== ''
@@ -153,12 +151,6 @@ export function ForgotPasswordScreen() {
       return;
     }
 
-    const captchaCheck = captcha.takeTokenOrError();
-    if (!captchaCheck.ok) {
-      showAuthError(captchaCheck.message);
-      return;
-    }
-
     setLoading(true);
     setStatusMessage(
       channel === 'whatsapp'
@@ -166,11 +158,7 @@ export function ForgotPasswordScreen() {
         : 'Sending a password reset OTP to your email.',
     );
     try {
-      const result = await forgotPassword(normalizedIdentifier, {
-        ...recoveryOptions,
-        ...(captchaCheck.token ? { captchaToken: captchaCheck.token } : {}),
-      });
-      captcha.reset();
+      const result = await forgotPassword(normalizedIdentifier, recoveryOptions);
       setOtp('');
       setOtpTimer(30);
       if (!resend) setStep(1);
@@ -194,7 +182,6 @@ export function ForgotPasswordScreen() {
           : 'Enter the code sent to your email.',
       );
     } catch (error) {
-      captcha.reset();
       showAuthError(
         channel === 'whatsapp'
           ? formatWhatsAppOtpError(error, 'Could not send WhatsApp OTP. Please try again.')
@@ -287,7 +274,7 @@ export function ForgotPasswordScreen() {
   };
 
   const nextDisabled = step === 0
-    ? (!validIdentifier || captcha.loading || (captcha.enabled && !captcha.token))
+    ? !validIdentifier
     : step === 1
       ? otp.length !== 6
       : step === 2
@@ -449,8 +436,6 @@ export function ForgotPasswordScreen() {
             We’ll send a reset code to this email.
           </p>
         )}
-
-        {captcha.enabled && (step === 0 || (step === 1 && otpTimer === 0)) && captcha.widget}
 
         {step === 1 && (
           <>

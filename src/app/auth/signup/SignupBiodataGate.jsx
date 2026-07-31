@@ -444,7 +444,7 @@ export function SignupBiodataGate({
           </div>
         ) : (
           <>
-            <button
+            {/* <button
               type="button"
               onClick={() => aadhaarInputRef.current?.click()}
               className="flex min-h-44 w-full flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#D7C6BA] bg-white px-6 text-center transition-colors hover:border-[#6B1428]"
@@ -456,7 +456,7 @@ export function SignupBiodataGate({
                 {aadhaarFile ? aadhaarFile.name : 'Upload masked Aadhaar'}
               </span>
               <span className="mt-1 text-[13px] text-[#6B5344]">PDF, JPG or PNG · under 10 MB</span>
-            </button>
+            </button> */}
             <input
               ref={aadhaarInputRef}
               type="file"
