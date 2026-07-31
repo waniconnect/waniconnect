@@ -4,9 +4,9 @@ export function getEffectiveCreatorRelation(data = {}) {
   if (data.profileFor === 'Son' || data.profileFor === 'Daughter') {
     if (data.creatorGender === 'Male') return 'Father';
     if (data.creatorGender === 'Female') return 'Mother';
-    return 'Guardian';
+    return '';
   }
-  if (data.profileFor === 'Brother' || data.profileFor === 'Sister') return 'Guardian';
+  if (data.profileFor === 'Brother' || data.profileFor === 'Sister') return '';
   // Other (friend/relative): relation was never a dedicated screen — default Friend.
   if (data.profileFor === 'Other') return 'Friend';
   return '';

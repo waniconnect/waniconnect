@@ -1,5 +1,5 @@
 ﻿import { useState, useRef, useEffect, useMemo, useId } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useLocation } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   ChevronRight, X, Lock, Briefcase, Sparkles, MapPin,
@@ -30,6 +30,7 @@ import { buildProfileNavState } from '../profile/profileMatchQueue';
 import { resendMyInvite } from '../../services/inviteService';
 import toast from 'react-hot-toast';
 import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
+import { navigateAppTab } from '../common/navigateAppTab';
 
 const brandMaroon = '#6B1428';
 const brandMaroonLight = '#8B2540';
@@ -255,6 +256,7 @@ function DiamondRingMark({ className = 'w-6 h-6', animate = true, size = 24 }) {
 
 export function HomeScreen() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { t } = useTranslation();
   const { user, logout, profileId } = useAuthContext();
   const [showLogout, setShowLogout] = useState(false);
@@ -283,6 +285,7 @@ export function HomeScreen() {
           profileId: targetProfileId,
           matchQueue: queueList,
           matchQueueSource: source,
+          returnTo: '/home',
         }),
       },
     );
@@ -912,7 +915,7 @@ export function HomeScreen() {
             className="px-4 h-14 flex items-center justify-between gap-3 box-border"
             style={{ marginTop: 'env(safe-area-inset-top, 0px)' }}
           >
-            <BrandNavLockup onClick={() => navigate('/home')} />
+            <BrandNavLockup onClick={() => navigateAppTab(navigate, '/home', { pathname: location.pathname })} />
             <div className={HEADER_ACTIONS_CLASS}>
               <LanguageToggle />
               <NotificationsPopup />
@@ -1081,7 +1084,7 @@ export function HomeScreen() {
                 </h2>
                                 <button
                                   type="button"
-                  onClick={() => navigate('/search')}
+                  onClick={() => navigateAppTab(navigate, '/search', { pathname: location.pathname })}
                   className={`text-sm font-semibold inline-flex items-center gap-0.5 ${textBrand}`}
                 >
                   {t('home.discoverMore', { defaultValue: 'Discover' })}
@@ -1097,7 +1100,7 @@ export function HomeScreen() {
                   <p className={`text-sm font-medium ${textHeading}`}>{t('home.noMatches')}</p>
                   <button
                     type="button"
-                    onClick={() => navigate('/search')}
+                    onClick={() => navigateAppTab(navigate, '/search', { pathname: location.pathname })}
                     className={`mt-3 text-sm font-semibold ${textBrand}`}
                   >
                     {t('home.discoverMore', { defaultValue: 'Discover people' })}

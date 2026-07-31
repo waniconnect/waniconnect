@@ -11,9 +11,9 @@ import {
 } from './SignupFlowShell';
 
 describe('getAccountScreens', () => {
-  it('gives Self name → gender → birthday → contact → codes → password', () => {
+  it('gives Self name → gender → birthday → height → marital → contact → codes → password', () => {
     expect(getAccountScreens('Self', 'creator')).toEqual([
-      'identity', 'gender', 'dob', 'contact', 'verify', 'password',
+      'identity', 'gender', 'dob', 'height', 'maritalStatus', 'contact', 'verify', 'password',
     ]);
   });
 
@@ -127,12 +127,12 @@ describe('getPairedNameLabels', () => {
 
 describe('getCreatorRelationQuickOptions', () => {
   it('offers parent options for Son and Daughter', () => {
-    expect(getCreatorRelationQuickOptions('Daughter')).toEqual(['Father', 'Mother', 'Guardian']);
-    expect(getCreatorRelationQuickOptions('Son')).toEqual(['Father', 'Mother', 'Guardian']);
+    expect(getCreatorRelationQuickOptions('Daughter')).toEqual(['Father', 'Mother']);
+    expect(getCreatorRelationQuickOptions('Son')).toEqual(['Father', 'Mother']);
   });
 
   it('offers sibling options for Brother and Sister', () => {
-    expect(getCreatorRelationQuickOptions('Brother')).toEqual(['Brother', 'Sister', 'Guardian']);
+    expect(getCreatorRelationQuickOptions('Brother')).toEqual(['Brother', 'Sister']);
   });
 
   it('returns null for Self and Other so the full picker stays elsewhere', () => {
@@ -234,6 +234,27 @@ describe('getAccountScreenCopy', () => {
       expect(copy.title).not.toMatch(/candidate/i);
       expect(copy.title.length).toBeGreaterThan(0);
     }
+  });
+
+  it('uses When\'s your birthday for Self and creator-filled candidate DOB', () => {
+    expect(getAccountScreenCopy('dob', { profileFor: 'Self', phase: 'creator' }).title)
+      .toBe("When's your birthday?");
+    expect(getAccountScreenCopy('dob', { profileFor: 'Son', phase: 'candidate' }).title)
+      .toBe("When's your birthday?");
+    expect(getAccountScreenCopy('dob', { profileFor: 'Other', profileForOther: 'Cousin', phase: 'candidate' }).title)
+      .toBe("When's your birthday?");
+  });
+
+  it('asks Self for height and marital status with first-person copy', () => {
+    expect(getAccountScreenCopy('height', { profileFor: 'Self', phase: 'creator' }).title)
+      .toBe('What is your height?');
+    expect(getAccountScreenCopy('maritalStatus', { profileFor: 'Self', phase: 'creator' }).title)
+      .toBe("What's your marital status?");
+  });
+
+  it('keeps creator candidate screens without height or marital status', () => {
+    expect(getAccountScreens('Son', 'creator')).not.toContain('height');
+    expect(getAccountScreens('Son', 'candidate')).not.toContain('maritalStatus');
   });
 
   it('always returns a title for an unknown screen rather than throwing', () => {

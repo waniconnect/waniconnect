@@ -10,10 +10,15 @@ export function normalizeCreatorSignupLang(lang) {
   return lang === 'mr' ? 'mr' : 'en';
 }
 
-/** Self signup is always English. Profile-for screen may preview Marathi before a choice. */
-export function effectiveCreatorSignupLang({ profileFor, lang, onProfileForScreen = false }) {
+/** Self signup is always English. Language / profile-for screens may preview Marathi. */
+export function effectiveCreatorSignupLang({
+  profileFor,
+  lang,
+  onProfileForScreen = false,
+  onLangScreen = false,
+}) {
   const normalized = normalizeCreatorSignupLang(lang);
-  if (onProfileForScreen) return normalized;
+  if (onLangScreen || onProfileForScreen) return normalized;
   if (!profileFor || profileFor === 'Self') return 'en';
   return normalized;
 }
@@ -108,9 +113,9 @@ export const PROFILE_FOR_SCREEN = {
   en: {
     stepLabel: 'Account · getting started',
     titleEyebrow: 'Account',
-    intentTitle: 'Who is this profile for?',
+    intentTitle: 'Who are you creating this profile for?',
     intentSubtitle: 'Yourself, or your son, daughter, or someone you know.',
-    relationTitle: 'Who are you creating this for?',
+    relationTitle: 'Who are you creating this profile for?',
     relationSubtitle: 'You will create the account with YOUR email and WhatsApp. Next we’ll ask for your son’s or daughter’s details for the matrimony profile. They get their own login later.',
     otherRelationLabel: 'Your relation to the candidate',
     otherRelationPlaceholder: 'e.g. Cousin, Neighbour, Friend',
@@ -137,12 +142,39 @@ export const PROFILE_FOR_SCREEN = {
   },
 };
 
+/** First signup screen — pick English or Marathi before profile-for. */
+export const SIGNUP_LANG_SCREEN = {
+  en: {
+    stepLabel: 'Account · getting started',
+    titleEyebrow: 'Account',
+    title: 'Choose your app language',
+    subtitle: 'Your app will be displayed in this language.',
+    skipLabel: 'Have an account? Sign in',
+    continueLabel: 'Continue',
+    options: [
+      { value: 'en', glyph: 'E', label: 'English' },
+      { value: 'mr', glyph: 'म', label: 'मराठी' },
+    ],
+  },
+  mr: {
+    stepLabel: 'खाते · सुरुवात',
+    titleEyebrow: 'खाते',
+    title: 'Choose your app language',
+    subtitle: 'अ‍ॅप या भाषेत दिसेल.',
+    skipLabel: 'आधीच खाते आहे? साइन इन',
+    continueLabel: 'पुढे जा',
+    options: [
+      { value: 'en', glyph: 'E', label: 'English' },
+      { value: 'mr', glyph: 'म', label: 'मराठी' },
+    ],
+  },
+};
+
 export const RELATION_QUICK = {
   en: {
     label: 'I am the',
     Father: 'Father',
     Mother: 'Mother',
-    Guardian: 'Guardian',
     Brother: 'Brother',
     Sister: 'Sister',
   },
@@ -150,7 +182,6 @@ export const RELATION_QUICK = {
     label: 'मी आहे',
     Father: 'वडील',
     Mother: 'आई',
-    Guardian: 'गार्डियन',
     Brother: 'भाऊ',
     Sister: 'बहीण',
   },

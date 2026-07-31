@@ -9,37 +9,56 @@ import examples from 'libphonenumber-js/mobile/examples';
 
 let phoneCodesCache = null;
 
-const POPULAR_CODES = ['91', '1', '44', '971', '61', '65', '49', '33', '81', '974', '966'];
+/** Preferred country ISO when several share a calling code (shown first / default flag). */
+const PREFERRED_ISO_BY_CODE = {
+  1: 'US',
+  7: 'RU',
+  44: 'GB',
+};
+
+const POPULAR_ISOS = ['IN', 'US', 'CA', 'GB', 'AE', 'AU', 'SG', 'DE', 'FR', 'JP', 'QA', 'SA'];
 
 export function normalizeCountryCodeDigits(code) {
   const digits = String(code || '91').replace(/\D/g, '');
   return digits || '91';
 }
 
+/**
+ * One row per country (screenshot-style picker).
+ * Multiple countries may share the same calling code (e.g. US / CA → 1).
+ */
 export function getPhoneCountryCodes() {
   if (phoneCodesCache) return phoneCodesCache;
 
-  const byCode = new Map();
+  const rows = [];
   for (const c of Country.getAllCountries()) {
-    if (!c.phonecode) continue;
+    if (!c.phonecode || !c.isoCode) continue;
     const code = normalizeCountryCodeDigits(c.phonecode);
-    const existing = byCode.get(code);
-    if (!existing) {
-      byCode.set(code, { code, label: `+${code}`, names: [c.name] });
-    } else if (!existing.names.includes(c.name)) {
-      existing.names.push(c.name);
+    rows.push({
+      code,
+      iso: c.isoCode,
+      name: c.name,
+      flag: c.flag || '',
+      label: `+${code}`,
+      names: [c.name],
+      searchText: `+${code} ${code} ${c.name} ${c.isoCode}`.toLowerCase(),
+    });
+  }
+
+  rows.sort((a, b) => {
+    if (a.code !== b.code) return Number(a.code) - Number(b.code);
+    const preferred = PREFERRED_ISO_BY_CODE[a.code];
+    if (preferred) {
+      if (a.iso === preferred) return -1;
+      if (b.iso === preferred) return 1;
     }
-  }
+    return a.name.localeCompare(b.name);
+  });
 
-  for (const entry of byCode.values()) {
-    entry.searchText = `+${entry.code} ${entry.code} ${entry.names.join(' ')}`.toLowerCase();
-  }
-
-  const all = [...byCode.values()].sort((a, b) => Number(a.code) - Number(b.code));
-  const popular = POPULAR_CODES
-    .map((pc) => all.find((item) => item.code === pc))
+  const popular = POPULAR_ISOS
+    .map((iso) => rows.find((item) => item.iso === iso))
     .filter(Boolean);
-  const rest = all.filter((item) => !popular.some((p) => p.code === item.code));
+  const rest = rows.filter((item) => !popular.some((p) => p.iso === item.iso));
   phoneCodesCache = [...popular, ...rest];
   return phoneCodesCache;
 }
@@ -112,8 +131,7 @@ export function parseStoredPhone(stored, defaultCode = '91') {
     return { countryCode: normalizeCountryCodeDigits(defaultCode), national: '' };
   }
 
-  const codes = getPhoneCountryCodes()
-    .map((c) => c.code)
+  const codes = [...new Set(getPhoneCountryCodes().map((c) => c.code))]
     .sort((a, b) => b.length - a.length);
 
   for (const code of codes) {

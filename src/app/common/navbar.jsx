@@ -6,6 +6,7 @@ import { DarkModeToggle } from '../components/DarkModeToggle';
 import { NotificationsPopup } from '../components/NotificationsPopup';
 import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
 import { getMobileTabBarForRole, isMobileNavActive } from './navConfig';
+import { navigateAppTab } from './navigateAppTab';
 import { DiscoverTabIcon, DISCOVER_IG_LABEL_CLASS } from './DiscoverTabIcon';
 
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
@@ -302,7 +303,7 @@ export function AppNavbar() {
       >
         {tabs.map((item) => {
           const active = isMobileNavActive(location.pathname, item.path);
-          const onClick = () => navigate(item.path);
+          const onClick = () => navigateAppTab(navigate, item.path, { pathname: location.pathname });
 
           if (item.profileTab) {
             return (

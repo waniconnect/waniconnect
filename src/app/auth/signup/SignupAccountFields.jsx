@@ -3,7 +3,7 @@ import { Check, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { PhoneCodeSelect } from '../../components/PhoneInput';
 import { getPhoneCountryCodes, normalizeCountryCodeDigits, normalizePhoneDigits, getWhatsAppFormatHint } from '../../utils/phoneData';
 import {
-  DobFields, FlowField, FlowOptionCard, OtpBoxes, PersonSection, flowInputCls, flowInputErrorCls,
+  DobFields, HeightFields, FlowField, FlowOptionCard, OtpBoxes, PersonSection, flowInputCls, flowInputErrorCls,
   flowPhoneCodeTriggerCls, flowPhoneCodeWrapperCls, flowPhoneCodeErrorCls,
   getCreatorRelationQuickOptions, candidateLabel, capitalise,
 } from './SignupFlowShell';
@@ -15,7 +15,7 @@ import {
   theirNameLabel,
   yourNameLabel,
 } from './signupCreatorI18n';
-import { GENDER_OPTIONS } from '../../../config/constants';
+import { GENDER_OPTIONS, MARITAL_STATUS_OPTIONS } from '../../../config/constants';
 
 const RESEND_COOLDOWN_SECONDS = 30;
 
@@ -110,7 +110,7 @@ function FlowPhoneRow({ countryCode, national, onCountryCodeChange, onNationalCh
   const maxDigits = maxNationalDigits(normalizedCode);
 
   return (
-    <div className="flex items-stretch gap-2.5">
+    <div className="flex items-stretch gap-2.5" data-phone-row>
       <PhoneCodeSelect
         value={normalizedCode}
         options={codes}
@@ -250,7 +250,7 @@ function RelationQuickPick({ profileFor, value, onSelect, error, lang = 'en' }) 
 
   return (
     <FlowField label={ui.label} fieldKey="creatorRelation" error={error}>
-      <div className="grid grid-cols-3 gap-2.5" role="group" aria-invalid={error ? 'true' : undefined}>
+      <div className="grid grid-cols-2 gap-2.5" role="group" aria-invalid={error ? 'true' : undefined}>
         {options.map((opt) => {
           const selected = value === opt;
           return (
@@ -639,6 +639,46 @@ export function AccountScreenFields({
           }}
           onBlur={() => blurField('dob')}
         />
+      </FlowField>
+    );
+  }
+
+  if (screen === 'height') {
+    return (
+      <FlowField fieldKey="height" error={fieldErrors.height}>
+        <HeightFields
+          value={f.height}
+          invalid={Boolean(fieldErrors.height)}
+          onChange={(height) => {
+            clearError('height');
+            set('height', height);
+          }}
+        />
+      </FlowField>
+    );
+  }
+
+  if (screen === 'maritalStatus') {
+    return (
+      <FlowField fieldKey="maritalStatus" error={fieldErrors.maritalStatus}>
+        <div
+          className="space-y-3"
+          role="radiogroup"
+          aria-label="Marital status"
+          aria-invalid={fieldErrors.maritalStatus ? 'true' : undefined}
+        >
+          {MARITAL_STATUS_OPTIONS.map((opt) => (
+            <FlowOptionCard
+              key={opt}
+              title={opt}
+              selected={f.maritalStatus === opt}
+              onSelect={() => {
+                clearError('maritalStatus');
+                set('maritalStatus', opt);
+              }}
+            />
+          ))}
+        </div>
       </FlowField>
     );
   }

@@ -45,6 +45,7 @@ describe('profileMatchQueue', () => {
           { id: 'y', name: 'Y' },
         ],
         matchQueueSource: 'search',
+        returnTo: '/search',
       }),
     ).toEqual({
       profileId: 'x',
@@ -53,6 +54,7 @@ describe('profileMatchQueue', () => {
         { id: 'y', name: 'Y' },
       ],
       matchQueueSource: 'search',
+      returnTo: '/search',
     });
   });
 

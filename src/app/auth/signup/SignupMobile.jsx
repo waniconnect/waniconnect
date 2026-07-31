@@ -9,6 +9,7 @@ import {
   PROFILE_FOR_INTENT,
   PROFILE_FOR_RELATION,
   PROFILE_FOR_SCREEN,
+  SIGNUP_LANG_SCREEN,
   normalizeCreatorSignupLang,
 } from './signupCreatorI18n';
 import { LegalConsentNote } from '../../settings/legalShared';
@@ -124,36 +125,85 @@ export function MobileSignupBrandHeader({ step, profileForPromptOpen }) {
   );
 }
 
-function CreatorLangToggle({ lang, onChange, labels }) {
+function LanguageOptionCard({ glyph, label, selected, onSelect }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E8DDD4] bg-white px-3 py-2.5">
-      <p className="text-[12px] font-semibold text-[#6B5344] min-w-0">{labels.langHint}</p>
-      <div className="flex flex-shrink-0 rounded-xl border border-[#E8DDD4] p-0.5 bg-[#FDF8F3]" role="group" aria-label={labels.langHint}>
-        <button
-          type="button"
-          onClick={() => onChange('en')}
-          className={`min-h-9 px-3 rounded-lg text-[13px] font-semibold transition-all ${
-            lang === 'en' ? 'bg-[#6B1428] text-white shadow-sm' : 'text-[#6B5344]'
-          }`}
-        >
-          {labels.langEn}
-        </button>
-        <button
-          type="button"
-          onClick={() => onChange('mr')}
-          className={`min-h-9 px-3 rounded-lg text-[13px] font-semibold transition-all ${
-            lang === 'mr' ? 'bg-[#6B1428] text-white shadow-sm' : 'text-[#6B5344]'
-          }`}
-          style={lang === 'mr' ? undefined : { fontFamily: "'Noto Serif Devanagari', 'Noto Sans Devanagari', serif" }}
-        >
-          {labels.langMr}
-        </button>
-      </div>
-    </div>
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={onSelect}
+      className={`w-full min-h-[64px] text-left rounded-2xl bg-white border px-4 py-3.5 transition-all active:scale-[0.99] flex items-center gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] focus-visible:ring-offset-2 ${
+        selected
+          ? 'border-[#1A1A1A] shadow-[0_2px_10px_rgba(0,0,0,0.06)]'
+          : 'border-[#E8DDD4] hover:border-[#DACDC1]'
+      }`}
+    >
+      <span
+        className="flex-shrink-0 text-[28px] font-bold leading-none text-[#1A1A1A] w-9 text-center"
+        style={glyph === 'म' ? { fontFamily: "'Noto Serif Devanagari', 'Noto Sans Devanagari', serif" } : undefined}
+        aria-hidden
+      >
+        {glyph}
+      </span>
+      <span
+        className="flex-1 min-w-0 text-[17px] font-medium text-[#1A1A1A]"
+        style={label === 'मराठी' ? { fontFamily: "'Noto Serif Devanagari', 'Noto Sans Devanagari', serif" } : undefined}
+      >
+        {label}
+      </span>
+      <span
+        className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center border-2 transition-all ${
+          selected ? 'border-[#1A1A1A] bg-[#1A1A1A]' : 'border-transparent bg-transparent'
+        }`}
+        aria-hidden
+      >
+        {selected ? <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} /> : null}
+      </span>
+    </button>
   );
 }
 
-/** First screen of signup on both PWA and desktop. */
+/** First signup screen — English / Marathi, before profile-for. */
+export function SignupLangScreen({
+  lang = 'en',
+  onLangChange,
+  onConfirm,
+  onSignIn,
+  progress = 2,
+}) {
+  const resolvedLang = normalizeCreatorSignupLang(lang);
+  const copy = SIGNUP_LANG_SCREEN[resolvedLang] || SIGNUP_LANG_SCREEN.en;
+
+  return (
+    <FlowScreen
+      progress={progress}
+      stepLabel={copy.stepLabel}
+      titleEyebrow={copy.titleEyebrow}
+      title={copy.title}
+      subtitle={copy.subtitle}
+      onNext={onConfirm}
+      nextDisabled={!resolvedLang}
+      nextLabel={copy.continueLabel}
+      showBack={false}
+      onSkip={onSignIn}
+      skipLabel={copy.skipLabel}
+    >
+      <div className="space-y-3" role="radiogroup" aria-label={copy.title}>
+        {copy.options.map((opt) => (
+          <LanguageOptionCard
+            key={opt.value}
+            glyph={opt.glyph}
+            label={opt.label}
+            selected={resolvedLang === opt.value}
+            onSelect={() => onLangChange?.(opt.value)}
+          />
+        ))}
+      </div>
+    </FlowScreen>
+  );
+}
+
+/** Second screen of signup — who the profile is for. */
 export function ProfileForScreen({
   profileFor,
   profileForOther,
@@ -162,24 +212,19 @@ export function ProfileForScreen({
   onConfirm,
   canConfirm,
   onSignIn,
+  onBackToLang,
+  /** When true, show son/daughter/… picks; parent owns this for history sync. */
+  relationOpen = false,
+  onRelationOpenChange,
   progress = 3,
   lang = 'en',
-  onLangChange,
 }) {
   const resolvedLang = normalizeCreatorSignupLang(lang);
   const screenCopy = PROFILE_FOR_SCREEN[resolvedLang];
   const intentCopy = PROFILE_FOR_INTENT[resolvedLang];
   const relationMeta = PROFILE_FOR_RELATION[resolvedLang];
-  const [intentStage, setIntentStage] = useState(() => (
-    profileFor && profileFor !== 'Self' ? 'relation' : 'intent'
-  ));
-  const showRelation = intentStage === 'relation';
+  const showRelation = Boolean(relationOpen);
   const relationOptions = PROFILE_FOR_OPTIONS.filter((opt) => opt !== 'Self');
-
-  const handleLangChange = (next) => {
-    const normalized = normalizeCreatorSignupLang(next);
-    onLangChange?.(normalized);
-  };
 
   return (
     <FlowScreen
@@ -191,22 +236,13 @@ export function ProfileForScreen({
       onNext={onConfirm}
       nextDisabled={!canConfirm}
       nextLabel={COMMON_UI[resolvedLang].continue}
-      showBack={showRelation}
-      onBack={showRelation ? () => {
-        setIntentStage('intent');
-        onSelect('');
-      } : undefined}
+      showBack={showRelation || Boolean(onBackToLang)}
+      onBack={onBackToLang}
       onSkip={onSignIn}
       skipLabel={screenCopy.skipLabel}
       contentClassName={showRelation ? '' : 'space-y-3'}
       footerNote={<LegalConsentNote />}
     >
-      <CreatorLangToggle
-        lang={resolvedLang}
-        onChange={handleLangChange}
-        labels={screenCopy}
-      />
-
       {!showRelation && (
         <div className="space-y-3" role="radiogroup" aria-label={screenCopy.intentTitle}>
           <FlowOptionCard
@@ -214,10 +250,8 @@ export function ProfileForScreen({
             description={intentCopy.selfDescription}
             selected={profileFor === 'Self'}
             onSelect={() => {
-              setIntentStage('intent');
+              onRelationOpenChange?.(false);
               onSelect('Self');
-              // Own profile stays English — Marathi is creator-only.
-              onLangChange?.('en');
             }}
           />
           <FlowOptionCard
@@ -225,7 +259,7 @@ export function ProfileForScreen({
             description={intentCopy.otherDescription}
             selected={false}
             onSelect={() => {
-              setIntentStage('relation');
+              onRelationOpenChange?.(true);
               onSelect('');
             }}
           />

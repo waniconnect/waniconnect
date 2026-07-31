@@ -17,7 +17,7 @@ describe('signup field helpers', () => {
       profileFor: 'Daughter',
       creatorGender: 'Female',
     })).toBe('Mother');
-    expect(getEffectiveCreatorRelation({ profileFor: 'Brother' })).toBe('Guardian');
+    expect(getEffectiveCreatorRelation({ profileFor: 'Brother' })).toBe('');
     expect(getEffectiveCreatorRelation({ profileFor: 'Other' })).toBe('Friend');
   });
 

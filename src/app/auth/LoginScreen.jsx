@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Navigate, useNavigate } from 'react-router';
 import toast from 'react-hot-toast';
 import {
   Eye, EyeOff, Heart, Lock, Mail, MessageCircle, Phone, ShieldCheck,
@@ -122,7 +122,7 @@ function IdChannelToggle({ channel, onChange, disabled = false }) {
 
 export function LoginScreen() {
   const navigate = useNavigate();
-  const { login: authLogin } = useAuthContext();
+  const { login: authLogin, isAuthenticated } = useAuthContext();
 
   /** Default: WhatsApp phone. Email is an explicit alternate channel. */
   const [idChannel, setIdChannel] = useState('whatsapp');
@@ -242,7 +242,7 @@ export function LoginScreen() {
     } catch {
       // ignore
     }
-    navigate(next);
+    navigate(next, { replace: true });
   };
 
   const validatePhoneBlur = () => {
@@ -464,6 +464,10 @@ export function LoginScreen() {
 
   const showIdentityForm = loginMode === 'password' || !otpSent;
 
+  if (isAuthenticated) {
+    return <Navigate to="/home" replace />;
+  }
+
   if (!isAllowedMobileAppDevice()) {
     return <MobileAppOnlyScreen variant="sign-in" />;
   }
@@ -516,7 +520,7 @@ export function LoginScreen() {
                 error={fieldErrors.phone}
                 hint={!fieldErrors.phone ? getWhatsAppFormatHint(phoneCountryCode) : undefined}
               >
-                <div className="flex items-stretch gap-2.5">
+                <div className="flex items-stretch gap-2.5" data-phone-row>
                   <PhoneCodeSelect
                     value={phoneCountryCode}
                     options={phoneCountryCodes}

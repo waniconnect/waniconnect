@@ -140,8 +140,6 @@ export function NotificationsScreen() {
     navigate(dest.path, dest.state ? { state: dest.state } : undefined);
   };
 
-  // In-app Back replaces to returnTo (Notifications was opened with replace, so
-  // browser Back is not the product gesture for leaving this screen).
   const goBack = () => {
     navigateBack(navigate, { returnTo: returnToPath, fallback: '/home' });
   };

@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { useAuthContext } from '../../context/AuthContext';
-import { navigateDrillIn, navigateUtility } from '../common/navigateAppTab';
+import { navigateDrillIn } from '../common/navigateAppTab';
 import {
   deleteNotification,
   getMyNotifications,
@@ -174,7 +174,7 @@ export function NotificationsPopup() {
 
   const openFullPage = () => {
     setOpen(false);
-    navigateUtility(navigate, '/notifications', { fromPath: location.pathname });
+    navigateDrillIn(navigate, '/notifications', { fromPath: location.pathname });
   };
 
   const openSettings = () => {
@@ -184,7 +184,7 @@ export function NotificationsPopup() {
 
   const onBellClick = () => {
     if (compact) {
-      navigateUtility(navigate, '/notifications', { fromPath: location.pathname });
+      navigateDrillIn(navigate, '/notifications', { fromPath: location.pathname });
       return;
     }
     setOpen((value) => !value);

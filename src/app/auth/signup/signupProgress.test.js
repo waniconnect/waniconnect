@@ -1,7 +1,11 @@
 import { getSignupStageMeta } from './signupProgress';
 
 describe('getSignupStageMeta', () => {
-  it('labels the first intent screen', () => {
+  it('labels the language and profile-for screens', () => {
+    expect(getSignupStageMeta({ showSignupLangPrompt: true })).toMatchObject({
+      eyebrow: 'Account',
+      stepLabel: 'Account · getting started',
+    });
     expect(getSignupStageMeta({ showProfileForPrompt: true })).toMatchObject({
       eyebrow: 'Account',
       stepLabel: 'Account · getting started',

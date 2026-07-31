@@ -3,6 +3,7 @@
  * Keeps wording consistent across ProfileFor, Account, and biodata gate.
  */
 export function getSignupStageMeta({
+  showSignupLangPrompt,
   showProfileForPrompt,
   step,
   profileFor,
@@ -11,6 +12,14 @@ export function getSignupStageMeta({
   accountScreenCount = 1,
   gateStage,
 }) {
+  if (showSignupLangPrompt) {
+    return {
+      eyebrow: 'Account',
+      stepLabel: 'Account · getting started',
+      remainingHint: 'About 2 minutes remaining after this',
+    };
+  }
+
   if (showProfileForPrompt || (step === 1 && !profileFor)) {
     return {
       eyebrow: 'Account',

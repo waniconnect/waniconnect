@@ -10,6 +10,7 @@ import {
   nameLocativeMr,
   normalizeCreatorSignupLang,
 } from './signupCreatorI18n';
+import { HEIGHTS } from '../../../config/constants';
 
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
 const brandMaroon = '#6B1428';
@@ -28,7 +29,7 @@ export const flowInputErrorCls = 'border-[#DC2626] focus:border-[#DC2626] focus:
 
 /** Country-code trigger — same border/radius/type as flowInputCls; height via parent stretch. */
 export const flowPhoneCodeTriggerCls = [
-  'w-full flex-1 flex items-center justify-center gap-1 px-2.5 rounded-2xl',
+  'w-full flex-1 flex items-center justify-center gap-1.5 px-2 rounded-2xl',
   'border border-[#E8DDD4] bg-white text-base font-semibold leading-none tabular-nums text-[#4A0D1C]',
   'hover:border-[#6B1428] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/12',
   'transition-all touch-manipulation shadow-none',
@@ -68,7 +69,7 @@ export function FlowFormAlert({ message }) {
   );
 }
 
-export const flowPhoneCodeWrapperCls = 'relative w-[96px] flex-shrink-0 self-stretch flex';
+export const flowPhoneCodeWrapperCls = 'relative w-[112px] flex-shrink-0 self-stretch flex';
 
 /** Plain-language explainer of the creator / candidate model on the signup brand panel. */
 const SIGNUP_BRAND_HIGHLIGHTS = [
@@ -91,7 +92,7 @@ const SIGNUP_BRAND_HIGHLIGHTS = [
 
 /**
  * Ordered sub-screens for signup Step 1.
- * Self (own profile): name → gender → DOB → contact → OTP → password.
+ * Self (own profile): name → gender → DOB → height → marital → contact → OTP → password.
  * Non-Self collects both names once on the creator pass, then skips identity
  * on the candidate pass. Only the person creating the account is verified;
  * an invited candidate verifies their own contact details when accepting.
@@ -100,7 +101,9 @@ const SIGNUP_BRAND_HIGHLIGHTS = [
  * only Other asks gender explicitly.
  */
 export function getAccountScreens(profileFor, phase) {
-  if (profileFor === 'Self') return ['identity', 'gender', 'dob', 'contact', 'verify', 'password'];
+  if (profileFor === 'Self') {
+    return ['identity', 'gender', 'dob', 'height', 'maritalStatus', 'contact', 'verify', 'password'];
+  }
   if (phase === 'creator') return ['identity', 'contact', 'verify', 'password'];
   if (profileFor === 'Other') return ['contact', 'gender', 'dob'];
   return ['contact', 'dob'];
@@ -210,10 +213,10 @@ export function getPairedNameLabels(profileFor, profileForOther, creatorRelation
 /** Quick relation choices shown above the paired name fields. */
 export function getCreatorRelationQuickOptions(profileFor) {
   if (profileFor === 'Son' || profileFor === 'Daughter') {
-    return ['Father', 'Mother', 'Guardian'];
+    return ['Father', 'Mother'];
   }
   if (profileFor === 'Brother' || profileFor === 'Sister') {
-    return ['Brother', 'Sister', 'Guardian'];
+    return ['Brother', 'Sister'];
   }
   return null;
 }
@@ -357,7 +360,7 @@ function getAccountScreenCopyMr(screen, ctx) {
 
   if (screen === 'dob') {
     return {
-      title: `${whose} जन्मदिनांक कोणती?`,
+      title: 'तुमचा जन्मदिन केव्हा आहे?',
       subtitle: '',
       footnote: '',
       guide: {
@@ -591,7 +594,7 @@ export function getAccountScreenCopy(screen, {
         guide: null,
       }
       : {
-        title: `When is ${whose} birthday?`,
+        title: "When's your birthday?",
         subtitle: '',
         footnote: '',
         guide: {
@@ -601,9 +604,27 @@ export function getAccountScreenCopy(screen, {
       };
   }
 
+  if (screen === 'height') {
+    return {
+      title: 'What is your height?',
+      subtitle: 'Shown on your profile for better matching.',
+      footnote: '',
+      guide: null,
+    };
+  }
+
+  if (screen === 'maritalStatus') {
+    return {
+      title: "What's your marital status?",
+      subtitle: 'Helps families find the right matches.',
+      footnote: '',
+      guide: null,
+    };
+  }
+
   if (screen === 'profileFor') {
     return {
-      title: 'Who is this profile for?',
+      title: 'Who are you creating this profile for?',
       subtitle: 'Yourself, or your son, daughter, or someone you know.',
       footnote: '',
       guide: null,
@@ -965,15 +986,15 @@ export function FlowScreen({
         <div className={`flex flex-col h-full w-full min-h-0 ${isSignIn ? 'lg:max-w-[600px]' : 'lg:max-w-[720px]'}`}>
           {/* Mobile / PWA header */}
           <div className="px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 flex-shrink-0 lg:hidden">
-            <div className="flex items-center gap-2 min-h-[48px]">
+            <div className="flex items-center gap-3 min-h-[52px]">
               {showBack && onBack ? (
                 <button
                   type="button"
                   onClick={onBack}
                   aria-label="Go back"
-                  className="-ml-2 p-2 rounded-full hover:bg-black/[0.04] active:bg-black/[0.06] transition-colors flex-shrink-0"
+                  className="-ml-1 h-11 w-11 rounded-full border border-[#DACDC1] bg-white flex items-center justify-center text-[#1A1A1A] shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:border-[#6B1428]/35 hover:bg-[#FFF9F5] active:scale-95 transition-all flex-shrink-0"
                 >
-                  <ChevronLeft className="w-6 h-6" style={{ color: brandInk }} />
+                  <ChevronLeft className="w-7 h-7" strokeWidth={2.5} aria-hidden />
                 </button>
               ) : (
                 <span className="w-1" aria-hidden />
@@ -987,15 +1008,15 @@ export function FlowScreen({
           {/* Desktop content chrome — signup only */}
           {!isSignIn && (
             <div className="hidden lg:flex flex-shrink-0 items-center justify-between gap-4 px-10 xl:px-12 pt-8 pb-2">
-              <div className="flex items-center gap-2 min-w-0">
+              <div className="flex items-center gap-3 min-w-0">
                 {showBack && onBack ? (
                   <button
                     type="button"
                     onClick={onBack}
                     aria-label="Go back"
-                    className="-ml-2 p-2 rounded-full hover:bg-black/[0.04] transition-colors flex-shrink-0"
+                    className="-ml-1 h-11 w-11 rounded-full border border-[#DACDC1] bg-white flex items-center justify-center text-[#1A1A1A] shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:border-[#6B1428]/35 hover:bg-[#FFF9F5] active:scale-95 transition-all flex-shrink-0"
                   >
-                    <ChevronLeft className="w-6 h-6" style={{ color: brandInk }} />
+                    <ChevronLeft className="w-7 h-7" strokeWidth={2.5} aria-hidden />
                   </button>
                 ) : null}
                 {stepLabel ? (
@@ -1019,9 +1040,9 @@ export function FlowScreen({
                   type="button"
                   onClick={onBack}
                   aria-label="Go back"
-                  className="-ml-2 p-2 rounded-full hover:bg-black/[0.04] transition-colors"
+                  className="-ml-1 h-11 w-11 rounded-full border border-[#DACDC1] bg-white flex items-center justify-center text-[#1A1A1A] shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:border-[#6B1428]/35 hover:bg-[#FFF9F5] active:scale-95 transition-all"
                 >
-                  <ChevronLeft className="w-6 h-6" style={{ color: brandInk }} />
+                  <ChevronLeft className="w-7 h-7" strokeWidth={2.5} aria-hidden />
                 </button>
               ) : (
                 <div className="h-2" aria-hidden />
@@ -1292,75 +1313,417 @@ export function partsToIso({ day, month, year }) {
   return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
-/** Bumble-style DD / MM / YYYY birthday entry that emits an ISO date. */
-export function DobFields({ value, onChange, invalid = false, onBlur }) {
-  const [parts, setParts] = useState(() => splitIso(value));
-  const emittedRef = useRef(value || '');
-  const monthRef = useRef(null);
-  const yearRef = useRef(null);
+const DOB_MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DOB_WHEEL_ITEM_H = 48;
+const DOB_WHEEL_VISIBLE = 5;
+
+function daysInMonth(month, year) {
+  const m = Number(month);
+  const y = Number(year);
+  if (!m || !y) return 31;
+  return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+
+function defaultDobParts() {
+  const now = new Date();
+  const year = String(now.getFullYear() - 25);
+  return { day: '01', month: '01', year };
+}
+
+function buildYearOptions() {
+  const maxYear = new Date().getFullYear() - 18;
+  const minYear = maxYear - 72;
+  const years = [];
+  for (let y = minYear; y <= maxYear; y += 1) years.push(String(y));
+  return years;
+}
+
+/** One scroll-snap column for the birthday wheel picker. */
+function DobWheelColumn({
+  options,
+  value,
+  onChange,
+  ariaLabel,
+  formatLabel = (opt) => opt,
+}) {
+  const listRef = useRef(null);
+  const settleTimer = useRef(null);
+  const suppressScroll = useRef(false);
+  const valueIndex = Math.max(0, options.indexOf(value));
+  const [activeIndex, setActiveIndex] = useState(valueIndex);
+
+  const scrollToIndex = (index, behavior = 'auto') => {
+    const el = listRef.current;
+    if (!el) return;
+    suppressScroll.current = true;
+    el.scrollTo({ top: index * DOB_WHEEL_ITEM_H, behavior });
+    setActiveIndex(index);
+    window.setTimeout(() => {
+      suppressScroll.current = false;
+    }, behavior === 'smooth' ? 180 : 40);
+  };
 
   useEffect(() => {
-    if ((value || '') !== emittedRef.current) {
-      setParts(splitIso(value));
-      emittedRef.current = value || '';
+    setActiveIndex(valueIndex);
+    scrollToIndex(valueIndex, 'auto');
+    // Only re-sync when the selected value or option list length changes.
+  }, [value, options.length]);
+
+  const commitFromScroll = () => {
+    const el = listRef.current;
+    if (!el || !options.length) return;
+    const index = Math.max(0, Math.min(options.length - 1, Math.round(el.scrollTop / DOB_WHEEL_ITEM_H)));
+    setActiveIndex(index);
+    scrollToIndex(index, 'smooth');
+    const next = options[index];
+    if (next != null && next !== value) onChange(next);
+  };
+
+  const handleScroll = () => {
+    if (suppressScroll.current) return;
+    const el = listRef.current;
+    if (el) {
+      const index = Math.max(0, Math.min(options.length - 1, Math.round(el.scrollTop / DOB_WHEEL_ITEM_H)));
+      setActiveIndex(index);
+    }
+    if (settleTimer.current) window.clearTimeout(settleTimer.current);
+    settleTimer.current = window.setTimeout(commitFromScroll, 90);
+  };
+
+  useEffect(() => () => {
+    if (settleTimer.current) window.clearTimeout(settleTimer.current);
+  }, []);
+
+  const padY = DOB_WHEEL_ITEM_H * Math.floor(DOB_WHEEL_VISIBLE / 2);
+
+  return (
+    <div
+      className="relative flex-1 min-w-0 h-full"
+      role="listbox"
+      aria-label={ariaLabel}
+      aria-activedescendant={`${ariaLabel}-${options[activeIndex] || value}`}
+    >
+      <div
+        ref={listRef}
+        onScroll={handleScroll}
+        className="h-full overflow-y-auto overscroll-contain snap-y snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+        style={{
+          paddingTop: padY,
+          paddingBottom: padY,
+          WebkitOverflowScrolling: 'touch',
+        }}
+      >
+        {options.map((opt, index) => {
+          const selected = index === activeIndex;
+          return (
+            <button
+              key={opt}
+              id={`${ariaLabel}-${opt}`}
+              type="button"
+              role="option"
+              aria-selected={selected}
+              onClick={() => {
+                onChange(opt);
+                scrollToIndex(index, 'smooth');
+              }}
+              className={`w-full snap-center flex items-center justify-center transition-colors ${
+                selected
+                  ? 'text-[#1A1A1A] font-bold'
+                  : 'text-[#C4B5A8] font-medium'
+              }`}
+              style={{ height: DOB_WHEEL_ITEM_H, fontSize: selected ? 22 : 18 }}
+            >
+              {formatLabel(opt)}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Wheel-style Month / Day / Year birthday picker (reference signup screenshot).
+ * Always holds a valid calendar date and emits ISO `YYYY-MM-DD`.
+ */
+export function DobFields({ value, onChange, invalid = false, onBlur }) {
+  const yearOptions = buildYearOptions();
+  const initial = splitIso(value);
+  const seeded = initial.year
+    ? initial
+    : defaultDobParts();
+
+  const [parts, setParts] = useState(() => {
+    const maxDay = daysInMonth(seeded.month || '01', seeded.year || yearOptions[0]);
+    const dayNum = Math.min(Number(seeded.day) || 1, maxDay);
+    return {
+      day: String(dayNum).padStart(2, '0'),
+      month: String(Number(seeded.month) || 1).padStart(2, '0'),
+      year: seeded.year && yearOptions.includes(seeded.year)
+        ? seeded.year
+        : yearOptions[Math.floor(yearOptions.length / 2)],
+    };
+  });
+  const partsRef = useRef(parts);
+  const emittedRef = useRef('');
+  partsRef.current = parts;
+
+  const dayOptions = Array.from(
+    { length: daysInMonth(parts.month, parts.year) },
+    (_, i) => String(i + 1).padStart(2, '0'),
+  );
+  const monthOptions = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
+
+  const emitPatch = (patch) => {
+    const next = { ...partsRef.current, ...patch };
+    const maxDay = daysInMonth(next.month, next.year);
+    const clamped = {
+      ...next,
+      day: String(Math.min(Number(next.day) || 1, maxDay)).padStart(2, '0'),
+      month: String(Number(next.month) || 1).padStart(2, '0'),
+    };
+    partsRef.current = clamped;
+    setParts(clamped);
+    const iso = partsToIso(clamped);
+    if (iso && iso !== emittedRef.current) {
+      emittedRef.current = iso;
+      onChange(iso);
+    }
+  };
+
+  useEffect(() => {
+    const iso = partsToIso(partsRef.current);
+    if (iso && !value) {
+      emittedRef.current = iso;
+      onChange(iso);
+    }
+    // Seed empty parent value once on mount.
+  }, []);
+
+  useEffect(() => {
+    if (!value || value === emittedRef.current) return;
+    const next = splitIso(value);
+    if (!next.year) return;
+    emittedRef.current = value;
+    const clamped = {
+      day: next.day,
+      month: next.month,
+      year: next.year,
+    };
+    partsRef.current = clamped;
+    setParts(clamped);
+  }, [value]);
+
+  const wheelH = DOB_WHEEL_ITEM_H * DOB_WHEEL_VISIBLE;
+
+  return (
+    <div
+      className={`relative select-none ${invalid ? 'ring-2 ring-[#DC2626]/30 rounded-2xl' : ''}`}
+      onBlur={onBlur}
+    >
+      {/* Selection band behind the center row */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-0 right-0 z-0 rounded-xl bg-[#1A1A1A]/[0.04]"
+        style={{
+          top: DOB_WHEEL_ITEM_H * Math.floor(DOB_WHEEL_VISIBLE / 2),
+          height: DOB_WHEEL_ITEM_H,
+        }}
+      />
+      {/* Soft fade masks */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-14 bg-gradient-to-b from-[#FDF8F3] to-transparent"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-14 bg-gradient-to-t from-[#FDF8F3] to-transparent"
+      />
+
+      <div className="relative z-[1] flex gap-1" style={{ height: wheelH }}>
+        <DobWheelColumn
+          ariaLabel="Month"
+          options={monthOptions}
+          value={parts.month}
+          formatLabel={(m) => DOB_MONTH_LABELS[Number(m) - 1] || m}
+          onChange={(month) => emitPatch({ month })}
+        />
+        <DobWheelColumn
+          ariaLabel="Day"
+          options={dayOptions}
+          value={parts.day}
+          formatLabel={(d) => String(Number(d))}
+          onChange={(day) => emitPatch({ day })}
+        />
+        <DobWheelColumn
+          ariaLabel="Year"
+          options={yearOptions}
+          value={parts.year}
+          onChange={(year) => emitPatch({ year })}
+        />
+      </div>
+    </div>
+  );
+}
+
+const HEIGHT_WHEEL_ITEM_H = 52;
+const HEIGHT_WHEEL_VISIBLE = 5;
+
+/** Parse stored height like `5'7"` → total inches. */
+export function heightToInches(height) {
+  const match = /^(\d+)\s*'\s*(\d+)\s*"?$/.exec(String(height || '').trim());
+  if (!match) return null;
+  return Number(match[1]) * 12 + Number(match[2]);
+}
+
+/** Display label matching the reference: `5' 7" (1.70 mts)`. */
+export function formatHeightWheelLabel(height) {
+  const inches = heightToInches(height);
+  if (inches == null) return String(height || '');
+  const feet = Math.floor(inches / 12);
+  const inch = inches % 12;
+  const meters = (inches * 0.0254).toFixed(2);
+  return `${feet}' ${inch}" (${meters} mts)`;
+}
+
+/**
+ * Single-column height wheel for Self signup (screenshot reference).
+ * Emits the canonical HEIGHTS value (e.g. `5'7"`).
+ */
+export function HeightFields({ value, onChange, invalid = false }) {
+  const options = HEIGHTS;
+  const defaultValue = options.includes("5'7\"") ? "5'7\"" : options[Math.floor(options.length / 2)];
+  const [selected, setSelected] = useState(() => (
+    options.includes(value) ? value : defaultValue
+  ));
+  const listRef = useRef(null);
+  const settleTimer = useRef(null);
+  const suppressScroll = useRef(false);
+  const emittedRef = useRef('');
+  const valueIndex = Math.max(0, options.indexOf(selected));
+  const [activeIndex, setActiveIndex] = useState(valueIndex);
+  const padY = HEIGHT_WHEEL_ITEM_H * Math.floor(HEIGHT_WHEEL_VISIBLE / 2);
+  const wheelH = HEIGHT_WHEEL_ITEM_H * HEIGHT_WHEEL_VISIBLE;
+
+  const scrollToIndex = (index, behavior = 'auto') => {
+    const el = listRef.current;
+    if (!el) return;
+    suppressScroll.current = true;
+    el.scrollTo({ top: index * HEIGHT_WHEEL_ITEM_H, behavior });
+    setActiveIndex(index);
+    window.setTimeout(() => {
+      suppressScroll.current = false;
+    }, behavior === 'smooth' ? 180 : 40);
+  };
+
+  const emit = (next) => {
+    setSelected(next);
+    if (next && next !== emittedRef.current) {
+      emittedRef.current = next;
+      onChange(next);
+    }
+  };
+
+  useEffect(() => {
+    if (!value) {
+      emit(selected);
+      return;
+    }
+    if (options.includes(value) && value !== selected) {
+      emittedRef.current = value;
+      setSelected(value);
     }
   }, [value]);
 
-  const update = (key, raw, maxLen, nextRef) => {
-    const digits = raw.replace(/\D/g, '').slice(0, maxLen);
-    const next = { ...parts, [key]: digits };
-    setParts(next);
-    const iso = partsToIso(next);
-    emittedRef.current = iso;
-    onChange(iso);
-    if (digits.length === maxLen) nextRef?.current?.focus();
+  useEffect(() => {
+    setActiveIndex(valueIndex);
+    scrollToIndex(valueIndex, 'auto');
+  }, [selected, options.length]);
+
+  const commitFromScroll = () => {
+    const el = listRef.current;
+    if (!el || !options.length) return;
+    const index = Math.max(0, Math.min(options.length - 1, Math.round(el.scrollTop / HEIGHT_WHEEL_ITEM_H)));
+    setActiveIndex(index);
+    scrollToIndex(index, 'smooth');
+    const next = options[index];
+    if (next != null && next !== selected) emit(next);
   };
 
-  const boxCls = `w-full h-14 text-center text-[20px] font-semibold rounded-2xl border bg-white text-[#1A1A1A] placeholder:text-[#C9B8A8] focus:outline-none focus:ring-2 transition-all ${
-    invalid
-      ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
-      : 'border-[#E8DDD4] focus:border-[#6B1428] focus:ring-[#6B1428]/12'
-  }`;
+  const handleScroll = () => {
+    if (suppressScroll.current) return;
+    const el = listRef.current;
+    if (el) {
+      const index = Math.max(0, Math.min(options.length - 1, Math.round(el.scrollTop / HEIGHT_WHEEL_ITEM_H)));
+      setActiveIndex(index);
+    }
+    if (settleTimer.current) window.clearTimeout(settleTimer.current);
+    settleTimer.current = window.setTimeout(commitFromScroll, 90);
+  };
+
+  useEffect(() => () => {
+    if (settleTimer.current) window.clearTimeout(settleTimer.current);
+  }, []);
 
   return (
-    <div className="flex gap-3" onBlur={onBlur}>
-      <div className="w-[84px]">
-        <label className="block text-[12px] font-semibold mb-1.5" style={{ color: brandMuted }}>Day</label>
-        <input
-          type="text"
-          inputMode="numeric"
-          placeholder="DD"
-          value={parts.day}
-          onChange={(e) => update('day', e.target.value, 2, monthRef)}
-          aria-invalid={invalid || undefined}
-          className={boxCls}
-        />
-      </div>
-      <div className="w-[84px]">
-        <label className="block text-[12px] font-semibold mb-1.5" style={{ color: brandMuted }}>Month</label>
-        <input
-          ref={monthRef}
-          type="text"
-          inputMode="numeric"
-          placeholder="MM"
-          value={parts.month}
-          onChange={(e) => update('month', e.target.value, 2, yearRef)}
-          aria-invalid={invalid || undefined}
-          className={boxCls}
-        />
-      </div>
-      <div className="flex-1 min-w-0">
-        <label className="block text-[12px] font-semibold mb-1.5" style={{ color: brandMuted }}>Year</label>
-        <input
-          ref={yearRef}
-          type="text"
-          inputMode="numeric"
-          placeholder="YYYY"
-          value={parts.year}
-          onChange={(e) => update('year', e.target.value, 4, null)}
-          aria-invalid={invalid || undefined}
-          className={boxCls}
-        />
+    <div
+      className={`relative select-none ${invalid ? 'ring-2 ring-[#DC2626]/30 rounded-2xl' : ''}`}
+      role="listbox"
+      aria-label="Height"
+      aria-activedescendant={`height-${selected}`}
+    >
+      {/* Center selection rules (screenshot) */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-4 right-4 z-[2] border-t border-b border-[#DACDC1]"
+        style={{
+          top: padY,
+          height: HEIGHT_WHEEL_ITEM_H,
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-14 bg-gradient-to-b from-[#FDF8F3] to-transparent"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-14 bg-gradient-to-t from-[#FDF8F3] to-transparent"
+      />
+
+      <div
+        ref={listRef}
+        onScroll={handleScroll}
+        className="relative z-[1] overflow-y-auto overscroll-contain snap-y snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+        style={{
+          height: wheelH,
+          paddingTop: padY,
+          paddingBottom: padY,
+          WebkitOverflowScrolling: 'touch',
+        }}
+      >
+        {options.map((opt, index) => {
+          const distance = Math.abs(index - activeIndex);
+          const selectedRow = index === activeIndex;
+          const size = selectedRow ? 22 : distance === 1 ? 18 : 15;
+          const color = selectedRow ? '#1A1A1A' : distance === 1 ? '#8C7A6B' : '#C4B5A8';
+          return (
+            <button
+              key={opt}
+              id={`height-${opt}`}
+              type="button"
+              role="option"
+              aria-selected={selectedRow}
+              onClick={() => {
+                emit(opt);
+                scrollToIndex(index, 'smooth');
+              }}
+              className="w-full snap-center flex items-center justify-center font-semibold transition-colors"
+              style={{ height: HEIGHT_WHEEL_ITEM_H, fontSize: size, color }}
+            >
+              {formatHeightWheelLabel(opt)}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

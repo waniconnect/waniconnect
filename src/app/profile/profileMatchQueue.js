@@ -99,12 +99,14 @@ export function buildProfileNavState({
   profileId,
   matchQueue,
   matchQueueSource,
+  returnTo,
   preserve = null,
 } = {}) {
   const next = {
     ...(preserve && typeof preserve === 'object' ? preserve : {}),
     profileId,
   };
+  if (returnTo) next.returnTo = returnTo;
   const queue = normalizeMatchQueue(matchQueue);
   if (queue.length > 1) {
     next.matchQueue = queue;

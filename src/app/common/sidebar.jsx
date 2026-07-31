@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { useAuthContext } from '../../context/AuthContext';
 import { DiscoverTabIcon } from './DiscoverTabIcon';
+import { navigateAppTab } from './navigateAppTab';
 
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
 
@@ -67,7 +68,7 @@ export function AppSidebar() {
           return (
             <button
               key={item.label}
-              onClick={() => navigate(item.path)}
+              onClick={() => navigateAppTab(navigate, item.path, { pathname: location.pathname })}
               className={`relative w-full flex items-center gap-3 px-5 py-3 text-sm font-medium transition-colors ${
                 active
                   ? 'bg-[#6B142812] dark:bg-[#6B142830] text-[#6B1428] dark:text-[#E8D5A3]'

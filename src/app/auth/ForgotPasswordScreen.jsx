@@ -384,7 +384,7 @@ export function ForgotPasswordScreen() {
                   : `We’ll send a reset code to ${maskEmailAddress(identifier) || 'this email'}. Prefer WhatsApp? Enter your WhatsApp number above.`
             }
           >
-            <div className="flex items-stretch gap-2.5">
+            <div className="flex items-stretch gap-2.5" data-phone-row>
               {identifierKind === 'phone' && (
                 <PhoneCodeSelect
                   value={phoneCountryCode}

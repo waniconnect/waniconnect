@@ -18,6 +18,7 @@ import {
   Trash2,
   User,
 } from 'lucide-react';
+import { navigateBack } from '../common/navigateAppTab';
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar } from '../common/navbar';
 import { ContactUpdateCard } from '../editProfile/ContactUpdateCard';
@@ -263,6 +264,7 @@ export function SettingsScreen() {
 
   const sectionKey = new URLSearchParams(location.search).get('section');
   const showMenu = !sectionKey;
+  const returnToPath = location.state?.returnTo || '/profile/me/view';
 
   const sectionMeta = useMemo(() => ({
     account: {
@@ -540,7 +542,16 @@ export function SettingsScreen() {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => navigate(showMenu ? '/profile/me/view' : '/settings')}
+              onClick={() => {
+                if (showMenu) {
+                  navigateBack(navigate, {
+                    returnTo: returnToPath,
+                    fallback: '/profile/me/view',
+                  });
+                  return;
+                }
+                navigate('/settings', { replace: true, state: location.state });
+              }}
               className="w-10 h-10 rounded-full inline-flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors"
               aria-label={showMenu ? 'Back to profile' : 'Back to settings'}
             >
@@ -622,7 +633,10 @@ export function SettingsScreen() {
                           label={item.label}
                           sublabel={item.sublabel}
                           danger={Boolean(item.danger)}
-                          onClick={() => navigate(`/settings?section=${encodeURIComponent(item.key)}`)}
+                          onClick={() => navigate(
+                            `/settings?section=${encodeURIComponent(item.key)}`,
+                            { replace: true, state: location.state },
+                          )}
                         />
                       ))}
                     </div>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronDown, Phone, Search } from 'lucide-react';
+import { ChevronDown, Phone, Search } from 'lucide-react';
 import {
   getPhoneCountryCodes,
   normalizeCountryCodeDigits,
@@ -27,8 +27,6 @@ export const phoneCodeTriggerCls = cn(
   'transition-all touch-manipulation shadow-none',
 );
 
-const POPULAR_CODES = new Set(['91', '1', '44', '971', '61', '65', '49', '33', '81', '974', '966']);
-
 function getMaxNationalDigits(countryCode) {
   const code = normalizeCountryCodeDigits(countryCode);
   // E.164 allows at most 15 digits including the country calling code.
@@ -45,14 +43,9 @@ function Label({ children }) {
 }
 
 function primaryCountryName(opt) {
+  if (opt?.name) return opt.name;
   if (!opt?.names?.length) return '';
   return opt.names[0];
-}
-
-function countrySubtitle(opt) {
-  if (!opt?.names || opt.names.length <= 1) return '';
-  const extra = opt.names.length - 1;
-  return extra === 1 ? `+ ${opt.names[1]}` : `+${extra} more`;
 }
 
 export function PhoneLabelWithWhatsAppOtp({
@@ -86,8 +79,8 @@ export function PhoneLabelWithWhatsAppOtp({
 }
 
 /**
- * Country calling-code picker — cream/maroon PWA theme, searchable list,
- * popular codes first, portal above signup overlays.
+ * Country calling-code picker — flag + name + code list (easy tap targets).
+ * Popular countries first; searchable; portal above signup overlays.
  */
 export function PhoneCodeSelect({
   value,
@@ -98,7 +91,8 @@ export function PhoneCodeSelect({
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [menuPos, setMenuPos] = useState({ top: 0, left: 0, width: 280, maxHeight: 320, openUp: false });
+  const [selectedIso, setSelectedIso] = useState(null);
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0, width: 320, maxHeight: 320, openUp: false });
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
   const menuRef = useRef(null);
@@ -110,19 +104,12 @@ export function PhoneCodeSelect({
     return options.filter((opt) => opt.searchText.includes(q));
   }, [options, query]);
 
-  const { popular, rest } = useMemo(() => {
-    if (query.trim()) {
-      return { popular: [], rest: filtered };
+  useEffect(() => {
+    if (!options.some((o) => o.iso === selectedIso && o.code === value)) {
+      const match = options.find((o) => o.code === value);
+      setSelectedIso(match?.iso || null);
     }
-    const popularList = [];
-    const restList = [];
-    for (const opt of filtered) {
-      if (POPULAR_CODES.has(opt.code)) popularList.push(opt);
-      else restList.push(opt);
-    }
-    // Keep popular in preferred order from options (already sorted that way).
-    return { popular: popularList, rest: restList };
-  }, [filtered, query]);
+  }, [value, options, selectedIso]);
 
   useEffect(() => {
     if (!open) {
@@ -137,21 +124,28 @@ export function PhoneCodeSelect({
     if (!open || !triggerRef.current) return undefined;
     const updatePos = () => {
       const rect = triggerRef.current.getBoundingClientRect();
-      const menuWidth = Math.min(300, window.innerWidth - 24);
-      const preferredHeight = 340;
-      const gap = 8;
-      const spaceBelow = window.innerHeight - rect.bottom - 16;
-      const spaceAbove = rect.top - 16;
-      const openUp = spaceBelow < 260 && spaceAbove > spaceBelow;
-      const maxHeight = Math.max(200, Math.min(preferredHeight, openUp ? spaceAbove - gap : spaceBelow - gap));
-      let left = rect.left;
+      const row = triggerRef.current.closest('[data-phone-row]');
+      const rowRect = row?.getBoundingClientRect();
+      const menuWidth = Math.min(
+        window.innerWidth - 24,
+        Math.max(rowRect?.width || 0, 300, rect.width),
+      );
+      const preferredHeight = 360;
+      const gap = 6;
+      const spaceBelow = window.innerHeight - (rowRect?.bottom ?? rect.bottom) - 16;
+      const spaceAbove = (rowRect?.top ?? rect.top) - 16;
+      const openUp = spaceBelow < 280 && spaceAbove > spaceBelow;
+      const maxHeight = Math.max(220, Math.min(preferredHeight, openUp ? spaceAbove - gap : spaceBelow - gap));
+      let left = rowRect?.left ?? rect.left;
       if (left + menuWidth > window.innerWidth - 12) {
         left = Math.max(12, window.innerWidth - menuWidth - 12);
       }
       if (left < 12) left = 12;
+      const anchorBottom = rowRect?.bottom ?? rect.bottom;
+      const anchorTop = rowRect?.top ?? rect.top;
       setMenuPos({
-        top: openUp ? undefined : rect.bottom + gap,
-        bottom: openUp ? window.innerHeight - rect.top + gap : undefined,
+        top: openUp ? undefined : anchorBottom + gap,
+        bottom: openUp ? window.innerHeight - anchorTop + gap : undefined,
         left,
         width: menuWidth,
         maxHeight,
@@ -186,43 +180,39 @@ export function PhoneCodeSelect({
     return () => document.removeEventListener('mousedown', onDocClick);
   }, []);
 
-  const selected = options.find((o) => o.code === value);
-  const display = selected?.label || '+91';
+  const selected = (selectedIso && options.find((o) => o.iso === selectedIso))
+    || options.find((o) => o.code === value)
+    || null;
+  const displayCode = selected?.label || `+${value || '91'}`;
+  const displayFlag = selected?.flag || '';
 
   const renderOption = (opt) => {
-    const selectedOpt = value === opt.code;
-    const name = primaryCountryName(opt);
-    const extra = countrySubtitle(opt);
+    const selectedOpt = selectedIso ? selectedIso === opt.iso : value === opt.code;
+    const name = opt.name || primaryCountryName(opt) || `+${opt.code}`;
     return (
       <button
-        key={opt.code}
+        key={opt.iso || `${opt.code}-${name}`}
         type="button"
+        role="option"
+        aria-selected={selectedOpt}
         onClick={() => {
+          setSelectedIso(opt.iso || null);
           onChange(opt.code);
           setOpen(false);
         }}
         className={cn(
-          'w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors touch-manipulation',
+          'w-full flex items-center gap-3 px-3.5 py-3.5 text-left transition-colors touch-manipulation min-h-[52px]',
           selectedOpt
-            ? 'bg-[#FDF8F3] text-[#6B1428]'
-            : 'text-[#1A1A1A] hover:bg-[#FDF8F3] active:bg-[#F7EFE7]',
+            ? 'bg-[#F0F2F5] text-[#1A1A1A]'
+            : 'bg-white text-[#1A1A1A] active:bg-[#F5F5F5]',
         )}
       >
-        <span className="min-w-0 flex-1">
-          <span className="block text-[14px] font-medium truncate">{name || `+${opt.code}`}</span>
-          {extra ? (
-            <span className="block text-[11px] text-[#A69384] truncate mt-0.5">{extra}</span>
-          ) : null}
+        <span className="text-[22px] leading-none w-8 text-center flex-shrink-0" aria-hidden>
+          {opt.flag || '🏳️'}
         </span>
-        <span className={cn(
-          'tabular-nums text-[13px] font-semibold flex-shrink-0',
-          selectedOpt ? 'text-[#6B1428]' : 'text-[#6B5344]',
-        )}
-        >
+        <span className="min-w-0 flex-1 text-[16px] font-medium truncate">{name}</span>
+        <span className="tabular-nums text-[15px] font-medium text-[#1A1A1A] flex-shrink-0">
           +{opt.code}
-        </span>
-        <span className="w-4 flex-shrink-0 flex justify-center">
-          {selectedOpt ? <Check className="w-4 h-4 text-[#6B1428]" strokeWidth={2.5} /> : null}
         </span>
       </button>
     );
@@ -235,9 +225,8 @@ export function PhoneCodeSelect({
         role="listbox"
         aria-label="Country calling code"
         className={cn(
-          'fixed z-[260] overflow-hidden rounded-2xl border border-[#E8DDD4] bg-white',
-          'shadow-[0_12px_36px_rgba(74,13,28,0.16)]',
-          'animate-in fade-in-0 zoom-in-95 duration-150',
+          'fixed z-[260] overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white',
+          'shadow-[0_8px_28px_rgba(0,0,0,0.12)]',
         )}
         style={{
           top: menuPos.openUp ? undefined : menuPos.top,
@@ -249,48 +238,29 @@ export function PhoneCodeSelect({
           flexDirection: 'column',
         }}
       >
-        <div className="p-2.5 border-b border-[#E8DDD4] flex-shrink-0 bg-[#FDF8F3]/60">
+        <div className="p-2 border-b border-[#E5E7EB] flex-shrink-0">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] pointer-events-none" />
             <input
               ref={searchRef}
-              type="text"
+              type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search country or code"
               className={cn(
-                'w-full pl-9 pr-3 py-2.5 text-[14px] rounded-xl',
-                'border border-[#E8DDD4] bg-white text-[#1A1A1A] placeholder:text-[#A69384]',
-                'focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/12',
+                'w-full pl-9 pr-3 py-2.5 text-[15px] rounded-xl',
+                'border border-[#E5E7EB] bg-[#F9FAFB] text-[#1A1A1A] placeholder:text-[#9CA3AF]',
+                'focus:outline-none focus:border-[#9CA3AF] focus:bg-white',
               )}
             />
           </div>
         </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain py-1.5">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
           {filtered.length === 0 ? (
-            <p className="px-3 py-4 text-[13px] text-center text-[#A69384]">No countries match</p>
+            <p className="px-3 py-5 text-[14px] text-center text-[#9CA3AF]">No countries match</p>
           ) : (
-            <>
-              {popular.length > 0 ? (
-                <div className="mb-1">
-                  <p className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-[#9A8470]">
-                    Popular
-                  </p>
-                  {popular.map(renderOption)}
-                </div>
-              ) : null}
-              {rest.length > 0 ? (
-                <div>
-                  {popular.length > 0 ? (
-                    <p className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-[#9A8470]">
-                      All codes
-                    </p>
-                  ) : null}
-                  {rest.map(renderOption)}
-                </div>
-              ) : null}
-            </>
+            filtered.map(renderOption)
           )}
         </div>
       </div>,
@@ -306,14 +276,17 @@ export function PhoneCodeSelect({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        aria-label={`Country code ${display}`}
-        className={cn(triggerClassName, open && 'border-[#6B1428] ring-2 ring-[#6B1428]/12')}
+        aria-label={`Country code ${displayCode}`}
+        className={cn(triggerClassName, open && 'border-[#1A1A1A] ring-2 ring-black/5')}
       >
-        <span className="font-semibold tabular-nums leading-none">{display}</span>
+        {displayFlag ? (
+          <span className="text-[18px] leading-none flex-shrink-0" aria-hidden>{displayFlag}</span>
+        ) : null}
+        <span className="font-semibold tabular-nums leading-none">{displayCode}</span>
         <ChevronDown
           className={cn(
-            'w-3.5 h-3.5 text-[#A69384] flex-shrink-0 transition-transform duration-200',
-            open && 'rotate-180 text-[#6B1428]',
+            'w-3.5 h-3.5 text-[#9CA3AF] flex-shrink-0 transition-transform duration-200',
+            open && 'rotate-180 text-[#1A1A1A]',
           )}
         />
       </button>
@@ -347,12 +320,12 @@ export function PhoneInput({
   return (
     <div className={className}>
       {label && <Label>{label}</Label>}
-      <div className="flex items-stretch gap-2">
+      <div className="flex items-stretch gap-2" data-phone-row>
         <PhoneCodeSelect
           value={normalizedCode}
           options={codes}
           onChange={onCountryCodeChange}
-          wrapperClassName="relative w-[84px] flex-shrink-0 self-stretch flex"
+          wrapperClassName="relative w-[108px] flex-shrink-0 self-stretch flex"
         />
         <div className="relative flex-1 min-w-0">
           <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />

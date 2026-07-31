@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useLocation } from 'react-router';
 import {
   BadgeCheck,
   BookmarkPlus,
@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar, HEADER_ACTIONS_CLASS, PAGE_HEADER_SHELL_CLASS, PAGE_HEADER_ROW_CLASS } from '../common/navbar';
+import { navigateAppTab } from '../common/navigateAppTab';
 import { NotificationsPopup } from '../components/NotificationsPopup';
 import { getHomeDashboard } from '../../services/dashboardService';
 import { getMyMatches, getPendingInterests, setProfileInteraction } from '../../services/interactionsService';
@@ -59,6 +60,18 @@ const MATCH_TABS = [
   { id: 'matches', label: 'Matches', Icon: Users, ariaLabel: 'My Matches', countKey: 'matches' },
   { id: 'viewed', label: 'Viewed', Icon: Eye, ariaLabel: 'Viewed', countKey: 'viewed' },
 ];
+
+const MATCH_TAB_IDS = new Set(MATCH_TABS.map((item) => item.id));
+
+function matchesSectionFromSearch(search = '') {
+  const section = new URLSearchParams(search).get('section');
+  return section && MATCH_TAB_IDS.has(section) ? section : 'overview';
+}
+
+function matchesPathForSection(section = 'overview') {
+  if (!section || section === 'overview') return '/matches';
+  return `/matches?section=${encodeURIComponent(section)}`;
+}
 
 /** Teams-style chip: icon above label, equal-width row of 6. */
 const teamsTabClass = (active) => (
@@ -144,7 +157,8 @@ function SectionTitle({ children, actionLabel, onAction }) {
 
 export function MatchesPage() {
   const navigate = useNavigate();
-  const [tab, setTab] = useState('overview');
+  const location = useLocation();
+  const [tab, setTabState] = useState(() => matchesSectionFromSearch(location.search));
   const [safetyView, setSafetyView] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -161,6 +175,25 @@ export function MatchesPage() {
   const [shortlistOverrides, setShortlistOverrides] = useState({});
   const { interestArm, clearInterestArm, armAction } = useMatchInterestArm();
   const { getOnlineStatus } = usePresence();
+
+  // Keep section in the URL so profile Back remounts on Sent/Pending/etc., not Overview.
+  useEffect(() => {
+    const fromUrl = matchesSectionFromSearch(location.search);
+    setTabState((prev) => (prev === fromUrl ? prev : fromUrl));
+  }, [location.search]);
+
+  const setTab = useCallback((next) => {
+    const section = MATCH_TAB_IDS.has(next) ? next : 'overview';
+    setTabState(section);
+    const params = new URLSearchParams(location.search);
+    if (section === 'overview') params.delete('section');
+    else params.set('section', section);
+    const qs = params.toString();
+    navigate(
+      { pathname: '/matches', search: qs ? `?${qs}` : '' },
+      { replace: true, state: location.state },
+    );
+  }, [navigate, location.search, location.state]);
 
   const profileOnline = useCallback(
     (person) => getOnlineStatus(person?.candidateUserId),
@@ -345,6 +378,7 @@ export function MatchesPage() {
         profileId,
         matchQueue: queue,
         matchQueueSource: source,
+        returnTo: matchesPathForSection(tab),
       }),
     });
   };
@@ -535,9 +569,9 @@ export function MatchesPage() {
       title: 'Your match journey starts here',
       body: 'Browse Discover, send interest, and build meaningful connections.',
       ctaLabel: 'Browse Discover',
-      onCta: () => navigate('/search'),
+      onCta: () => navigateAppTab(navigate, '/search', { pathname: location.pathname }),
     };
-  }, [received, myMatches, visitors, sent, navigate]);
+  }, [received, myMatches, visitors, sent, navigate, location.pathname]);
 
   const attentionItems = useMemo(() => {
     const items = [];
@@ -864,13 +898,13 @@ export function MatchesPage() {
                 Icon: Sparkles,
                 title: 'Browse Discover',
                 body: 'Find profiles that fit your preferences.',
-                onClick: () => navigate('/search'),
+                onClick: () => navigateAppTab(navigate, '/search', { pathname: location.pathname }),
               },
               {
                 Icon: Heart,
                 title: 'Send interest',
                 body: 'Let someone know you would like to connect.',
-                onClick: () => navigate('/search'),
+                onClick: () => navigateAppTab(navigate, '/search', { pathname: location.pathname }),
               },
               {
                 Icon: BookmarkPlus,

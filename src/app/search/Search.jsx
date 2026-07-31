@@ -285,6 +285,7 @@ export function SearchScreen() {
         profileId,
         matchQueue: queueList,
         matchQueueSource: 'search',
+        returnTo: '/search',
       }),
     });
   };

@@ -6,9 +6,10 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useLocation } from 'react-router';
 import { AppNavbar } from '../common/navbar';
 import { AppSidebar } from '../common/sidebar';
+import { navigateAppTab } from '../common/navigateAppTab';
 import { useIsCompact } from '../components/ui/use-mobile';
 import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
 
@@ -34,6 +35,7 @@ const previewCards = [
 
 export function NetworkComingSoonScreen() {
   const navigate = useNavigate();
+  const location = useLocation();
   const isCompact = useIsCompact();
 
   return (
@@ -135,7 +137,7 @@ export function NetworkComingSoonScreen() {
             >
               <button
                 type="button"
-                onClick={() => navigate('/search')}
+                onClick={() => navigateAppTab(navigate, '/search', { pathname: location.pathname })}
                 className="w-full sm:w-auto min-h-[48px] px-7 rounded-full text-sm font-semibold text-white shadow-[0_8px_22px_rgba(107,20,40,0.22)]"
                 style={{ background: PRIMARY_BTN }}
               >
@@ -143,7 +145,7 @@ export function NetworkComingSoonScreen() {
               </button>
               <button
                 type="button"
-                onClick={() => navigate('/home')}
+                onClick={() => navigateAppTab(navigate, '/home', { pathname: location.pathname })}
                 className="w-full sm:w-auto min-h-[48px] px-7 rounded-full text-sm font-semibold border border-[#E8DDD4] dark:border-border text-foreground bg-card"
               >
                 Back to dashboard

@@ -24,6 +24,7 @@ import {
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
 import { AppSidebar } from '../common/sidebar';
+import { navigateDrillIn } from '../common/navigateAppTab';
 import {
   AppNavbar,
   isChatThreadRoute,
@@ -167,7 +168,6 @@ export function ChatScreen() {
   const listMenuRef = useRef(null);
   const activeConversationIdRef = useRef(activeConversationId);
   const showChatRef = useRef(showChat);
-  const openedThreadFromListRef = useRef(false);
   const userIdRef = useRef(user?.id);
   const messagesScrollRef = useRef(null);
   const messagesCacheRef = useRef(readMessageCache());
@@ -534,7 +534,6 @@ export function ChatScreen() {
     if (!id) {
       setShowChat(false);
       showChatRef.current = false;
-      openedThreadFromListRef.current = false;
       return undefined;
     }
 
@@ -838,12 +837,11 @@ export function ChatScreen() {
     showChatRef.current = true;
     activeConversationIdRef.current = conversationId;
     void prefetchMessages(conversationId);
-    // Push when opening from the list so swipe/system back returns to Messages.
-    // Replace when already in a thread so switching chats does not stack history.
+    // Always replace. Pushing /chat/:id onto /chat leaves the Messages list under
+    // every later tab replace (Candidate/Settings/…), so edge-swipe keeps
+    // resurfacing Messages. In-app back still returns to the list via closeThread.
     if (id !== conversationId) {
-      const fromList = !id;
-      openedThreadFromListRef.current = fromList;
-      navigate(`/chat/${conversationId}`, { replace: !fromList });
+      navigate(`/chat/${conversationId}`, { replace: true });
     }
   };
 
@@ -851,12 +849,7 @@ export function ChatScreen() {
     setShowChat(false);
     showChatRef.current = false;
     if (!id) return;
-    if (openedThreadFromListRef.current) {
-      openedThreadFromListRef.current = false;
-      navigate(-1);
-      return;
-    }
-    navigate('/chat', { replace: true });
+    navigate('/chat', { replace: true, state: { __waniTab: true, __waniTabRoot: true } });
   };
 
   const activeOtherUser = activeConversation?.otherUser;
@@ -886,10 +879,14 @@ export function ChatScreen() {
 
   const openActiveProfile = () => {
     if (!activeOtherUser?.profileId) return;
+    const threadReturn = activeConversationId
+      ? `/chat/${activeConversationId}`
+      : (id ? `/chat/${id}` : '/chat');
     navigate('/profile/view', {
       state: {
         profileId: activeOtherUser.profileId,
-        returnTo: activeConversationId ? `/chat/${activeConversationId}` : '/chat',
+        returnTo: threadReturn,
+        __waniDrill: true,
       },
     });
   };
@@ -1234,7 +1231,10 @@ export function ChatScreen() {
       navigate('/profile/view', {
         state: {
           profileId: activeOtherUser.profileId,
-          returnTo: activeConversationId ? `/chat/${activeConversationId}` : '/chat',
+          returnTo: activeConversationId
+            ? `/chat/${activeConversationId}`
+            : (id ? `/chat/${id}` : '/chat'),
+          __waniDrill: true,
         },
       });
     } catch (err) {
@@ -1404,7 +1404,7 @@ export function ChatScreen() {
                         type="button"
                         onClick={() => {
                           setProfileMenuOpen(false);
-                          navigate('/settings');
+                          navigateDrillIn(navigate, '/settings', { fromPath: location.pathname });
                         }}
                         className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm ${textHeading} ${hoverRow} transition-colors`}
                       >

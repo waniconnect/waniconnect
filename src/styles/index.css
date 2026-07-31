@@ -2,6 +2,31 @@
 @import './tailwind.css';
 @import './theme.css';
 
+/*
+ * App-like text selection: block long-press select/copy on chrome & copy.
+ * Re-enable on fields and explicitly marked selectable content (e.g. chat).
+ */
+html,
+body,
+#root {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior-x: none;
+}
+
+input,
+textarea,
+select,
+[contenteditable='true'],
+[contenteditable=''],
+.wani-selectable,
+[data-wani-selectable] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
 /* Mobile + PWA: disable pinch/double-tap zoom for native-app feel. */
 @media (max-width: 1024px), (display-mode: standalone), (hover: none) and (pointer: coarse) {
   html {

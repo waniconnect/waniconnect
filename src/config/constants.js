@@ -35,7 +35,7 @@ export const PROFILE_FOR_OPTIONS = ['Self', 'Son', 'Daughter', 'Brother', 'Siste
 
 export const CREATOR_RELATION_OPTIONS = [
   'Father', 'Mother', 'Brother', 'Sister', 'Uncle (Kaka)', 'Uncle (Mama)',
-  'Aunt (Kaki)', 'Aunt (Mami)', 'Guardian', 'Friend', 'Other',
+  'Aunt (Kaki)', 'Aunt (Mami)', 'Friend', 'Other',
 ];
 
 export const GENDER_OPTIONS = ['Male', 'Female'];

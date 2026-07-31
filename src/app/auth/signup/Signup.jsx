@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useLocation, useNavigationType } from 'react-router';
 import {
   signupSelf,
   signupCreator,
@@ -31,6 +31,7 @@ import { isValidNationalPhone } from '../../components/PhoneInput';
 import { emptyLocationFields } from '../../utils/locationData';
 import {
   ProfileForScreen,
+  SignupLangScreen,
 } from './SignupMobile';
 import { AccountScreenFields } from './SignupAccountFields';
 import {
@@ -143,6 +144,8 @@ function ButtonGroup({ options, value, onChange }) {
 
 export function SignupScreen() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const navigationType = useNavigationType();
   const { login: authLogin } = useAuthContext();
   const captcha = useTurnstileCaptcha();
   const [step, setStep] = useState(1);
@@ -152,7 +155,9 @@ export function SignupScreen() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [showPwd, setShowPwd] = useState(false);
   const [showCPwd, setShowCPwd] = useState(false);
+  const [showSignupLangPrompt, setShowSignupLangPrompt] = useState(true);
   const [showProfileForPrompt, setShowProfileForPrompt] = useState(true);
+  const [profileForRelationOpen, setProfileForRelationOpen] = useState(false);
   const [creatorSignupLang, setCreatorSignupLang] = useState('en');
   const [mobileAccountPhase, setMobileAccountPhase] = useState('creator');
   const [accountScreen, setAccountScreen] = useState(0);
@@ -515,6 +520,12 @@ export function SignupScreen() {
     if (!isValidNationalPhone(data.phone, data.phoneCountryCode)) return `Please enter a valid phone number for ${who}.`;
     if (!data.gender) return `Please select ${whose} gender.`;
     if (!data.dob) return `Please select ${whose} date of birth.`;
+    if (data.profileFor === 'Self' && !String(data.height || '').trim()) {
+      return 'Please select your height.';
+    }
+    if (data.profileFor === 'Self' && !String(data.maritalStatus || '').trim()) {
+      return 'Please select your marital status.';
+    }
 
     // A Self signup owns these credentials and must verify them now.
     // For creator-owned profiles, the candidate verifies independently through
@@ -582,6 +593,7 @@ export function SignupScreen() {
       profileFor: data.profileFor,
       lang: creatorSignupLang,
       onProfileForScreen: showProfileForPrompt,
+      onLangScreen: showSignupLangPrompt,
     });
     const mr = lang === 'mr' && !isSelf
       ? creatorFieldErrorsMr(data.profileFor, data.profileForOther)
@@ -738,6 +750,20 @@ export function SignupScreen() {
       } else if (data.dob > dobMaxForGender(data.gender || 'Male')) {
         const minAge = (data.gender || 'Male') === 'Female' ? 18 : 21;
         errors.dob = mr ? mr.dobMin(minAge) : `Minimum age is ${minAge} years.`;
+      }
+      return errors;
+    }
+
+    if (screen === 'height') {
+      if (!String(data.height || '').trim()) {
+        errors.height = 'Please select your height.';
+      }
+      return errors;
+    }
+
+    if (screen === 'maritalStatus') {
+      if (!String(data.maritalStatus || '').trim()) {
+        errors.maritalStatus = 'Please select your marital status.';
       }
       return errors;
     }
@@ -1114,7 +1140,7 @@ export function SignupScreen() {
         // ignore storage failures
       }
     }
-    navigate('/home');
+    navigate('/home', { replace: true });
   };
 
   const handlePrimaryAction = async () => {
@@ -1148,7 +1174,14 @@ export function SignupScreen() {
     setSaveStatus('Creating your account…');
     try {
       // Both Self and Creator need a profileId before the biodata gate can upload.
-      await ensureAccount();
+      const profileId = await ensureAccount();
+      // Self collects height + marital early — persist before biodata / continue-later.
+      if (f.profileFor === 'Self' && profileId) {
+        const marital = String(f.maritalStatus || '').trim();
+        const height = String(f.height || '').trim();
+        if (marital) await updateStep2(profileId, { maritalStatus: marital });
+        if (height) await updateStep3(profileId, { height });
+      }
       // Desktop: account creation only — skip biodata OCR / Aadhaar and guide to phone install.
       if (!isAllowedMobileAppDevice()) {
         completionRef.current = true;
@@ -1423,11 +1456,16 @@ export function SignupScreen() {
 
   useEffect(() => {
     if (step !== 1) {
+      setShowSignupLangPrompt(false);
       setShowProfileForPrompt(false);
     }
   }, [step]);
 
   useEffect(() => {
+    if (showSignupLangPrompt) {
+      trackSignupEvent('signup_screen_viewed', { screen: 'signupLang', phase: 'start' });
+      return;
+    }
     if (showProfileForPrompt) {
       trackSignupEvent('signup_screen_viewed', { screen: 'profileFor', phase: 'start' });
       return;
@@ -1452,7 +1490,7 @@ export function SignupScreen() {
         profileFor: f.profileFor || undefined,
       });
     }
-  }, [showProfileForPrompt, step, accountScreen, mobileAccountPhase, f.profileFor]);
+  }, [showSignupLangPrompt, showProfileForPrompt, step, accountScreen, mobileAccountPhase, f.profileFor]);
 
   const stepTitles = [
     'Set Up Your Account',
@@ -1502,6 +1540,7 @@ export function SignupScreen() {
     profileFor: f.profileFor,
     lang: creatorSignupLang,
     onProfileForScreen: showProfileForPrompt,
+    onLangScreen: showSignupLangPrompt,
   });
 
   const accountScreenCopy = getAccountScreenCopy(currentAccountScreen, {
@@ -1528,8 +1567,9 @@ export function SignupScreen() {
     ? 1 + getAccountScreens(f.profileFor, 'creator').length + accountScreen
     : 1 + accountScreen;
   const stepShare = 100 / STEPS.length;
-  const accountFlowProgress = ((accountFlowPosition + 1) / (accountFlowTotal + 1)) * stepShare;
-  const profileForProgress = (1 / (accountFlowTotal + 1)) * stepShare;
+  const accountFlowProgress = ((accountFlowPosition + 2) / (accountFlowTotal + 2)) * stepShare;
+  const profileForProgress = (2 / (accountFlowTotal + 2)) * stepShare;
+  const signupLangProgress = (1 / (accountFlowTotal + 2)) * stepShare;
 
   const isCreatorPhase = f.profileFor !== 'Self' && mobileAccountPhase === 'creator';
 
@@ -1665,7 +1705,7 @@ export function SignupScreen() {
     );
 
   useEffect(() => {
-    if (step !== 1 || showProfileForPrompt) return;
+    if (step !== 1 || showSignupLangPrompt || showProfileForPrompt) return;
     const screens = getAccountScreens(f.profileFor, mobileAccountPhase);
     const passwordIdx = screens.indexOf('password');
     const verifyIdx = screens.indexOf('verify');
@@ -1685,6 +1725,7 @@ export function SignupScreen() {
     }
   }, [
     step,
+    showSignupLangPrompt,
     showProfileForPrompt,
     accountScreen,
     f.profileFor,
@@ -1751,7 +1792,9 @@ export function SignupScreen() {
         accountOtpsVerified
         && (currentAccountScreen === 'identity'
           || currentAccountScreen === 'gender'
-          || currentAccountScreen === 'dob')
+          || currentAccountScreen === 'dob'
+          || currentAccountScreen === 'height'
+          || currentAccountScreen === 'maritalStatus')
       ) {
         const passwordIdx = accountScreens.indexOf('password');
         const verifyIdx = accountScreens.indexOf('verify');
@@ -1813,6 +1856,104 @@ export function SignupScreen() {
     setShowProfileForPrompt(true);
   };
 
+  const signupHistoryKeyRef = useRef(null);
+  const applyingSignupHistoryPopRef = useRef(false);
+
+  const buildSignupHistorySnapshot = () => ({
+    showSignupLangPrompt,
+    showProfileForPrompt,
+    profileForRelationOpen,
+    step,
+    mobileAccountPhase,
+    accountScreen,
+  });
+
+  const signupHistoryKey = showSignupLangPrompt
+    ? 'lang'
+    : showProfileForPrompt
+      ? (profileForRelationOpen ? 'profileFor:relation' : 'profileFor:intent')
+      : (step === 2
+        ? 'biodata'
+        : `account:${mobileAccountPhase}:${accountScreen}`);
+
+  const applySignupHistorySnapshot = (snap) => {
+    if (!snap || typeof snap !== 'object') return;
+    setShowSignupLangPrompt(Boolean(snap.showSignupLangPrompt));
+    setShowProfileForPrompt(Boolean(snap.showProfileForPrompt));
+    setProfileForRelationOpen(Boolean(snap.profileForRelationOpen));
+    if (typeof snap.step === 'number') setStep(snap.step);
+    if (snap.mobileAccountPhase === 'creator' || snap.mobileAccountPhase === 'candidate') {
+      setMobileAccountPhase(snap.mobileAccountPhase);
+    }
+    if (typeof snap.accountScreen === 'number') {
+      setAccountScreen(Math.max(0, snap.accountScreen));
+    }
+  };
+
+  /**
+   * Keep one browser-history entry per signup sub-screen so Android gesture back
+   * and the system back key both step through the flow (not leave after one swipe).
+   */
+  useEffect(() => {
+    if (applyingSignupHistoryPopRef.current) {
+      applyingSignupHistoryPopRef.current = false;
+      signupHistoryKeyRef.current = signupHistoryKey;
+      return;
+    }
+
+    const snap = buildSignupHistorySnapshot();
+    const prevKey = signupHistoryKeyRef.current;
+
+    if (prevKey == null) {
+      signupHistoryKeyRef.current = signupHistoryKey;
+      navigate('.', { replace: true, state: { wcSignup: snap } });
+      return;
+    }
+
+    if (prevKey === signupHistoryKey) return;
+
+    signupHistoryKeyRef.current = signupHistoryKey;
+    navigate('.', { state: { wcSignup: snap } });
+  }, [
+    signupHistoryKey,
+    showSignupLangPrompt,
+    showProfileForPrompt,
+    profileForRelationOpen,
+    step,
+    mobileAccountPhase,
+    accountScreen,
+    navigate,
+  ]);
+
+  // Gesture / system back pops a history entry — restore that screen's snapshot.
+  useEffect(() => {
+    if (navigationType !== 'POP') return;
+    const snap = location.state?.wcSignup;
+    if (!snap) return;
+    applyingSignupHistoryPopRef.current = true;
+    const nextKey = snap.showSignupLangPrompt
+      ? 'lang'
+      : snap.showProfileForPrompt
+        ? (snap.profileForRelationOpen ? 'profileFor:relation' : 'profileFor:intent')
+        : (snap.step === 2
+          ? 'biodata'
+          : `account:${snap.mobileAccountPhase}:${snap.accountScreen}`);
+    signupHistoryKeyRef.current = nextKey;
+    applySignupHistorySnapshot(snap);
+  }, [location.key, navigationType]);
+
+  /**
+   * Header back: pop browser history so gesture stack stays aligned.
+   * At the first language screen, leave signup.
+   */
+  const handleFlowBack = () => {
+    if (showSignupLangPrompt && step === 1) {
+      navigate('/login');
+      return;
+    }
+    navigate(-1);
+  };
+
   const handleProfileForSelect = (value) => {
     setMobileAccountPhase('creator');
     setAccountScreen(0);
@@ -1821,6 +1962,7 @@ export function SignupScreen() {
     set('creatorRelationOther', '');
     if (value === 'Self') {
       setCreatorSignupLang('en');
+      setProfileForRelationOpen(false);
     }
     if (value !== 'Other') {
       set('profileForOther', '');
@@ -1847,6 +1989,7 @@ export function SignupScreen() {
     }
     setMobileAccountPhase('creator');
     setAccountScreen(0);
+    setProfileForRelationOpen(false);
     trackSignupEvent('signup_profile_type_selected', {
       signupType: f.profileFor === 'Self' ? 'self' : 'creator',
       profileFor: f.profileFor,
@@ -2038,7 +2181,7 @@ export function SignupScreen() {
       bodyKey={`${mobileAccountPhase}-${currentAccountScreen}-${signupLang}`}
       onNext={handleAccountNext}
       nextLoading={loading}
-      onBack={handleAccountBack}
+      onBack={handleFlowBack}
     >
       {submitError ? <FlowFormAlert message={submitError} /> : null}
       <AccountScreenFields
@@ -2102,7 +2245,15 @@ export function SignupScreen() {
 
   return (
     <div className="h-screen flex overflow-hidden" style={{ colorScheme: 'light' }}>
-      {step === 1 && (showProfileForPrompt ? (
+      {step === 1 && (showSignupLangPrompt ? (
+        <SignupLangScreen
+          lang={creatorSignupLang}
+          onLangChange={setCreatorSignupLang}
+          onConfirm={() => setShowSignupLangPrompt(false)}
+          onSignIn={() => navigate('/login')}
+          progress={signupLangProgress}
+        />
+      ) : showProfileForPrompt ? (
         <ProfileForScreen
           profileFor={f.profileFor}
           profileForOther={f.profileForOther}
@@ -2111,9 +2262,11 @@ export function SignupScreen() {
           onConfirm={confirmProfileForSelection}
           canConfirm={Boolean(f.profileFor) && (f.profileFor !== 'Other' || Boolean(f.profileForOther.trim()))}
           onSignIn={() => navigate('/login')}
+          onBackToLang={handleFlowBack}
+          relationOpen={profileForRelationOpen}
+          onRelationOpenChange={setProfileForRelationOpen}
           progress={profileForProgress}
           lang={creatorSignupLang}
-          onLangChange={setCreatorSignupLang}
         />
       ) : renderAccountFlow())}
 
@@ -2123,7 +2276,7 @@ export function SignupScreen() {
           formData={f}
           setFormField={set}
           progressBase={55}
-          onBack={() => setStep(1)}
+          onBack={handleFlowBack}
           onComplete={finishBiodataGate}
           onContinueLater={() => {
             toast.success('Your account is ready. Continue your profile anytime from Home.');

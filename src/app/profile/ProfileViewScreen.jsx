@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { AppSidebar } from '../common/sidebar';
 import { NavbarUtils, HeaderUserAvatar, formatUserRoleLabel, AppNavbar } from '../common/navbar';
+import { navigateBack, navigateDrillIn } from '../common/navigateAppTab';
 import { useAuthContext } from '../../context/AuthContext';
 import { getProfile } from '../../services/profileService';
 import { getProfileInteractionStatus, setProfileInteraction } from '../../services/interactionsService';
@@ -391,6 +392,7 @@ export function ProfileViewScreen() {
   const location = useLocation();
   const { slug } = useParams();
   const { user, profileId: ctxProfileId, token } = useAuthContext();
+  const returnToPath = location.state?.returnTo;
 
   const notifyActionError = (err, fallbackKey = 'profileView.actionFailed') => {
     toast.error(err?.response?.data?.message || err?.message || t(fallbackKey), {
@@ -1426,7 +1428,7 @@ export function ProfileViewScreen() {
             </button>
             <button
               type='button'
-              onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/home'))}
+              onClick={() => navigateBack(navigate, { returnTo: returnToPath, fallback: '/home' })}
               className='min-h-[48px] px-5 rounded-xl border border-[#E8DDD4] dark:border-border text-[#6B1428] dark:text-[#E8D5A3] font-semibold text-base'
             >
               {t('profileView.goBack')}
@@ -1472,10 +1474,12 @@ export function ProfileViewScreen() {
   const goToQueuedProfile = (entry, { queueAdvanced = false } = {}) => {
     if (!entry?.id) return;
     navigate(buildProfilePath(entry.name, entry.id), {
+      replace: true,
       state: buildProfileNavState({
         profileId: entry.id,
         matchQueue,
         matchQueueSource: matchQueueResolved.source,
+        returnTo: location.state?.returnTo,
         preserve: {
           ...(location.state && typeof location.state === 'object' ? location.state : {}),
           ...(queueAdvanced ? { queueAdvanced: true } : {}),
@@ -1488,7 +1492,6 @@ export function ProfileViewScreen() {
   const goToPreviousMatch = () => goToQueuedProfile(previousMatch);
   const canRewindProfile = Boolean(previousMatch) && Boolean(location.state?.queueAdvanced);
   const chatUnlocked = interestSent && interestReceived;
-  const returnToPath = location.state?.returnTo;
   const openChatWithProfile = async () => {
     if (!profile?.id || !chatUnlocked || user?.role === 'CREATOR') return;
     try {
@@ -1505,15 +1508,10 @@ export function ProfileViewScreen() {
     navigate(`/chat/${profile.id}`);
   };
   const handleBackFromProfile = () => {
-    if (returnToPath) {
-      navigate(returnToPath);
-      return;
-    }
-    if (window.history.length > 1) {
-      navigate(-1);
-      return;
-    }
-    navigate('/home');
+    navigateBack(navigate, {
+      returnTo: returnToPath,
+      fallback: '/home',
+    });
   };
 
   return (
@@ -1536,8 +1534,8 @@ export function ProfileViewScreen() {
             isOwnProfile={isOwnProfile}
             visible={stickyHeaderVisible}
             onBack={handleBackFromProfile}
-            onEdit={() => navigate('/profile/me/edit')}
-            onSettings={() => navigate('/settings')}
+            onEdit={() => navigateDrillIn(navigate, '/profile/me/edit', { fromPath: location.pathname })}
+            onSettings={() => navigateDrillIn(navigate, '/settings', { fromPath: location.pathname })}
             onShortlist={handleShortlist}
             onOpenMore={() => setMoreOpen(true)}
             shortlisted={shortlisted}
@@ -1571,7 +1569,7 @@ export function ProfileViewScreen() {
               <>
                 <button
                   type='button'
-                  onClick={() => navigate('/profile/me/edit')}
+                  onClick={() => navigateDrillIn(navigate, '/profile/me/edit', { fromPath: location.pathname })}
                   className='min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full text-white hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
                   style={{ background: PRIMARY_BTN_GRADIENT }}
                   aria-label={t('profileView.editProfile')}
@@ -1581,7 +1579,7 @@ export function ProfileViewScreen() {
 
                 <button
                   type='button'
-                  onClick={() => navigate('/settings')}
+                  onClick={() => navigateDrillIn(navigate, '/settings', { fromPath: location.pathname })}
                   className='min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full text-[#4B5563] dark:text-muted-foreground hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
                   aria-label='Settings'
                 >
@@ -1630,7 +1628,7 @@ export function ProfileViewScreen() {
                         View Profile
                       </button>
                       <button
-                        onClick={() => { setProfileMenuOpen(false); navigate('/settings'); }}
+                        onClick={() => { setProfileMenuOpen(false); navigateDrillIn(navigate, '/settings', { fromPath: location.pathname }); }}
                         className='w-full flex items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors'
                       >
                         <Settings className='w-4 h-4 text-muted-foreground' />
@@ -1718,7 +1716,7 @@ export function ProfileViewScreen() {
                 datingCard={isCompact}
                 canRewind={canRewindProfile}
                 onRewind={canRewindProfile ? goToPreviousMatch : null}
-                onBack={isCompact ? () => (window.history.length > 1 ? navigate(-1) : navigate('/home')) : null}
+                onBack={isCompact ? () => navigateBack(navigate, { returnTo: returnToPath, fallback: '/home' }) : null}
                 onPhotoOpen={isCompact && canShowPhotos && derived.photos?.length ? () => setPhotoGalleryOpen(true) : null}
                 onOpenMore={isCompact && !isOwnProfile && !stickyHeaderVisible ? () => setMoreOpen(true) : null}
                 onShortlist={isCompact && !isOwnProfile && !stickyHeaderVisible ? handleShortlist : null}
@@ -1726,8 +1724,8 @@ export function ProfileViewScreen() {
                 moreDisabled={blocked}
                 shortlistDisabled={interactionLoading || hidden || blocked}
                 isOwnProfile={isOwnProfile}
-                onEdit={isCompact ? () => navigate('/profile/me/edit') : null}
-                onSettings={isCompact && isOwnProfile ? () => navigate('/settings') : null}
+                onEdit={isCompact ? () => navigateDrillIn(navigate, '/profile/me/edit', { fromPath: location.pathname }) : null}
+                onSettings={isCompact && isOwnProfile ? () => navigateDrillIn(navigate, '/settings', { fromPath: location.pathname }) : null}
                 goBackLabel={t('profileView.goBack')}
                 editLabel={t('profileView.editProfile')}
                 settingsLabel='Settings'
@@ -2825,7 +2823,7 @@ export function ProfileViewScreen() {
             type='button'
             onClick={() => {
               setVerificationSheetOpen(false);
-              navigate('/settings');
+              navigateDrillIn(navigate, '/settings', { fromPath: location.pathname });
             }}
             className='mt-4 inline-flex w-full justify-center min-h-[48px] items-center rounded-2xl px-4 text-sm font-semibold text-white'
             style={{ background: PRIMARY_BTN_GRADIENT }}
