@@ -32,14 +32,10 @@ describe('Biodata import safeguards', () => {
       .toThrow(BadRequestException);
   });
 
-  test('accepts common relative title spellings against catalog options', () => {
-    const relativeTitle = resolveBiodataField('relatives[0].title');
-    expect((service as any).parseValue('Shri.', relativeTitle)).toBe('Shri. ');
-    expect((service as any).parseValue('Smt.', relativeTitle)).toBe('Smt. ');
-    expect((service as any).parseValue('Late', relativeTitle)).toBe('Late.');
-    expect((service as any).parseValue('Chi.', relativeTitle)).toBe('Chi.');
-    expect(() => (service as any).parseValue('Captain', relativeTitle))
-      .toThrow(/supported value for Relative title/i);
+  test('ignores relative title spellings once honorifics are removed', () => {
+    expect(resolveBiodataField('relatives[0].title')).toBeUndefined();
+    expect(resolveBiodataField('fatherTitle')).toBeUndefined();
+    expect(resolveBiodataField('fatherIsDeceased')?.type).toBe('boolean');
   });
 
   test('enforces the PDF page limit', async () => {
@@ -50,17 +46,20 @@ describe('Biodata import safeguards', () => {
       .rejects.toThrow('PDF_PAGE_LIMIT');
   });
 
-  test('forces Late titles when deceased is selected', () => {
-    const scalars: Record<string, unknown> = { fatherIsDeceased: true };
+  test('forces isDeceased when Late title leftovers are present', () => {
+    const scalars: Record<string, unknown> = { fatherTitle: 'Late.' };
     const rows = new Map([
-      ['siblings', new Map([[0, { isDeceased: true, spouseIsDeceased: true }]])],
+      ['siblings', new Map([[0, { title: 'Late.', spouseTitle: 'Late.' }]])],
     ]);
     (service as any).enforceDeceasedTitles(scalars, rows);
-    expect(scalars.fatherTitle).toBe('Late.');
+    expect(scalars.fatherIsDeceased).toBe(true);
+    expect(scalars.fatherTitle).toBeUndefined();
     expect(rows.get('siblings')?.get(0)).toMatchObject({
-      title: 'Late.',
-      spouseTitle: 'Late.',
+      isDeceased: true,
+      spouseIsDeceased: true,
     });
+    expect(rows.get('siblings')?.get(0)?.title).toBeUndefined();
+    expect(rows.get('siblings')?.get(0)?.spouseTitle).toBeUndefined();
   });
 
   test('deduplicates repeatable rows by their form identity', () => {

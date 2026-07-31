@@ -22,12 +22,3 @@ export function DeceasedToggle({ checked, onChange, compact = false }) {
     </label>
   );
 }
-
-export function setDeceasedWithLateTitle(setField, titleField, deceasedField, nextChecked) {
-  setField(deceasedField, nextChecked);
-  if (nextChecked) {
-    setField(titleField, 'Late.');
-  } else {
-    setField(titleField, '');
-  }
-}

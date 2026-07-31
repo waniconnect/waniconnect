@@ -1008,14 +1008,12 @@ export class BiodataImportService {
   }
 
   /**
-   * Catalog titles use trailing spaces on some options ("Shri. ", "Smt. ").
-   * Gemini/OCR often return "Shri." / "Late" / "Sau." — coerce to the catalog form
-   * so Apply does not reject otherwise-correct relative titles.
+   * Coerce select values to a catalog option (trim / case insensitive).
    */
   private canonicalizeOptionValue(
     value: string,
     options: readonly string[],
-    optionSet?: BiodataFieldDescriptor['optionSet'],
+    _optionSet?: BiodataFieldDescriptor['optionSet'],
   ): string | null {
     const clean = value.trim();
     if (!clean) return null;
@@ -1024,31 +1022,6 @@ export class BiodataImportService {
 
     const byTrim = options.find((option) => option.trim() === clean);
     if (byTrim) return byTrim;
-
-    if (optionSet === 'title') {
-      const key = clean.replace(/\s+/g, '').toLowerCase().replace(/\.+$/, '');
-      const aliases: Record<string, string> = {
-        mr: 'Mr.',
-        ms: 'Ms.',
-        mrs: 'Mrs.',
-        chi: 'Chi.',
-        ku: 'Ku.',
-        shri: 'Shri. ',
-        smt: 'Smt. ',
-        sau: 'Smt. ',
-        dr: 'Dr.',
-        er: 'Er.',
-        eng: 'Er.',
-        ar: 'Ar.',
-        prof: 'Prof.',
-        late: 'Late.',
-        lt: 'Late.',
-        dec: 'Late.',
-        decd: 'Late.',
-      };
-      const mapped = aliases[key];
-      if (mapped && options.includes(mapped)) return mapped;
-    }
 
     const byInsensitive = options.find(
       (option) => option.trim().toLowerCase() === clean.toLowerCase(),
@@ -1112,26 +1085,33 @@ export class BiodataImportService {
     scalarData: Record<string, unknown>,
     collections: Map<string, Map<number, Record<string, unknown>>>,
   ) {
+    const isLateTitle = (v: unknown) => /^late\.?$/i.test(String(v || '').trim());
+
     for (const prefix of ['father', 'mother', 'paternalGrand', 'maternalGrand']) {
-      if (scalarData[`${prefix}IsDeceased`] === true) {
-        scalarData[`${prefix}Title`] = 'Late.';
+      if (scalarData[`${prefix}IsDeceased`] === true || isLateTitle(scalarData[`${prefix}Title`])) {
+        scalarData[`${prefix}IsDeceased`] = true;
         scalarData[`${prefix}Mobile`] = null;
       }
+      // Honorific titles removed — never persist
+      delete scalarData[`${prefix}Title`];
     }
     for (const rows of collections.values()) {
       for (const row of rows.values()) {
-        if (row.isDeceased === true) {
-          row.title = 'Late.';
+        if (row.isDeceased === true || isLateTitle(row.title)) {
+          row.isDeceased = true;
           row.mobile = null;
         }
-        if (row.spouseIsDeceased === true) {
-          row.spouseTitle = 'Late.';
+        if (row.spouseIsDeceased === true || isLateTitle(row.spouseTitle)) {
+          row.spouseIsDeceased = true;
           row.spouseMobile = null;
         }
-        if (row.filIsDeceased === true) {
-          row.filTitle = 'Late.';
+        if (row.filIsDeceased === true || isLateTitle(row.filTitle)) {
+          row.filIsDeceased = true;
           row.filMobile = null;
         }
+        delete row.title;
+        delete row.spouseTitle;
+        delete row.filTitle;
       }
     }
   }

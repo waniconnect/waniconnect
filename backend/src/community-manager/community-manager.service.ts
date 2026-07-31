@@ -2046,8 +2046,6 @@ export class CommunityManagerService {
 		}
 		if (data.profileForOther !== undefined) profileData.profileForOther = data.profileForOther || null;
 		if (data.creatorRelation !== undefined) profileData.creatorRelation = data.creatorRelation || null;
-		if (data.candidateTitle !== undefined) profileData.candidateTitle = data.candidateTitle || null;
-		if (data.candidateTitleOther !== undefined) profileData.candidateTitleOther = data.candidateTitleOther || null;
 		if (data.candidateFullName !== undefined) profileData.candidateFullName = data.candidateFullName;
 		if (data.candidateEmail !== undefined) {
 			profileData.candidateEmail = data.candidateEmail
@@ -2289,39 +2287,41 @@ export class CommunityManagerService {
 				where: { id: profileId },
 				data: {
 					familyType: data.familyType ?? undefined,
-					fatherTitle: data.fatherIsDeceased ? 'Late.' : (data.fatherTitle ?? undefined),
 					fatherName: data.fatherName ?? undefined,
 					fatherOccupation: data.fatherOccupation ?? undefined,
 					fatherMobile: data.fatherMobile ?? undefined,
 					fatherCity: data.fatherCity ?? undefined,
 					fatherIsDeceased: data.fatherIsDeceased ?? undefined,
-					motherTitle: data.motherIsDeceased ? 'Late.' : (data.motherTitle ?? undefined),
 					motherName: data.motherName ?? undefined,
 					motherOccupation: data.motherOccupation ?? undefined,
 					motherMobile: data.motherMobile ?? undefined,
 					motherCity: data.motherCity ?? undefined,
 					motherIsDeceased: data.motherIsDeceased ?? undefined,
-					paternalGrandTitle: data.paternalGrandIsDeceased ? 'Late.' : (data.paternalGrandTitle ?? undefined),
 					paternalGrandName: data.paternalGrandName ?? undefined,
-					paternalGrandOccupation: data.paternalGrandOccupation ?? undefined,
+					paternalGrandOccupation: data.paternalGrandOccupation === '' || data.paternalGrandOccupation == null
+						? null
+						: data.paternalGrandOccupation,
 					paternalGrandMobile: data.paternalGrandMobile ?? undefined,
 					paternalGrandCity: data.paternalGrandCity ?? undefined,
 					paternalGrandIsDeceased: data.paternalGrandIsDeceased ?? undefined,
-					paternalGrandmotherTitle: data.paternalGrandmotherTitle ?? undefined,
 					paternalGrandmotherName: data.paternalGrandmotherName ?? undefined,
-					paternalGrandmotherOccupation: data.paternalGrandmotherOccupation ?? undefined,
+					paternalGrandmotherOccupation: data.paternalGrandmotherOccupation === '' || data.paternalGrandmotherOccupation == null
+						? null
+						: data.paternalGrandmotherOccupation,
 					paternalGrandmotherMobile: data.paternalGrandmotherMobile ?? undefined,
 					paternalGrandmotherCity: data.paternalGrandmotherCity ?? undefined,
 					paternalGrandmotherIsDeceased: data.paternalGrandmotherIsDeceased ?? undefined,
-					maternalGrandTitle: data.maternalGrandIsDeceased ? 'Late.' : (data.maternalGrandTitle ?? undefined),
 					maternalGrandName: data.maternalGrandName ?? undefined,
-					maternalGrandOccupation: data.maternalGrandOccupation ?? undefined,
+					maternalGrandOccupation: data.maternalGrandOccupation === '' || data.maternalGrandOccupation == null
+						? null
+						: data.maternalGrandOccupation,
 					maternalGrandMobile: data.maternalGrandMobile ?? undefined,
 					maternalGrandCity: data.maternalGrandCity ?? undefined,
 					maternalGrandIsDeceased: data.maternalGrandIsDeceased ?? undefined,
-					maternalGrandmotherTitle: data.maternalGrandmotherTitle ?? undefined,
 					maternalGrandmotherName: data.maternalGrandmotherName ?? undefined,
-					maternalGrandmotherOccupation: data.maternalGrandmotherOccupation ?? undefined,
+					maternalGrandmotherOccupation: data.maternalGrandmotherOccupation === '' || data.maternalGrandmotherOccupation == null
+						? null
+						: data.maternalGrandmotherOccupation,
 					maternalGrandmotherMobile: data.maternalGrandmotherMobile ?? undefined,
 					maternalGrandmotherCity: data.maternalGrandmotherCity ?? undefined,
 					maternalGrandmotherIsDeceased: data.maternalGrandmotherIsDeceased ?? undefined,
@@ -2335,7 +2335,6 @@ export class CommunityManagerService {
 						data: data.siblings.map((s: any, i: number) => ({
 							profileId,
 							type: (s.type as SiblingType) ?? SiblingType.BROTHER,
-							title: s.isDeceased ? 'Late.' : s.title,
 							name: s.name,
 							occupation: s.occupation,
 							city: s.city,
@@ -2343,14 +2342,12 @@ export class CommunityManagerService {
 							mobile: s.mobile,
 							isDeceased: s.isDeceased ?? false,
 							isMarried: s.isMarried ?? false,
-							spouseTitle: s.spouseIsDeceased ? 'Late.' : s.spouseTitle,
 							spouseName: s.spouseName,
 							spouseOccupation: s.spouseOccupation,
 							spouseCity: s.spouseCity,
 							spouseEducation: s.spouseEducation,
 							spouseMobile: s.spouseMobile,
 							spouseIsDeceased: s.spouseIsDeceased ?? false,
-							filTitle: s.filIsDeceased ? 'Late.' : s.filTitle,
 							filName: s.filName,
 							filOccupation: s.filOccupation,
 							filCity: s.filCity,
@@ -2370,7 +2367,6 @@ export class CommunityManagerService {
 							profileId,
 							category: (r.category as RelativeCategory) ?? RelativeCategory.CUSTOM,
 							customRelation: r.customRelation,
-							title: r.isDeceased ? 'Late.' : r.title,
 							name: r.name,
 							occupation: r.occupation,
 							city: r.city,

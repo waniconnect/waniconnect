@@ -26,7 +26,6 @@ const CREDENTIALS = {
   phoneCountryCode: '91',
   password: 'Ananya@12345',
   fullName: 'Ananya Deshmukh',
-  title: 'Ms.',
 };
 
 let prisma;
@@ -94,7 +93,6 @@ async function main() {
     const user = await tx.user.create({
       data: {
         role: Role.CANDIDATE,
-        title: CREDENTIALS.title,
         fullName: CREDENTIALS.fullName,
         gender: 'Female',
         dateOfBirth: dob,
@@ -115,7 +113,6 @@ async function main() {
         createdByUserId: user.id,
         candidateUserId: user.id,
         profileFor: ProfileFor.SELF,
-        candidateTitle: CREDENTIALS.title,
         candidateFullName: CREDENTIALS.fullName,
         candidateEmail: CREDENTIALS.email,
         candidatePhone: CREDENTIALS.phone,
@@ -200,40 +197,34 @@ async function main() {
 
         familyType: 'Nuclear',
 
-        fatherTitle: 'Mr.',
         fatherName: 'Rajesh Deshmukh',
         fatherOccupation: 'Business',
         fatherMobile: '9876500001',
         fatherCity: 'Kolhapur',
 
-        motherTitle: 'Mrs.',
         motherName: 'Sunita Deshmukh',
         motherOccupation: 'Teacher',
         motherMobile: '9876500002',
         motherCity: 'Kolhapur',
 
-        paternalGrandTitle: 'Shri.',
         paternalGrandName: 'Shankar Deshmukh',
         paternalGrandOccupation: 'Retired',
         paternalGrandMobile: '9876500003',
         paternalGrandCity: 'Kolhapur',
         paternalGrandIsDeceased: false,
 
-        paternalGrandmotherTitle: 'Smt.',
         paternalGrandmotherName: 'Kamal Deshmukh',
         paternalGrandmotherOccupation: 'Homemaker',
         paternalGrandmotherMobile: '9876500004',
         paternalGrandmotherCity: 'Kolhapur',
         paternalGrandmotherIsDeceased: false,
 
-        maternalGrandTitle: 'Shri.',
         maternalGrandName: 'Vasant Patil',
         maternalGrandOccupation: 'Farmer',
         maternalGrandMobile: '9876500005',
         maternalGrandCity: 'Sangli',
         maternalGrandIsDeceased: false,
 
-        maternalGrandmotherTitle: 'Smt.',
         maternalGrandmotherName: 'Lata Patil',
         maternalGrandmotherOccupation: 'Homemaker',
         maternalGrandmotherMobile: '9876500006',
@@ -316,7 +307,6 @@ async function main() {
           create: [
             {
               type: SiblingType.BROTHER,
-              title: 'Mr.',
               name: 'Aditya Deshmukh',
               occupation: 'Chartered Accountant',
               city: 'Mumbai',
@@ -327,20 +317,17 @@ async function main() {
             },
             {
               type: SiblingType.SISTER,
-              title: 'Ms.',
               name: 'Isha Deshmukh',
               occupation: 'Doctor',
               city: 'Pune',
               education: 'Professional (CA / CS / MBBS / LLB / B.Ed)',
               mobile: '9876500012',
               isMarried: true,
-              spouseTitle: 'Mr.',
               spouseName: 'Rohan Joshi',
               spouseOccupation: 'Software Engineer',
               spouseCity: 'Pune',
               spouseEducation: "Bachelor's (Completed)",
               spouseMobile: '9876500013',
-              filTitle: 'Mr.',
               filName: 'Mahesh Joshi',
               filOccupation: 'Business',
               filCity: 'Nashik',
@@ -353,7 +340,6 @@ async function main() {
           create: [
             {
               category: RelativeCategory.KAKA,
-              title: 'Mr.',
               name: 'Suresh Deshmukh',
               occupation: 'Business',
               city: 'Kolhapur',
@@ -362,7 +348,6 @@ async function main() {
             },
             {
               category: RelativeCategory.MAMA,
-              title: 'Mr.',
               name: 'Prakash Patil',
               occupation: 'Teacher',
               city: 'Sangli',
@@ -371,7 +356,6 @@ async function main() {
             },
             {
               category: RelativeCategory.FUVA,
-              title: 'Mr.',
               name: 'Nitin Kulkarni',
               occupation: 'Doctor',
               city: 'Pune',
@@ -380,7 +364,6 @@ async function main() {
             },
             {
               category: RelativeCategory.MAVSA,
-              title: 'Mr.',
               name: 'Dilip Jadhav',
               occupation: 'Retired',
               city: 'Satara',

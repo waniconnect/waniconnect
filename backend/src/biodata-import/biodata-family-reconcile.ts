@@ -788,12 +788,13 @@ function addPersonFields(
   const field = (name: string) => (prefix.endsWith('.')
     ? `${prefix}${name.charAt(0).toLowerCase()}${name.slice(1)}`
     : `${prefix}${name}`);
-  if (person.title) rows.push(proposal(field('Title'), person.title, person.sourceText));
   rows.push(proposal(field('Name'), person.name, person.sourceText));
   if (person.occupation) rows.push(proposal(field('Occupation'), person.occupation, person.sourceText));
   if (person.city) rows.push(proposal(field('City'), person.city, person.sourceText));
   if (person.mobile) rows.push(proposal(field('Mobile'), person.mobile, person.sourceText));
-  if (person.isDeceased) rows.push(proposal(field('IsDeceased'), 'true', person.sourceText));
+  if (person.isDeceased || /^late\.?$/i.test(String(person.title || '').trim())) {
+    rows.push(proposal(field('IsDeceased'), 'true', person.sourceText));
+  }
   for (const [extraField, value] of Object.entries(extras)) {
     rows.push(proposal(field(extraField), value, person.sourceText));
   }
@@ -998,10 +999,12 @@ export function proposalsFromStickyFamilySections(
           if (!person) continue;
           const prefix = `siblings[${currentSibling}].`;
           output.push(proposal(`${prefix}isMarried`, 'true', person.sourceText, 0.8));
-          if (person.title) output.push(proposal(`${prefix}filTitle`, person.title, person.sourceText));
           output.push(proposal(`${prefix}filName`, person.name, person.sourceText));
           if (person.city) output.push(proposal(`${prefix}filCity`, person.city, person.sourceText));
           if (person.mobile) output.push(proposal(`${prefix}filMobile`, person.mobile, person.sourceText));
+          if (person.isDeceased || /^late\.?$/i.test(String(person.title || '').trim())) {
+            output.push(proposal(`${prefix}filIsDeceased`, 'true', person.sourceText));
+          }
           continue;
         }
 
@@ -1022,12 +1025,14 @@ export function proposalsFromStickyFamilySections(
             if (spouse) {
               const prefix = `siblings[${currentSibling}].`;
               output.push(proposal(`${prefix}isMarried`, 'true', spouse.sourceText));
-              if (spouse.title) output.push(proposal(`${prefix}spouseTitle`, spouse.title, spouse.sourceText));
               output.push(proposal(`${prefix}spouseName`, spouse.name, spouse.sourceText));
               if (spouse.education) output.push(proposal(`${prefix}spouseEducation`, spouse.education, spouse.sourceText));
               if (spouse.occupation) output.push(proposal(`${prefix}spouseOccupation`, spouse.occupation, spouse.sourceText));
               if (spouse.city) output.push(proposal(`${prefix}spouseCity`, spouse.city, spouse.sourceText));
               if (spouse.mobile) output.push(proposal(`${prefix}spouseMobile`, spouse.mobile, spouse.sourceText));
+              if (spouse.isDeceased || /^late\.?$/i.test(String(spouse.title || '').trim())) {
+                output.push(proposal(`${prefix}spouseIsDeceased`, 'true', spouse.sourceText));
+              }
               spouseAttached = true;
             }
           }
@@ -1055,12 +1060,14 @@ export function proposalsFromStickyFamilySections(
           if (spouse) {
             const prefix = `siblings[${currentSibling}].`;
             output.push(proposal(`${prefix}isMarried`, 'true', spouse.sourceText));
-              if (spouse.title) output.push(proposal(`${prefix}spouseTitle`, spouse.title, spouse.sourceText));
               output.push(proposal(`${prefix}spouseName`, spouse.name, spouse.sourceText));
               if (spouse.education) output.push(proposal(`${prefix}spouseEducation`, spouse.education, spouse.sourceText));
               if (spouse.occupation) output.push(proposal(`${prefix}spouseOccupation`, spouse.occupation, spouse.sourceText));
               if (spouse.city) output.push(proposal(`${prefix}spouseCity`, spouse.city, spouse.sourceText));
               if (spouse.mobile) output.push(proposal(`${prefix}spouseMobile`, spouse.mobile, spouse.sourceText));
+              if (spouse.isDeceased || /^late\.?$/i.test(String(spouse.title || '').trim())) {
+                output.push(proposal(`${prefix}spouseIsDeceased`, 'true', spouse.sourceText));
+              }
             spouseAttached = true;
             continue;
           }
@@ -1092,12 +1099,14 @@ export function proposalsFromStickyFamilySections(
         const person = section.people[0];
         const prefix = `siblings[${target}].`;
         output.push(proposal(`${prefix}isMarried`, 'true', person.sourceText));
-        if (person.title) output.push(proposal(`${prefix}spouseTitle`, person.title, person.sourceText));
         output.push(proposal(`${prefix}spouseName`, person.name, person.sourceText));
         if (person.education) output.push(proposal(`${prefix}spouseEducation`, person.education, person.sourceText));
         if (person.occupation) output.push(proposal(`${prefix}spouseOccupation`, person.occupation, person.sourceText));
         if (person.city) output.push(proposal(`${prefix}spouseCity`, person.city, person.sourceText));
         if (person.mobile) output.push(proposal(`${prefix}spouseMobile`, person.mobile, person.sourceText));
+        if (person.isDeceased || /^late\.?$/i.test(String(person.title || '').trim())) {
+          output.push(proposal(`${prefix}spouseIsDeceased`, 'true', person.sourceText));
+        }
       }
     }
 
@@ -1123,10 +1132,12 @@ export function proposalsFromStickyFamilySections(
       }
       const person = section.people[0];
       const prefix = `siblings[${target}].`;
-      if (person.title) output.push(proposal(`${prefix}filTitle`, person.title, person.sourceText));
       output.push(proposal(`${prefix}filName`, person.name, person.sourceText));
       if (person.city) output.push(proposal(`${prefix}filCity`, person.city, person.sourceText));
       if (person.mobile) output.push(proposal(`${prefix}filMobile`, person.mobile, person.sourceText));
+      if (person.isDeceased || /^late\.?$/i.test(String(person.title || '').trim())) {
+        output.push(proposal(`${prefix}filIsDeceased`, 'true', person.sourceText));
+      }
     }
   }
 

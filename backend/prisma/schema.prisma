@@ -209,8 +209,6 @@ model User {
   role          Role
 
   // Step 1 account fields (used for self signup or creator account)
-  title         String?
-  titleOther    String?
   /// Given name collected at Candidate/Creator signup (nullable for legacy rows).
   firstName     String?
   /// Family name collected at Candidate/Creator signup (nullable for legacy rows).
@@ -349,8 +347,6 @@ model Profile {
   creatorRelation      String?
 
   // Candidate details from Step 1 candidate section
-  candidateTitle         String?
-  candidateTitleOther    String?
   /// Given name from Candidate/Creator signup (nullable for legacy rows).
   candidateFirstName     String?
   /// Family name from Candidate/Creator signup (nullable for legacy rows).
@@ -458,42 +454,36 @@ model Profile {
   // Step 5: Family summary and direct members
   familyType           String?
 
-  fatherTitle          String?
   fatherName           String?
   fatherOccupation     String?
   fatherMobile         String?
   fatherCity           String?
   fatherIsDeceased     Boolean @default(false)
 
-  motherTitle          String?
   motherName           String?
   motherOccupation     String?
   motherMobile         String?
   motherCity           String?
   motherIsDeceased     Boolean @default(false)
 
-  paternalGrandTitle       String?
   paternalGrandName        String?
   paternalGrandOccupation  String?
   paternalGrandMobile      String?
   paternalGrandCity        String?
   paternalGrandIsDeceased  Boolean  @default(false)
 
-  paternalGrandmotherTitle       String?
   paternalGrandmotherName        String?
   paternalGrandmotherOccupation  String?
   paternalGrandmotherMobile      String?
   paternalGrandmotherCity        String?
   paternalGrandmotherIsDeceased  Boolean  @default(false)
 
-  maternalGrandTitle       String?
   maternalGrandName        String?
   maternalGrandOccupation  String?
   maternalGrandMobile      String?
   maternalGrandCity        String?
   maternalGrandIsDeceased  Boolean  @default(false)
 
-  maternalGrandmotherTitle       String?
   maternalGrandmotherName        String?
   maternalGrandmotherOccupation  String?
   maternalGrandmotherMobile      String?
@@ -769,7 +759,6 @@ model ProfileSibling {
   profile          Profile     @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
   type             SiblingType @default(BROTHER)
-  title            String?
   name             String?
   occupation       String?
   city             String?
@@ -779,7 +768,6 @@ model ProfileSibling {
 
   isMarried        Boolean     @default(false)
 
-  spouseTitle      String?
   spouseName       String?
   spouseOccupation String?
   spouseCity       String?
@@ -787,7 +775,6 @@ model ProfileSibling {
   spouseMobile     String?
   spouseIsDeceased Boolean     @default(false)
 
-  filTitle         String?
   filName          String?
   filOccupation    String?
   filCity          String?
@@ -810,7 +797,6 @@ model ProfileRelative {
   category        RelativeCategory
   customRelation  String?
 
-  title           String?
   name            String?
   occupation      String?
   city            String?

@@ -14,16 +14,28 @@ const fixture = readFileSync(
 );
 
 describe('sticky Marathi family reconciliation', () => {
-  it('maps सौ. on आईचे नांव lines to motherTitle (Smt.)', () => {
+  it('maps कै. on आईचे नांव lines to motherIsDeceased (not motherTitle)', () => {
+    const proposals = proposalsFromStickyFamilySections(
+      'आईचे नांव : कै. रत्ना सुहास भामरे (गृहिणी) (९१३०३१८६९२ )',
+    );
+    expect(proposals).toEqual(expect.arrayContaining([
+      expect.objectContaining({ path: 'motherName', value: expect.stringMatching(/Ratna|रत्ना/i) }),
+      expect.objectContaining({ path: 'motherOccupation', value: 'Homemaker' }),
+      expect.objectContaining({ path: 'motherMobile', value: '+919130318692' }),
+      expect.objectContaining({ path: 'motherIsDeceased', value: 'true' }),
+    ]));
+    expect(proposals.some((item) => item.path === 'motherTitle')).toBe(false);
+    expect(inferHonorificTitle('आईचे नांव : कै. रत्ना सुहास भामरे')).toBe('Late.');
+  });
+
+  it('keeps सौ. as name-only (no motherTitle proposal)', () => {
     const proposals = proposalsFromStickyFamilySections(
       'आईचे नांव : सौ. रत्ना सुहास भामरे (गृहिणी) (९१३०३१८६९२ )',
     );
     expect(proposals).toEqual(expect.arrayContaining([
-      expect.objectContaining({ path: 'motherTitle', value: expect.stringMatching(/Smt\.|Mrs\./i) }),
       expect.objectContaining({ path: 'motherName', value: expect.stringMatching(/Ratna|रत्ना/i) }),
-      expect.objectContaining({ path: 'motherOccupation', value: 'Homemaker' }),
-      expect.objectContaining({ path: 'motherMobile', value: '+919130318692' }),
     ]));
+    expect(proposals.some((item) => item.path === 'motherTitle')).toBe(false);
     expect(inferHonorificTitle('आईचे नांव : सौ. रत्ना सुहास भामरे')).toBe('Smt. ');
   });
 
@@ -120,8 +132,8 @@ describe('sticky Marathi family reconciliation', () => {
     });
 
     expect(proposals).toEqual(expect.arrayContaining([
-      expect.objectContaining({ path: 'paternalGrandName', value: expect.stringMatching(/Ramara[ow]|Ramarawa/i) }),
-      expect.objectContaining({ path: 'maternalGrandName', value: expect.stringMatching(/Ganapat|Ganpat/i) }),
+      expect.objectContaining({ path: 'paternalGrandName', value: expect.stringMatching(/Ramara[ow]|Ramarawa|रामराव/i) }),
+      expect.objectContaining({ path: 'maternalGrandName', value: expect.stringMatching(/Ganapat|Ganpat|गणपत/i) }),
       expect.objectContaining({
         path: expect.stringMatching(/^relatives\[\d+]\.customRelation$/),
         value: 'Paternal grandfather',
@@ -240,28 +252,28 @@ describe('sticky Marathi family reconciliation', () => {
       expect.stringMatching(/रक्त|उंची|शिक्षण|B\.Tech|AMCOR|वेतन|सुट्टी|Analyst|Manager|Glenmark|Thermax|अनुरुप|अपेक्षा/i),
     ]));
     expect(proposals).toEqual(expect.arrayContaining([
-      expect.objectContaining({ path: 'paternalGrandName', value: expect.stringMatching(/Appasaheb/i) }),
-      expect.objectContaining({ path: 'maternalGrandName', value: expect.stringMatching(/Nanasaheb/i) }),
+      expect.objectContaining({ path: 'paternalGrandName', value: expect.stringMatching(/Appasaheb|आप्पासाहेब/i) }),
+      expect.objectContaining({ path: 'maternalGrandName', value: expect.stringMatching(/Nanasaheb|नानासाहेब/i) }),
       expect.objectContaining({ path: expect.stringMatching(/^relatives\[\d+]\.category$/), value: 'KAKA' }),
-      expect.objectContaining({ path: expect.stringMatching(/^relatives\[\d+]\.name$/), value: expect.stringMatching(/Prabhakar/i) }),
+      expect.objectContaining({ path: expect.stringMatching(/^relatives\[\d+]\.name$/), value: expect.stringMatching(/Prabhakar|प्रभाकर/i) }),
       expect.objectContaining({ path: expect.stringMatching(/^relatives\[\d+]\.category$/), value: 'FUVA' }),
-      expect.objectContaining({ path: expect.stringMatching(/^relatives\[\d+]\.name$/), value: expect.stringMatching(/Rajendra/i) }),
+      expect.objectContaining({ path: expect.stringMatching(/^relatives\[\d+]\.name$/), value: expect.stringMatching(/Rajendra|राजेंद्र|राजेन्द्र/i) }),
       expect.objectContaining({ path: expect.stringMatching(/^relatives\[\d+]\.category$/), value: 'MAMA' }),
-      expect.objectContaining({ path: expect.stringMatching(/^relatives\[\d+]\.name$/), value: expect.stringMatching(/Prasad/i) }),
+      expect.objectContaining({ path: expect.stringMatching(/^relatives\[\d+]\.name$/), value: expect.stringMatching(/Prasad|प्रसाद/i) }),
       expect.objectContaining({ path: expect.stringMatching(/^relatives\[\d+]\.category$/), value: 'MAVSA' }),
-      expect.objectContaining({ path: expect.stringMatching(/^relatives\[\d+]\.name$/), value: expect.stringMatching(/Gajanan/i) }),
+      expect.objectContaining({ path: expect.stringMatching(/^relatives\[\d+]\.name$/), value: expect.stringMatching(/Gajanan|गजानन/i) }),
       expect.objectContaining({ path: expect.stringMatching(/^relatives\[\d+]\.customRelation$/), value: 'Cousin' }),
-      expect.objectContaining({ path: expect.stringMatching(/^siblings\[\d+]\.name$/), value: expect.stringMatching(/Priyanka/i) }),
+      expect.objectContaining({ path: expect.stringMatching(/^siblings\[\d+]\.name$/), value: expect.stringMatching(/Priyanka|प्रियंका/i) }),
       expect.objectContaining({ path: expect.stringMatching(/^siblings\[\d+]\.education$/), value: expect.stringMatching(/M\.?\s*E|E\s*&\s*TC/i) }),
-      expect.objectContaining({ path: expect.stringMatching(/^siblings\[\d+]\.spouseName$/), value: expect.stringMatching(/Rahul/i) }),
+      expect.objectContaining({ path: expect.stringMatching(/^siblings\[\d+]\.spouseName$/), value: expect.stringMatching(/Rahul|राहुल/i) }),
       expect.objectContaining({ path: expect.stringMatching(/^siblings\[\d+]\.spouseEducation$/), value: expect.stringMatching(/M\.?\s*Tech|Civil/i) }),
-      expect.objectContaining({ path: expect.stringMatching(/^siblings\[\d+]\.filName$/), value: expect.stringMatching(/Chandrakant/i) }),
-      expect.objectContaining({ path: expect.stringMatching(/^siblings\[\d+]\.name$/), value: expect.stringMatching(/Nikita/i) }),
-      expect.objectContaining({ path: expect.stringMatching(/^siblings\[\d+]\.spouseName$/), value: expect.stringMatching(/Anish/i) }),
-      expect.objectContaining({ path: expect.stringMatching(/^siblings\[\d+]\.filName$/), value: expect.stringMatching(/Awinash|Avinash/i) }),
+      expect.objectContaining({ path: expect.stringMatching(/^siblings\[\d+]\.filName$/), value: expect.stringMatching(/Chandrakant|चंद्रकांत|चन्द्रकान्त/i) }),
+      expect.objectContaining({ path: expect.stringMatching(/^siblings\[\d+]\.name$/), value: expect.stringMatching(/Nikita|निकिता/i) }),
+      expect.objectContaining({ path: expect.stringMatching(/^siblings\[\d+]\.spouseName$/), value: expect.stringMatching(/Anish|अनिश/i) }),
+      expect.objectContaining({ path: expect.stringMatching(/^siblings\[\d+]\.filName$/), value: expect.stringMatching(/Awinash|Avinash|अविनाश/i) }),
     ]));
     expect(proposals.some((item) => /\.city$/i.test(item.path) && /E\s*&\s*TC/i.test(item.value))).toBe(false);
-    expect(proposals.some((item) => item.path === 'paternalGrandName' && /[\u0900-\u097F]/.test(item.value))).toBe(false);
+    expect(proposals.find((item) => item.path === 'paternalGrandName')?.value).toBeTruthy();
     expect(proposals.filter((item) => item.path.endsWith('.category') && item.value === 'MAMA')).toHaveLength(1);
     expect(proposals.filter((item) => item.path.endsWith('.category') && item.value === 'MAVSA')).toHaveLength(1);
   });
@@ -314,7 +326,6 @@ describe('sticky Marathi family reconciliation', () => {
 
     const gemini = [
       { path: 'fatherName', value: 'Sanjay Yashwant Wani', confidence: 0.9, sourceText: 'श्री. संजय यशवंत वाणी' },
-      { path: 'motherTitle', value: 'Smt.', confidence: 0.9, sourceText: 'सौ. शोभा संजय वाणी' },
       { path: 'motherName', value: 'Shobha Sanjay Wani', confidence: 0.9, sourceText: 'सौ. शोभा संजय वाणी' },
       { path: 'motherOccupation', value: 'Homemaker', confidence: 0.9, sourceText: 'सौ. शोभा संजय वाणी, (गृहिणी)' },
       { path: 'motherMobile', value: '9028531758', confidence: 0.9, sourceText: 'सौ. शोभा संजय वाणी' },

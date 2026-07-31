@@ -1,8 +1,7 @@
 ﻿import { Home, Users, User, Plus, Trash2 } from 'lucide-react';
 import { GrandparentBlock } from '../../components/GrandparentBlock';
 import { StoredPhoneInput } from '../../components/PhoneInput';
-import { TitleSelect } from '../../components/TitleSelect';
-import { DeceasedToggle, setDeceasedWithLateTitle } from '../../components/DeceasedToggle';
+import { DeceasedToggle } from '../../components/DeceasedToggle';
 import { CityOnlyAutocomplete } from '../../components/CityOnlyAutocomplete';
 import { FAMILY_TYPE_OPTIONS, SIBLING_TYPE_OPTIONS } from '../../../config/constants';
 import { SignupSectionCard } from './SignupSectionCard';
@@ -60,7 +59,7 @@ export function SignupStep5({
   return (
     <div className="space-y-3">
 
-      {/* â”€â”€ Family Overview â”€â”€ */}
+      {/* Family Overview */}
       <SignupSectionCard
         icon={Users}
         title="Family overview"
@@ -75,7 +74,7 @@ export function SignupStep5({
         </div>
       </SignupSectionCard>
 
-      {/* â”€â”€ Father's Details â”€â”€ */}
+      {/* Father's Details */}
       <SignupSectionCard
         icon={User}
         title="Father's details"
@@ -87,14 +86,10 @@ export function SignupStep5({
         <div className="mb-3 flex justify-end">
           <DeceasedToggle
             checked={Boolean(f.fatherIsDeceased)}
-            onChange={(checked) => setDeceasedWithLateTitle(set, 'fatherTitle', 'fatherIsDeceased', checked)}
+            onChange={(checked) => set('fatherIsDeceased', checked)}
           />
         </div>
-        <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
-          <div>
-            <Label>Title</Label>
-            <TitleSelect value={f.fatherTitle} onChange={(v) => set('fatherTitle', v)} disabled={f.fatherIsDeceased} />
-          </div>
+        <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-2 max-lg:gap-4">
           <div>
             <Label>Full Name</Label>
             <input type="text" value={f.fatherName} onChange={(e) => set('fatherName', e.target.value)} placeholder="Full name" className={inputCls} />
@@ -104,18 +99,18 @@ export function SignupStep5({
             <input type="text" value={f.fatherOccupation} onChange={(e) => set('fatherOccupation', e.target.value)} placeholder="e.g. Business, Government Service" className={inputCls} />
           </div>
           {!f.fatherIsDeceased && (
-            <div className="col-span-2">
+            <div>
               <StoredPhoneInput label="Mobile Number" value={f.fatherMobile} onChange={(v) => set('fatherMobile', v)} placeholder="Phone number" />
             </div>
           )}
-          <div>
+          <div className={f.fatherIsDeceased ? 'col-span-2 max-lg:col-span-1' : ''}>
             <Label>City</Label>
             <input type="text" value={f.fatherCity} onChange={(e) => set('fatherCity', e.target.value)} placeholder="e.g. Pune" className={inputCls} />
           </div>
         </div>
       </SignupSectionCard>
 
-      {/* â”€â”€ Mother's Details â”€â”€ */}
+      {/* Mother's Details */}
       <SignupSectionCard
         icon={User}
         title="Mother's details"
@@ -127,14 +122,10 @@ export function SignupStep5({
         <div className="mb-3 flex justify-end">
           <DeceasedToggle
             checked={Boolean(f.motherIsDeceased)}
-            onChange={(checked) => setDeceasedWithLateTitle(set, 'motherTitle', 'motherIsDeceased', checked)}
+            onChange={(checked) => set('motherIsDeceased', checked)}
           />
         </div>
-        <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
-          <div>
-            <Label>Title</Label>
-            <TitleSelect value={f.motherTitle} onChange={(v) => set('motherTitle', v)} disabled={f.motherIsDeceased} />
-          </div>
+        <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-2 max-lg:gap-4">
           <div>
             <Label>Full Name</Label>
             <input type="text" value={f.motherName} onChange={(e) => set('motherName', e.target.value)} placeholder="Full name" className={inputCls} />
@@ -144,18 +135,18 @@ export function SignupStep5({
             <input type="text" value={f.motherOccupation} onChange={(e) => set('motherOccupation', e.target.value)} placeholder="e.g. Homemaker, Teacher" className={inputCls} />
           </div>
           {!f.motherIsDeceased && (
-            <div className="col-span-2">
+            <div>
               <StoredPhoneInput label="Mobile Number" value={f.motherMobile} onChange={(v) => set('motherMobile', v)} placeholder="Phone number" />
             </div>
           )}
-          <div>
+          <div className={f.motherIsDeceased ? 'col-span-2 max-lg:col-span-1' : ''}>
             <Label>City</Label>
             <input type="text" value={f.motherCity} onChange={(e) => set('motherCity', e.target.value)} placeholder="e.g. Pune" className={inputCls} />
           </div>
         </div>
       </SignupSectionCard>
 
-      {/* â”€â”€ Siblings â”€â”€ */}
+      {/* Siblings */}
       <SignupSectionCard
         icon={Users}
         title="Siblings"
@@ -177,7 +168,6 @@ export function SignupStep5({
           <div className="space-y-4">
             {siblings.map((sib, idx) => (
               <div key={sib._uiKey || sib._key || idx} className="border border-[#E5E7EB] rounded-xl p-4 bg-white space-y-3">
-                {/* Header: brother/sister toggle + remove */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className="flex border border-[#E5E7EB] rounded-lg overflow-hidden text-xs font-semibold">
@@ -194,24 +184,14 @@ export function SignupStep5({
                     <DeceasedToggle
                       compact
                       checked={Boolean(sib.isDeceased)}
-                      onChange={(checked) => setDeceasedWithLateTitle(
-                        (field, value) => setSib(idx, field, value),
-                        'title',
-                        'isDeceased',
-                        checked,
-                      )}
+                      onChange={(checked) => setSib(idx, 'isDeceased', checked)}
                     />
                     <button type="button" onClick={() => removeSibling(idx)} className="w-6 h-6 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
-                {/* Basic fields */}
-                <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
-                  <div>
-                    <Label>Title</Label>
-                    <TitleSelect value={sib.title} onChange={(v) => setSib(idx, 'title', v)} disabled={sib.isDeceased} />
-                  </div>
+                <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-2 max-lg:gap-4">
                   <div>
                     <Label>Full Name</Label>
                     <input type="text" value={sib.name} onChange={(e) => setSib(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} />
@@ -221,8 +201,7 @@ export function SignupStep5({
                     <input type="text" value={sib.occupation} onChange={(e) => setSib(idx, 'occupation', e.target.value)} placeholder="e.g. Engineer at TCS" className={inputCls} />
                   </div>
                   {!sib.isDeceased && (
-                    <div className="col-span-2">
-                      <Label>Mobile Number</Label>
+                    <div>
                       <StoredPhoneInput label="Mobile Number" value={sib.mobile} onChange={(v) => setSib(idx, 'mobile', v)} placeholder="Phone number" />
                     </div>
                   )}
@@ -230,12 +209,11 @@ export function SignupStep5({
                     <Label>City</Label>
                     <input type="text" value={sib.city || ''} onChange={(e) => setSib(idx, 'city', e.target.value)} placeholder="e.g. Mumbai" className={inputCls} />
                   </div>
-                  <div className="col-span-3">
+                  <div className="col-span-2 max-lg:col-span-1">
                     <Label>Education</Label>
                     <input type="text" value={sib.education} onChange={(e) => setSib(idx, 'education', e.target.value)} placeholder="e.g. B.Tech" className={inputCls} />
                   </div>
                 </div>
-                {/* Married toggle */}
                 <div className="flex items-center gap-3 pt-3 border-t border-[#F3F4F6]">
                   <span className="text-xs font-semibold text-[#374151]">Married?</span>
                   <button type="button" onClick={() => setSib(idx, 'isMarried', !sib.isMarried)}
@@ -247,7 +225,6 @@ export function SignupStep5({
                   </button>
                   <span className={`text-xs font-semibold ${sib.isMarried ? 'text-[#6C5CE7]' : 'text-[#9CA3AF]'}`}>{sib.isMarried ? 'Yes' : 'No'}</span>
                 </div>
-                {/* Spouse + FIL details if married */}
                 {sib.isMarried && (
                   <div className="space-y-3 pt-3 border-t border-[#F3F4F6]">
                     <div className="flex items-center justify-between gap-3">
@@ -257,19 +234,10 @@ export function SignupStep5({
                       <DeceasedToggle
                         compact
                         checked={Boolean(sib.spouseIsDeceased)}
-                        onChange={(checked) => setDeceasedWithLateTitle(
-                          (field, value) => setSib(idx, field, value),
-                          'spouseTitle',
-                          'spouseIsDeceased',
-                          checked,
-                        )}
+                        onChange={(checked) => setSib(idx, 'spouseIsDeceased', checked)}
                       />
                     </div>
-                    <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
-                      <div>
-                        <Label>Title</Label>
-                        <TitleSelect value={sib.spouseTitle} onChange={(v) => setSib(idx, 'spouseTitle', v)} disabled={sib.spouseIsDeceased} />
-                      </div>
+                    <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-2 max-lg:gap-4">
                       <div>
                         <Label>Spouse Name</Label>
                         <input type="text" value={sib.spouseName} onChange={(e) => setSib(idx, 'spouseName', e.target.value)} placeholder="Full name" className={inputCls} />
@@ -279,8 +247,7 @@ export function SignupStep5({
                         <input type="text" value={sib.spouseOccupation} onChange={(e) => setSib(idx, 'spouseOccupation', e.target.value)} placeholder="e.g. Doctor at SKIMS" className={inputCls} />
                       </div>
                       {!sib.spouseIsDeceased && (
-                        <div className="col-span-2">
-                          <Label>Spouse Mobile</Label>
+                        <div>
                           <StoredPhoneInput label="Spouse Mobile" value={sib.spouseMobile} onChange={(v) => setSib(idx, 'spouseMobile', v)} placeholder="Phone number" />
                         </div>
                       )}
@@ -288,7 +255,7 @@ export function SignupStep5({
                         <Label>Spouse City</Label>
                         <input type="text" value={sib.spouseCity || ''} onChange={(e) => setSib(idx, 'spouseCity', e.target.value)} placeholder="e.g. Srinagar" className={inputCls} />
                       </div>
-                      <div className="col-span-3">
+                      <div className="col-span-2 max-lg:col-span-1">
                         <Label>Spouse Education</Label>
                         <input type="text" value={sib.spouseEducation} onChange={(e) => setSib(idx, 'spouseEducation', e.target.value)} placeholder="e.g. MBBS" className={inputCls} />
                       </div>
@@ -298,19 +265,10 @@ export function SignupStep5({
                       <DeceasedToggle
                         compact
                         checked={Boolean(sib.filIsDeceased)}
-                        onChange={(checked) => setDeceasedWithLateTitle(
-                          (field, value) => setSib(idx, field, value),
-                          'filTitle',
-                          'filIsDeceased',
-                          checked,
-                        )}
+                        onChange={(checked) => setSib(idx, 'filIsDeceased', checked)}
                       />
                     </div>
-                    <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
-                      <div>
-                        <Label>Title</Label>
-                        <TitleSelect value={sib.filTitle} onChange={(v) => setSib(idx, 'filTitle', v)} disabled={sib.filIsDeceased} />
-                      </div>
+                    <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-2 max-lg:gap-4">
                       <div>
                         <Label>Full Name</Label>
                         <input type="text" value={sib.filName} onChange={(e) => setSib(idx, 'filName', e.target.value)} placeholder="Full name" className={inputCls} />
@@ -320,12 +278,11 @@ export function SignupStep5({
                         <input type="text" value={sib.filOccupation} onChange={(e) => setSib(idx, 'filOccupation', e.target.value)} placeholder="e.g. Retired Government Officer" className={inputCls} />
                       </div>
                       {!sib.filIsDeceased && (
-                        <div className="col-span-2">
-                          <Label>Mobile Number</Label>
+                        <div>
                           <StoredPhoneInput label="Mobile Number" value={sib.filMobile} onChange={(v) => setSib(idx, 'filMobile', v)} placeholder="Phone number" />
                         </div>
                       )}
-                      <div>
+                      <div className={sib.filIsDeceased ? 'col-span-2 max-lg:col-span-1' : ''}>
                         <Label>City</Label>
                         <input type="text" value={sib.filCity || ''} onChange={(e) => setSib(idx, 'filCity', e.target.value)} placeholder="e.g. Delhi" className={inputCls} />
                       </div>
@@ -360,7 +317,7 @@ export function SignupStep5({
         complete={relativesCount > 0}
       >
       <div className="space-y-8">
-      {/* â”€â”€ Kaka (Paternal Uncle) â”€â”€ */}
+      {/* Kaka (Paternal Uncle) */}
       <div>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
@@ -384,15 +341,11 @@ export function SignupStep5({
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF]">Kaka {idx + 1}</span>
                   <div className="flex items-center gap-3">
-                    <DeceasedToggle compact checked={Boolean(k.isDeceased)} onChange={(checked) => setDeceasedWithLateTitle((field, value) => setKaka(idx, field, value), 'title', 'isDeceased', checked)} />
+                    <DeceasedToggle compact checked={Boolean(k.isDeceased)} onChange={(checked) => setKaka(idx, 'isDeceased', checked)} />
                     <button type="button" onClick={() => removeKaka(idx)} className="w-6 h-6 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
-                <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
-                  <div>
-                    <Label>Title</Label>
-                    <TitleSelect value={k.title} onChange={(v) => setKaka(idx, 'title', v)} disabled={k.isDeceased} />
-                  </div>
+                <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-2 max-lg:gap-4">
                   <div>
                     <Label>Full Name</Label>
                     <input type="text" value={k.name} onChange={(e) => setKaka(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} />
@@ -401,11 +354,10 @@ export function SignupStep5({
                     <Label>Occupation</Label>
                     <input type="text" value={k.occupation} onChange={(e) => setKaka(idx, 'occupation', e.target.value)} placeholder="e.g. Government Service" className={inputCls} />
                   </div>
-                  {!k.isDeceased && <div className="col-span-2">
-                    <Label>Mobile Number</Label>
+                  {!k.isDeceased && <div>
                     <StoredPhoneInput label="Mobile Number" value={k.mobile} onChange={(v) => setKaka(idx, 'mobile', v)} placeholder="Phone number" />
                   </div>}
-                  <div>
+                  <div className={k.isDeceased ? 'col-span-2 max-lg:col-span-1' : ''}>
                     <Label>City</Label>
                     <input type="text" value={k.city || ''} onChange={(e) => setKaka(idx, 'city', e.target.value)} placeholder="e.g. Nashik" className={inputCls} />
                   </div>
@@ -418,7 +370,7 @@ export function SignupStep5({
 
       <div className="h-px bg-[#F0E7DF]" />
 
-      {/* â”€â”€ Mama (Maternal Uncle) â”€â”€ */}
+      {/* Mama (Maternal Uncle) */}
       <div>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
@@ -442,15 +394,11 @@ export function SignupStep5({
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF]">Mama {idx + 1}</span>
                   <div className="flex items-center gap-3">
-                    <DeceasedToggle compact checked={Boolean(m.isDeceased)} onChange={(checked) => setDeceasedWithLateTitle((field, value) => setMama(idx, field, value), 'title', 'isDeceased', checked)} />
+                    <DeceasedToggle compact checked={Boolean(m.isDeceased)} onChange={(checked) => setMama(idx, 'isDeceased', checked)} />
                     <button type="button" onClick={() => removeMama(idx)} className="w-6 h-6 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
-                <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
-                  <div>
-                    <Label>Title</Label>
-                    <TitleSelect value={m.title} onChange={(v) => setMama(idx, 'title', v)} disabled={m.isDeceased} />
-                  </div>
+                <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-2 max-lg:gap-4">
                   <div>
                     <Label>Full Name</Label>
                     <input type="text" value={m.name} onChange={(e) => setMama(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} />
@@ -459,11 +407,10 @@ export function SignupStep5({
                     <Label>Company / Occupation / Business</Label>
                     <input type="text" value={m.occupation} onChange={(e) => setMama(idx, 'occupation', e.target.value)} placeholder="e.g. Pooja Traders" className={inputCls} />
                   </div>
-                  {!m.isDeceased && <div className="col-span-2">
-                    <Label>Contact Number</Label>
+                  {!m.isDeceased && <div>
                     <StoredPhoneInput label="Mobile Number" value={m.mobile} onChange={(v) => setMama(idx, 'mobile', v)} placeholder="Phone number" />
                   </div>}
-                  <div>
+                  <div className={m.isDeceased ? 'col-span-2 max-lg:col-span-1' : ''}>
                     <Label>City</Label>
                     <input type="text" value={m.city || ''} onChange={(e) => setMama(idx, 'city', e.target.value)} placeholder="e.g. Aurangabad" className={inputCls} />
                   </div>
@@ -476,7 +423,7 @@ export function SignupStep5({
 
       <div className="h-px bg-[#F0E7DF]" />
 
-      {/* â”€â”€ Fuva (Paternal Aunt's Husband) â”€â”€ */}
+      {/* Fuva (Paternal Aunt's Husband) */}
       <div>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
@@ -500,15 +447,11 @@ export function SignupStep5({
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF]">Fuva {idx + 1}</span>
                   <div className="flex items-center gap-3">
-                    <DeceasedToggle compact checked={Boolean(fv.isDeceased)} onChange={(checked) => setDeceasedWithLateTitle((field, value) => setFuva(idx, field, value), 'title', 'isDeceased', checked)} />
+                    <DeceasedToggle compact checked={Boolean(fv.isDeceased)} onChange={(checked) => setFuva(idx, 'isDeceased', checked)} />
                     <button type="button" onClick={() => removeFuva(idx)} className="w-6 h-6 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
-                <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
-                  <div>
-                    <Label>Title</Label>
-                    <TitleSelect value={fv.title} onChange={(v) => setFuva(idx, 'title', v)} disabled={fv.isDeceased} />
-                  </div>
+                <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-2 max-lg:gap-4">
                   <div>
                     <Label>Full Name</Label>
                     <input type="text" value={fv.name} onChange={(e) => setFuva(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} />
@@ -517,11 +460,10 @@ export function SignupStep5({
                     <Label>Occupation</Label>
                     <input type="text" value={fv.occupation} onChange={(e) => setFuva(idx, 'occupation', e.target.value)} placeholder="e.g. Retired Principal" className={inputCls} />
                   </div>
-                  {!fv.isDeceased && <div className="col-span-2">
-                    <Label>Mobile Number</Label>
+                  {!fv.isDeceased && <div>
                     <StoredPhoneInput label="Mobile Number" value={fv.mobile} onChange={(v) => setFuva(idx, 'mobile', v)} placeholder="Phone number" />
                   </div>}
-                  <div>
+                  <div className={fv.isDeceased ? 'col-span-2 max-lg:col-span-1' : ''}>
                     <Label>City</Label>
                     <input type="text" value={fv.city || ''} onChange={(e) => setFuva(idx, 'city', e.target.value)} placeholder="e.g. Nagpur" className={inputCls} />
                   </div>
@@ -534,7 +476,7 @@ export function SignupStep5({
 
       <div className="h-px bg-[#F0E7DF]" />
 
-      {/* â”€â”€ Mavsa (Maternal Aunt's Husband) â”€â”€ */}
+      {/* Mavsa (Maternal Aunt's Husband) */}
       <div>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
@@ -558,15 +500,11 @@ export function SignupStep5({
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF]">Mavsa {idx + 1}</span>
                   <div className="flex items-center gap-3">
-                    <DeceasedToggle compact checked={Boolean(mv.isDeceased)} onChange={(checked) => setDeceasedWithLateTitle((field, value) => setMavsa(idx, field, value), 'title', 'isDeceased', checked)} />
+                    <DeceasedToggle compact checked={Boolean(mv.isDeceased)} onChange={(checked) => setMavsa(idx, 'isDeceased', checked)} />
                     <button type="button" onClick={() => removeMavsa(idx)} className="w-6 h-6 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
-                <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
-                  <div>
-                    <Label>Title</Label>
-                    <TitleSelect value={mv.title} onChange={(v) => setMavsa(idx, 'title', v)} disabled={mv.isDeceased} />
-                  </div>
+                <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-2 max-lg:gap-4">
                   <div>
                     <Label>Full Name</Label>
                     <input type="text" value={mv.name} onChange={(e) => setMavsa(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} />
@@ -575,11 +513,10 @@ export function SignupStep5({
                     <Label>Company / Occupation / Business</Label>
                     <input type="text" value={mv.occupation} onChange={(e) => setMavsa(idx, 'occupation', e.target.value)} placeholder="e.g. Business" className={inputCls} />
                   </div>
-                  {!mv.isDeceased && <div className="col-span-2">
-                    <Label>Contact Number</Label>
+                  {!mv.isDeceased && <div>
                     <StoredPhoneInput label="Mobile Number" value={mv.mobile} onChange={(v) => setMavsa(idx, 'mobile', v)} placeholder="Phone number" />
                   </div>}
-                  <div>
+                  <div className={mv.isDeceased ? 'col-span-2 max-lg:col-span-1' : ''}>
                     <Label>City</Label>
                     <input type="text" value={mv.city || ''} onChange={(e) => setMavsa(idx, 'city', e.target.value)} placeholder="e.g. Latur" className={inputCls} />
                   </div>
@@ -592,7 +529,7 @@ export function SignupStep5({
 
       <div className="h-px bg-[#F0E7DF]" />
 
-      {/* ── Other Relatives (Custom) ── */}
+      {/* Other Relatives (Custom) */}
       <div>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
@@ -621,7 +558,7 @@ export function SignupStep5({
                     {rel.relation || `Relative ${idx + 1}`}
                   </span>
                   <div className="flex items-center gap-3">
-                    <DeceasedToggle compact checked={Boolean(rel.isDeceased)} onChange={(checked) => setDeceasedWithLateTitle((field, value) => setCustomRel(idx, field, value), 'title', 'isDeceased', checked)} />
+                    <DeceasedToggle compact checked={Boolean(rel.isDeceased)} onChange={(checked) => setCustomRel(idx, 'isDeceased', checked)} />
                     <button type="button" onClick={() => removeCustomRelative(idx)} className="w-6 h-6 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
@@ -636,11 +573,7 @@ export function SignupStep5({
                       className={inputCls}
                     />
                   </div>
-                  <div className="grid grid-cols-[90px_1fr_1fr] max-lg:grid-cols-1 gap-2 max-lg:gap-4">
-                    <div>
-                      <Label>Title</Label>
-                      <TitleSelect value={rel.title} onChange={(v) => setCustomRel(idx, 'title', v)} disabled={rel.isDeceased} />
-                    </div>
+                  <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-2 max-lg:gap-4">
                     <div>
                       <Label>Full Name</Label>
                       <input type="text" value={rel.name} onChange={(e) => setCustomRel(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} />
@@ -649,11 +582,10 @@ export function SignupStep5({
                       <Label>Occupation</Label>
                       <input type="text" value={rel.occupation} onChange={(e) => setCustomRel(idx, 'occupation', e.target.value)} placeholder="e.g. Business" className={inputCls} />
                     </div>
-                    {!rel.isDeceased && <div className="col-span-2">
-                      <Label>Mobile Number</Label>
+                    {!rel.isDeceased && <div>
                       <StoredPhoneInput label="Mobile Number" value={rel.mobile} onChange={(v) => setCustomRel(idx, 'mobile', v)} placeholder="Phone number" />
                     </div>}
-                    <div>
+                    <div className={rel.isDeceased ? 'col-span-2 max-lg:col-span-1' : ''}>
                       <Label>City</Label>
                       <input type="text" value={rel.city || ''} onChange={(e) => setCustomRel(idx, 'city', e.target.value)} placeholder="e.g. Mumbai" className={inputCls} />
                     </div>
@@ -667,7 +599,7 @@ export function SignupStep5({
       </div>
       </SignupSectionCard>
 
-      {/* ── Communication / Invitation Address ── */}
+      {/* Communication / Invitation Address */}
       <SignupSectionCard
         icon={Home}
         title="Communication / invitation address"

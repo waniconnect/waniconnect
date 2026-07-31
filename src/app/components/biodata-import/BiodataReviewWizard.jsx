@@ -23,14 +23,12 @@ const RELATIVE_SECTION_META = [
   { category: 'CUSTOM', title: 'Other Relatives', short: 'Other' },
 ];
 
-const TITLE_OPTIONS = ['Mr.', 'Ms.', 'Mrs.', 'Chi.', 'Ku.', 'Shri. ', 'Smt. ', 'Dr.', 'Er.', 'Ar.', 'Prof.', 'Late.'];
 const SIBLING_TYPE_OPTIONS = ['BROTHER', 'SISTER'];
 const RELATIVE_CATEGORY_OPTIONS = ['KAKA', 'MAMA', 'FUVA', 'MAVSA', 'CUSTOM'];
 
 /** Edit Profile field sets — always shown once a person/section appears, even if OCR left them blank. */
 const PARENT_FIELD_SUFFIXES = [
   { key: 'IsDeceased', label: 'is deceased', control: 'toggle', valueType: 'boolean' },
-  { key: 'Title', label: 'title', control: 'select', valueType: 'string', options: TITLE_OPTIONS },
   { key: 'Name', label: 'name', control: 'text', valueType: 'string' },
   { key: 'Occupation', label: 'occupation', control: 'text', valueType: 'string' },
   { key: 'Mobile', label: 'mobile', control: 'phone', valueType: 'phone' },
@@ -39,7 +37,6 @@ const PARENT_FIELD_SUFFIXES = [
 
 const RELATIVE_FIELD_TEMPLATES = [
   { suffix: 'isDeceased', label: 'is deceased', control: 'toggle', valueType: 'boolean' },
-  { suffix: 'title', label: 'title', control: 'select', valueType: 'string', options: TITLE_OPTIONS },
   { suffix: 'name', label: 'name', control: 'text', valueType: 'string' },
   { suffix: 'occupation', label: 'occupation', control: 'text', valueType: 'string' },
   { suffix: 'mobile', label: 'mobile', control: 'phone', valueType: 'phone' },
@@ -52,14 +49,12 @@ const SIBLING_FIELD_TEMPLATES = [
   { suffix: 'education', label: 'Sibling education', control: 'text', valueType: 'string' },
   { suffix: 'isMarried', label: 'Sibling is married', control: 'toggle', valueType: 'boolean' },
   { suffix: 'spouseIsDeceased', label: 'Spouse is deceased', control: 'toggle', valueType: 'boolean' },
-  { suffix: 'spouseTitle', label: 'Spouse title', control: 'select', valueType: 'string', options: TITLE_OPTIONS },
   { suffix: 'spouseName', label: 'Spouse name', control: 'text', valueType: 'string' },
   { suffix: 'spouseOccupation', label: 'Spouse occupation', control: 'text', valueType: 'string' },
   { suffix: 'spouseMobile', label: 'Spouse mobile', control: 'phone', valueType: 'phone' },
   { suffix: 'spouseCity', label: 'Spouse city', control: 'text', valueType: 'string' },
   { suffix: 'spouseEducation', label: 'Spouse education', control: 'text', valueType: 'string' },
   { suffix: 'filIsDeceased', label: 'Father-in-law is deceased', control: 'toggle', valueType: 'boolean' },
-  { suffix: 'filTitle', label: 'Father-in-law title', control: 'select', valueType: 'string', options: TITLE_OPTIONS },
   { suffix: 'filName', label: 'Father-in-law name', control: 'text', valueType: 'string' },
   { suffix: 'filOccupation', label: 'Father-in-law occupation', control: 'text', valueType: 'string' },
   { suffix: 'filMobile', label: 'Father-in-law mobile', control: 'phone', valueType: 'phone' },
@@ -90,28 +85,38 @@ function blankProposal({ path, label, group, control = 'text', valueType = 'stri
   };
 }
 
+function applyLateAsDeceased(byPath, titlePath, deceasedPath, nameField, label, group) {
+  const titleField = byPath.get(titlePath);
+  const titleVal = String(titleField?.value || '').trim();
+  const nameText = `${nameField?.sourceText || ''} ${nameField?.value || ''}`;
+  const looksLate = /^Late\.?$/i.test(titleVal)
+    || /(?:^|[\s:.\-–—])(?:कै\.?|Late\.?)\b/i.test(nameText)
+    || /^कै\.?/.test(String(nameText).trim());
+  if (!looksLate) {
+    byPath.delete(titlePath);
+    return;
+  }
+  const existing = byPath.get(deceasedPath);
+  byPath.set(deceasedPath, {
+    ...(existing || blankProposal({
+      path: deceasedPath,
+      label: `${label} is deceased`,
+      group,
+      control: 'toggle',
+      valueType: 'boolean',
+    })),
+    value: 'true',
+    confidence: Math.max(existing?.confidence || 0, titleField?.confidence || 0, nameField?.confidence || 0, 0.9),
+    sourceText: titleField?.sourceText || nameField?.sourceText || existing?.sourceText || '',
+    placeholder: false,
+  });
+  byPath.delete(titlePath);
+}
+
 function fillParentFields(prefix, label, group, fields) {
   const byPath = new Map(fields.map((field) => [field.path, { ...field }]));
   const nameField = byPath.get(`${prefix}Name`);
-  const titlePath = `${prefix}Title`;
-  if (nameField && !String(byPath.get(titlePath)?.value || '').trim()) {
-    const inferred = inferHonorificTitleFromText(`${nameField.sourceText || ''} ${nameField.value || ''}`);
-    if (inferred) {
-      byPath.set(titlePath, {
-        ...(byPath.get(titlePath) || blankProposal({
-          path: titlePath,
-          label: `${label} title`,
-          group,
-          control: 'select',
-          options: TITLE_OPTIONS,
-        })),
-        value: inferred,
-        confidence: Math.max(nameField.confidence || 0, 0.9),
-        sourceText: nameField.sourceText,
-        placeholder: false,
-      });
-    }
-  }
+  applyLateAsDeceased(byPath, `${prefix}Title`, `${prefix}IsDeceased`, nameField, label, group);
   return PARENT_FIELD_SUFFIXES.map((template) => {
     const path = `${prefix}${template.key}`;
     return byPath.get(path) || blankProposal({
@@ -125,63 +130,17 @@ function fillParentFields(prefix, label, group, fields) {
   });
 }
 
-function inferHonorificTitleFromText(text = '') {
-  const trimmed = String(text || '').trim();
-  if (!trimmed) return undefined;
-  if (/(?:^|[\s:.\-–—])(?:कै\.?|Late\.?)\b/i.test(trimmed) || /^कै\.?/.test(trimmed)) return 'Late.';
-  if (/(?:डॉ\.?\s*सौ\.?|Dr\.?\s*(?:Mrs|Smt)\.?)/i.test(trimmed)) return 'Dr.';
-  if (/(?:^|[\s:.\-–—])(?:सौ\.?|Smt\.?|Mrs\.?)\b/i.test(trimmed) || /सौ\./.test(trimmed)) return 'Smt. ';
-  if (/(?:^|[\s:.\-–—])(?:कु\.?|Ku\.?|Ms\.?)\b/i.test(trimmed)) return 'Ku.';
-  if (/(?:^|[\s:.\-–—])(?:चि\.?|Chi\.?)\b/i.test(trimmed)) return 'Chi.';
-  if (/(?:^|[\s:.\-–—])(?:इंजी\.?\s*)?(?:श्री\.?|Shri\.?|Mr\.?)\b/i.test(trimmed) || /श्री\./.test(trimmed)) return 'Shri. ';
-  if (/(?:^|[\s:.\-–—])(?:डॉ\.?|Dr\.?)\b/i.test(trimmed)) return 'Dr.';
-  if (/(?:^|[\s:.\-–—])(?:इंजी\.?|Er\.?|Eng(?:r|ineer)?\.?)\b/i.test(trimmed)) return 'Er.';
-  return undefined;
-}
-
 function fillCollectionPersonFields(prefix, templates, group, personLabel, fields) {
   const byPath = new Map(fields.map((field) => [field.path, { ...field }]));
 
   const nameField = byPath.get(`${prefix}name`);
-  const titlePath = `${prefix}title`;
-  if (nameField && !String(byPath.get(titlePath)?.value || '').trim()) {
-    const inferred = inferHonorificTitleFromText(`${nameField.sourceText || ''} ${nameField.value || ''}`);
-    if (inferred) {
-      byPath.set(titlePath, {
-        ...(byPath.get(titlePath) || blankProposal({
-          path: titlePath,
-          label: `${personLabel} title`,
-          group,
-          control: 'select',
-          options: TITLE_OPTIONS,
-        })),
-        value: inferred,
-        confidence: Math.max(nameField.confidence || 0, 0.9),
-        sourceText: nameField.sourceText,
-        placeholder: false,
-      });
-    }
-  }
+  applyLateAsDeceased(byPath, `${prefix}title`, `${prefix}isDeceased`, nameField, personLabel, group);
+
   const spouseName = byPath.get(`${prefix}spouseName`);
-  const spouseTitlePath = `${prefix}spouseTitle`;
-  if (spouseName && !String(byPath.get(spouseTitlePath)?.value || '').trim()) {
-    const inferred = inferHonorificTitleFromText(`${spouseName.sourceText || ''} ${spouseName.value || ''}`);
-    if (inferred) {
-      byPath.set(spouseTitlePath, {
-        ...(byPath.get(spouseTitlePath) || blankProposal({
-          path: spouseTitlePath,
-          label: 'Spouse title',
-          group,
-          control: 'select',
-          options: TITLE_OPTIONS,
-        })),
-        value: inferred,
-        confidence: Math.max(spouseName.confidence || 0, 0.9),
-        sourceText: spouseName.sourceText,
-        placeholder: false,
-      });
-    }
-  }
+  applyLateAsDeceased(byPath, `${prefix}spouseTitle`, `${prefix}spouseIsDeceased`, spouseName, 'Spouse', group);
+
+  const filName = byPath.get(`${prefix}filName`);
+  applyLateAsDeceased(byPath, `${prefix}filTitle`, `${prefix}filIsDeceased`, filName, 'Father-in-law', group);
 
   // Recover education wrongly mapped into city (common OCR mistake for "M.E. (E & TC)").
   const cityPath = `${prefix}city`;
@@ -285,15 +244,14 @@ function sortPersonFields(fields) {
     if (path.endsWith('.type') || path.endsWith('.category')) return 0;
     if (path.endsWith('.customRelation')) return 1;
     if (path.endsWith('IsDeceased') || path.endsWith('.isDeceased')) return 2;
-    if (path.endsWith('Title') || path.endsWith('.title')) return 3;
-    if (path.endsWith('Name') || path.endsWith('.name')) return 4;
-    if (path.endsWith('Occupation') || path.endsWith('.occupation')) return 5;
-    if (path.endsWith('Mobile') || path.endsWith('.mobile')) return 6;
-    if (path.endsWith('City') || path.endsWith('.city')) return 7;
-    if (path.endsWith('.education') || path.endsWith('Education')) return 8;
-    if (path.endsWith('.isMarried')) return 9;
-    if (path.includes('.spouse')) return 10;
-    if (path.includes('.fil')) return 11;
+    if (path.endsWith('Name') || path.endsWith('.name')) return 3;
+    if (path.endsWith('Occupation') || path.endsWith('.occupation')) return 4;
+    if (path.endsWith('Mobile') || path.endsWith('.mobile')) return 5;
+    if (path.endsWith('City') || path.endsWith('.city')) return 6;
+    if (path.endsWith('.education') || path.endsWith('Education')) return 7;
+    if (path.endsWith('.isMarried')) return 8;
+    if (path.includes('.spouse')) return 9;
+    if (path.includes('.fil')) return 10;
     return 20;
   };
   return [...fields].sort((a, b) => rank(a.path) - rank(b.path));
@@ -304,7 +262,6 @@ function compactFieldLabel(proposal) {
   const path = proposal.path || '';
   if (/\.spouse|spouse/i.test(path) || /^Spouse\b/i.test(label)) {
     label = label.replace(/^Sibling\s+/i, '');
-    if (/^title$/i.test(label)) return 'Spouse title';
     if (/^name$/i.test(label) || /^full name$/i.test(label)) return 'Spouse name';
     if (/^education$/i.test(label)) return 'Spouse education';
     if (/^city$/i.test(label)) return 'Spouse city';
@@ -315,7 +272,6 @@ function compactFieldLabel(proposal) {
   }
   if (/\.fil|father-in-law/i.test(path) || /^Father-in-law\b/i.test(label)) {
     label = label.replace(/^Sibling\s+/i, '');
-    if (/^title$/i.test(label)) return 'Father-in-law title';
     if (/^name$/i.test(label) || /^full name$/i.test(label)) return 'Father-in-law name';
     if (/^city$/i.test(label)) return 'Father-in-law city';
     if (/^mobile$/i.test(label)) return 'Father-in-law mobile';
@@ -330,7 +286,6 @@ function compactFieldLabel(proposal) {
     .replace(/^Sibling education$/i, 'Education')
     .trim();
   if (/^name$/i.test(label)) return 'Full name';
-  if (/^title$/i.test(label)) return 'Title';
   if (/^mobile$/i.test(label)) return 'Mobile';
   if (/^city$/i.test(label)) return 'City';
   if (/^occupation$/i.test(label)) return 'Occupation';
@@ -344,11 +299,11 @@ function denseFieldClass(path) {
   if (/IsDeceased|\.isDeceased|\.isMarried/.test(path)) {
     return 'col-span-12 sm:col-span-6';
   }
-  if (/Title$|\.title$|\.type$|\.category$/.test(path)) {
+  if (/\.type$|\.category$/.test(path)) {
     return 'col-span-12 sm:col-span-4';
   }
   if (/Name$|\.name$|occupation|Occupation|about|expectations/.test(path)) {
-    return 'col-span-12 sm:col-span-8';
+    return 'col-span-12';
   }
   return 'col-span-12 sm:col-span-6';
 }
@@ -707,13 +662,15 @@ function shouldHideFamilyField(proposal, values, options = {}) {
     const categoryPath = path.replace(/customRelation$/, 'category');
     if (String(values[categoryPath] ?? options.fieldValue?.(categoryPath) ?? '') !== 'CUSTOM') return true;
   }
-  const personField = path.match(/^(.*?)(Title|Mobile)$/);
+  const personField = path.match(/^(.*?)Mobile$/);
   if (personField) {
     const deceasedPath = `${personField[1]}IsDeceased`;
     const deceasedAlt = `${personField[1]}isDeceased`;
     const deceased = values[deceasedPath] ?? values[deceasedAlt] ?? options.fieldValue?.(deceasedPath) ?? options.fieldValue?.(deceasedAlt);
     if (String(deceased) === 'true') return true;
   }
+  // Drop leftover honorific title proposals from family review UI.
+  if (/(Title|\.title|\.spouseTitle|\.filTitle)$/.test(path)) return true;
   const sibling = path.match(/^(siblings\[\d+]\.)(spouse|fil)/);
   if (sibling) {
     const marriedPath = `${sibling[1]}isMarried`;

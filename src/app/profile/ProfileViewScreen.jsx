@@ -211,14 +211,7 @@ function deriveProfileManagement(profile) {
     'Family';
 
   const creator = profile?.createdByUser;
-  const rawCreatorTitle = cleanText(creator?.title);
-  const creatorTitle = rawCreatorTitle === 'Other'
-    ? cleanText(creator?.titleOther)
-    : rawCreatorTitle;
-  const creatorDisplayName = formatPersonName(
-    creatorTitle,
-    cleanText(creator?.fullName),
-  );
+  const creatorDisplayName = formatPersonName(cleanText(creator?.fullName));
   const title = creatorDisplayName
     ? `Profile managed by ${creatorDisplayName} · ${relation}`
     : `Profile managed by ${relation}`;

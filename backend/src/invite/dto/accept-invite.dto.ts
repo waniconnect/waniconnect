@@ -14,14 +14,6 @@ export class AcceptInviteDto {
 
   @IsOptional()
   @IsString()
-  title?: string;
-
-  @IsOptional()
-  @IsString()
-  titleOther?: string;
-
-  @IsOptional()
-  @IsString()
   fullName?: string;
 
   @IsOptional()

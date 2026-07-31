@@ -57,8 +57,6 @@ export type ProfileMinAggregateOutputType = {
   profileFor: $Enums.ProfileFor | null
   profileForOther: string | null
   creatorRelation: string | null
-  candidateTitle: string | null
-  candidateTitleOther: string | null
   candidateFirstName: string | null
   candidateLastName: string | null
   candidateFullName: string | null
@@ -136,37 +134,31 @@ export type ProfileMinAggregateOutputType = {
   expectedYear: string | null
   notWorkingReason: string | null
   familyType: string | null
-  fatherTitle: string | null
   fatherName: string | null
   fatherOccupation: string | null
   fatherMobile: string | null
   fatherCity: string | null
   fatherIsDeceased: boolean | null
-  motherTitle: string | null
   motherName: string | null
   motherOccupation: string | null
   motherMobile: string | null
   motherCity: string | null
   motherIsDeceased: boolean | null
-  paternalGrandTitle: string | null
   paternalGrandName: string | null
   paternalGrandOccupation: string | null
   paternalGrandMobile: string | null
   paternalGrandCity: string | null
   paternalGrandIsDeceased: boolean | null
-  paternalGrandmotherTitle: string | null
   paternalGrandmotherName: string | null
   paternalGrandmotherOccupation: string | null
   paternalGrandmotherMobile: string | null
   paternalGrandmotherCity: string | null
   paternalGrandmotherIsDeceased: boolean | null
-  maternalGrandTitle: string | null
   maternalGrandName: string | null
   maternalGrandOccupation: string | null
   maternalGrandMobile: string | null
   maternalGrandCity: string | null
   maternalGrandIsDeceased: boolean | null
-  maternalGrandmotherTitle: string | null
   maternalGrandmotherName: string | null
   maternalGrandmotherOccupation: string | null
   maternalGrandmotherMobile: string | null
@@ -190,8 +182,6 @@ export type ProfileMaxAggregateOutputType = {
   profileFor: $Enums.ProfileFor | null
   profileForOther: string | null
   creatorRelation: string | null
-  candidateTitle: string | null
-  candidateTitleOther: string | null
   candidateFirstName: string | null
   candidateLastName: string | null
   candidateFullName: string | null
@@ -269,37 +259,31 @@ export type ProfileMaxAggregateOutputType = {
   expectedYear: string | null
   notWorkingReason: string | null
   familyType: string | null
-  fatherTitle: string | null
   fatherName: string | null
   fatherOccupation: string | null
   fatherMobile: string | null
   fatherCity: string | null
   fatherIsDeceased: boolean | null
-  motherTitle: string | null
   motherName: string | null
   motherOccupation: string | null
   motherMobile: string | null
   motherCity: string | null
   motherIsDeceased: boolean | null
-  paternalGrandTitle: string | null
   paternalGrandName: string | null
   paternalGrandOccupation: string | null
   paternalGrandMobile: string | null
   paternalGrandCity: string | null
   paternalGrandIsDeceased: boolean | null
-  paternalGrandmotherTitle: string | null
   paternalGrandmotherName: string | null
   paternalGrandmotherOccupation: string | null
   paternalGrandmotherMobile: string | null
   paternalGrandmotherCity: string | null
   paternalGrandmotherIsDeceased: boolean | null
-  maternalGrandTitle: string | null
   maternalGrandName: string | null
   maternalGrandOccupation: string | null
   maternalGrandMobile: string | null
   maternalGrandCity: string | null
   maternalGrandIsDeceased: boolean | null
-  maternalGrandmotherTitle: string | null
   maternalGrandmotherName: string | null
   maternalGrandmotherOccupation: string | null
   maternalGrandmotherMobile: string | null
@@ -323,8 +307,6 @@ export type ProfileCountAggregateOutputType = {
   profileFor: number
   profileForOther: number
   creatorRelation: number
-  candidateTitle: number
-  candidateTitleOther: number
   candidateFirstName: number
   candidateLastName: number
   candidateFullName: number
@@ -414,37 +396,31 @@ export type ProfileCountAggregateOutputType = {
   expectedYear: number
   notWorkingReason: number
   familyType: number
-  fatherTitle: number
   fatherName: number
   fatherOccupation: number
   fatherMobile: number
   fatherCity: number
   fatherIsDeceased: number
-  motherTitle: number
   motherName: number
   motherOccupation: number
   motherMobile: number
   motherCity: number
   motherIsDeceased: number
-  paternalGrandTitle: number
   paternalGrandName: number
   paternalGrandOccupation: number
   paternalGrandMobile: number
   paternalGrandCity: number
   paternalGrandIsDeceased: number
-  paternalGrandmotherTitle: number
   paternalGrandmotherName: number
   paternalGrandmotherOccupation: number
   paternalGrandmotherMobile: number
   paternalGrandmotherCity: number
   paternalGrandmotherIsDeceased: number
-  maternalGrandTitle: number
   maternalGrandName: number
   maternalGrandOccupation: number
   maternalGrandMobile: number
   maternalGrandCity: number
   maternalGrandIsDeceased: number
-  maternalGrandmotherTitle: number
   maternalGrandmotherName: number
   maternalGrandmotherOccupation: number
   maternalGrandmotherMobile: number
@@ -494,8 +470,6 @@ export type ProfileMinAggregateInputType = {
   profileFor?: true
   profileForOther?: true
   creatorRelation?: true
-  candidateTitle?: true
-  candidateTitleOther?: true
   candidateFirstName?: true
   candidateLastName?: true
   candidateFullName?: true
@@ -573,37 +547,31 @@ export type ProfileMinAggregateInputType = {
   expectedYear?: true
   notWorkingReason?: true
   familyType?: true
-  fatherTitle?: true
   fatherName?: true
   fatherOccupation?: true
   fatherMobile?: true
   fatherCity?: true
   fatherIsDeceased?: true
-  motherTitle?: true
   motherName?: true
   motherOccupation?: true
   motherMobile?: true
   motherCity?: true
   motherIsDeceased?: true
-  paternalGrandTitle?: true
   paternalGrandName?: true
   paternalGrandOccupation?: true
   paternalGrandMobile?: true
   paternalGrandCity?: true
   paternalGrandIsDeceased?: true
-  paternalGrandmotherTitle?: true
   paternalGrandmotherName?: true
   paternalGrandmotherOccupation?: true
   paternalGrandmotherMobile?: true
   paternalGrandmotherCity?: true
   paternalGrandmotherIsDeceased?: true
-  maternalGrandTitle?: true
   maternalGrandName?: true
   maternalGrandOccupation?: true
   maternalGrandMobile?: true
   maternalGrandCity?: true
   maternalGrandIsDeceased?: true
-  maternalGrandmotherTitle?: true
   maternalGrandmotherName?: true
   maternalGrandmotherOccupation?: true
   maternalGrandmotherMobile?: true
@@ -627,8 +595,6 @@ export type ProfileMaxAggregateInputType = {
   profileFor?: true
   profileForOther?: true
   creatorRelation?: true
-  candidateTitle?: true
-  candidateTitleOther?: true
   candidateFirstName?: true
   candidateLastName?: true
   candidateFullName?: true
@@ -706,37 +672,31 @@ export type ProfileMaxAggregateInputType = {
   expectedYear?: true
   notWorkingReason?: true
   familyType?: true
-  fatherTitle?: true
   fatherName?: true
   fatherOccupation?: true
   fatherMobile?: true
   fatherCity?: true
   fatherIsDeceased?: true
-  motherTitle?: true
   motherName?: true
   motherOccupation?: true
   motherMobile?: true
   motherCity?: true
   motherIsDeceased?: true
-  paternalGrandTitle?: true
   paternalGrandName?: true
   paternalGrandOccupation?: true
   paternalGrandMobile?: true
   paternalGrandCity?: true
   paternalGrandIsDeceased?: true
-  paternalGrandmotherTitle?: true
   paternalGrandmotherName?: true
   paternalGrandmotherOccupation?: true
   paternalGrandmotherMobile?: true
   paternalGrandmotherCity?: true
   paternalGrandmotherIsDeceased?: true
-  maternalGrandTitle?: true
   maternalGrandName?: true
   maternalGrandOccupation?: true
   maternalGrandMobile?: true
   maternalGrandCity?: true
   maternalGrandIsDeceased?: true
-  maternalGrandmotherTitle?: true
   maternalGrandmotherName?: true
   maternalGrandmotherOccupation?: true
   maternalGrandmotherMobile?: true
@@ -760,8 +720,6 @@ export type ProfileCountAggregateInputType = {
   profileFor?: true
   profileForOther?: true
   creatorRelation?: true
-  candidateTitle?: true
-  candidateTitleOther?: true
   candidateFirstName?: true
   candidateLastName?: true
   candidateFullName?: true
@@ -851,37 +809,31 @@ export type ProfileCountAggregateInputType = {
   expectedYear?: true
   notWorkingReason?: true
   familyType?: true
-  fatherTitle?: true
   fatherName?: true
   fatherOccupation?: true
   fatherMobile?: true
   fatherCity?: true
   fatherIsDeceased?: true
-  motherTitle?: true
   motherName?: true
   motherOccupation?: true
   motherMobile?: true
   motherCity?: true
   motherIsDeceased?: true
-  paternalGrandTitle?: true
   paternalGrandName?: true
   paternalGrandOccupation?: true
   paternalGrandMobile?: true
   paternalGrandCity?: true
   paternalGrandIsDeceased?: true
-  paternalGrandmotherTitle?: true
   paternalGrandmotherName?: true
   paternalGrandmotherOccupation?: true
   paternalGrandmotherMobile?: true
   paternalGrandmotherCity?: true
   paternalGrandmotherIsDeceased?: true
-  maternalGrandTitle?: true
   maternalGrandName?: true
   maternalGrandOccupation?: true
   maternalGrandMobile?: true
   maternalGrandCity?: true
   maternalGrandIsDeceased?: true
-  maternalGrandmotherTitle?: true
   maternalGrandmotherName?: true
   maternalGrandmotherOccupation?: true
   maternalGrandmotherMobile?: true
@@ -992,8 +944,6 @@ export type ProfileGroupByOutputType = {
   profileFor: $Enums.ProfileFor
   profileForOther: string | null
   creatorRelation: string | null
-  candidateTitle: string | null
-  candidateTitleOther: string | null
   candidateFirstName: string | null
   candidateLastName: string | null
   candidateFullName: string
@@ -1083,37 +1033,31 @@ export type ProfileGroupByOutputType = {
   expectedYear: string | null
   notWorkingReason: string | null
   familyType: string | null
-  fatherTitle: string | null
   fatherName: string | null
   fatherOccupation: string | null
   fatherMobile: string | null
   fatherCity: string | null
   fatherIsDeceased: boolean
-  motherTitle: string | null
   motherName: string | null
   motherOccupation: string | null
   motherMobile: string | null
   motherCity: string | null
   motherIsDeceased: boolean
-  paternalGrandTitle: string | null
   paternalGrandName: string | null
   paternalGrandOccupation: string | null
   paternalGrandMobile: string | null
   paternalGrandCity: string | null
   paternalGrandIsDeceased: boolean
-  paternalGrandmotherTitle: string | null
   paternalGrandmotherName: string | null
   paternalGrandmotherOccupation: string | null
   paternalGrandmotherMobile: string | null
   paternalGrandmotherCity: string | null
   paternalGrandmotherIsDeceased: boolean
-  maternalGrandTitle: string | null
   maternalGrandName: string | null
   maternalGrandOccupation: string | null
   maternalGrandMobile: string | null
   maternalGrandCity: string | null
   maternalGrandIsDeceased: boolean
-  maternalGrandmotherTitle: string | null
   maternalGrandmotherName: string | null
   maternalGrandmotherOccupation: string | null
   maternalGrandmotherMobile: string | null
@@ -1160,8 +1104,6 @@ export type ProfileWhereInput = {
   profileFor?: Prisma.EnumProfileForFilter<"Profile"> | $Enums.ProfileFor
   profileForOther?: Prisma.StringNullableFilter<"Profile"> | string | null
   creatorRelation?: Prisma.StringNullableFilter<"Profile"> | string | null
-  candidateTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
-  candidateTitleOther?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidateFirstName?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidateLastName?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidateFullName?: Prisma.StringFilter<"Profile"> | string
@@ -1251,37 +1193,31 @@ export type ProfileWhereInput = {
   expectedYear?: Prisma.StringNullableFilter<"Profile"> | string | null
   notWorkingReason?: Prisma.StringNullableFilter<"Profile"> | string | null
   familyType?: Prisma.StringNullableFilter<"Profile"> | string | null
-  fatherTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherName?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherCity?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherIsDeceased?: Prisma.BoolFilter<"Profile"> | boolean
-  motherTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   motherName?: Prisma.StringNullableFilter<"Profile"> | string | null
   motherOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   motherMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
   motherCity?: Prisma.StringNullableFilter<"Profile"> | string | null
   motherIsDeceased?: Prisma.BoolFilter<"Profile"> | boolean
-  paternalGrandTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandName?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandCity?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandIsDeceased?: Prisma.BoolFilter<"Profile"> | boolean
-  paternalGrandmotherTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandmotherName?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandmotherOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandmotherMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandmotherCity?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFilter<"Profile"> | boolean
-  maternalGrandTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandName?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandCity?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandIsDeceased?: Prisma.BoolFilter<"Profile"> | boolean
-  maternalGrandmotherTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandmotherName?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandmotherOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandmotherMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -1334,8 +1270,6 @@ export type ProfileOrderByWithRelationInput = {
   profileFor?: Prisma.SortOrder
   profileForOther?: Prisma.SortOrderInput | Prisma.SortOrder
   creatorRelation?: Prisma.SortOrderInput | Prisma.SortOrder
-  candidateTitle?: Prisma.SortOrderInput | Prisma.SortOrder
-  candidateTitleOther?: Prisma.SortOrderInput | Prisma.SortOrder
   candidateFirstName?: Prisma.SortOrderInput | Prisma.SortOrder
   candidateLastName?: Prisma.SortOrderInput | Prisma.SortOrder
   candidateFullName?: Prisma.SortOrder
@@ -1425,37 +1359,31 @@ export type ProfileOrderByWithRelationInput = {
   expectedYear?: Prisma.SortOrderInput | Prisma.SortOrder
   notWorkingReason?: Prisma.SortOrderInput | Prisma.SortOrder
   familyType?: Prisma.SortOrderInput | Prisma.SortOrder
-  fatherTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   fatherName?: Prisma.SortOrderInput | Prisma.SortOrder
   fatherOccupation?: Prisma.SortOrderInput | Prisma.SortOrder
   fatherMobile?: Prisma.SortOrderInput | Prisma.SortOrder
   fatherCity?: Prisma.SortOrderInput | Prisma.SortOrder
   fatherIsDeceased?: Prisma.SortOrder
-  motherTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   motherName?: Prisma.SortOrderInput | Prisma.SortOrder
   motherOccupation?: Prisma.SortOrderInput | Prisma.SortOrder
   motherMobile?: Prisma.SortOrderInput | Prisma.SortOrder
   motherCity?: Prisma.SortOrderInput | Prisma.SortOrder
   motherIsDeceased?: Prisma.SortOrder
-  paternalGrandTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandName?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandOccupation?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandMobile?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandCity?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandIsDeceased?: Prisma.SortOrder
-  paternalGrandmotherTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandmotherName?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandmotherOccupation?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandmotherMobile?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandmotherCity?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandmotherIsDeceased?: Prisma.SortOrder
-  maternalGrandTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandName?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandOccupation?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandMobile?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandCity?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandIsDeceased?: Prisma.SortOrder
-  maternalGrandmotherTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandmotherName?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandmotherOccupation?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandmotherMobile?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -1511,8 +1439,6 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   profileFor?: Prisma.EnumProfileForFilter<"Profile"> | $Enums.ProfileFor
   profileForOther?: Prisma.StringNullableFilter<"Profile"> | string | null
   creatorRelation?: Prisma.StringNullableFilter<"Profile"> | string | null
-  candidateTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
-  candidateTitleOther?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidateFirstName?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidateLastName?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidateFullName?: Prisma.StringFilter<"Profile"> | string
@@ -1602,37 +1528,31 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   expectedYear?: Prisma.StringNullableFilter<"Profile"> | string | null
   notWorkingReason?: Prisma.StringNullableFilter<"Profile"> | string | null
   familyType?: Prisma.StringNullableFilter<"Profile"> | string | null
-  fatherTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherName?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherCity?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherIsDeceased?: Prisma.BoolFilter<"Profile"> | boolean
-  motherTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   motherName?: Prisma.StringNullableFilter<"Profile"> | string | null
   motherOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   motherMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
   motherCity?: Prisma.StringNullableFilter<"Profile"> | string | null
   motherIsDeceased?: Prisma.BoolFilter<"Profile"> | boolean
-  paternalGrandTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandName?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandCity?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandIsDeceased?: Prisma.BoolFilter<"Profile"> | boolean
-  paternalGrandmotherTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandmotherName?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandmotherOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandmotherMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandmotherCity?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFilter<"Profile"> | boolean
-  maternalGrandTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandName?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandCity?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandIsDeceased?: Prisma.BoolFilter<"Profile"> | boolean
-  maternalGrandmotherTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandmotherName?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandmotherOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandmotherMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -1685,8 +1605,6 @@ export type ProfileOrderByWithAggregationInput = {
   profileFor?: Prisma.SortOrder
   profileForOther?: Prisma.SortOrderInput | Prisma.SortOrder
   creatorRelation?: Prisma.SortOrderInput | Prisma.SortOrder
-  candidateTitle?: Prisma.SortOrderInput | Prisma.SortOrder
-  candidateTitleOther?: Prisma.SortOrderInput | Prisma.SortOrder
   candidateFirstName?: Prisma.SortOrderInput | Prisma.SortOrder
   candidateLastName?: Prisma.SortOrderInput | Prisma.SortOrder
   candidateFullName?: Prisma.SortOrder
@@ -1776,37 +1694,31 @@ export type ProfileOrderByWithAggregationInput = {
   expectedYear?: Prisma.SortOrderInput | Prisma.SortOrder
   notWorkingReason?: Prisma.SortOrderInput | Prisma.SortOrder
   familyType?: Prisma.SortOrderInput | Prisma.SortOrder
-  fatherTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   fatherName?: Prisma.SortOrderInput | Prisma.SortOrder
   fatherOccupation?: Prisma.SortOrderInput | Prisma.SortOrder
   fatherMobile?: Prisma.SortOrderInput | Prisma.SortOrder
   fatherCity?: Prisma.SortOrderInput | Prisma.SortOrder
   fatherIsDeceased?: Prisma.SortOrder
-  motherTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   motherName?: Prisma.SortOrderInput | Prisma.SortOrder
   motherOccupation?: Prisma.SortOrderInput | Prisma.SortOrder
   motherMobile?: Prisma.SortOrderInput | Prisma.SortOrder
   motherCity?: Prisma.SortOrderInput | Prisma.SortOrder
   motherIsDeceased?: Prisma.SortOrder
-  paternalGrandTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandName?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandOccupation?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandMobile?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandCity?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandIsDeceased?: Prisma.SortOrder
-  paternalGrandmotherTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandmotherName?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandmotherOccupation?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandmotherMobile?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandmotherCity?: Prisma.SortOrderInput | Prisma.SortOrder
   paternalGrandmotherIsDeceased?: Prisma.SortOrder
-  maternalGrandTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandName?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandOccupation?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandMobile?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandCity?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandIsDeceased?: Prisma.SortOrder
-  maternalGrandmotherTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandmotherName?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandmotherOccupation?: Prisma.SortOrderInput | Prisma.SortOrder
   maternalGrandmotherMobile?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -1838,8 +1750,6 @@ export type ProfileScalarWhereWithAggregatesInput = {
   profileFor?: Prisma.EnumProfileForWithAggregatesFilter<"Profile"> | $Enums.ProfileFor
   profileForOther?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   creatorRelation?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
-  candidateTitle?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
-  candidateTitleOther?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   candidateFirstName?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   candidateLastName?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   candidateFullName?: Prisma.StringWithAggregatesFilter<"Profile"> | string
@@ -1929,37 +1839,31 @@ export type ProfileScalarWhereWithAggregatesInput = {
   expectedYear?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   notWorkingReason?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   familyType?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
-  fatherTitle?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   fatherName?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   fatherOccupation?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   fatherMobile?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   fatherCity?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   fatherIsDeceased?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
-  motherTitle?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   motherName?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   motherOccupation?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   motherMobile?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   motherCity?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   motherIsDeceased?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
-  paternalGrandTitle?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   paternalGrandName?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   paternalGrandOccupation?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   paternalGrandMobile?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   paternalGrandCity?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   paternalGrandIsDeceased?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
-  paternalGrandmotherTitle?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   paternalGrandmotherName?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   paternalGrandmotherOccupation?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   paternalGrandmotherMobile?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   paternalGrandmotherCity?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
-  maternalGrandTitle?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   maternalGrandName?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   maternalGrandOccupation?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   maternalGrandMobile?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   maternalGrandCity?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   maternalGrandIsDeceased?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
-  maternalGrandmotherTitle?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   maternalGrandmotherName?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   maternalGrandmotherOccupation?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   maternalGrandmotherMobile?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
@@ -1981,8 +1885,6 @@ export type ProfileCreateInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -2072,37 +1974,31 @@ export type ProfileCreateInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -2155,8 +2051,6 @@ export type ProfileUncheckedCreateInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -2246,37 +2140,31 @@ export type ProfileUncheckedCreateInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -2325,8 +2213,6 @@ export type ProfileUpdateInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2416,37 +2302,31 @@ export type ProfileUpdateInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2499,8 +2379,6 @@ export type ProfileUncheckedUpdateInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2590,37 +2468,31 @@ export type ProfileUncheckedUpdateInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2671,8 +2543,6 @@ export type ProfileCreateManyInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -2762,37 +2632,31 @@ export type ProfileCreateManyInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -2814,8 +2678,6 @@ export type ProfileUpdateManyMutationInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2905,37 +2767,31 @@ export type ProfileUpdateManyMutationInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2959,8 +2815,6 @@ export type ProfileUncheckedUpdateManyInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3050,37 +2904,31 @@ export type ProfileUncheckedUpdateManyInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3127,8 +2975,6 @@ export type ProfileCountOrderByAggregateInput = {
   profileFor?: Prisma.SortOrder
   profileForOther?: Prisma.SortOrder
   creatorRelation?: Prisma.SortOrder
-  candidateTitle?: Prisma.SortOrder
-  candidateTitleOther?: Prisma.SortOrder
   candidateFirstName?: Prisma.SortOrder
   candidateLastName?: Prisma.SortOrder
   candidateFullName?: Prisma.SortOrder
@@ -3218,37 +3064,31 @@ export type ProfileCountOrderByAggregateInput = {
   expectedYear?: Prisma.SortOrder
   notWorkingReason?: Prisma.SortOrder
   familyType?: Prisma.SortOrder
-  fatherTitle?: Prisma.SortOrder
   fatherName?: Prisma.SortOrder
   fatherOccupation?: Prisma.SortOrder
   fatherMobile?: Prisma.SortOrder
   fatherCity?: Prisma.SortOrder
   fatherIsDeceased?: Prisma.SortOrder
-  motherTitle?: Prisma.SortOrder
   motherName?: Prisma.SortOrder
   motherOccupation?: Prisma.SortOrder
   motherMobile?: Prisma.SortOrder
   motherCity?: Prisma.SortOrder
   motherIsDeceased?: Prisma.SortOrder
-  paternalGrandTitle?: Prisma.SortOrder
   paternalGrandName?: Prisma.SortOrder
   paternalGrandOccupation?: Prisma.SortOrder
   paternalGrandMobile?: Prisma.SortOrder
   paternalGrandCity?: Prisma.SortOrder
   paternalGrandIsDeceased?: Prisma.SortOrder
-  paternalGrandmotherTitle?: Prisma.SortOrder
   paternalGrandmotherName?: Prisma.SortOrder
   paternalGrandmotherOccupation?: Prisma.SortOrder
   paternalGrandmotherMobile?: Prisma.SortOrder
   paternalGrandmotherCity?: Prisma.SortOrder
   paternalGrandmotherIsDeceased?: Prisma.SortOrder
-  maternalGrandTitle?: Prisma.SortOrder
   maternalGrandName?: Prisma.SortOrder
   maternalGrandOccupation?: Prisma.SortOrder
   maternalGrandMobile?: Prisma.SortOrder
   maternalGrandCity?: Prisma.SortOrder
   maternalGrandIsDeceased?: Prisma.SortOrder
-  maternalGrandmotherTitle?: Prisma.SortOrder
   maternalGrandmotherName?: Prisma.SortOrder
   maternalGrandmotherOccupation?: Prisma.SortOrder
   maternalGrandmotherMobile?: Prisma.SortOrder
@@ -3284,8 +3124,6 @@ export type ProfileMaxOrderByAggregateInput = {
   profileFor?: Prisma.SortOrder
   profileForOther?: Prisma.SortOrder
   creatorRelation?: Prisma.SortOrder
-  candidateTitle?: Prisma.SortOrder
-  candidateTitleOther?: Prisma.SortOrder
   candidateFirstName?: Prisma.SortOrder
   candidateLastName?: Prisma.SortOrder
   candidateFullName?: Prisma.SortOrder
@@ -3363,37 +3201,31 @@ export type ProfileMaxOrderByAggregateInput = {
   expectedYear?: Prisma.SortOrder
   notWorkingReason?: Prisma.SortOrder
   familyType?: Prisma.SortOrder
-  fatherTitle?: Prisma.SortOrder
   fatherName?: Prisma.SortOrder
   fatherOccupation?: Prisma.SortOrder
   fatherMobile?: Prisma.SortOrder
   fatherCity?: Prisma.SortOrder
   fatherIsDeceased?: Prisma.SortOrder
-  motherTitle?: Prisma.SortOrder
   motherName?: Prisma.SortOrder
   motherOccupation?: Prisma.SortOrder
   motherMobile?: Prisma.SortOrder
   motherCity?: Prisma.SortOrder
   motherIsDeceased?: Prisma.SortOrder
-  paternalGrandTitle?: Prisma.SortOrder
   paternalGrandName?: Prisma.SortOrder
   paternalGrandOccupation?: Prisma.SortOrder
   paternalGrandMobile?: Prisma.SortOrder
   paternalGrandCity?: Prisma.SortOrder
   paternalGrandIsDeceased?: Prisma.SortOrder
-  paternalGrandmotherTitle?: Prisma.SortOrder
   paternalGrandmotherName?: Prisma.SortOrder
   paternalGrandmotherOccupation?: Prisma.SortOrder
   paternalGrandmotherMobile?: Prisma.SortOrder
   paternalGrandmotherCity?: Prisma.SortOrder
   paternalGrandmotherIsDeceased?: Prisma.SortOrder
-  maternalGrandTitle?: Prisma.SortOrder
   maternalGrandName?: Prisma.SortOrder
   maternalGrandOccupation?: Prisma.SortOrder
   maternalGrandMobile?: Prisma.SortOrder
   maternalGrandCity?: Prisma.SortOrder
   maternalGrandIsDeceased?: Prisma.SortOrder
-  maternalGrandmotherTitle?: Prisma.SortOrder
   maternalGrandmotherName?: Prisma.SortOrder
   maternalGrandmotherOccupation?: Prisma.SortOrder
   maternalGrandmotherMobile?: Prisma.SortOrder
@@ -3417,8 +3249,6 @@ export type ProfileMinOrderByAggregateInput = {
   profileFor?: Prisma.SortOrder
   profileForOther?: Prisma.SortOrder
   creatorRelation?: Prisma.SortOrder
-  candidateTitle?: Prisma.SortOrder
-  candidateTitleOther?: Prisma.SortOrder
   candidateFirstName?: Prisma.SortOrder
   candidateLastName?: Prisma.SortOrder
   candidateFullName?: Prisma.SortOrder
@@ -3496,37 +3326,31 @@ export type ProfileMinOrderByAggregateInput = {
   expectedYear?: Prisma.SortOrder
   notWorkingReason?: Prisma.SortOrder
   familyType?: Prisma.SortOrder
-  fatherTitle?: Prisma.SortOrder
   fatherName?: Prisma.SortOrder
   fatherOccupation?: Prisma.SortOrder
   fatherMobile?: Prisma.SortOrder
   fatherCity?: Prisma.SortOrder
   fatherIsDeceased?: Prisma.SortOrder
-  motherTitle?: Prisma.SortOrder
   motherName?: Prisma.SortOrder
   motherOccupation?: Prisma.SortOrder
   motherMobile?: Prisma.SortOrder
   motherCity?: Prisma.SortOrder
   motherIsDeceased?: Prisma.SortOrder
-  paternalGrandTitle?: Prisma.SortOrder
   paternalGrandName?: Prisma.SortOrder
   paternalGrandOccupation?: Prisma.SortOrder
   paternalGrandMobile?: Prisma.SortOrder
   paternalGrandCity?: Prisma.SortOrder
   paternalGrandIsDeceased?: Prisma.SortOrder
-  paternalGrandmotherTitle?: Prisma.SortOrder
   paternalGrandmotherName?: Prisma.SortOrder
   paternalGrandmotherOccupation?: Prisma.SortOrder
   paternalGrandmotherMobile?: Prisma.SortOrder
   paternalGrandmotherCity?: Prisma.SortOrder
   paternalGrandmotherIsDeceased?: Prisma.SortOrder
-  maternalGrandTitle?: Prisma.SortOrder
   maternalGrandName?: Prisma.SortOrder
   maternalGrandOccupation?: Prisma.SortOrder
   maternalGrandMobile?: Prisma.SortOrder
   maternalGrandCity?: Prisma.SortOrder
   maternalGrandIsDeceased?: Prisma.SortOrder
-  maternalGrandmotherTitle?: Prisma.SortOrder
   maternalGrandmotherName?: Prisma.SortOrder
   maternalGrandmotherOccupation?: Prisma.SortOrder
   maternalGrandmotherMobile?: Prisma.SortOrder
@@ -4161,8 +3985,6 @@ export type ProfileCreateWithoutCreatedByUserInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -4252,37 +4074,31 @@ export type ProfileCreateWithoutCreatedByUserInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -4333,8 +4149,6 @@ export type ProfileUncheckedCreateWithoutCreatedByUserInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -4424,37 +4238,31 @@ export type ProfileUncheckedCreateWithoutCreatedByUserInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -4513,8 +4321,6 @@ export type ProfileCreateWithoutCandidateUserInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -4604,37 +4410,31 @@ export type ProfileCreateWithoutCandidateUserInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -4685,8 +4485,6 @@ export type ProfileUncheckedCreateWithoutCandidateUserInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -4776,37 +4574,31 @@ export type ProfileUncheckedCreateWithoutCandidateUserInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -4881,8 +4673,6 @@ export type ProfileScalarWhereInput = {
   profileFor?: Prisma.EnumProfileForFilter<"Profile"> | $Enums.ProfileFor
   profileForOther?: Prisma.StringNullableFilter<"Profile"> | string | null
   creatorRelation?: Prisma.StringNullableFilter<"Profile"> | string | null
-  candidateTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
-  candidateTitleOther?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidateFirstName?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidateLastName?: Prisma.StringNullableFilter<"Profile"> | string | null
   candidateFullName?: Prisma.StringFilter<"Profile"> | string
@@ -4972,37 +4762,31 @@ export type ProfileScalarWhereInput = {
   expectedYear?: Prisma.StringNullableFilter<"Profile"> | string | null
   notWorkingReason?: Prisma.StringNullableFilter<"Profile"> | string | null
   familyType?: Prisma.StringNullableFilter<"Profile"> | string | null
-  fatherTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherName?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherCity?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherIsDeceased?: Prisma.BoolFilter<"Profile"> | boolean
-  motherTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   motherName?: Prisma.StringNullableFilter<"Profile"> | string | null
   motherOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   motherMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
   motherCity?: Prisma.StringNullableFilter<"Profile"> | string | null
   motherIsDeceased?: Prisma.BoolFilter<"Profile"> | boolean
-  paternalGrandTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandName?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandCity?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandIsDeceased?: Prisma.BoolFilter<"Profile"> | boolean
-  paternalGrandmotherTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandmotherName?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandmotherOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandmotherMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandmotherCity?: Prisma.StringNullableFilter<"Profile"> | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFilter<"Profile"> | boolean
-  maternalGrandTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandName?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandCity?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandIsDeceased?: Prisma.BoolFilter<"Profile"> | boolean
-  maternalGrandmotherTitle?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandmotherName?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandmotherOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   maternalGrandmotherMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -5035,8 +4819,6 @@ export type ProfileUpdateWithoutCandidateUserInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5126,37 +4908,31 @@ export type ProfileUpdateWithoutCandidateUserInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5207,8 +4983,6 @@ export type ProfileUncheckedUpdateWithoutCandidateUserInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5298,37 +5072,31 @@ export type ProfileUncheckedUpdateWithoutCandidateUserInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5377,8 +5145,6 @@ export type ProfileCreateWithoutBiodataImportsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -5468,37 +5234,31 @@ export type ProfileCreateWithoutBiodataImportsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -5550,8 +5310,6 @@ export type ProfileUncheckedCreateWithoutBiodataImportsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -5641,37 +5399,31 @@ export type ProfileUncheckedCreateWithoutBiodataImportsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -5735,8 +5487,6 @@ export type ProfileUpdateWithoutBiodataImportsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5826,37 +5576,31 @@ export type ProfileUpdateWithoutBiodataImportsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5908,8 +5652,6 @@ export type ProfileUncheckedUpdateWithoutBiodataImportsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5999,37 +5741,31 @@ export type ProfileUncheckedUpdateWithoutBiodataImportsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6077,8 +5813,6 @@ export type ProfileCreateWithoutVerificationDocumentsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -6168,37 +5902,31 @@ export type ProfileCreateWithoutVerificationDocumentsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -6250,8 +5978,6 @@ export type ProfileUncheckedCreateWithoutVerificationDocumentsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -6341,37 +6067,31 @@ export type ProfileUncheckedCreateWithoutVerificationDocumentsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -6435,8 +6155,6 @@ export type ProfileUpdateWithoutVerificationDocumentsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6526,37 +6244,31 @@ export type ProfileUpdateWithoutVerificationDocumentsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6608,8 +6320,6 @@ export type ProfileUncheckedUpdateWithoutVerificationDocumentsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6699,37 +6409,31 @@ export type ProfileUncheckedUpdateWithoutVerificationDocumentsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6777,8 +6481,6 @@ export type ProfileCreateWithoutProfileVisitsReceivedInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -6868,37 +6570,31 @@ export type ProfileCreateWithoutProfileVisitsReceivedInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -6950,8 +6646,6 @@ export type ProfileUncheckedCreateWithoutProfileVisitsReceivedInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -7041,37 +6735,31 @@ export type ProfileUncheckedCreateWithoutProfileVisitsReceivedInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -7135,8 +6823,6 @@ export type ProfileUpdateWithoutProfileVisitsReceivedInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7226,37 +6912,31 @@ export type ProfileUpdateWithoutProfileVisitsReceivedInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7308,8 +6988,6 @@ export type ProfileUncheckedUpdateWithoutProfileVisitsReceivedInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7399,37 +7077,31 @@ export type ProfileUncheckedUpdateWithoutProfileVisitsReceivedInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7477,8 +7149,6 @@ export type ProfileCreateWithoutPhotosInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -7568,37 +7238,31 @@ export type ProfileCreateWithoutPhotosInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -7650,8 +7314,6 @@ export type ProfileUncheckedCreateWithoutPhotosInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -7741,37 +7403,31 @@ export type ProfileUncheckedCreateWithoutPhotosInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -7835,8 +7491,6 @@ export type ProfileUpdateWithoutPhotosInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7926,37 +7580,31 @@ export type ProfileUpdateWithoutPhotosInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8008,8 +7656,6 @@ export type ProfileUncheckedUpdateWithoutPhotosInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -8099,37 +7745,31 @@ export type ProfileUncheckedUpdateWithoutPhotosInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8177,8 +7817,6 @@ export type ProfileCreateWithoutEducationsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -8268,37 +7906,31 @@ export type ProfileCreateWithoutEducationsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -8350,8 +7982,6 @@ export type ProfileUncheckedCreateWithoutEducationsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -8441,37 +8071,31 @@ export type ProfileUncheckedCreateWithoutEducationsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -8535,8 +8159,6 @@ export type ProfileUpdateWithoutEducationsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -8626,37 +8248,31 @@ export type ProfileUpdateWithoutEducationsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8708,8 +8324,6 @@ export type ProfileUncheckedUpdateWithoutEducationsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -8799,37 +8413,31 @@ export type ProfileUncheckedUpdateWithoutEducationsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8877,8 +8485,6 @@ export type ProfileCreateWithoutEmploymentsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -8968,37 +8574,31 @@ export type ProfileCreateWithoutEmploymentsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -9050,8 +8650,6 @@ export type ProfileUncheckedCreateWithoutEmploymentsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -9141,37 +8739,31 @@ export type ProfileUncheckedCreateWithoutEmploymentsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -9235,8 +8827,6 @@ export type ProfileUpdateWithoutEmploymentsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -9326,37 +8916,31 @@ export type ProfileUpdateWithoutEmploymentsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9408,8 +8992,6 @@ export type ProfileUncheckedUpdateWithoutEmploymentsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -9499,37 +9081,31 @@ export type ProfileUncheckedUpdateWithoutEmploymentsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9577,8 +9153,6 @@ export type ProfileCreateWithoutBusinessesInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -9668,37 +9242,31 @@ export type ProfileCreateWithoutBusinessesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -9750,8 +9318,6 @@ export type ProfileUncheckedCreateWithoutBusinessesInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -9841,37 +9407,31 @@ export type ProfileUncheckedCreateWithoutBusinessesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -9935,8 +9495,6 @@ export type ProfileUpdateWithoutBusinessesInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -10026,37 +9584,31 @@ export type ProfileUpdateWithoutBusinessesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10108,8 +9660,6 @@ export type ProfileUncheckedUpdateWithoutBusinessesInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -10199,37 +9749,31 @@ export type ProfileUncheckedUpdateWithoutBusinessesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10277,8 +9821,6 @@ export type ProfileCreateWithoutIncomeSourcesInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -10368,37 +9910,31 @@ export type ProfileCreateWithoutIncomeSourcesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -10450,8 +9986,6 @@ export type ProfileUncheckedCreateWithoutIncomeSourcesInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -10541,37 +10075,31 @@ export type ProfileUncheckedCreateWithoutIncomeSourcesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -10635,8 +10163,6 @@ export type ProfileUpdateWithoutIncomeSourcesInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -10726,37 +10252,31 @@ export type ProfileUpdateWithoutIncomeSourcesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10808,8 +10328,6 @@ export type ProfileUncheckedUpdateWithoutIncomeSourcesInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -10899,37 +10417,31 @@ export type ProfileUncheckedUpdateWithoutIncomeSourcesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10977,8 +10489,6 @@ export type ProfileCreateWithoutSiblingsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -11068,37 +10578,31 @@ export type ProfileCreateWithoutSiblingsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -11150,8 +10654,6 @@ export type ProfileUncheckedCreateWithoutSiblingsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -11241,37 +10743,31 @@ export type ProfileUncheckedCreateWithoutSiblingsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -11335,8 +10831,6 @@ export type ProfileUpdateWithoutSiblingsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -11426,37 +10920,31 @@ export type ProfileUpdateWithoutSiblingsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11508,8 +10996,6 @@ export type ProfileUncheckedUpdateWithoutSiblingsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -11599,37 +11085,31 @@ export type ProfileUncheckedUpdateWithoutSiblingsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11677,8 +11157,6 @@ export type ProfileCreateWithoutRelativesInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -11768,37 +11246,31 @@ export type ProfileCreateWithoutRelativesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -11850,8 +11322,6 @@ export type ProfileUncheckedCreateWithoutRelativesInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -11941,37 +11411,31 @@ export type ProfileUncheckedCreateWithoutRelativesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -12035,8 +11499,6 @@ export type ProfileUpdateWithoutRelativesInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -12126,37 +11588,31 @@ export type ProfileUpdateWithoutRelativesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12208,8 +11664,6 @@ export type ProfileUncheckedUpdateWithoutRelativesInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -12299,37 +11753,31 @@ export type ProfileUncheckedUpdateWithoutRelativesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12377,8 +11825,6 @@ export type ProfileCreateWithoutAddressesInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -12468,37 +11914,31 @@ export type ProfileCreateWithoutAddressesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -12550,8 +11990,6 @@ export type ProfileUncheckedCreateWithoutAddressesInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -12641,37 +12079,31 @@ export type ProfileUncheckedCreateWithoutAddressesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -12735,8 +12167,6 @@ export type ProfileUpdateWithoutAddressesInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -12826,37 +12256,31 @@ export type ProfileUpdateWithoutAddressesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12908,8 +12332,6 @@ export type ProfileUncheckedUpdateWithoutAddressesInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -12999,37 +12421,31 @@ export type ProfileUncheckedUpdateWithoutAddressesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13077,8 +12493,6 @@ export type ProfileCreateWithoutInviteInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -13168,37 +12582,31 @@ export type ProfileCreateWithoutInviteInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -13250,8 +12658,6 @@ export type ProfileUncheckedCreateWithoutInviteInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -13341,37 +12747,31 @@ export type ProfileUncheckedCreateWithoutInviteInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -13435,8 +12835,6 @@ export type ProfileUpdateWithoutInviteInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -13526,37 +12924,31 @@ export type ProfileUpdateWithoutInviteInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13608,8 +13000,6 @@ export type ProfileUncheckedUpdateWithoutInviteInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -13699,37 +13089,31 @@ export type ProfileUncheckedUpdateWithoutInviteInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13777,8 +13161,6 @@ export type ProfileCreateWithoutInteractionsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -13868,37 +13250,31 @@ export type ProfileCreateWithoutInteractionsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -13950,8 +13326,6 @@ export type ProfileUncheckedCreateWithoutInteractionsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -14041,37 +13415,31 @@ export type ProfileUncheckedCreateWithoutInteractionsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -14135,8 +13503,6 @@ export type ProfileUpdateWithoutInteractionsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -14226,37 +13592,31 @@ export type ProfileUpdateWithoutInteractionsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14308,8 +13668,6 @@ export type ProfileUncheckedUpdateWithoutInteractionsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -14399,37 +13757,31 @@ export type ProfileUncheckedUpdateWithoutInteractionsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14477,8 +13829,6 @@ export type ProfileCreateWithoutMatchesAsLowInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -14568,37 +13918,31 @@ export type ProfileCreateWithoutMatchesAsLowInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -14650,8 +13994,6 @@ export type ProfileUncheckedCreateWithoutMatchesAsLowInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -14741,37 +14083,31 @@ export type ProfileUncheckedCreateWithoutMatchesAsLowInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -14824,8 +14160,6 @@ export type ProfileCreateWithoutMatchesAsHighInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -14915,37 +14249,31 @@ export type ProfileCreateWithoutMatchesAsHighInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -14997,8 +14325,6 @@ export type ProfileUncheckedCreateWithoutMatchesAsHighInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -15088,37 +14414,31 @@ export type ProfileUncheckedCreateWithoutMatchesAsHighInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -15182,8 +14502,6 @@ export type ProfileUpdateWithoutMatchesAsLowInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -15273,37 +14591,31 @@ export type ProfileUpdateWithoutMatchesAsLowInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15355,8 +14667,6 @@ export type ProfileUncheckedUpdateWithoutMatchesAsLowInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -15446,37 +14756,31 @@ export type ProfileUncheckedUpdateWithoutMatchesAsLowInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15535,8 +14839,6 @@ export type ProfileUpdateWithoutMatchesAsHighInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -15626,37 +14928,31 @@ export type ProfileUpdateWithoutMatchesAsHighInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15708,8 +15004,6 @@ export type ProfileUncheckedUpdateWithoutMatchesAsHighInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -15799,37 +15093,31 @@ export type ProfileUncheckedUpdateWithoutMatchesAsHighInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15877,8 +15165,6 @@ export type ProfileCreateWithoutActorNotificationsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -15968,37 +15254,31 @@ export type ProfileCreateWithoutActorNotificationsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -16050,8 +15330,6 @@ export type ProfileUncheckedCreateWithoutActorNotificationsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -16141,37 +15419,31 @@ export type ProfileUncheckedCreateWithoutActorNotificationsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -16224,8 +15496,6 @@ export type ProfileCreateWithoutTargetNotificationsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -16315,37 +15585,31 @@ export type ProfileCreateWithoutTargetNotificationsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -16397,8 +15661,6 @@ export type ProfileUncheckedCreateWithoutTargetNotificationsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -16488,37 +15750,31 @@ export type ProfileUncheckedCreateWithoutTargetNotificationsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -16582,8 +15838,6 @@ export type ProfileUpdateWithoutActorNotificationsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -16673,37 +15927,31 @@ export type ProfileUpdateWithoutActorNotificationsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16755,8 +16003,6 @@ export type ProfileUncheckedUpdateWithoutActorNotificationsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -16846,37 +16092,31 @@ export type ProfileUncheckedUpdateWithoutActorNotificationsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16935,8 +16175,6 @@ export type ProfileUpdateWithoutTargetNotificationsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -17026,37 +16264,31 @@ export type ProfileUpdateWithoutTargetNotificationsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17108,8 +16340,6 @@ export type ProfileUncheckedUpdateWithoutTargetNotificationsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -17199,37 +16429,31 @@ export type ProfileUncheckedUpdateWithoutTargetNotificationsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17277,8 +16501,6 @@ export type ProfileCreateWithoutReportedByInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -17368,37 +16590,31 @@ export type ProfileCreateWithoutReportedByInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -17450,8 +16666,6 @@ export type ProfileUncheckedCreateWithoutReportedByInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -17541,37 +16755,31 @@ export type ProfileUncheckedCreateWithoutReportedByInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -17635,8 +16843,6 @@ export type ProfileUpdateWithoutReportedByInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -17726,37 +16932,31 @@ export type ProfileUpdateWithoutReportedByInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17808,8 +17008,6 @@ export type ProfileUncheckedUpdateWithoutReportedByInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -17899,37 +17097,31 @@ export type ProfileUncheckedUpdateWithoutReportedByInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17977,8 +17169,6 @@ export type ProfileCreateWithoutBlockedByInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -18068,37 +17258,31 @@ export type ProfileCreateWithoutBlockedByInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -18150,8 +17334,6 @@ export type ProfileUncheckedCreateWithoutBlockedByInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -18241,37 +17423,31 @@ export type ProfileUncheckedCreateWithoutBlockedByInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -18335,8 +17511,6 @@ export type ProfileUpdateWithoutBlockedByInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -18426,37 +17600,31 @@ export type ProfileUpdateWithoutBlockedByInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18508,8 +17676,6 @@ export type ProfileUncheckedUpdateWithoutBlockedByInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -18599,37 +17765,31 @@ export type ProfileUncheckedUpdateWithoutBlockedByInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18677,8 +17837,6 @@ export type ProfileCreateWithoutKundaliProfileDataInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -18768,37 +17926,31 @@ export type ProfileCreateWithoutKundaliProfileDataInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -18850,8 +18002,6 @@ export type ProfileUncheckedCreateWithoutKundaliProfileDataInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -18941,37 +18091,31 @@ export type ProfileUncheckedCreateWithoutKundaliProfileDataInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -19035,8 +18179,6 @@ export type ProfileUpdateWithoutKundaliProfileDataInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -19126,37 +18268,31 @@ export type ProfileUpdateWithoutKundaliProfileDataInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19208,8 +18344,6 @@ export type ProfileUncheckedUpdateWithoutKundaliProfileDataInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -19299,37 +18433,31 @@ export type ProfileUncheckedUpdateWithoutKundaliProfileDataInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19377,8 +18505,6 @@ export type ProfileCreateWithoutKundaliBoyMatchesInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -19468,37 +18594,31 @@ export type ProfileCreateWithoutKundaliBoyMatchesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -19550,8 +18670,6 @@ export type ProfileUncheckedCreateWithoutKundaliBoyMatchesInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -19641,37 +18759,31 @@ export type ProfileUncheckedCreateWithoutKundaliBoyMatchesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -19724,8 +18836,6 @@ export type ProfileCreateWithoutKundaliGirlMatchesInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -19815,37 +18925,31 @@ export type ProfileCreateWithoutKundaliGirlMatchesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -19897,8 +19001,6 @@ export type ProfileUncheckedCreateWithoutKundaliGirlMatchesInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -19988,37 +19090,31 @@ export type ProfileUncheckedCreateWithoutKundaliGirlMatchesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -20082,8 +19178,6 @@ export type ProfileUpdateWithoutKundaliBoyMatchesInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -20173,37 +19267,31 @@ export type ProfileUpdateWithoutKundaliBoyMatchesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20255,8 +19343,6 @@ export type ProfileUncheckedUpdateWithoutKundaliBoyMatchesInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -20346,37 +19432,31 @@ export type ProfileUncheckedUpdateWithoutKundaliBoyMatchesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20435,8 +19515,6 @@ export type ProfileUpdateWithoutKundaliGirlMatchesInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -20526,37 +19604,31 @@ export type ProfileUpdateWithoutKundaliGirlMatchesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20608,8 +19680,6 @@ export type ProfileUncheckedUpdateWithoutKundaliGirlMatchesInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -20699,37 +19769,31 @@ export type ProfileUncheckedUpdateWithoutKundaliGirlMatchesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20777,8 +19841,6 @@ export type ProfileCreateWithoutAdoptRequestsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -20868,37 +19930,31 @@ export type ProfileCreateWithoutAdoptRequestsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -20950,8 +20006,6 @@ export type ProfileUncheckedCreateWithoutAdoptRequestsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -21041,37 +20095,31 @@ export type ProfileUncheckedCreateWithoutAdoptRequestsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -21135,8 +20183,6 @@ export type ProfileUpdateWithoutAdoptRequestsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -21226,37 +20272,31 @@ export type ProfileUpdateWithoutAdoptRequestsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -21308,8 +20348,6 @@ export type ProfileUncheckedUpdateWithoutAdoptRequestsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -21399,37 +20437,31 @@ export type ProfileUncheckedUpdateWithoutAdoptRequestsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -21477,8 +20509,6 @@ export type ProfileCreateWithoutIntroAsAInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -21568,37 +20598,31 @@ export type ProfileCreateWithoutIntroAsAInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -21650,8 +20674,6 @@ export type ProfileUncheckedCreateWithoutIntroAsAInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -21741,37 +20763,31 @@ export type ProfileUncheckedCreateWithoutIntroAsAInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -21824,8 +20840,6 @@ export type ProfileCreateWithoutIntroAsBInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -21915,37 +20929,31 @@ export type ProfileCreateWithoutIntroAsBInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -21997,8 +21005,6 @@ export type ProfileUncheckedCreateWithoutIntroAsBInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -22088,37 +21094,31 @@ export type ProfileUncheckedCreateWithoutIntroAsBInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -22182,8 +21182,6 @@ export type ProfileUpdateWithoutIntroAsAInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -22273,37 +21271,31 @@ export type ProfileUpdateWithoutIntroAsAInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22355,8 +21347,6 @@ export type ProfileUncheckedUpdateWithoutIntroAsAInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -22446,37 +21436,31 @@ export type ProfileUncheckedUpdateWithoutIntroAsAInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22535,8 +21519,6 @@ export type ProfileUpdateWithoutIntroAsBInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -22626,37 +21608,31 @@ export type ProfileUpdateWithoutIntroAsBInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22708,8 +21684,6 @@ export type ProfileUncheckedUpdateWithoutIntroAsBInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -22799,37 +21773,31 @@ export type ProfileUncheckedUpdateWithoutIntroAsBInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22877,8 +21845,6 @@ export type ProfileCreateWithoutManagerNotesInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -22968,37 +21934,31 @@ export type ProfileCreateWithoutManagerNotesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -23050,8 +22010,6 @@ export type ProfileUncheckedCreateWithoutManagerNotesInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -23141,37 +22099,31 @@ export type ProfileUncheckedCreateWithoutManagerNotesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -23235,8 +22187,6 @@ export type ProfileUpdateWithoutManagerNotesInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -23326,37 +22276,31 @@ export type ProfileUpdateWithoutManagerNotesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23408,8 +22352,6 @@ export type ProfileUncheckedUpdateWithoutManagerNotesInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -23499,37 +22441,31 @@ export type ProfileUncheckedUpdateWithoutManagerNotesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23577,8 +22513,6 @@ export type ProfileCreateWithoutEditPermissionsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -23668,37 +22602,31 @@ export type ProfileCreateWithoutEditPermissionsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -23750,8 +22678,6 @@ export type ProfileUncheckedCreateWithoutEditPermissionsInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -23841,37 +22767,31 @@ export type ProfileUncheckedCreateWithoutEditPermissionsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -23935,8 +22855,6 @@ export type ProfileUpdateWithoutEditPermissionsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -24026,37 +22944,31 @@ export type ProfileUpdateWithoutEditPermissionsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -24108,8 +23020,6 @@ export type ProfileUncheckedUpdateWithoutEditPermissionsInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -24199,37 +23109,31 @@ export type ProfileUncheckedUpdateWithoutEditPermissionsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -24278,8 +23182,6 @@ export type ProfileCreateManyCreatedByUserInput = {
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
   creatorRelation?: string | null
-  candidateTitle?: string | null
-  candidateTitleOther?: string | null
   candidateFirstName?: string | null
   candidateLastName?: string | null
   candidateFullName: string
@@ -24369,37 +23271,31 @@ export type ProfileCreateManyCreatedByUserInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
-  fatherTitle?: string | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
   fatherCity?: string | null
   fatherIsDeceased?: boolean
-  motherTitle?: string | null
   motherName?: string | null
   motherOccupation?: string | null
   motherMobile?: string | null
   motherCity?: string | null
   motherIsDeceased?: boolean
-  paternalGrandTitle?: string | null
   paternalGrandName?: string | null
   paternalGrandOccupation?: string | null
   paternalGrandMobile?: string | null
   paternalGrandCity?: string | null
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: string | null
   paternalGrandmotherName?: string | null
   paternalGrandmotherOccupation?: string | null
   paternalGrandmotherMobile?: string | null
   paternalGrandmotherCity?: string | null
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: string | null
   maternalGrandName?: string | null
   maternalGrandOccupation?: string | null
   maternalGrandMobile?: string | null
   maternalGrandCity?: string | null
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: string | null
   maternalGrandmotherName?: string | null
   maternalGrandmotherOccupation?: string | null
   maternalGrandmotherMobile?: string | null
@@ -24421,8 +23317,6 @@ export type ProfileUpdateWithoutCreatedByUserInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -24512,37 +23406,31 @@ export type ProfileUpdateWithoutCreatedByUserInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -24593,8 +23481,6 @@ export type ProfileUncheckedUpdateWithoutCreatedByUserInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -24684,37 +23570,31 @@ export type ProfileUncheckedUpdateWithoutCreatedByUserInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -24764,8 +23644,6 @@ export type ProfileUncheckedUpdateManyWithoutCreatedByUserInput = {
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  candidateTitleOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidateFullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -24855,37 +23733,31 @@ export type ProfileUncheckedUpdateManyWithoutCreatedByUserInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  fatherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  motherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   motherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  paternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paternalGrandmotherIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  maternalGrandmotherTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maternalGrandmotherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -25156,8 +24028,6 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   profileFor?: boolean
   profileForOther?: boolean
   creatorRelation?: boolean
-  candidateTitle?: boolean
-  candidateTitleOther?: boolean
   candidateFirstName?: boolean
   candidateLastName?: boolean
   candidateFullName?: boolean
@@ -25247,37 +24117,31 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   expectedYear?: boolean
   notWorkingReason?: boolean
   familyType?: boolean
-  fatherTitle?: boolean
   fatherName?: boolean
   fatherOccupation?: boolean
   fatherMobile?: boolean
   fatherCity?: boolean
   fatherIsDeceased?: boolean
-  motherTitle?: boolean
   motherName?: boolean
   motherOccupation?: boolean
   motherMobile?: boolean
   motherCity?: boolean
   motherIsDeceased?: boolean
-  paternalGrandTitle?: boolean
   paternalGrandName?: boolean
   paternalGrandOccupation?: boolean
   paternalGrandMobile?: boolean
   paternalGrandCity?: boolean
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: boolean
   paternalGrandmotherName?: boolean
   paternalGrandmotherOccupation?: boolean
   paternalGrandmotherMobile?: boolean
   paternalGrandmotherCity?: boolean
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: boolean
   maternalGrandName?: boolean
   maternalGrandOccupation?: boolean
   maternalGrandMobile?: boolean
   maternalGrandCity?: boolean
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: boolean
   maternalGrandmotherName?: boolean
   maternalGrandmotherOccupation?: boolean
   maternalGrandmotherMobile?: boolean
@@ -25331,8 +24195,6 @@ export type ProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   profileFor?: boolean
   profileForOther?: boolean
   creatorRelation?: boolean
-  candidateTitle?: boolean
-  candidateTitleOther?: boolean
   candidateFirstName?: boolean
   candidateLastName?: boolean
   candidateFullName?: boolean
@@ -25422,37 +24284,31 @@ export type ProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   expectedYear?: boolean
   notWorkingReason?: boolean
   familyType?: boolean
-  fatherTitle?: boolean
   fatherName?: boolean
   fatherOccupation?: boolean
   fatherMobile?: boolean
   fatherCity?: boolean
   fatherIsDeceased?: boolean
-  motherTitle?: boolean
   motherName?: boolean
   motherOccupation?: boolean
   motherMobile?: boolean
   motherCity?: boolean
   motherIsDeceased?: boolean
-  paternalGrandTitle?: boolean
   paternalGrandName?: boolean
   paternalGrandOccupation?: boolean
   paternalGrandMobile?: boolean
   paternalGrandCity?: boolean
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: boolean
   paternalGrandmotherName?: boolean
   paternalGrandmotherOccupation?: boolean
   paternalGrandmotherMobile?: boolean
   paternalGrandmotherCity?: boolean
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: boolean
   maternalGrandName?: boolean
   maternalGrandOccupation?: boolean
   maternalGrandMobile?: boolean
   maternalGrandCity?: boolean
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: boolean
   maternalGrandmotherName?: boolean
   maternalGrandmotherOccupation?: boolean
   maternalGrandmotherMobile?: boolean
@@ -25478,8 +24334,6 @@ export type ProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   profileFor?: boolean
   profileForOther?: boolean
   creatorRelation?: boolean
-  candidateTitle?: boolean
-  candidateTitleOther?: boolean
   candidateFirstName?: boolean
   candidateLastName?: boolean
   candidateFullName?: boolean
@@ -25569,37 +24423,31 @@ export type ProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   expectedYear?: boolean
   notWorkingReason?: boolean
   familyType?: boolean
-  fatherTitle?: boolean
   fatherName?: boolean
   fatherOccupation?: boolean
   fatherMobile?: boolean
   fatherCity?: boolean
   fatherIsDeceased?: boolean
-  motherTitle?: boolean
   motherName?: boolean
   motherOccupation?: boolean
   motherMobile?: boolean
   motherCity?: boolean
   motherIsDeceased?: boolean
-  paternalGrandTitle?: boolean
   paternalGrandName?: boolean
   paternalGrandOccupation?: boolean
   paternalGrandMobile?: boolean
   paternalGrandCity?: boolean
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: boolean
   paternalGrandmotherName?: boolean
   paternalGrandmotherOccupation?: boolean
   paternalGrandmotherMobile?: boolean
   paternalGrandmotherCity?: boolean
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: boolean
   maternalGrandName?: boolean
   maternalGrandOccupation?: boolean
   maternalGrandMobile?: boolean
   maternalGrandCity?: boolean
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: boolean
   maternalGrandmotherName?: boolean
   maternalGrandmotherOccupation?: boolean
   maternalGrandmotherMobile?: boolean
@@ -25625,8 +24473,6 @@ export type ProfileSelectScalar = {
   profileFor?: boolean
   profileForOther?: boolean
   creatorRelation?: boolean
-  candidateTitle?: boolean
-  candidateTitleOther?: boolean
   candidateFirstName?: boolean
   candidateLastName?: boolean
   candidateFullName?: boolean
@@ -25716,37 +24562,31 @@ export type ProfileSelectScalar = {
   expectedYear?: boolean
   notWorkingReason?: boolean
   familyType?: boolean
-  fatherTitle?: boolean
   fatherName?: boolean
   fatherOccupation?: boolean
   fatherMobile?: boolean
   fatherCity?: boolean
   fatherIsDeceased?: boolean
-  motherTitle?: boolean
   motherName?: boolean
   motherOccupation?: boolean
   motherMobile?: boolean
   motherCity?: boolean
   motherIsDeceased?: boolean
-  paternalGrandTitle?: boolean
   paternalGrandName?: boolean
   paternalGrandOccupation?: boolean
   paternalGrandMobile?: boolean
   paternalGrandCity?: boolean
   paternalGrandIsDeceased?: boolean
-  paternalGrandmotherTitle?: boolean
   paternalGrandmotherName?: boolean
   paternalGrandmotherOccupation?: boolean
   paternalGrandmotherMobile?: boolean
   paternalGrandmotherCity?: boolean
   paternalGrandmotherIsDeceased?: boolean
-  maternalGrandTitle?: boolean
   maternalGrandName?: boolean
   maternalGrandOccupation?: boolean
   maternalGrandMobile?: boolean
   maternalGrandCity?: boolean
   maternalGrandIsDeceased?: boolean
-  maternalGrandmotherTitle?: boolean
   maternalGrandmotherName?: boolean
   maternalGrandmotherOccupation?: boolean
   maternalGrandmotherMobile?: boolean
@@ -25763,7 +24603,7 @@ export type ProfileSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdByUserId" | "candidateUserId" | "profileFor" | "profileForOther" | "creatorRelation" | "candidateTitle" | "candidateTitleOther" | "candidateFirstName" | "candidateLastName" | "candidateFullName" | "candidateEmail" | "candidatePhone" | "candidatePhoneCountryCode" | "candidatePhoneVerified" | "candidateEmailVerified" | "candidateGender" | "candidateDateOfBirth" | "community" | "maritalStatus" | "gotra" | "gotraOther" | "kuldevi" | "motherTongue" | "motherTongueOther" | "religiousPractice" | "nativePlace" | "currentCity" | "currentCityOther" | "currentState" | "currentStateOther" | "currentCountry" | "currentCountryOther" | "currentLatitude" | "currentLongitude" | "about" | "birthName" | "birthPlace" | "birthTime" | "birthLatitude" | "birthLongitude" | "birthTimezone" | "manglik" | "kundaliAvailable" | "rashi" | "nakshatra" | "complexion" | "height" | "bloodGroup" | "disability" | "disabilityOther" | "diet" | "exercise" | "smoking" | "drinking" | "hobbies" | "favCuisine" | "favCuisineOther" | "favMusic" | "favMusicOther" | "favSports" | "favSportsOther" | "languagesKnown" | "languagesKnownOther" | "favMovies" | "favMoviesOther" | "favTravel" | "favTravelOther" | "expectations" | "expectationsOther" | "prefAgeMin" | "prefAgeMax" | "prefHeightMin" | "prefHeightMax" | "prefIncomeMinLpa" | "prefMaritalStatuses" | "prefEducationLevels" | "prefLocations" | "employmentStatus" | "workType" | "leaveDays" | "leaveDaysCustom" | "occupation" | "annualIncome" | "annualIncomeCurrency" | "workCity" | "workCityOther" | "workState" | "workStateOther" | "workCountry" | "workCountryOther" | "workLatitude" | "workLongitude" | "studentCourse" | "expectedYear" | "notWorkingReason" | "familyType" | "fatherTitle" | "fatherName" | "fatherOccupation" | "fatherMobile" | "fatherCity" | "fatherIsDeceased" | "motherTitle" | "motherName" | "motherOccupation" | "motherMobile" | "motherCity" | "motherIsDeceased" | "paternalGrandTitle" | "paternalGrandName" | "paternalGrandOccupation" | "paternalGrandMobile" | "paternalGrandCity" | "paternalGrandIsDeceased" | "paternalGrandmotherTitle" | "paternalGrandmotherName" | "paternalGrandmotherOccupation" | "paternalGrandmotherMobile" | "paternalGrandmotherCity" | "paternalGrandmotherIsDeceased" | "maternalGrandTitle" | "maternalGrandName" | "maternalGrandOccupation" | "maternalGrandMobile" | "maternalGrandCity" | "maternalGrandIsDeceased" | "maternalGrandmotherTitle" | "maternalGrandmotherName" | "maternalGrandmotherOccupation" | "maternalGrandmotherMobile" | "maternalGrandmotherCity" | "maternalGrandmotherIsDeceased" | "isClaimed" | "verificationStatus" | "verificationGrandfatheredAt" | "verificationSubmittedAt" | "verificationReviewedAt" | "verificationReviewedByUserId" | "verificationDecisionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
+export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdByUserId" | "candidateUserId" | "profileFor" | "profileForOther" | "creatorRelation" | "candidateFirstName" | "candidateLastName" | "candidateFullName" | "candidateEmail" | "candidatePhone" | "candidatePhoneCountryCode" | "candidatePhoneVerified" | "candidateEmailVerified" | "candidateGender" | "candidateDateOfBirth" | "community" | "maritalStatus" | "gotra" | "gotraOther" | "kuldevi" | "motherTongue" | "motherTongueOther" | "religiousPractice" | "nativePlace" | "currentCity" | "currentCityOther" | "currentState" | "currentStateOther" | "currentCountry" | "currentCountryOther" | "currentLatitude" | "currentLongitude" | "about" | "birthName" | "birthPlace" | "birthTime" | "birthLatitude" | "birthLongitude" | "birthTimezone" | "manglik" | "kundaliAvailable" | "rashi" | "nakshatra" | "complexion" | "height" | "bloodGroup" | "disability" | "disabilityOther" | "diet" | "exercise" | "smoking" | "drinking" | "hobbies" | "favCuisine" | "favCuisineOther" | "favMusic" | "favMusicOther" | "favSports" | "favSportsOther" | "languagesKnown" | "languagesKnownOther" | "favMovies" | "favMoviesOther" | "favTravel" | "favTravelOther" | "expectations" | "expectationsOther" | "prefAgeMin" | "prefAgeMax" | "prefHeightMin" | "prefHeightMax" | "prefIncomeMinLpa" | "prefMaritalStatuses" | "prefEducationLevels" | "prefLocations" | "employmentStatus" | "workType" | "leaveDays" | "leaveDaysCustom" | "occupation" | "annualIncome" | "annualIncomeCurrency" | "workCity" | "workCityOther" | "workState" | "workStateOther" | "workCountry" | "workCountryOther" | "workLatitude" | "workLongitude" | "studentCourse" | "expectedYear" | "notWorkingReason" | "familyType" | "fatherName" | "fatherOccupation" | "fatherMobile" | "fatherCity" | "fatherIsDeceased" | "motherName" | "motherOccupation" | "motherMobile" | "motherCity" | "motherIsDeceased" | "paternalGrandName" | "paternalGrandOccupation" | "paternalGrandMobile" | "paternalGrandCity" | "paternalGrandIsDeceased" | "paternalGrandmotherName" | "paternalGrandmotherOccupation" | "paternalGrandmotherMobile" | "paternalGrandmotherCity" | "paternalGrandmotherIsDeceased" | "maternalGrandName" | "maternalGrandOccupation" | "maternalGrandMobile" | "maternalGrandCity" | "maternalGrandIsDeceased" | "maternalGrandmotherName" | "maternalGrandmotherOccupation" | "maternalGrandmotherMobile" | "maternalGrandmotherCity" | "maternalGrandmotherIsDeceased" | "isClaimed" | "verificationStatus" | "verificationGrandfatheredAt" | "verificationSubmittedAt" | "verificationReviewedAt" | "verificationReviewedByUserId" | "verificationDecisionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
 export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   candidateUser?: boolean | Prisma.Profile$candidateUserArgs<ExtArgs>
@@ -25845,8 +24685,6 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     profileFor: $Enums.ProfileFor
     profileForOther: string | null
     creatorRelation: string | null
-    candidateTitle: string | null
-    candidateTitleOther: string | null
     /**
      * Given name from Candidate/Creator signup (nullable for legacy rows).
      */
@@ -25945,37 +24783,31 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     expectedYear: string | null
     notWorkingReason: string | null
     familyType: string | null
-    fatherTitle: string | null
     fatherName: string | null
     fatherOccupation: string | null
     fatherMobile: string | null
     fatherCity: string | null
     fatherIsDeceased: boolean
-    motherTitle: string | null
     motherName: string | null
     motherOccupation: string | null
     motherMobile: string | null
     motherCity: string | null
     motherIsDeceased: boolean
-    paternalGrandTitle: string | null
     paternalGrandName: string | null
     paternalGrandOccupation: string | null
     paternalGrandMobile: string | null
     paternalGrandCity: string | null
     paternalGrandIsDeceased: boolean
-    paternalGrandmotherTitle: string | null
     paternalGrandmotherName: string | null
     paternalGrandmotherOccupation: string | null
     paternalGrandmotherMobile: string | null
     paternalGrandmotherCity: string | null
     paternalGrandmotherIsDeceased: boolean
-    maternalGrandTitle: string | null
     maternalGrandName: string | null
     maternalGrandOccupation: string | null
     maternalGrandMobile: string | null
     maternalGrandCity: string | null
     maternalGrandIsDeceased: boolean
-    maternalGrandmotherTitle: string | null
     maternalGrandmotherName: string | null
     maternalGrandmotherOccupation: string | null
     maternalGrandmotherMobile: string | null
@@ -26448,8 +25280,6 @@ export interface ProfileFieldRefs {
   readonly profileFor: Prisma.FieldRef<"Profile", 'ProfileFor'>
   readonly profileForOther: Prisma.FieldRef<"Profile", 'String'>
   readonly creatorRelation: Prisma.FieldRef<"Profile", 'String'>
-  readonly candidateTitle: Prisma.FieldRef<"Profile", 'String'>
-  readonly candidateTitleOther: Prisma.FieldRef<"Profile", 'String'>
   readonly candidateFirstName: Prisma.FieldRef<"Profile", 'String'>
   readonly candidateLastName: Prisma.FieldRef<"Profile", 'String'>
   readonly candidateFullName: Prisma.FieldRef<"Profile", 'String'>
@@ -26539,37 +25369,31 @@ export interface ProfileFieldRefs {
   readonly expectedYear: Prisma.FieldRef<"Profile", 'String'>
   readonly notWorkingReason: Prisma.FieldRef<"Profile", 'String'>
   readonly familyType: Prisma.FieldRef<"Profile", 'String'>
-  readonly fatherTitle: Prisma.FieldRef<"Profile", 'String'>
   readonly fatherName: Prisma.FieldRef<"Profile", 'String'>
   readonly fatherOccupation: Prisma.FieldRef<"Profile", 'String'>
   readonly fatherMobile: Prisma.FieldRef<"Profile", 'String'>
   readonly fatherCity: Prisma.FieldRef<"Profile", 'String'>
   readonly fatherIsDeceased: Prisma.FieldRef<"Profile", 'Boolean'>
-  readonly motherTitle: Prisma.FieldRef<"Profile", 'String'>
   readonly motherName: Prisma.FieldRef<"Profile", 'String'>
   readonly motherOccupation: Prisma.FieldRef<"Profile", 'String'>
   readonly motherMobile: Prisma.FieldRef<"Profile", 'String'>
   readonly motherCity: Prisma.FieldRef<"Profile", 'String'>
   readonly motherIsDeceased: Prisma.FieldRef<"Profile", 'Boolean'>
-  readonly paternalGrandTitle: Prisma.FieldRef<"Profile", 'String'>
   readonly paternalGrandName: Prisma.FieldRef<"Profile", 'String'>
   readonly paternalGrandOccupation: Prisma.FieldRef<"Profile", 'String'>
   readonly paternalGrandMobile: Prisma.FieldRef<"Profile", 'String'>
   readonly paternalGrandCity: Prisma.FieldRef<"Profile", 'String'>
   readonly paternalGrandIsDeceased: Prisma.FieldRef<"Profile", 'Boolean'>
-  readonly paternalGrandmotherTitle: Prisma.FieldRef<"Profile", 'String'>
   readonly paternalGrandmotherName: Prisma.FieldRef<"Profile", 'String'>
   readonly paternalGrandmotherOccupation: Prisma.FieldRef<"Profile", 'String'>
   readonly paternalGrandmotherMobile: Prisma.FieldRef<"Profile", 'String'>
   readonly paternalGrandmotherCity: Prisma.FieldRef<"Profile", 'String'>
   readonly paternalGrandmotherIsDeceased: Prisma.FieldRef<"Profile", 'Boolean'>
-  readonly maternalGrandTitle: Prisma.FieldRef<"Profile", 'String'>
   readonly maternalGrandName: Prisma.FieldRef<"Profile", 'String'>
   readonly maternalGrandOccupation: Prisma.FieldRef<"Profile", 'String'>
   readonly maternalGrandMobile: Prisma.FieldRef<"Profile", 'String'>
   readonly maternalGrandCity: Prisma.FieldRef<"Profile", 'String'>
   readonly maternalGrandIsDeceased: Prisma.FieldRef<"Profile", 'Boolean'>
-  readonly maternalGrandmotherTitle: Prisma.FieldRef<"Profile", 'String'>
   readonly maternalGrandmotherName: Prisma.FieldRef<"Profile", 'String'>
   readonly maternalGrandmotherOccupation: Prisma.FieldRef<"Profile", 'String'>
   readonly maternalGrandmotherMobile: Prisma.FieldRef<"Profile", 'String'>

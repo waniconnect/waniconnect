@@ -118,7 +118,6 @@ export const BIODATA_OPTION_SETS = {
   familyType: ['Nuclear', 'Joint', 'Extended'],
   siblingType: ['BROTHER', 'SISTER'],
   relativeCategory: ['KAKA', 'MAMA', 'FUVA', 'MAVSA', 'CUSTOM'],
-  title: ['Mr.', 'Ms.', 'Mrs.', 'Chi.', 'Ku.', 'Shri. ', 'Smt. ', 'Dr.', 'Er.', 'Ar.', 'Prof.', 'Late.'],
   currency: ['INR', 'USD', 'GBP', 'EUR', 'AED', 'CAD', 'AUD'],
 } as const;
 

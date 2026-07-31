@@ -39,7 +39,6 @@ export type ProfileRelativeMinAggregateOutputType = {
   profileId: string | null
   category: $Enums.RelativeCategory | null
   customRelation: string | null
-  title: string | null
   name: string | null
   occupation: string | null
   city: string | null
@@ -55,7 +54,6 @@ export type ProfileRelativeMaxAggregateOutputType = {
   profileId: string | null
   category: $Enums.RelativeCategory | null
   customRelation: string | null
-  title: string | null
   name: string | null
   occupation: string | null
   city: string | null
@@ -71,7 +69,6 @@ export type ProfileRelativeCountAggregateOutputType = {
   profileId: number
   category: number
   customRelation: number
-  title: number
   name: number
   occupation: number
   city: number
@@ -97,7 +94,6 @@ export type ProfileRelativeMinAggregateInputType = {
   profileId?: true
   category?: true
   customRelation?: true
-  title?: true
   name?: true
   occupation?: true
   city?: true
@@ -113,7 +109,6 @@ export type ProfileRelativeMaxAggregateInputType = {
   profileId?: true
   category?: true
   customRelation?: true
-  title?: true
   name?: true
   occupation?: true
   city?: true
@@ -129,7 +124,6 @@ export type ProfileRelativeCountAggregateInputType = {
   profileId?: true
   category?: true
   customRelation?: true
-  title?: true
   name?: true
   occupation?: true
   city?: true
@@ -232,7 +226,6 @@ export type ProfileRelativeGroupByOutputType = {
   profileId: string
   category: $Enums.RelativeCategory
   customRelation: string | null
-  title: string | null
   name: string | null
   occupation: string | null
   city: string | null
@@ -271,7 +264,6 @@ export type ProfileRelativeWhereInput = {
   profileId?: Prisma.StringFilter<"ProfileRelative"> | string
   category?: Prisma.EnumRelativeCategoryFilter<"ProfileRelative"> | $Enums.RelativeCategory
   customRelation?: Prisma.StringNullableFilter<"ProfileRelative"> | string | null
-  title?: Prisma.StringNullableFilter<"ProfileRelative"> | string | null
   name?: Prisma.StringNullableFilter<"ProfileRelative"> | string | null
   occupation?: Prisma.StringNullableFilter<"ProfileRelative"> | string | null
   city?: Prisma.StringNullableFilter<"ProfileRelative"> | string | null
@@ -288,7 +280,6 @@ export type ProfileRelativeOrderByWithRelationInput = {
   profileId?: Prisma.SortOrder
   category?: Prisma.SortOrder
   customRelation?: Prisma.SortOrderInput | Prisma.SortOrder
-  title?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   occupation?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -308,7 +299,6 @@ export type ProfileRelativeWhereUniqueInput = Prisma.AtLeast<{
   profileId?: Prisma.StringFilter<"ProfileRelative"> | string
   category?: Prisma.EnumRelativeCategoryFilter<"ProfileRelative"> | $Enums.RelativeCategory
   customRelation?: Prisma.StringNullableFilter<"ProfileRelative"> | string | null
-  title?: Prisma.StringNullableFilter<"ProfileRelative"> | string | null
   name?: Prisma.StringNullableFilter<"ProfileRelative"> | string | null
   occupation?: Prisma.StringNullableFilter<"ProfileRelative"> | string | null
   city?: Prisma.StringNullableFilter<"ProfileRelative"> | string | null
@@ -325,7 +315,6 @@ export type ProfileRelativeOrderByWithAggregationInput = {
   profileId?: Prisma.SortOrder
   category?: Prisma.SortOrder
   customRelation?: Prisma.SortOrderInput | Prisma.SortOrder
-  title?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   occupation?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -349,7 +338,6 @@ export type ProfileRelativeScalarWhereWithAggregatesInput = {
   profileId?: Prisma.StringWithAggregatesFilter<"ProfileRelative"> | string
   category?: Prisma.EnumRelativeCategoryWithAggregatesFilter<"ProfileRelative"> | $Enums.RelativeCategory
   customRelation?: Prisma.StringNullableWithAggregatesFilter<"ProfileRelative"> | string | null
-  title?: Prisma.StringNullableWithAggregatesFilter<"ProfileRelative"> | string | null
   name?: Prisma.StringNullableWithAggregatesFilter<"ProfileRelative"> | string | null
   occupation?: Prisma.StringNullableWithAggregatesFilter<"ProfileRelative"> | string | null
   city?: Prisma.StringNullableWithAggregatesFilter<"ProfileRelative"> | string | null
@@ -364,7 +352,6 @@ export type ProfileRelativeCreateInput = {
   id?: string
   category: $Enums.RelativeCategory
   customRelation?: string | null
-  title?: string | null
   name?: string | null
   occupation?: string | null
   city?: string | null
@@ -381,7 +368,6 @@ export type ProfileRelativeUncheckedCreateInput = {
   profileId: string
   category: $Enums.RelativeCategory
   customRelation?: string | null
-  title?: string | null
   name?: string | null
   occupation?: string | null
   city?: string | null
@@ -396,7 +382,6 @@ export type ProfileRelativeUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumRelativeCategoryFieldUpdateOperationsInput | $Enums.RelativeCategory
   customRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -413,7 +398,6 @@ export type ProfileRelativeUncheckedUpdateInput = {
   profileId?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumRelativeCategoryFieldUpdateOperationsInput | $Enums.RelativeCategory
   customRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -429,7 +413,6 @@ export type ProfileRelativeCreateManyInput = {
   profileId: string
   category: $Enums.RelativeCategory
   customRelation?: string | null
-  title?: string | null
   name?: string | null
   occupation?: string | null
   city?: string | null
@@ -444,7 +427,6 @@ export type ProfileRelativeUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumRelativeCategoryFieldUpdateOperationsInput | $Enums.RelativeCategory
   customRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -460,7 +442,6 @@ export type ProfileRelativeUncheckedUpdateManyInput = {
   profileId?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumRelativeCategoryFieldUpdateOperationsInput | $Enums.RelativeCategory
   customRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -486,7 +467,6 @@ export type ProfileRelativeCountOrderByAggregateInput = {
   profileId?: Prisma.SortOrder
   category?: Prisma.SortOrder
   customRelation?: Prisma.SortOrder
-  title?: Prisma.SortOrder
   name?: Prisma.SortOrder
   occupation?: Prisma.SortOrder
   city?: Prisma.SortOrder
@@ -506,7 +486,6 @@ export type ProfileRelativeMaxOrderByAggregateInput = {
   profileId?: Prisma.SortOrder
   category?: Prisma.SortOrder
   customRelation?: Prisma.SortOrder
-  title?: Prisma.SortOrder
   name?: Prisma.SortOrder
   occupation?: Prisma.SortOrder
   city?: Prisma.SortOrder
@@ -522,7 +501,6 @@ export type ProfileRelativeMinOrderByAggregateInput = {
   profileId?: Prisma.SortOrder
   category?: Prisma.SortOrder
   customRelation?: Prisma.SortOrder
-  title?: Prisma.SortOrder
   name?: Prisma.SortOrder
   occupation?: Prisma.SortOrder
   city?: Prisma.SortOrder
@@ -587,7 +565,6 @@ export type ProfileRelativeCreateWithoutProfileInput = {
   id?: string
   category: $Enums.RelativeCategory
   customRelation?: string | null
-  title?: string | null
   name?: string | null
   occupation?: string | null
   city?: string | null
@@ -602,7 +579,6 @@ export type ProfileRelativeUncheckedCreateWithoutProfileInput = {
   id?: string
   category: $Enums.RelativeCategory
   customRelation?: string | null
-  title?: string | null
   name?: string | null
   occupation?: string | null
   city?: string | null
@@ -647,7 +623,6 @@ export type ProfileRelativeScalarWhereInput = {
   profileId?: Prisma.StringFilter<"ProfileRelative"> | string
   category?: Prisma.EnumRelativeCategoryFilter<"ProfileRelative"> | $Enums.RelativeCategory
   customRelation?: Prisma.StringNullableFilter<"ProfileRelative"> | string | null
-  title?: Prisma.StringNullableFilter<"ProfileRelative"> | string | null
   name?: Prisma.StringNullableFilter<"ProfileRelative"> | string | null
   occupation?: Prisma.StringNullableFilter<"ProfileRelative"> | string | null
   city?: Prisma.StringNullableFilter<"ProfileRelative"> | string | null
@@ -662,7 +637,6 @@ export type ProfileRelativeCreateManyProfileInput = {
   id?: string
   category: $Enums.RelativeCategory
   customRelation?: string | null
-  title?: string | null
   name?: string | null
   occupation?: string | null
   city?: string | null
@@ -677,7 +651,6 @@ export type ProfileRelativeUpdateWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumRelativeCategoryFieldUpdateOperationsInput | $Enums.RelativeCategory
   customRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -692,7 +665,6 @@ export type ProfileRelativeUncheckedUpdateWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumRelativeCategoryFieldUpdateOperationsInput | $Enums.RelativeCategory
   customRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -707,7 +679,6 @@ export type ProfileRelativeUncheckedUpdateManyWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.EnumRelativeCategoryFieldUpdateOperationsInput | $Enums.RelativeCategory
   customRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -725,7 +696,6 @@ export type ProfileRelativeSelect<ExtArgs extends runtime.Types.Extensions.Inter
   profileId?: boolean
   category?: boolean
   customRelation?: boolean
-  title?: boolean
   name?: boolean
   occupation?: boolean
   city?: boolean
@@ -742,7 +712,6 @@ export type ProfileRelativeSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   profileId?: boolean
   category?: boolean
   customRelation?: boolean
-  title?: boolean
   name?: boolean
   occupation?: boolean
   city?: boolean
@@ -759,7 +728,6 @@ export type ProfileRelativeSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   profileId?: boolean
   category?: boolean
   customRelation?: boolean
-  title?: boolean
   name?: boolean
   occupation?: boolean
   city?: boolean
@@ -776,7 +744,6 @@ export type ProfileRelativeSelectScalar = {
   profileId?: boolean
   category?: boolean
   customRelation?: boolean
-  title?: boolean
   name?: boolean
   occupation?: boolean
   city?: boolean
@@ -787,7 +754,7 @@ export type ProfileRelativeSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProfileRelativeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "category" | "customRelation" | "title" | "name" | "occupation" | "city" | "mobile" | "isDeceased" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["profileRelative"]>
+export type ProfileRelativeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "category" | "customRelation" | "name" | "occupation" | "city" | "mobile" | "isDeceased" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["profileRelative"]>
 export type ProfileRelativeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }
@@ -808,7 +775,6 @@ export type $ProfileRelativePayload<ExtArgs extends runtime.Types.Extensions.Int
     profileId: string
     category: $Enums.RelativeCategory
     customRelation: string | null
-    title: string | null
     name: string | null
     occupation: string | null
     city: string | null
@@ -1245,7 +1211,6 @@ export interface ProfileRelativeFieldRefs {
   readonly profileId: Prisma.FieldRef<"ProfileRelative", 'String'>
   readonly category: Prisma.FieldRef<"ProfileRelative", 'RelativeCategory'>
   readonly customRelation: Prisma.FieldRef<"ProfileRelative", 'String'>
-  readonly title: Prisma.FieldRef<"ProfileRelative", 'String'>
   readonly name: Prisma.FieldRef<"ProfileRelative", 'String'>
   readonly occupation: Prisma.FieldRef<"ProfileRelative", 'String'>
   readonly city: Prisma.FieldRef<"ProfileRelative", 'String'>

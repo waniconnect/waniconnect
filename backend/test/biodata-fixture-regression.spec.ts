@@ -56,7 +56,7 @@ function assertAutoInvariants(ocrText: string, proposals: ExtractedProposal[]) {
 
   // 1) No Devanagari left in profile-facing name/city/occupation values.
   for (const proposal of proposals) {
-    if (!/(Name|\.name|City|\.city|Occupation|\.occupation|Title|\.title)$/i.test(proposal.path)) continue;
+    if (!/(Name|\.name|City|\.city|Occupation|\.occupation)$/i.test(proposal.path)) continue;
     expect(proposal.value).not.toMatch(/[\u0900-\u097F]/);
   }
 
@@ -74,15 +74,17 @@ function assertAutoInvariants(ocrText: string, proposals: ExtractedProposal[]) {
     expect(kept?.value).toBe(stickyItem.value);
   }
 
-  // 4) Honorific on a sticky name ⇒ matching Title proposal exists.
+  // 4) Late./कै. on a sticky name ⇒ matching isDeceased proposal exists.
   for (const stickyItem of sticky) {
     if (!/(Name|\.name)$/i.test(stickyItem.path)) continue;
-    if (!/सौ\.|श्री\.|डॉ\.|कै\.|Smt\.|Shri\.|Dr\.|Late\./i.test(stickyItem.sourceText || '')) continue;
-    const titlePath = stickyItem.path.replace(/Name$/, 'Title').replace(/\.name$/, '.title');
-    const title = byPath.get(titlePath) || sticky.find((item) => item.path === titlePath);
-    // Normalize may keep sticky title; either sticky or final draft must have it.
-    const finalTitle = byPath.get(titlePath);
-    expect(finalTitle?.value || title?.value).toBeTruthy();
+    if (!/कै\.|Late\.|Lt\./i.test(stickyItem.sourceText || '')) continue;
+    const deceasedPath = stickyItem.path
+      .replace(/spouseName$/, 'spouseIsDeceased')
+      .replace(/filName$/, 'filIsDeceased')
+      .replace(/Name$/, 'IsDeceased')
+      .replace(/\.name$/, '.isDeceased');
+    const deceased = byPath.get(deceasedPath) || sticky.find((item) => item.path === deceasedPath);
+    expect(deceased?.value === 'true' || byPath.get(deceasedPath)?.value === 'true').toBe(true);
   }
 
   // 5) Multiple honorific people under one kinship header must not collapse to 1.

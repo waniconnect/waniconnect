@@ -38,7 +38,6 @@ export type ProfileSiblingMinAggregateOutputType = {
   id: string | null
   profileId: string | null
   type: $Enums.SiblingType | null
-  title: string | null
   name: string | null
   occupation: string | null
   city: string | null
@@ -46,14 +45,12 @@ export type ProfileSiblingMinAggregateOutputType = {
   mobile: string | null
   isDeceased: boolean | null
   isMarried: boolean | null
-  spouseTitle: string | null
   spouseName: string | null
   spouseOccupation: string | null
   spouseCity: string | null
   spouseEducation: string | null
   spouseMobile: string | null
   spouseIsDeceased: boolean | null
-  filTitle: string | null
   filName: string | null
   filOccupation: string | null
   filCity: string | null
@@ -68,7 +65,6 @@ export type ProfileSiblingMaxAggregateOutputType = {
   id: string | null
   profileId: string | null
   type: $Enums.SiblingType | null
-  title: string | null
   name: string | null
   occupation: string | null
   city: string | null
@@ -76,14 +72,12 @@ export type ProfileSiblingMaxAggregateOutputType = {
   mobile: string | null
   isDeceased: boolean | null
   isMarried: boolean | null
-  spouseTitle: string | null
   spouseName: string | null
   spouseOccupation: string | null
   spouseCity: string | null
   spouseEducation: string | null
   spouseMobile: string | null
   spouseIsDeceased: boolean | null
-  filTitle: string | null
   filName: string | null
   filOccupation: string | null
   filCity: string | null
@@ -98,7 +92,6 @@ export type ProfileSiblingCountAggregateOutputType = {
   id: number
   profileId: number
   type: number
-  title: number
   name: number
   occupation: number
   city: number
@@ -106,14 +99,12 @@ export type ProfileSiblingCountAggregateOutputType = {
   mobile: number
   isDeceased: number
   isMarried: number
-  spouseTitle: number
   spouseName: number
   spouseOccupation: number
   spouseCity: number
   spouseEducation: number
   spouseMobile: number
   spouseIsDeceased: number
-  filTitle: number
   filName: number
   filOccupation: number
   filCity: number
@@ -138,7 +129,6 @@ export type ProfileSiblingMinAggregateInputType = {
   id?: true
   profileId?: true
   type?: true
-  title?: true
   name?: true
   occupation?: true
   city?: true
@@ -146,14 +136,12 @@ export type ProfileSiblingMinAggregateInputType = {
   mobile?: true
   isDeceased?: true
   isMarried?: true
-  spouseTitle?: true
   spouseName?: true
   spouseOccupation?: true
   spouseCity?: true
   spouseEducation?: true
   spouseMobile?: true
   spouseIsDeceased?: true
-  filTitle?: true
   filName?: true
   filOccupation?: true
   filCity?: true
@@ -168,7 +156,6 @@ export type ProfileSiblingMaxAggregateInputType = {
   id?: true
   profileId?: true
   type?: true
-  title?: true
   name?: true
   occupation?: true
   city?: true
@@ -176,14 +163,12 @@ export type ProfileSiblingMaxAggregateInputType = {
   mobile?: true
   isDeceased?: true
   isMarried?: true
-  spouseTitle?: true
   spouseName?: true
   spouseOccupation?: true
   spouseCity?: true
   spouseEducation?: true
   spouseMobile?: true
   spouseIsDeceased?: true
-  filTitle?: true
   filName?: true
   filOccupation?: true
   filCity?: true
@@ -198,7 +183,6 @@ export type ProfileSiblingCountAggregateInputType = {
   id?: true
   profileId?: true
   type?: true
-  title?: true
   name?: true
   occupation?: true
   city?: true
@@ -206,14 +190,12 @@ export type ProfileSiblingCountAggregateInputType = {
   mobile?: true
   isDeceased?: true
   isMarried?: true
-  spouseTitle?: true
   spouseName?: true
   spouseOccupation?: true
   spouseCity?: true
   spouseEducation?: true
   spouseMobile?: true
   spouseIsDeceased?: true
-  filTitle?: true
   filName?: true
   filOccupation?: true
   filCity?: true
@@ -315,7 +297,6 @@ export type ProfileSiblingGroupByOutputType = {
   id: string
   profileId: string
   type: $Enums.SiblingType
-  title: string | null
   name: string | null
   occupation: string | null
   city: string | null
@@ -323,14 +304,12 @@ export type ProfileSiblingGroupByOutputType = {
   mobile: string | null
   isDeceased: boolean
   isMarried: boolean
-  spouseTitle: string | null
   spouseName: string | null
   spouseOccupation: string | null
   spouseCity: string | null
   spouseEducation: string | null
   spouseMobile: string | null
   spouseIsDeceased: boolean
-  filTitle: string | null
   filName: string | null
   filOccupation: string | null
   filCity: string | null
@@ -368,7 +347,6 @@ export type ProfileSiblingWhereInput = {
   id?: Prisma.StringFilter<"ProfileSibling"> | string
   profileId?: Prisma.StringFilter<"ProfileSibling"> | string
   type?: Prisma.EnumSiblingTypeFilter<"ProfileSibling"> | $Enums.SiblingType
-  title?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   name?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   occupation?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   city?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
@@ -376,14 +354,12 @@ export type ProfileSiblingWhereInput = {
   mobile?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   isDeceased?: Prisma.BoolFilter<"ProfileSibling"> | boolean
   isMarried?: Prisma.BoolFilter<"ProfileSibling"> | boolean
-  spouseTitle?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   spouseName?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   spouseOccupation?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   spouseCity?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   spouseEducation?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   spouseMobile?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   spouseIsDeceased?: Prisma.BoolFilter<"ProfileSibling"> | boolean
-  filTitle?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   filName?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   filOccupation?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   filCity?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
@@ -399,7 +375,6 @@ export type ProfileSiblingOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   profileId?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  title?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   occupation?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -407,14 +382,12 @@ export type ProfileSiblingOrderByWithRelationInput = {
   mobile?: Prisma.SortOrderInput | Prisma.SortOrder
   isDeceased?: Prisma.SortOrder
   isMarried?: Prisma.SortOrder
-  spouseTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   spouseName?: Prisma.SortOrderInput | Prisma.SortOrder
   spouseOccupation?: Prisma.SortOrderInput | Prisma.SortOrder
   spouseCity?: Prisma.SortOrderInput | Prisma.SortOrder
   spouseEducation?: Prisma.SortOrderInput | Prisma.SortOrder
   spouseMobile?: Prisma.SortOrderInput | Prisma.SortOrder
   spouseIsDeceased?: Prisma.SortOrder
-  filTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   filName?: Prisma.SortOrderInput | Prisma.SortOrder
   filOccupation?: Prisma.SortOrderInput | Prisma.SortOrder
   filCity?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -433,7 +406,6 @@ export type ProfileSiblingWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ProfileSiblingWhereInput | Prisma.ProfileSiblingWhereInput[]
   profileId?: Prisma.StringFilter<"ProfileSibling"> | string
   type?: Prisma.EnumSiblingTypeFilter<"ProfileSibling"> | $Enums.SiblingType
-  title?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   name?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   occupation?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   city?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
@@ -441,14 +413,12 @@ export type ProfileSiblingWhereUniqueInput = Prisma.AtLeast<{
   mobile?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   isDeceased?: Prisma.BoolFilter<"ProfileSibling"> | boolean
   isMarried?: Prisma.BoolFilter<"ProfileSibling"> | boolean
-  spouseTitle?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   spouseName?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   spouseOccupation?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   spouseCity?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   spouseEducation?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   spouseMobile?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   spouseIsDeceased?: Prisma.BoolFilter<"ProfileSibling"> | boolean
-  filTitle?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   filName?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   filOccupation?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   filCity?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
@@ -464,7 +434,6 @@ export type ProfileSiblingOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   profileId?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  title?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   occupation?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -472,14 +441,12 @@ export type ProfileSiblingOrderByWithAggregationInput = {
   mobile?: Prisma.SortOrderInput | Prisma.SortOrder
   isDeceased?: Prisma.SortOrder
   isMarried?: Prisma.SortOrder
-  spouseTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   spouseName?: Prisma.SortOrderInput | Prisma.SortOrder
   spouseOccupation?: Prisma.SortOrderInput | Prisma.SortOrder
   spouseCity?: Prisma.SortOrderInput | Prisma.SortOrder
   spouseEducation?: Prisma.SortOrderInput | Prisma.SortOrder
   spouseMobile?: Prisma.SortOrderInput | Prisma.SortOrder
   spouseIsDeceased?: Prisma.SortOrder
-  filTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   filName?: Prisma.SortOrderInput | Prisma.SortOrder
   filOccupation?: Prisma.SortOrderInput | Prisma.SortOrder
   filCity?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -502,7 +469,6 @@ export type ProfileSiblingScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"ProfileSibling"> | string
   profileId?: Prisma.StringWithAggregatesFilter<"ProfileSibling"> | string
   type?: Prisma.EnumSiblingTypeWithAggregatesFilter<"ProfileSibling"> | $Enums.SiblingType
-  title?: Prisma.StringNullableWithAggregatesFilter<"ProfileSibling"> | string | null
   name?: Prisma.StringNullableWithAggregatesFilter<"ProfileSibling"> | string | null
   occupation?: Prisma.StringNullableWithAggregatesFilter<"ProfileSibling"> | string | null
   city?: Prisma.StringNullableWithAggregatesFilter<"ProfileSibling"> | string | null
@@ -510,14 +476,12 @@ export type ProfileSiblingScalarWhereWithAggregatesInput = {
   mobile?: Prisma.StringNullableWithAggregatesFilter<"ProfileSibling"> | string | null
   isDeceased?: Prisma.BoolWithAggregatesFilter<"ProfileSibling"> | boolean
   isMarried?: Prisma.BoolWithAggregatesFilter<"ProfileSibling"> | boolean
-  spouseTitle?: Prisma.StringNullableWithAggregatesFilter<"ProfileSibling"> | string | null
   spouseName?: Prisma.StringNullableWithAggregatesFilter<"ProfileSibling"> | string | null
   spouseOccupation?: Prisma.StringNullableWithAggregatesFilter<"ProfileSibling"> | string | null
   spouseCity?: Prisma.StringNullableWithAggregatesFilter<"ProfileSibling"> | string | null
   spouseEducation?: Prisma.StringNullableWithAggregatesFilter<"ProfileSibling"> | string | null
   spouseMobile?: Prisma.StringNullableWithAggregatesFilter<"ProfileSibling"> | string | null
   spouseIsDeceased?: Prisma.BoolWithAggregatesFilter<"ProfileSibling"> | boolean
-  filTitle?: Prisma.StringNullableWithAggregatesFilter<"ProfileSibling"> | string | null
   filName?: Prisma.StringNullableWithAggregatesFilter<"ProfileSibling"> | string | null
   filOccupation?: Prisma.StringNullableWithAggregatesFilter<"ProfileSibling"> | string | null
   filCity?: Prisma.StringNullableWithAggregatesFilter<"ProfileSibling"> | string | null
@@ -531,7 +495,6 @@ export type ProfileSiblingScalarWhereWithAggregatesInput = {
 export type ProfileSiblingCreateInput = {
   id?: string
   type?: $Enums.SiblingType
-  title?: string | null
   name?: string | null
   occupation?: string | null
   city?: string | null
@@ -539,14 +502,12 @@ export type ProfileSiblingCreateInput = {
   mobile?: string | null
   isDeceased?: boolean
   isMarried?: boolean
-  spouseTitle?: string | null
   spouseName?: string | null
   spouseOccupation?: string | null
   spouseCity?: string | null
   spouseEducation?: string | null
   spouseMobile?: string | null
   spouseIsDeceased?: boolean
-  filTitle?: string | null
   filName?: string | null
   filOccupation?: string | null
   filCity?: string | null
@@ -562,7 +523,6 @@ export type ProfileSiblingUncheckedCreateInput = {
   id?: string
   profileId: string
   type?: $Enums.SiblingType
-  title?: string | null
   name?: string | null
   occupation?: string | null
   city?: string | null
@@ -570,14 +530,12 @@ export type ProfileSiblingUncheckedCreateInput = {
   mobile?: string | null
   isDeceased?: boolean
   isMarried?: boolean
-  spouseTitle?: string | null
   spouseName?: string | null
   spouseOccupation?: string | null
   spouseCity?: string | null
   spouseEducation?: string | null
   spouseMobile?: string | null
   spouseIsDeceased?: boolean
-  filTitle?: string | null
   filName?: string | null
   filOccupation?: string | null
   filCity?: string | null
@@ -591,7 +549,6 @@ export type ProfileSiblingUncheckedCreateInput = {
 export type ProfileSiblingUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSiblingTypeFieldUpdateOperationsInput | $Enums.SiblingType
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -599,14 +556,12 @@ export type ProfileSiblingUpdateInput = {
   mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMarried?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  spouseTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseEducation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  filTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -622,7 +577,6 @@ export type ProfileSiblingUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   profileId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSiblingTypeFieldUpdateOperationsInput | $Enums.SiblingType
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -630,14 +584,12 @@ export type ProfileSiblingUncheckedUpdateInput = {
   mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMarried?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  spouseTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseEducation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  filTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -652,7 +604,6 @@ export type ProfileSiblingCreateManyInput = {
   id?: string
   profileId: string
   type?: $Enums.SiblingType
-  title?: string | null
   name?: string | null
   occupation?: string | null
   city?: string | null
@@ -660,14 +611,12 @@ export type ProfileSiblingCreateManyInput = {
   mobile?: string | null
   isDeceased?: boolean
   isMarried?: boolean
-  spouseTitle?: string | null
   spouseName?: string | null
   spouseOccupation?: string | null
   spouseCity?: string | null
   spouseEducation?: string | null
   spouseMobile?: string | null
   spouseIsDeceased?: boolean
-  filTitle?: string | null
   filName?: string | null
   filOccupation?: string | null
   filCity?: string | null
@@ -681,7 +630,6 @@ export type ProfileSiblingCreateManyInput = {
 export type ProfileSiblingUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSiblingTypeFieldUpdateOperationsInput | $Enums.SiblingType
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -689,14 +637,12 @@ export type ProfileSiblingUpdateManyMutationInput = {
   mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMarried?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  spouseTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseEducation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  filTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -711,7 +657,6 @@ export type ProfileSiblingUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   profileId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSiblingTypeFieldUpdateOperationsInput | $Enums.SiblingType
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -719,14 +664,12 @@ export type ProfileSiblingUncheckedUpdateManyInput = {
   mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMarried?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  spouseTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseEducation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  filTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -751,7 +694,6 @@ export type ProfileSiblingCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   profileId?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  title?: Prisma.SortOrder
   name?: Prisma.SortOrder
   occupation?: Prisma.SortOrder
   city?: Prisma.SortOrder
@@ -759,14 +701,12 @@ export type ProfileSiblingCountOrderByAggregateInput = {
   mobile?: Prisma.SortOrder
   isDeceased?: Prisma.SortOrder
   isMarried?: Prisma.SortOrder
-  spouseTitle?: Prisma.SortOrder
   spouseName?: Prisma.SortOrder
   spouseOccupation?: Prisma.SortOrder
   spouseCity?: Prisma.SortOrder
   spouseEducation?: Prisma.SortOrder
   spouseMobile?: Prisma.SortOrder
   spouseIsDeceased?: Prisma.SortOrder
-  filTitle?: Prisma.SortOrder
   filName?: Prisma.SortOrder
   filOccupation?: Prisma.SortOrder
   filCity?: Prisma.SortOrder
@@ -785,7 +725,6 @@ export type ProfileSiblingMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   profileId?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  title?: Prisma.SortOrder
   name?: Prisma.SortOrder
   occupation?: Prisma.SortOrder
   city?: Prisma.SortOrder
@@ -793,14 +732,12 @@ export type ProfileSiblingMaxOrderByAggregateInput = {
   mobile?: Prisma.SortOrder
   isDeceased?: Prisma.SortOrder
   isMarried?: Prisma.SortOrder
-  spouseTitle?: Prisma.SortOrder
   spouseName?: Prisma.SortOrder
   spouseOccupation?: Prisma.SortOrder
   spouseCity?: Prisma.SortOrder
   spouseEducation?: Prisma.SortOrder
   spouseMobile?: Prisma.SortOrder
   spouseIsDeceased?: Prisma.SortOrder
-  filTitle?: Prisma.SortOrder
   filName?: Prisma.SortOrder
   filOccupation?: Prisma.SortOrder
   filCity?: Prisma.SortOrder
@@ -815,7 +752,6 @@ export type ProfileSiblingMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   profileId?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  title?: Prisma.SortOrder
   name?: Prisma.SortOrder
   occupation?: Prisma.SortOrder
   city?: Prisma.SortOrder
@@ -823,14 +759,12 @@ export type ProfileSiblingMinOrderByAggregateInput = {
   mobile?: Prisma.SortOrder
   isDeceased?: Prisma.SortOrder
   isMarried?: Prisma.SortOrder
-  spouseTitle?: Prisma.SortOrder
   spouseName?: Prisma.SortOrder
   spouseOccupation?: Prisma.SortOrder
   spouseCity?: Prisma.SortOrder
   spouseEducation?: Prisma.SortOrder
   spouseMobile?: Prisma.SortOrder
   spouseIsDeceased?: Prisma.SortOrder
-  filTitle?: Prisma.SortOrder
   filName?: Prisma.SortOrder
   filOccupation?: Prisma.SortOrder
   filCity?: Prisma.SortOrder
@@ -894,7 +828,6 @@ export type EnumSiblingTypeFieldUpdateOperationsInput = {
 export type ProfileSiblingCreateWithoutProfileInput = {
   id?: string
   type?: $Enums.SiblingType
-  title?: string | null
   name?: string | null
   occupation?: string | null
   city?: string | null
@@ -902,14 +835,12 @@ export type ProfileSiblingCreateWithoutProfileInput = {
   mobile?: string | null
   isDeceased?: boolean
   isMarried?: boolean
-  spouseTitle?: string | null
   spouseName?: string | null
   spouseOccupation?: string | null
   spouseCity?: string | null
   spouseEducation?: string | null
   spouseMobile?: string | null
   spouseIsDeceased?: boolean
-  filTitle?: string | null
   filName?: string | null
   filOccupation?: string | null
   filCity?: string | null
@@ -923,7 +854,6 @@ export type ProfileSiblingCreateWithoutProfileInput = {
 export type ProfileSiblingUncheckedCreateWithoutProfileInput = {
   id?: string
   type?: $Enums.SiblingType
-  title?: string | null
   name?: string | null
   occupation?: string | null
   city?: string | null
@@ -931,14 +861,12 @@ export type ProfileSiblingUncheckedCreateWithoutProfileInput = {
   mobile?: string | null
   isDeceased?: boolean
   isMarried?: boolean
-  spouseTitle?: string | null
   spouseName?: string | null
   spouseOccupation?: string | null
   spouseCity?: string | null
   spouseEducation?: string | null
   spouseMobile?: string | null
   spouseIsDeceased?: boolean
-  filTitle?: string | null
   filName?: string | null
   filOccupation?: string | null
   filCity?: string | null
@@ -982,7 +910,6 @@ export type ProfileSiblingScalarWhereInput = {
   id?: Prisma.StringFilter<"ProfileSibling"> | string
   profileId?: Prisma.StringFilter<"ProfileSibling"> | string
   type?: Prisma.EnumSiblingTypeFilter<"ProfileSibling"> | $Enums.SiblingType
-  title?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   name?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   occupation?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   city?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
@@ -990,14 +917,12 @@ export type ProfileSiblingScalarWhereInput = {
   mobile?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   isDeceased?: Prisma.BoolFilter<"ProfileSibling"> | boolean
   isMarried?: Prisma.BoolFilter<"ProfileSibling"> | boolean
-  spouseTitle?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   spouseName?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   spouseOccupation?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   spouseCity?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   spouseEducation?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   spouseMobile?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   spouseIsDeceased?: Prisma.BoolFilter<"ProfileSibling"> | boolean
-  filTitle?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   filName?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   filOccupation?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
   filCity?: Prisma.StringNullableFilter<"ProfileSibling"> | string | null
@@ -1011,7 +936,6 @@ export type ProfileSiblingScalarWhereInput = {
 export type ProfileSiblingCreateManyProfileInput = {
   id?: string
   type?: $Enums.SiblingType
-  title?: string | null
   name?: string | null
   occupation?: string | null
   city?: string | null
@@ -1019,14 +943,12 @@ export type ProfileSiblingCreateManyProfileInput = {
   mobile?: string | null
   isDeceased?: boolean
   isMarried?: boolean
-  spouseTitle?: string | null
   spouseName?: string | null
   spouseOccupation?: string | null
   spouseCity?: string | null
   spouseEducation?: string | null
   spouseMobile?: string | null
   spouseIsDeceased?: boolean
-  filTitle?: string | null
   filName?: string | null
   filOccupation?: string | null
   filCity?: string | null
@@ -1040,7 +962,6 @@ export type ProfileSiblingCreateManyProfileInput = {
 export type ProfileSiblingUpdateWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSiblingTypeFieldUpdateOperationsInput | $Enums.SiblingType
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1048,14 +969,12 @@ export type ProfileSiblingUpdateWithoutProfileInput = {
   mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMarried?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  spouseTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseEducation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  filTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1069,7 +988,6 @@ export type ProfileSiblingUpdateWithoutProfileInput = {
 export type ProfileSiblingUncheckedUpdateWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSiblingTypeFieldUpdateOperationsInput | $Enums.SiblingType
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1077,14 +995,12 @@ export type ProfileSiblingUncheckedUpdateWithoutProfileInput = {
   mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMarried?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  spouseTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseEducation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  filTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1098,7 +1014,6 @@ export type ProfileSiblingUncheckedUpdateWithoutProfileInput = {
 export type ProfileSiblingUncheckedUpdateManyWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSiblingTypeFieldUpdateOperationsInput | $Enums.SiblingType
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1106,14 +1021,12 @@ export type ProfileSiblingUncheckedUpdateManyWithoutProfileInput = {
   mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMarried?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  spouseTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseEducation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spouseIsDeceased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  filTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   filCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1130,7 +1043,6 @@ export type ProfileSiblingSelect<ExtArgs extends runtime.Types.Extensions.Intern
   id?: boolean
   profileId?: boolean
   type?: boolean
-  title?: boolean
   name?: boolean
   occupation?: boolean
   city?: boolean
@@ -1138,14 +1050,12 @@ export type ProfileSiblingSelect<ExtArgs extends runtime.Types.Extensions.Intern
   mobile?: boolean
   isDeceased?: boolean
   isMarried?: boolean
-  spouseTitle?: boolean
   spouseName?: boolean
   spouseOccupation?: boolean
   spouseCity?: boolean
   spouseEducation?: boolean
   spouseMobile?: boolean
   spouseIsDeceased?: boolean
-  filTitle?: boolean
   filName?: boolean
   filOccupation?: boolean
   filCity?: boolean
@@ -1161,7 +1071,6 @@ export type ProfileSiblingSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   id?: boolean
   profileId?: boolean
   type?: boolean
-  title?: boolean
   name?: boolean
   occupation?: boolean
   city?: boolean
@@ -1169,14 +1078,12 @@ export type ProfileSiblingSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   mobile?: boolean
   isDeceased?: boolean
   isMarried?: boolean
-  spouseTitle?: boolean
   spouseName?: boolean
   spouseOccupation?: boolean
   spouseCity?: boolean
   spouseEducation?: boolean
   spouseMobile?: boolean
   spouseIsDeceased?: boolean
-  filTitle?: boolean
   filName?: boolean
   filOccupation?: boolean
   filCity?: boolean
@@ -1192,7 +1099,6 @@ export type ProfileSiblingSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   id?: boolean
   profileId?: boolean
   type?: boolean
-  title?: boolean
   name?: boolean
   occupation?: boolean
   city?: boolean
@@ -1200,14 +1106,12 @@ export type ProfileSiblingSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   mobile?: boolean
   isDeceased?: boolean
   isMarried?: boolean
-  spouseTitle?: boolean
   spouseName?: boolean
   spouseOccupation?: boolean
   spouseCity?: boolean
   spouseEducation?: boolean
   spouseMobile?: boolean
   spouseIsDeceased?: boolean
-  filTitle?: boolean
   filName?: boolean
   filOccupation?: boolean
   filCity?: boolean
@@ -1223,7 +1127,6 @@ export type ProfileSiblingSelectScalar = {
   id?: boolean
   profileId?: boolean
   type?: boolean
-  title?: boolean
   name?: boolean
   occupation?: boolean
   city?: boolean
@@ -1231,14 +1134,12 @@ export type ProfileSiblingSelectScalar = {
   mobile?: boolean
   isDeceased?: boolean
   isMarried?: boolean
-  spouseTitle?: boolean
   spouseName?: boolean
   spouseOccupation?: boolean
   spouseCity?: boolean
   spouseEducation?: boolean
   spouseMobile?: boolean
   spouseIsDeceased?: boolean
-  filTitle?: boolean
   filName?: boolean
   filOccupation?: boolean
   filCity?: boolean
@@ -1249,7 +1150,7 @@ export type ProfileSiblingSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProfileSiblingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "type" | "title" | "name" | "occupation" | "city" | "education" | "mobile" | "isDeceased" | "isMarried" | "spouseTitle" | "spouseName" | "spouseOccupation" | "spouseCity" | "spouseEducation" | "spouseMobile" | "spouseIsDeceased" | "filTitle" | "filName" | "filOccupation" | "filCity" | "filMobile" | "filIsDeceased" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["profileSibling"]>
+export type ProfileSiblingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "type" | "name" | "occupation" | "city" | "education" | "mobile" | "isDeceased" | "isMarried" | "spouseName" | "spouseOccupation" | "spouseCity" | "spouseEducation" | "spouseMobile" | "spouseIsDeceased" | "filName" | "filOccupation" | "filCity" | "filMobile" | "filIsDeceased" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["profileSibling"]>
 export type ProfileSiblingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }
@@ -1269,7 +1170,6 @@ export type $ProfileSiblingPayload<ExtArgs extends runtime.Types.Extensions.Inte
     id: string
     profileId: string
     type: $Enums.SiblingType
-    title: string | null
     name: string | null
     occupation: string | null
     city: string | null
@@ -1277,14 +1177,12 @@ export type $ProfileSiblingPayload<ExtArgs extends runtime.Types.Extensions.Inte
     mobile: string | null
     isDeceased: boolean
     isMarried: boolean
-    spouseTitle: string | null
     spouseName: string | null
     spouseOccupation: string | null
     spouseCity: string | null
     spouseEducation: string | null
     spouseMobile: string | null
     spouseIsDeceased: boolean
-    filTitle: string | null
     filName: string | null
     filOccupation: string | null
     filCity: string | null
@@ -1720,7 +1618,6 @@ export interface ProfileSiblingFieldRefs {
   readonly id: Prisma.FieldRef<"ProfileSibling", 'String'>
   readonly profileId: Prisma.FieldRef<"ProfileSibling", 'String'>
   readonly type: Prisma.FieldRef<"ProfileSibling", 'SiblingType'>
-  readonly title: Prisma.FieldRef<"ProfileSibling", 'String'>
   readonly name: Prisma.FieldRef<"ProfileSibling", 'String'>
   readonly occupation: Prisma.FieldRef<"ProfileSibling", 'String'>
   readonly city: Prisma.FieldRef<"ProfileSibling", 'String'>
@@ -1728,14 +1625,12 @@ export interface ProfileSiblingFieldRefs {
   readonly mobile: Prisma.FieldRef<"ProfileSibling", 'String'>
   readonly isDeceased: Prisma.FieldRef<"ProfileSibling", 'Boolean'>
   readonly isMarried: Prisma.FieldRef<"ProfileSibling", 'Boolean'>
-  readonly spouseTitle: Prisma.FieldRef<"ProfileSibling", 'String'>
   readonly spouseName: Prisma.FieldRef<"ProfileSibling", 'String'>
   readonly spouseOccupation: Prisma.FieldRef<"ProfileSibling", 'String'>
   readonly spouseCity: Prisma.FieldRef<"ProfileSibling", 'String'>
   readonly spouseEducation: Prisma.FieldRef<"ProfileSibling", 'String'>
   readonly spouseMobile: Prisma.FieldRef<"ProfileSibling", 'String'>
   readonly spouseIsDeceased: Prisma.FieldRef<"ProfileSibling", 'Boolean'>
-  readonly filTitle: Prisma.FieldRef<"ProfileSibling", 'String'>
   readonly filName: Prisma.FieldRef<"ProfileSibling", 'String'>
   readonly filOccupation: Prisma.FieldRef<"ProfileSibling", 'String'>
   readonly filCity: Prisma.FieldRef<"ProfileSibling", 'String'>

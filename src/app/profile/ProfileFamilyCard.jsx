@@ -73,8 +73,8 @@ function buildFacts(occupation, city, mobile, isDeceased) {
   return facts;
 }
 
-function buildPerson(role, title, name, occupation, city, mobile, isDeceased) {
-  const displayName = cleanText(formatPersonName(title, name, isDeceased));
+function buildPerson(role, name, occupation, city, mobile, isDeceased) {
+  const displayName = cleanText(formatPersonName(name, isDeceased));
   if (!displayName && !cleanText(name)) return null;
   return {
     role,
@@ -96,7 +96,6 @@ function buildSiblingBlock(sibling) {
   const isMarried = Boolean(sibling?.isMarried);
   const self = buildPerson(
     kind,
-    sibling?.title,
     sibling?.name,
     sibling?.occupation,
     sibling?.city,
@@ -109,7 +108,6 @@ function buildSiblingBlock(sibling) {
   const related = {
     spouse: buildPerson(
       spouseRole,
-      sibling?.spouseTitle,
       sibling?.spouseName,
       sibling?.spouseOccupation,
       sibling?.spouseCity,
@@ -118,7 +116,6 @@ function buildSiblingBlock(sibling) {
     ),
     fatherInLaw: buildPerson(
       'Father-in-law',
-      sibling?.filTitle,
       sibling?.filName,
       sibling?.filOccupation,
       sibling?.filCity,
@@ -372,13 +369,13 @@ export function ProfileFamilyCard({
   }, [profile?.siblings, siblingsProp]);
 
   const parents = useMemo(() => ([
-    buildPerson('Father', profile?.fatherTitle, profile?.fatherName, profile?.fatherOccupation, profile?.fatherCity, profile?.fatherMobile, profile?.fatherIsDeceased),
-    buildPerson('Mother', profile?.motherTitle, profile?.motherName, profile?.motherOccupation, profile?.motherCity, profile?.motherMobile, profile?.motherIsDeceased),
+    buildPerson('Father', profile?.fatherName, profile?.fatherOccupation, profile?.fatherCity, profile?.fatherMobile, profile?.fatherIsDeceased),
+    buildPerson('Mother', profile?.motherName, profile?.motherOccupation, profile?.motherCity, profile?.motherMobile, profile?.motherIsDeceased),
   ].filter(Boolean)), [profile]);
 
   const grandparents = useMemo(() => ([
-    buildPerson('Paternal', profile?.paternalGrandTitle, profile?.paternalGrandName, profile?.paternalGrandOccupation, profile?.paternalGrandCity, profile?.paternalGrandMobile, profile?.paternalGrandIsDeceased),
-    buildPerson('Maternal', profile?.maternalGrandTitle, profile?.maternalGrandName, profile?.maternalGrandOccupation, profile?.maternalGrandCity, profile?.maternalGrandMobile, profile?.maternalGrandIsDeceased),
+    buildPerson('Paternal', profile?.paternalGrandName, null, profile?.paternalGrandCity, profile?.paternalGrandMobile, profile?.paternalGrandIsDeceased),
+    buildPerson('Maternal', profile?.maternalGrandName, null, profile?.maternalGrandCity, profile?.maternalGrandMobile, profile?.maternalGrandIsDeceased),
   ].filter(Boolean)), [profile]);
 
   const siblingBlocks = useMemo(
@@ -394,7 +391,6 @@ export function ProfileFamilyCard({
         .map((r, i) => {
           const p = buildPerson(
             cleanText(r.customRelation) || group.label,
-            r.title,
             r.name,
             null, // occupation only for parents & siblings
             r.city,

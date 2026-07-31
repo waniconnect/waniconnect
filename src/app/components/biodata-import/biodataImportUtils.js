@@ -80,47 +80,42 @@ export async function hydrateBiodataLocations(proposals = [], values = {}, selec
   return { values: nextValues, selected: nextSelected, locations };
 }
 
-function inferHonorificTitle(text = '') {
+function isLateHonorific(text = '') {
   const trimmed = String(text || '').trim();
-  if (!trimmed) return undefined;
-  if (/(?:^|[\s:.\-–—])(?:कै\.?|Late\.?)\b/i.test(trimmed) || /^कै\.?/.test(trimmed)) return 'Late.';
-  if (/(?:डॉ\.?\s*सौ\.?|Dr\.?\s*(?:Mrs|Smt)\.?)/i.test(trimmed)) return 'Dr.';
-  if (/(?:^|[\s:.\-–—])(?:सौ\.?|Smt\.?|Mrs\.?)\b/i.test(trimmed) || /सौ\./.test(trimmed)) return 'Smt. ';
-  if (/(?:^|[\s:.\-–—])(?:कु\.?|Ku\.?|Ms\.?)\b/i.test(trimmed)) return 'Ku.';
-  if (/(?:^|[\s:.\-–—])(?:चि\.?|Chi\.?)\b/i.test(trimmed)) return 'Chi.';
-  if (/(?:^|[\s:.\-–—])(?:इंजी\.?\s*)?(?:श्री\.?|Shri\.?|Mr\.?)\b/i.test(trimmed) || /श्री\./.test(trimmed)) return 'Shri. ';
-  if (/(?:^|[\s:.\-–—])(?:डॉ\.?|Dr\.?)\b/i.test(trimmed)) return 'Dr.';
-  if (/(?:^|[\s:.\-–—])(?:इंजी\.?|Er\.?|Eng(?:r|ineer)?\.?)\b/i.test(trimmed)) return 'Er.';
-  return undefined;
+  return /(?:^|[\s:.\-–—])(?:कै\.?|Late\.?|Lt\.?)\b/i.test(trimmed) || /^कै\.?/.test(trimmed) || /^late\.?$/i.test(trimmed);
 }
 
-function titlePathForNamePath(namePath) {
-  if (/Name$/.test(namePath)) return namePath.replace(/Name$/, 'Title');
-  if (/\.name$/.test(namePath)) return namePath.replace(/\.name$/, '.title');
+function deceasedPathForNamePath(namePath) {
+  if (/spouseName$/.test(namePath)) return namePath.replace(/spouseName$/, 'spouseIsDeceased');
+  if (/filName$/.test(namePath)) return namePath.replace(/filName$/, 'filIsDeceased');
+  if (/Name$/.test(namePath)) return namePath.replace(/Name$/, 'IsDeceased');
+  if (/\.name$/.test(namePath)) return namePath.replace(/\.name$/, '.isDeceased');
   return null;
 }
 
-/** Ensure सौ./श्री. on a name source fills Title and selects it with the name. */
+/** Late./कै. on a name source sets isDeceased; other honorifics are ignored (stripped from names upstream). */
 export function hydrateFamilyTitlesFromNames(proposals = [], values = {}, selected = new Set()) {
   const nextValues = { ...values };
   const nextSelected = new Set(selected);
-  const byPath = new Map(proposals.map((proposal) => [proposal.path, proposal]));
 
   for (const proposal of proposals) {
     if (!/(?:Name|\.name)$/.test(proposal.path)) continue;
-    const titlePath = titlePathForNamePath(proposal.path);
-    if (!titlePath) continue;
-    const inferred = inferHonorificTitle(`${proposal.sourceText || ''} ${proposal.value || ''}`);
-    const existing = byPath.get(titlePath);
-    const currentTitle = String(nextValues[titlePath] ?? existing?.value ?? '').trim();
-    if (!currentTitle && inferred) {
-      nextValues[titlePath] = inferred;
-    } else if (currentTitle && !nextValues[titlePath]) {
-      nextValues[titlePath] = currentTitle;
+    const deceasedPath = deceasedPathForNamePath(proposal.path);
+    if (!deceasedPath) continue;
+    const lateFromName = isLateHonorific(`${proposal.sourceText || ''} ${proposal.value || ''}`);
+    const lateFromTitle = isLateHonorific(nextValues[proposal.path.replace(/Name$/, 'Title').replace(/\.name$/, '.title')] || '');
+    if (!lateFromName && !lateFromTitle) continue;
+    nextValues[deceasedPath] = true;
+    if (nextSelected.has(proposal.path) || proposal.selectedByDefault) {
+      nextSelected.add(deceasedPath);
     }
-    const titleValue = String(nextValues[titlePath] || '').trim();
-    if (titleValue && (nextSelected.has(proposal.path) || proposal.selectedByDefault)) {
-      nextSelected.add(titlePath);
+  }
+
+  // Drop any leftover honorific title values from review state.
+  for (const key of Object.keys(nextValues)) {
+    if (/(Title|\.title|\.spouseTitle|\.filTitle)$/.test(key)) {
+      delete nextValues[key];
+      nextSelected.delete(key);
     }
   }
 

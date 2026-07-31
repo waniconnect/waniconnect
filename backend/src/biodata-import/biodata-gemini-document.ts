@@ -627,7 +627,6 @@ function addPersonFields(
     ? `${prefix}${name.charAt(0).toLowerCase()}${name.slice(1)}`
     : `${prefix}${name}`);
   const source = person.original || person.nameEnglish;
-  if (person.title) output.push(proposal(field('Title'), person.title, source));
   output.push(proposal(field('Name'), person.nameEnglish, source));
   if (person.occupationEnglish) {
     output.push(proposal(field('Occupation'), dedupeParentheticalText(person.occupationEnglish), source));
@@ -635,7 +634,9 @@ function addPersonFields(
   const city = sanitizeCityValue(person.cityEnglish);
   if (city) output.push(proposal(field('City'), city, source));
   if (person.mobile) output.push(proposal(field('Mobile'), person.mobile, source));
-  if (person.isDeceased) output.push(proposal(field('IsDeceased'), 'true', source));
+  if (person.isDeceased || /^late\.?$/i.test(String(person.title || '').trim())) {
+    output.push(proposal(field('IsDeceased'), 'true', source));
+  }
   for (const [key, value] of Object.entries(extras)) {
     output.push(proposal(field(key), value, source));
   }
@@ -1096,7 +1097,6 @@ function attachBrotherInLawAsSpouse(
   const prefix = `siblings[${target}].`;
   const source = person.original || person.nameEnglish;
   output.push(proposal(`${prefix}isMarried`, 'true', source));
-  if (person.title) output.push(proposal(`${prefix}spouseTitle`, person.title, source));
   output.push(proposal(`${prefix}spouseName`, person.nameEnglish, source));
   if (person.occupationEnglish) {
     output.push(proposal(`${prefix}spouseOccupation`, dedupeParentheticalText(person.occupationEnglish), source));
@@ -1107,7 +1107,9 @@ function attachBrotherInLawAsSpouse(
   const city = sanitizeCityValue(person.cityEnglish);
   if (city) output.push(proposal(`${prefix}spouseCity`, city, source));
   if (person.mobile) output.push(proposal(`${prefix}spouseMobile`, person.mobile, source));
-  if (person.isDeceased) output.push(proposal(`${prefix}spouseIsDeceased`, 'true', source));
+  if (person.isDeceased || /^late\.?$/i.test(String(person.title || '').trim())) {
+    output.push(proposal(`${prefix}spouseIsDeceased`, 'true', source));
+  }
   return true;
 }
 

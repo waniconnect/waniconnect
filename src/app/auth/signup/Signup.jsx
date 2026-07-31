@@ -192,10 +192,10 @@ export function SignupScreen() {
   const [desktopSignupComplete, setDesktopSignupComplete] = useState(false);
 
   const [formData, setFormData] = useState(() => ({
-    nameTitle: '', firstName: '', lastName: '', name: '', email: '', phone: '', phoneCountryCode: '91', gender: '', dob: '',
+    firstName: '', lastName: '', name: '', email: '', phone: '', phoneCountryCode: '91', gender: '', dob: '',
     password: '', confirmPassword: '',
     profileFor: '', profileForOther: '',
-    nameTitleOther: '', creatorTitle: '', creatorTitleOther: '', creatorFirstName: '', creatorLastName: '', creatorName: '', creatorRelation: '', creatorRelationOther: '', creatorPhone: '', creatorPhoneCountryCode: '91', creatorEmail: '', creatorGender: '',
+    creatorFirstName: '', creatorLastName: '', creatorName: '', creatorRelation: '', creatorRelationOther: '', creatorPhone: '', creatorPhoneCountryCode: '91', creatorEmail: '', creatorGender: '',
     maritalStatus: '', height: '', community: 'Ladshakhiya Wani', gotra: '', gotraOther: '', kuldevi: '',
     complexion: '', bloodGroup: '', disability: '', disabilityOther: '',
     diet: '', exercise: '', smoking: '', drinking: '',
@@ -213,10 +213,10 @@ export function SignupScreen() {
     favTravel: [], favTravelOther: '',
     expectations: [], expectationsOther: '', about: '',
     familyType: '',
-    fatherTitle: '', fatherName: '', fatherOccupation: '', fatherMobile: '', fatherCity: '', fatherIsDeceased: false,
-    motherTitle: '', motherName: '', motherOccupation: '', motherMobile: '', motherCity: '', motherIsDeceased: false,
-    paternalGrandTitle: '', paternalGrandName: '', paternalGrandOccupation: '', paternalGrandMobile: '', paternalGrandCity: '', paternalGrandIsDeceased: false,
-    maternalGrandTitle: '', maternalGrandName: '', maternalGrandOccupation: '', maternalGrandMobile: '', maternalGrandCity: '', maternalGrandIsDeceased: false,
+    fatherName: '', fatherOccupation: '', fatherMobile: '', fatherCity: '', fatherIsDeceased: false,
+    motherName: '', motherOccupation: '', motherMobile: '', motherCity: '', motherIsDeceased: false,
+    paternalGrandName: '', paternalGrandOccupation: '', paternalGrandMobile: '', paternalGrandCity: '', paternalGrandIsDeceased: false,
+    maternalGrandName: '', maternalGrandOccupation: '', maternalGrandMobile: '', maternalGrandCity: '', maternalGrandIsDeceased: false,
   }));
 
   const [candidateEmailOtpSent, setCandidateEmailOtpSent] = useState(false);
@@ -952,25 +952,21 @@ export function SignupScreen() {
   const createStep5Payload = () => {
       const step5Payload = {
         familyType: f.familyType || '',
-        fatherTitle: f.fatherTitle || '',
         fatherName: f.fatherName || '',
         fatherOccupation: f.fatherOccupation || '',
         fatherMobile: f.fatherMobile || '',
         fatherCity: f.fatherCity || '',
         fatherIsDeceased: Boolean(f.fatherIsDeceased),
-        motherTitle: f.motherTitle || '',
         motherName: f.motherName || '',
         motherOccupation: f.motherOccupation || '',
         motherMobile: f.motherMobile || '',
         motherCity: f.motherCity || '',
         motherIsDeceased: Boolean(f.motherIsDeceased),
-        paternalGrandTitle: f.paternalGrandTitle || '',
         paternalGrandName: f.paternalGrandName || '',
         paternalGrandOccupation: f.paternalGrandOccupation || '',
         paternalGrandMobile: f.paternalGrandMobile || '',
         paternalGrandCity: f.paternalGrandCity || '',
         paternalGrandIsDeceased: Boolean(f.paternalGrandIsDeceased),
-        maternalGrandTitle: f.maternalGrandTitle || '',
         maternalGrandName: f.maternalGrandName || '',
         maternalGrandOccupation: f.maternalGrandOccupation || '',
         maternalGrandMobile: f.maternalGrandMobile || '',
@@ -997,7 +993,6 @@ export function SignupScreen() {
         ...customRelatives.filter((r) => r.name).map((r, i) => ({
           category: 'CUSTOM',
           customRelation: r.relation,
-          title: r.title,
           name: r.name,
           occupation: r.occupation,
           city: r.city,
@@ -1374,27 +1369,27 @@ export function SignupScreen() {
   const removeIncomeSource = (index) => setIncomeSources((prev) => prev.filter((_, i) => i !== index));
 
   const setSib = (index, field, value) => setSiblings((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
-  const addSibling = () => setSiblings((prev) => [...prev, { _key: createUiKey(), type: 'Brother', title: '', name: '', occupation: '', city: '', education: '', mobile: '', isDeceased: false, isMarried: false, spouseTitle: '', spouseName: '', spouseOccupation: '', spouseCity: '', spouseEducation: '', spouseMobile: '', spouseIsDeceased: false, filTitle: '', filName: '', filOccupation: '', filCity: '', filMobile: '', filIsDeceased: false }]);
+  const addSibling = () => setSiblings((prev) => [...prev, { _key: createUiKey(), type: 'Brother', name: '', occupation: '', city: '', education: '', mobile: '', isDeceased: false, isMarried: false, spouseName: '', spouseOccupation: '', spouseCity: '', spouseEducation: '', spouseMobile: '', spouseIsDeceased: false, filName: '', filOccupation: '', filCity: '', filMobile: '', filIsDeceased: false }]);
   const removeSibling = (index) => setSiblings((prev) => prev.filter((_, i) => i !== index));
 
   const setKaka = (index, field, value) => setKakas((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
-  const addKaka = () => setKakas((prev) => [...prev, { _key: createUiKey(), title: '', name: '', occupation: '', city: '', mobile: '', isDeceased: false }]);
+  const addKaka = () => setKakas((prev) => [...prev, { _key: createUiKey(), name: '', occupation: '', city: '', mobile: '', isDeceased: false }]);
   const removeKaka = (index) => setKakas((prev) => prev.filter((_, i) => i !== index));
 
   const setMama = (index, field, value) => setMamas((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
-  const addMama = () => setMamas((prev) => [...prev, { _key: createUiKey(), title: '', name: '', occupation: '', city: '', mobile: '', isDeceased: false }]);
+  const addMama = () => setMamas((prev) => [...prev, { _key: createUiKey(), name: '', occupation: '', city: '', mobile: '', isDeceased: false }]);
   const removeMama = (index) => setMamas((prev) => prev.filter((_, i) => i !== index));
 
   const setFuva = (index, field, value) => setFuvas((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
-  const addFuva = () => setFuvas((prev) => [...prev, { _key: createUiKey(), title: '', name: '', occupation: '', city: '', mobile: '', isDeceased: false }]);
+  const addFuva = () => setFuvas((prev) => [...prev, { _key: createUiKey(), name: '', occupation: '', city: '', mobile: '', isDeceased: false }]);
   const removeFuva = (index) => setFuvas((prev) => prev.filter((_, i) => i !== index));
 
   const setMavsa = (index, field, value) => setMavsas((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
-  const addMavsa = () => setMavsas((prev) => [...prev, { _key: createUiKey(), title: '', name: '', occupation: '', city: '', mobile: '', isDeceased: false }]);
+  const addMavsa = () => setMavsas((prev) => [...prev, { _key: createUiKey(), name: '', occupation: '', city: '', mobile: '', isDeceased: false }]);
   const removeMavsa = (index) => setMavsas((prev) => prev.filter((_, i) => i !== index));
 
   const setCustomRel = (index, field, value) => setCustomRelatives((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
-  const addCustomRelative = () => setCustomRelatives((prev) => [...prev, { _key: createUiKey(), relation: '', title: '', name: '', occupation: '', city: '', mobile: '', isDeceased: false }]);
+  const addCustomRelative = () => setCustomRelatives((prev) => [...prev, { _key: createUiKey(), relation: '', name: '', occupation: '', city: '', mobile: '', isDeceased: false }]);
   const removeCustomRelative = (index) => setCustomRelatives((prev) => prev.filter((_, i) => i !== index));
 
   const setAddr = (index, fieldOrPatch, value) => setAddresses((prev) => prev.map((item, i) => {

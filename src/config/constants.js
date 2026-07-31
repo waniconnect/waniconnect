@@ -3,8 +3,6 @@ import { formatPackageDisplay, getCurrencyOption } from './currencyOptions';
 
 export { formatFullLocation, resolveLocationPart, LOCATION_OTHER };
 
-export const TITLES = ['Mr.', 'Ms.', 'Mrs.', 'Chi.', 'Ku.', 'Shri. ', 'Smt. ', 'Dr.', 'Er.', 'Ar.', 'Prof.', 'Late.'];
-
 export const inputCls = 'w-full py-3 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] focus:outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10 transition-all';
 export const selectCls = `${inputCls} appearance-none`;
 
@@ -394,15 +392,25 @@ export function formatCityCountry(city, country) {
   return formatFullLocation({ city, country });
 }
 
-/** Prefix "Late." for deceased relatives without duplicating an existing Late title. */
-export function formatPersonName(title, name, isDeceased) {
-  const normalizedTitle = String(title || '').trim();
-  const titleIsLate = /^late\.?$/i.test(normalizedTitle);
-  const parts = [];
-  if (isDeceased) parts.push('Late.');
-  if (normalizedTitle && !(isDeceased && titleIsLate)) parts.push(normalizedTitle);
-  if (name) parts.push(String(name).trim());
-  return parts.join(' ').trim();
+/**
+ * Display a family member name. When deceased, prefixes "Late."
+ * (e.g. "Late. Suresh Deshmukh"). Strips a duplicated Late. already in the name.
+ * Legacy 3-arg calls (title, name, isDeceased) ignore title.
+ */
+export function formatPersonName(a, b, c) {
+  let name;
+  let isDeceased = false;
+  if (typeof b === 'boolean' || b == null) {
+    name = a;
+    isDeceased = Boolean(b);
+  } else {
+    // Legacy (title, name, isDeceased?) — title ignored
+    name = b;
+    isDeceased = Boolean(c);
+  }
+  const raw = String(name || '').trim().replace(/^(Late\.?)\s+/i, '').trim();
+  if (!raw) return '';
+  return isDeceased ? `Late. ${raw}` : raw;
 }
 
 /** Candidate/creator display name from separate first + last (legacy fullName fallback). */

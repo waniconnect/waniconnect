@@ -943,8 +943,6 @@ export class SettingsService {
   private safeUser(user: {
     id: string;
     role: Role;
-    title: string | null;
-    titleOther: string | null;
     fullName: string | null;
     gender: string | null;
     dateOfBirth: Date | null;

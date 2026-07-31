@@ -29,8 +29,8 @@ export const EMPTY_EDUCATION = {
 export const EMPTY_EMPLOYMENT = { designation: '', employerType: '', companyName: '', companyDomain: '', companyLogoUrl: '', companyAddress: '', annualIncome: '', annualIncomeCurrency: 'INR', workCity: '', workCityOther: '', workState: '', workStateOther: '', workCountry: '', workCountryOther: '', isCurrent: true };
 export const EMPTY_BUSINESS = { businessName: '', businessAddress: '', businessType: '', businessTypeOther: '', businessNature: '', annualTurnover: '', annualTurnoverCurrency: 'INR', employeeCount: '', isCurrent: true };
 export const EMPTY_INCOME_SOURCE = { source: '', sourceOther: '', amount: '', amountCurrency: 'INR' };
-export const EMPTY_SIBLING = { type: 'Brother', title: '', name: '', occupation: '', city: '', education: '', mobile: '', isDeceased: false, isMarried: false, spouseTitle: '', spouseName: '', spouseOccupation: '', spouseCity: '', spouseEducation: '', spouseMobile: '', spouseIsDeceased: false, filTitle: '', filName: '', filOccupation: '', filCity: '', filMobile: '', filIsDeceased: false };
-export const EMPTY_RELATIVE = { title: '', name: '', city: '', mobile: '', isDeceased: false };
+export const EMPTY_SIBLING = { type: 'Brother', name: '', occupation: '', city: '', education: '', mobile: '', isDeceased: false, isMarried: false, spouseName: '', spouseOccupation: '', spouseCity: '', spouseEducation: '', spouseMobile: '', spouseIsDeceased: false, filName: '', filOccupation: '', filCity: '', filMobile: '', filIsDeceased: false };
+export const EMPTY_RELATIVE = { name: '', city: '', mobile: '', isDeceased: false };
 export const EMPTY_ADDRESS = { label: '', line1: '', city: '', state: '', pincode: '' };
 
 const text = (value) => value || '';
@@ -114,7 +114,6 @@ export function hydrateProfileCollections(profile = {}) {
     .filter((row) => row.category === category)
     .map((row) => ({
       ...EMPTY_RELATIVE,
-      title: text(row.title),
       name: text(row.name),
       city: text(row.city),
       mobile: text(row.mobile),

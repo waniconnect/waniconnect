@@ -78,7 +78,7 @@ describe('gemini biodata document mapper', () => {
     expect(normalized.proposals.find((p) => p.path === 'siblings[0].name')?.value).toMatch(/Vrushali/i);
     expect(normalized.proposals.find((p) => p.path === 'siblings[0].isMarried')?.value).toBe('true');
     expect(normalized.proposals.find((p) => p.path === 'siblings[0].spouseName')?.value).toMatch(/Aniket/i);
-    expect(normalized.proposals.find((p) => p.path === 'siblings[0].spouseTitle')?.value).toMatch(/Dr\.?/i);
+    expect(normalized.proposals.find((p) => p.path === 'siblings[0].spouseTitle')).toBeUndefined();
     expect(normalized.proposals.find((p) => p.path === 'siblings[0].spouseOccupation')?.value).toMatch(/Saishree/i);
     expect(normalized.proposals.some((p) => p.path === 'siblings[1].type' && p.value === 'BROTHER')).toBe(false);
     expect(normalized.proposals.some((p) => /Aniket/i.test(p.value) && /\.name$/.test(p.path) && !/spouseName$/.test(p.path))).toBe(false);
@@ -343,7 +343,7 @@ describe('gemini biodata document mapper', () => {
 
     expect(draft.proposals.find((p) => p.path === 'fatherName')?.value).toMatch(/Vijay/i);
     expect(draft.proposals.find((p) => p.path === 'fatherName')?.value).not.toMatch(/Draeger|aeger|Pvt/i);
-    expect(draft.proposals.find((p) => p.path === 'fatherTitle')?.value).not.toBe('Dr.');
+    expect(draft.proposals.find((p) => p.path === 'fatherTitle')).toBeUndefined();
     expect(draft.proposals.find((p) => p.path === 'motherName')?.value).toMatch(/Manisha/i);
     expect(draft.proposals.find((p) => p.path === 'paternalGrandName')?.value).toMatch(/Pandurang/i);
     expect(draft.proposals.find((p) => p.path === 'siblings[0].name')?.value).toMatch(/Aditya/i);

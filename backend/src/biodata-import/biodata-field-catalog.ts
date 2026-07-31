@@ -53,7 +53,6 @@ const personFields = (
   group: string,
 ): BiodataFieldDescriptor[] => [
   field(`${prefix}IsDeceased`, `${label} is deceased`, 3, group, 'boolean', 'toggle'),
-  field(`${prefix}Title`, `${label} title`, 3, group, 'string', 'select', 'title'),
   field(`${prefix}Name`, `${label} name`, 3, group),
   field(`${prefix}Occupation`, `${label} occupation`, 3, group),
   field(`${prefix}Mobile`, `${label} mobile`, 3, group, 'phone', 'phone'),
@@ -67,7 +66,6 @@ const collectionPersonFields = (
   includeMobile: boolean,
 ): BiodataFieldDescriptor[] => [
   field(`${collection}[].isDeceased`, `${label} is deceased`, 3, group, 'boolean', 'toggle'),
-  field(`${collection}[].title`, `${label} title`, 3, group, 'string', 'select', 'title'),
   field(`${collection}[].name`, `${label} name`, 3, group),
   field(`${collection}[].occupation`, `${label} occupation`, 3, group),
   ...(includeMobile
@@ -84,7 +82,6 @@ const prefixedCollectionPersonFields = (
   includeMobile: boolean,
 ): BiodataFieldDescriptor[] => [
   field(`${collection}[].${prefix}IsDeceased`, `${label} is deceased`, 3, group, 'boolean', 'toggle'),
-  field(`${collection}[].${prefix}Title`, `${label} title`, 3, group, 'string', 'select', 'title'),
   field(`${collection}[].${prefix}Name`, `${label} name`, 3, group),
   field(`${collection}[].${prefix}Occupation`, `${label} occupation`, 3, group),
   ...(includeMobile

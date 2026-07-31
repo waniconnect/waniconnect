@@ -315,7 +315,6 @@ async function seedProfilesForOrg(cm, org, passwordHash, count) {
             createdByUserId: user.id,
             candidateUserId: user.id,
             profileFor: ProfileFor.SELF,
-            candidateTitle: gender === 'Male' ? 'Mr.' : 'Ms.',
             candidateFullName: fullName,
             candidateEmail: email,
             candidatePhone: phone,

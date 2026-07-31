@@ -3,7 +3,7 @@
   "mustInclude": [
     { "path": "/^siblings\\[\\d+]\\.education$/", "value": "/M\\.?\\s*E|E\\s*&\\s*TC/i" },
     { "path": "/^siblings\\[\\d+]\\.spouseEducation$/", "value": "/M\\.?\\s*Tech|Civil/i" },
-    { "path": "motherTitle", "value": "/Smt|Mrs/i" }
+    { "path": "motherName", "value": "/./" }
   ],
   "mustNotInclude": [
     { "path": "/City$|\\.city$/", "value": "/E\\s*&\\s*TC/i" }

@@ -126,7 +126,6 @@ export class ShareProfileService {
 				candidateFirstName: true,
 				candidateLastName: true,
 				candidateFullName: true,
-				candidateTitle: true,
 				candidateDateOfBirth: true,
 				candidateGender: true,
 				currentCity: true,

@@ -69,8 +69,6 @@ const OPTION_ALIASES: Record<string, string> = {
   mama: 'MAMA',
   fuva: 'FUVA',
   mavsa: 'MAVSA',
-  deceased: 'Late.',
-  late: 'Late.',
   rupees: 'INR',
   rs: 'INR',
 };
@@ -282,7 +280,7 @@ function remapMisclassifiedRelativeRows(proposals: ExtractedProposal[]): Extract
     });
   }
 
-  const compatibleFields = new Set(['title', 'name', 'occupation', 'mobile', 'city', 'isDeceased']);
+  const compatibleFields = new Set(['name', 'occupation', 'mobile', 'city', 'isDeceased']);
   const remapped: ExtractedProposal[] = [];
   for (const proposal of proposals) {
     const row = proposalContextKey(proposal.path);
@@ -733,38 +731,72 @@ export function normalizeBiodataDraft(
     seen.delete(proposal.path);
   }
 
-  // If सौ./श्री. appears on a name line, always map it to the Title field.
-  for (const nameProposal of [...output]) {
-    if (!/(?:Name|\.name)$/.test(nameProposal.path)) continue;
-    const titlePath = /Name$/.test(nameProposal.path)
-      ? nameProposal.path.replace(/Name$/, 'Title')
-      : nameProposal.path.replace(/\.name$/, '.title');
-    if (!resolveBiodataField(titlePath)) continue;
-    const inferred = inferHonorificTitle(`${nameProposal.sourceText || ''} ${nameProposal.value || ''}`);
-    if (!inferred) continue;
-    const existingTitle = output.find((item) => item.path === titlePath);
-    if (existingTitle?.value?.trim()) {
-      // Keep existing title value, but ensure honorific-backed titles stay selected by default.
-      if (
-        inferHonorificTitle(existingTitle.value)
-        || /सौ\.|श्री\.|चि\.|कु\.|डॉ\.|Smt\.|Mrs\.|Shri\.|Mr\.|Lt\.|Late\./i.test(nameProposal.sourceText || '')
-      ) {
-        existingTitle.confidence = Math.max(existingTitle.confidence, nameProposal.confidence, 0.9);
-        existingTitle.sourceText = existingTitle.sourceText || nameProposal.sourceText;
-        existingTitle.warning = null;
-      }
-      continue;
+  // Honorific titles removed: Late. → isDeceased; ignore other titles; strip prefixes from names.
+  const titlePathToDeceased = (path: string): string | null => {
+    if (/spouseTitle$/.test(path)) return path.replace(/spouseTitle$/, 'spouseIsDeceased');
+    if (/filTitle$/.test(path)) return path.replace(/filTitle$/, 'filIsDeceased');
+    if (/Title$/.test(path)) return path.replace(/Title$/, 'IsDeceased');
+    if (/\.title$/.test(path)) return path.replace(/\.title$/, '.isDeceased');
+    return null;
+  };
+  const namePathToDeceased = (path: string): string | null => {
+    if (/spouseName$/.test(path)) return path.replace(/spouseName$/, 'spouseIsDeceased');
+    if (/filName$/.test(path)) return path.replace(/filName$/, 'filIsDeceased');
+    if (/Name$/.test(path)) return path.replace(/Name$/, 'IsDeceased');
+    if (/\.name$/.test(path)) return path.replace(/\.name$/, '.isDeceased');
+    return null;
+  };
+
+  for (let index = output.length - 1; index >= 0; index -= 1) {
+    const item = output[index];
+    const deceasedPath = titlePathToDeceased(item.path);
+    if (!deceasedPath) continue;
+    const isLate = /^late\.?$/i.test(String(item.value || '').trim());
+    output.splice(index, 1);
+    seen.delete(item.path);
+    if (!isLate || !resolveBiodataField(deceasedPath)) continue;
+    const existing = output.find((row) => row.path === deceasedPath);
+    if (existing) {
+      existing.value = 'true';
+      existing.confidence = Math.max(existing.confidence, item.confidence, 0.9);
+      existing.sourceText = existing.sourceText || item.sourceText;
+      existing.warning = null;
+    } else {
+      add({
+        ...item,
+        path: deceasedPath,
+        value: 'true',
+        confidence: Math.max(item.confidence, 0.9),
+        warning: null,
+      });
     }
-    add({
-      ...nameProposal,
-      path: titlePath,
-      value: inferred,
-      confidence: Math.max(nameProposal.confidence, 0.9),
-      warning: null,
-    });
   }
 
-  // Strip title / Mob leftovers from name once Title/Mobile are mapped.
+  for (const nameProposal of [...output]) {
+    if (!/(?:Name|\.name)$/.test(nameProposal.path)) continue;
+    const inferred = inferHonorificTitle(`${nameProposal.sourceText || ''} ${nameProposal.value || ''}`);
+    if (inferred !== 'Late.') continue;
+    const deceasedPath = namePathToDeceased(nameProposal.path);
+    if (!deceasedPath || !resolveBiodataField(deceasedPath)) continue;
+    const existing = output.find((row) => row.path === deceasedPath);
+    if (existing?.value === 'true') continue;
+    if (existing) {
+      existing.value = 'true';
+      existing.confidence = Math.max(existing.confidence, nameProposal.confidence, 0.9);
+      existing.sourceText = existing.sourceText || nameProposal.sourceText;
+      existing.warning = null;
+    } else {
+      add({
+        ...nameProposal,
+        path: deceasedPath,
+        value: 'true',
+        confidence: Math.max(nameProposal.confidence, 0.9),
+        warning: null,
+      });
+    }
+  }
+
+  // Strip title / Mob leftovers from name.
   // Require honorific to end at a boundary so "Shrikrishna" is not stripped to "krishna".
   for (const nameProposal of output) {
     if (!/(?:Name|\.name)$/.test(nameProposal.path)) continue;

@@ -486,8 +486,6 @@ export class InviteService {
 			const candidate = await tx.user.create({
 				data: {
 					role: Role.CANDIDATE,
-					title: dto.title || invite.profile.candidateTitle,
-					titleOther: dto.titleOther || invite.profile.candidateTitleOther,
 					fullName: dto.fullName || invite.profile.candidateFullName,
 					gender: dto.gender || invite.profile.candidateGender,
 					dateOfBirth,

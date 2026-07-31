@@ -30,14 +30,13 @@ import {
 import { EditEmploymentWorkSection } from './EditEmploymentWorkSection';
 import { EditEducationSection } from './EditEducationSection';
 import { GrandparentBlock } from '../components/GrandparentBlock';
-import { TitleSelect } from '../components/TitleSelect';
 import { LocationSelect } from '../components/LocationSelect';
 import { CityOnlyAutocomplete } from '../components/CityOnlyAutocomplete';
 import { BirthPlaceAutocomplete } from '../components/BirthPlaceAutocomplete';
 import { BirthTimeInput } from '../components/BirthTimeInput';
 import { IncomeInput } from '../components/IncomeInput';
 import { StoredPhoneInput } from '../components/PhoneInput';
-import { DeceasedToggle, setDeceasedWithLateTitle } from '../components/DeceasedToggle';
+import { DeceasedToggle } from '../components/DeceasedToggle';
 import { assignLocationPayload, emptyLocationFields } from '../utils/locationData';
 import {
   hasLocationCity,
@@ -99,8 +98,6 @@ const STEPS = [
 ];
 
 const inputCls = 'w-full min-h-[54px] box-border py-3 px-4 rounded-2xl border border-[#E5E7EB] dark:border-border text-base text-foreground placeholder:text-[#9CA3AF] dark:placeholder:text-muted-foreground bg-[#F8F9FB] dark:bg-muted focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
-
-const titleSelectDarkCls = 'dark:border-border dark:bg-muted dark:text-foreground dark:hover:border-[#E8D5A3] dark:focus-visible:border-[#E8D5A3] dark:focus-visible:ring-[#E8D5A3]/20 dark:data-[placeholder]:text-muted-foreground';
 
 const PHOTO_MAX = 4;
 const PHOTO_MAX_MB = 5;
@@ -299,12 +296,9 @@ function FamilyParentBlock({ f, set, prefix, title }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <SectionHeader icon={User} title={title} />
-        <DeceasedToggle checked={isDeceased} onChange={(checked) => setDeceasedWithLateTitle(set, `${prefix}Title`, `${prefix}IsDeceased`, checked)} />
+        <DeceasedToggle checked={isDeceased} onChange={(checked) => set(`${prefix}IsDeceased`, checked)} />
       </div>
-      <div className="grid grid-cols-[100px_1fr] gap-3">
-        <div><Label>Title</Label><TitleSelect value={f[`${prefix}Title`]} onChange={(v) => set(`${prefix}Title`, v)} disabled={isDeceased} className={titleSelectDarkCls} /></div>
-        <div><Label>Full Name</Label><input type="text" value={f[`${prefix}Name`]} onChange={(e) => set(`${prefix}Name`, e.target.value)} placeholder="Full name" className={inputCls} /></div>
-      </div>
+      <div><Label>Full Name</Label><input type="text" value={f[`${prefix}Name`]} onChange={(e) => set(`${prefix}Name`, e.target.value)} placeholder="Full name" className={inputCls} /></div>
       <div><Label>Occupation</Label><input type="text" value={f[`${prefix}Occupation`]} onChange={(e) => set(`${prefix}Occupation`, e.target.value)} placeholder="e.g. Business, Retired, Farming" className={inputCls} /></div>
       {!isDeceased && <StoredPhoneInput label="Mobile Number" value={f[`${prefix}Mobile`]} onChange={(v) => set(`${prefix}Mobile`, v)} placeholder="Phone number" />}
       <div><Label>City</Label><input type="text" value={f[`${prefix}City`]} onChange={(e) => set(`${prefix}City`, e.target.value)} placeholder="e.g. Pune" className={inputCls} /></div>
@@ -341,13 +335,10 @@ function FamilyRelativeSection({ label, items, setItem, addItem, removeItem, com
             >
               <div className="pt-3 space-y-4">
                 <div className="flex items-center justify-end gap-2 -mt-1 mb-1">
-                  <DeceasedToggle compact checked={Boolean(r.isDeceased)} onChange={(checked) => setDeceasedWithLateTitle((field, value) => setItem(idx, field, value), 'title', 'isDeceased', checked)} />
+                  <DeceasedToggle compact checked={Boolean(r.isDeceased)} onChange={(checked) => setItem(idx, 'isDeceased', checked)} />
                   <button type="button" onClick={() => removeItem(idx)} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>
                 </div>
-                <div className="grid grid-cols-[100px_1fr] gap-3">
-                  <div><Label>Title</Label><TitleSelect value={r.title} onChange={(v) => setItem(idx, 'title', v)} disabled={r.isDeceased} className={titleSelectDarkCls} /></div>
-                  <div><Label>Full Name</Label><input type="text" value={r.name} onChange={(e) => setItem(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} /></div>
-                </div>
+                <div><Label>Full Name</Label><input type="text" value={r.name} onChange={(e) => setItem(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} /></div>
                 {!r.isDeceased && <StoredPhoneInput label="Mobile Number" value={r.mobile} onChange={(v) => setItem(idx, 'mobile', v)} placeholder="Phone number" />}
                 <div><Label>City</Label><input type="text" value={r.city || ''} onChange={(e) => setItem(idx, 'city', e.target.value)} placeholder="e.g. Nashik" className={inputCls} /></div>
               </div>
@@ -1252,16 +1243,13 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
                             ))}
                           </div>
                           <div className="flex items-center gap-2 ml-auto">
-                            <DeceasedToggle compact checked={Boolean(sib.isDeceased)} onChange={(checked) => setDeceasedWithLateTitle((field, value) => setSib(idx, field, value), 'title', 'isDeceased', checked)} />
+                            <DeceasedToggle compact checked={Boolean(sib.isDeceased)} onChange={(checked) => setSib(idx, 'isDeceased', checked)} />
                             <button type="button" onClick={() => setSiblings((p) => p.filter((_, j) => j !== idx))} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>
                           </div>
                         </div>
 
                         <div className="space-y-4">
-                          <div className="grid grid-cols-[100px_1fr] gap-3">
-                            <div><Label>Title</Label><TitleSelect value={sib.title} onChange={(v) => setSib(idx, 'title', v)} disabled={sib.isDeceased} className={titleSelectDarkCls} /></div>
-                            <div><Label>Full Name</Label><input type="text" value={sib.name} onChange={(e) => setSib(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} /></div>
-                          </div>
+                          <div><Label>Full Name</Label><input type="text" value={sib.name} onChange={(e) => setSib(idx, 'name', e.target.value)} placeholder="Full name" className={inputCls} /></div>
                           <div><Label>Occupation</Label><input type="text" value={sib.occupation} onChange={(e) => setSib(idx, 'occupation', e.target.value)} placeholder="e.g. Engineer at TCS" className={inputCls} /></div>
                           {!sib.isDeceased && <StoredPhoneInput label="Mobile Number" value={sib.mobile} onChange={(v) => setSib(idx, 'mobile', v)} placeholder="Phone number" />}
                           <div><Label>City</Label><input type="text" value={sib.city || ''} onChange={(e) => setSib(idx, 'city', e.target.value)} placeholder="e.g. Mumbai" className={inputCls} /></div>
@@ -1293,12 +1281,9 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
                             >
                               <div className="pt-3 space-y-4">
                                 <div className="flex items-center justify-end gap-2 -mt-1 mb-1">
-                                  <DeceasedToggle compact checked={Boolean(sib.spouseIsDeceased)} onChange={(checked) => setDeceasedWithLateTitle((field, value) => setSib(idx, field, value), 'spouseTitle', 'spouseIsDeceased', checked)} />
+                                  <DeceasedToggle compact checked={Boolean(sib.spouseIsDeceased)} onChange={(checked) => setSib(idx, 'spouseIsDeceased', checked)} />
                                 </div>
-                                <div className="grid grid-cols-[100px_1fr] gap-3">
-                                  <div><Label>Title</Label><TitleSelect value={sib.spouseTitle} onChange={(v) => setSib(idx, 'spouseTitle', v)} disabled={sib.spouseIsDeceased} className={titleSelectDarkCls} /></div>
-                                  <div><Label>Spouse Name</Label><input type="text" value={sib.spouseName} onChange={(e) => setSib(idx, 'spouseName', e.target.value)} placeholder="Full name" className={inputCls} /></div>
-                                </div>
+                                <div><Label>Spouse Name</Label><input type="text" value={sib.spouseName} onChange={(e) => setSib(idx, 'spouseName', e.target.value)} placeholder="Full name" className={inputCls} /></div>
                                 <div><Label>Occupation</Label><input type="text" value={sib.spouseOccupation} onChange={(e) => setSib(idx, 'spouseOccupation', e.target.value)} placeholder="e.g. Doctor" className={inputCls} /></div>
                                 {!sib.spouseIsDeceased && <StoredPhoneInput label="Spouse Mobile" value={sib.spouseMobile} onChange={(v) => setSib(idx, 'spouseMobile', v)} placeholder="Phone number" />}
                                 <div><Label>Spouse City</Label><input type="text" value={sib.spouseCity || ''} onChange={(e) => setSib(idx, 'spouseCity', e.target.value)} placeholder="e.g. Pune" className={inputCls} /></div>
@@ -1314,12 +1299,9 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
                             >
                               <div className="pt-3 space-y-4">
                                 <div className="flex items-center justify-end gap-2 -mt-1 mb-1">
-                                  <DeceasedToggle compact checked={Boolean(sib.filIsDeceased)} onChange={(checked) => setDeceasedWithLateTitle((field, value) => setSib(idx, field, value), 'filTitle', 'filIsDeceased', checked)} />
+                                  <DeceasedToggle compact checked={Boolean(sib.filIsDeceased)} onChange={(checked) => setSib(idx, 'filIsDeceased', checked)} />
                                 </div>
-                                <div className="grid grid-cols-[100px_1fr] gap-3">
-                                  <div><Label>Title</Label><TitleSelect value={sib.filTitle} onChange={(v) => setSib(idx, 'filTitle', v)} disabled={sib.filIsDeceased} className={titleSelectDarkCls} /></div>
-                                  <div><Label>Full Name</Label><input type="text" value={sib.filName} onChange={(e) => setSib(idx, 'filName', e.target.value)} placeholder="Full name" className={inputCls} /></div>
-                                </div>
+                                <div><Label>Full Name</Label><input type="text" value={sib.filName} onChange={(e) => setSib(idx, 'filName', e.target.value)} placeholder="Full name" className={inputCls} /></div>
                                 <div><Label>Occupation</Label><input type="text" value={sib.filOccupation} onChange={(e) => setSib(idx, 'filOccupation', e.target.value)} placeholder="e.g. Retired Government Officer" className={inputCls} /></div>
                                 {!sib.filIsDeceased && <StoredPhoneInput label="Mobile Number" value={sib.filMobile} onChange={(v) => setSib(idx, 'filMobile', v)} placeholder="Phone number" />}
                                 <div><Label>City</Label><input type="text" value={sib.filCity || ''} onChange={(e) => setSib(idx, 'filCity', e.target.value)} placeholder="e.g. Delhi" className={inputCls} /></div>
@@ -1607,10 +1589,10 @@ export function EditProfileScreen() {
     ...emptyLocationFields('work'),
     studentCourse: '', expectedYear: '', notWorkingReason: '',
     familyType: '',
-    fatherTitle: '', fatherName: '', fatherOccupation: '', fatherMobile: '', fatherCity: '', fatherIsDeceased: false,
-    motherTitle: '', motherName: '', motherOccupation: '', motherMobile: '', motherCity: '', motherIsDeceased: false,
-    paternalGrandTitle: '', paternalGrandName: '', paternalGrandOccupation: '', paternalGrandMobile: '', paternalGrandCity: '', paternalGrandIsDeceased: false,
-    maternalGrandTitle: '', maternalGrandName: '', maternalGrandOccupation: '', maternalGrandMobile: '', maternalGrandCity: '', maternalGrandIsDeceased: false,
+    fatherName: '', fatherOccupation: '', fatherMobile: '', fatherCity: '', fatherIsDeceased: false,
+    motherName: '', motherOccupation: '', motherMobile: '', motherCity: '', motherIsDeceased: false,
+    paternalGrandName: '', paternalGrandMobile: '', paternalGrandCity: '', paternalGrandIsDeceased: false,
+    maternalGrandName: '', maternalGrandMobile: '', maternalGrandCity: '', maternalGrandIsDeceased: false,
   });
   const set = (k, v) => {
     setFormDirty(true);
@@ -1837,27 +1819,21 @@ export function EditProfileScreen() {
           expectedYear:        p.expectedYear        || '',
           notWorkingReason:    p.notWorkingReason    || '',
           familyType:          p.familyType          || '',
-          fatherTitle:         p.fatherTitle         || '',
           fatherName:          p.fatherName          || '',
           fatherOccupation:    p.fatherOccupation    || '',
           fatherMobile:        p.fatherMobile        || '',
           fatherCity:          p.fatherCity          || '',
           fatherIsDeceased:    Boolean(p.fatherIsDeceased),
-          motherTitle:         p.motherTitle         || '',
           motherName:          p.motherName          || '',
           motherOccupation:    p.motherOccupation    || '',
           motherMobile:        p.motherMobile        || '',
           motherCity:          p.motherCity          || '',
           motherIsDeceased:    Boolean(p.motherIsDeceased),
-          paternalGrandTitle:      p.paternalGrandTitle      || '',
           paternalGrandName:       p.paternalGrandName       || '',
-          paternalGrandOccupation: p.paternalGrandOccupation || '',
           paternalGrandMobile:     p.paternalGrandMobile     || '',
           paternalGrandCity:       p.paternalGrandCity       || '',
           paternalGrandIsDeceased: Boolean(p.paternalGrandIsDeceased),
-          maternalGrandTitle:      p.maternalGrandTitle      || '',
           maternalGrandName:       p.maternalGrandName       || '',
-          maternalGrandOccupation: p.maternalGrandOccupation || '',
           maternalGrandMobile:     p.maternalGrandMobile     || '',
           maternalGrandCity:       p.maternalGrandCity       || '',
           maternalGrandIsDeceased: Boolean(p.maternalGrandIsDeceased),
@@ -2100,7 +2076,6 @@ export function EditProfileScreen() {
         await updateStep4(profileId, step4Payload);
       } else if (step === 4) {
         const makeRels = (items, category) => items.filter((r) => r.name).map((r, i) => ({
-          title: r.title || undefined,
           name: r.name,
           city: r.city || undefined,
           mobile: r.mobile || undefined,
@@ -2118,42 +2093,38 @@ export function EditProfileScreen() {
         ];
         await updateStep5(profileId, {
           familyType:              f.familyType              || undefined,
-          fatherTitle:             f.fatherTitle             || undefined,
           fatherName:              f.fatherName              || undefined,
           fatherOccupation:        f.fatherOccupation        || undefined,
           fatherMobile:            f.fatherMobile            || undefined,
           fatherCity:              f.fatherCity              || undefined,
           fatherIsDeceased:        Boolean(f.fatherIsDeceased),
-          motherTitle:             f.motherTitle             || undefined,
           motherName:              f.motherName              || undefined,
           motherOccupation:        f.motherOccupation        || undefined,
           motherMobile:            f.motherMobile            || undefined,
           motherCity:              f.motherCity              || undefined,
           motherIsDeceased:        Boolean(f.motherIsDeceased),
-          paternalGrandTitle:      f.paternalGrandTitle      || undefined,
           paternalGrandName:       f.paternalGrandName       || undefined,
-          paternalGrandOccupation: f.paternalGrandOccupation || undefined,
+          paternalGrandOccupation: '',
           paternalGrandMobile:     f.paternalGrandMobile     || undefined,
           paternalGrandCity:       f.paternalGrandCity       || undefined,
           paternalGrandIsDeceased: f.paternalGrandIsDeceased,
-          maternalGrandTitle:      f.maternalGrandTitle      || undefined,
           maternalGrandName:       f.maternalGrandName       || undefined,
-          maternalGrandOccupation: f.maternalGrandOccupation || undefined,
+          maternalGrandOccupation: '',
           maternalGrandMobile:     f.maternalGrandMobile     || undefined,
           maternalGrandCity:       f.maternalGrandCity       || undefined,
           maternalGrandIsDeceased: f.maternalGrandIsDeceased,
           siblings: siblings.filter((s) => s.name).map((s, i) => ({
             type: s.type === 'Sister' ? 'SISTER' : 'BROTHER',
-            title: s.title || undefined, name: s.name,
+            name: s.name,
             occupation: s.occupation || undefined, city: s.city || undefined,
             education: s.education || undefined, mobile: s.mobile || undefined,
             isDeceased: Boolean(s.isDeceased),
             isMarried: s.isMarried,
-            spouseTitle: s.spouseTitle || undefined, spouseName: s.spouseName || undefined,
+            spouseName: s.spouseName || undefined,
             spouseOccupation: s.spouseOccupation || undefined, spouseCity: s.spouseCity || undefined,
             spouseEducation: s.spouseEducation || undefined, spouseMobile: s.spouseMobile || undefined,
             spouseIsDeceased: Boolean(s.spouseIsDeceased),
-            filTitle: s.filTitle || undefined, filName: s.filName || undefined,
+            filName: s.filName || undefined,
             filOccupation: s.filOccupation || undefined, filCity: s.filCity || undefined,
             filMobile: s.filMobile || undefined, filIsDeceased: Boolean(s.filIsDeceased), sortOrder: i,
           })),

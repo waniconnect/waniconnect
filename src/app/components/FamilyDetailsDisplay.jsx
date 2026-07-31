@@ -34,7 +34,7 @@ function PersonCard({ heading, person, mobileLabel = 'Mobile', status = null }) 
       <div className="grid grid-cols-2 gap-x-3 gap-y-2">
         <PersonField
           label="Name"
-          value={formatPersonName(person.title, person.name, person.isDeceased)}
+          value={formatPersonName(person.name, person.isDeceased)}
         />
         <PersonField label="Occupation" value={person.occupation} />
         <PersonField label="City" value={person.city} />
@@ -64,7 +64,6 @@ export function SiblingDetailsCards({ siblings = [], className = '' }) {
     <div className={`flex flex-col gap-3 ${className}`}>
       {siblings.map((sibling, index) => {
         const spouse = {
-          title: sibling.spouseTitle,
           name: sibling.spouseName,
           occupation: sibling.spouseOccupation,
           city: sibling.spouseCity,
@@ -73,7 +72,6 @@ export function SiblingDetailsCards({ siblings = [], className = '' }) {
           isDeceased: sibling.spouseIsDeceased,
         };
         const fatherInLaw = {
-          title: sibling.filTitle,
           name: sibling.filName,
           occupation: sibling.filOccupation,
           city: sibling.filCity,

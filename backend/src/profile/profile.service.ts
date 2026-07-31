@@ -60,8 +60,6 @@ export class ProfileService {
 			createdByUser: {
 				select: {
 					id: true,
-					title: true,
-					titleOther: true,
 					fullName: true,
 					email: true,
 					phone: true,
@@ -258,8 +256,6 @@ export class ProfileService {
 			profileFor?: ProfileFor;
 			profileForOther?: string | null;
 			creatorRelation?: string | null;
-			candidateTitle?: string | null;
-			candidateTitleOther?: string | null;
 			candidateFullName?: string;
 			candidateEmail?: string | null;
 			candidatePhone?: string | null;
@@ -279,12 +275,6 @@ export class ProfileService {
 		}
 		if (dto.creatorRelation !== undefined) {
 			profileData.creatorRelation = dto.creatorRelation || null;
-		}
-		if (dto.candidateTitle !== undefined) {
-			profileData.candidateTitle = dto.candidateTitle || null;
-		}
-		if (dto.candidateTitleOther !== undefined) {
-			profileData.candidateTitleOther = dto.candidateTitleOther || null;
 		}
 		if (dto.candidateFullName !== undefined) {
 			profileData.candidateFullName = dto.candidateFullName;
@@ -689,39 +679,41 @@ export class ProfileService {
 				where: { id },
 				data: {
 					familyType:              dto.familyType              ?? undefined,
-					fatherTitle:             dto.fatherIsDeceased ? 'Late.' : (dto.fatherTitle ?? undefined),
 					fatherName:              dto.fatherName              ?? undefined,
 					fatherOccupation:        dto.fatherOccupation        ?? undefined,
 					fatherMobile:            dto.fatherMobile            ?? undefined,
 					fatherCity:              dto.fatherCity              ?? undefined,
 					fatherIsDeceased:        dto.fatherIsDeceased        ?? undefined,
-					motherTitle:             dto.motherIsDeceased ? 'Late.' : (dto.motherTitle ?? undefined),
 					motherName:              dto.motherName              ?? undefined,
 					motherOccupation:        dto.motherOccupation        ?? undefined,
 					motherMobile:            dto.motherMobile            ?? undefined,
 					motherCity:              dto.motherCity              ?? undefined,
 					motherIsDeceased:        dto.motherIsDeceased        ?? undefined,
-					paternalGrandTitle:      dto.paternalGrandIsDeceased ? 'Late.' : (dto.paternalGrandTitle ?? undefined),
 					paternalGrandName:       dto.paternalGrandName       ?? undefined,
-					paternalGrandOccupation: dto.paternalGrandOccupation ?? undefined,
+					paternalGrandOccupation: dto.paternalGrandOccupation === '' || dto.paternalGrandOccupation == null
+						? null
+						: dto.paternalGrandOccupation,
 					paternalGrandMobile:     dto.paternalGrandMobile     ?? undefined,
 					paternalGrandCity:       dto.paternalGrandCity       ?? undefined,
 					paternalGrandIsDeceased: dto.paternalGrandIsDeceased ?? undefined,
-					paternalGrandmotherTitle:      dto.paternalGrandmotherTitle      ?? undefined,
 					paternalGrandmotherName:       dto.paternalGrandmotherName       ?? undefined,
-					paternalGrandmotherOccupation: dto.paternalGrandmotherOccupation ?? undefined,
+					paternalGrandmotherOccupation: dto.paternalGrandmotherOccupation === '' || dto.paternalGrandmotherOccupation == null
+						? null
+						: dto.paternalGrandmotherOccupation,
 					paternalGrandmotherMobile:     dto.paternalGrandmotherMobile     ?? undefined,
 					paternalGrandmotherCity:       dto.paternalGrandmotherCity       ?? undefined,
 					paternalGrandmotherIsDeceased: dto.paternalGrandmotherIsDeceased ?? undefined,
-					maternalGrandTitle:      dto.maternalGrandIsDeceased ? 'Late.' : (dto.maternalGrandTitle ?? undefined),
 					maternalGrandName:       dto.maternalGrandName       ?? undefined,
-					maternalGrandOccupation: dto.maternalGrandOccupation ?? undefined,
+					maternalGrandOccupation: dto.maternalGrandOccupation === '' || dto.maternalGrandOccupation == null
+						? null
+						: dto.maternalGrandOccupation,
 					maternalGrandMobile:     dto.maternalGrandMobile     ?? undefined,
 					maternalGrandCity:       dto.maternalGrandCity       ?? undefined,
 					maternalGrandIsDeceased: dto.maternalGrandIsDeceased ?? undefined,
-					maternalGrandmotherTitle:      dto.maternalGrandmotherTitle      ?? undefined,
 					maternalGrandmotherName:       dto.maternalGrandmotherName       ?? undefined,
-					maternalGrandmotherOccupation: dto.maternalGrandmotherOccupation ?? undefined,
+					maternalGrandmotherOccupation: dto.maternalGrandmotherOccupation === '' || dto.maternalGrandmotherOccupation == null
+						? null
+						: dto.maternalGrandmotherOccupation,
 					maternalGrandmotherMobile:     dto.maternalGrandmotherMobile     ?? undefined,
 					maternalGrandmotherCity:       dto.maternalGrandmotherCity       ?? undefined,
 					maternalGrandmotherIsDeceased: dto.maternalGrandmotherIsDeceased ?? undefined,
@@ -735,7 +727,6 @@ export class ProfileService {
 						data: dto.siblings.map((s, i) => ({
 							profileId:       id,
 							type:            (s.type as SiblingType) ?? SiblingType.BROTHER,
-							title:           s.isDeceased ? 'Late.' : s.title,
 							name:            s.name,
 							occupation:      s.occupation,
 							city:            s.city,
@@ -743,14 +734,12 @@ export class ProfileService {
 							mobile:          s.mobile,
 							isDeceased:      s.isDeceased ?? false,
 							isMarried:       s.isMarried ?? false,
-							spouseTitle:     s.spouseIsDeceased ? 'Late.' : s.spouseTitle,
 							spouseName:      s.spouseName,
 							spouseOccupation:s.spouseOccupation,
 							spouseCity:      s.spouseCity,
 							spouseEducation: s.spouseEducation,
 							spouseMobile:    s.spouseMobile,
 							spouseIsDeceased:s.spouseIsDeceased ?? false,
-							filTitle:        s.filIsDeceased ? 'Late.' : s.filTitle,
 							filName:         s.filName,
 							filOccupation:   s.filOccupation,
 							filCity:         s.filCity,
@@ -770,7 +759,6 @@ export class ProfileService {
 							profileId:      id,
 							category:       (r.category as RelativeCategory) ?? RelativeCategory.CUSTOM,
 							customRelation: r.customRelation,
-							title:          r.isDeceased ? 'Late.' : r.title,
 							name:           r.name,
 							occupation:     r.occupation,
 							city:           r.city,

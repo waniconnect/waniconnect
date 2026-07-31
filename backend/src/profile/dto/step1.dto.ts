@@ -15,14 +15,6 @@ export class Step1Dto {
 
   @IsOptional()
   @IsString()
-  candidateTitle?: string;
-
-  @IsOptional()
-  @IsString()
-  candidateTitleOther?: string;
-
-  @IsOptional()
-  @IsString()
   candidateFullName?: string;
 
   @IsOptional()

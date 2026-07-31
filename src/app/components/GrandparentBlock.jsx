@@ -1,7 +1,6 @@
 import { User } from 'lucide-react';
 import { StoredPhoneInput } from './PhoneInput';
-import { TitleSelect } from './TitleSelect';
-import { DeceasedToggle, setDeceasedWithLateTitle } from './DeceasedToggle';
+import { DeceasedToggle } from './DeceasedToggle';
 
 const inputCls = 'w-full h-[46px] box-border py-0 px-4 rounded-xl border border-[#E5E7EB] text-sm text-[#1A1A1A] placeholder:text-[#9CA3AF] bg-[#F8F9FB] focus:outline-none focus:border-[#6C5CE7] focus:ring-2 focus:ring-[#6C5CE7]/10 transition-all';
 
@@ -22,33 +21,20 @@ export function GrandparentBlock({ f, set, prefix, title }) {
         <span className="text-sm font-bold text-[#1A1A1A] flex-1">{title}</span>
         <DeceasedToggle
           checked={isDeceased}
-          onChange={(checked) => setDeceasedWithLateTitle(
-            set,
-            `${prefix}Title`,
-            isDeceasedKey,
-            checked,
-          )}
+          onChange={(checked) => set(isDeceasedKey, checked)}
         />
       </div>
-      <div className="grid grid-cols-[90px_1fr_1fr] gap-2">
-        <div>
-          <Label>Title</Label>
-          <TitleSelect value={f[`${prefix}Title`]} onChange={(v) => set(`${prefix}Title`, v)} disabled={isDeceased} />
-        </div>
-        <div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="sm:col-span-2">
           <Label>Full Name</Label>
           <input type="text" value={f[`${prefix}Name`] || ''} onChange={(e) => set(`${prefix}Name`, e.target.value)} placeholder="Full name" className={inputCls} />
         </div>
-        <div>
-          <Label>Occupation</Label>
-          <input type="text" value={f[`${prefix}Occupation`] || ''} onChange={(e) => set(`${prefix}Occupation`, e.target.value)} placeholder="e.g. Retired Farmer" className={inputCls} />
-        </div>
         {!isDeceased && (
-          <div className="col-span-2">
+          <div>
             <StoredPhoneInput label="Mobile Number" value={f[`${prefix}Mobile`] || ''} onChange={(v) => set(`${prefix}Mobile`, v)} placeholder="Phone number" />
           </div>
         )}
-        <div className={isDeceased ? 'col-span-3' : ''}>
+        <div className={isDeceased ? 'sm:col-span-2' : ''}>
           <Label>City / Native Place</Label>
           <input type="text" value={f[`${prefix}City`] || ''} onChange={(e) => set(`${prefix}City`, e.target.value)} placeholder="e.g. Manmad" className={inputCls} />
         </div>

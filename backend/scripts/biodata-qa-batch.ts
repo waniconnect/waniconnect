@@ -158,14 +158,19 @@ function findIssues(ocrText: string, proposals: ExtractedProposal[]): Issue[] {
 
   for (const stickyItem of sticky) {
     if (!/(Name|\.name)$/i.test(stickyItem.path)) continue;
-    if (!/सौ\.|श्री\.|डॉ\.|कै\.|Smt\.|Shri\.|Dr\.|Late\./i.test(stickyItem.sourceText || '')) continue;
-    const titlePath = stickyItem.path.replace(/Name$/, 'Title').replace(/\.name$/, '.title');
-    if (!byPath.get(titlePath)?.value) {
+    if (!/कै\.|Late\.|Lt\./i.test(stickyItem.sourceText || '')) continue;
+    const deceasedPath = stickyItem.path
+      .replace(/spouseName$/, 'spouseIsDeceased')
+      .replace(/filName$/, 'filIsDeceased')
+      .replace(/Name$/, 'IsDeceased')
+      .replace(/\.name$/, '.isDeceased');
+    const deceased = byPath.get(deceasedPath);
+    if (!deceased || !/^(true|yes|1)$/i.test(String(deceased.value || ''))) {
       issues.push({
         severity: 'error',
-        code: 'HONORIFIC_WITHOUT_TITLE',
-        message: 'Name source has an honorific but Title was not mapped.',
-        path: titlePath,
+        code: 'LATE_WITHOUT_DECEASED',
+        message: 'Name source has Late./कै. but isDeceased was not mapped.',
+        path: deceasedPath,
         evidence: (stickyItem.sourceText || '').slice(0, 120),
       });
     }

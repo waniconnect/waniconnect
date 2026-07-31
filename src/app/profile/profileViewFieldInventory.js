@@ -57,13 +57,6 @@ export const PROFILE_VIEW_INVENTORY_FILES = [
 export const PROFILE_VIEW_FIELD_INVENTORY = [
   // â”€â”€ Identity / hero â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   {
-    id: 'identity.title',
-    section: 'identity',
-    label: 'Candidate title',
-    sources: ['candidateTitle'],
-    tokens: ['candidateTitle', 'derived.title'],
-  },
-  {
     id: 'identity.fullName',
     section: 'identity',
     label: 'Full name',
@@ -782,10 +775,9 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     id: 'family.father',
     section: 'family',
     label: 'Father (name, occupation, city, mobile)',
-    sources: ['fatherTitle', 'fatherName', 'fatherIsDeceased', 'fatherOccupation', 'fatherCity', 'fatherMobile'],
+    sources: ['fatherName', 'fatherIsDeceased', 'fatherOccupation', 'fatherCity', 'fatherMobile'],
     tokens: [
       'Father',
-      'fatherTitle',
       'fatherName',
       'fatherIsDeceased',
       'fatherOccupation',
@@ -798,10 +790,9 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     id: 'family.mother',
     section: 'family',
     label: 'Mother (name, occupation, city, mobile)',
-    sources: ['motherTitle', 'motherName', 'motherIsDeceased', 'motherOccupation', 'motherCity', 'motherMobile'],
+    sources: ['motherName', 'motherIsDeceased', 'motherOccupation', 'motherCity', 'motherMobile'],
     tokens: [
       'Mother',
-      'motherTitle',
       'motherName',
       'motherIsDeceased',
       'motherOccupation',
@@ -815,12 +806,11 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     section: 'family',
     label: 'Paternal Grandfather',
     sources: [
-      'paternalGrandTitle', 'paternalGrandName', 'paternalGrandIsDeceased',
+      'paternalGrandName', 'paternalGrandIsDeceased',
       'paternalGrandOccupation', 'paternalGrandCity', 'paternalGrandMobile',
     ],
     tokens: [
       'Paternal Grandfather',
-      'paternalGrandTitle',
       'paternalGrandName',
       'paternalGrandOccupation',
       'paternalGrandCity',
@@ -832,12 +822,11 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     section: 'family',
     label: 'Maternal Grandfather',
     sources: [
-      'maternalGrandTitle', 'maternalGrandName', 'maternalGrandIsDeceased',
+      'maternalGrandName', 'maternalGrandIsDeceased',
       'maternalGrandOccupation', 'maternalGrandCity', 'maternalGrandMobile',
     ],
     tokens: [
       'Maternal Grandfather',
-      'maternalGrandTitle',
       'maternalGrandName',
       'maternalGrandOccupation',
       'maternalGrandCity',
@@ -849,7 +838,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     section: 'family',
     label: 'Siblings (+ spouse + father-in-law)',
     sources: [
-      'siblings[].type', 'siblings[].title', 'siblings[].name', 'siblings[].isDeceased',
+      'siblings[].type', 'siblings[].name', 'siblings[].isDeceased',
       'siblings[].occupation', 'siblings[].city', 'siblings[].mobile', 'siblings[].education',
       'siblings[].isMarried',
       'siblings[].spouse*', 'siblings[].fil*',
@@ -866,8 +855,8 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
       'label="Occupation"',
       'label="City"',
       'label="Education"',
-      'spouseTitle',
-      'filTitle',
+      'spouseName',
+      'filName',
       'Married',
       'Unmarried',
     ],
@@ -879,7 +868,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     label: 'Extended Family (Kaka/Mama/Fuva/Mavsa/Custom)',
     sources: [
       'relatives[].category', 'relatives[].customRelation',
-      'relatives[].title', 'relatives[].name', 'relatives[].isDeceased',
+      'relatives[].name', 'relatives[].isDeceased',
       'relatives[].occupation', 'relatives[].city', 'relatives[].mobile',
     ],
     tokens: ['Relatives', 'ProfileFamilyCard', 'profile.relatives', 'KAKA', 'MAMA', 'FUVA', 'MAVSA'],

@@ -467,9 +467,9 @@ export function CommunityProfileViewScreen() {
 
         <Section icon={UsersRound} title="Family Details">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-            <Field label="Father's Name" value={formatPersonName(p.fatherTitle, p.fatherName, p.fatherIsDeceased)} />
+            <Field label="Father's Name" value={formatPersonName(p.fatherName, p.fatherIsDeceased)} />
             <Field label="Father's Occupation" value={p.fatherOccupation} />
-            <Field label="Mother's Name" value={formatPersonName(p.motherTitle, p.motherName, p.motherIsDeceased)} />
+            <Field label="Mother's Name" value={formatPersonName(p.motherName, p.motherIsDeceased)} />
             <Field label="Mother's Occupation" value={p.motherOccupation} />
             <Field label="Siblings" value={p.siblings} />
             <Field label="Family Type" value={p.familyType} />

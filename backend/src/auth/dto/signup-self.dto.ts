@@ -1,14 +1,6 @@
 import { IsEmail, IsOptional, IsString, Matches, MinLength, ValidateIf } from 'class-validator';
 
 export class SignupSelfDto {
-	@IsOptional()
-	@IsString()
-	nameTitle?: string;
-
-	@IsOptional()
-	@IsString()
-	nameTitleOther?: string;
-
 	/** Preferred: given name at Candidate self-signup. */
 	@ValidateIf((o) => !o.name?.trim())
 	@IsString()

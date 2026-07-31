@@ -10,14 +10,6 @@ export class StaffBulkSignupItemDto {
 
   @IsOptional()
   @IsString()
-  nameTitle?: string;
-
-  @IsOptional()
-  @IsString()
-  nameTitleOther?: string;
-
-  @IsOptional()
-  @IsString()
   @MinLength(2)
   name?: string;
 
@@ -39,14 +31,6 @@ export class StaffBulkSignupItemDto {
 
   @MinLength(8)
   password!: string;
-
-  @IsOptional()
-  @IsString()
-  creatorTitle?: string;
-
-  @IsOptional()
-  @IsString()
-  creatorTitleOther?: string;
 
   @IsOptional()
   @IsString()

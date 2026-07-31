@@ -2,14 +2,6 @@ import { IsEmail, IsIn, IsOptional, IsString, Matches, MinLength, ValidateIf } f
 
 export class SignupCreatorDto {
 	// Creator account fields
-	@IsOptional()
-	@IsString()
-	creatorTitle?: string;
-
-	@IsOptional()
-	@IsString()
-	creatorTitleOther?: string;
-
 	@ValidateIf((o) => !o.creatorName?.trim())
 	@IsString()
 	@MinLength(1)
@@ -57,14 +49,6 @@ export class SignupCreatorDto {
 	@IsOptional()
 	@IsString()
 	profileForOther?: string;
-
-	@IsOptional()
-	@IsString()
-	nameTitle?: string;
-
-	@IsOptional()
-	@IsString()
-	nameTitleOther?: string;
 
 	@ValidateIf((o) => !o.name?.trim())
 	@IsString()

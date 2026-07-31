@@ -258,7 +258,7 @@ async function deleteExistingDummyUsers(prefix) {
 }
 
 function buildProfileScalars({
-  i, gender, title, fullName, email, phone, dob, loc, nativeLoc, last, employmentStatus,
+  i, gender, fullName, email, phone, dob, loc, nativeLoc, last, employmentStatus,
 }) {
   const isEmployed = employmentStatus === 'Employed' || employmentStatus === 'Self-Employed';
   const isBusiness = employmentStatus === 'Business Owner';
@@ -267,7 +267,6 @@ function buildProfileScalars({
 
   return {
     profileFor: ProfileFor.SELF,
-    candidateTitle: title,
     candidateFullName: fullName,
     candidateEmail: email,
     candidatePhone: phone,
@@ -349,41 +348,29 @@ function buildProfileScalars({
     notWorkingReason: isNotWorking ? pick(NOT_WORKING, i) : null,
 
     familyType: pick(FAMILY_TYPES, i),
-
-    fatherTitle: 'Mr.',
     fatherName: `${pick(MALE_FIRST, i + 11)} ${last}`,
     fatherOccupation: pick(['Business', 'Retired', 'Farmer', 'Teacher', 'Government Employee'], i),
     fatherMobile: phoneForIndex(97, i + 1000),
     fatherCity: nativeLoc.city,
-
-    motherTitle: 'Mrs.',
     motherName: `${pick(FEMALE_FIRST, i + 13)} ${last}`,
     motherOccupation: pick(['Homemaker', 'Teacher', 'Doctor', 'Business'], i),
     motherMobile: phoneForIndex(96, i + 2000),
     motherCity: nativeLoc.city,
-
-    paternalGrandTitle: 'Shri.',
     paternalGrandName: `${pick(MALE_FIRST, i + 17)} ${last}`,
     paternalGrandOccupation: pick(['Retired', 'Farmer', 'Business'], i),
     paternalGrandMobile: phoneForIndex(95, i + 3000),
     paternalGrandCity: nativeLoc.city,
     paternalGrandIsDeceased: i % 8 === 0,
-
-    paternalGrandmotherTitle: 'Smt.',
     paternalGrandmotherName: `${pick(FEMALE_FIRST, i + 19)} ${last}`,
     paternalGrandmotherOccupation: 'Homemaker',
     paternalGrandmotherMobile: phoneForIndex(94, i + 4000),
     paternalGrandmotherCity: nativeLoc.city,
     paternalGrandmotherIsDeceased: i % 9 === 0,
-
-    maternalGrandTitle: 'Shri.',
     maternalGrandName: `${pick(MALE_FIRST, i + 23)} ${pick(LAST_NAMES, i + 7)}`,
     maternalGrandOccupation: pick(['Retired', 'Business', 'Farmer'], i + 1),
     maternalGrandMobile: phoneForIndex(93, i + 5000),
     maternalGrandCity: pick(LOCATIONS, i + 3).city,
     maternalGrandIsDeceased: i % 10 === 0,
-
-    maternalGrandmotherTitle: 'Smt.',
     maternalGrandmotherName: `${pick(FEMALE_FIRST, i + 29)} ${pick(LAST_NAMES, i + 7)}`,
     maternalGrandmotherOccupation: 'Homemaker',
     maternalGrandmotherMobile: phoneForIndex(92, i + 6000),
@@ -509,7 +496,6 @@ function buildRelatedCreates({ i, gender, last, loc, nativeLoc, employmentStatus
         : `${pick(FEMALE_FIRST, i + s + 31)} ${last}`;
       return {
         type: isBrother ? SiblingType.BROTHER : SiblingType.SISTER,
-        title: isBrother ? 'Mr.' : 'Ms.',
         name: sibName,
         occupation: pick(OCCUPATIONS, i + s),
         city: pick(LOCATIONS, i + s).city,
@@ -518,7 +504,6 @@ function buildRelatedCreates({ i, gender, last, loc, nativeLoc, employmentStatus
         isMarried: married,
         ...(married
           ? {
-              spouseTitle: isBrother ? 'Mrs.' : 'Mr.',
               spouseName: isBrother
                 ? `${pick(FEMALE_FIRST, i + s + 40)} ${pick(LAST_NAMES, i + s)}`
                 : `${pick(MALE_FIRST, i + s + 40)} ${pick(LAST_NAMES, i + s)}`,
@@ -526,7 +511,6 @@ function buildRelatedCreates({ i, gender, last, loc, nativeLoc, employmentStatus
               spouseCity: pick(LOCATIONS, i + s + 1).city,
               spouseEducation: pick(EDU_LEVELS, i + s + 1),
               spouseMobile: phoneForIndex(90, i * 10 + s + 50),
-              filTitle: 'Mr.',
               filName: `${pick(MALE_FIRST, i + s + 50)} ${pick(LAST_NAMES, i + s + 2)}`,
               filOccupation: pick(['Business', 'Retired', 'Farmer'], i + s),
               filCity: pick(LOCATIONS, i + s + 2).city,
@@ -542,7 +526,6 @@ function buildRelatedCreates({ i, gender, last, loc, nativeLoc, employmentStatus
     create: [
       {
         category: RelativeCategory.KAKA,
-        title: 'Mr.',
         name: `${pick(MALE_FIRST, i + 55)} ${last}`,
         occupation: pick(['Business', 'Farmer', 'Teacher'], i),
         city: nativeLoc.city,
@@ -551,7 +534,6 @@ function buildRelatedCreates({ i, gender, last, loc, nativeLoc, employmentStatus
       },
       {
         category: RelativeCategory.MAMA,
-        title: 'Mr.',
         name: `${pick(MALE_FIRST, i + 60)} ${pick(LAST_NAMES, i + 4)}`,
         occupation: pick(OCCUPATIONS, i + 4),
         city: pick(LOCATIONS, i + 4).city,
@@ -560,7 +542,6 @@ function buildRelatedCreates({ i, gender, last, loc, nativeLoc, employmentStatus
       },
       {
         category: RelativeCategory.FUVA,
-        title: 'Mr.',
         name: `${pick(MALE_FIRST, i + 65)} ${pick(LAST_NAMES, i + 5)}`,
         occupation: pick(['Business', 'Doctor', 'Engineer'], i),
         city: pick(LOCATIONS, i + 5).city,
@@ -569,7 +550,6 @@ function buildRelatedCreates({ i, gender, last, loc, nativeLoc, employmentStatus
       },
       {
         category: RelativeCategory.MAVSA,
-        title: 'Mr.',
         name: `${pick(MALE_FIRST, i + 70)} ${pick(LAST_NAMES, i + 6)}`,
         occupation: pick(['Teacher', 'Retired', 'Business'], i + 1),
         city: pick(LOCATIONS, i + 6).city,
@@ -580,7 +560,6 @@ function buildRelatedCreates({ i, gender, last, loc, nativeLoc, employmentStatus
         ? [{
             category: RelativeCategory.CUSTOM,
             customRelation: 'Cousin',
-            title: gender === 'Male' ? 'Mr.' : 'Ms.',
             name: `${pick(gender === 'Male' ? MALE_FIRST : FEMALE_FIRST, i + 75)} ${last}`,
             occupation: pick(OCCUPATIONS, i + 7),
             city: loc.city,
@@ -663,7 +642,6 @@ async function main() {
       : pick(FEMALE_FIRST, i - maleCount - 1);
     const last = pick(LAST_NAMES, i + 3);
     const fullName = `${first} ${last}`;
-    const title = gender === 'Male' ? 'Mr.' : 'Ms.';
     const email = `${opts.prefix}${i}@waniconnect.test`.toLowerCase();
     const phone = phoneForIndex(98, i);
     const dob = randomDob(gender, i);
@@ -676,7 +654,6 @@ async function main() {
         const user = await tx.user.create({
           data: {
             role: Role.CANDIDATE,
-            title,
             fullName,
             gender,
             dateOfBirth: dob,
@@ -697,7 +674,7 @@ async function main() {
             createdByUserId: user.id,
             candidateUserId: user.id,
             ...buildProfileScalars({
-              i, gender, title, fullName, email, phone, dob, loc, nativeLoc, last, employmentStatus,
+              i, gender, fullName, email, phone, dob, loc, nativeLoc, last, employmentStatus,
             }),
             ...buildRelatedCreates({ i, gender, last, loc, nativeLoc, employmentStatus }),
             photos: {

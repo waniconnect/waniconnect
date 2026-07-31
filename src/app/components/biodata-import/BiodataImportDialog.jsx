@@ -352,7 +352,7 @@ export function BiodataImportDialog({
       const next = { ...previous, [path]: value };
       if (path.endsWith('IsDeceased') && String(value) === 'true') {
         const prefix = path.slice(0, -'IsDeceased'.length);
-        next[`${prefix}Title`] = 'Late.';
+        delete next[`${prefix}Title`];
         delete next[`${prefix}Mobile`];
       }
       return next;

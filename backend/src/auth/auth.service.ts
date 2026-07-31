@@ -102,16 +102,12 @@ type StaffBulkSignupItemResult = {
 type StaffBulkSignupItem = {
 	profileFor: string;
 	profileForOther?: string;
-	nameTitle?: string;
-	nameTitleOther?: string;
 	name?: string;
 	email?: string;
 	phone?: string;
 	gender?: string;
 	dob?: string;
 	password: string;
-	creatorTitle?: string;
-	creatorTitleOther?: string;
 	creatorName?: string;
 	creatorPhone?: string;
 	creatorEmail?: string;
@@ -162,8 +158,6 @@ export class AuthService {
 			const user = await tx.user.create({
 				data: {
 					role: Role.CANDIDATE,
-					title: dto.nameTitle,
-					titleOther: dto.nameTitleOther,
 					firstName: candidateName.firstName,
 					lastName: candidateName.lastName,
 					fullName: candidateName.fullName,
@@ -183,8 +177,6 @@ export class AuthService {
 					createdByUserId: user.id,
 					candidateUserId: user.id,
 					profileFor: ProfileFor.SELF,
-					candidateTitle: dto.nameTitle,
-					candidateTitleOther: dto.nameTitleOther,
 					candidateFirstName: candidateName.firstName,
 					candidateLastName: candidateName.lastName,
 					candidateFullName: candidateName.fullName,
@@ -671,8 +663,6 @@ export class AuthService {
 				if (item.profileFor === 'Self') {
 					this.validateSelfBulkRow(item);
 					const result = await this.signupSelf({
-						nameTitle: item.nameTitle,
-						nameTitleOther: item.nameTitleOther,
 						name: item.name!,
 						email: item.email!,
 						phone: item.phone!,
@@ -692,8 +682,6 @@ export class AuthService {
 					this.validateCreatorBulkRow(item);
 					const result = await this.createCreatorSignupWithInvite(
 						{
-							creatorTitle: item.creatorTitle,
-							creatorTitleOther: item.creatorTitleOther,
 							creatorName: item.creatorName!,
 							creatorPhone: item.creatorPhone!,
 							creatorEmail: item.creatorEmail!,
@@ -702,8 +690,6 @@ export class AuthService {
 							password: item.password,
 							profileFor: item.profileFor,
 							profileForOther: item.profileForOther,
-							nameTitle: item.nameTitle,
-							nameTitleOther: item.nameTitleOther,
 							name: item.name?.trim() || 'Pending Candidate',
 							phone: item.phone,
 							email: item.email,
@@ -1118,8 +1104,6 @@ export class AuthService {
 
 	private async createCreatorSignupWithInvite(
 		dto: {
-			creatorTitle?: string;
-			creatorTitleOther?: string;
 			creatorFirstName?: string;
 			creatorLastName?: string;
 			creatorName?: string;
@@ -1131,8 +1115,6 @@ export class AuthService {
 			password: string;
 			profileFor: string;
 			profileForOther?: string;
-			nameTitle?: string;
-			nameTitleOther?: string;
 			firstName?: string;
 			lastName?: string;
 			name?: string;
@@ -1235,8 +1217,6 @@ export class AuthService {
 			const creator = await tx.user.create({
 				data: {
 					role: Role.CREATOR,
-					title: dto.creatorTitle,
-					titleOther: dto.creatorTitleOther,
 					firstName: creatorName.firstName,
 					lastName: creatorName.lastName,
 					fullName: creatorName.fullName,
@@ -1256,8 +1236,6 @@ export class AuthService {
 					profileFor,
 					profileForOther: dto.profileForOther,
 					creatorRelation: dto.creatorRelation,
-					candidateTitle: dto.nameTitle,
-					candidateTitleOther: dto.nameTitleOther,
 					candidateFirstName: candidateName.firstName,
 					candidateLastName: candidateName.lastName,
 					candidateFullName: candidateName.fullName,

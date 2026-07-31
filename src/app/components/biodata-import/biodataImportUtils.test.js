@@ -30,20 +30,13 @@ describe('biodata import review helpers', () => {
     expect([...next]).toEqual(['occupation', 'fatherName']);
   });
 
-  test('maps सौ. from mother name source into Title and selects it with the name', () => {
+  test('maps Late./कै. from mother name source into isDeceased', () => {
     const family = [
       {
         path: 'motherName',
         value: 'Ratna Suhas Bhamre',
-        sourceText: 'आईचे नांव : सौ. रत्ना सुहास भामरे (गृहिणी) (९१३०३१८६९२ )',
+        sourceText: 'आईचे नांव : कै. रत्ना सुहास भामरे (गृहिणी)',
         selectedByDefault: true,
-      },
-      {
-        path: 'motherTitle',
-        value: 'Mrs.',
-        sourceText: '',
-        selectedByDefault: false,
-        confidence: 0.5,
       },
     ];
     const hydrated = hydrateFamilyTitlesFromNames(
@@ -51,8 +44,9 @@ describe('biodata import review helpers', () => {
       Object.fromEntries(family.map((item) => [item.path, item.value])),
       getDefaultBiodataSelections(family),
     );
-    expect(hydrated.values.motherTitle).toMatch(/Smt\.|Mrs\./);
+    expect(hydrated.values.motherIsDeceased).toBe(true);
     expect(hydrated.selected.has('motherName')).toBe(true);
-    expect(hydrated.selected.has('motherTitle')).toBe(true);
+    expect(hydrated.selected.has('motherIsDeceased')).toBe(true);
+    expect(hydrated.values.motherTitle).toBeUndefined();
   });
 });
