@@ -25,6 +25,7 @@ import { CommunityManagerModule } from './community-manager/community-manager.mo
 import { VerificationModule } from './verification/verification.module';
 import { BiodataImportModule } from './biodata-import/biodata-import.module';
 import { SecurityModule } from './security/security.module';
+import { CompaniesModule } from './companies/companies.module';
 import { MobileDeviceGuard } from './security/mobile-device.guard';
 
 @Module({
@@ -60,6 +61,7 @@ import { MobileDeviceGuard } from './security/mobile-device.guard';
 		CommunityManagerModule,
 		VerificationModule,
 		BiodataImportModule,
+		CompaniesModule,
 	],
 	providers: [
 		{

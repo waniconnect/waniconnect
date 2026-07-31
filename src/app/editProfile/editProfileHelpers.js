@@ -109,7 +109,7 @@ export function estimateWhatsLeftMinutes(items) {
 }
 
 export function educationSummary(edu) {
-  const bits = [edu.level, edu.degreeType, edu.collegeName].filter(Boolean);
+  const bits = [edu.level, edu.degreeType || edu.fieldOfStudy, edu.collegeName, edu.passingYear].filter(Boolean);
   return bits.length ? bits.join(' · ') : 'Tap to add education';
 }
 

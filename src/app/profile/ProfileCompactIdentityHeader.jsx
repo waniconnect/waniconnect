@@ -36,6 +36,7 @@ export function ProfileCompactIdentityHeader({
   age = null,
   occupationTitle = null,
   companyName = null,
+  companyLogoUrl = null,
   workLocation = null,
   compatibilityPercent = null,
   verified = false,
@@ -51,7 +52,11 @@ export function ProfileCompactIdentityHeader({
 }) {
   const presenceText = formatCompactPresenceLabel({ online, lastSeenAt });
   const trustMeta = buildCompactTrustMetaLine({ profileManagement, managedByCommunity });
-  const roleLine = [occupationTitle, companyName].filter(Boolean).join(' · ');
+  const showCompanyLogo = Boolean(
+    companyLogoUrl
+    && companyName
+    && !/logo\.dev/i.test(String(companyLogoUrl)),
+  );
 
   return (
     <div className="flex flex-col gap-2.5" data-profile-story-shell="identity-header">
@@ -117,9 +122,20 @@ export function ProfileCompactIdentityHeader({
         ) : null}
       </div>
 
-      {roleLine ? (
-        <p className="text-[16px] font-medium text-foreground leading-snug">
-          {roleLine}
+      {occupationTitle || companyName ? (
+        <p className="text-[16px] font-medium text-foreground leading-snug flex items-center gap-2 min-w-0">
+          {showCompanyLogo ? (
+            <img
+              src={companyLogoUrl}
+              alt=""
+              width={22}
+              height={22}
+              className="h-[22px] w-[22px] flex-shrink-0 rounded object-contain bg-white border border-[#E8DDD4] dark:border-border"
+            />
+          ) : null}
+          <span className="truncate min-w-0">
+            {[occupationTitle, companyName].filter(Boolean).join(' · ')}
+          </span>
         </p>
       ) : null}
 

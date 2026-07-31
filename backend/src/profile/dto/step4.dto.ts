@@ -1,4 +1,5 @@
 import {
+  ArrayMaxSize,
   IsArray,
   IsBoolean,
   IsInt,
@@ -23,6 +24,7 @@ export class EducationItemDto {
   @IsOptional() @IsString() collegeCountry?: string;
   @IsOptional() @IsString() collegeCountryOther?: string;
   @IsOptional() @IsString() cgpa?: string;
+  @IsOptional() @IsString() passingYear?: string;
   @IsOptional() @IsInt() sortOrder?: number;
 }
 
@@ -30,6 +32,8 @@ export class EmploymentItemDto {
   @IsOptional() @IsString() designation?: string;
   @IsOptional() @IsString() employerType?: string;
   @IsOptional() @IsString() companyName?: string;
+  @IsOptional() @IsString() companyDomain?: string;
+  @IsOptional() @IsString() companyLogoUrl?: string;
   @IsOptional() @IsString() companyAddress?: string;
   @IsOptional() @IsString() annualIncome?: string;
   @IsOptional() @IsString() annualIncomeCurrency?: string;
@@ -92,7 +96,11 @@ export class Step4Dto {
   @IsOptional() @IsString() notWorkingReason?: string;
 
   // Nested repeatable sections (replace-all strategy)
-  @IsOptional() @IsArray() @ValidateNested({ each: true }) @Type(() => EducationItemDto)
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(3)
+  @ValidateNested({ each: true })
+  @Type(() => EducationItemDto)
   educations?: EducationItemDto[];
 
   @IsOptional() @IsArray() @ValidateNested({ each: true }) @Type(() => EmploymentItemDto)

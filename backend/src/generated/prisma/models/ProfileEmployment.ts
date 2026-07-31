@@ -40,6 +40,8 @@ export type ProfileEmploymentMinAggregateOutputType = {
   designation: string | null
   employerType: string | null
   companyName: string | null
+  companyDomain: string | null
+  companyLogoUrl: string | null
   companyAddress: string | null
   annualIncome: string | null
   annualIncomeCurrency: string | null
@@ -61,6 +63,8 @@ export type ProfileEmploymentMaxAggregateOutputType = {
   designation: string | null
   employerType: string | null
   companyName: string | null
+  companyDomain: string | null
+  companyLogoUrl: string | null
   companyAddress: string | null
   annualIncome: string | null
   annualIncomeCurrency: string | null
@@ -82,6 +86,8 @@ export type ProfileEmploymentCountAggregateOutputType = {
   designation: number
   employerType: number
   companyName: number
+  companyDomain: number
+  companyLogoUrl: number
   companyAddress: number
   annualIncome: number
   annualIncomeCurrency: number
@@ -113,6 +119,8 @@ export type ProfileEmploymentMinAggregateInputType = {
   designation?: true
   employerType?: true
   companyName?: true
+  companyDomain?: true
+  companyLogoUrl?: true
   companyAddress?: true
   annualIncome?: true
   annualIncomeCurrency?: true
@@ -134,6 +142,8 @@ export type ProfileEmploymentMaxAggregateInputType = {
   designation?: true
   employerType?: true
   companyName?: true
+  companyDomain?: true
+  companyLogoUrl?: true
   companyAddress?: true
   annualIncome?: true
   annualIncomeCurrency?: true
@@ -155,6 +165,8 @@ export type ProfileEmploymentCountAggregateInputType = {
   designation?: true
   employerType?: true
   companyName?: true
+  companyDomain?: true
+  companyLogoUrl?: true
   companyAddress?: true
   annualIncome?: true
   annualIncomeCurrency?: true
@@ -263,6 +275,8 @@ export type ProfileEmploymentGroupByOutputType = {
   designation: string | null
   employerType: string | null
   companyName: string | null
+  companyDomain: string | null
+  companyLogoUrl: string | null
   companyAddress: string | null
   annualIncome: string | null
   annualIncomeCurrency: string | null
@@ -307,6 +321,8 @@ export type ProfileEmploymentWhereInput = {
   designation?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
   employerType?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
   companyName?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
+  companyDomain?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
+  companyLogoUrl?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
   companyAddress?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
   annualIncome?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
   annualIncomeCurrency?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
@@ -329,6 +345,8 @@ export type ProfileEmploymentOrderByWithRelationInput = {
   designation?: Prisma.SortOrderInput | Prisma.SortOrder
   employerType?: Prisma.SortOrderInput | Prisma.SortOrder
   companyName?: Prisma.SortOrderInput | Prisma.SortOrder
+  companyDomain?: Prisma.SortOrderInput | Prisma.SortOrder
+  companyLogoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   companyAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   annualIncome?: Prisma.SortOrderInput | Prisma.SortOrder
   annualIncomeCurrency?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -354,6 +372,8 @@ export type ProfileEmploymentWhereUniqueInput = Prisma.AtLeast<{
   designation?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
   employerType?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
   companyName?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
+  companyDomain?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
+  companyLogoUrl?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
   companyAddress?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
   annualIncome?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
   annualIncomeCurrency?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
@@ -376,6 +396,8 @@ export type ProfileEmploymentOrderByWithAggregationInput = {
   designation?: Prisma.SortOrderInput | Prisma.SortOrder
   employerType?: Prisma.SortOrderInput | Prisma.SortOrder
   companyName?: Prisma.SortOrderInput | Prisma.SortOrder
+  companyDomain?: Prisma.SortOrderInput | Prisma.SortOrder
+  companyLogoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   companyAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   annualIncome?: Prisma.SortOrderInput | Prisma.SortOrder
   annualIncomeCurrency?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -405,6 +427,8 @@ export type ProfileEmploymentScalarWhereWithAggregatesInput = {
   designation?: Prisma.StringNullableWithAggregatesFilter<"ProfileEmployment"> | string | null
   employerType?: Prisma.StringNullableWithAggregatesFilter<"ProfileEmployment"> | string | null
   companyName?: Prisma.StringNullableWithAggregatesFilter<"ProfileEmployment"> | string | null
+  companyDomain?: Prisma.StringNullableWithAggregatesFilter<"ProfileEmployment"> | string | null
+  companyLogoUrl?: Prisma.StringNullableWithAggregatesFilter<"ProfileEmployment"> | string | null
   companyAddress?: Prisma.StringNullableWithAggregatesFilter<"ProfileEmployment"> | string | null
   annualIncome?: Prisma.StringNullableWithAggregatesFilter<"ProfileEmployment"> | string | null
   annualIncomeCurrency?: Prisma.StringNullableWithAggregatesFilter<"ProfileEmployment"> | string | null
@@ -425,6 +449,8 @@ export type ProfileEmploymentCreateInput = {
   designation?: string | null
   employerType?: string | null
   companyName?: string | null
+  companyDomain?: string | null
+  companyLogoUrl?: string | null
   companyAddress?: string | null
   annualIncome?: string | null
   annualIncomeCurrency?: string | null
@@ -447,6 +473,8 @@ export type ProfileEmploymentUncheckedCreateInput = {
   designation?: string | null
   employerType?: string | null
   companyName?: string | null
+  companyDomain?: string | null
+  companyLogoUrl?: string | null
   companyAddress?: string | null
   annualIncome?: string | null
   annualIncomeCurrency?: string | null
@@ -467,6 +495,8 @@ export type ProfileEmploymentUpdateInput = {
   designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employerType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualIncome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualIncomeCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -489,6 +519,8 @@ export type ProfileEmploymentUncheckedUpdateInput = {
   designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employerType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualIncome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualIncomeCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -510,6 +542,8 @@ export type ProfileEmploymentCreateManyInput = {
   designation?: string | null
   employerType?: string | null
   companyName?: string | null
+  companyDomain?: string | null
+  companyLogoUrl?: string | null
   companyAddress?: string | null
   annualIncome?: string | null
   annualIncomeCurrency?: string | null
@@ -530,6 +564,8 @@ export type ProfileEmploymentUpdateManyMutationInput = {
   designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employerType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualIncome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualIncomeCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -551,6 +587,8 @@ export type ProfileEmploymentUncheckedUpdateManyInput = {
   designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employerType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualIncome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualIncomeCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -582,6 +620,8 @@ export type ProfileEmploymentCountOrderByAggregateInput = {
   designation?: Prisma.SortOrder
   employerType?: Prisma.SortOrder
   companyName?: Prisma.SortOrder
+  companyDomain?: Prisma.SortOrder
+  companyLogoUrl?: Prisma.SortOrder
   companyAddress?: Prisma.SortOrder
   annualIncome?: Prisma.SortOrder
   annualIncomeCurrency?: Prisma.SortOrder
@@ -607,6 +647,8 @@ export type ProfileEmploymentMaxOrderByAggregateInput = {
   designation?: Prisma.SortOrder
   employerType?: Prisma.SortOrder
   companyName?: Prisma.SortOrder
+  companyDomain?: Prisma.SortOrder
+  companyLogoUrl?: Prisma.SortOrder
   companyAddress?: Prisma.SortOrder
   annualIncome?: Prisma.SortOrder
   annualIncomeCurrency?: Prisma.SortOrder
@@ -628,6 +670,8 @@ export type ProfileEmploymentMinOrderByAggregateInput = {
   designation?: Prisma.SortOrder
   employerType?: Prisma.SortOrder
   companyName?: Prisma.SortOrder
+  companyDomain?: Prisma.SortOrder
+  companyLogoUrl?: Prisma.SortOrder
   companyAddress?: Prisma.SortOrder
   annualIncome?: Prisma.SortOrder
   annualIncomeCurrency?: Prisma.SortOrder
@@ -694,6 +738,8 @@ export type ProfileEmploymentCreateWithoutProfileInput = {
   designation?: string | null
   employerType?: string | null
   companyName?: string | null
+  companyDomain?: string | null
+  companyLogoUrl?: string | null
   companyAddress?: string | null
   annualIncome?: string | null
   annualIncomeCurrency?: string | null
@@ -714,6 +760,8 @@ export type ProfileEmploymentUncheckedCreateWithoutProfileInput = {
   designation?: string | null
   employerType?: string | null
   companyName?: string | null
+  companyDomain?: string | null
+  companyLogoUrl?: string | null
   companyAddress?: string | null
   annualIncome?: string | null
   annualIncomeCurrency?: string | null
@@ -764,6 +812,8 @@ export type ProfileEmploymentScalarWhereInput = {
   designation?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
   employerType?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
   companyName?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
+  companyDomain?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
+  companyLogoUrl?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
   companyAddress?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
   annualIncome?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
   annualIncomeCurrency?: Prisma.StringNullableFilter<"ProfileEmployment"> | string | null
@@ -784,6 +834,8 @@ export type ProfileEmploymentCreateManyProfileInput = {
   designation?: string | null
   employerType?: string | null
   companyName?: string | null
+  companyDomain?: string | null
+  companyLogoUrl?: string | null
   companyAddress?: string | null
   annualIncome?: string | null
   annualIncomeCurrency?: string | null
@@ -804,6 +856,8 @@ export type ProfileEmploymentUpdateWithoutProfileInput = {
   designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employerType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualIncome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualIncomeCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -824,6 +878,8 @@ export type ProfileEmploymentUncheckedUpdateWithoutProfileInput = {
   designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employerType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualIncome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualIncomeCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -844,6 +900,8 @@ export type ProfileEmploymentUncheckedUpdateManyWithoutProfileInput = {
   designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   employerType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  companyLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualIncome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   annualIncomeCurrency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -867,6 +925,8 @@ export type ProfileEmploymentSelect<ExtArgs extends runtime.Types.Extensions.Int
   designation?: boolean
   employerType?: boolean
   companyName?: boolean
+  companyDomain?: boolean
+  companyLogoUrl?: boolean
   companyAddress?: boolean
   annualIncome?: boolean
   annualIncomeCurrency?: boolean
@@ -889,6 +949,8 @@ export type ProfileEmploymentSelectCreateManyAndReturn<ExtArgs extends runtime.T
   designation?: boolean
   employerType?: boolean
   companyName?: boolean
+  companyDomain?: boolean
+  companyLogoUrl?: boolean
   companyAddress?: boolean
   annualIncome?: boolean
   annualIncomeCurrency?: boolean
@@ -911,6 +973,8 @@ export type ProfileEmploymentSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   designation?: boolean
   employerType?: boolean
   companyName?: boolean
+  companyDomain?: boolean
+  companyLogoUrl?: boolean
   companyAddress?: boolean
   annualIncome?: boolean
   annualIncomeCurrency?: boolean
@@ -933,6 +997,8 @@ export type ProfileEmploymentSelectScalar = {
   designation?: boolean
   employerType?: boolean
   companyName?: boolean
+  companyDomain?: boolean
+  companyLogoUrl?: boolean
   companyAddress?: boolean
   annualIncome?: boolean
   annualIncomeCurrency?: boolean
@@ -948,7 +1014,7 @@ export type ProfileEmploymentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProfileEmploymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "designation" | "employerType" | "companyName" | "companyAddress" | "annualIncome" | "annualIncomeCurrency" | "workCity" | "workCityOther" | "workState" | "workStateOther" | "workCountry" | "workCountryOther" | "isCurrent" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["profileEmployment"]>
+export type ProfileEmploymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "designation" | "employerType" | "companyName" | "companyDomain" | "companyLogoUrl" | "companyAddress" | "annualIncome" | "annualIncomeCurrency" | "workCity" | "workCityOther" | "workState" | "workStateOther" | "workCountry" | "workCountryOther" | "isCurrent" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["profileEmployment"]>
 export type ProfileEmploymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }
@@ -970,6 +1036,8 @@ export type $ProfileEmploymentPayload<ExtArgs extends runtime.Types.Extensions.I
     designation: string | null
     employerType: string | null
     companyName: string | null
+    companyDomain: string | null
+    companyLogoUrl: string | null
     companyAddress: string | null
     annualIncome: string | null
     annualIncomeCurrency: string | null
@@ -1412,6 +1480,8 @@ export interface ProfileEmploymentFieldRefs {
   readonly designation: Prisma.FieldRef<"ProfileEmployment", 'String'>
   readonly employerType: Prisma.FieldRef<"ProfileEmployment", 'String'>
   readonly companyName: Prisma.FieldRef<"ProfileEmployment", 'String'>
+  readonly companyDomain: Prisma.FieldRef<"ProfileEmployment", 'String'>
+  readonly companyLogoUrl: Prisma.FieldRef<"ProfileEmployment", 'String'>
   readonly companyAddress: Prisma.FieldRef<"ProfileEmployment", 'String'>
   readonly annualIncome: Prisma.FieldRef<"ProfileEmployment", 'String'>
   readonly annualIncomeCurrency: Prisma.FieldRef<"ProfileEmployment", 'String'>

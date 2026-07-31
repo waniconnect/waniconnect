@@ -887,6 +887,11 @@ export function ProfileViewScreen() {
     const occupationTitle = cleanText(profile.occupation) || cleanText(profile.designation) || null;
 
     const companyPrimary = cleanText(profile.employments?.[0]?.companyName) || null;
+    const companyLogoUrl = (() => {
+      const url = String(profile.employments?.[0]?.companyLogoUrl || '').trim();
+      if (!url || /logo\.dev/i.test(url)) return null;
+      return url;
+    })();
 
     const workLocation = formatFullLocation({
       city: profile.workCity, cityOther: profile.workCityOther,
@@ -953,6 +958,7 @@ export function ProfileViewScreen() {
       occupationPrimary,
       occupationTitle,
       companyPrimary,
+      companyLogoUrl,
       workLocation,
       incomePrimary,
       photoVisibility,
@@ -1749,6 +1755,7 @@ export function ProfileViewScreen() {
                   age={derived.age}
                   occupationTitle={derived.occupationTitle || cleanText(profile.designation)}
                   companyName={derived.companyPrimary}
+                  companyLogoUrl={derived.companyLogoUrl}
                   workLocation={derived.workLocation || null}
                   compatibilityPercent={compatibility}
                   verified={Boolean(derived?.verified)}

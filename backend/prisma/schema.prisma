@@ -673,6 +673,7 @@ model ProfileEducation {
   collegeCountry  String?
   collegeCountryOther String?
   cgpa            String?
+  passingYear     String?
   sortOrder       Int      @default(0)
 
   createdAt       DateTime @default(now())
@@ -690,6 +691,8 @@ model ProfileEmployment {
   designation   String?
   employerType  String?
   companyName   String?
+  companyDomain String?
+  companyLogoUrl String?
   companyAddress String?
   annualIncome  String?
   annualIncomeCurrency String? @default("INR")

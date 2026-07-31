@@ -60,11 +60,12 @@ export const COMPLEXION_VALUES = ['Very Fair', 'Fair', 'Wheatish', 'Olive', 'Dus
 export const BLOOD_GROUP_VALUES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
 
 export const EDUCATION_LEVEL_VALUES = [
-	'10th (SSC)', '12th (HSC)', 'Diploma',
-	"Bachelor's (Pursuing)", "Bachelor's (Completed)",
-	"Master's (Pursuing)", "Master's (Completed)",
-	'PhD (Pursuing)', 'PhD (Completed)',
-	'Professional (CA / CS / MBBS / LLB / B.Ed)', 'Other',
+	'Doctorate',
+	"Post graduate/Master's",
+	"Graduate/Bachelor's",
+	'Diploma/Certifications',
+	'Class XII',
+	'Class X or below',
 ] as const;
 
 export const EMPLOYMENT_STATUS_VALUES = ['Employed', 'Business Owner', 'Self-Employed', 'Student', 'Not Working'] as const;

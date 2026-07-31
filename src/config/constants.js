@@ -198,24 +198,47 @@ export const PARTNER_EXPECTATION_CATEGORIES = [
   },
 ];
 
-export const EDUCATION_LEVEL_OPTIONS = [
-  '10th (SSC)', '12th (HSC)', 'Diploma',
-  "Bachelor's (Pursuing)", "Bachelor's (Completed)",
-  "Master's (Pursuing)", "Master's (Completed)",
-  'PhD (Pursuing)', 'PhD (Completed)',
-  'Professional (CA / CS / MBBS / LLB / B.Ed)', 'Other',
-];
-
-export const BASIC_EDUCATION_LEVEL_OPTIONS = ['10th (SSC)', '12th (HSC)', 'Diploma'];
-
-export const DEGREE_TYPE_OPTIONS = [
-  'B.E.', 'B.Tech', 'B.Sc', 'B.Com', 'B.A.', 'BBA', 'BCA', 'B.Pharmacy',
-  'M.E.', 'M.Tech', 'M.Sc', 'M.Com', 'M.A.', 'MBA', 'MCA',
-  'MBBS', 'BDS', 'MD', 'MS (Medical)', 'LLB', 'LLM',
-  'CA', 'CS', 'CMA', 'B.Ed', 'M.Ed', 'PhD', 'Other',
-];
+export {
+  EDUCATION_LEVEL_OPTIONS,
+  BASIC_EDUCATION_LEVEL_OPTIONS,
+  DEGREE_TYPE_OPTIONS,
+  SCHOOL_STREAM_OPTIONS,
+  SCHOOL_LEVELS,
+  MAX_EDUCATIONS,
+  EDUCATION_DEGREES_BY_LEVEL,
+  EDUCATION_SPECIALIZATION_OPTIONS,
+  EDUCATION_SPECIALIZATION_MOST_SELECTED,
+  EDUCATION_MOST_SELECTED_BY_LEVEL,
+  isSchoolLevel,
+  degreesForLevel,
+  mostSelectedDegreesForLevel,
+  normalizeEducationLevel,
+  passingYearOptions,
+} from './educationOptions';
 
 export const EMPLOYMENT_STATUS_OPTIONS = ['Employed', 'Business Owner', 'Self-Employed', 'Student', 'Not Working'];
+
+export {
+  SIGNUP_EMPLOYMENT_TYPE,
+  SIGNUP_EMPLOYMENT_TYPE_OPTIONS,
+  SIGNUP_EMPLOYMENT_WORKING_TYPES,
+  SIGNUP_EMPLOYMENT_NON_WORKING_TYPES,
+  OCCUPATIONS_BY_EMPLOYMENT_TYPE,
+  LPA_SLIDER_MIN,
+  LPA_SLIDER_MAX,
+  LPA_SLIDER_STEP,
+  isWorkingEmploymentType,
+  usesCompanyLogoSearch,
+  usesCompanyFreeText,
+  asksPackage,
+  occupationsForType,
+  flatOccupationsForType,
+  mapSignupEmploymentToProfile,
+  lpaToAnnualIncome,
+  annualIncomeToLpa,
+  clampLpa,
+  formatLpaLabel,
+} from './employmentOptions';
 
 export const WORK_TYPE_OPTIONS = ['Work from Office', 'Hybrid', 'Work from Home / Remote'];
 
@@ -223,7 +246,16 @@ export const WEEKLY_OFF_OPTIONS = ['Rotating / Variable', 'No Fixed Off'];
 
 export const WEEKDAY_OPTIONS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-export const EMPLOYER_TYPE_OPTIONS = ['Private Sector', 'Government / PSU', 'MNC', 'Defence / Paramilitary', 'NGO / Non-Profit'];
+export const EMPLOYER_TYPE_OPTIONS = [
+  'Private Sector',
+  'Government / Public Sector',
+  'MNC',
+  'Defence / Paramilitary',
+  'NGO / Non-Profit',
+];
+
+/** Older stored values still valid for display / filters. */
+export const EMPLOYER_TYPE_LEGACY_VALUES = ['Government / PSU'];
 
 export const INCOME_SOURCE_OPTIONS = [
   'Rental Income',

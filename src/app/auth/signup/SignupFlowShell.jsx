@@ -102,7 +102,7 @@ const SIGNUP_BRAND_HIGHLIGHTS = [
  */
 export function getAccountScreens(profileFor, phase) {
   if (profileFor === 'Self') {
-    return ['identity', 'gender', 'dob', 'height', 'maritalStatus', 'contact', 'verify', 'password'];
+    return ['identity', 'gender', 'dob', 'height', 'maritalStatus', 'education', 'employment', 'contact', 'verify', 'password'];
   }
   if (phase === 'creator') return ['identity', 'contact', 'verify', 'password'];
   if (profileFor === 'Other') return ['contact', 'gender', 'dob'];
@@ -617,6 +617,24 @@ export function getAccountScreenCopy(screen, {
     return {
       title: "What's your marital status?",
       subtitle: 'Helps families find the right matches.',
+      footnote: '',
+      guide: null,
+    };
+  }
+
+  if (screen === 'education') {
+    return {
+      title: 'Tell us your highest qualification',
+      subtitle: 'You can add upto two more qualifications later from Edit Profile.',
+      footnote: '',
+      guide: null,
+    };
+  }
+
+  if (screen === 'employment') {
+    return {
+      title: 'Which sector do you work in?',
+      subtitle: '',
       footnote: '',
       guide: null,
     };

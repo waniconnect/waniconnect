@@ -34,6 +34,23 @@ import {
   SignupLangScreen,
 } from './SignupMobile';
 import { AccountScreenFields } from './SignupAccountFields';
+import SignupEducationFlow, {
+  EDU_STAGE,
+  emptyEducationDraft,
+  educationEntryFromDraft,
+  getEducationStageCopy,
+  nextEducationStage,
+  prevEducationStage,
+  validateEducationStage,
+} from './SignupEducationFlow';
+import SignupEmploymentFlow, {
+  EMP_STAGE,
+  emptyEmploymentDraft,
+  getEmploymentStageCopy,
+  nextEmploymentStage,
+  prevEmploymentStage,
+  validateEmploymentStage,
+} from './SignupEmploymentFlow';
 import {
   FlowScreen,
   FlowFormAlert,
@@ -60,6 +77,7 @@ import { useTurnstileCaptcha } from '../TurnstileWidget';
 import { isAllowedMobileAppDevice } from '../../utils/deviceAccess';
 import { MobileAppOnlyScreen } from '../MobileAppOnlyScreen';
 import { getSignupStageMeta } from './signupProgress';
+import { buildSignupEmploymentStep4Payload } from '../../../config/employmentOptions';
 import {
   inputCls,
   KuldeviOptions,
@@ -161,6 +179,11 @@ export function SignupScreen() {
   const [creatorSignupLang, setCreatorSignupLang] = useState('en');
   const [mobileAccountPhase, setMobileAccountPhase] = useState('creator');
   const [accountScreen, setAccountScreen] = useState(0);
+  const [educationStage, setEducationStage] = useState(EDU_STAGE.LEVEL);
+  const [educationDraft, setEducationDraft] = useState(() => emptyEducationDraft());
+  const [signupEducationEntries, setSignupEducationEntries] = useState([]);
+  const [employmentStage, setEmploymentStage] = useState(EMP_STAGE.TYPE);
+  const [employmentDraft, setEmploymentDraft] = useState(() => emptyEmploymentDraft());
   const [showAccessInfo, setShowAccessInfo] = useState(false);
   const [showAccessSummary, setShowAccessSummary] = useState(false);
   const [photos, setPhotos] = useState([]);
@@ -225,7 +248,7 @@ export function SignupScreen() {
   const [showOtherHobbyInput, setShowOtherHobbyInput] = useState(false);
 
   const [educations, setEducations] = useState(() => withUiKeys([
-    { level: '', levelOther: '', degreeType: '', degreeTypeOther: '', fieldOfStudy: '', collegeName: '', universityName: '', collegeCity: '', collegeCityOther: '', collegeState: '', collegeStateOther: '', collegeCountry: '', collegeCountryOther: '', cgpa: '' },
+    { level: '', levelOther: '', degreeType: '', degreeTypeOther: '', fieldOfStudy: '', collegeName: '', universityName: '', collegeCity: '', collegeCityOther: '', collegeState: '', collegeStateOther: '', collegeCountry: '', collegeCountryOther: '', cgpa: '', passingYear: '' },
   ]));
   const [employments, setEmployments] = useState(() => withUiKeys([
     { designation: '', employerType: '', companyName: '', companyAddress: '', annualIncome: '', annualIncomeCurrency: 'INR', workCity: '', workCityOther: '', workState: '', workStateOther: '', workCountry: '', workCountryOther: '', isCurrent: true },
@@ -526,6 +549,12 @@ export function SignupScreen() {
     if (data.profileFor === 'Self' && !String(data.maritalStatus || '').trim()) {
       return 'Please select your marital status.';
     }
+    if (data.profileFor === 'Self' && signupEducationEntries.length < 1) {
+      return 'Please add at least one education qualification.';
+    }
+    if (data.profileFor === 'Self' && !String(employmentDraft.employmentType || '').trim()) {
+      return 'Please select your employment type.';
+    }
 
     // A Self signup owns these credentials and must verify them now.
     // For creator-owned profiles, the candidate verifies independently through
@@ -765,6 +794,15 @@ export function SignupScreen() {
       if (!String(data.maritalStatus || '').trim()) {
         errors.maritalStatus = 'Please select your marital status.';
       }
+      return errors;
+    }
+
+    if (screen === 'education') {
+      // Stage-level validation runs in handleAccountNext via validateEducationStage.
+      return errors;
+    }
+
+    if (screen === 'employment') {
       return errors;
     }
 
@@ -1175,12 +1213,36 @@ export function SignupScreen() {
     try {
       // Both Self and Creator need a profileId before the biodata gate can upload.
       const profileId = await ensureAccount();
-      // Self collects height + marital early — persist before biodata / continue-later.
+      // Self collects height + marital + education + employment early — persist before biodata.
       if (f.profileFor === 'Self' && profileId) {
         const marital = String(f.maritalStatus || '').trim();
         const height = String(f.height || '').trim();
         if (marital) await updateStep2(profileId, { maritalStatus: marital });
         if (height) await updateStep3(profileId, { height });
+        const hasEducation = signupEducationEntries.length > 0;
+        const hasEmployment = Boolean(String(employmentDraft.employmentType || '').trim());
+        if (hasEducation || hasEmployment) {
+          const step4 = buildSignupEmploymentStep4Payload(
+            hasEmployment ? employmentDraft : { employmentType: '' },
+            hasEducation
+              ? {
+                educations: signupEducationEntries.slice(0, 1).map((e, i) => ({
+                  ...e,
+                  sortOrder: i,
+                })),
+              }
+              : {},
+          );
+          if (!hasEmployment) {
+            delete step4.employmentStatus;
+            delete step4.occupation;
+            delete step4.annualIncome;
+            delete step4.annualIncomeCurrency;
+            delete step4.employments;
+            delete step4.businesses;
+          }
+          await updateStep4(profileId, step4);
+        }
       }
       // Desktop: account creation only — skip biodata OCR / Aadhaar and guide to phone install.
       if (!isAllowedMobileAppDevice()) {
@@ -1307,11 +1369,10 @@ export function SignupScreen() {
   const f = formData;
 
   const EDUCATION_LEVEL_ORDER = [
-    '10th (SSC)', '12th (HSC)', 'Diploma',
-    "Bachelor's (Pursuing)", "Bachelor's (Completed)",
-    "Master's (Pursuing)", "Master's (Completed)",
-    'PhD (Pursuing)', 'PhD (Completed)',
-    'Professional (CA / CS / MBBS / LLB / B.Ed)', 'Other',
+    'Class X or below', 'Class XII', 'Diploma/Certifications',
+    "Graduate/Bachelor's",
+    "Post graduate/Master's",
+    'Doctorate',
   ];
   const setEdu = (index, field, value) => setEducations((prev) => {
     const updated = prev.map((item, i) => (i === index ? { ...item, [field]: value } : item));
@@ -1324,7 +1385,7 @@ export function SignupScreen() {
     }
     return updated;
   });
-  const addEducation = () => setEducations((prev) => [...prev, { _key: createUiKey(), level: '', levelOther: '', degreeType: '', degreeTypeOther: '', fieldOfStudy: '', collegeName: '', universityName: '', collegeCity: '', collegeCountry: '', cgpa: '' }]);
+  const addEducation = () => setEducations((prev) => (prev.length >= 3 ? prev : [...prev, { _key: createUiKey(), level: '', levelOther: '', degreeType: '', degreeTypeOther: '', fieldOfStudy: '', collegeName: '', universityName: '', collegeCity: '', collegeCountry: '', cgpa: '', passingYear: '' }]));
   const removeEducation = (index) => setEducations((prev) => prev.filter((_, i) => i !== index));
 
   const setEmp = (index, field, value) => setEmployments((prev) => prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
@@ -1741,6 +1802,56 @@ export function SignupScreen() {
   ]);
 
   const handleAccountNext = async () => {
+    if (currentAccountScreen === 'education') {
+      const stageErrors = validateEducationStage(educationStage, educationDraft);
+      if (stageErrors) {
+        applyFieldErrors(stageErrors);
+        return;
+      }
+      setFieldErrors({});
+      setSubmitError('');
+
+      const nextStage = nextEducationStage(educationStage, educationDraft);
+      if (!nextStage) {
+        const entry = educationEntryFromDraft(educationDraft);
+        setSignupEducationEntries([entry]);
+        trackSignupEvent('signup_screen_completed', {
+          screen: 'education',
+          phase: mobileAccountPhase,
+          signupType: 'self',
+        });
+        setAccountScreen((index) => index + 1);
+        return;
+      }
+
+      setEducationStage(nextStage);
+      return;
+    }
+
+    if (currentAccountScreen === 'employment') {
+      const stageErrors = validateEmploymentStage(employmentStage, employmentDraft);
+      if (stageErrors) {
+        applyFieldErrors(stageErrors);
+        return;
+      }
+      setFieldErrors({});
+      setSubmitError('');
+
+      const nextStage = nextEmploymentStage(employmentStage, employmentDraft);
+      if (!nextStage) {
+        trackSignupEvent('signup_screen_completed', {
+          screen: 'employment',
+          phase: mobileAccountPhase,
+          signupType: 'self',
+        });
+        setAccountScreen((index) => index + 1);
+        return;
+      }
+
+      setEmploymentStage(nextStage);
+      return;
+    }
+
     const errors = getAccountScreenFieldErrors(currentAccountScreen);
     if (Object.keys(errors).length > 0) {
       applyFieldErrors(errors);
@@ -1794,7 +1905,9 @@ export function SignupScreen() {
           || currentAccountScreen === 'gender'
           || currentAccountScreen === 'dob'
           || currentAccountScreen === 'height'
-          || currentAccountScreen === 'maritalStatus')
+          || currentAccountScreen === 'maritalStatus'
+          || currentAccountScreen === 'education'
+          || currentAccountScreen === 'employment')
       ) {
         const passwordIdx = accountScreens.indexOf('password');
         const verifyIdx = accountScreens.indexOf('verify');
@@ -1825,6 +1938,38 @@ export function SignupScreen() {
   };
 
   const handleAccountBack = () => {
+    if (currentAccountScreen === 'education') {
+      if (educationStage === EDU_STAGE.LEVEL) {
+        if (accountScreen > 0) {
+          setAccountScreen((index) => index - 1);
+          return;
+        }
+        setShowProfileForPrompt(true);
+        return;
+      }
+      const prev = prevEducationStage(educationStage, educationDraft);
+      if (prev) {
+        setEducationStage(prev);
+        return;
+      }
+    }
+
+    if (currentAccountScreen === 'employment') {
+      if (employmentStage === EMP_STAGE.TYPE) {
+        if (accountScreen > 0) {
+          setAccountScreen((index) => index - 1);
+          return;
+        }
+        setShowProfileForPrompt(true);
+        return;
+      }
+      const prev = prevEmploymentStage(employmentStage);
+      if (prev) {
+        setEmploymentStage(prev);
+        return;
+      }
+    }
+
     // After both codes are verified, skip the contact screen on the way back so
     // name / gender / DOB can still be fixed without invalidating OTPs.
     // Contact changes go through "Edit" on the verify screen (re-verify required).
@@ -1866,6 +2011,8 @@ export function SignupScreen() {
     step,
     mobileAccountPhase,
     accountScreen,
+    educationStage,
+    employmentStage,
   });
 
   const signupHistoryKey = showSignupLangPrompt
@@ -1874,7 +2021,11 @@ export function SignupScreen() {
       ? (profileForRelationOpen ? 'profileFor:relation' : 'profileFor:intent')
       : (step === 2
         ? 'biodata'
-        : `account:${mobileAccountPhase}:${accountScreen}`);
+        : currentAccountScreen === 'education'
+          ? `account:${mobileAccountPhase}:${accountScreen}:${educationStage}`
+          : currentAccountScreen === 'employment'
+            ? `account:${mobileAccountPhase}:${accountScreen}:emp:${employmentStage}`
+            : `account:${mobileAccountPhase}:${accountScreen}`);
 
   const applySignupHistorySnapshot = (snap) => {
     if (!snap || typeof snap !== 'object') return;
@@ -1887,6 +2038,12 @@ export function SignupScreen() {
     }
     if (typeof snap.accountScreen === 'number') {
       setAccountScreen(Math.max(0, snap.accountScreen));
+    }
+    if (typeof snap.educationStage === 'string' && snap.educationStage) {
+      setEducationStage(snap.educationStage);
+    }
+    if (typeof snap.employmentStage === 'string' && snap.employmentStage) {
+      setEmploymentStage(snap.employmentStage);
     }
   };
 
@@ -1922,6 +2079,8 @@ export function SignupScreen() {
     step,
     mobileAccountPhase,
     accountScreen,
+    educationStage,
+    employmentStage,
     navigate,
   ]);
 
@@ -1937,7 +2096,11 @@ export function SignupScreen() {
         ? (snap.profileForRelationOpen ? 'profileFor:relation' : 'profileFor:intent')
         : (snap.step === 2
           ? 'biodata'
-          : `account:${snap.mobileAccountPhase}:${snap.accountScreen}`);
+          : snap.employmentStage
+            ? `account:${snap.mobileAccountPhase}:${snap.accountScreen}:emp:${snap.employmentStage}`
+            : snap.educationStage
+              ? `account:${snap.mobileAccountPhase}:${snap.accountScreen}:${snap.educationStage}`
+              : `account:${snap.mobileAccountPhase}:${snap.accountScreen}`);
     signupHistoryKeyRef.current = nextKey;
     applySignupHistorySnapshot(snap);
   }, [location.key, navigationType]);
@@ -2163,76 +2326,106 @@ export function SignupScreen() {
     ? (accountStageMeta.eyebrow === 'Candidate details' ? 'उमेदवाराची माहिती' : 'खाते')
     : accountStageMeta.eyebrow;
 
+  const educationCopy = currentAccountScreen === 'education'
+    ? getEducationStageCopy(educationStage)
+    : null;
+  const employmentCopy = currentAccountScreen === 'employment'
+    ? getEmploymentStageCopy(employmentStage, employmentDraft)
+    : null;
+  const stageCopy = educationCopy || employmentCopy;
+
   /** Step 1 on both PWA and desktop: one focused question per screen. */
   const renderAccountFlow = () => (
     <FlowScreen
       progress={accountFlowProgress}
       stepLabel={accountStepLabel}
       titleEyebrow={accountEyebrow}
-      title={accountScreenCopy.title}
-      subtitle={accountScreenCopy.subtitle}
-      guide={accountScreenCopy.guide}
+      title={stageCopy?.title || accountScreenCopy.title}
+      subtitle={stageCopy?.subtitle ?? accountScreenCopy.subtitle}
+      guide={stageCopy ? null : accountScreenCopy.guide}
       englishInputNote={
         f.profileFor && f.profileFor !== 'Self'
           ? (COMMON_UI[signupLang]?.englishInputNote || COMMON_UI.en.englishInputNote)
           : null
       }
       nextLabel={COMMON_UI[signupLang]?.continue || 'Continue'}
-      bodyKey={`${mobileAccountPhase}-${currentAccountScreen}-${signupLang}`}
+      bodyKey={`${mobileAccountPhase}-${currentAccountScreen}-${educationStage}-${employmentStage}-${signupLang}`}
       onNext={handleAccountNext}
       nextLoading={loading}
       onBack={handleFlowBack}
     >
       {submitError ? <FlowFormAlert message={submitError} /> : null}
-      <AccountScreenFields
-        screen={currentAccountScreen}
-        phase={mobileAccountPhase}
-        f={f}
-        set={set}
-        patch={patch}
-        handleCandidateGenderChange={handleCandidateGenderChange}
-        handleCreatorRelationQuickPick={handleCreatorRelationQuickPick}
-        passwordRegex={passwordRegex}
-        showPwd={showPwd}
-        showCPwd={showCPwd}
-        setShowPwd={setShowPwd}
-        setShowCPwd={setShowCPwd}
-        email={emailBinding}
-        phone={phoneBinding}
-        fieldErrors={fieldErrors}
-        onClearFieldError={clearFieldError}
-        onFieldBlur={handleAccountFieldBlur}
-        lang={signupLang}
-        onEditContact={() => {
-          // Changing contact after OTP must re-verify — clear proofs when they leave to edit.
-          if (isCreatorPhase) {
-            setCreatorEmailVerified(false);
-            setCreatorEmailVerifiedAt(null);
-            setCreatorEmailProof('');
-            setCreatorEmailOtp('');
-            setCreatorEmailOtpSent(false);
-            resetCreatorPhoneVerification();
-          } else {
-            setCandidateEmailVerified(false);
-            setCandidateEmailVerifiedAt(null);
-            setCandidateEmailProof('');
-            setCandidateEmailOtp('');
-            setCandidateEmailOtpSent(false);
-            resetCandidatePhoneVerification();
-          }
-          setAccountScreen(accountScreens.indexOf('contact'));
-        }}
-        whatsappSendError={whatsappSendError}
-        onRetryWhatsApp={() => {
-          setWhatsappSendError('');
-          if (isCreatorPhase) handleCreatorPhoneOtpSend();
-          else handleCandidatePhoneOtpSend();
-        }}
-        onChangeWhatsAppNumber={() => {
-          setWhatsappSendError('');
-          setAccountScreen(accountScreens.indexOf('contact'));
-        }}
-      />
+      {currentAccountScreen === 'education' ? (
+        <SignupEducationFlow
+          stage={educationStage}
+          draft={educationDraft}
+          fieldErrors={fieldErrors}
+          onDraftChange={(next) => {
+            setEducationDraft(next);
+            setFieldErrors({});
+          }}
+        />
+      ) : currentAccountScreen === 'employment' ? (
+        <SignupEmploymentFlow
+          stage={employmentStage}
+          draft={employmentDraft}
+          fieldErrors={fieldErrors}
+          onDraftChange={(next) => {
+            setEmploymentDraft(next);
+            setFieldErrors({});
+          }}
+        />
+      ) : (
+        <AccountScreenFields
+          screen={currentAccountScreen}
+          phase={mobileAccountPhase}
+          f={f}
+          set={set}
+          patch={patch}
+          handleCandidateGenderChange={handleCandidateGenderChange}
+          handleCreatorRelationQuickPick={handleCreatorRelationQuickPick}
+          passwordRegex={passwordRegex}
+          showPwd={showPwd}
+          showCPwd={showCPwd}
+          setShowPwd={setShowPwd}
+          setShowCPwd={setShowCPwd}
+          email={emailBinding}
+          phone={phoneBinding}
+          fieldErrors={fieldErrors}
+          onClearFieldError={clearFieldError}
+          onFieldBlur={handleAccountFieldBlur}
+          lang={signupLang}
+          onEditContact={() => {
+            // Changing contact after OTP must re-verify — clear proofs when they leave to edit.
+            if (isCreatorPhase) {
+              setCreatorEmailVerified(false);
+              setCreatorEmailVerifiedAt(null);
+              setCreatorEmailProof('');
+              setCreatorEmailOtp('');
+              setCreatorEmailOtpSent(false);
+              resetCreatorPhoneVerification();
+            } else {
+              setCandidateEmailVerified(false);
+              setCandidateEmailVerifiedAt(null);
+              setCandidateEmailProof('');
+              setCandidateEmailOtp('');
+              setCandidateEmailOtpSent(false);
+              resetCandidatePhoneVerification();
+            }
+            setAccountScreen(accountScreens.indexOf('contact'));
+          }}
+          whatsappSendError={whatsappSendError}
+          onRetryWhatsApp={() => {
+            setWhatsappSendError('');
+            if (isCreatorPhase) handleCreatorPhoneOtpSend();
+            else handleCandidatePhoneOtpSend();
+          }}
+          onChangeWhatsAppNumber={() => {
+            setWhatsappSendError('');
+            setAccountScreen(accountScreens.indexOf('contact'));
+          }}
+        />
+      )}
       {captcha.enabled
         && (currentAccountScreen === 'contact' || currentAccountScreen === 'verify')
         && captcha.widget}

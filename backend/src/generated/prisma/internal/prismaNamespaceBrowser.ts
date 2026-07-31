@@ -440,6 +440,7 @@ export const ProfileEducationScalarFieldEnum = {
   collegeCountry: 'collegeCountry',
   collegeCountryOther: 'collegeCountryOther',
   cgpa: 'cgpa',
+  passingYear: 'passingYear',
   sortOrder: 'sortOrder',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -454,6 +455,8 @@ export const ProfileEmploymentScalarFieldEnum = {
   designation: 'designation',
   employerType: 'employerType',
   companyName: 'companyName',
+  companyDomain: 'companyDomain',
+  companyLogoUrl: 'companyLogoUrl',
   companyAddress: 'companyAddress',
   annualIncome: 'annualIncome',
   annualIncomeCurrency: 'annualIncomeCurrency',

@@ -27,6 +27,12 @@ import {
   COMMUNITY_OPTIONS,
   EDUCATION_LEVEL_OPTIONS,
   DEGREE_TYPE_OPTIONS,
+  BASIC_EDUCATION_LEVEL_OPTIONS,
+  SCHOOL_STREAM_OPTIONS,
+  MAX_EDUCATIONS,
+  degreesForLevel,
+  isSchoolLevel,
+  passingYearOptions,
   EMPLOYMENT_STATUS_OPTIONS,
   WORK_TYPE_OPTIONS,
   EMPLOYER_TYPE_OPTIONS,
@@ -40,6 +46,7 @@ import { BirthPlaceAutocomplete } from '../components/BirthPlaceAutocomplete';
 import { BirthTimeInput } from '../components/BirthTimeInput';
 import { IncomeInput } from '../components/IncomeInput';
 import { StoredPhoneInput } from '../components/PhoneInput';
+import CompanyAutocomplete from '../components/CompanyAutocomplete';
 import { DeceasedToggle, setDeceasedWithLateTitle } from '../components/DeceasedToggle';
 import { assignLocationPayload, emptyLocationFields } from '../utils/locationData';
 import {
@@ -942,10 +949,23 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
       <div>
         <div className="flex items-center justify-between mb-3">
           <p className="text-sm font-semibold text-[#4A0D1C] dark:text-foreground">Education history</p>
-          <button type="button" onClick={() => setEducations((p) => [...p, { ...EMPTY_EDUCATION }])} className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-2 rounded-xl transition-colors"><Plus className="w-4 h-4" /> Add</button>
+          <button
+            type="button"
+            disabled={educations.length >= MAX_EDUCATIONS}
+            onClick={() => setEducations((p) => (p.length >= MAX_EDUCATIONS ? p : [...p, { ...EMPTY_EDUCATION }]))}
+            className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-2 rounded-xl transition-colors disabled:opacity-40 disabled:pointer-events-none"
+          >
+            <Plus className="w-4 h-4" /> Add
+          </button>
         </div>
         <div className="space-y-2">
-          {educations.map((edu, idx) => (
+          {educations.map((edu, idx) => {
+            const school = isSchoolLevel(edu.level);
+            const degreeOpts = degreesForLevel(edu.level);
+            const degreeValues = degreeOpts.length
+              ? degreeOpts.map((d) => d.value)
+              : DEGREE_TYPE_OPTIONS;
+            return (
             <CollapsibleFormSection
               key={idx}
               title={`Education ${idx + 1}`}
@@ -962,36 +982,66 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
               <div className="space-y-4">
                 <div>
                   <Label>Qualification Level</Label>
-                  <Select value={edu.level} onValueChange={(v) => setEdu(idx, 'level', v)}>
+                  <Select value={edu.level} onValueChange={(v) => {
+                    setEducations((p) => p.map((x, j) => (j === idx ? {
+                      ...x,
+                      level: v,
+                      degreeType: '',
+                      degreeTypeOther: '',
+                      fieldOfStudy: isSchoolLevel(v) ? '' : x.fieldOfStudy,
+                    } : x)));
+                  }}>
                     <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select level" /></SelectTrigger>
                     <SelectContent>{EDUCATION_LEVEL_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
                   </Select>
-                  {edu.level === 'Other' && <input type="text" value={edu.levelOther} onChange={(e) => setEdu(idx, 'levelOther', e.target.value)} placeholder="Enter your qualification" className={`${inputCls} mt-2`} />}
                 </div>
-                {edu.level && !['10th (SSC)','12th (HSC)','Diploma'].includes(edu.level) && (
+                {edu.level && school && (
+                  <div>
+                    <Label>Stream</Label>
+                    <Select value={edu.fieldOfStudy} onValueChange={(v) => setEdu(idx, 'fieldOfStudy', v)}>
+                      <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Science / Commerce / Arts" /></SelectTrigger>
+                      <SelectContent>{SCHOOL_STREAM_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                )}
+                {edu.level && !BASIC_EDUCATION_LEVEL_OPTIONS.includes(edu.level) && (
                   <div className="space-y-4">
                     <div>
                       <Label>Degree Name</Label>
                       <Select value={edu.degreeType} onValueChange={(v) => setEdu(idx, 'degreeType', v)}>
-                        <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="e.g. B.E., B.Tech" /></SelectTrigger>
-                        <SelectContent>{DEGREE_TYPE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+                        <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="e.g. B.E./B.Tech" /></SelectTrigger>
+                        <SelectContent>{degreeValues.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
                       </Select>
                       {edu.degreeType === 'Other' && <input type="text" value={edu.degreeTypeOther} onChange={(e) => setEdu(idx, 'degreeTypeOther', e.target.value)} placeholder="Enter degree name" className={`${inputCls} mt-2`} />}
                     </div>
                     <div><Label>Field / Specialisation</Label><input type="text" value={edu.fieldOfStudy} onChange={(e) => setEdu(idx, 'fieldOfStudy', e.target.value)} placeholder="e.g. Computer Science" className={inputCls} /></div>
                   </div>
                 )}
-                <div><Label>College / Institute</Label><input type="text" value={edu.collegeName} onChange={(e) => setEdu(idx, 'collegeName', e.target.value)} placeholder="e.g. COEP" className={inputCls} /></div>
-                <div><Label>University / Board</Label><input type="text" value={edu.universityName} onChange={(e) => setEdu(idx, 'universityName', e.target.value)} placeholder="e.g. Pune University" className={inputCls} /></div>
+                <div><Label>{school ? 'School name' : 'College / Institute'}</Label><input type="text" value={edu.collegeName} onChange={(e) => setEdu(idx, 'collegeName', e.target.value)} placeholder={school ? 'e.g. Fergusson College' : 'e.g. COEP'} className={inputCls} /></div>
+                {!school ? (
+                  <div><Label>University / Board</Label><input type="text" value={edu.universityName} onChange={(e) => setEdu(idx, 'universityName', e.target.value)} placeholder="e.g. Pune University" className={inputCls} /></div>
+                ) : null}
+                {!school ? (
+                  <div>
+                    <Label>College Location</Label>
+                    <LocationSelect prefix="college" values={edu} onChange={(field, value) => setEdu(idx, field, value)} />
+                  </div>
+                ) : null}
                 <div>
-                  <Label>College Location</Label>
-                  <LocationSelect prefix="college" values={edu} onChange={(field, value) => setEdu(idx, field, value)} />
+                  <Label>Passing year</Label>
+                  <Select value={edu.passingYear || ''} onValueChange={(v) => setEdu(idx, 'passingYear', v)}>
+                    <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select year" /></SelectTrigger>
+                    <SelectContent>{passingYearOptions().map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
+                  </Select>
                 </div>
-                <div><Label>Percentage / CGPA</Label><input type="text" value={edu.cgpa} onChange={(e) => setEdu(idx, 'cgpa', e.target.value)} placeholder="e.g. 8.4 CGPA" className={inputCls} /></div>
+                {!school ? (
+                  <div><Label>Percentage / CGPA</Label><input type="text" value={edu.cgpa} onChange={(e) => setEdu(idx, 'cgpa', e.target.value)} placeholder="e.g. 8.4 CGPA" className={inputCls} /></div>
+                ) : null}
               </div>
               </div>
             </CollapsibleFormSection>
-          ))}
+            );
+          })}
         </div>
       </div>
       )}
@@ -1060,8 +1110,38 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
                 </div>
                 <div className="space-y-4">
                   <div><Label>Designation</Label><input type="text" value={emp.designation} onChange={(e) => setEmp(idx, 'designation', e.target.value)} placeholder="e.g. Software Engineer" className={inputCls} /></div>
-                  <div><Label>Employer Type</Label><Select value={emp.employerType} onValueChange={(v) => setEmp(idx, 'employerType', v)}><SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select type" /></SelectTrigger><SelectContent>{EMPLOYER_TYPE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select></div>
-                  <div><Label>Company Name</Label><input type="text" value={emp.companyName} onChange={(e) => setEmp(idx, 'companyName', e.target.value)} placeholder="e.g. Amazon" className={inputCls} /></div>
+                  <div><Label>Employer Type</Label><Select value={emp.employerType} onValueChange={(v) => {
+                    setEmployments((p) => p.map((x, j) => {
+                      if (j !== idx) return x;
+                      const next = { ...x, employerType: v };
+                      if (v !== 'Private Sector' && v !== 'MNC') {
+                        next.companyDomain = '';
+                        next.companyLogoUrl = '';
+                      }
+                      return next;
+                    }));
+                  }}><SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select type" /></SelectTrigger><SelectContent>{EMPLOYER_TYPE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent></Select></div>
+                  <div>
+                    <Label>Company Name</Label>
+                    {emp.employerType === 'Private Sector' || emp.employerType === 'MNC' ? (
+                      <CompanyAutocomplete
+                        value={emp.companyName || ''}
+                        domain={emp.companyDomain || ''}
+                        logoUrl={emp.companyLogoUrl || ''}
+                        placeholder="Type to search your company"
+                        onChange={(name, meta) => {
+                          setEmployments((p) => p.map((x, j) => (j === idx ? {
+                            ...x,
+                            companyName: name,
+                            companyDomain: meta?.domain || '',
+                            companyLogoUrl: meta?.logoUrl || '',
+                          } : x)));
+                        }}
+                      />
+                    ) : (
+                      <input type="text" value={emp.companyName} onChange={(e) => setEmp(idx, 'companyName', e.target.value)} placeholder="e.g. Amazon" className={inputCls} />
+                    )}
+                  </div>
                   <div><Label>Company Address</Label><input type="text" value={emp.companyAddress} onChange={(e) => setEmp(idx, 'companyAddress', e.target.value)} placeholder="e.g. Electronic City" className={inputCls} /></div>
                   <IncomeInput label="Annual Income" amount={emp.annualIncome} currency={emp.annualIncomeCurrency || 'INR'} onAmountChange={(v) => setEmp(idx, 'annualIncome', v)} onCurrencyChange={(v) => setEmp(idx, 'annualIncomeCurrency', v)} />
                   <div className="col-span-2">
@@ -2193,7 +2273,7 @@ export function EditProfileScreen() {
         };
         assignLocationPayload(step4Payload, 'work', f);
         assignLocationPayload(step4Payload, 'current', f);
-        const filledEdu = educations.filter((e) => e.level);
+        const filledEdu = educations.filter((e) => e.level).slice(0, 3);
         step4Payload.educations = filledEdu.map((e, i) => ({ ...e, sortOrder: i }));
         if (f.employmentStatus === 'Employed') {
           const filledEmp = employments.filter((e) => e.designation || e.companyName);

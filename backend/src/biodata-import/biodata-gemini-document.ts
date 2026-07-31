@@ -655,21 +655,25 @@ function splitEducationText(raw: string): {
   let degree = degreeMatch?.[1]?.replace(/\s+/g, '') || undefined;
   if (degree) {
     degree = degree
-      .replace(/^b\.?e\.?$/i, 'B.E.')
-      .replace(/^b\.?tech\.?$/i, 'B.Tech')
-      .replace(/^b\.?sc\.?$/i, 'B.Sc')
+      .replace(/^b\.?e\.?$/i, 'B.E./B.Tech')
+      .replace(/^b\.?tech\.?$/i, 'B.E./B.Tech')
+      .replace(/^b\.?sc\.?$/i, 'B.Sc.')
       .replace(/^b\.?com\.?$/i, 'B.Com')
       .replace(/^b\.?a\.?$/i, 'B.A.')
-      .replace(/^m\.?e\.?$/i, 'M.E.')
-      .replace(/^m\.?tech\.?$/i, 'M.Tech')
-      .replace(/^m\.?sc\.?$/i, 'M.Sc')
+      .replace(/^m\.?e\.?$/i, 'M.E./M.Tech')
+      .replace(/^m\.?tech\.?$/i, 'M.E./M.Tech')
+      .replace(/^m\.?sc\.?$/i, 'M.Sc.')
       .replace(/^m\.?com\.?$/i, 'M.Com')
       .replace(/^m\.?a\.?$/i, 'M.A.')
-      .replace(/^b\.?pharm(?:acy)?$/i, 'B.Pharmacy')
+      .replace(/^mba$/i, 'MBA/PGDM')
+      .replace(/^b\.?pharm(?:acy)?$/i, 'B.Pharma')
       .replace(/^b\.?ed\.?$/i, 'B.Ed')
       .replace(/^m\.?ed\.?$/i, 'M.Ed')
+      .replace(/^llb$/i, 'LL.B.')
+      .replace(/^llm$/i, 'LL.M.')
       .replace(/^phd$/i, 'PhD')
-      .replace(/^ms$/i, 'MS (Medical)');
+      .replace(/^md$/i, 'M.D.')
+      .replace(/^ms$/i, 'MS');
   }
 
   let remainder = degreeMatch
@@ -765,39 +769,42 @@ type ParsedEducationEntry = {
 /** Maps a degree/qualification token to its Edit Profile level + a seniority rank (higher = later). */
 function educationLevelInfo(token: string): { level: string; rank: number } {
   const k = token.replace(/[^a-z0-9]/gi, '').toLowerCase();
-  if (k === 'phd') return { level: 'PhD (Completed)', rank: 6 };
-  if (['mba', 'mca', 'me', 'mtech', 'msc', 'mcom', 'ma', 'med', 'llm', 'md', 'ms', 'msmedical'].includes(k)) {
-    return { level: "Master's (Completed)", rank: 5 };
+  if (k === 'phd' || ['dlitt', 'dsc', 'lld', 'dba', 'edd', 'pharmd', 'fpm'].includes(k)) {
+    return { level: 'Doctorate', rank: 6 };
   }
-  if (['ca', 'cs', 'cma', 'acca', 'cfa', 'mbbs', 'bds', 'llb', 'bed'].includes(k)) {
-    return { level: 'Professional (CA / CS / MBBS / LLB / B.Ed)', rank: 4 };
+  if (
+    k.startsWith('mba')
+    || k.startsWith('pgdm')
+    || ['mca', 'me', 'mtech', 'memtech', 'msc', 'mcom', 'ma', 'med', 'llm', 'md', 'ms', 'msmedical', 'ca', 'cs', 'cma', 'cfa'].includes(k)
+  ) {
+    return { level: "Post graduate/Master's", rank: 5 };
   }
-  if (['be', 'btech', 'bsc', 'bcom', 'ba', 'bba', 'bca', 'bpharmacy', 'bpharm'].includes(k)) {
-    return { level: "Bachelor's (Completed)", rank: 3 };
+  if (
+    k.startsWith('be')
+    || k.startsWith('btech')
+    || ['bebtech', 'bsc', 'bcom', 'ba', 'bba', 'bca', 'bpharmacy', 'bpharm', 'mbbs', 'bds', 'llb', 'bed'].includes(k)
+  ) {
+    return { level: "Graduate/Bachelor's", rank: 3 };
   }
-  if (k.includes('diploma') || /^d[a-z]{1,4}$/.test(k)) return { level: 'Diploma', rank: 2 };
-  if (k.includes('12') || k === 'hsc') return { level: '12th (HSC)', rank: 1 };
-  if (k.includes('10') || k === 'ssc') return { level: '10th (SSC)', rank: 0 };
+  if (k.includes('diploma') || /^d[a-z]{1,4}$/.test(k) || k === 'iti') {
+    return { level: 'Diploma/Certifications', rank: 2 };
+  }
+  if (k.includes('12') || k === 'hsc') return { level: 'Class XII', rank: 1 };
+  if (k.includes('10') || k === 'ssc') return { level: 'Class X or below', rank: 0 };
   return { level: '', rank: -1 };
 }
 
 const KNOWN_DEGREE_OPTIONS = new Set([
-  'B.E.', 'B.Tech', 'B.Sc', 'B.Com', 'B.A.', 'BBA', 'BCA', 'B.Pharmacy', 'M.E.', 'M.Tech',
-  'M.Sc', 'M.Com', 'M.A.', 'MBA', 'MCA', 'MBBS', 'BDS', 'MD', 'MS (Medical)',
-  'LLB', 'LLM', 'CA', 'CS', 'CMA', 'B.Ed', 'M.Ed', 'PhD',
+  'B.E./B.Tech', 'B.E.', 'B.Tech', 'B.Com', 'B.A.', 'B.Sc.', 'B.Sc', 'BBA', 'BCA', 'B.Ed', 'B.Arch',
+  'B.Pharma', 'B.Pharmacy', 'M.E./M.Tech', 'M.E.', 'M.Tech', 'M.Sc.', 'M.Sc', 'M.Com', 'M.A.',
+  'MBA/PGDM', 'MBA', 'MCA', 'MBBS', 'BDS', 'M.D.', 'MD', 'MS', 'MS (Medical)',
+  'LL.B.', 'LLB', 'LL.M.', 'LLM', 'CA', 'CS', 'CMA', 'PhD', 'Other',
 ]);
-
-function pursuingLevel(level: string): string {
-  if (level === "Bachelor's (Completed)") return "Bachelor's (Pursuing)";
-  if (level === "Master's (Completed)") return "Master's (Pursuing)";
-  if (level === 'PhD (Completed)') return 'PhD (Pursuing)';
-  return level;
-}
 
 /**
  * Split a full education line into one record per qualification, ordered latest-first.
  * "B.COM, D.T.L, MBA, Finance (Mumbai), ACCA Appearing" =>
- *   MBA (Finance, Mumbai) · ACCA (Pursuing) · B.Com · D.T.L
+ *   MBA (Finance, Mumbai) · ACCA · B.Com · D.T.L
  */
 export function splitEducationEntries(raw: string): ParsedEducationEntry[] {
   const text = dedupeParentheticalText(raw).replace(/\s+/g, ' ').trim();
@@ -953,8 +960,7 @@ function proposalsFromPersonal(personal: GeminiPersonalFacts): ExtractedProposal
       output.push(proposal(`${prefix}.collegeName`, entry.college, src(entry.college), 0.85));
     }
     if (entry.level) {
-      const level = entry.pursuing ? pursuingLevel(entry.level) : entry.level;
-      output.push(proposal(`${prefix}.level`, level, src(entry.level), 0.85));
+      output.push(proposal(`${prefix}.level`, entry.level, src(entry.level), 0.85));
     }
   });
 

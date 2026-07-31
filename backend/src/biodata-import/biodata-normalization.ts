@@ -23,21 +23,35 @@ const DEVANAGARI_DIGITS: Record<string, string> = {
 };
 
 const OPTION_ALIASES: Record<string, string> = {
-  bachelor: "Bachelor's (Completed)",
-  bachelors: "Bachelor's (Completed)",
-  graduate: "Bachelor's (Completed)",
-  master: "Master's (Completed)",
-  masters: "Master's (Completed)",
-  postgraduate: "Master's (Completed)",
-  bpharmacy: 'B.Pharmacy',
-  bpharm: 'B.Pharmacy',
-  ssc: '10th (SSC)',
-  tenth: '10th (SSC)',
-  hsc: '12th (HSC)',
-  twelfth: '12th (HSC)',
+  bachelor: "Graduate/Bachelor's",
+  bachelors: "Graduate/Bachelor's",
+  graduate: "Graduate/Bachelor's",
+  master: "Post graduate/Master's",
+  masters: "Post graduate/Master's",
+  postgraduate: "Post graduate/Master's",
+  doctorate: 'Doctorate',
+  phd: 'Doctorate',
+  bpharmacy: 'B.Pharma',
+  bpharm: 'B.Pharma',
+  ssc: 'Class X or below',
+  tenth: 'Class X or below',
+  hsc: 'Class XII',
+  twelfth: 'Class XII',
+  diploma: 'Diploma/Certifications',
+  be: 'B.E./B.Tech',
+  btech: 'B.E./B.Tech',
+  mba: 'MBA/PGDM',
+  me: 'M.E./M.Tech',
+  mtech: 'M.E./M.Tech',
+  bsc: 'B.Sc.',
+  msc: 'M.Sc.',
+  llb: 'LL.B.',
+  llm: 'LL.M.',
   private: 'Private Sector',
-  government: 'Government / PSU',
-  govt: 'Government / PSU',
+  government: 'Government / Public Sector',
+  govt: 'Government / Public Sector',
+  governmentpsu: 'Government / PSU',
+  psu: 'Government / PSU',
   remote: 'Work from Home / Remote',
   wfh: 'Work from Home / Remote',
   agriculturalincome: 'Agricultural Income',
@@ -94,13 +108,15 @@ function normalizeTime(value: string): string | null {
   let hours = Number(match[1]);
   const minutes = Number(match[2]);
   if (hours > 23 || minutes > 59) return null;
-  const meridiem = match[3]?.toUpperCase();
-  if (meridiem) {
+  const meridiemIn = match[3]?.toUpperCase();
+  if (meridiemIn) {
     if (hours < 1 || hours > 12) return null;
-    if (hours === 12) hours = 0;
-    if (meridiem === 'PM') hours += 12;
+    // Keep AM/PM shape expected by Profile birthTime.
+    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')} ${meridiemIn}`;
   }
-  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+  const mer = hours >= 12 ? 'PM' : 'AM';
+  const hour12 = hours % 12 || 12;
+  return `${String(hour12).padStart(2, '0')}:${String(minutes).padStart(2, '0')} ${mer}`;
 }
 
 function normalizeIncome(value: string): string | null {
@@ -141,16 +157,20 @@ function normalizeHeight(value: string, options: readonly string[]): string | nu
 
 function inferEducationLevel(degree: string): string | null {
   const normalized = key(degree);
-  if (['phd'].includes(normalized)) return 'PhD (Completed)';
-  if (['mbbs', 'bds', 'md', 'msmedical', 'llb', 'llm', 'ca', 'cs', 'cma', 'bed', 'med'].includes(normalized)) {
-    return 'Professional (CA / CS / MBBS / LLB / B.Ed)';
+  if (['phd', 'dlitt', 'dsc', 'lld', 'dba', 'edd', 'pharmd', 'fpm'].includes(normalized)) {
+    return 'Doctorate';
   }
-  if (normalized.startsWith('m') || ['mba', 'mca'].includes(normalized)) return "Master's (Completed)";
+  if (normalized.startsWith('m') || ['mba', 'mca', 'ca', 'cs', 'cma', 'cfa', 'llm'].includes(normalized)) {
+    return "Post graduate/Master's";
+  }
   if (
     normalized.startsWith('b')
-    || ['be', 'btech', 'bpharmacy', 'bpharm', 'diploma'].includes(normalized)
+    || ['be', 'btech', 'bpharmacy', 'bpharm', 'mbbs', 'bds', 'llb', 'bed'].includes(normalized)
   ) {
-    return "Bachelor's (Completed)";
+    return "Graduate/Bachelor's";
+  }
+  if (normalized.includes('diploma') || normalized.includes('iti')) {
+    return 'Diploma/Certifications';
   }
   return null;
 }

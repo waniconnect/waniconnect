@@ -1,3 +1,8 @@
+import {
+  EDUCATION_LEVEL_OPTIONS,
+  DEGREE_TYPE_OPTIONS,
+} from './education-options';
+
 export const BIODATA_OPTION_SETS = {
   community: ['Ladshakhiya Wani'],
   maritalStatus: ['Never Married', 'Divorced', 'Widowed', 'Separated', 'Nominal Divorce'],
@@ -66,22 +71,21 @@ export const BIODATA_OPTION_SETS = {
     'Family-Oriented', 'Career-Oriented', 'Caring & Supportive', 'Spiritual',
     'Open-Minded', 'Other',
   ],
-  educationLevel: [
-    '10th (SSC)', '12th (HSC)', 'Diploma', "Bachelor's (Pursuing)",
-    "Bachelor's (Completed)", "Master's (Pursuing)", "Master's (Completed)",
-    'PhD (Pursuing)', 'PhD (Completed)',
-    'Professional (CA / CS / MBBS / LLB / B.Ed)', 'Other',
-  ],
-  degreeType: [
-    'B.E.', 'B.Tech', 'B.Sc', 'B.Com', 'B.A.', 'BBA', 'BCA', 'B.Pharmacy', 'M.E.', 'M.Tech',
-    'M.Sc', 'M.Com', 'M.A.', 'MBA', 'MCA', 'MBBS', 'BDS', 'MD', 'MS (Medical)',
-    'LLB', 'LLM', 'CA', 'CS', 'CMA', 'B.Ed', 'M.Ed', 'PhD', 'Other',
-  ],
+  educationLevel: [...EDUCATION_LEVEL_OPTIONS],
+  degreeType: [...DEGREE_TYPE_OPTIONS],
+  schoolStream: ['Science', 'Commerce', 'Arts', 'Other'],
   employmentStatus: ['Employed', 'Business Owner', 'Self-Employed', 'Student', 'Not Working'],
   workType: ['Work from Office', 'Hybrid', 'Work from Home / Remote'],
   leaveDays: ['Rotating / Variable', 'No Fixed Off', 'Custom'],
   weekday: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-  employerType: ['Private Sector', 'Government / PSU', 'MNC', 'Defence / Paramilitary', 'NGO / Non-Profit'],
+  employerType: [
+    'Private Sector',
+    'Government / Public Sector',
+    'Government / PSU',
+    'MNC',
+    'Defence / Paramilitary',
+    'NGO / Non-Profit',
+  ],
   businessType: [
     'Trading / Retail', 'Manufacturing', 'Services', 'Technology / IT',
     'Food & Restaurant', 'Real Estate', 'Healthcare', 'Education',

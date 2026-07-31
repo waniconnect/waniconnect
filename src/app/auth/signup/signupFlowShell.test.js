@@ -11,9 +11,9 @@ import {
 } from './SignupFlowShell';
 
 describe('getAccountScreens', () => {
-  it('gives Self name → gender → birthday → height → marital → contact → codes → password', () => {
+  it('gives Self name → gender → birthday → height → marital → education → employment → contact → codes → password', () => {
     expect(getAccountScreens('Self', 'creator')).toEqual([
-      'identity', 'gender', 'dob', 'height', 'maritalStatus', 'contact', 'verify', 'password',
+      'identity', 'gender', 'dob', 'height', 'maritalStatus', 'education', 'employment', 'contact', 'verify', 'password',
     ]);
   });
 
@@ -250,11 +250,17 @@ describe('getAccountScreenCopy', () => {
       .toBe('What is your height?');
     expect(getAccountScreenCopy('maritalStatus', { profileFor: 'Self', phase: 'creator' }).title)
       .toBe("What's your marital status?");
+    expect(getAccountScreenCopy('education', { profileFor: 'Self', phase: 'creator' }).title)
+      .toMatch(/qualification/i);
+    expect(getAccountScreenCopy('employment', { profileFor: 'Self', phase: 'creator' }).title)
+      .toMatch(/sector/i);
   });
 
   it('keeps creator candidate screens without height or marital status', () => {
     expect(getAccountScreens('Son', 'creator')).not.toContain('height');
     expect(getAccountScreens('Son', 'candidate')).not.toContain('maritalStatus');
+    expect(getAccountScreens('Son', 'creator')).not.toContain('education');
+    expect(getAccountScreens('Son', 'creator')).not.toContain('employment');
   });
 
   it('always returns a title for an unknown screen rather than throwing', () => {

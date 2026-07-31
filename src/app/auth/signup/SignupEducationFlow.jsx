@@ -1,0 +1,369 @@
+import { useMemo, useState } from 'react';
+import {
+  EDUCATION_LEVEL_OPTIONS,
+  EDUCATION_SPECIALIZATION_OPTIONS,
+  EDUCATION_SPECIALIZATION_MOST_SELECTED,
+  SCHOOL_STREAM_OPTIONS,
+  degreesForLevel,
+  isSchoolLevel,
+  mostSelectedDegreesForLevel,
+} from '../../../config/educationOptions';
+import { FlowField, flowInputCls, flowInputErrorCls } from './SignupFlowShell';
+
+export const EDU_STAGE = {
+  LEVEL: 'level',
+  DEGREE: 'degree',
+  SPECIALIZATION: 'specialization',
+  STREAM: 'stream',
+};
+
+export function emptyEducationDraft() {
+  return {
+    level: '',
+    degreeType: '',
+    degreeTypeOther: '',
+    fieldOfStudy: '',
+    fieldOfStudyOther: '',
+  };
+}
+
+export function educationEntryFromDraft(draft) {
+  const school = isSchoolLevel(draft.level);
+  const field = draft.fieldOfStudy === 'Other'
+    ? (draft.fieldOfStudyOther || 'Other')
+    : draft.fieldOfStudy;
+  const degree = draft.degreeType === 'Other'
+    ? (draft.degreeTypeOther || 'Other')
+    : draft.degreeType;
+  return {
+    level: draft.level,
+    degreeType: school ? '' : degree,
+    degreeTypeOther: !school && draft.degreeType === 'Other' ? (draft.degreeTypeOther || '') : '',
+    fieldOfStudy: field || '',
+  };
+}
+
+export function formatEducationEntry(entry) {
+  if (!entry?.level) return '';
+  const parts = [entry.level];
+  if (entry.degreeType) {
+    const deg = entry.degreeType === 'Other' && entry.degreeTypeOther
+      ? entry.degreeTypeOther
+      : entry.degreeType;
+    if (entry.fieldOfStudy) parts.push(`${deg} (${entry.fieldOfStudy})`);
+    else parts.push(deg);
+  } else if (entry.fieldOfStudy) {
+    parts.push(entry.fieldOfStudy);
+  }
+  return parts.join(' · ');
+}
+
+/** Next stage, or null when the single signup education entry is complete. */
+export function nextEducationStage(stage, draft) {
+  const school = isSchoolLevel(draft?.level);
+  switch (stage) {
+    case EDU_STAGE.LEVEL:
+      return school ? EDU_STAGE.STREAM : EDU_STAGE.DEGREE;
+    case EDU_STAGE.DEGREE:
+      return EDU_STAGE.SPECIALIZATION;
+    case EDU_STAGE.SPECIALIZATION:
+    case EDU_STAGE.STREAM:
+      return null;
+    default:
+      return null;
+  }
+}
+
+export function prevEducationStage(stage, draft) {
+  switch (stage) {
+    case EDU_STAGE.DEGREE:
+    case EDU_STAGE.STREAM:
+      return EDU_STAGE.LEVEL;
+    case EDU_STAGE.SPECIALIZATION:
+      return EDU_STAGE.DEGREE;
+    default:
+      return null;
+  }
+}
+
+export function getEducationStageCopy(stage) {
+  switch (stage) {
+    case EDU_STAGE.LEVEL:
+      return {
+        title: 'Tell us your highest qualification',
+        subtitle: 'You can add upto 2 more qualifications later from Edit Profile.',
+      };
+    case EDU_STAGE.DEGREE:
+      return { title: 'Select your degree', subtitle: '' };
+    case EDU_STAGE.SPECIALIZATION:
+      return { title: 'Select your specialization', subtitle: 'Branch or field of study.' };
+    case EDU_STAGE.STREAM:
+      return { title: 'Which stream?', subtitle: '' };
+    default:
+      return { title: 'Education', subtitle: '' };
+  }
+}
+
+export function validateEducationStage(stage, draft) {
+  switch (stage) {
+    case EDU_STAGE.LEVEL:
+      if (!draft.level) return { level: 'Please select your highest qualification.' };
+      return null;
+    case EDU_STAGE.DEGREE:
+      if (!draft.degreeType) return { degreeType: 'Please select a degree.' };
+      if (draft.degreeType === 'Other' && !String(draft.degreeTypeOther || '').trim()) {
+        return { degreeTypeOther: 'Please enter your degree.' };
+      }
+      return null;
+    case EDU_STAGE.SPECIALIZATION:
+      if (!draft.fieldOfStudy) return { fieldOfStudy: 'Please select a specialization.' };
+      if (draft.fieldOfStudy === 'Other' && !String(draft.fieldOfStudyOther || '').trim()) {
+        return { fieldOfStudyOther: 'Please enter your specialization.' };
+      }
+      return null;
+    case EDU_STAGE.STREAM:
+      if (!draft.fieldOfStudy) return { fieldOfStudy: 'Please select a stream.' };
+      if (draft.fieldOfStudy === 'Other' && !String(draft.fieldOfStudyOther || '').trim()) {
+        return { fieldOfStudyOther: 'Please enter your stream.' };
+      }
+      return null;
+    default:
+      return null;
+  }
+}
+
+function EducationPill({ label, selected, onSelect }) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={onSelect}
+      className={`inline-flex items-center justify-center px-4 py-2.5 rounded-full border text-[15px] font-medium transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] focus-visible:ring-offset-2 ${
+        selected
+          ? 'border-[#6B1428] bg-[#6B1428]/10 text-[#6B1428]'
+          : 'border-[#DACDC1] bg-white text-[#1A1A1A] hover:border-[#6B1428]/40'
+      }`}
+    >
+      {label}
+    </button>
+  );
+}
+
+function SearchableOptionList({
+  options,
+  mostSelected = [],
+  value,
+  onChange,
+  searchPlaceholder = 'Type to search',
+  error,
+}) {
+  const [q, setQ] = useState('');
+  const query = q.trim().toLowerCase();
+
+  const filtered = useMemo(() => {
+    if (!query) return options;
+    return options.filter((o) => {
+      const label = typeof o === 'string' ? o : o.label;
+      const val = typeof o === 'string' ? o : o.value;
+      return label.toLowerCase().includes(query) || val.toLowerCase().includes(query);
+    });
+  }, [options, query]);
+
+  const most = useMemo(() => {
+    if (query) return [];
+    return mostSelected
+      .map((v) => {
+        if (typeof v === 'string') {
+          return options.find((o) => (typeof o === 'string' ? o : o.value) === v) || { value: v, label: v };
+        }
+        return v;
+      })
+      .filter(Boolean);
+  }, [mostSelected, options, query]);
+
+  const rest = useMemo(() => {
+    if (query || !most.length) return filtered;
+    const mostVals = new Set(most.map((o) => (typeof o === 'string' ? o : o.value)));
+    return filtered.filter((o) => !mostVals.has(typeof o === 'string' ? o : o.value));
+  }, [filtered, most, query]);
+
+  const renderRow = (opt) => {
+    const val = typeof opt === 'string' ? opt : opt.value;
+    const label = typeof opt === 'string' ? opt : opt.label;
+    const selected = value === val;
+    return (
+      <button
+        key={val}
+        type="button"
+        role="radio"
+        aria-checked={selected}
+        onClick={() => onChange(val)}
+        className="w-full flex items-center gap-3 py-3.5 px-1 text-left border-b border-[#F0E8E0] last:border-0 active:bg-[#FFF9F5]"
+      >
+        <span
+          className={`flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+            selected ? 'border-[#6B1428]' : 'border-[#DACDC1]'
+          }`}
+          aria-hidden
+        >
+          {selected ? <span className="w-2.5 h-2.5 rounded-full bg-[#6B1428]" /> : null}
+        </span>
+        <span className="text-[16px] text-[#1A1A1A] leading-snug truncate">{label}</span>
+      </button>
+    );
+  };
+
+  return (
+    <div className="space-y-3">
+      <input
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder={searchPlaceholder}
+        className={`${flowInputCls} ${error ? flowInputErrorCls : ''}`}
+        aria-label={searchPlaceholder}
+      />
+      {error ? <p className="text-[13px] text-[#DC2626]" role="alert">{error}</p> : null}
+      <div className="max-h-[min(52vh,420px)] overflow-y-auto -mx-1 px-1">
+        {most.length > 0 ? (
+          <div className="mb-2">
+            <p className="text-[13px] font-bold text-[#1A1A1A] mb-1">Most Selected</p>
+            {most.map(renderRow)}
+          </div>
+        ) : null}
+        {rest.map(renderRow)}
+        {filtered.length === 0 ? (
+          <p className="py-6 text-center text-[14px] text-[#6B5344]">No matches</p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Self-signup education sub-flow body (stages driven by parent).
+ * Signup asks level → degree → specialization (or stream for school); college/year stay in Edit Profile.
+ */
+export default function SignupEducationFlow({
+  stage,
+  draft,
+  fieldErrors = {},
+  onDraftChange,
+}) {
+  const degreeOptions = useMemo(() => degreesForLevel(draft.level), [draft.level]);
+  const mostDegrees = useMemo(() => mostSelectedDegreesForLevel(draft.level), [draft.level]);
+
+  const set = (key, value) => onDraftChange({ ...draft, [key]: value });
+
+  if (stage === EDU_STAGE.LEVEL) {
+    return (
+      <FlowField fieldKey="level" error={fieldErrors.level}>
+        <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label="Highest qualification">
+          {EDUCATION_LEVEL_OPTIONS.map((opt) => (
+            <EducationPill
+              key={opt}
+              label={opt}
+              selected={draft.level === opt}
+              onSelect={() => onDraftChange({
+                ...emptyEducationDraft(),
+                level: opt,
+              })}
+            />
+          ))}
+        </div>
+      </FlowField>
+    );
+  }
+
+  if (stage === EDU_STAGE.DEGREE) {
+    return (
+      <div className="space-y-3">
+        <SearchableOptionList
+          options={degreeOptions}
+          mostSelected={mostDegrees}
+          value={draft.degreeType}
+          onChange={(v) => onDraftChange({ ...draft, degreeType: v, degreeTypeOther: v === 'Other' ? draft.degreeTypeOther : '' })}
+          error={fieldErrors.degreeType}
+        />
+        {draft.degreeType === 'Other' ? (
+          <FlowField fieldKey="degreeTypeOther" error={fieldErrors.degreeTypeOther} label="Degree name">
+            <input
+              type="text"
+              value={draft.degreeTypeOther || ''}
+              onChange={(e) => set('degreeTypeOther', e.target.value)}
+              placeholder="Enter your degree"
+              className={`${flowInputCls} ${fieldErrors.degreeTypeOther ? flowInputErrorCls : ''}`}
+            />
+          </FlowField>
+        ) : null}
+      </div>
+    );
+  }
+
+  if (stage === EDU_STAGE.SPECIALIZATION) {
+    return (
+      <div className="space-y-3">
+        <SearchableOptionList
+          options={EDUCATION_SPECIALIZATION_OPTIONS}
+          mostSelected={EDUCATION_SPECIALIZATION_MOST_SELECTED}
+          value={draft.fieldOfStudy}
+          onChange={(v) => onDraftChange({
+            ...draft,
+            fieldOfStudy: v,
+            fieldOfStudyOther: v === 'Other' ? draft.fieldOfStudyOther : '',
+          })}
+          error={fieldErrors.fieldOfStudy}
+        />
+        {draft.fieldOfStudy === 'Other' ? (
+          <FlowField fieldKey="fieldOfStudyOther" error={fieldErrors.fieldOfStudyOther} label="Specialization">
+            <input
+              type="text"
+              value={draft.fieldOfStudyOther || ''}
+              onChange={(e) => set('fieldOfStudyOther', e.target.value)}
+              placeholder="Enter specialization"
+              className={`${flowInputCls} ${fieldErrors.fieldOfStudyOther ? flowInputErrorCls : ''}`}
+            />
+          </FlowField>
+        ) : null}
+      </div>
+    );
+  }
+
+  if (stage === EDU_STAGE.STREAM) {
+    return (
+      <FlowField fieldKey="fieldOfStudy" error={fieldErrors.fieldOfStudy}>
+        <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label="School stream">
+          {SCHOOL_STREAM_OPTIONS.map((opt) => (
+            <EducationPill
+              key={opt}
+              label={opt}
+              selected={draft.fieldOfStudy === opt}
+              onSelect={() => onDraftChange({
+                ...draft,
+                fieldOfStudy: opt,
+                fieldOfStudyOther: opt === 'Other' ? draft.fieldOfStudyOther : '',
+              })}
+            />
+          ))}
+        </div>
+        {draft.fieldOfStudy === 'Other' ? (
+          <div className="mt-3">
+            <input
+              type="text"
+              value={draft.fieldOfStudyOther || ''}
+              onChange={(e) => set('fieldOfStudyOther', e.target.value)}
+              placeholder="Enter stream"
+              className={`${flowInputCls} ${fieldErrors.fieldOfStudyOther ? flowInputErrorCls : ''}`}
+            />
+            {fieldErrors.fieldOfStudyOther ? (
+              <p className="mt-1.5 text-[13px] text-[#DC2626]" role="alert">{fieldErrors.fieldOfStudyOther}</p>
+            ) : null}
+          </div>
+        ) : null}
+      </FlowField>
+    );
+  }
+
+  return null;
+}

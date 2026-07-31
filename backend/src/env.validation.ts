@@ -156,4 +156,26 @@ export function validateEnv(): void {
 			'Captcha enforcement is disabled until both keys are present.\n\n',
 		);
 	}
+
+	if (!process.env.LOGO_DEV_SECRET_KEY?.trim()) {
+		process.stderr.write(
+			'\nWARNING: LOGO_DEV_SECRET_KEY is unset. Company search (/companies/search) will return no results.\n' +
+			'Set LOGO_DEV_SECRET_KEY (+ LOGO_DEV_PUBLISHABLE_KEY for CDN logos) from logo.dev.\n\n',
+		);
+	} else if (!process.env.LOGO_DEV_PUBLISHABLE_KEY?.trim()) {
+		process.stderr.write(
+			'\nWARNING: LOGO_DEV_PUBLISHABLE_KEY is unset. Company logos may lack a valid CDN token.\n\n',
+		);
+	} else {
+		const secret = process.env.LOGO_DEV_SECRET_KEY.trim();
+		const publishable = process.env.LOGO_DEV_PUBLISHABLE_KEY.trim();
+		if (secret.startsWith('pk_') || publishable.startsWith('sk_')) {
+			process.stderr.write(
+				'\nWARNING: Logo.dev keys look swapped.\n' +
+				'LOGO_DEV_SECRET_KEY must start with sk_ (search API).\n' +
+				'LOGO_DEV_PUBLISHABLE_KEY must start with pk_ (img.logo.dev token).\n' +
+				'Company search will 401 until this is fixed.\n\n',
+			);
+		}
+	}
 }

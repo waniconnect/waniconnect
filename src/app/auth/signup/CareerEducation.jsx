@@ -12,6 +12,11 @@ import {
   BASIC_EDUCATION_LEVEL_OPTIONS,
   EDUCATION_LEVEL_OPTIONS,
   DEGREE_TYPE_OPTIONS,
+  MAX_EDUCATIONS,
+  SCHOOL_STREAM_OPTIONS,
+  degreesForLevel,
+  isSchoolLevel,
+  passingYearOptions,
   EMPLOYMENT_STATUS_OPTIONS,
   WORK_TYPE_OPTIONS,
   WEEKLY_OFF_OPTIONS,
@@ -84,8 +89,9 @@ export function SignupStep4({
           </div>
           <button
             type="button"
+            disabled={educations.length >= MAX_EDUCATIONS}
             onClick={addEducation}
-            className="flex items-center gap-1.5 text-xs font-semibold text-[#6C5CE7] bg-[#F5F3FF] border border-[#EDE9FE] hover:bg-[#EDE9FE] px-3 py-1.5 rounded-lg transition-colors"
+            className="flex items-center gap-1.5 text-xs font-semibold text-[#6C5CE7] bg-[#F5F3FF] border border-[#EDE9FE] hover:bg-[#EDE9FE] px-3 py-1.5 rounded-lg transition-colors disabled:opacity-40"
           >
             <Plus className="w-3.5 h-3.5" /> Add More
           </button>
@@ -131,14 +137,28 @@ export function SignupStep4({
                 </div>
 
                 {/* Row 2: Degree Type + Specialisation — only for bachelor level and above */}
+                {edu.level && isSchoolLevel(edu.level) && (
+                  <div>
+                    <Label>Stream</Label>
+                    <Select value={edu.fieldOfStudy} onValueChange={(v) => setEdu(idx, 'fieldOfStudy', v)}>
+                      <SelectTrigger><SelectValue placeholder="Science / Commerce / Arts" /></SelectTrigger>
+                      <SelectContent>
+                        {SCHOOL_STREAM_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
                 {edu.level && !BASIC_EDUCATION_LEVEL_OPTIONS.includes(edu.level) && (
                   <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-3">
                     <div>
                       <Label>Degree Name</Label>
                       <Select value={edu.degreeType} onValueChange={(v) => setEdu(idx, 'degreeType', v)}>
-                        <SelectTrigger><SelectValue placeholder="e.g. B.E., B.Tech" /></SelectTrigger>
+                        <SelectTrigger><SelectValue placeholder="e.g. B.E./B.Tech" /></SelectTrigger>
                         <SelectContent>
-                          {DEGREE_TYPE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                          {(degreesForLevel(edu.level).map((d) => d.value).length
+                            ? degreesForLevel(edu.level).map((d) => d.value)
+                            : DEGREE_TYPE_OPTIONS
+                          ).map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
                         </SelectContent>
                       </Select>
                       {edu.degreeType === 'Other' && (
@@ -164,6 +184,15 @@ export function SignupStep4({
                   </div>
                 )}
 
+                <div>
+                  <Label>Passing year</Label>
+                  <Select value={edu.passingYear || ''} onValueChange={(v) => setEdu(idx, 'passingYear', v)}>
+                    <SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger>
+                    <SelectContent>
+                      {passingYearOptions().map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
                 {/* Row 3: College + University */}
                 <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-3">
                   <div>

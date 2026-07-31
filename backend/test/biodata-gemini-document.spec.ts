@@ -460,7 +460,7 @@ describe('biodata person cues', () => {
     expect(proposals.find((p) => p.path === 'employments[0].companyName')?.value).toMatch(/Roverpath/i);
     expect(proposals.find((p) => p.path === 'occupation')).toBeUndefined();
     expect(proposals.find((p) => p.path === 'employments[0].annualIncome')?.value).toMatch(/4\s*LPA/i);
-    expect(proposals.find((p) => p.path === 'educations[0].degreeType')?.value).toMatch(/B\.?Pharmacy/i);
+    expect(proposals.find((p) => p.path === 'educations[0].degreeType')?.value).toMatch(/B\.?Pharm/i);
     expect(proposals.find((p) => p.path === 'leaveDays')?.value).toBeUndefined();
   });
 
@@ -489,14 +489,14 @@ describe('biodata person cues', () => {
     expect(draft.proposals.find((p) => p.path === 'employments[0].companyName')?.value).toMatch(/Draeger/i);
     expect(draft.proposals.find((p) => p.path === 'occupation')).toBeUndefined();
     expect(draft.proposals.find((p) => p.path === 'employments[0].annualIncome')?.value).toBe('1400000');
-    expect(draft.proposals.find((p) => p.path === 'educations[0].degreeType')?.value).toBe('B.E.');
+    expect(draft.proposals.find((p) => p.path === 'educations[0].degreeType')?.value).toBe('B.E./B.Tech');
     expect(draft.proposals.find((p) => p.path === 'educations[0].fieldOfStudy')?.value).toMatch(/Mechanical/i);
-    expect(draft.proposals.find((p) => p.path === 'educations[0].level')?.value).toBe("Bachelor's (Completed)");
+    expect(draft.proposals.find((p) => p.path === 'educations[0].level')?.value).toBe("Graduate/Bachelor's");
     expect(draft.proposals.find((p) => p.path === 'leaveDays')?.value).toBe('Custom');
     expect(draft.proposals.find((p) => p.path === 'leaveDaysCustom')?.value).toMatch(/Saturday/i);
   });
 
-  test('splits multi-degree education latest-first and marks appearing as Pursuing', () => {
+  test('splits multi-degree education latest-first without Pursuing levels', () => {
     const doc = parseGeminiBiodataDocument({
       detectedLanguages: ['mr', 'en'],
       personal: {
@@ -519,16 +519,19 @@ describe('biodata person cues', () => {
     const val = (path: string) => draft.proposals.find((p) => p.path === path)?.value;
 
     // Latest / highest qualification comes first.
-    expect(val('educations[0].degreeType')).toBe('MBA');
+    expect(val('educations[0].degreeType')).toBe('MBA/PGDM');
     expect(val('educations[0].fieldOfStudy')).toMatch(/Finance/i);
     expect(val('educations[0].collegeName')).toMatch(/Mumbai/i);
-    expect(val('educations[0].level')).toBe("Master's (Completed)");
+    expect(val('educations[0].level')).toBe("Post graduate/Master's");
 
-    // ACCA is not a catalog option -> Other + Pursuing (appearing).
+    // ACCA is not a catalog option -> Other (appearing text stripped from token).
     const other = draft.proposals.filter((p) => /educations\[\d+]\.degreeTypeOther$/.test(p.path));
     expect(other.some((p) => /ACCA/i.test(p.value))).toBe(true);
     const accaIdx = other.find((p) => /ACCA/i.test(p.value))!.path.match(/educations\[(\d+)]/)![1];
     expect(val(`educations[${accaIdx}].degreeType`)).toBe('Other');
+    // Level stays Completed catalog values — Pursuing is not offered.
+    const accaLevel = val(`educations[${accaIdx}].level`);
+    if (accaLevel) expect(String(accaLevel)).not.toMatch(/Pursuing/i);
 
     // B.Com and D.T.L both survive as their own records (not lumped into one Other).
     const degreeTypes = draft.proposals

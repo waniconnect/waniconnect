@@ -112,24 +112,35 @@ export function ProfileCareerEducationContent({ profile }) {
                 className="p-3 bg-[#F7EFE6] dark:bg-muted rounded-xl border border-[#E8DDD4] dark:border-border"
               >
                 <div className="flex items-start justify-between gap-2 mb-1.5">
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-base font-semibold text-foreground">
                       {cleanText(emp.designation) || 'Employee'}
                     </p>
-                    <p className="text-sm text-muted-foreground">
-                      {[
-                        cleanText(emp.companyName),
-                        formatFullLocation({
-                          city: emp.workCity,
-                          cityOther: emp.workCityOther,
-                          state: emp.workState,
-                          stateOther: emp.workStateOther,
-                          country: emp.workCountry,
-                          countryOther: emp.workCountryOther,
-                        }),
-                      ]
-                        .filter(Boolean)
-                        .join(', ') || 'Company not specified'}
+                    <p className="text-sm text-muted-foreground flex items-center gap-2 min-w-0">
+                      {cleanText(emp.companyLogoUrl) && !/logo\.dev/i.test(String(emp.companyLogoUrl)) ? (
+                        <img
+                          src={emp.companyLogoUrl}
+                          alt=""
+                          width={20}
+                          height={20}
+                          className="h-5 w-5 flex-shrink-0 rounded object-contain bg-white border border-[#E8DDD4] dark:border-border"
+                        />
+                      ) : null}
+                      <span className="min-w-0">
+                        {[
+                          cleanText(emp.companyName),
+                          formatFullLocation({
+                            city: emp.workCity,
+                            cityOther: emp.workCityOther,
+                            state: emp.workState,
+                            stateOther: emp.workStateOther,
+                            country: emp.workCountry,
+                            countryOther: emp.workCountryOther,
+                          }),
+                        ]
+                          .filter(Boolean)
+                          .join(', ') || 'Company not specified'}
+                      </span>
                     </p>
                     {cleanText(emp.employerType) ? (
                       <p className="text-sm text-[#9CA3AF]">{emp.employerType}</p>
@@ -269,6 +280,12 @@ export function ProfileCareerEducationContent({ profile }) {
                     </span>
                   ) : null}
                 </div>
+                {cleanText(edu.passingYear) ? (
+                  <p className="text-sm text-muted-foreground">
+                    Passing year:{' '}
+                    <span className="font-medium text-foreground">{edu.passingYear}</span>
+                  </p>
+                ) : null}
                 {cleanText(edu.cgpa) ? (
                   <p className="text-sm text-muted-foreground">
                     CGPA / Score:{' '}

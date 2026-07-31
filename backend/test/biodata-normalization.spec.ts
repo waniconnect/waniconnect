@@ -43,7 +43,7 @@ describe('biodata field registry and normalization', () => {
     expect(normalized.proposals).toEqual(expect.arrayContaining([
       expect.objectContaining({ path: 'educations[0].degreeType', value: 'Other' }),
       expect.objectContaining({ path: 'educations[0].degreeTypeOther', value: 'Bachelor of Design' }),
-      expect.objectContaining({ path: 'educations[0].level', value: "Bachelor's (Completed)" }),
+      expect.objectContaining({ path: 'educations[0].level', value: "Graduate/Bachelor's" }),
     ]));
   });
 
@@ -96,7 +96,7 @@ describe('biodata field registry and normalization', () => {
         { path: 'annualIncome', value: '₹ 12 lakh', confidence: 0.9, sourceText: 'Income ₹ 12 lakh' },
       ],
     });
-    expect(normalized.proposals.find((p) => p.path === 'birthTime')).toBeUndefined();
+    expect(normalized.proposals.find((p) => p.path === 'birthTime')?.value).toBe('07:35 PM');
     expect(normalized.proposals).toEqual(expect.arrayContaining([
       expect.objectContaining({ path: 'height', value: `5'9"` }),
       expect.objectContaining({ path: 'annualIncome', value: '1200000' }),

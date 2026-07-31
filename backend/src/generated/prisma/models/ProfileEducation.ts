@@ -51,6 +51,7 @@ export type ProfileEducationMinAggregateOutputType = {
   collegeCountry: string | null
   collegeCountryOther: string | null
   cgpa: string | null
+  passingYear: string | null
   sortOrder: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -73,6 +74,7 @@ export type ProfileEducationMaxAggregateOutputType = {
   collegeCountry: string | null
   collegeCountryOther: string | null
   cgpa: string | null
+  passingYear: string | null
   sortOrder: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -95,6 +97,7 @@ export type ProfileEducationCountAggregateOutputType = {
   collegeCountry: number
   collegeCountryOther: number
   cgpa: number
+  passingYear: number
   sortOrder: number
   createdAt: number
   updatedAt: number
@@ -127,6 +130,7 @@ export type ProfileEducationMinAggregateInputType = {
   collegeCountry?: true
   collegeCountryOther?: true
   cgpa?: true
+  passingYear?: true
   sortOrder?: true
   createdAt?: true
   updatedAt?: true
@@ -149,6 +153,7 @@ export type ProfileEducationMaxAggregateInputType = {
   collegeCountry?: true
   collegeCountryOther?: true
   cgpa?: true
+  passingYear?: true
   sortOrder?: true
   createdAt?: true
   updatedAt?: true
@@ -171,6 +176,7 @@ export type ProfileEducationCountAggregateInputType = {
   collegeCountry?: true
   collegeCountryOther?: true
   cgpa?: true
+  passingYear?: true
   sortOrder?: true
   createdAt?: true
   updatedAt?: true
@@ -280,6 +286,7 @@ export type ProfileEducationGroupByOutputType = {
   collegeCountry: string | null
   collegeCountryOther: string | null
   cgpa: string | null
+  passingYear: string | null
   sortOrder: number
   createdAt: Date
   updatedAt: Date
@@ -325,6 +332,7 @@ export type ProfileEducationWhereInput = {
   collegeCountry?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   collegeCountryOther?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   cgpa?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
+  passingYear?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   sortOrder?: Prisma.IntFilter<"ProfileEducation"> | number
   createdAt?: Prisma.DateTimeFilter<"ProfileEducation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProfileEducation"> | Date | string
@@ -348,6 +356,7 @@ export type ProfileEducationOrderByWithRelationInput = {
   collegeCountry?: Prisma.SortOrderInput | Prisma.SortOrder
   collegeCountryOther?: Prisma.SortOrderInput | Prisma.SortOrder
   cgpa?: Prisma.SortOrderInput | Prisma.SortOrder
+  passingYear?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -374,6 +383,7 @@ export type ProfileEducationWhereUniqueInput = Prisma.AtLeast<{
   collegeCountry?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   collegeCountryOther?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   cgpa?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
+  passingYear?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   sortOrder?: Prisma.IntFilter<"ProfileEducation"> | number
   createdAt?: Prisma.DateTimeFilter<"ProfileEducation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProfileEducation"> | Date | string
@@ -397,6 +407,7 @@ export type ProfileEducationOrderByWithAggregationInput = {
   collegeCountry?: Prisma.SortOrderInput | Prisma.SortOrder
   collegeCountryOther?: Prisma.SortOrderInput | Prisma.SortOrder
   cgpa?: Prisma.SortOrderInput | Prisma.SortOrder
+  passingYear?: Prisma.SortOrderInput | Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -427,6 +438,7 @@ export type ProfileEducationScalarWhereWithAggregatesInput = {
   collegeCountry?: Prisma.StringNullableWithAggregatesFilter<"ProfileEducation"> | string | null
   collegeCountryOther?: Prisma.StringNullableWithAggregatesFilter<"ProfileEducation"> | string | null
   cgpa?: Prisma.StringNullableWithAggregatesFilter<"ProfileEducation"> | string | null
+  passingYear?: Prisma.StringNullableWithAggregatesFilter<"ProfileEducation"> | string | null
   sortOrder?: Prisma.IntWithAggregatesFilter<"ProfileEducation"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ProfileEducation"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ProfileEducation"> | Date | string
@@ -448,6 +460,7 @@ export type ProfileEducationCreateInput = {
   collegeCountry?: string | null
   collegeCountryOther?: string | null
   cgpa?: string | null
+  passingYear?: string | null
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -471,6 +484,7 @@ export type ProfileEducationUncheckedCreateInput = {
   collegeCountry?: string | null
   collegeCountryOther?: string | null
   cgpa?: string | null
+  passingYear?: string | null
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -492,6 +506,7 @@ export type ProfileEducationUpdateInput = {
   collegeCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cgpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passingYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -515,6 +530,7 @@ export type ProfileEducationUncheckedUpdateInput = {
   collegeCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cgpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passingYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -537,6 +553,7 @@ export type ProfileEducationCreateManyInput = {
   collegeCountry?: string | null
   collegeCountryOther?: string | null
   cgpa?: string | null
+  passingYear?: string | null
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -558,6 +575,7 @@ export type ProfileEducationUpdateManyMutationInput = {
   collegeCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cgpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passingYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -580,6 +598,7 @@ export type ProfileEducationUncheckedUpdateManyInput = {
   collegeCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cgpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passingYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -612,6 +631,7 @@ export type ProfileEducationCountOrderByAggregateInput = {
   collegeCountry?: Prisma.SortOrder
   collegeCountryOther?: Prisma.SortOrder
   cgpa?: Prisma.SortOrder
+  passingYear?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -638,6 +658,7 @@ export type ProfileEducationMaxOrderByAggregateInput = {
   collegeCountry?: Prisma.SortOrder
   collegeCountryOther?: Prisma.SortOrder
   cgpa?: Prisma.SortOrder
+  passingYear?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -660,6 +681,7 @@ export type ProfileEducationMinOrderByAggregateInput = {
   collegeCountry?: Prisma.SortOrder
   collegeCountryOther?: Prisma.SortOrder
   cgpa?: Prisma.SortOrder
+  passingYear?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -727,6 +749,7 @@ export type ProfileEducationCreateWithoutProfileInput = {
   collegeCountry?: string | null
   collegeCountryOther?: string | null
   cgpa?: string | null
+  passingYear?: string | null
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -748,6 +771,7 @@ export type ProfileEducationUncheckedCreateWithoutProfileInput = {
   collegeCountry?: string | null
   collegeCountryOther?: string | null
   cgpa?: string | null
+  passingYear?: string | null
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -799,6 +823,7 @@ export type ProfileEducationScalarWhereInput = {
   collegeCountry?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   collegeCountryOther?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   cgpa?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
+  passingYear?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   sortOrder?: Prisma.IntFilter<"ProfileEducation"> | number
   createdAt?: Prisma.DateTimeFilter<"ProfileEducation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProfileEducation"> | Date | string
@@ -820,6 +845,7 @@ export type ProfileEducationCreateManyProfileInput = {
   collegeCountry?: string | null
   collegeCountryOther?: string | null
   cgpa?: string | null
+  passingYear?: string | null
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -841,6 +867,7 @@ export type ProfileEducationUpdateWithoutProfileInput = {
   collegeCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cgpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passingYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -862,6 +889,7 @@ export type ProfileEducationUncheckedUpdateWithoutProfileInput = {
   collegeCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cgpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passingYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -883,6 +911,7 @@ export type ProfileEducationUncheckedUpdateManyWithoutProfileInput = {
   collegeCountry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCountryOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cgpa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passingYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -907,6 +936,7 @@ export type ProfileEducationSelect<ExtArgs extends runtime.Types.Extensions.Inte
   collegeCountry?: boolean
   collegeCountryOther?: boolean
   cgpa?: boolean
+  passingYear?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -930,6 +960,7 @@ export type ProfileEducationSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   collegeCountry?: boolean
   collegeCountryOther?: boolean
   cgpa?: boolean
+  passingYear?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -953,6 +984,7 @@ export type ProfileEducationSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   collegeCountry?: boolean
   collegeCountryOther?: boolean
   cgpa?: boolean
+  passingYear?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -976,12 +1008,13 @@ export type ProfileEducationSelectScalar = {
   collegeCountry?: boolean
   collegeCountryOther?: boolean
   cgpa?: boolean
+  passingYear?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProfileEducationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "level" | "levelOther" | "degreeType" | "degreeTypeOther" | "fieldOfStudy" | "collegeName" | "universityName" | "collegeCity" | "collegeCityOther" | "collegeState" | "collegeStateOther" | "collegeCountry" | "collegeCountryOther" | "cgpa" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["profileEducation"]>
+export type ProfileEducationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "level" | "levelOther" | "degreeType" | "degreeTypeOther" | "fieldOfStudy" | "collegeName" | "universityName" | "collegeCity" | "collegeCityOther" | "collegeState" | "collegeStateOther" | "collegeCountry" | "collegeCountryOther" | "cgpa" | "passingYear" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["profileEducation"]>
 export type ProfileEducationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }
@@ -1014,6 +1047,7 @@ export type $ProfileEducationPayload<ExtArgs extends runtime.Types.Extensions.In
     collegeCountry: string | null
     collegeCountryOther: string | null
     cgpa: string | null
+    passingYear: string | null
     sortOrder: number
     createdAt: Date
     updatedAt: Date
@@ -1457,6 +1491,7 @@ export interface ProfileEducationFieldRefs {
   readonly collegeCountry: Prisma.FieldRef<"ProfileEducation", 'String'>
   readonly collegeCountryOther: Prisma.FieldRef<"ProfileEducation", 'String'>
   readonly cgpa: Prisma.FieldRef<"ProfileEducation", 'String'>
+  readonly passingYear: Prisma.FieldRef<"ProfileEducation", 'String'>
   readonly sortOrder: Prisma.FieldRef<"ProfileEducation", 'Int'>
   readonly createdAt: Prisma.FieldRef<"ProfileEducation", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ProfileEducation", 'DateTime'>

@@ -538,10 +538,11 @@ export class ProfileService {
 
 			// Replace nested arrays only when provided
 			if (dto.educations !== undefined) {
+				const educations = dto.educations.slice(0, 3);
 				await tx.profileEducation.deleteMany({ where: { profileId: id } });
-				if (dto.educations.length > 0) {
+				if (educations.length > 0) {
 					await tx.profileEducation.createMany({
-						data: dto.educations.map((e, i) => ({
+						data: educations.map((e, i) => ({
 							profileId:      id,
 							level:          e.level,
 							levelOther:     e.levelOther,
@@ -557,6 +558,7 @@ export class ProfileService {
 							collegeCountry:      e.collegeCountry,
 							collegeCountryOther: e.collegeCountryOther,
 							cgpa:           e.cgpa,
+							passingYear:    e.passingYear,
 							sortOrder:      e.sortOrder ?? i,
 						})),
 					});
@@ -572,6 +574,8 @@ export class ProfileService {
 							designation:    e.designation,
 							employerType:   e.employerType,
 							companyName:    e.companyName,
+							companyDomain:  e.companyDomain,
+							companyLogoUrl: e.companyLogoUrl,
 							companyAddress: e.companyAddress,
 							annualIncome:   e.annualIncome,
 							annualIncomeCurrency: e.annualIncomeCurrency,

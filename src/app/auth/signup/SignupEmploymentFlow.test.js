@@ -1,0 +1,55 @@
+import {
+  EMP_STAGE,
+  emptyEmploymentDraft,
+  nextEmploymentStage,
+  prevEmploymentStage,
+  validateEmploymentStage,
+} from './SignupEmploymentFlow';
+import { SIGNUP_EMPLOYMENT_TYPE } from '../../../config/employmentOptions';
+
+describe('SignupEmploymentFlow helpers', () => {
+  test('Student / Not Working end after type (no profession/company/package)', () => {
+    for (const type of [SIGNUP_EMPLOYMENT_TYPE.STUDENT, SIGNUP_EMPLOYMENT_TYPE.NOT_WORKING]) {
+      const draft = { ...emptyEmploymentDraft(), employmentType: type };
+      expect(nextEmploymentStage(EMP_STAGE.TYPE, draft)).toBeNull();
+    }
+  });
+
+  test('Private path: type → profession → company → package', () => {
+    const draft = { ...emptyEmploymentDraft(), employmentType: SIGNUP_EMPLOYMENT_TYPE.PRIVATE };
+    expect(nextEmploymentStage(EMP_STAGE.TYPE, draft)).toBe(EMP_STAGE.PROFESSION);
+    expect(nextEmploymentStage(EMP_STAGE.PROFESSION, draft)).toBe(EMP_STAGE.COMPANY);
+    expect(nextEmploymentStage(EMP_STAGE.COMPANY, draft)).toBe(EMP_STAGE.PACKAGE);
+    expect(nextEmploymentStage(EMP_STAGE.PACKAGE, draft)).toBeNull();
+    expect(prevEmploymentStage(EMP_STAGE.PACKAGE)).toBe(EMP_STAGE.COMPANY);
+    expect(prevEmploymentStage(EMP_STAGE.COMPANY)).toBe(EMP_STAGE.PROFESSION);
+    expect(prevEmploymentStage(EMP_STAGE.PROFESSION)).toBe(EMP_STAGE.TYPE);
+  });
+
+  test('Business and Government use the same stage chain as Private', () => {
+    for (const type of [SIGNUP_EMPLOYMENT_TYPE.BUSINESS, SIGNUP_EMPLOYMENT_TYPE.GOVERNMENT]) {
+      const draft = { ...emptyEmploymentDraft(), employmentType: type };
+      expect(nextEmploymentStage(EMP_STAGE.TYPE, draft)).toBe(EMP_STAGE.PROFESSION);
+    }
+  });
+
+  test('validateEmploymentStage requires type, profession, company, package', () => {
+    expect(validateEmploymentStage(EMP_STAGE.TYPE, emptyEmploymentDraft())).toEqual({
+      employmentType: 'Please select your employment type.',
+    });
+    expect(validateEmploymentStage(EMP_STAGE.PROFESSION, emptyEmploymentDraft())).toEqual({
+      profession: 'Please select a profession / occupation.',
+    });
+    expect(validateEmploymentStage(EMP_STAGE.COMPANY, emptyEmploymentDraft())).toEqual({
+      companyName: 'Please enter a company or organisation name.',
+    });
+    expect(
+      validateEmploymentStage(EMP_STAGE.PACKAGE, { ...emptyEmploymentDraft(), packageLpa: 0 }),
+    ).toEqual({
+      packageLpa: 'Please select your package.',
+    });
+    expect(
+      validateEmploymentStage(EMP_STAGE.PACKAGE, { ...emptyEmploymentDraft(), packageLpa: 10 }),
+    ).toBeNull();
+  });
+});
