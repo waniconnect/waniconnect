@@ -3,9 +3,9 @@ import { useLocation, useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   AlertTriangle,
-  ArrowLeft,
   Bell,
   Check,
+  ChevronLeft,
   ChevronRight,
   HelpCircle,
   KeyRound,
@@ -17,6 +17,7 @@ import {
   Shield,
   Trash2,
   User,
+  Users,
 } from 'lucide-react';
 import { navigateBack } from '../common/navigateAppTab';
 import { AppSidebar } from '../common/sidebar';
@@ -39,6 +40,16 @@ import {
   unsubscribeFromPush,
 } from '../../services/pushNotificationsService';
 import { createSharedProfileLink } from '../../services/shareProfileService';
+import {
+  cancelCreatorInvite,
+  getFamilyAccess,
+  inviteCreator,
+  removeCreator,
+} from '../../services/inviteService';
+import { PhoneInput, isValidNationalPhone } from '../components/PhoneInput';
+import toast from 'react-hot-toast';
+
+const FAMILY_CREATOR_RELATION_OPTIONS = ['Father', 'Mother', 'Brother', 'Sister', 'Other'];
 
 const BRAND_MAROON = '#6B1428';
 const BRAND_MAROON_LIGHT = '#8B2540';
@@ -53,6 +64,7 @@ const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
 const innerWell = 'bg-[#FDF8F3] dark:bg-muted';
 const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-muted';
 const brandTint = 'bg-[#6B142812] dark:bg-[#E8D5A325]';
+const headerSurface = 'bg-[#F7F3EE] dark:bg-background';
 const focusRing =
   'focus:outline-none focus:ring-2 focus:ring-[#6B1428]/25 dark:focus:ring-[#E8D5A3]/30 focus:border-[#6B1428] dark:focus:border-[#E8D5A3]';
 
@@ -256,6 +268,337 @@ function DeleteAccountModal({ onClose, onConfirm, deleting }) {
   );
 }
 
+function maskInviteEmail(email) {
+  const value = String(email || '').trim();
+  if (!value.includes('@')) return value || '—';
+  const [local, domain] = value.split('@');
+  if (!domain) return value;
+  if (local.length <= 2) return `${local.slice(0, 1)}•••@${domain}`;
+  return `${local.slice(0, 1)}••••${local.slice(-1)}@${domain}`;
+}
+
+function maskInvitePhone(phone, countryCode = '91') {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (!digits) return '—';
+  const cc = String(countryCode || '91').replace(/\D/g, '') || '91';
+  if (digits.length <= 4) return `+${cc} ${digits}`;
+  return `+${cc} ${digits[0]}${'*'.repeat(Math.max(1, digits.length - 5))}${digits.slice(-4)}`;
+}
+
+function FamilyAccessSection({ showToast }) {
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [data, setData] = useState(null);
+  const [relation, setRelation] = useState('');
+  const [relationOther, setRelationOther] = useState('');
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [invitePhone, setInvitePhone] = useState('');
+  const [phoneCountryCode, setPhoneCountryCode] = useState('91');
+  const [confirmRemove, setConfirmRemove] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const result = await getFamilyAccess();
+      setData(result);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not load family access.');
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const handleInvite = async () => {
+    if (!relation) {
+      toast.error('Choose how they are related to you.');
+      return;
+    }
+    if (relation === 'Other' && !String(relationOther || '').trim()) {
+      toast.error('Please specify the relation.');
+      return;
+    }
+    if (!inviteEmail.trim() || !inviteEmail.includes('@')) {
+      toast.error('Enter a valid email.');
+      return;
+    }
+    if (!isValidNationalPhone(invitePhone, phoneCountryCode)) {
+      toast.error('Enter a valid WhatsApp number.');
+      return;
+    }
+    setBusy(true);
+    try {
+      await inviteCreator({
+        relation,
+        relationOther: relation === 'Other' ? relationOther.trim() : undefined,
+        inviteEmail: inviteEmail.trim(),
+        invitePhone: invitePhone.replace(/\D/g, ''),
+        phoneCountryCode,
+      });
+      showToast?.('Invite sent');
+      toast.success('Family invite sent.');
+      setRelation('');
+      setRelationOther('');
+      setInviteEmail('');
+      setInvitePhone('');
+      await load();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not send invite.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleCancel = async () => {
+    setBusy(true);
+    try {
+      await cancelCreatorInvite();
+      showToast?.('Invite cancelled');
+      toast.success('Invite cancelled.');
+      await load();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not cancel invite.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleResend = async () => {
+    if (!data?.pendingInvite) return;
+    setBusy(true);
+    try {
+      const rel = data.pendingInvite.creatorRelation || 'Other';
+      const isKnown = FAMILY_CREATOR_RELATION_OPTIONS.includes(rel);
+      await inviteCreator({
+        relation: isKnown ? rel : 'Other',
+        relationOther: isKnown ? undefined : rel,
+        inviteEmail: data.pendingInvite.inviteEmail,
+        invitePhone: data.pendingInvite.invitePhone,
+        phoneCountryCode: data.pendingInvite.invitePhoneCountryCode || '91',
+      });
+      showToast?.('Invite resent');
+      toast.success('Invite resent.');
+      await load();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not resend invite.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRemove = async () => {
+    setBusy(true);
+    try {
+      await removeCreator();
+      setConfirmRemove(false);
+      showToast?.('Family manager removed');
+      toast.success('Family manager removed.');
+      await load();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not remove family manager.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className={`${surfaceCard} rounded-[24px] px-5 py-6 text-sm ${textBody}`}>
+        Loading family access…
+      </div>
+    );
+  }
+
+  if (data?.creator) {
+    return (
+      <div className="space-y-5">
+        <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+          <div className="px-5 py-5 space-y-3">
+            <p className={`text-sm font-semibold ${textHeading}`}>Linked family manager</p>
+            <p className={`text-sm ${textBody}`}>
+              {data.creator.fullName || 'Family manager'}
+              {data.creator.relation ? ` · ${data.creator.relation}` : ''}
+            </p>
+            {data.creator.email ? (
+              <p className={`text-xs ${textMuted}`}>{data.creator.email}</p>
+            ) : null}
+            <p className={`text-xs ${textMuted} leading-relaxed`}>
+              They can help manage your profile. You keep primary access and can remove their login anytime.
+            </p>
+          </div>
+          <div className={`px-5 py-4 border-t ${shellBorder}`}>
+            {!confirmRemove ? (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setConfirmRemove(true)}
+                className="w-full min-h-12 rounded-2xl text-sm font-semibold text-[#B91C1C] border border-[#FECACA] bg-[#FEF2F2] disabled:opacity-50"
+              >
+                Remove family manager
+              </button>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-sm text-[#991B1B] leading-relaxed">
+                  This permanently deletes their account. They will not be able to log in. You can invite someone new afterward.
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setConfirmRemove(false)}
+                    className={`min-h-11 rounded-2xl border ${shellBorder} text-sm font-medium ${textBody}`}
+                  >
+                    Keep
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={handleRemove}
+                    className="min-h-11 rounded-2xl text-sm font-semibold text-white bg-[#EF4444] disabled:opacity-50"
+                  >
+                    {busy ? 'Removing…' : 'Delete login'}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (data?.pendingInvite) {
+    return (
+      <div className="space-y-5">
+        <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+          <div className="px-5 py-5 space-y-2">
+            <p className={`text-sm font-semibold ${textHeading}`}>Invite pending</p>
+            <p className={`text-sm ${textBody}`}>
+              {data.pendingInvite.creatorRelation || 'Family'}
+            </p>
+            <p className={`text-xs ${textMuted}`}>
+              Email · {maskInviteEmail(data.pendingInvite.inviteEmail)}
+            </p>
+            <p className={`text-xs ${textMuted}`}>
+              WhatsApp · {maskInvitePhone(
+                data.pendingInvite.invitePhone,
+                data.pendingInvite.invitePhoneCountryCode,
+              )}
+            </p>
+          </div>
+          <div className={`px-5 py-4 border-t ${shellBorder} grid grid-cols-2 gap-3`}>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleResend}
+              className={`min-h-11 rounded-2xl border ${shellBorder} text-sm font-semibold ${textBrand} disabled:opacity-50`}
+            >
+              {busy ? 'Sending…' : 'Resend'}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleCancel}
+              className="min-h-11 rounded-2xl text-sm font-semibold text-[#B91C1C] border border-[#FECACA] bg-[#FEF2F2] disabled:opacity-50"
+            >
+              Cancel invite
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!data?.canInvite) {
+    return (
+      <div className={`${surfaceCard} rounded-[24px] px-5 py-6 text-sm ${textBody}`}>
+        Family invite is available when you are the sole owner of this profile.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+        <div className="px-5 py-5 space-y-4">
+          <div>
+            <p className={`text-sm font-semibold ${textHeading}`}>Invite family manager</p>
+            <p className={`text-xs ${textMuted} mt-1 leading-relaxed`}>
+              Invite one person (mother, father, sibling, or someone you know) to help manage your profile.
+            </p>
+          </div>
+
+          <div>
+            <p className={`text-xs font-medium ${textMuted} mb-2`}>They are my</p>
+            <div className="flex flex-wrap gap-2">
+              {FAMILY_CREATOR_RELATION_OPTIONS.map((option) => {
+                const selected = relation === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setRelation(option)}
+                    className={`min-h-9 px-3 rounded-full text-xs font-semibold border transition-colors ${
+                      selected
+                        ? 'border-[#6B1428] bg-[#6B1428] text-white dark:border-[#E8D5A3] dark:bg-[#E8D5A3] dark:text-[#1A1A1A]'
+                        : `${shellBorder} ${textBody} ${hoverRow}`
+                    }`}
+                  >
+                    {option}
+                  </button>
+                );
+              })}
+            </div>
+            {relation === 'Other' ? (
+              <input
+                value={relationOther}
+                onChange={(e) => setRelationOther(e.target.value)}
+                placeholder="Specify relation"
+                className={`mt-3 w-full rounded-2xl border ${shellBorder} bg-transparent px-3 py-3 text-sm ${textHeading} ${focusRing}`}
+              />
+            ) : null}
+          </div>
+
+          <div>
+            <label className={`block text-xs font-medium ${textMuted} mb-1.5`}>Email</label>
+            <input
+              type="email"
+              value={inviteEmail}
+              onChange={(e) => setInviteEmail(e.target.value)}
+              placeholder="family@email.com"
+              className={`w-full rounded-2xl border ${shellBorder} bg-transparent px-3 py-3 text-sm ${textHeading} ${focusRing}`}
+            />
+          </div>
+
+          <div>
+            <label className={`block text-xs font-medium ${textMuted} mb-1.5`}>WhatsApp</label>
+            <PhoneInput
+              nationalNumber={invitePhone}
+              onNationalNumberChange={setInvitePhone}
+              countryCode={phoneCountryCode}
+              onCountryCodeChange={setPhoneCountryCode}
+            />
+          </div>
+
+          <button
+            type="button"
+            disabled={busy}
+            onClick={handleInvite}
+            className="w-full min-h-12 rounded-2xl text-sm font-semibold text-white disabled:opacity-50"
+            style={{ background: PRIMARY_BTN_GRADIENT }}
+          >
+            {busy ? 'Sending…' : 'Send invite'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function SettingsScreen() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -267,32 +610,15 @@ export function SettingsScreen() {
   const returnToPath = location.state?.returnTo || '/profile/me/view';
 
   const sectionMeta = useMemo(() => ({
-    account: {
-      title: 'Account',
-      subtitle: 'Profile, verification, password, and contact',
-      icon: User,
-    },
-    privacy: {
-      title: 'Privacy',
-      subtitle: 'Who can see your profile and photos',
-      icon: Shield,
-    },
-    notifications: {
-      title: 'Notifications',
-      subtitle: 'Push delivery and in-app notification preferences',
-      icon: Bell,
-    },
-    support: {
-      title: 'Help & Support',
-      subtitle: 'Contact support, privacy policy, and legal',
-      icon: HelpCircle,
-    },
-    manage: {
-      title: 'Manage Account',
-      subtitle: 'Pause, log out, or delete your account',
-      icon: AlertTriangle,
-    },
+    account: { title: 'Account', icon: User },
+    privacy: { title: 'Privacy', icon: Shield },
+    family: { title: 'Family access', icon: Users },
+    notifications: { title: 'Notifications', icon: Bell },
+    support: { title: 'Help & Support', icon: HelpCircle },
+    manage: { title: 'Manage Account', icon: AlertTriangle },
   }), []);
+
+  const isCandidate = String(user?.role || '').toUpperCase() === 'CANDIDATE';
 
   const activeMeta = sectionKey ? sectionMeta[sectionKey] : null;
 
@@ -538,8 +864,8 @@ export function SettingsScreen() {
       </div>
 
       <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
-        <header className="shrink-0 border-b border-[#E8DDD4] dark:border-border bg-background px-4 pt-[max(0.35rem,env(safe-area-inset-top))] pb-3 sm:px-6">
-          <div className="flex items-center gap-3">
+        <header className={`sticky top-0 z-30 ${headerSurface} border-b ${shellBorder} shrink-0 pt-[env(safe-area-inset-top)]`}>
+          <div className="h-14 px-1 flex items-center gap-0.5">
             <button
               type="button"
               onClick={() => {
@@ -552,19 +878,14 @@ export function SettingsScreen() {
                 }
                 navigate('/settings', { replace: true, state: location.state });
               }}
-              className="w-10 h-10 rounded-full inline-flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors"
+              className="shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-foreground active:opacity-70"
               aria-label={showMenu ? 'Back to profile' : 'Back to settings'}
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ChevronLeft className="w-7 h-7" strokeWidth={2.25} />
             </button>
-            <div className="min-w-0">
-              <h1 className={`font-semibold text-[2rem] leading-none tracking-tight ${textHeading}`}>
-                {showMenu ? 'Settings' : activeMeta?.title || 'Settings'}
-              </h1>
-              <p className={`text-xs mt-1.5 ${textBody}`}>
-                {showMenu ? 'Profile, privacy, notifications, and account controls' : activeMeta?.subtitle || ''}
-              </p>
-            </div>
+            <h1 className={`${textHeading} font-bold text-[1.35rem] leading-none tracking-tight`}>
+              {showMenu ? 'Settings' : activeMeta?.title || 'Settings'}
+            </h1>
           </div>
         </header>
 
@@ -607,6 +928,14 @@ export function SettingsScreen() {
                           sublabel: 'Visibility and photo access',
                           icon: Shield,
                         },
+                        ...(isCandidate
+                          ? [{
+                            key: 'family',
+                            label: 'Family access',
+                            sublabel: 'Invite a parent or relative to help manage',
+                            icon: Users,
+                          }]
+                          : []),
                         {
                           key: 'notifications',
                           label: 'Notifications',
@@ -820,6 +1149,10 @@ export function SettingsScreen() {
                       </div>
                     </div>
                   </div>
+                ) : null}
+
+                {!showMenu && sectionKey === 'family' && isCandidate ? (
+                  <FamilyAccessSection showToast={showToast} />
                 ) : null}
 
                 {!showMenu && sectionKey === 'notifications' ? (

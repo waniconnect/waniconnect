@@ -117,22 +117,35 @@ export function BrandNavLockup({ onClick, className = '' }) {
   );
 }
 
+/** Compact language control — shows the language you'll switch to. */
 export function LanguageToggle() {
   const { i18n } = useTranslation();
-  const isMarathi = i18n.language === 'mr';
+  const isMarathi = String(i18n.language || 'en').startsWith('mr');
+  const nextIsMarathi = !isMarathi;
+  const nextLabel = nextIsMarathi ? 'मराठी' : 'English';
 
   return (
     <button
       type="button"
       onClick={() => i18n.changeLanguage(isMarathi ? 'en' : 'mr')}
-      title="Switch language"
-      className="flex items-center rounded-full border border-[#E5E7EB] dark:border-border overflow-hidden text-xs font-medium h-10 flex-shrink-0"
+      title={`Switch to ${nextLabel}`}
+      aria-label={`Switch to ${nextLabel}`}
+      className="relative w-10 h-10 rounded-full flex items-center justify-center transition-colors text-[#4A0D1C] dark:text-[#E8D5A3] hover:bg-black/[0.06] dark:hover:bg-white/10"
     >
-      <span className={`px-2.5 h-full flex items-center transition-colors ${!isMarathi ? 'bg-[#6B1428] text-white' : 'text-[#7A5C20] dark:text-muted-foreground hover:text-[#4A0D1C] dark:hover:text-foreground'}`}>
-        EN
-      </span>
-      <span className={`px-2.5 h-full flex items-center transition-colors ${isMarathi ? 'bg-[#6B1428] text-white' : 'text-[#7A5C20] dark:text-muted-foreground hover:text-[#4A0D1C] dark:hover:text-foreground'}`}>
-        मराठी
+      <span
+        className={`leading-none select-none ${
+          nextIsMarathi ? 'text-[1.4rem]' : 'text-[15px] tracking-[0.06em]'
+        }`}
+        style={{
+          fontWeight: 900,
+          WebkitTextStroke: '0.55px currentColor',
+          paintOrder: 'stroke fill',
+          ...(nextIsMarathi
+            ? { fontFamily: "'Noto Serif Devanagari', 'Noto Sans Devanagari', serif" }
+            : { fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }),
+        }}
+      >
+        {nextIsMarathi ? 'म' : 'EN'}
       </span>
     </button>
   );
@@ -172,6 +185,10 @@ function userInitial(user) {
 }
 
 /** Tab label under profile avatar — role name (Candidate / Creator). */
+/** YouTube-style tab contrast: near-black / white active, mid-gray inactive. */
+const TAB_ACTIVE_CLASS = 'text-[#0F0F0F] dark:text-white';
+const TAB_INACTIVE_CLASS = 'text-[#606060] dark:text-[#AAAAAA]';
+
 function profileTabRoleLabel(role) {
   return formatUserRoleLabel(role);
 }
@@ -187,22 +204,22 @@ function ProfileTabButton({ item, active, onClick, user, role }) {
       aria-current={active ? 'page' : undefined}
       aria-label={`${item.label}, ${label}`}
       className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors active:scale-[0.97] py-1.5 ${
-        active ? 'text-[#6B1428] dark:text-[#E8D5A3]' : 'text-[#8B7355] dark:text-muted-foreground'
+        active ? TAB_ACTIVE_CLASS : TAB_INACTIVE_CLASS
       }`}
     >
       <span className="relative inline-flex items-center justify-center w-11 h-8">
         <span
           className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[11px] font-bold leading-none transition-colors ${
             active
-              ? 'text-white ring-2 ring-[#6B1428] dark:ring-[#E8D5A3]'
-              : 'text-[#6B5344] dark:text-muted-foreground bg-[#E8DDD4] dark:bg-elevated ring-1 ring-[#C4B5A5] dark:ring-border'
+              ? 'text-white ring-2 ring-[#0F0F0F] dark:ring-white'
+              : 'text-[#606060] dark:text-[#AAAAAA] bg-[#E8DDD4] dark:bg-[#272727] ring-1 ring-[#C4B5A5] dark:ring-[#3F3F3F]'
           }`}
           style={active ? { background: HEADER_AVATAR_GRADIENT } : undefined}
         >
           {initial}
         </span>
       </span>
-      <span className={`text-[10px] leading-none truncate max-w-full px-0.5 ${active ? 'font-bold' : 'font-medium'}`}>
+      <span className={`text-[10px] leading-none truncate max-w-full px-0.5 ${active ? 'font-medium' : 'font-normal'}`}>
         {label}
       </span>
     </button>
@@ -217,9 +234,7 @@ function DiscoverTabButton({ item, active, onClick }) {
       aria-current={active ? 'page' : undefined}
       aria-label={item.label}
       className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors active:scale-[0.97] py-1.5 ${
-        active
-          ? 'text-[#6B1428] dark:text-[#E8D5A3]'
-          : 'text-[#8B7355] dark:text-muted-foreground'
+        active ? TAB_ACTIVE_CLASS : TAB_INACTIVE_CLASS
       }`}
     >
       <span className="relative inline-flex items-center justify-center w-11 h-8 shrink-0">
@@ -228,8 +243,8 @@ function DiscoverTabButton({ item, active, onClick }) {
       <span
         className={`text-[10px] leading-none truncate max-w-full px-0.5 ${
           active
-            ? `font-bold tracking-tight ${DISCOVER_IG_LABEL_CLASS}`
-            : 'font-medium text-[#8B7355] dark:text-muted-foreground'
+            ? `font-medium tracking-tight ${DISCOVER_IG_LABEL_CLASS}`
+            : 'font-normal'
         }`}
       >
         {item.label}
@@ -238,9 +253,63 @@ function DiscoverTabButton({ item, active, onClick }) {
   );
 }
 
+/**
+ * Tab icons share one geometry for idle (outline) and active (filled),
+ * so selection only changes weight/fill — not the silhouette.
+ */
+function HomeTabIcon({ active = false, className = '' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      {active ? (
+        <path
+          fill="currentColor"
+          fillRule="evenodd"
+          clipRule="evenodd"
+          d="M12.03 2.72a1.35 1.35 0 0 0-1.76 0L2.85 9.55c-.5.42-.18 1.2.47 1.2H5v8.75A1.5 1.5 0 0 0 6.5 21h11A1.5 1.5 0 0 0 19 19.5V10.75h1.68c.65 0 .97-.78.47-1.2l-7.42-6.83zM9.5 14.5h5V21h-5z"
+        />
+      ) : (
+        <>
+          <path
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M3.32 10.75 12.03 2.72l8.71 8.03"
+          />
+          <path
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M5 10.75V19.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V10.75"
+          />
+          <path
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M9.5 21v-6.5h5V21"
+          />
+        </>
+      )}
+    </svg>
+  );
+}
+
+const TAB_ICONS = {
+  home: HomeTabIcon,
+};
+
 function TabButton({ item, active, onClick }) {
   const Icon = item.icon;
   const label = item.label;
+  const CustomIcon = TAB_ICONS[item.key];
 
   return (
     <button
@@ -249,21 +318,28 @@ function TabButton({ item, active, onClick }) {
       aria-current={active ? 'page' : undefined}
       aria-label={item.label}
       className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 touch-manipulation select-none transition-colors active:scale-[0.97] py-1.5 ${
-        active
-          ? 'text-[#6B1428] dark:text-[#E8D5A3]'
-          : 'text-[#8B7355] dark:text-muted-foreground'
+        active ? TAB_ACTIVE_CLASS : TAB_INACTIVE_CLASS
       }`}
     >
       <span className="relative inline-flex items-center justify-center w-11 h-8">
-        <Icon className="w-[21px] h-[21px]" strokeWidth={active ? 2.35 : 1.9} aria-hidden="true" />
+        {CustomIcon ? (
+          <CustomIcon active={active} className="w-[22px] h-[22px]" />
+        ) : (
+          <Icon
+            className="w-[22px] h-[22px]"
+            strokeWidth={active ? 2 : 1.75}
+            fill={active ? 'currentColor' : 'none'}
+            aria-hidden="true"
+          />
+        )}
         {item.badge ? (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold leading-none flex items-center justify-center ring-2 ring-[#FBF7F2] dark:ring-background">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold leading-none flex items-center justify-center ring-2 ring-[#FBF7F2] dark:ring-[#0F0F0F]">
             {item.badge}
           </span>
         ) : null}
       </span>
 
-      <span className={`text-[10px] leading-none truncate max-w-full px-0.5 ${active ? 'font-bold' : 'font-medium'}`}>
+      <span className={`text-[10px] leading-none truncate max-w-full px-0.5 ${active ? 'font-medium' : 'font-normal'}`}>
         {label}
       </span>
     </button>
@@ -292,13 +368,13 @@ export function AppNavbar() {
 
   return (
     <nav
-      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FBF7F2] dark:bg-background"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FBF7F2] dark:bg-[#0F0F0F]"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       aria-label="Primary"
       data-wani-pwa-tabbar
     >
       <div
-        className="border-t border-[#E8DDD4]/90 dark:border-border mx-auto max-w-lg flex items-stretch px-0.5"
+        className="border-t border-[#E8DDD4]/90 dark:border-[#272727] mx-auto max-w-lg flex items-stretch px-0.5"
         style={{ height: PROFILE_PWA_TAB_NAV_HEIGHT }}
       >
         {tabs.map((item) => {

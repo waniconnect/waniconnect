@@ -4,7 +4,7 @@ import {
 	Injectable,
 	NotFoundException,
 } from '@nestjs/common';
-import { ProfileFor, RelativeCategory, Role, SiblingType } from '../prisma/client';
+import { InviteDirection, ProfileFor, RelativeCategory, Role, SiblingType } from '../prisma/client';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { PrismaService } from '../prisma/prisma.service';
 import { Step1Dto } from './dto/step1.dto';
@@ -41,7 +41,10 @@ export class ProfileService {
 			siblings:      { orderBy: { sortOrder: 'asc' as const } },
 			relatives:     { orderBy: { sortOrder: 'asc' as const } },
 			addresses:     { orderBy: { sortOrder: 'asc' as const } },
-			invite:        true,
+			invites: {
+				where: { direction: InviteDirection.TO_CANDIDATE },
+				take: 1,
+			},
 			candidateUser: {
 				select: {
 					id: true,

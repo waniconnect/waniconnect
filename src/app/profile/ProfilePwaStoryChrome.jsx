@@ -184,15 +184,27 @@ export function ProfilePwaStickyHeader({
       }`}
     >
       <div className="min-w-0 flex items-center gap-1.5 flex-1">
-        <button
-          type="button"
-          onClick={onBack}
-          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-foreground hover:bg-[#F7EFE6] dark:hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
-          aria-label={goBackLabel}
-          tabIndex={visible ? 0 : -1}
-        >
-          <ChevronLeft className="w-6 h-6" />
-        </button>
+        {isOwnProfile && onEdit ? (
+          <button
+            type="button"
+            onClick={onEdit}
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#6B1428] dark:text-[#E8D5A3] hover:bg-[#F7EFE6] dark:hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
+            aria-label={editLabel}
+            tabIndex={visible ? 0 : -1}
+          >
+            <UserPen className="w-5 h-5" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onBack}
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-foreground hover:bg-[#F7EFE6] dark:hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
+            aria-label={goBackLabel}
+            tabIndex={visible ? 0 : -1}
+          >
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+        )}
 
         <div className="min-w-0 flex items-center gap-2.5">
           {avatarUrl ? (
@@ -237,31 +249,17 @@ export function ProfilePwaStickyHeader({
 
       <div className="flex items-center gap-1.5 flex-shrink-0 pl-2">
         {isOwnProfile ? (
-          <>
-            {onEdit ? (
-              <button
-                type="button"
-                onClick={onEdit}
-                tabIndex={visible ? 0 : -1}
-                aria-label={editLabel}
-                className="min-h-[44px] min-w-[44px] rounded-full inline-flex items-center justify-center text-white"
-                style={{ background: PRIMARY_BTN_GRADIENT }}
-              >
-                <UserPen className="w-5 h-5" />
-              </button>
-            ) : null}
-            {onSettings ? (
-              <button
-                type="button"
-                onClick={onSettings}
-                tabIndex={visible ? 0 : -1}
-                aria-label={settingsLabel}
-                className="min-h-[44px] min-w-[44px] rounded-full border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted text-[#374151] dark:text-muted-foreground inline-flex items-center justify-center"
-              >
-                <Settings className="w-5 h-5" />
-              </button>
-            ) : null}
-          </>
+          onSettings ? (
+            <button
+              type="button"
+              onClick={onSettings}
+              tabIndex={visible ? 0 : -1}
+              aria-label={settingsLabel}
+              className="min-h-[44px] min-w-[44px] rounded-full border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted text-[#374151] dark:text-muted-foreground inline-flex items-center justify-center"
+            >
+              <Settings className="w-5 h-5" />
+            </button>
+          ) : null
         ) : (
           <>
             <button

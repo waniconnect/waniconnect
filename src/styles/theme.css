@@ -192,6 +192,18 @@ input, textarea { font-size: 14px; font-weight: 400; line-height: 20px; }
   Prefer `bg-background` / `bg-card` / `border-border` / `text-brand-muted` in new code.
 */
 .dark .bg-white           { background-color: var(--card) !important; }
+/* Opacity whites are different utilities — not matched by `.bg-white` above. */
+.dark .bg-white\/95,
+.dark .bg-white\/90,
+.dark .bg-white\/80,
+.dark .bg-white\/75,
+.dark .bg-white\/70,
+.dark .bg-white\/60 { background-color: var(--card) !important; }
+/* Profile dossier pill track (sticky About / Career / … row) */
+.dark [data-profile-story-shell="dossier-tabs"] {
+  background-color: var(--card) !important;
+  border-bottom-color: var(--border) !important;
+}
 .dark .bg-\[\#F8F9FB\]   { background-color: var(--muted) !important; }
 .dark .bg-\[\#F3F4F6\]   { background-color: var(--muted) !important; }
 /* Do not remap cream surfaces (#FDF8F3 / #F7EFE6 / #F7F3EE) with !important —

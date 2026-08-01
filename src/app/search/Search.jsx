@@ -970,7 +970,7 @@ export function SearchScreen() {
             : undefined
         }
       >
-        <header className={`shrink-0 z-30 ${headerSurface} border-b ${shellBorder}`}>
+        <header className={`shrink-0 z-30 ${headerSurface}`}>
           <div className={PAGE_HEADER_SHELL_CLASS}>
             <div className={PAGE_HEADER_ROW_CLASS}>
               <div className="min-w-0 pr-2">
@@ -1001,21 +1001,6 @@ export function SearchScreen() {
                     )}
                   </button>
                 </div>
-                <p className={`${textBody} text-xs mt-1.5`}>
-                  {loading
-                    ? 'Loading your community…'
-                    : feedMode === 'For You'
-                      ? (!hasPartnerPrefs
-                        ? 'Set partner preferences to personalise this list'
-                        : displayedMatches.length > 0
-                          ? `${displayedMatches.length} recommendation${displayedMatches.length === 1 ? '' : 's'} for you`
-                          : 'No recommendations match your preferences right now')
-                      : displayedMatches.length > 0
-                        ? (activeFilterCount > 0
-                          ? `${displayedMatches.length} profile${displayedMatches.length === 1 ? '' : 's'} match your filters`
-                          : `${displayedMatches.length} profile${displayedMatches.length === 1 ? '' : 's'} to explore`)
-                        : 'Browse people in your community'}
-                </p>
               </div>
               <div className={HEADER_ACTIONS_CLASS}>
                 <NotificationsPopup />

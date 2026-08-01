@@ -25,7 +25,7 @@ import {
 	parseCsvAllowed,
 	normalizeAllowedValue,
 } from './search.constants';
-import { normalizeCandidateFullName } from '../interactions/interaction-identity.util';
+import { normalizeCandidateFullName, interestSenderKindFromRole, pickLatestInterestForProfile, type InterestSenderKind } from '../interactions/interaction-identity.util';
 
 const EDUCATION_RANK: Record<string, number> = {
 	'10th (ssc)': 1,
@@ -143,6 +143,7 @@ export class SearchService {
 				skipped: false,
 				interestSent: false,
 				interestReceived: false,
+				interestReceivedFrom: null,
 				denied: false,
 			};
 			const primaryPhotoUrl = p.photos.find((x) => x.isPrimary && x.url?.trim())?.url;
@@ -215,6 +216,7 @@ export class SearchService {
 				skipped: state.skipped,
 				interestSent: state.interestSent,
 				interestReceived: state.interestReceived,
+				interestReceivedFrom: state.interestReceivedFrom,
 				denied: state.denied,
 				photoVisibility,
 							lastSeenAt: showLastSeen ? lastSeenAt : null,
@@ -330,6 +332,7 @@ export class SearchService {
 				skipped: boolean;
 				interestSent: boolean;
 				interestReceived: boolean;
+				interestReceivedFrom: InterestSenderKind | null;
 				denied: boolean;
 			}
 		>();
@@ -345,6 +348,7 @@ export class SearchService {
 			skipped: false,
 			interestSent: false,
 			interestReceived: false,
+			interestReceivedFrom: null as InterestSenderKind | null,
 			denied: false,
 		});
 
@@ -413,18 +417,20 @@ export class SearchService {
 						type: InteractionType.INTEREST,
 						actorUserId: { in: otherUserIds },
 					},
-					select: { actorUserId: true },
+					select: {
+						actorUserId: true,
+						updatedAt: true,
+						actorUser: { select: { role: true } },
+					},
 				});
-				const incomingActors = new Set(incoming.map((row) => row.actorUserId));
 
 				for (const profile of profiles) {
-					const relatedIds = [profile.candidateUserId, profile.createdByUserId].filter(
-						(id): id is string => Boolean(id),
-					);
+					const latest = pickLatestInterestForProfile(incoming, profile);
 					const current = state.get(profile.id) || empty();
-					current.interestReceived = Boolean(
-						relatedIds.some((id) => incomingActors.has(id)) && !current.skipped,
-					);
+					current.interestReceived = Boolean(latest && !current.skipped);
+					current.interestReceivedFrom = current.interestReceived
+						? interestSenderKindFromRole(latest?.actorUser?.role)
+						: null;
 					// A pending incoming interest reopens the request over a prior deny.
 					if (current.interestReceived) {
 						current.denied = false;

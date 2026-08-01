@@ -34,6 +34,7 @@ import {
   canRenderPresenceBadge as canRenderPresenceBadgeForViewer,
   canShowProfilePhotos,
   clearInteractionFlagsForProfileChange,
+  deriveProfileManagement,
   formatPresenceLabel,
   isPhotoUnlockMatch,
   resetInteractionFlags,
@@ -59,6 +60,7 @@ import { ProfileNextMatchBar } from './ProfileNextMatchBar';
 import { ProfileDossierTabBar } from './ProfileDossierTabBar';
 import { ProfileCareerEducationCard } from './ProfileCareerEducationCard';
 import { ProfileFamilyCard } from './ProfileFamilyCard';
+import { InterestSenderBadge } from '../matches/InterestSenderBadge';
 import { ProfileCompatibilityHub } from './ProfileCompatibilityHub';
 import { ProfilePreferenceMatchSection } from './ProfilePreferenceMatchSection';
 import {
@@ -177,43 +179,6 @@ function normalizeId(value) {
     return null;
   }
   return String(value);
-}
-
-const PROFILE_FOR_RELATION_FALLBACK = {
-  SON: 'Parent',
-  DAUGHTER: 'Parent',
-  BROTHER: 'Sibling',
-  SISTER: 'Sibling',
-  OTHER: 'Family',
-};
-
-function deriveProfileManagement(profile) {
-  const profileForKey = String(profile?.profileFor || '').trim().toUpperCase();
-  if (!profileForKey || profileForKey === 'SELF') {
-    return {
-      label: 'Managed by Self',
-      title: 'This profile is managed by the candidate',
-      isSelf: true,
-    };
-  }
-
-  const relation =
-    cleanText(profile?.creatorRelation) ||
-    (profileForKey === 'OTHER' ? cleanText(profile?.profileForOther) : '') ||
-    PROFILE_FOR_RELATION_FALLBACK[profileForKey] ||
-    'Family';
-
-  const creator = profile?.createdByUser;
-  const creatorDisplayName = formatPersonName(cleanText(creator?.fullName));
-  const title = creatorDisplayName
-    ? `Profile managed by ${creatorDisplayName} · ${relation}`
-    : `Profile managed by ${relation}`;
-
-  return {
-    label: `Managed by ${relation}`,
-    title,
-    isSelf: false,
-  };
 }
 
 function calcAge(dob) {
@@ -461,6 +426,7 @@ export function ProfileViewScreen() {
   const [liked, setLiked] = useState(false);
   const [interestSent, setInterestSent] = useState(false);
   const [interestReceived, setInterestReceived] = useState(false);
+  const [interestReceivedFrom, setInterestReceivedFrom] = useState(null);
   const [blocked, setBlocked] = useState(false);
   const [interactionLoading, setInteractionLoading] = useState(false);
   const [reportLoading, setReportLoading] = useState(false);
@@ -685,6 +651,7 @@ export function ProfileViewScreen() {
         clearInteractionFlagsForProfileChange({
           setInterestSent,
           setInterestReceived,
+          setInterestReceivedFrom,
           setLiked,
           setShortlisted,
           setHidden,
@@ -720,6 +687,7 @@ export function ProfileViewScreen() {
               applyInteractionStatus({
                 setInterestSent,
                 setInterestReceived,
+                setInterestReceivedFrom,
                 setLiked,
                 setShortlisted,
                 setHidden,
@@ -1062,6 +1030,7 @@ export function ProfileViewScreen() {
   const interactionSetters = {
     setInterestSent,
     setInterestReceived,
+    setInterestReceivedFrom,
     setLiked,
     setShortlisted,
     setHidden,
@@ -1722,14 +1691,6 @@ export function ProfileViewScreen() {
               </ProfileTrustCallout>
             </div>
           )}
-          {!isOwnProfile && profileIsFamilyManaged && !viewerIsCreator && (
-            <div className='mb-4'>
-              <ProfileTrustCallout variant='info' title='Managed by family'>
-                {derived.profileManagement?.title
-                  || 'A relative manages this profile. The full dossier below is still shown.'}
-              </ProfileTrustCallout>
-            </div>
-          )}
           {isOwnProfile && (
             <div className='mb-4'>
               <ProfileTrustCallout variant='info' title={t('profileView.ownPreview')}>
@@ -1760,7 +1721,7 @@ export function ProfileViewScreen() {
                 datingCard={isCompact}
                 canRewind={canRewindProfile}
                 onRewind={canRewindProfile ? goToPreviousMatch : null}
-                onBack={isCompact ? () => navigateBack(navigate, { returnTo: returnToPath, fallback: '/home' }) : null}
+                onBack={isCompact && !isOwnProfile ? () => navigateBack(navigate, { returnTo: returnToPath, fallback: '/home' }) : null}
                 onPhotoOpen={isCompact && canShowPhotos && derived.photos?.length ? () => setPhotoGalleryOpen(true) : null}
                 onOpenMore={isCompact && !isOwnProfile && !stickyHeaderVisible ? () => setMoreOpen(true) : null}
                 onShortlist={isCompact && !isOwnProfile && !stickyHeaderVisible ? handleShortlist : null}
@@ -1856,7 +1817,7 @@ export function ProfileViewScreen() {
                 />
               )}
 
-              {isCompact && (showFamilyManagerBanner || (!isOwnProfile && profileIsFamilyManaged && !viewerIsCreator) || isOwnProfile) ? (
+              {isCompact && (showFamilyManagerBanner || isOwnProfile) ? (
                 <div>
                   {showFamilyManagerBanner ? (
                     <ProfileTrustCallout flush variant='privacy' title={viewerIsCreator ? 'Viewing as family manager' : 'Family-managed profile'}>
@@ -1864,12 +1825,6 @@ export function ProfileViewScreen() {
                         ? 'You’re browsing on behalf of your candidate. Chat may be limited for creator accounts — review details carefully with your family.'
                         : (derived.profileManagement?.title
                           || 'This profile is managed by family. All fields below are part of the complete biodata.')}
-                    </ProfileTrustCallout>
-                  ) : null}
-                  {!isOwnProfile && profileIsFamilyManaged && !viewerIsCreator ? (
-                    <ProfileTrustCallout flush variant='info' title='Managed by family'>
-                      {derived.profileManagement?.title
-                        || 'A relative manages this profile. The full dossier below is still shown.'}
                     </ProfileTrustCallout>
                   ) : null}
                   {isOwnProfile ? (
@@ -2012,6 +1967,12 @@ export function ProfileViewScreen() {
                     </div>
                   </div>
                 ) : interestReceived && !interestSent ? (
+                  <div className="space-y-2">
+                    {interestReceivedFrom ? (
+                      <div className="flex justify-center">
+                        <InterestSenderBadge kind={interestReceivedFrom} />
+                      </div>
+                    ) : null}
                   <div className='grid grid-cols-2 gap-2'>
                     <button
                       onClick={armAcceptInterest}
@@ -2027,6 +1988,7 @@ export function ProfileViewScreen() {
                     >
                       {interactionLoading ? 'Updating...' : 'Deny'}
                     </button>
+                  </div>
                   </div>
                 ) : interestDenied && !interestSent ? (
                   <div className='grid grid-cols-2 gap-2'>
@@ -2202,10 +2164,10 @@ export function ProfileViewScreen() {
                       {derived?.managedByCommunity && (
                         <div
                           className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#6B142812] dark:bg-[#E8D5A325]"
-                          title={`Profile managed by ${derived.managedByCommunity}`}
+                          title={`Profile referred via ${derived.managedByCommunity}`}
                         >
                           <span className="text-sm font-medium text-[#6B1428] dark:text-[#E8D5A3]">
-                            Managed by {derived.managedByCommunity}
+                            Via {derived.managedByCommunity}
                           </span>
                         </div>
                       )}

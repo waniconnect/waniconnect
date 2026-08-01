@@ -235,12 +235,22 @@ export function ProfilePhotoHero({
             className="absolute inset-x-0 top-0 z-20 flex items-start justify-between px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pointer-events-none"
           >
             <div className="flex items-center gap-2 pointer-events-auto">
-              {onBack ? (
+              {isOwnProfile && onEdit ? (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); onEdit(); }}
+                  className={frostBtn}
+                  aria-label={editLabel}
+                >
+                  <UserPen className="w-5 h-5" />
+                </button>
+              ) : null}
+              {!isOwnProfile && onBack ? (
                 <button type="button" onClick={(e) => { e.stopPropagation(); onBack(); }} className={frostBtn} aria-label={goBackLabel}>
                   <ChevronLeft className="w-6 h-6" />
                 </button>
               ) : null}
-              {canRewind && onRewind ? (
+              {!isOwnProfile && canRewind && onRewind ? (
                 <button
                   type="button"
                   onClick={(e) => { e.stopPropagation(); onRewind(); }}
@@ -255,28 +265,16 @@ export function ProfilePhotoHero({
 
             <div className="flex items-center gap-2 pointer-events-auto">
               {isOwnProfile ? (
-                <>
-                  {onEdit ? (
-                    <button
-                      type="button"
-                      onClick={(e) => { e.stopPropagation(); onEdit(); }}
-                      className={frostBtn}
-                      aria-label={editLabel}
-                    >
-                      <UserPen className="w-5 h-5" />
-                    </button>
-                  ) : null}
-                  {onSettings ? (
-                    <button
-                      type="button"
-                      onClick={(e) => { e.stopPropagation(); onSettings(); }}
-                      className={frostBtn}
-                      aria-label={settingsLabel}
-                    >
-                      <Settings className="w-5 h-5" />
-                    </button>
-                  ) : null}
-                </>
+                onSettings ? (
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); onSettings(); }}
+                    className={frostBtn}
+                    aria-label={settingsLabel}
+                  >
+                    <Settings className="w-5 h-5" />
+                  </button>
+                ) : null
               ) : (
                 <>
                   {onShortlist ? (

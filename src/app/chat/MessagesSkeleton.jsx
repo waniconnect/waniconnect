@@ -13,11 +13,11 @@ function SoftBone({ className = '' }) {
 export function ConversationRowSkeleton() {
   return (
     <div
-      className="w-full flex items-center gap-3 px-4 py-3.5 sm:rounded-none rounded-2xl sm:mx-0 mx-2 my-1.5 sm:my-0 sm:border-b border-[#E8DDD4]/70 dark:border-card"
+      className="w-full flex items-center gap-3.5 px-4 py-3"
       aria-hidden="true"
     >
-      <Bone className="w-12 h-12 rounded-full shrink-0" />
-      <div className="flex-1 min-w-0 space-y-2">
+      <Bone className="w-[52px] h-[52px] rounded-full shrink-0" />
+      <div className="flex-1 min-w-0 space-y-2 border-b border-[#E8DDD4]/55 dark:border-white/[0.06] pb-3">
         <div className="flex items-center justify-between gap-2">
           <Bone className="h-4 w-[42%] max-w-[160px] rounded-md" />
           <SoftBone className="h-3 w-10 rounded-md shrink-0" />

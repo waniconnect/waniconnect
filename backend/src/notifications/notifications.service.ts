@@ -6,6 +6,10 @@ import { RemovePushSubscriptionDto } from './dto/remove-push-subscription.dto';
 import { SavePushSubscriptionDto } from './dto/save-push-subscription.dto';
 import { NotificationsGateway } from './notifications.gateway';
 import { PushNotificationsService } from './push-notifications.service';
+import {
+	interestSenderKindFromRole,
+	type InterestSenderKind,
+} from '../interactions/interaction-identity.util';
 
 type SyncInteractionNotificationInput = {
 	actor: AuthenticatedUser;
@@ -161,7 +165,13 @@ export class NotificationsService {
 		}
 
 		const actorName = actorProfile.candidateFullName?.trim() || 'Someone';
-		const content = this.buildNotificationContent(notificationType, actorName);
+		const interestSenderKind =
+			notificationType === NotificationType.INTEREST_RECEIVED
+				? interestSenderKindFromRole(input.actor.role)
+				: undefined;
+		const content = this.buildNotificationContent(notificationType, actorName, {
+			interestSenderKind,
+		});
 
 		await this.prisma.notification.upsert({
 			where: {
@@ -455,7 +465,11 @@ export class NotificationsService {
 		});
 	}
 
-	private buildNotificationContent(type: NotificationType, actorName: string) {
+	private buildNotificationContent(
+		type: NotificationType,
+		actorName: string,
+		options: { interestSenderKind?: InterestSenderKind } = {},
+	) {
 		switch (type) {
 			case NotificationType.CHAT_MESSAGE:
 				return {
@@ -469,6 +483,12 @@ export class NotificationsService {
 				};
 			case NotificationType.INTEREST_RECEIVED:
 			default:
+				if (options.interestSenderKind === 'family') {
+					return {
+						title: 'New Interest Received',
+						message: `${actorName}'s family sent you an interest. Review the profile and respond.`,
+					};
+				}
 				return {
 					title: 'New Interest Received',
 					message: `${actorName} sent you an interest. Review the profile and respond.`,

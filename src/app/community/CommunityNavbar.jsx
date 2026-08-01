@@ -20,16 +20,16 @@ const surfaceCard = `bg-card border ${shellBorder}`;
 const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-muted';
 
 const ROUTE_META = {
-  '/community': { title: 'Dashboard', subtitle: 'Stats, referrals, team & intros' },
-  '/community/match': { title: 'Match Workspace', subtitle: 'Compare profiles · suggest intros' },
-  '/community/pipeline': { title: 'CRM Pipeline', subtitle: 'Stages · assignments · follow-ups' },
+  '/community': { title: 'Dashboard' },
+  '/community/match': { title: 'Match Workspace' },
+  '/community/pipeline': { title: 'CRM Pipeline' },
 };
 
 function resolveRouteMeta(pathname) {
   if (pathname.startsWith('/community/profile')) {
-    return { title: 'Referral Profile', subtitle: 'View biodata · notes · CRM status' };
+    return { title: 'Referral Profile' };
   }
-  return ROUTE_META[pathname] || { title: 'Community CRM', subtitle: 'Partner network portal' };
+  return ROUTE_META[pathname] || { title: 'Community CRM' };
 }
 
 function CommunityNavbarUtils() {
@@ -45,13 +45,12 @@ export function CommunityTopNavbar({ onLogout }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuthContext();
-  const { headerMeta, groupName } = useCommunityLayout();
+  const { headerMeta } = useCommunityLayout();
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef(null);
 
   const routeMeta = resolveRouteMeta(location.pathname);
   const title = headerMeta?.title || routeMeta.title;
-  const subtitle = headerMeta?.subtitle || routeMeta.subtitle;
   const roleLabel = formatUserRoleLabel(user?.role);
   const avatarInitials = (user?.fullName || user?.email || 'CM')
     .split(/\s+/)
@@ -78,9 +77,6 @@ export function CommunityTopNavbar({ onLogout }) {
         <h1 className={`${textHeading} font-semibold text-base sm:text-xl leading-tight truncate`}>
           {title}
         </h1>
-        <p className={`${textBody} text-xs sm:text-sm hidden sm:block truncate`}>
-          {groupName ? `${groupName} · ${subtitle}` : subtitle}
-        </p>
       </div>
       <div className="flex items-center gap-2 sm:gap-3">
         <CommunityNavbarUtils />

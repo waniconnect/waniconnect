@@ -2362,12 +2362,13 @@ export function EditProfileScreen() {
               <ChevronLeft className="w-5 h-5" />
             </button>
             <div className="min-w-0">
-              <h1 className="text-[#4A0D1C] dark:text-foreground font-bold text-lg leading-tight truncate">Edit Profile</h1>
-              {!sectionMenuOpen && (
-                <p className="text-[11px] text-[#8B7355] dark:text-muted-foreground mt-0.5 truncate">
-                  {landingView === 'partner' ? 'Partner Preferences' : STEPS.find((s) => s.id === step)?.label}
-                </p>
-              )}
+              <h1 className="text-[#4A0D1C] dark:text-foreground font-bold text-lg leading-tight truncate">
+                {sectionMenuOpen
+                  ? 'Edit Profile'
+                  : landingView === 'partner'
+                    ? 'Partner Preferences'
+                    : (STEPS.find((s) => s.id === step)?.label || 'Edit Profile')}
+              </h1>
             </div>
           </div>
           <div className="flex items-center gap-1 flex-shrink-0">

@@ -260,6 +260,7 @@ export function MatchListRow({
           subtitle={subtitle}
           contextTime={contextTime}
           online={online}
+          interestSentBy={mode === 'pending-incoming' ? (person?.interestSentBy || null) : null}
         />
       </button>
       <div className="flex items-center gap-2.5">

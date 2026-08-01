@@ -34,6 +34,11 @@ enum InviteStatus {
   EXPIRED
 }
 
+enum InviteDirection {
+  TO_CANDIDATE
+  TO_CREATOR
+}
+
 enum InviteOtpChannel {
   EMAIL
   WHATSAPP
@@ -525,7 +530,7 @@ model Profile {
   verificationDocuments VerificationDocument[]
   biodataImports        BiodataImport[]
 
-  invite                ProfileInvite?
+  invites               ProfileInvite[]
   editPermissions       ProfileEditPermission[]
   managerNotes          ManagerProfileNote[]
   adoptRequests         CommunityAdoptRequest[]
@@ -839,15 +844,23 @@ model ProfileInvite {
   id                  String       @id @default(cuid())
   senderId            String
   sender              User         @relation("InviteSender", fields: [senderId], references: [id])
-  profileId           String       @unique
+  profileId           String
   profile             Profile      @relation(fields: [profileId], references: [id])
   token               String       @unique @default(cuid())
   status              InviteStatus @default(PENDING)
+  direction           InviteDirection @default(TO_CANDIDATE)
+  /// How the invited creator relates to the candidate (TO_CREATOR only).
+  creatorRelation     String?
   invitePhone         String?
+  invitePhoneCountryCode String?
   inviteEmail         String?
   otpVerifiedAt       DateTime?
   emailOtpVerifiedAt  DateTime?
   phoneOtpVerifiedAt  DateTime?
+  /// Opaque email verify-link (signup-style), not a 6-digit OTP.
+  emailVerificationTokenHash String?
+  emailVerificationExpiresAt DateTime?
+  emailVerificationSentAt    DateTime?
   expiresAt           DateTime
   acceptedAt          DateTime?
   lastSentAt          DateTime?
@@ -856,6 +869,8 @@ model ProfileInvite {
 
   inviteOtps    InviteOtp[]
 
+  @@unique([profileId, direction])
+  @@index([emailVerificationTokenHash])
   @@map("profile_invites")
 }
 

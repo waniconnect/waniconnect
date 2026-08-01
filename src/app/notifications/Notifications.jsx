@@ -2,24 +2,16 @@
 import { useLocation, useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  ArrowLeft,
+  ChevronLeft,
   Bell,
   CheckCheck,
   Trash2,
   ChevronRight,
-  Settings,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { AppSidebar } from '../common/sidebar';
-import {
-  AppNavbar,
-  LanguageToggle,
-  PAGE_HEADER_SHELL_CLASS,
-  PAGE_HEADER_ROW_CLASS,
-  HEADER_ACTIONS_CLASS,
-} from '../common/navbar';
-import { navigateBack, navigateDrillIn } from '../common/navigateAppTab';
-import { DarkModeToggle } from '../components/DarkModeToggle';
+import { AppNavbar } from '../common/navbar';
+import { navigateBack } from '../common/navigateAppTab';
 import { useAuthContext } from '../../context/AuthContext';
 import { useRealtimeNotifications } from '../../hooks/useRealtimeNotifications';
 import {
@@ -37,7 +29,7 @@ import {
 } from './notificationUtils';
 
 const pageBg = 'bg-[#FBF7F2] dark:bg-background';
-const headerSurface = 'bg-[#FBF7F2]/95 dark:bg-background/95 backdrop-blur-md';
+const headerSurface = 'bg-[#FBF7F2] dark:bg-background';
 const shellBorder = 'border-[#E8DDD4] dark:border-border';
 const surface = 'bg-card';
 const textHeading = 'text-[#4A0D1C] dark:text-foreground';
@@ -151,93 +143,56 @@ export function NotificationsScreen() {
       </div>
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden pb-[calc(3.75rem+env(safe-area-inset-bottom))] lg:pb-0">
-        <header className={`sticky top-0 z-30 ${headerSurface} border-b ${shellBorder} shrink-0`}>
-          <div className={PAGE_HEADER_SHELL_CLASS}>
-            <div className={PAGE_HEADER_ROW_CLASS}>
-              <div className="min-w-0 pr-2 flex items-start gap-2">
-                <button
-                  type="button"
-                  onClick={goBack}
-                  className={`mt-1 w-10 h-10 shrink-0 rounded-full flex items-center justify-center ${textHeading} ${hoverRow}`}
-                  aria-label="Go back"
-                >
-                  <ArrowLeft className="w-5 h-5" />
-                </button>
-                <div className="min-w-0">
-                  <h1 className={`${textHeading} font-semibold text-[2.15rem] leading-none tracking-tight`}>
-                    Alerts
-                  </h1>
-                  <p className={`${textBody} text-xs mt-1.5`}>
-                    {loading
-                      ? 'Loading…'
-                      : unreadCount > 0
-                        ? `${unreadCount} unread`
-                        : 'You are all caught up'}
-                  </p>
-                </div>
-              </div>
-              <div className={`${HEADER_ACTIONS_CLASS} relative`}>
-                {unreadCount > 0 ? (
-                  <button
-                    type="button"
-                    onClick={() => void markAllRead()}
-                    className={`hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl text-sm font-semibold border ${shellBorder} ${textBrand} ${hoverRow}`}
-                  >
-                    <CheckCheck className="w-4 h-4" />
-                    Mark all read
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={() => navigateDrillIn(navigate, '/settings', { fromPath: location.pathname })}
-                  className={`w-10 h-10 rounded-full flex items-center justify-center ${textHeading} ${hoverRow}`}
-                  aria-label="Notification settings"
-                >
-                  <Settings className="w-6 h-6" strokeWidth={1.7} />
-                </button>
-                <div className={HEADER_ACTIONS_CLASS}>
-                  <LanguageToggle />
-                  <DarkModeToggle bare />
-                </div>
-              </div>
-            </div>
+        <header className={`sticky top-0 z-30 ${headerSurface} border-b ${shellBorder} shrink-0 pt-[env(safe-area-inset-top)]`}>
+          <div className="h-14 px-1 flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={goBack}
+              className="shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-foreground active:opacity-70"
+              aria-label="Go back"
+            >
+              <ChevronLeft className="w-7 h-7" strokeWidth={2.25} />
+            </button>
+            <h1 className={`${textHeading} font-bold text-[1.35rem] leading-none tracking-tight`}>
+              Notifications
+            </h1>
+            {unreadCount > 0 ? (
+              <button
+                type="button"
+                onClick={() => void markAllRead()}
+                className={`ml-auto mr-3 text-sm font-semibold ${textBrand} min-h-[44px] px-2`}
+              >
+                Mark all read
+              </button>
+            ) : null}
+          </div>
 
-            <div className="mt-3 flex items-center gap-2">
-              {[
-                { id: 'unread', label: 'Unread', count: unreadCount },
-                { id: 'all', label: 'All', count: notifications.length },
-              ].map((tab) => {
-                const active = filter === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setFilter(tab.id)}
-                    className={`min-h-[36px] px-3.5 rounded-full text-sm font-semibold transition-colors ${
-                      active
-                        ? 'bg-[#6B1428] text-white dark:bg-[#E8D5A3] dark:text-[#4A0D1C]'
-                        : `${surface} border ${shellBorder} ${textBody}`
-                    }`}
-                  >
-                    {tab.label}
-                    {tab.count > 0 ? (
-                      <span className={`ml-1.5 tabular-nums ${active ? 'opacity-90' : textMuted}`}>
-                        {tab.count > 99 ? '99+' : tab.count}
-                      </span>
-                    ) : null}
-                  </button>
-                );
-              })}
-              {unreadCount > 0 ? (
+          <div className="px-4 pb-3 flex items-center gap-2">
+            {[
+              { id: 'unread', label: 'Unread', count: unreadCount },
+              { id: 'all', label: 'All', count: notifications.length },
+            ].map((tab) => {
+              const active = filter === tab.id;
+              return (
                 <button
+                  key={tab.id}
                   type="button"
-                  onClick={() => void markAllRead()}
-                  className={`sm:hidden ml-auto text-sm font-semibold ${textBrand}`}
+                  onClick={() => setFilter(tab.id)}
+                  className={`min-h-[36px] px-3.5 rounded-full text-sm font-semibold transition-colors ${
+                    active
+                      ? 'bg-[#6B1428] text-white dark:bg-[#E8D5A3] dark:text-[#4A0D1C]'
+                      : `${surface} border ${shellBorder} ${textBody}`
+                  }`}
                 >
-                  Mark all read
+                  {tab.label}
+                  {tab.count > 0 ? (
+                    <span className={`ml-1.5 tabular-nums ${active ? 'opacity-90' : textMuted}`}>
+                      {tab.count > 99 ? '99+' : tab.count}
+                    </span>
+                  ) : null}
                 </button>
-              ) : null}
-            </div>
+              );
+            })}
           </div>
         </header>
 
@@ -258,7 +213,7 @@ export function NotificationsScreen() {
                 <Bell className={`w-8 h-8 ${textBrand}`} />
               </div>
               <p className={`${textHeading} font-semibold text-base mb-1`}>
-                {filter === 'unread' ? 'No unread alerts' : 'No alerts yet'}
+                {filter === 'unread' ? 'No unread notifications' : 'No notifications yet'}
               </p>
               <p className={`text-sm ${textBody} max-w-xs leading-relaxed`}>
                 {filter === 'unread'

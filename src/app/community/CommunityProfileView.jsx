@@ -160,7 +160,7 @@ export function CommunityProfileViewScreen() {
       return undefined;
     }
     const name = profile.fullName || profile.name || 'Referral profile';
-    setHeaderMeta({ title: name, subtitle: 'Biodata · notes · CRM status' });
+    setHeaderMeta({ title: name });
     return () => setHeaderMeta(null);
   }, [profile, setHeaderMeta]);
 

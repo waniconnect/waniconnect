@@ -2,6 +2,7 @@ import { BadgeCheck, Briefcase, MapPin, ShieldAlert } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
 import { formatCompactPresenceLabel } from '../profile/profileViewModel';
+import { InterestSenderBadge } from './InterestSenderBadge';
 
 const textHeading = 'text-[#4A0D1C] dark:text-foreground';
 const textBody = 'text-[#7A5C20] dark:text-muted-foreground';
@@ -47,6 +48,7 @@ export function MatchProfileIdentity({
   contextTime = '',
   showOccupation = true,
   online = null,
+  interestSentBy = null,
 }) {
   const displayName = String(person?.name || person?.fullName || 'Unnamed').trim() || 'Unnamed';
   const age = person?.age != null ? person.age : null;
@@ -59,6 +61,7 @@ export function MatchProfileIdentity({
     online: online === true,
     lastSeenAt: person?.showLastSeen ? person?.lastSeenAt : null,
   });
+  const senderKind = interestSentBy || person?.interestSentBy || person?.interestReceivedFrom || null;
 
   return (
     <div className="min-w-0 flex-1 self-start">
@@ -93,6 +96,12 @@ export function MatchProfileIdentity({
           )}
         </span>
       </div>
+
+      {senderKind ? (
+        <div className="mt-1.5">
+          <InterestSenderBadge kind={senderKind} />
+        </div>
+      ) : null}
 
       {subtitle || contextTime ? (
         <p className={`text-[15px] sm:text-base font-medium mt-1 leading-snug ${textBody}`}>

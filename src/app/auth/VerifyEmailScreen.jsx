@@ -3,23 +3,29 @@ import { useNavigate, useSearchParams } from 'react-router';
 import toast from 'react-hot-toast';
 import { CheckCircle2, MailWarning } from 'lucide-react';
 import { verifyEmailLink, resendEmailVerification } from '../../services/authService';
+import { verifyInviteEmailLink } from '../../services/inviteService';
 import { useAuthContext } from '../../context/AuthContext';
 import { FlowScreen, FlowFormAlert } from './signup/SignupFlowShell';
 
 /**
- * Public page opened from the post-signup email verification link.
- * Works logged out; resend requires a logged-in session.
+ * Public page opened from email verification links.
+ * Signup: /verify-email?token=…
+ * Invite: /verify-email?token=…&purpose=invite&inviteToken=…
  */
 export function VerifyEmailScreen() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { token: authToken, user } = useAuthContext();
   const token = String(params.get('token') || '').trim();
+  const purpose = String(params.get('purpose') || '').trim().toLowerCase();
+  const isInvite = purpose === 'invite';
+  const inviteTokenFromQuery = String(params.get('inviteToken') || '').trim();
 
   const [status, setStatus] = useState(token ? 'loading' : 'invalid');
   const [message, setMessage] = useState(
     token ? 'Verifying your email…' : 'This verification link is invalid.',
   );
+  const [inviteToken, setInviteToken] = useState(inviteTokenFromQuery);
   const [resending, setResending] = useState(false);
 
   useEffect(() => {
@@ -27,10 +33,13 @@ export function VerifyEmailScreen() {
     let cancelled = false;
     (async () => {
       try {
-        const result = await verifyEmailLink(token);
+        const result = isInvite
+          ? await verifyInviteEmailLink(token)
+          : await verifyEmailLink(token);
         if (cancelled) return;
         setStatus(result?.status || (result?.success ? 'verified' : 'invalid'));
         setMessage(result?.message || 'Unable to verify this link.');
+        if (result?.inviteToken) setInviteToken(result.inviteToken);
       } catch (err) {
         if (cancelled) return;
         setStatus('invalid');
@@ -38,9 +47,16 @@ export function VerifyEmailScreen() {
       }
     })();
     return () => { cancelled = true; };
-  }, [token]);
+  }, [token, isInvite]);
 
   const handleResend = async () => {
+    if (isInvite) {
+      const dest = inviteToken
+        ? `/invite/claim?t=${encodeURIComponent(inviteToken)}`
+        : '/login';
+      navigate(dest);
+      return;
+    }
     if (!authToken) {
       navigate('/login', { state: { from: '/verify-email', reason: 'resend-email' } });
       return;
@@ -62,6 +78,13 @@ export function VerifyEmailScreen() {
   const isExpired = status === 'expired';
   const loggedIn = Boolean(authToken);
 
+  const continueInvite = () => {
+    const dest = inviteToken
+      ? `/invite/claim?t=${encodeURIComponent(inviteToken)}`
+      : '/login';
+    navigate(dest);
+  };
+
   return (
     <FlowScreen
       progress={isSuccess ? 100 : 35}
@@ -78,15 +101,37 @@ export function VerifyEmailScreen() {
       }
       subtitle={
         isSuccess
-          ? 'You can use email login and password reset with this address.'
+          ? (isInvite
+            ? 'Return to your invite page to finish WhatsApp verification and set a password.'
+            : 'You can use email login and password reset with this address.')
           : isExpired
             ? 'This verification link has expired.'
             : null
       }
-      nextLabel={isSuccess ? 'Continue' : loggedIn ? 'Go to Home' : 'Sign in'}
+      nextLabel={
+        isSuccess
+          ? (isInvite ? 'Continue invite' : 'Continue')
+          : isInvite
+            ? 'Back to invite'
+            : loggedIn
+              ? 'Go to Home'
+              : 'Sign in'
+      }
       nextLoading={status === 'loading'}
-      onNext={() => navigate(loggedIn ? '/home' : '/login')}
-      onBack={() => navigate(loggedIn ? '/home' : '/login')}
+      onNext={() => {
+        if (isInvite) {
+          continueInvite();
+          return;
+        }
+        navigate(loggedIn ? '/home' : '/login');
+      }}
+      onBack={() => {
+        if (isInvite) {
+          continueInvite();
+          return;
+        }
+        navigate(loggedIn ? '/home' : '/login');
+      }}
       showBack
     >
       {status === 'loading' ? (
@@ -111,7 +156,19 @@ export function VerifyEmailScreen() {
 
           {isExpired ? (
             <div className="space-y-3">
-              {loggedIn ? (
+              {isInvite ? (
+                <>
+                  <FlowFormAlert message="Open your invite page and tap Resend verification email." />
+                  <button
+                    type="button"
+                    onClick={continueInvite}
+                    className="w-full min-h-12 rounded-2xl text-[15px] font-bold text-white"
+                    style={{ background: 'linear-gradient(135deg, #6B1428, #8B2540)' }}
+                  >
+                    Back to invite
+                  </button>
+                </>
+              ) : loggedIn ? (
                 <button
                   type="button"
                   disabled={resending}
@@ -137,7 +194,7 @@ export function VerifyEmailScreen() {
             </div>
           ) : null}
 
-          {loggedIn && !user?.emailVerified && (status === 'invalid' || status === 'resent') ? (
+          {!isInvite && loggedIn && !user?.emailVerified && (status === 'invalid' || status === 'resent') ? (
             <button
               type="button"
               disabled={resending}

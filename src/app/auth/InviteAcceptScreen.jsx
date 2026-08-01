@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import toast from 'react-hot-toast';
 import {
-  CheckCircle, Eye, EyeOff, Heart, KeyRound, Lock, Mail, MessageCircle, ShieldCheck, UserRound,
+  CheckCircle, Eye, EyeOff, Heart, KeyRound, Lock, MessageCircle, ShieldCheck, UserRound,
 } from 'lucide-react';
 import {
   acceptInvite,
@@ -16,15 +16,6 @@ import {
 } from './signup/SignupFlowShell';
 import { OtpBlock } from './signup/SignupAccountFields';
 
-function maskEmail(email) {
-  const value = String(email || '').trim();
-  if (!value.includes('@')) return '';
-  const [local, domain] = value.split('@');
-  if (!domain) return '';
-  if (local.length <= 2) return `${local.slice(0, 1)}•••@${domain}`;
-  return `${local.slice(0, 1)}••••${local.slice(-1)}@${domain}`;
-}
-
 function maskPhone(phone, countryCode = '91') {
   const digits = String(phone || '').replace(/\D/g, '');
   if (!digits) return '';
@@ -36,7 +27,34 @@ function maskPhone(phone, countryCode = '91') {
   return `+${cc} ${first}${'*'.repeat(middleCount)}${last4}`;
 }
 
-function buildInviteHighlights({ creatorName, candidateName }) {
+function buildInviteHighlights({ creatorName, candidateName, isCreatorInvite, creatorRelation }) {
+  if (isCreatorInvite) {
+    const who = candidateName || 'A candidate';
+    const relation = creatorRelation || 'family';
+    return [
+      {
+        icon: UserRound,
+        title: `Invited by ${who}`,
+        description: `${who} asked you to join as ${relation} on their Wani Connect profile.`,
+      },
+      {
+        icon: ShieldCheck,
+        title: 'Your family login',
+        description: 'Verify with WhatsApp, then set a password for your creator account.',
+      },
+      {
+        icon: Heart,
+        title: 'Shared profile access',
+        description: 'After you join, you can help update the same profile together.',
+      },
+      {
+        icon: MessageCircle,
+        title: 'Candidate chats',
+        description: 'Matches and chat stay with the candidate — only they can message matches.',
+      },
+    ];
+  }
+
   const who = creatorName || 'Someone you know';
   const you = candidateName || 'you';
   return [
@@ -48,7 +66,7 @@ function buildInviteHighlights({ creatorName, candidateName }) {
     {
       icon: ShieldCheck,
       title: 'Your own login',
-      description: 'Verify email and WhatsApp, then set a password. Your login stays independent of the creator.',
+      description: 'Verify with WhatsApp, then set a password. Your login stays independent of the creator.',
     },
     {
       icon: Heart,
@@ -71,24 +89,20 @@ export function InviteAcceptScreen() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [emailOtpError, setEmailOtpError] = useState('');
   const [phoneOtpError, setPhoneOtpError] = useState('');
   const [success, setSuccess] = useState(false);
   const [whatsappSendError, setWhatsappSendError] = useState('');
 
   const [codesSent, setCodesSent] = useState(false);
-  const [emailOtp, setEmailOtp] = useState('');
   const [phoneOtp, setPhoneOtp] = useState('');
   const [emailVerified, setEmailVerified] = useState(false);
   const [phoneVerified, setPhoneVerified] = useState(false);
-  const [emailOtpSent, setEmailOtpSent] = useState(false);
   const [phoneOtpSent, setPhoneOtpSent] = useState(false);
-  const emailVerifyingRef = useRef(false);
   const phoneVerifyingRef = useRef(false);
-  const emailOtpRef = useRef('');
   const phoneOtpRef = useRef('');
   const emailVerifiedRef = useRef(false);
   const phoneVerifiedRef = useRef(false);
+  const autoBootstrapRef = useRef(false);
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -140,6 +154,20 @@ export function InviteAcceptScreen() {
     }
   }, [location.search, slug, inviteToken, navigate]);
 
+  const applyInviteValidation = useCallback((data) => {
+    const emailDone = Boolean(data.emailOtpVerified || data.otpVerified);
+    const phoneDone = Boolean(data.phoneOtpVerified);
+    setEmailVerified(emailDone);
+    setPhoneVerified(phoneDone);
+    emailVerifiedRef.current = emailDone;
+    phoneVerifiedRef.current = phoneDone;
+    if (phoneDone) setPhoneOtpSent(true);
+    if (emailDone || phoneDone) {
+      setCodesSent(true);
+    }
+    setInviteInfo(data);
+  }, []);
+
   useEffect(() => {
     let mounted = true;
     const load = async () => {
@@ -157,17 +185,7 @@ export function InviteAcceptScreen() {
             ? 'This invite link has expired.'
             : 'This invite is not valid anymore.');
         }
-        setEmailVerified(Boolean(data.emailOtpVerified || data.otpVerified));
-        setPhoneVerified(Boolean(data.phoneOtpVerified));
-        if (data.emailOtpVerified || data.otpVerified) setEmailOtpSent(true);
-        if (data.phoneOtpVerified) setPhoneOtpSent(true);
-        if (
-          (data.emailOtpVerified || data.otpVerified)
-          && (!data.requiresPhoneVerification || data.phoneOtpVerified)
-        ) {
-          setCodesSent(true);
-        }
-        setInviteInfo(data);
+        applyInviteValidation(data);
       } catch (err) {
         if (!mounted) return;
         const message = err?.response?.data?.message || 'Unable to load invite details.';
@@ -182,20 +200,22 @@ export function InviteAcceptScreen() {
     return () => {
       mounted = false;
     };
+  }, [inviteToken, applyInviteValidation]);
+
+  useEffect(() => {
+    autoBootstrapRef.current = false;
   }, [inviteToken]);
 
   const candidateName = inviteInfo?.profile?.candidateFullName || '';
   const creatorName = inviteInfo?.creatorName || '';
-  const maskedEmail = maskEmail(inviteInfo?.inviteEmail);
+  const creatorRelation = inviteInfo?.creatorRelation || '';
+  const isCreatorInvite = inviteInfo?.kind === 'creator' || inviteInfo?.direction === 'TO_CREATOR';
   const maskedPhone = maskPhone(inviteInfo?.invitePhone, inviteInfo?.invitePhoneCountryCode);
   const inviteValid = Boolean(inviteInfo?.valid);
   const inviteExpired = Boolean(inviteInfo?.expired);
   const requiresPhone = Boolean(inviteInfo?.requiresPhoneVerification ?? inviteInfo?.invitePhone);
   const bothVerified = emailVerified && (!requiresPhone || phoneVerified);
 
-  useEffect(() => {
-    emailOtpRef.current = emailOtp;
-  }, [emailOtp]);
   useEffect(() => {
     phoneOtpRef.current = phoneOtp;
   }, [phoneOtp]);
@@ -206,10 +226,39 @@ export function InviteAcceptScreen() {
     phoneVerifiedRef.current = phoneVerified;
   }, [phoneVerified]);
 
-  // OTP errors must not linger on the password step.
+  // Poll while waiting for the verify-email link (user may verify in another tab).
+  useEffect(() => {
+    if (!inviteToken || !codesSent || emailVerified || !inviteValid || bothVerified) {
+      return undefined;
+    }
+    let cancelled = false;
+    const tick = async () => {
+      try {
+        const data = await validateInviteToken(inviteToken);
+        if (cancelled) return;
+        if (data.emailOtpVerified || data.otpVerified) {
+          applyInviteValidation(data);
+        }
+      } catch {
+        // Ignore transient poll errors.
+      }
+    };
+    const id = setInterval(tick, 4000);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [
+    inviteToken,
+    codesSent,
+    emailVerified,
+    inviteValid,
+    bothVerified,
+    applyInviteValidation,
+  ]);
+
   useEffect(() => {
     if (!bothVerified) return;
-    setEmailOtpError('');
     setPhoneOtpError('');
     setError('');
     setWhatsappSendError('');
@@ -221,16 +270,27 @@ export function InviteAcceptScreen() {
   );
 
   const brandHighlights = useMemo(
-    () => buildInviteHighlights({ creatorName, candidateName }),
-    [creatorName, candidateName],
+    () => buildInviteHighlights({
+      creatorName,
+      candidateName,
+      isCreatorInvite,
+      creatorRelation,
+    }),
+    [creatorName, candidateName, isCreatorInvite, creatorRelation],
   );
 
-  const sendEmailCode = useCallback(async () => {
-    if (!inviteToken) return;
-    setError('');
-    const result = await sendInviteOtp(inviteToken, 'EMAIL');
-    setEmailOtpSent(true);
-    if (result?.alreadyVerified) setEmailVerified(true);
+  /** Quiet background email verify link — never shown in the invite UI. */
+  const sendEmailVerificationQuietly = useCallback(async () => {
+    if (!inviteToken || emailVerifiedRef.current) return;
+    try {
+      const result = await sendInviteOtp(inviteToken, 'EMAIL');
+      if (result?.alreadyVerified) {
+        setEmailVerified(true);
+        emailVerifiedRef.current = true;
+      }
+    } catch {
+      // Silent — user only sees WhatsApp on this screen.
+    }
   }, [inviteToken]);
 
   const sendPhoneCode = useCallback(async () => {
@@ -240,7 +300,10 @@ export function InviteAcceptScreen() {
     try {
       const result = await sendInviteOtp(inviteToken, 'WHATSAPP');
       setPhoneOtpSent(true);
-      if (result?.alreadyVerified) setPhoneVerified(true);
+      if (result?.alreadyVerified) {
+        setPhoneVerified(true);
+        phoneVerifiedRef.current = true;
+      }
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to send WhatsApp OTP.';
       setWhatsappSendError(message);
@@ -248,56 +311,37 @@ export function InviteAcceptScreen() {
     }
   }, [inviteToken, requiresPhone]);
 
-  const handleSendAllCodes = async () => {
-    if (!inviteToken) return;
-    setSubmitting(true);
-    setError('');
-    setWhatsappSendError('');
-    try {
-      await sendEmailCode();
-      if (requiresPhone) {
-        try {
-          await sendPhoneCode();
-        } catch {
-          // Email may have succeeded; keep the verify UI so they can retry WhatsApp.
-        }
-      }
-      setCodesSent(true);
-      toast.success(
-        requiresPhone
-          ? 'Codes sent to your email and WhatsApp.'
-          : 'Code sent to your invite email.',
-        { position: 'top-center' },
-      );
-    } catch (err) {
-      const message = err?.response?.data?.message || 'Failed to send verification codes.';
-      setError(message);
-      showAuthError(message);
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  // Auto-start: send verify-email quietly + WhatsApp OTP for the visible step.
+  useEffect(() => {
+    if (loading || !inviteValid || bothVerified || autoBootstrapRef.current) return undefined;
+    autoBootstrapRef.current = true;
+    let cancelled = false;
 
-  const handleVerifyEmail = useCallback(async () => {
-    if (!inviteToken || emailVerifiedRef.current || emailVerifyingRef.current) return;
-    const code = String(emailOtpRef.current || '').replace(/\D/g, '');
-    if (code.length !== 6) return;
-    emailVerifyingRef.current = true;
-    setEmailOtpError('');
-    try {
-      await verifyInviteOtp(inviteToken, code, 'EMAIL');
-      emailVerifiedRef.current = true;
-      setEmailVerified(true);
-      setEmailOtpError('');
-      toast.success('Email verified.', { position: 'top-center' });
-    } catch (err) {
-      const message = err?.response?.data?.message || 'Invalid or expired email OTP.';
-      setEmailOtpError(Array.isArray(message) ? message[0] : message);
-      showAuthError(Array.isArray(message) ? message[0] : message);
-    } finally {
-      emailVerifyingRef.current = false;
-    }
-  }, [inviteToken]);
+    (async () => {
+      setCodesSent(true);
+      void sendEmailVerificationQuietly();
+      if (!requiresPhone) return;
+      try {
+        await sendPhoneCode();
+        if (!cancelled) {
+          toast.success('WhatsApp code sent.', { position: 'top-center' });
+        }
+      } catch {
+        // WhatsApp error UI handles retry.
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    loading,
+    inviteValid,
+    bothVerified,
+    requiresPhone,
+    sendEmailVerificationQuietly,
+    sendPhoneCode,
+  ]);
 
   const handleVerifyPhone = useCallback(async () => {
     if (!inviteToken || phoneVerifiedRef.current || phoneVerifyingRef.current) return;
@@ -312,6 +356,8 @@ export function InviteAcceptScreen() {
       setWhatsappSendError('');
       setPhoneOtpError('');
       toast.success('WhatsApp verified.', { position: 'top-center' });
+      // If email link was already opened, poll may have set emailVerified; otherwise keep waiting quietly.
+      void sendEmailVerificationQuietly();
     } catch (err) {
       const message = err?.response?.data?.message || 'Invalid or expired WhatsApp OTP.';
       setPhoneOtpError(Array.isArray(message) ? message[0] : message);
@@ -319,12 +365,7 @@ export function InviteAcceptScreen() {
     } finally {
       phoneVerifyingRef.current = false;
     }
-  }, [inviteToken]);
-
-  const onEmailOtpChange = useCallback((value) => {
-    setEmailOtp(value);
-    setEmailOtpError('');
-  }, []);
+  }, [inviteToken, sendEmailVerificationQuietly]);
 
   const onPhoneOtpChange = useCallback((value) => {
     setPhoneOtp(value);
@@ -341,23 +382,30 @@ export function InviteAcceptScreen() {
         password,
       });
       const gaps = Array.isArray(result?.matchingGaps) ? result.matchingGaps : [];
-      trackSignupEvent('invite_accepted', {
+      trackSignupEvent(isCreatorInvite ? 'creator_invite_accepted' : 'invite_accepted', {
         hasMatchingGaps: gaps.length > 0,
       });
       try {
-        sessionStorage.setItem(
-          'waniconnect.postInviteRoute',
-          gaps.length > 0 ? 'finish-profile' : 'home',
-        );
+        if (!isCreatorInvite) {
+          sessionStorage.setItem(
+            'waniconnect.postInviteRoute',
+            gaps.length > 0 ? 'finish-profile' : 'home',
+          );
+        }
       } catch {
         // ignore
       }
       setSuccess(true);
-      toast.success('Account ready. Sign in to continue.', { position: 'top-center' });
+      toast.success(
+        isCreatorInvite
+          ? 'Family login ready. Sign in to continue.'
+          : 'Account ready. Sign in to continue.',
+        { position: 'top-center' },
+      );
     } catch (err) {
       const message = err?.response?.data?.message || 'Failed to complete account setup.';
-      setError(message);
-      showAuthError(message);
+      setError(Array.isArray(message) ? message[0] : message);
+      showAuthError(Array.isArray(message) ? message[0] : message);
     } finally {
       setSubmitting(false);
     }
@@ -368,12 +416,10 @@ export function InviteAcceptScreen() {
       navigate('/login');
       return;
     }
-    if (!codesSent) {
-      handleSendAllCodes();
-      return;
-    }
     if (!bothVerified) {
-      toast('Enter the codes from email and WhatsApp to continue.', { position: 'top-center' });
+      if (requiresPhone && !phoneVerified) {
+        toast('Enter the WhatsApp code to continue.', { position: 'top-center' });
+      }
       return;
     }
     handleAcceptInvite();
@@ -384,7 +430,6 @@ export function InviteAcceptScreen() {
   const nextDisabled = (() => {
     if (loading || submitting) return true;
     if (success || !inviteValid) return false;
-    if (!codesSent) return false;
     if (!bothVerified) return true;
     return !canSetPassword || passwordMismatch;
   })();
@@ -392,55 +437,71 @@ export function InviteAcceptScreen() {
   const nextLabel = (() => {
     if (success) return 'Go to Sign In';
     if (!inviteValid) return 'Go to Sign In';
-    if (!codesSent) return requiresPhone ? 'Send email & WhatsApp codes' : 'Send email code';
-    if (!bothVerified) return 'Verify both codes';
+    if (!bothVerified) {
+      if (requiresPhone && !phoneVerified) return 'Enter WhatsApp code';
+      return 'Continue';
+    }
     return 'Activate account';
   })();
 
   const title = (() => {
     if (loading) return 'Loading invite…';
-    if (success) return 'Account ready';
+    if (success) return isCreatorInvite ? 'Family login ready' : 'Account ready';
     if (!inviteValid) {
       return inviteExpired ? 'This invite has expired' : 'Invite unavailable';
     }
     if (bothVerified) return 'Set your password';
-    if (codesSent) return 'Verify email & WhatsApp';
-    return 'Claim your login';
+    if (requiresPhone && phoneVerified) return 'Almost ready';
+    if (requiresPhone) return 'Verify WhatsApp';
+    return 'Almost ready';
   })();
 
   const subtitle = (() => {
     if (loading) return 'Checking your invitation.';
     if (success) {
-      return 'Your password is set. Sign in next — Home will guide you if profile essentials or a photo are still needed for matching.';
+      return isCreatorInvite
+        ? 'Your password is set. Sign in with this email to help manage the shared profile.'
+        : 'Your password is set. Sign in next — Home will guide you if profile essentials or a photo are still needed for matching.';
     }
     if (!inviteValid) {
       return inviteExpired
-        ? 'Ask the person who invited you to open Home and tap Send new invite. Then use the fresh email link.'
-        : (error || 'This invite link is no longer valid. Ask them to send a new invite from Home.');
+        ? (isCreatorInvite
+          ? 'Ask them to open Settings → Family access and send a new invite.'
+          : 'Ask the person who invited you to open Home and tap Send new invite. Then use the fresh email link.')
+        : (error || 'This invite link is no longer valid.');
     }
     if (bothVerified) {
-      return 'Choose a password for your candidate login. Matching and chat unlock on your account after you sign in.';
+      return isCreatorInvite
+        ? 'Choose a password for your family manager login.'
+        : 'Choose a password for your candidate login. Matching and chat unlock on your account after you sign in.';
     }
-    if (codesSent) {
-      return requiresPhone
-        ? 'Enter both one-time codes on this page. Codes expire in about 10 minutes.'
-        : 'Enter the email one-time code. It expires in about 10 minutes.';
+    if (requiresPhone && phoneVerified) {
+      return 'Finishing setup — this page updates automatically.';
     }
-    if (candidateName) {
-      return `Welcome ${candidateName}. Verify your invite contacts, then set a password — no biodata or photos on this step.`;
+    if (requiresPhone) {
+      return 'Enter the one-time code sent to WhatsApp. Codes expire in about 10 minutes.';
     }
-    return 'Verify your invite contacts, then set a password — no biodata or photos on this step.';
+    return 'Finishing invite setup — this page updates automatically.';
   })();
 
   const brandHeadline = (() => {
     if (!inviteValid && !loading) {
       return inviteExpired ? 'This invite needs a refresh.' : 'This invite is no longer active.';
     }
-    return 'Your profile is ready to claim.';
+    return isCreatorInvite
+      ? 'Join as family manager.'
+      : 'Your profile is ready to claim.';
   })();
   const brandSubhead = (() => {
     if (!inviteValid && !loading) {
-      return 'Ask the person who invited you to send a new invite from their Home screen.';
+      return isCreatorInvite
+        ? 'Ask them to send a new invite from Settings → Family access.'
+        : 'Ask the person who invited you to send a new invite from their Home screen.';
+    }
+    if (isCreatorInvite) {
+      return candidateName
+        ? `${candidateName} invited you${creatorRelation ? ` as ${creatorRelation}` : ''} to help manage their profile.`
+        : 'You were invited to help manage a shared profile on Wani Connect.';
     }
     if (creatorName) {
       return `${creatorName} created a shared profile for ${candidateName || 'you'} on Wani Connect.`;
@@ -449,21 +510,24 @@ export function InviteAcceptScreen() {
   })();
 
   const footnote = (() => {
-    if (success) return 'You can sign in with the email that received this invite.';
+    if (success) {
+      return isCreatorInvite
+        ? 'You can sign in with the email that received this invite.'
+        : 'You can sign in with the email that received this invite.';
+    }
     if (!inviteValid) return 'Need help? Ask them to resend, or contact support.';
-    if (maskedEmail && maskedPhone) return `Codes go to ${maskedEmail} and ${maskedPhone}`;
-    if (maskedEmail) return `OTP goes to ${maskedEmail}`;
-    return 'OTP goes to the contacts on this invite.';
+    if (maskedPhone) return `Code sent to ${maskedPhone}`;
+    return 'Confirm this invite to set your login.';
   })();
 
   return (
     <FlowScreen
       variant="signin"
-      titleEyebrow={success ? 'Done' : 'Candidate invite'}
+      titleEyebrow={success ? 'Done' : (isCreatorInvite ? 'Family invite' : 'Candidate invite')}
       title={title}
       subtitle={subtitle}
       footnote={footnote}
-      footnoteIcon={Mail}
+      footnoteIcon={MessageCircle}
       brandEyebrow="Invitation"
       brandHeadline={brandHeadline}
       brandSubhead={brandSubhead}
@@ -485,7 +549,7 @@ export function InviteAcceptScreen() {
               : bothVerified
                 ? 'invite-password'
                 : codesSent
-                  ? 'invite-otp'
+                  ? 'invite-verify'
                   : 'invite-send'
       }
     >
@@ -500,61 +564,34 @@ export function InviteAcceptScreen() {
               Why you’re here
             </p>
             <p className="text-[14px] text-[#1A1A1A] leading-snug">
-              {creatorName
-                ? `${creatorName} invited you to claim this shared profile.`
-                : 'You were invited to claim a shared profile.'}
+              {isCreatorInvite
+                ? (candidateName
+                  ? `${candidateName} invited you to help manage their shared profile.`
+                  : 'You were invited to help manage a shared profile.')
+                : (creatorName
+                  ? `${creatorName} invited you to claim this shared profile.`
+                  : 'You were invited to claim a shared profile.')}
             </p>
             <ul className="space-y-1.5 text-[13px] text-[#6B7280]">
-              <li>• Verify email and WhatsApp for your own login</li>
-              <li>• Both of you can update the same profile</li>
-              <li>• Only you can chat with matches</li>
+              {isCreatorInvite ? (
+                <>
+                  <li>• Verify WhatsApp for your family login</li>
+                  <li>• Help update the same shared profile</li>
+                  <li>• Only the candidate can chat with matches</li>
+                </>
+              ) : (
+                <>
+                  <li>• Verify WhatsApp for your own login</li>
+                  <li>• Both of you can update the same profile</li>
+                  <li>• Only you can chat with matches</li>
+                </>
+              )}
             </ul>
           </div>
 
-          {!codesSent ? (
-            <div
-              className="rounded-2xl border border-[#E8DDD4] bg-white px-4 py-4 space-y-3"
-              style={{ colorScheme: 'light' }}
-            >
-              <p className="text-[14px] text-[#1A1A1A] leading-relaxed">
-                We’ll send one-time codes to confirm this invitation belongs to you
-                {requiresPhone ? ' — email and WhatsApp, like signup.' : '.'}
-              </p>
-              {maskedEmail ? (
-                <p className="text-[13px] text-[#6B7280]">Email · {maskedEmail}</p>
-              ) : null}
-              {requiresPhone && maskedPhone ? (
-                <p className="text-[13px] text-[#6B7280]">WhatsApp · {maskedPhone}</p>
-              ) : null}
-              {!requiresPhone ? (
-                <p className="text-[13px] text-[#9A3412]">
-                  No WhatsApp was saved on this invite. Email verification alone is enough for now.
-                </p>
-              ) : null}
-              {error ? <p className="text-[13px] text-[#DC2626]" role="alert">{error}</p> : null}
-            </div>
-          ) : null}
-
-          {codesSent && !bothVerified ? (
+          {!bothVerified ? (
             <div className="space-y-3" style={{ colorScheme: 'light' }}>
-              <div className="space-y-1.5">
-                <OtpBlock
-                  heading="Email code"
-                  destination={maskedEmail || 'Invite email'}
-                  hideEdit
-                  otp={emailOtp}
-                  onOtpChange={onEmailOtpChange}
-                  verified={emailVerified}
-                  otpSent={emailOtpSent}
-                  onSend={sendEmailCode}
-                  onVerify={handleVerifyEmail}
-                />
-                {emailOtpError && !emailVerified ? (
-                  <p className="text-[13px] text-[#DC2626] px-1" role="alert">{emailOtpError}</p>
-                ) : null}
-              </div>
-
-              {requiresPhone ? (
+              {requiresPhone && !phoneVerified ? (
                 <div className="space-y-1.5">
                   <OtpBlock
                     heading="WhatsApp code"
@@ -563,11 +600,11 @@ export function InviteAcceptScreen() {
                     otp={phoneOtp}
                     onOtpChange={onPhoneOtpChange}
                     verified={phoneVerified}
-                    otpSent={phoneOtpSent}
+                    otpSent={phoneOtpSent || codesSent}
                     onSend={sendPhoneCode}
                     onVerify={handleVerifyPhone}
                   />
-                  {phoneOtpError && !phoneVerified ? (
+                  {phoneOtpError ? (
                     <p className="text-[13px] text-[#DC2626] px-1" role="alert">{phoneOtpError}</p>
                   ) : null}
                   {whatsappSendError ? (
@@ -583,7 +620,13 @@ export function InviteAcceptScreen() {
                     </div>
                   ) : null}
                 </div>
-              ) : null}
+              ) : (
+                <div className="rounded-2xl border border-[#E8DDD4] bg-white px-4 py-8 flex justify-center">
+                  <span className="w-8 h-8 rounded-full border-2 border-[#6B1428]/25 border-t-[#6B1428] animate-spin" />
+                </div>
+              )}
+
+              {error ? <p className="text-[13px] text-[#DC2626]" role="alert">{error}</p> : null}
             </div>
           ) : null}
 
@@ -591,7 +634,7 @@ export function InviteAcceptScreen() {
             <div className="space-y-4">
               <div className="rounded-2xl border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-3 flex items-center gap-2.5 text-[14px] text-[#166534]">
                 <CheckCircle className="w-4 h-4 flex-shrink-0" />
-                {requiresPhone ? 'Email and WhatsApp verified' : 'Email verified'}
+                {requiresPhone ? 'WhatsApp verified' : 'Invite verified'}
               </div>
 
               <FlowField
@@ -666,7 +709,9 @@ export function InviteAcceptScreen() {
           <div>
             <p className="text-[15px] font-semibold text-[#166534]">You’re all set</p>
             <p className="mt-1 text-[14px] text-[#166534] leading-relaxed">
-              Sign in with your invite email. Finish any matching essentials (including a photo) from Home when you’re ready.
+              {isCreatorInvite
+                ? 'Sign in with your invite email to help manage the shared profile.'
+                : 'Sign in with your invite email. Finish any matching essentials (including a photo) from Home when you’re ready.'}
             </p>
           </div>
         </div>

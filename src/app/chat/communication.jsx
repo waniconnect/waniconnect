@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import toast from 'react-hot-toast';
@@ -33,7 +33,6 @@ import {
   formatUserRoleLabel,
   HEADER_ACTIONS_CLASS,
   PAGE_HEADER_SHELL_CLASS,
-  PAGE_HEADER_ROW_CLASS,
 } from '../common/navbar';
 import { useAuthContext } from '../../context/AuthContext';
 import { NotificationsPopup } from '../components/NotificationsPopup';
@@ -96,6 +95,31 @@ function formatTime(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+}
+
+function startOfLocalDay(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+/** Chat day separators: Today → Yesterday → weekday → "29 Jul, Tuesday". */
+function formatChatDayLabel(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+
+  const today = startOfLocalDay(new Date());
+  const day = startOfLocalDay(date);
+  const diffDays = Math.round((today.getTime() - day.getTime()) / 86400000);
+
+  if (diffDays <= 0) return 'Today';
+  if (diffDays === 1) return 'Yesterday';
+  if (diffDays < 7) {
+    return date.toLocaleDateString('en-GB', { weekday: 'long' });
+  }
+
+  const dayMonth = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const weekday = date.toLocaleDateString('en-GB', { weekday: 'long' });
+  return `${dayMonth}, ${weekday}`;
 }
 
 function formatLastSeen(value) {
@@ -233,10 +257,6 @@ export function ChatScreen() {
         return new Date(b.lastMessage?.sentAt || 0).getTime() - new Date(a.lastMessage?.sentAt || 0).getTime();
       });
   }, [conversations, searchConvo, listFilter, favoriteIds, archivedIds, manualUnreadIds]);
-  const allVisibleConversationIds = useMemo(
-    () => filteredConversations.map((item) => item.id),
-    [filteredConversations],
-  );
 
   const unreadConversations = useMemo(
     () => conversations.filter((item) => !archivedIds.includes(item.id) && ((item.unreadCount || 0) > 0 || manualUnreadIds.includes(item.id))).length,
@@ -953,14 +973,6 @@ export function ChatScreen() {
     }
   };
 
-  const toggleSelectAllVisible = () => {
-    if (selectedConversationIds.length === allVisibleConversationIds.length && allVisibleConversationIds.length > 0) {
-      setSelectedConversationIds([]);
-      return;
-    }
-    setSelectedConversationIds(allVisibleConversationIds);
-  };
-
   const handleSelectionRead = async () => {
     const ids = selectedConversationIds.filter(Boolean);
     if (!ids.length) return;
@@ -1353,11 +1365,6 @@ export function ChatScreen() {
         <header className={`hidden sm:flex ${headerSurface} border-b ${shellBorder} px-4 sm:px-6 py-3.5 shrink-0 items-center justify-between`}>
           <div className="min-w-0">
             <h1 className={`${textHeading} font-semibold text-xl leading-tight`}>Messages</h1>
-            <p className={`${textBody} text-sm mt-1`}>
-              {unreadConversations > 0
-                ? `${unreadConversations} unread conversation${unreadConversations === 1 ? '' : 's'}`
-                : 'All caught up'}
-            </p>
           </div>
 
           <div className="flex items-center gap-3">
@@ -1454,97 +1461,83 @@ export function ChatScreen() {
           >
             <div className={`sticky top-0 z-20 ${headerSurface} border-b ${shellBorder}`}>
               <div className={`sm:hidden ${PAGE_HEADER_SHELL_CLASS}`}>
-                {selectionMode ? (
-                  <div className={PAGE_HEADER_ROW_CLASS}>
-                    <div className="min-w-0 flex-1">
-                      <h1 className={`${textHeading} font-semibold text-[2rem] leading-none tracking-tight`}>
+                <div className="flex items-center justify-between gap-3 pt-3 min-h-[40px]">
+                  {selectionMode ? (
+                    <>
+                      <h1 className={`${textHeading} font-semibold text-[2.15rem] leading-none tracking-tight min-w-0 truncate`}>
                         {selectedConversationIds.length > 0 ? `${selectedConversationIds.length} selected` : 'Select chats'}
                       </h1>
                       <button
                         type="button"
-                        onClick={toggleSelectAllVisible}
-                        className={`mt-2 text-sm font-semibold min-h-[32px] ${textBrand}`}
+                        onClick={closeSelectionMode}
+                        className={`shrink-0 h-10 px-2 text-base font-semibold ${textBrand}`}
                       >
-                        {selectedConversationIds.length === allVisibleConversationIds.length && allVisibleConversationIds.length > 0
-                          ? 'Clear all'
-                          : 'Select all'}
+                        Done
                       </button>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={closeSelectionMode}
-                      className={`text-base font-semibold min-h-[44px] ${textBrand}`}
-                    >
-                      Done
-                    </button>
-                  </div>
-                ) : (
-                  <div className={PAGE_HEADER_ROW_CLASS}>
-                    <div className="min-w-0 pr-2">
-                      <h1 className={`${textHeading} font-semibold text-[2.15rem] leading-none tracking-tight`}>Messages</h1>
-                      <p className={`${textBody} text-xs mt-1.5`}>
-                        {unreadConversations > 0
-                          ? `${unreadConversations} unread conversation${unreadConversations === 1 ? '' : 's'}`
-                          : 'All caught up'}
-                      </p>
-                    </div>
-                    <div className={`${HEADER_ACTIONS_CLASS} relative`}>
-                      <NotificationsPopup />
-                      <div className="relative" ref={listMenuRef}>
-                      <button
-                        type="button"
-                        onClick={() => setListMenuOpen((prev) => !prev)}
-                        className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
-                          listMenuOpen
-                            ? 'bg-black/[0.06] dark:bg-white/10 text-[#4A0D1C] dark:text-[#E8D5A3]'
-                            : 'text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10'
-                        }`}
-                        aria-label="Chat list options"
-                      >
-                        <MoreVertical className="w-7 h-7" strokeWidth={1.7} />
-                      </button>
-
-                      <AnimatePresence>
-                        {listMenuOpen && (
-                          <motion.div
-                            initial={{ opacity: 0, scale: 0.96, y: -4 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.96, y: -4 }}
-                            transition={{ duration: 0.12 }}
-                            className={`absolute right-0 top-full mt-2 w-60 ${surfaceCard} rounded-2xl shadow-[0px_12px_30px_rgba(0,0,0,0.14)] overflow-hidden z-30`}
+                    </>
+                  ) : (
+                    <>
+                      <h1 className={`${textHeading} font-semibold text-[2.15rem] leading-none tracking-tight min-w-0 pr-2`}>
+                        Messages
+                      </h1>
+                      <div className={`${HEADER_ACTIONS_CLASS} relative`}>
+                        <NotificationsPopup />
+                        <div className="relative" ref={listMenuRef}>
+                          <button
+                            type="button"
+                            onClick={() => setListMenuOpen((prev) => !prev)}
+                            className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
+                              listMenuOpen
+                                ? 'bg-black/[0.06] dark:bg-white/10 text-[#4A0D1C] dark:text-[#E8D5A3]'
+                                : 'text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10'
+                            }`}
+                            aria-label="Chat list options"
                           >
-                            <div className={`px-4 py-3 border-b ${shellBorder}`}>
-                              <p className={`text-sm font-semibold ${textHeading}`}>Chat actions</p>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setListFilter('archived');
-                                setListMenuOpen(false);
-                              }}
-                              className={`w-full flex items-center gap-3 text-left px-4 py-4 text-[15px] font-medium ${textHeading} ${hoverRow}`}
-                            >
-                              <Archive className={`w-5 h-5 ${textMuted}`} />
-                              Archived
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectionMode(true);
-                                setListMenuOpen(false);
-                              }}
-                              className={`w-full flex items-center gap-3 text-left px-4 py-4 text-[15px] font-medium ${textHeading} ${hoverRow}`}
-                            >
-                              <CheckSquare className={`w-5 h-5 ${textMuted}`} />
-                              Select chats
-                            </button>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  </div>
-                  </div>
-                )}
+                            <MoreVertical className="w-7 h-7" strokeWidth={1.7} />
+                          </button>
+
+                          <AnimatePresence>
+                            {listMenuOpen && (
+                              <motion.div
+                                initial={{ opacity: 0, scale: 0.96, y: -4 }}
+                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                exit={{ opacity: 0, scale: 0.96, y: -4 }}
+                                transition={{ duration: 0.12 }}
+                                className={`absolute right-0 top-full mt-2 w-60 ${surfaceCard} rounded-2xl shadow-[0px_12px_30px_rgba(0,0,0,0.14)] overflow-hidden z-30`}
+                              >
+                                <div className={`px-4 py-3 border-b ${shellBorder}`}>
+                                  <p className={`text-sm font-semibold ${textHeading}`}>Chat actions</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setListFilter('archived');
+                                    setListMenuOpen(false);
+                                  }}
+                                  className={`w-full flex items-center gap-3 text-left px-4 py-4 text-[15px] font-medium ${textHeading} ${hoverRow}`}
+                                >
+                                  <Archive className={`w-5 h-5 ${textMuted}`} />
+                                  Archived
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectionMode(true);
+                                    setListMenuOpen(false);
+                                  }}
+                                  className={`w-full flex items-center gap-3 text-left px-4 py-4 text-[15px] font-medium ${textHeading} ${hoverRow}`}
+                                >
+                                  <CheckSquare className={`w-5 h-5 ${textMuted}`} />
+                                  Select chats
+                                </button>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
               </div>
 
               <div className="px-4 pb-4 sm:p-4">
@@ -1630,14 +1623,14 @@ export function ChatScreen() {
                       onPointerUp={cancelConversationLongPress}
                       onPointerLeave={cancelConversationLongPress}
                       onPointerCancel={cancelConversationLongPress}
-                      className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-all sm:rounded-none rounded-2xl sm:mx-0 mx-2 my-1.5 sm:my-0 sm:border-b border-[#E8DDD4]/70 dark:border-card ${
+                      className={`w-full flex items-center gap-3.5 px-4 py-3 text-left transition-colors ${
                         isActive
-                          ? 'bg-[#F9EFE9] dark:bg-card ring-1 ring-[#E8D5A3] dark:ring-border sm:ring-0 sm:bg-[#F9EFE9] sm:dark:bg-card sm:border-l-[3px] sm:border-l-[#6B1428] sm:dark:border-l-[#C4A052]'
-                          : `${hoverRow} border-l-[3px] border-l-transparent`
+                          ? 'bg-[#F9EFE9] dark:bg-white/[0.06] sm:border-l-[3px] sm:border-l-[#6B1428] sm:dark:border-l-[#C4A052]'
+                          : `${hoverRow} sm:border-l-[3px] sm:border-l-transparent`
                       }`}
                     >
                       {selectionMode ? (
-                        <span className={`w-7 h-7 rounded-xl border-2 flex items-center justify-center flex-shrink-0 ${
+                        <span className={`w-7 h-7 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
                           selectedConversationSet.has(conversation.id)
                             ? 'border-[#6B1428] bg-[#6B1428] text-white dark:border-[#C4A052] dark:bg-[#C4A052] dark:text-background'
                             : `border-[#D6C8B9] dark:border-border ${innerWell} ${textMuted}`
@@ -1649,18 +1642,18 @@ export function ChatScreen() {
                         {renderAvatar(
                           conversation.otherUser?.photo || conversation.otherUser?.photoUrl || null,
                           conversation.otherUser?.name || 'Candidate',
-                          'w-12 h-12 rounded-full object-cover ring-2 ring-[#E8D5A3]/50 dark:ring-[#C4A052]/30',
+                          'w-[52px] h-[52px] rounded-full object-cover',
                         )}
                         {conversation.otherUser?.online && (
-                          <span className="absolute bottom-0.5 right-0.5 w-3 h-3 bg-[#22C55E] rounded-full border-2 border-white dark:border-card" />
+                          <span className="absolute bottom-0.5 right-0.5 w-3 h-3 bg-[#22C55E] rounded-full border-2 border-[#FBF7F2] dark:border-background" />
                         )}
                       </div>
 
-                      <div className="flex-1 min-w-0">
+                      <div className="flex-1 min-w-0 py-0.5 border-b border-[#E8DDD4]/55 dark:border-white/[0.06]">
                         <div className="flex items-center justify-between gap-2 mb-0.5">
                           <div className="min-w-0 flex items-center gap-1.5">
                             {conversation.favorite ? <Star className="w-3.5 h-3.5 flex-shrink-0 text-[#F59E0B] fill-[#FCD34D]" /> : null}
-                            <p className={`text-[15px] truncate ${hasUnread ? `font-semibold ${textHeading}` : `font-medium ${textHeading}`}`}>
+                            <p className={`text-[16px] truncate ${hasUnread ? `font-semibold ${textHeading}` : `font-medium ${textHeading}`}`}>
                               {conversation.otherUser?.name || 'Candidate'}
                             </p>
                           </div>
@@ -1669,7 +1662,7 @@ export function ChatScreen() {
                           </span>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center justify-between gap-2 pb-3">
                           <p className={`text-[14px] truncate ${hasUnread ? `${textHeading} font-medium` : textMuted}`}>
                             {conversation.lastMessage?.preview || 'Start the conversation'}
                           </p>
@@ -1848,39 +1841,49 @@ export function ChatScreen() {
                     <ChatThreadMessagesSkeleton />
                   ) : hasMessages ? (
                     <>
-                      <div className="flex items-center gap-3 my-1">
-                        <div className="flex-1 h-px bg-[#E8D5A350] dark:bg-elevated" />
-                        <span className={`text-[11px] font-medium ${textBody} px-2 py-0.5 rounded-full ${softWell}`}>Today</span>
-                        <div className="flex-1 h-px bg-[#E8D5A350] dark:bg-elevated" />
-                      </div>
-
-                      {messages.map((item) => {
+                      {messages.map((item, index) => {
                         const mine = item.senderUserId === user?.id;
+                        const dayLabel = formatChatDayLabel(item.sentAt);
+                        const prevDayLabel = index > 0
+                          ? formatChatDayLabel(messages[index - 1]?.sentAt)
+                          : null;
+                        const showDaySeparator = Boolean(dayLabel) && dayLabel !== prevDayLabel;
+
                         return (
-                          <div
-                            key={item.id}
-                            className={`flex items-end gap-2 ${mine ? 'justify-end' : 'justify-start'}`}
-                          >
-                            {!mine && (
-                              renderAvatar(activePhoto, activeName, 'w-7 h-7 rounded-full object-cover flex-shrink-0 mb-1 ring-1 ring-[#E8D5A3]/40')
-                            )}
-                            <MessageBubble
-                              item={item}
-                              mine={mine}
-                              activeOtherUser={activeOtherUser}
-                              formatTime={formatTime}
-                              textHeading={textHeading}
-                              textBrand={textBrand}
-                              protectedBubbleStyle={protectedBubbleStyle}
-                              primaryGradient={PRIMARY_BTN_GRADIENT}
-                              apiBaseUrl={API_BASE_URL}
-                              onPointerDown={startMessageLongPress}
-                              onPointerMove={handleMessagePointerMove}
-                              onPointerUp={cancelMessageLongPress}
-                              onPointerCancel={cancelMessageLongPress}
-                              onToggleReaction={reactToMessage}
-                            />
-                          </div>
+                          <Fragment key={item.id}>
+                            {showDaySeparator ? (
+                              <div className="flex items-center gap-3 my-1">
+                                <div className="flex-1 h-px bg-[#E8D5A350] dark:bg-elevated" />
+                                <span className={`text-[11px] font-medium ${textBody} px-2.5 py-0.5 rounded-full ${softWell} whitespace-nowrap`}>
+                                  {dayLabel}
+                                </span>
+                                <div className="flex-1 h-px bg-[#E8D5A350] dark:bg-elevated" />
+                              </div>
+                            ) : null}
+                            <div
+                              className={`flex items-end gap-2 ${mine ? 'justify-end' : 'justify-start'}`}
+                            >
+                              {!mine && (
+                                renderAvatar(activePhoto, activeName, 'w-7 h-7 rounded-full object-cover flex-shrink-0 mb-1 ring-1 ring-[#E8D5A3]/40')
+                              )}
+                              <MessageBubble
+                                item={item}
+                                mine={mine}
+                                activeOtherUser={activeOtherUser}
+                                formatTime={formatTime}
+                                textHeading={textHeading}
+                                textBrand={textBrand}
+                                protectedBubbleStyle={protectedBubbleStyle}
+                                primaryGradient={PRIMARY_BTN_GRADIENT}
+                                apiBaseUrl={API_BASE_URL}
+                                onPointerDown={startMessageLongPress}
+                                onPointerMove={handleMessagePointerMove}
+                                onPointerUp={cancelMessageLongPress}
+                                onPointerCancel={cancelMessageLongPress}
+                                onToggleReaction={reactToMessage}
+                              />
+                            </div>
+                          </Fragment>
                         );
                       })}
                     </>

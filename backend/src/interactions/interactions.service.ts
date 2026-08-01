@@ -6,8 +6,11 @@ import { PrismaService } from '../prisma/prisma.service';
 import { SetInteractionDto } from './dto/set-interaction.dto';
 import {
   collectDirectProfileUserIds,
+  interestSenderKindFromRole,
   normalizeProfileEmail,
   normalizeProfilePhone,
+  pickLatestInterestForProfile,
+  type InterestSenderKind,
 } from './interaction-identity.util';
 
 const DENY_INTERACTION = 'DENY' as unknown as InteractionType;
@@ -63,16 +66,23 @@ export class InteractionsService {
       ? await this.resolveInterestActorUserIds(targetProfile)
       : [];
 
-    const incomingInterest =
+    const incomingInterestRows =
       relatedActorUserIds.length && actorProfile
-        ? await this.prisma.profileInteraction.count({
+        ? await this.prisma.profileInteraction.findMany({
             where: {
               actorUserId: { in: relatedActorUserIds },
               targetProfileId: actorProfile.id,
               type: InteractionType.INTEREST,
             },
+            orderBy: { updatedAt: 'desc' },
+            take: 8,
+            select: {
+              actorUserId: true,
+              updatedAt: true,
+              actorUser: { select: { role: true } },
+            },
           })
-        : 0;
+        : [];
 
     const incomingDenied =
       relatedActorUserIds.length && actorProfile
@@ -87,18 +97,25 @@ export class InteractionsService {
 
     const hasDeny = activeInteractions.some((i) => i.type === DENY_INTERACTION);
     const hasSkip = activeInteractions.some((i) => i.type === InteractionType.SKIP);
-    const hasIncoming = incomingInterest > 0;
+    const latestIncoming = incomingInterestRows[0] ?? null;
+    const hasIncoming = Boolean(latestIncoming);
+    const interestReceivedFrom: InterestSenderKind | null =
+      hasIncoming && !hasSkip
+        ? interestSenderKindFromRole(latestIncoming?.actorUser?.role)
+        : null;
 
     return {
       profileId,
       interestSent: activeInteractions.some((i) => i.type === InteractionType.INTEREST),
       // A newer incoming interest must surface even if the viewer previously denied.
       interestReceived: hasIncoming && !hasSkip,
+      /** Who clicked Interest on their side: candidate self vs family (creator). */
+      interestReceivedFrom,
       liked: activeInteractions.some((i) => i.type === InteractionType.LIKE),
       shortlisted: activeInteractions.some((i) => i.type === InteractionType.SHORTLIST),
       skipped: hasSkip,
       denied: hasDeny && !hasIncoming,
-      interestDenied: incomingDenied > 0 && incomingInterest === 0,
+      interestDenied: incomingDenied > 0 && incomingInterestRows.length === 0,
     };
   }
 
@@ -359,9 +376,17 @@ export class InteractionsService {
             },
             orderBy: { updatedAt: 'desc' },
             take: 50,
-            select: { actorUserId: true, updatedAt: true },
+            select: {
+              actorUserId: true,
+              updatedAt: true,
+              actorUser: { select: { role: true } },
+            },
           })
-        : Promise.resolve([] as Array<{ actorUserId: string; updatedAt: Date }>),
+        : Promise.resolve([] as Array<{
+            actorUserId: string;
+            updatedAt: Date;
+            actorUser: { role: string };
+          }>),
     ]);
 
     const outgoingIds = outgoing.map((row) => row.targetProfileId);
@@ -420,9 +445,8 @@ export class InteractionsService {
     // Mutual = I sent + they sent → not "pending sent"
     const mutualProfileIds = new Set<string>();
     for (const profile of incomingProfiles) {
-      const key = profile.candidateUserId || profile.createdByUserId;
-      if (!key) continue;
-      if (!incoming.some((row) => row.actorUserId === key)) continue;
+      const latest = pickLatestInterestForProfile(incoming, profile);
+      if (!latest) continue;
       if (responseByTarget.get(profile.id)?.has(InteractionType.INTEREST)) {
         mutualProfileIds.add(profile.id);
       }
@@ -438,20 +462,12 @@ export class InteractionsService {
       })
       .filter(Boolean);
 
-    const receivedAtByUser = new Map<string, Date>();
-    for (const row of incoming) {
-      if (!receivedAtByUser.has(row.actorUserId)) {
-        receivedAtByUser.set(row.actorUserId, row.updatedAt);
-      }
-    }
-
     const seenIncoming = new Set<string>();
     const received = incomingProfiles
       .map((profile) => {
-        const key = profile.candidateUserId || profile.createdByUserId;
-        if (!key || seenIncoming.has(profile.id)) return null;
-        const receivedAt = receivedAtByUser.get(key);
-        if (!receivedAt) return null;
+        if (seenIncoming.has(profile.id)) return null;
+        const latest = pickLatestInterestForProfile(incoming, profile);
+        if (!latest) return null;
         const types = responseByTarget.get(profile.id) ?? new Set<InteractionType>();
         // Already accepted (mutual) or hidden → leave pending received.
         // Prior DENY must not hide a fresh incoming interest (re-open request).
@@ -459,7 +475,10 @@ export class InteractionsService {
           return null;
         }
         seenIncoming.add(profile.id);
-        return this.mapPendingPerson(profile, { receivedAt: receivedAt.toISOString() });
+        return this.mapPendingPerson(profile, {
+          receivedAt: latest.updatedAt.toISOString(),
+          interestSentBy: interestSenderKindFromRole(latest.actorUser?.role),
+        });
       })
       .filter(Boolean);
 
@@ -823,7 +842,11 @@ export class InteractionsService {
         settings: { photoVisibility: string; showOnlineStatus: boolean } | null;
       } | null;
     },
-    times: { sentAt?: string; receivedAt?: string },
+    times: {
+      sentAt?: string;
+      receivedAt?: string;
+      interestSentBy?: InterestSenderKind;
+    },
   ) {
     const presenceUser =
       profile.candidateUserId && profile.candidateUser

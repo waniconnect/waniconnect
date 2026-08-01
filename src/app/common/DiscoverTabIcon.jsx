@@ -25,7 +25,7 @@ const SIZES = {
 };
 
 /** Four-point sparkle with pinched concave sides. */
-function Sparkle({ cx, cy, size, gradientId }) {
+function Sparkle({ cx, cy, size, gradientId = null, fill = null }) {
   const h = size;
   const w = size * 0.88;
   const d = [
@@ -37,10 +37,10 @@ function Sparkle({ cx, cy, size, gradientId }) {
     'Z',
   ].join(' ');
 
-  return <path d={d} fill={`url(#${gradientId})`} />;
+  return <path d={d} fill={gradientId ? `url(#${gradientId})` : fill} />;
 }
 
-/** Borderless triple-sparkle Discover mark — Instagram gradient, no tile frame. */
+/** Borderless triple-sparkle Discover mark — gradient when active, muted outline when idle. */
 export function DiscoverTabIcon({
   active = false,
   variant = 'tab',
@@ -51,29 +51,31 @@ export function DiscoverTabIcon({
   const gradId = `discover-ig-${uid}`;
   const dim = SIZES[variant] || SIZES.tab;
   const { x1, y1, x2, y2, stops } = DISCOVER_IG_GRADIENT_SVG;
+  const idleFill = 'currentColor';
 
   return (
     <svg
       viewBox="0 0 32 32"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={`${dim} shrink-0 transition-opacity duration-200 ${active ? 'opacity-100' : 'opacity-80'} ${className}`}
+      className={`${dim} shrink-0 transition-colors duration-200 ${
+        active ? 'text-transparent' : 'text-[#606060] dark:text-[#AAAAAA]'
+      } ${className}`}
       aria-hidden="true"
       {...props}
     >
-      <defs>
-        <linearGradient id={gradId} x1={x1} y1={y1} x2={x2} y2={y2} gradientUnits="userSpaceOnUse">
-          {stops.map((stop) => (
-            <stop key={stop.offset} offset={stop.offset} stopColor={stop.color} />
-          ))}
-        </linearGradient>
-      </defs>
-      {/* Large — upper right */}
-      <Sparkle cx={21} cy={9.5} size={9.6} gradientId={gradId} />
-      {/* Medium — lower left */}
-      <Sparkle cx={10.5} cy={23} size={7} gradientId={gradId} />
-      {/* Small — between */}
-      <Sparkle cx={6} cy={13.5} size={4.6} gradientId={gradId} />
+      {active ? (
+        <defs>
+          <linearGradient id={gradId} x1={x1} y1={y1} x2={x2} y2={y2} gradientUnits="userSpaceOnUse">
+            {stops.map((stop) => (
+              <stop key={stop.offset} offset={stop.offset} stopColor={stop.color} />
+            ))}
+          </linearGradient>
+        </defs>
+      ) : null}
+      <Sparkle cx={21} cy={9.5} size={9.6} gradientId={active ? gradId : null} fill={active ? undefined : idleFill} />
+      <Sparkle cx={10.5} cy={23} size={7} gradientId={active ? gradId : null} fill={active ? undefined : idleFill} />
+      <Sparkle cx={6} cy={13.5} size={4.6} gradientId={active ? gradId : null} fill={active ? undefined : idleFill} />
     </svg>
   );
 }

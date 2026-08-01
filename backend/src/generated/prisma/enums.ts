@@ -41,6 +41,14 @@ export const InviteStatus = {
 export type InviteStatus = (typeof InviteStatus)[keyof typeof InviteStatus]
 
 
+export const InviteDirection = {
+  TO_CANDIDATE: 'TO_CANDIDATE',
+  TO_CREATOR: 'TO_CREATOR'
+} as const
+
+export type InviteDirection = (typeof InviteDirection)[keyof typeof InviteDirection]
+
+
 export const InviteOtpChannel = {
   EMAIL: 'EMAIL',
   WHATSAPP: 'WHATSAPP'

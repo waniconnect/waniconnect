@@ -4,9 +4,16 @@ import { buildDeviceProofHeaders } from './deviceGate';
 
 const FORCED_LOGOUT_MESSAGE_KEY = 'forcedLogoutMessage';
 
+/** Default cap so a wedged proxy/upstream cannot leave pages on skeleton forever. */
+export const API_REQUEST_TIMEOUT_MS = 30_000;
+
+/** Long-running ops (biodata OCR/Gemini, large uploads) — override per request. */
+export const API_LONG_REQUEST_TIMEOUT_MS = 180_000;
+
 const api = axios.create({
   baseURL: resolveApiBaseUrl(),
   headers: { 'Content-Type': 'application/json' },
+  timeout: API_REQUEST_TIMEOUT_MS,
 });
 
 const AUTH_ROUTES = [

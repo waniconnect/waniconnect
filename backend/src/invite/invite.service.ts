@@ -3,13 +3,23 @@ import {
 	Injectable,
 	NotFoundException,
 } from '@nestjs/common';
-import { InviteOtpChannel, InviteStatus, Role } from '../prisma/client';
+import { InviteDirection, InviteOtpChannel, InviteStatus, Role } from '../prisma/client';
 import * as bcrypt from 'bcryptjs';
+import { createHash, randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { EmailService } from '../email/email.service';
 import { WhatsAppService } from '../whatsapp/whatsapp.service';
 import { AcceptInviteDto } from './dto/accept-invite.dto';
 import { SendInviteDto } from './dto/send-invite.dto';
+
+const INVITE_EMAIL_VERIFY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const INVITE_EMAIL_VERIFY_RESEND_COOLDOWN_MS = 60 * 1000;
+
+function hashInviteEmailVerificationToken(token: string): string {
+	return createHash('sha256')
+		.update(`wani-invite-email-verify:${String(token || '').trim()}`)
+		.digest('hex');
+}
 
 @Injectable()
 export class InviteService {
@@ -18,6 +28,15 @@ export class InviteService {
 		private readonly emailService: EmailService,
 		private readonly whatsAppService: WhatsAppService,
 	) {}
+
+	private frontendBaseUrl(): string {
+		return (
+			process.env.FRONTEND_BASE_URL?.replace(/\/$/, '') ||
+			process.env.FRONTEND_URL?.replace(/\/$/, '') ||
+			process.env.CLIENT_URL?.replace(/\/$/, '') ||
+			'http://localhost:3000'
+		);
+	}
 
 	async sendInvite(senderId: string, dto: SendInviteDto) {
 		const profile = await this.prisma.profile.findUnique({
@@ -55,7 +74,12 @@ export class InviteService {
 		);
 		const now = new Date();
 		const existing = await this.prisma.profileInvite.findUnique({
-			where: { profileId: dto.profileId },
+			where: {
+				profileId_direction: {
+					profileId: dto.profileId,
+					direction: InviteDirection.TO_CANDIDATE,
+				},
+			},
 		});
 		const shouldRotateToken =
 			!existing
@@ -63,10 +87,16 @@ export class InviteService {
 			|| existing.expiresAt <= now;
 
 		const invite = await this.prisma.profileInvite.upsert({
-			where: { profileId: dto.profileId },
+			where: {
+				profileId_direction: {
+					profileId: dto.profileId,
+					direction: InviteDirection.TO_CANDIDATE,
+				},
+			},
 			create: {
 				senderId,
 				profileId: dto.profileId,
+				direction: InviteDirection.TO_CANDIDATE,
 				status: InviteStatus.PENDING,
 				invitePhone,
 				inviteEmail,
@@ -80,6 +110,9 @@ export class InviteService {
 				otpVerifiedAt: null,
 				emailOtpVerifiedAt: null,
 				phoneOtpVerifiedAt: null,
+				emailVerificationTokenHash: null,
+				emailVerificationExpiresAt: null,
+				emailVerificationSentAt: null,
 				expiresAt,
 				acceptedAt: null,
 				lastSentAt: now,
@@ -208,6 +241,10 @@ export class InviteService {
 		};
 	}
 
+	/**
+	 * EMAIL → signup-style verify-email link (no 6-digit OTP).
+	 * WHATSAPP → 6-digit OTP via WhatsApp (unchanged).
+	 */
 	async sendInviteOtp(token: string, channelInput: 'EMAIL' | 'WHATSAPP' = 'EMAIL') {
 		const channel = channelInput === 'WHATSAPP'
 			? InviteOtpChannel.WHATSAPP
@@ -218,6 +255,7 @@ export class InviteService {
 			include: {
 				profile: {
 					select: {
+						candidateFullName: true,
 						candidatePhoneCountryCode: true,
 					},
 				},
@@ -237,29 +275,22 @@ export class InviteService {
 		}
 
 		if (channel === InviteOtpChannel.EMAIL) {
-			if (!invite.inviteEmail) {
-				throw new BadRequestException(
-					'Invite email is missing. Email OTP is required for invite verification.',
-				);
-			}
-			if (invite.emailOtpVerifiedAt) {
-				return { success: true, message: 'Email already verified', alreadyVerified: true };
-			}
-		} else {
-			if (!invite.invitePhone) {
-				throw new BadRequestException(
-					'Invite WhatsApp number is missing. Ask the creator to include the candidate WhatsApp on the profile.',
-				);
-			}
-			if (invite.phoneOtpVerifiedAt) {
-				return { success: true, message: 'WhatsApp already verified', alreadyVerified: true };
-			}
+			return this.sendInviteEmailVerification(invite);
+		}
+
+		if (!invite.invitePhone) {
+			throw new BadRequestException(
+				'Invite WhatsApp number is missing. Ask the creator to include the candidate WhatsApp on the profile.',
+			);
+		}
+		if (invite.phoneOtpVerifiedAt) {
+			return { success: true, message: 'WhatsApp already verified', alreadyVerified: true };
 		}
 
 		const recentCount = await this.prisma.inviteOtp.count({
 			where: {
 				inviteId: invite.id,
-				channel,
+				channel: InviteOtpChannel.WHATSAPP,
 				createdAt: { gte: new Date(Date.now() - 10 * 60 * 1000) },
 			},
 		});
@@ -270,41 +301,203 @@ export class InviteService {
 		}
 
 		const code = this.generateOtpCode();
-
 		const otpRecord = await this.prisma.inviteOtp.create({
 			data: {
 				inviteId: invite.id,
-				channel,
+				channel: InviteOtpChannel.WHATSAPP,
 				code,
 				expiresAt: new Date(Date.now() + 10 * 60 * 1000),
 			},
 		});
 
 		try {
-			if (channel === InviteOtpChannel.EMAIL) {
-				await this.emailService.sendInviteOtpEmail(invite.inviteEmail!, code);
-			} else {
 				const phoneCountryCode = this.normalizeCountryCode(
-					invite.profile?.candidatePhoneCountryCode,
+					invite.invitePhoneCountryCode || invite.profile?.candidatePhoneCountryCode,
 				);
-				const toE164 = this.whatsAppService.buildE164(phoneCountryCode, invite.invitePhone!);
-				const sendResult = await this.whatsAppService.sendOtp({ toE164, code });
-				return {
-					success: true,
-					message: 'WhatsApp OTP sent',
-					channel: 'WHATSAPP',
-					usedDevBypass: Boolean(sendResult.usedDevBypass),
-				};
-			}
+			const toE164 = this.whatsAppService.buildE164(phoneCountryCode, invite.invitePhone!);
+			const sendResult = await this.whatsAppService.sendOtp({ toE164, code });
+			return {
+				success: true,
+				message: 'WhatsApp OTP sent',
+				channel: 'WHATSAPP',
+				usedDevBypass: Boolean(sendResult.usedDevBypass),
+			};
 		} catch (error) {
 			await this.prisma.inviteOtp.deleteMany({ where: { id: otpRecord.id } });
+			throw error;
+		}
+	}
+
+	private async sendInviteEmailVerification(invite: {
+		id: string;
+		token: string;
+		inviteEmail: string | null;
+		emailOtpVerifiedAt: Date | null;
+		emailVerificationSentAt: Date | null;
+		profile?: { candidateFullName?: string | null } | null;
+	}) {
+		if (!invite.inviteEmail) {
+			throw new BadRequestException(
+				'Invite email is missing. Email verification is required for invite acceptance.',
+			);
+		}
+		if (invite.emailOtpVerifiedAt) {
+			return {
+				success: true,
+				message: 'Email already verified',
+				alreadyVerified: true,
+				channel: 'EMAIL',
+			};
+		}
+
+		const now = Date.now();
+		if (
+			invite.emailVerificationSentAt
+			&& now - invite.emailVerificationSentAt.getTime() < INVITE_EMAIL_VERIFY_RESEND_COOLDOWN_MS
+		) {
+			throw new BadRequestException(
+				'Please wait about a minute before requesting another verification email.',
+			);
+		}
+
+		const rawToken = randomBytes(32).toString('hex');
+		const tokenHash = hashInviteEmailVerificationToken(rawToken);
+		const expiresAt = new Date(now + INVITE_EMAIL_VERIFY_TTL_MS);
+		const sentAt = new Date(now);
+
+		await this.prisma.profileInvite.update({
+			where: { id: invite.id },
+			data: {
+				emailVerificationTokenHash: tokenHash,
+				emailVerificationExpiresAt: expiresAt,
+				emailVerificationSentAt: sentAt,
+			},
+		});
+
+		const verifyUrl =
+			`${this.frontendBaseUrl()}/verify-email`
+			+ `?token=${encodeURIComponent(rawToken)}`
+			+ `&purpose=invite`
+			+ `&inviteToken=${encodeURIComponent(invite.token)}`;
+
+		try {
+			await this.emailService.sendEmailVerificationLink({
+				to: invite.inviteEmail,
+				verifyUrl,
+				name: invite.profile?.candidateFullName || null,
+				expiresAt,
+				subject: 'Verify your email',
+				bodyText:
+					'Please confirm this email address to continue accepting your profile invite on Wani Connect.',
+			});
+		} catch (error) {
+			await this.prisma.profileInvite.update({
+				where: { id: invite.id },
+				data: {
+					emailVerificationTokenHash: null,
+					emailVerificationExpiresAt: null,
+					emailVerificationSentAt: null,
+				},
+			});
 			throw error;
 		}
 
 		return {
 			success: true,
-			message: 'Invite email OTP sent',
+			message: 'Verification email sent',
 			channel: 'EMAIL',
+			sentAt,
+			expiresAt,
+		};
+	}
+
+	/**
+	 * Confirms invite email from the verify-email link (same UX as signup).
+	 */
+	async verifyInviteEmailByToken(rawToken: string): Promise<{
+		success: boolean;
+		status: 'verified' | 'already_verified' | 'expired' | 'invalid';
+		message: string;
+		inviteToken?: string;
+	}> {
+		const raw = String(rawToken || '').trim();
+		if (!raw || raw.length < 16) {
+			return {
+				success: false,
+				status: 'invalid',
+				message: 'This verification link is invalid.',
+			};
+		}
+
+		const tokenHash = hashInviteEmailVerificationToken(raw);
+		const invite = await this.prisma.profileInvite.findFirst({
+			where: { emailVerificationTokenHash: tokenHash },
+		});
+
+		if (!invite) {
+			return {
+				success: false,
+				status: 'invalid',
+				message: 'This verification link is invalid.',
+			};
+		}
+
+		if (invite.status !== InviteStatus.PENDING || invite.expiresAt <= new Date()) {
+			return {
+				success: false,
+				status: 'invalid',
+				message: 'This invite is no longer valid. Ask for a new invite.',
+				inviteToken: invite.token,
+			};
+		}
+
+		if (invite.emailOtpVerifiedAt) {
+			return {
+				success: true,
+				status: 'already_verified',
+				message: 'This email is already verified. You can continue accepting your invite.',
+				inviteToken: invite.token,
+			};
+		}
+
+		if (
+			!invite.emailVerificationExpiresAt
+			|| invite.emailVerificationExpiresAt <= new Date()
+		) {
+			return {
+				success: false,
+				status: 'expired',
+				message: 'This verification link has expired. Request a new one from your invite page.',
+				inviteToken: invite.token,
+			};
+		}
+
+		const now = new Date();
+		await this.prisma.$transaction(async (tx) => {
+			const updated = await tx.profileInvite.update({
+				where: { id: invite.id },
+				data: {
+					emailOtpVerifiedAt: now,
+					emailVerificationTokenHash: null,
+					emailVerificationExpiresAt: null,
+				},
+			});
+
+			const phoneRequired = Boolean(updated.invitePhone);
+			const phoneDone = !phoneRequired || Boolean(updated.phoneOtpVerifiedAt);
+			if (phoneDone && !updated.otpVerifiedAt) {
+				await tx.profileInvite.update({
+					where: { id: invite.id },
+					data: { otpVerifiedAt: now },
+				});
+			}
+		});
+
+		return {
+			success: true,
+			status: 'verified',
+			message: 'Email verified. Continue on your invite page to finish setup.',
+			inviteToken: invite.token,
 		};
 	}
 
@@ -316,6 +509,12 @@ export class InviteService {
 		const channel = channelInput === 'WHATSAPP'
 			? InviteOtpChannel.WHATSAPP
 			: InviteOtpChannel.EMAIL;
+
+		if (channel === InviteOtpChannel.EMAIL) {
+			throw new BadRequestException(
+				'Email is verified via the link in your inbox, not a code. Open the Verify email email, then return here.',
+			);
+		}
 
 		const invite = await this.prisma.profileInvite.findUnique({
 			where: { token },
@@ -329,15 +528,7 @@ export class InviteService {
 			throw new BadRequestException('Invite is invalid or expired');
 		}
 
-		if (channel === InviteOtpChannel.EMAIL && invite.emailOtpVerifiedAt) {
-			return {
-				success: true,
-				message: 'Email already verified',
-				channel: 'EMAIL',
-				alreadyVerified: true,
-			};
-		}
-		if (channel === InviteOtpChannel.WHATSAPP && invite.phoneOtpVerifiedAt) {
+		if (invite.phoneOtpVerifiedAt) {
 			return {
 				success: true,
 				message: 'WhatsApp already verified',
@@ -349,7 +540,7 @@ export class InviteService {
 		const otp = await this.prisma.inviteOtp.findFirst({
 			where: {
 				inviteId: invite.id,
-				channel,
+				channel: InviteOtpChannel.WHATSAPP,
 				code,
 				used: false,
 				expiresAt: { gt: new Date() },
@@ -368,19 +559,13 @@ export class InviteService {
 				data: { used: true },
 			});
 
-			const patch =
-				channel === InviteOtpChannel.EMAIL
-					? { emailOtpVerifiedAt: now }
-					: { phoneOtpVerifiedAt: now };
-
 			const updated = await tx.profileInvite.update({
 				where: { id: invite.id },
-				data: patch,
+				data: { phoneOtpVerifiedAt: now },
 			});
 
-			const emailDone = Boolean(updated.emailOtpVerifiedAt);
-			const phoneRequired = Boolean(updated.invitePhone);
-			const phoneDone = !phoneRequired || Boolean(updated.phoneOtpVerifiedAt);
+			const emailDone = Boolean(updated.emailOtpVerifiedAt || updated.otpVerifiedAt);
+			const phoneDone = Boolean(updated.phoneOtpVerifiedAt);
 
 			if (emailDone && phoneDone && !updated.otpVerifiedAt) {
 				await tx.profileInvite.update({
@@ -392,10 +577,8 @@ export class InviteService {
 
 		return {
 			success: true,
-			message: channel === InviteOtpChannel.EMAIL
-				? 'Email OTP verified'
-				: 'WhatsApp OTP verified',
-			channel: channel === InviteOtpChannel.EMAIL ? 'EMAIL' : 'WHATSAPP',
+			message: 'WhatsApp OTP verified',
+			channel: 'WHATSAPP',
 		};
 	}
 
@@ -417,24 +600,18 @@ export class InviteService {
 			throw new BadRequestException('Invite has expired');
 		}
 
-		if (invite.profile.candidateUserId) {
-			throw new BadRequestException('Invite already claimed');
-		}
-
 		if (!invite.emailOtpVerifiedAt && !invite.otpVerifiedAt) {
 			throw new BadRequestException(
-				'Please verify your email OTP before creating candidate login',
+				'Please verify your email before creating your login',
 			);
 		}
 
 		if (invite.invitePhone && !invite.phoneOtpVerifiedAt && !invite.otpVerifiedAt) {
 			throw new BadRequestException(
-				'Please verify your WhatsApp OTP before creating candidate login',
+				'Please verify your WhatsApp OTP before creating your login',
 			);
 		}
 
-		// Prefer the OTP just entered in this session; if the invite was already
-		// verified earlier, allow activation without re-entering the code.
 		if (dto.otpCode) {
 			const otp = await this.prisma.inviteOtp.findFirst({
 				where: {
@@ -448,6 +625,38 @@ export class InviteService {
 			if (!otp) {
 				throw new BadRequestException('Invalid OTP for invite acceptance');
 			}
+		}
+
+		if (invite.direction === InviteDirection.TO_CREATOR) {
+			return this.acceptCreatorInvite(invite, dto);
+		}
+
+		return this.acceptCandidateInvite(invite, dto);
+	}
+
+	private async acceptCandidateInvite(
+		invite: {
+			id: string;
+			profileId: string;
+			inviteEmail: string | null;
+			invitePhone: string | null;
+			emailOtpVerifiedAt: Date | null;
+			phoneOtpVerifiedAt: Date | null;
+			otpVerifiedAt: Date | null;
+			profile: {
+				candidateUserId: string | null;
+				candidateEmail: string | null;
+				candidatePhone: string | null;
+				candidatePhoneCountryCode: string | null;
+				candidateDateOfBirth: Date | null;
+				candidateFullName: string | null;
+				candidateGender: string | null;
+			};
+		},
+		dto: AcceptInviteDto,
+	) {
+		if (invite.profile.candidateUserId) {
+			throw new BadRequestException('Invite already claimed');
 		}
 
 		const email = dto.email
@@ -509,11 +718,11 @@ export class InviteService {
 					isClaimed: true,
 					candidateEmail: email,
 					candidateEmailVerified: true,
-					candidatePhone: phone,
+					candidatePhone: phone || undefined,
 					candidatePhoneVerified: Boolean(invite.phoneOtpVerifiedAt || invite.otpVerifiedAt),
-					candidateDateOfBirth: dateOfBirth,
-					candidateFullName: dto.fullName || invite.profile.candidateFullName,
-					candidateGender: dto.gender || invite.profile.candidateGender,
+					candidateDateOfBirth: dateOfBirth || undefined,
+					candidateFullName: dto.fullName || invite.profile.candidateFullName || undefined,
+					candidateGender: dto.gender || invite.profile.candidateGender || undefined,
 				},
 			});
 
@@ -530,10 +739,422 @@ export class InviteService {
 
 		return {
 			success: true,
+			kind: 'candidate' as const,
 			candidateUserId: result.candidate.id,
 			profileId: result.profile.id,
 			matchingGaps: this.getMatchingFieldGaps(result.profile),
 		};
+	}
+
+	private async acceptCreatorInvite(
+		invite: {
+			id: string;
+			profileId: string;
+			inviteEmail: string | null;
+			invitePhone: string | null;
+			invitePhoneCountryCode: string | null;
+			creatorRelation: string | null;
+			emailOtpVerifiedAt: Date | null;
+			phoneOtpVerifiedAt: Date | null;
+			otpVerifiedAt: Date | null;
+			profile: {
+				id: string;
+				createdByUserId: string;
+				candidateUserId: string | null;
+				candidateFullName: string | null;
+			};
+		},
+		dto: AcceptInviteDto,
+	) {
+		const profile = invite.profile;
+		if (!profile.candidateUserId) {
+			throw new BadRequestException('Candidate account is required before a creator can join');
+		}
+		if (profile.createdByUserId !== profile.candidateUserId) {
+			throw new BadRequestException('This profile already has a family manager login');
+		}
+
+		const email = (invite.inviteEmail || dto.email || '').trim().toLowerCase();
+		const phone = (invite.invitePhone || dto.phone || '').replace(/\D/g, '');
+		if (!email) {
+			throw new BadRequestException('Invite email is required');
+		}
+
+		const existing = await this.prisma.user.findFirst({
+			where: {
+				OR: [
+					{ email },
+					...(phone ? [{ phone }] : []),
+				],
+			},
+		});
+		if (existing) {
+			throw new BadRequestException('A user already exists with this email/phone');
+		}
+
+		const relation = String(invite.creatorRelation || 'Family').trim() || 'Family';
+		const fullName = String(dto.fullName || '').trim() || this.nameFromEmail(email) || relation;
+		const { firstName, lastName } = this.splitName(fullName);
+		const gender = this.genderFromCreatorRelation(relation);
+		const passwordHash = await bcrypt.hash(dto.password, 10);
+		const phoneCountryCode = this.normalizeCountryCode(invite.invitePhoneCountryCode);
+
+		const result = await this.prisma.$transaction(async (tx) => {
+			const creator = await tx.user.create({
+				data: {
+					role: Role.CREATOR,
+					firstName,
+					lastName,
+					fullName,
+					gender,
+					email,
+					phone: phone || null,
+					phoneCountryCode,
+					emailVerified: true,
+					emailVerifiedAt: new Date(),
+					phoneVerified: Boolean(invite.phoneOtpVerifiedAt || invite.otpVerifiedAt),
+					passwordHash,
+				},
+			});
+
+			const updatedProfile = await tx.profile.update({
+				where: { id: profile.id },
+				data: {
+					createdByUserId: creator.id,
+					creatorRelation: relation,
+				},
+			});
+
+			await tx.profileInvite.update({
+				where: { id: invite.id },
+				data: {
+					status: InviteStatus.ACCEPTED,
+					acceptedAt: new Date(),
+				},
+			});
+
+			return { creator, profile: updatedProfile };
+		});
+
+		return {
+			success: true,
+			kind: 'creator' as const,
+			creatorUserId: result.creator.id,
+			profileId: result.profile.id,
+		};
+	}
+
+	/**
+	 * Candidate Settings: family manager invite status.
+	 */
+	async getFamilyAccess(candidateUserId: string) {
+		const profile = await this.prisma.profile.findFirst({
+			where: { candidateUserId },
+			include: {
+				createdByUser: {
+					select: { id: true, fullName: true, email: true, phone: true },
+				},
+			},
+		});
+		if (!profile) {
+			throw new NotFoundException('Profile not found');
+		}
+
+		const selfOwned = profile.createdByUserId === profile.candidateUserId;
+		const pendingInvite = await this.prisma.profileInvite.findUnique({
+			where: {
+				profileId_direction: {
+					profileId: profile.id,
+					direction: InviteDirection.TO_CREATOR,
+				},
+			},
+		});
+
+		const pendingActive =
+			pendingInvite
+			&& pendingInvite.status === InviteStatus.PENDING
+			&& pendingInvite.expiresAt > new Date()
+				? {
+					id: pendingInvite.id,
+					inviteEmail: pendingInvite.inviteEmail,
+					invitePhone: pendingInvite.invitePhone,
+					invitePhoneCountryCode: pendingInvite.invitePhoneCountryCode || '91',
+					creatorRelation: pendingInvite.creatorRelation,
+					expiresAt: pendingInvite.expiresAt,
+					lastSentAt: pendingInvite.lastSentAt,
+				}
+				: null;
+
+		const creator =
+			!selfOwned && profile.createdByUser
+				? {
+					id: profile.createdByUser.id,
+					fullName: profile.createdByUser.fullName,
+					email: profile.createdByUser.email,
+					phone: profile.createdByUser.phone,
+					relation: profile.creatorRelation,
+				}
+				: null;
+
+		return {
+			profileId: profile.id,
+			candidateName: profile.candidateFullName,
+			canInvite: selfOwned && !pendingActive,
+			selfOwned,
+			pendingInvite: pendingActive,
+			creator,
+		};
+	}
+
+	async inviteCreator(candidateUserId: string, dto: {
+		relation: string;
+		relationOther?: string;
+		inviteEmail: string;
+		invitePhone: string;
+		phoneCountryCode?: string;
+	}) {
+		const profile = await this.prisma.profile.findFirst({
+			where: { candidateUserId },
+			include: {
+				candidateUser: { select: { fullName: true, firstName: true } },
+			},
+		});
+		if (!profile) {
+			throw new NotFoundException('Profile not found');
+		}
+		if (profile.createdByUserId !== profile.candidateUserId) {
+			throw new BadRequestException(
+				'Remove the current family manager before inviting someone new.',
+			);
+		}
+
+		const relationRaw = String(dto.relation || '').trim();
+		const relation =
+			relationRaw === 'Other'
+				? String(dto.relationOther || '').trim()
+				: relationRaw;
+		if (!relation) {
+			throw new BadRequestException('Please choose how this person is related to you.');
+		}
+
+		const inviteEmail = String(dto.inviteEmail || '').trim().toLowerCase();
+		const invitePhone = String(dto.invitePhone || '').replace(/\D/g, '');
+		const phoneCountryCode = this.normalizeCountryCode(dto.phoneCountryCode);
+		if (!inviteEmail) {
+			throw new BadRequestException('Email is required');
+		}
+		if (invitePhone.length < 10) {
+			throw new BadRequestException('A valid WhatsApp number is required');
+		}
+
+		const existingUser = await this.prisma.user.findFirst({
+			where: {
+				OR: [{ email: inviteEmail }, { phone: invitePhone }],
+			},
+		});
+		if (existingUser) {
+			throw new BadRequestException('A user already exists with this email or phone');
+		}
+
+		const now = new Date();
+		const expiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+		const existing = await this.prisma.profileInvite.findUnique({
+			where: {
+				profileId_direction: {
+					profileId: profile.id,
+					direction: InviteDirection.TO_CREATOR,
+				},
+			},
+		});
+		const shouldRotateToken =
+			!existing
+			|| existing.status !== InviteStatus.PENDING
+			|| existing.expiresAt <= now;
+
+		const invite = await this.prisma.profileInvite.upsert({
+			where: {
+				profileId_direction: {
+					profileId: profile.id,
+					direction: InviteDirection.TO_CREATOR,
+				},
+			},
+			create: {
+				senderId: candidateUserId,
+				profileId: profile.id,
+				direction: InviteDirection.TO_CREATOR,
+				status: InviteStatus.PENDING,
+				creatorRelation: relation,
+				inviteEmail,
+				invitePhone,
+				invitePhoneCountryCode: phoneCountryCode,
+				expiresAt,
+				lastSentAt: now,
+			},
+			update: {
+				senderId: candidateUserId,
+				status: InviteStatus.PENDING,
+				creatorRelation: relation,
+				inviteEmail,
+				invitePhone,
+				invitePhoneCountryCode: phoneCountryCode,
+				otpVerifiedAt: null,
+				emailOtpVerifiedAt: null,
+				phoneOtpVerifiedAt: null,
+				emailVerificationTokenHash: null,
+				emailVerificationExpiresAt: null,
+				emailVerificationSentAt: null,
+				expiresAt,
+				acceptedAt: null,
+				lastSentAt: now,
+			},
+		});
+
+		const activeInvite = shouldRotateToken && existing
+			? await this.prisma.profileInvite.update({
+				where: { id: invite.id },
+				data: {
+					token: `inv_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`,
+				},
+			})
+			: invite;
+
+		await this.prisma.inviteOtp.deleteMany({ where: { inviteId: activeInvite.id } });
+
+		const candidateName =
+			profile.candidateFullName
+			|| profile.candidateUser?.fullName
+			|| 'A candidate';
+		const inviteSlug = this.buildInviteSlug(candidateName, relation);
+		const inviteUrl =
+			`${this.frontendBaseUrl()}/invite/${inviteSlug}`
+			+ `?t=${encodeURIComponent(activeInvite.token)}`
+			+ `&kind=creator`;
+
+		await this.emailService.sendCreatorInviteEmail({
+			to: inviteEmail,
+			inviteUrl,
+			candidateName,
+			creatorRelation: relation,
+			expiresAt: activeInvite.expiresAt,
+		});
+
+		return {
+			success: true,
+			token: activeInvite.token,
+			expiresAt: activeInvite.expiresAt,
+			lastSentAt: activeInvite.lastSentAt,
+			creatorRelation: relation,
+		};
+	}
+
+	async cancelCreatorInvite(candidateUserId: string) {
+		const profile = await this.prisma.profile.findFirst({
+			where: { candidateUserId },
+			select: { id: true },
+		});
+		if (!profile) {
+			throw new NotFoundException('Profile not found');
+		}
+
+		const invite = await this.prisma.profileInvite.findUnique({
+			where: {
+				profileId_direction: {
+					profileId: profile.id,
+					direction: InviteDirection.TO_CREATOR,
+				},
+			},
+		});
+		if (!invite || invite.status !== InviteStatus.PENDING) {
+			throw new BadRequestException('No pending family invite to cancel');
+		}
+
+		await this.prisma.inviteOtp.deleteMany({ where: { inviteId: invite.id } });
+		await this.prisma.profileInvite.delete({ where: { id: invite.id } });
+
+		return { success: true };
+	}
+
+	async removeCreator(candidateUserId: string) {
+		const profile = await this.prisma.profile.findFirst({
+			where: { candidateUserId },
+		});
+		if (!profile) {
+			throw new NotFoundException('Profile not found');
+		}
+		if (!profile.candidateUserId || profile.createdByUserId === profile.candidateUserId) {
+			throw new BadRequestException('There is no separate family manager to remove');
+		}
+
+		const creatorId = profile.createdByUserId;
+
+		await this.prisma.$transaction(async (tx) => {
+			await tx.profile.update({
+				where: { id: profile.id },
+				data: {
+					createdByUserId: candidateUserId,
+					creatorRelation: '',
+				},
+			});
+
+			const creatorInvites = await tx.profileInvite.findMany({
+				where: {
+					OR: [
+						{ profileId: profile.id, direction: InviteDirection.TO_CREATOR },
+						{ senderId: creatorId },
+					],
+				},
+				select: { id: true },
+			});
+			const inviteIds = creatorInvites.map((i) => i.id);
+			if (inviteIds.length) {
+				await tx.inviteOtp.deleteMany({ where: { inviteId: { in: inviteIds } } });
+				await tx.profileInvite.deleteMany({ where: { id: { in: inviteIds } } });
+			}
+
+			await tx.otpCode.deleteMany({ where: { userId: creatorId } });
+
+			// Soft-clear notification FKs / chat that reference the user via cascades where defined.
+			await tx.user.delete({ where: { id: creatorId } });
+		});
+
+		return { success: true };
+	}
+
+	private nameFromEmail(email: string): string {
+		const local = String(email || '').split('@')[0] || '';
+		const cleaned = local.replace(/[._-]+/g, ' ').trim();
+		if (!cleaned) return '';
+		return cleaned
+			.split(/\s+/)
+			.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+			.join(' ');
+	}
+
+	private splitName(fullName: string): { firstName: string; lastName: string } {
+		const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+		if (parts.length === 0) return { firstName: 'Family', lastName: 'Manager' };
+		if (parts.length === 1) return { firstName: parts[0], lastName: '' };
+		return { firstName: parts[0], lastName: parts.slice(1).join(' ') };
+	}
+
+	private genderFromCreatorRelation(relation: string): string | null {
+		if (
+			relation === 'Father'
+			|| relation === 'Brother'
+			|| relation === 'Uncle (Kaka)'
+			|| relation === 'Uncle (Mama)'
+		) {
+			return 'Male';
+		}
+		if (
+			relation === 'Mother'
+			|| relation === 'Sister'
+			|| relation === 'Aunt (Kaki)'
+			|| relation === 'Aunt (Mami)'
+		) {
+			return 'Female';
+		}
+		return null;
 	}
 
 	private getMatchingFieldGaps(profile: {
@@ -592,8 +1213,13 @@ export class InviteService {
 
 		const expired = invite.expiresAt <= new Date();
 		const valid = invite.status === InviteStatus.PENDING && !expired;
-		const invitePhone = invite.invitePhone || invite.profile.candidatePhone || null;
-		const phoneCountryCode = invite.profile.candidatePhoneCountryCode || '91';
+		const isCreatorInvite = invite.direction === InviteDirection.TO_CREATOR;
+		const invitePhone = invite.invitePhone
+			|| (isCreatorInvite ? null : invite.profile.candidatePhone)
+			|| null;
+		const phoneCountryCode = isCreatorInvite
+			? (invite.invitePhoneCountryCode || '91')
+			: (invite.profile.candidatePhoneCountryCode || '91');
 		const emailVerified = Boolean(invite.emailOtpVerifiedAt || invite.otpVerifiedAt);
 		const phoneVerified = Boolean(invite.phoneOtpVerifiedAt);
 		const requiresPhoneVerification = Boolean(invitePhone);
@@ -602,16 +1228,20 @@ export class InviteService {
 			valid,
 			status: invite.status,
 			expired,
+			direction: invite.direction,
+			kind: isCreatorInvite ? 'creator' : 'candidate',
 			otpVerified: emailVerified && (!requiresPhoneVerification || phoneVerified),
 			emailOtpVerified: emailVerified,
 			phoneOtpVerified: phoneVerified,
 			requiresPhoneVerification,
 			expiresAt: invite.expiresAt,
-			inviteEmail: invite.inviteEmail || invite.profile.candidateEmail || null,
+			inviteEmail: invite.inviteEmail
+				|| (isCreatorInvite ? null : invite.profile.candidateEmail)
+				|| null,
 			invitePhone,
 			invitePhoneCountryCode: phoneCountryCode,
 			creatorName: invite.sender?.fullName || null,
-			creatorRelation: invite.profile.creatorRelation || null,
+			creatorRelation: invite.creatorRelation || invite.profile.creatorRelation || null,
 			profile: {
 				id: invite.profile.id,
 				candidateFullName: invite.profile.candidateFullName,

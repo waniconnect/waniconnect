@@ -106,12 +106,90 @@ describe('profileViewModel Phase 1 helpers', () => {
       expect(formatCompactPresenceLabel({
         lastSeenAt: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
       })).toBe('10m ago');
-      expect(formatCompactManagementLabel({ isSelf: true, label: 'Self-managed' })).toBe('Managed by Self');
-      expect(formatCompactManagementLabel({ isSelf: false, label: 'Managed by Parent' })).toBe('Managed by Parent');
+      expect(formatCompactManagementLabel({ isSelf: true, label: 'Managed by Self' })).toBe('Managed by Self');
+      expect(formatCompactManagementLabel({
+        isSelf: false,
+        bothCanManage: true,
+        label: 'Candidate + Mother · both can manage',
+        relation: 'Mother',
+      })).toBe('Candidate + Mother · both can manage');
       expect(buildCompactTrustMetaLine({
-        profileManagement: { isSelf: true, label: 'Self-managed' },
+        profileManagement: { isSelf: true, label: 'Managed by Self' },
         managedByCommunity: 'Ladshakhiya Wani',
       })).toBe('Managed by Self · Via Ladshakhiya Wani');
+      expect(buildCompactTrustMetaLine({
+        profileManagement: {
+          isSelf: false,
+          bothCanManage: true,
+          label: 'Candidate + Mother · both can manage',
+        },
+        managedByCommunity: 'Ladshakhiya Wani',
+      })).toBe('Candidate + Mother · both can manage · Via Ladshakhiya Wani');
+    });
+  });
+
+  describe('profile management + viewer attribution', () => {
+    const {
+      deriveProfileManagement,
+      formatProfileViewerWho,
+      formatProfileViewedActivity,
+    } = require('./profileViewModel');
+
+    it('shows Managed by Self for candidate-owned self profiles', () => {
+      expect(deriveProfileManagement({
+        profileFor: 'SELF',
+        candidateUserId: 'u1',
+        createdByUserId: 'u1',
+      })).toMatchObject({ isSelf: true, label: 'Managed by Self' });
+    });
+
+    it('shows Family · relation when only creator is linked', () => {
+      const result = deriveProfileManagement({
+        profileFor: 'SON',
+        candidateUserId: null,
+        createdByUserId: 'cre',
+        candidateFirstName: 'Atharva',
+      });
+      expect(result).toMatchObject({
+        isSelf: false,
+        bothCanManage: false,
+        candidateHasLogin: false,
+        label: 'Family · Parent',
+      });
+      expect(result.title).toMatch(/hasn’t accepted their invite/i);
+      expect(result.title).toMatch(/Only family is handling/i);
+    });
+
+    it('shows Candidate + relation when both logins are linked', () => {
+      expect(deriveProfileManagement({
+        profileFor: 'SELF',
+        candidateUserId: 'cand',
+        createdByUserId: 'cre',
+        creatorRelation: 'Mother',
+        candidateFirstName: 'Rahul',
+      })).toMatchObject({
+        isSelf: false,
+        bothCanManage: true,
+        candidateHasLogin: true,
+        label: 'Candidate + Mother · both can manage',
+        title: 'Rahul has their own WaniConnect login. Mother is linked as family manager.',
+      });
+    });
+
+    it('formats family viewer attribution with first+last name', () => {
+      expect(formatProfileViewerWho({
+        viewedBy: 'family',
+        viewedByLabel: "Ananya Deshmukh's family",
+        name: 'Ananya Deshmukh',
+      })).toBe("Ananya Deshmukh's family");
+      expect(formatProfileViewedActivity({
+        viewedBy: 'family',
+        viewedByLabel: "Ananya Deshmukh's family",
+      })).toBe("Ananya Deshmukh's family viewed your profile");
+      expect(formatProfileViewedActivity({
+        viewedBy: 'candidate',
+        name: 'Rahul Patil',
+      })).toBe('Rahul Patil viewed your profile');
     });
   });
 

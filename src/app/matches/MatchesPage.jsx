@@ -30,14 +30,21 @@ import { getHiddenUsers, getReportedUsers } from '../../services/settingsService
 import { getBlockedProfiles, toggleBlock } from '../../services/blocksService';
 import { buildProfilePath } from '../profile/profileNavPath';
 import { buildProfileNavState } from '../profile/profileMatchQueue';
-import { canShowProfilePhotos } from '../profile/profileViewModel';
+import { canShowProfilePhotos, formatProfileViewedActivity, formatProfileViewerWho } from '../profile/profileViewModel';
 import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
+import {
+  SECTION_CHIP_BASE_CLASS,
+  SECTION_CHIP_ICON_CLASS,
+  SECTION_CHIP_LABEL_STYLE,
+  SECTION_CHIP_ROW_CLASS,
+  SECTION_CHIP_ROW_WRAP_CLASS,
+} from '../common/sectionChipChrome';
 import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import toast from 'react-hot-toast';
 import { usePresence } from '../../context/PresenceContext';
 import { MatchListRow } from './MatchListRow';
 import { MatchProfileIdentity, MatchProfilePhoto } from './matchProfileDisplay';
-import { MatchesListSkeleton, MatchesOverviewSkeleton, MatchesStatusLineSkeleton } from './MatchesSkeleton';
+import { MatchesListSkeleton, MatchesOverviewSkeleton } from './MatchesSkeleton';
 import { useMatchInterestArm } from './useMatchInterestArm';
 
 const PRIMARY_BTN = 'linear-gradient(135deg, #6B1428, #8B2540)';
@@ -73,9 +80,9 @@ function matchesPathForSection(section = 'overview') {
   return `/matches?section=${encodeURIComponent(section)}`;
 }
 
-/** Teams-style chip: icon above label, equal-width row of 6. */
+/** Teams-style chip: icon above label, equal-width row — shared height with Home mode chips. */
 const teamsTabClass = (active) => (
-  `relative flex-1 basis-0 min-w-0 flex flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-3 border transition-colors ${
+  `${SECTION_CHIP_BASE_CLASS} ${
     active
       ? 'text-white border-transparent shadow-[0_2px_8px_rgba(107,20,40,0.22)]'
       : `${textHeading} border ${shellBorder} ${innerWell}`
@@ -294,19 +301,6 @@ export function MatchesPage() {
     hidden: hiddenItems.length,
   };
 
-  const statusLine = useMemo(() => {
-    if (counts.pending > 0) {
-      return `${counts.pending} pending interest${counts.pending === 1 ? '' : 's'}`;
-    }
-    if (counts.matches > 0) {
-      return `${counts.matches} mutual match${counts.matches === 1 ? '' : 'es'}`;
-    }
-    if (counts.viewed > 0) {
-      return `${counts.viewed} new view${counts.viewed === 1 ? '' : 's'}`;
-    }
-    return 'All caught up';
-  }, [counts.pending, counts.matches, counts.viewed]);
-
   const acceptedRequests = useMemo(
     () => (myMatches.length
       ? myMatches
@@ -339,7 +333,7 @@ export function MatchesPage() {
       items.push({
         key: `visitor-${visitors[0].profileId}`,
         kind: 'viewed',
-        text: `${visitors[0].name} viewed your profile`,
+        text: formatProfileViewedActivity(visitors[0]),
         time: formatRelativeTime(visitors[0].viewedAt || visitors[0].lastViewedAt) || 'Recently',
         onClick: () => openProfile(visitors[0].profileId, visitors[0].name, visitors, 'matches-viewed'),
       });
@@ -550,9 +544,11 @@ export function MatchesPage() {
     if (visitors.length > 0) {
       return {
         title: visitors.length === 1
-          ? `${visitors[0].name} viewed your profile`
+          ? formatProfileViewedActivity(visitors[0])
           : `${visitors.length} people viewed your profile`,
-        body: 'See who stopped by and send interest to promising profiles.',
+        body: visitors[0]?.viewedBy === 'family'
+          ? 'A family manager browsed your profile.'
+          : 'See who stopped by and send interest to promising profiles.',
         ctaLabel: `See viewers (${visitors.length})`,
         onCta: () => setTab('viewed'),
       };
@@ -610,7 +606,9 @@ export function MatchesPage() {
           key: `viewer-${person.profileId}`,
           type: 'viewer',
           person,
-          subtitle: 'Viewed your profile',
+          subtitle: person.viewedBy === 'family'
+            ? `Viewed by ${formatProfileViewerWho(person)}`
+            : 'Viewed your profile',
           time: formatRelativeTime(person.viewedAt || person.lastViewedAt),
         primaryLabel: 'Send interest',
         onPrimary: () => {
@@ -768,7 +766,11 @@ export function MatchesPage() {
       mode: 'viewer',
       queue: visitors,
       source: 'matches-viewed',
-      subtitle: 'Viewed your profile',
+      subtitle: (person) => (
+        person.viewedBy === 'family'
+          ? `Viewed by ${formatProfileViewerWho(person)}`
+          : 'Viewed your profile'
+      ),
       contextTimeFor: (person) => formatRelativeTime(person.viewedAt || person.lastViewedAt),
       showPhotoFor: (person) => canShowPhoto(person),
     });
@@ -1148,16 +1150,13 @@ export function MatchesPage() {
       </div>
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <header className={`sticky top-0 z-30 ${headerSurface} border-b ${shellBorder} shrink-0`}>
+        <header className={`sticky top-0 z-30 ${headerSurface} shrink-0`}>
           <div className={PAGE_HEADER_SHELL_CLASS}>
             <div className={PAGE_HEADER_ROW_CLASS}>
               <div className="min-w-0 pr-2">
                 <h1 className={`${textHeading} font-semibold text-[2.15rem] leading-none tracking-tight`}>
                   Matches
                 </h1>
-                <p className={`${textBody} text-xs mt-1.5`}>
-                  {loading ? <MatchesStatusLineSkeleton /> : statusLine}
-                </p>
               </div>
               <div className={`${HEADER_ACTIONS_CLASS} relative`}>
                 <NotificationsPopup />
@@ -1214,9 +1213,9 @@ export function MatchesPage() {
             </div>
 
             {!safetyView ? (
-              <div className="mt-3.5">
+              <div className={SECTION_CHIP_ROW_WRAP_CLASS}>
                 <div
-                  className="flex items-stretch gap-1.5"
+                  className={SECTION_CHIP_ROW_CLASS}
                   role="tablist"
                   aria-label="Matches sections"
                 >
@@ -1236,7 +1235,7 @@ export function MatchesPage() {
                         style={active ? { background: PRIMARY_BTN } : undefined}
                       >
                         <span className="relative inline-flex items-center justify-center">
-                          <item.Icon className="w-6 h-6 shrink-0" strokeWidth={active ? 2.25 : 2} />
+                          <item.Icon className={SECTION_CHIP_ICON_CLASS} strokeWidth={active ? 2.25 : 2} />
                           {badge > 0 ? (
                             <span className="absolute -top-1.5 -right-2.5 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full text-[10px] font-bold text-white bg-[#EF4444] inline-flex items-center justify-center leading-none ring-2 ring-[#F7F3EE] dark:ring-background">
                               {badge > 99 ? '99+' : badge}
@@ -1247,7 +1246,7 @@ export function MatchesPage() {
                           className={`w-full text-center font-semibold whitespace-nowrap tracking-tight leading-none ${
                             active ? 'text-white' : ''
                           }`}
-                          style={{ fontSize: 'clamp(0.625rem, 2.7vw, 0.75rem)' }}
+                          style={SECTION_CHIP_LABEL_STYLE}
                         >
                           {item.label}
                         </span>

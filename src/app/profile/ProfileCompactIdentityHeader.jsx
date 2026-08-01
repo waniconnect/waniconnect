@@ -1,4 +1,5 @@
-import { BadgeCheck, MapPin, ShieldAlert } from 'lucide-react';
+import { useState } from 'react';
+import { BadgeCheck, Info, MapPin, ShieldAlert } from 'lucide-react';
 import { SingleLineFitText } from '../components/SingleLineFitText';
 import {
   buildCompactTrustMetaLine,
@@ -49,8 +50,14 @@ export function ProfileCompactIdentityHeader({
   trustMetaTitle = null,
   onVerificationClick,
 }) {
+  const [mgmtHintOpen, setMgmtHintOpen] = useState(false);
   const presenceText = formatCompactPresenceLabel({ online, lastSeenAt });
   const trustMeta = buildCompactTrustMetaLine({ profileManagement, managedByCommunity });
+  const mgmtHint = String(
+    trustMetaTitle
+    || profileManagement?.title
+    || '',
+  ).trim();
   const showCompanyLogo = Boolean(
     companyLogoUrl
     && companyName
@@ -95,30 +102,53 @@ export function ProfileCompactIdentityHeader({
       </div>
 
       {trustMeta || showPresence ? (
-        <div className="flex flex-wrap items-center gap-2 min-h-[36px]">
-          {trustMeta ? (
-            <span
-              className="inline-flex w-fit items-center rounded-full border border-[#E8DDD4] dark:border-border bg-[#F7EFE6] dark:bg-elevated px-3 py-1.5 text-sm font-medium text-[#374151] dark:text-foreground leading-none"
-              title={trustMetaTitle || trustMeta}
+        <div className="flex flex-col gap-1.5">
+          <div className="flex flex-wrap items-center gap-2 min-h-[36px]">
+            {trustMeta ? (
+              <span className="inline-flex w-fit max-w-full items-center gap-1.5 rounded-full border border-[#E8DDD4] dark:border-border bg-[#F7EFE6] dark:bg-elevated pl-3 pr-1.5 py-1 text-sm font-medium text-[#374151] dark:text-foreground leading-none">
+                <span className="truncate pl-0.5 pr-0.5">{trustMeta}</span>
+                {mgmtHint ? (
+                  <button
+                    type="button"
+                    onClick={() => setMgmtHintOpen((open) => !open)}
+                    className={`inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full transition-colors ${
+                      mgmtHintOpen
+                        ? 'bg-[#6B142812] text-[#6B1428] dark:bg-[#E8D5A325] dark:text-[#E8D5A3]'
+                        : 'text-[#6B7280] dark:text-muted-foreground hover:bg-[#E8DDD4]/60 dark:hover:bg-muted'
+                    }`}
+                    aria-expanded={mgmtHintOpen}
+                    aria-label="About who manages this profile"
+                    title={mgmtHint}
+                  >
+                    <Info className="w-3.5 h-3.5" strokeWidth={2.25} aria-hidden />
+                  </button>
+                ) : null}
+              </span>
+            ) : null}
+            {showPresence ? (
+              <PresenceChip
+                className={
+                  online
+                    ? 'bg-[#22C55E14] text-[#166534] dark:bg-[#163227] dark:text-[#86EFAC] border border-[#22C55E]/25'
+                    : 'bg-[#F7EFE6] text-[#6B7280] dark:bg-elevated dark:text-muted-foreground border border-[#E8DDD4] dark:border-border'
+                }
+                ariaLabel={online ? 'Active now' : `Last active ${presenceText}`}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full flex-shrink-0 ${online ? 'bg-[#22C55E]' : 'bg-[#9CA3AF]'}`}
+                  aria-hidden="true"
+                />
+                {presenceText}
+              </PresenceChip>
+            ) : null}
+          </div>
+          {trustMeta && mgmtHint && mgmtHintOpen ? (
+            <p
+              className="text-[13px] leading-snug text-[#6B7280] dark:text-muted-foreground pl-1 pr-2"
+              role="note"
             >
-              {trustMeta}
-            </span>
-          ) : null}
-          {showPresence ? (
-            <PresenceChip
-              className={
-                online
-                  ? 'bg-[#22C55E14] text-[#166534] dark:bg-[#163227] dark:text-[#86EFAC] border border-[#22C55E]/25'
-                  : 'bg-[#F7EFE6] text-[#6B7280] dark:bg-elevated dark:text-muted-foreground border border-[#E8DDD4] dark:border-border'
-              }
-              ariaLabel={online ? 'Active now' : `Last active ${presenceText}`}
-            >
-              <span
-                className={`w-2 h-2 rounded-full flex-shrink-0 ${online ? 'bg-[#22C55E]' : 'bg-[#9CA3AF]'}`}
-                aria-hidden="true"
-              />
-              {presenceText}
-            </PresenceChip>
+              {mgmtHint}
+            </p>
           ) : null}
         </div>
       ) : null}

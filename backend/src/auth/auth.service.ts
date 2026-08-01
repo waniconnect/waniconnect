@@ -4,6 +4,7 @@ import {
 	UnauthorizedException,
 } from '@nestjs/common';
 import {
+	InviteDirection,
 	InviteStatus,
 	OtpPurpose,
 	ProfileFor,
@@ -1254,6 +1255,7 @@ export class AuthService {
 				data: {
 					senderId: creator.id,
 					profileId: profile.id,
+					direction: InviteDirection.TO_CANDIDATE,
 					status: InviteStatus.PENDING,
 					invitePhone: candidatePhone,
 					inviteEmail: candidateEmail,

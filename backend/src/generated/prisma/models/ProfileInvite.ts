@@ -30,11 +30,17 @@ export type ProfileInviteMinAggregateOutputType = {
   profileId: string | null
   token: string | null
   status: $Enums.InviteStatus | null
+  direction: $Enums.InviteDirection | null
+  creatorRelation: string | null
   invitePhone: string | null
+  invitePhoneCountryCode: string | null
   inviteEmail: string | null
   otpVerifiedAt: Date | null
   emailOtpVerifiedAt: Date | null
   phoneOtpVerifiedAt: Date | null
+  emailVerificationTokenHash: string | null
+  emailVerificationExpiresAt: Date | null
+  emailVerificationSentAt: Date | null
   expiresAt: Date | null
   acceptedAt: Date | null
   lastSentAt: Date | null
@@ -48,11 +54,17 @@ export type ProfileInviteMaxAggregateOutputType = {
   profileId: string | null
   token: string | null
   status: $Enums.InviteStatus | null
+  direction: $Enums.InviteDirection | null
+  creatorRelation: string | null
   invitePhone: string | null
+  invitePhoneCountryCode: string | null
   inviteEmail: string | null
   otpVerifiedAt: Date | null
   emailOtpVerifiedAt: Date | null
   phoneOtpVerifiedAt: Date | null
+  emailVerificationTokenHash: string | null
+  emailVerificationExpiresAt: Date | null
+  emailVerificationSentAt: Date | null
   expiresAt: Date | null
   acceptedAt: Date | null
   lastSentAt: Date | null
@@ -66,11 +78,17 @@ export type ProfileInviteCountAggregateOutputType = {
   profileId: number
   token: number
   status: number
+  direction: number
+  creatorRelation: number
   invitePhone: number
+  invitePhoneCountryCode: number
   inviteEmail: number
   otpVerifiedAt: number
   emailOtpVerifiedAt: number
   phoneOtpVerifiedAt: number
+  emailVerificationTokenHash: number
+  emailVerificationExpiresAt: number
+  emailVerificationSentAt: number
   expiresAt: number
   acceptedAt: number
   lastSentAt: number
@@ -86,11 +104,17 @@ export type ProfileInviteMinAggregateInputType = {
   profileId?: true
   token?: true
   status?: true
+  direction?: true
+  creatorRelation?: true
   invitePhone?: true
+  invitePhoneCountryCode?: true
   inviteEmail?: true
   otpVerifiedAt?: true
   emailOtpVerifiedAt?: true
   phoneOtpVerifiedAt?: true
+  emailVerificationTokenHash?: true
+  emailVerificationExpiresAt?: true
+  emailVerificationSentAt?: true
   expiresAt?: true
   acceptedAt?: true
   lastSentAt?: true
@@ -104,11 +128,17 @@ export type ProfileInviteMaxAggregateInputType = {
   profileId?: true
   token?: true
   status?: true
+  direction?: true
+  creatorRelation?: true
   invitePhone?: true
+  invitePhoneCountryCode?: true
   inviteEmail?: true
   otpVerifiedAt?: true
   emailOtpVerifiedAt?: true
   phoneOtpVerifiedAt?: true
+  emailVerificationTokenHash?: true
+  emailVerificationExpiresAt?: true
+  emailVerificationSentAt?: true
   expiresAt?: true
   acceptedAt?: true
   lastSentAt?: true
@@ -122,11 +152,17 @@ export type ProfileInviteCountAggregateInputType = {
   profileId?: true
   token?: true
   status?: true
+  direction?: true
+  creatorRelation?: true
   invitePhone?: true
+  invitePhoneCountryCode?: true
   inviteEmail?: true
   otpVerifiedAt?: true
   emailOtpVerifiedAt?: true
   phoneOtpVerifiedAt?: true
+  emailVerificationTokenHash?: true
+  emailVerificationExpiresAt?: true
+  emailVerificationSentAt?: true
   expiresAt?: true
   acceptedAt?: true
   lastSentAt?: true
@@ -213,11 +249,17 @@ export type ProfileInviteGroupByOutputType = {
   profileId: string
   token: string
   status: $Enums.InviteStatus
+  direction: $Enums.InviteDirection
+  creatorRelation: string | null
   invitePhone: string | null
+  invitePhoneCountryCode: string | null
   inviteEmail: string | null
   otpVerifiedAt: Date | null
   emailOtpVerifiedAt: Date | null
   phoneOtpVerifiedAt: Date | null
+  emailVerificationTokenHash: string | null
+  emailVerificationExpiresAt: Date | null
+  emailVerificationSentAt: Date | null
   expiresAt: Date
   acceptedAt: Date | null
   lastSentAt: Date | null
@@ -252,11 +294,17 @@ export type ProfileInviteWhereInput = {
   profileId?: Prisma.StringFilter<"ProfileInvite"> | string
   token?: Prisma.StringFilter<"ProfileInvite"> | string
   status?: Prisma.EnumInviteStatusFilter<"ProfileInvite"> | $Enums.InviteStatus
+  direction?: Prisma.EnumInviteDirectionFilter<"ProfileInvite"> | $Enums.InviteDirection
+  creatorRelation?: Prisma.StringNullableFilter<"ProfileInvite"> | string | null
   invitePhone?: Prisma.StringNullableFilter<"ProfileInvite"> | string | null
+  invitePhoneCountryCode?: Prisma.StringNullableFilter<"ProfileInvite"> | string | null
   inviteEmail?: Prisma.StringNullableFilter<"ProfileInvite"> | string | null
   otpVerifiedAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
   emailOtpVerifiedAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
   phoneOtpVerifiedAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
+  emailVerificationTokenHash?: Prisma.StringNullableFilter<"ProfileInvite"> | string | null
+  emailVerificationExpiresAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
+  emailVerificationSentAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
   expiresAt?: Prisma.DateTimeFilter<"ProfileInvite"> | Date | string
   acceptedAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
   lastSentAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
@@ -273,11 +321,17 @@ export type ProfileInviteOrderByWithRelationInput = {
   profileId?: Prisma.SortOrder
   token?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  direction?: Prisma.SortOrder
+  creatorRelation?: Prisma.SortOrderInput | Prisma.SortOrder
   invitePhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  invitePhoneCountryCode?: Prisma.SortOrderInput | Prisma.SortOrder
   inviteEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   otpVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   emailOtpVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   phoneOtpVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  emailVerificationTokenHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  emailVerificationExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  emailVerificationSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -290,18 +344,25 @@ export type ProfileInviteOrderByWithRelationInput = {
 
 export type ProfileInviteWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  profileId?: string
   token?: string
+  profileId_direction?: Prisma.ProfileInviteProfileIdDirectionCompoundUniqueInput
   AND?: Prisma.ProfileInviteWhereInput | Prisma.ProfileInviteWhereInput[]
   OR?: Prisma.ProfileInviteWhereInput[]
   NOT?: Prisma.ProfileInviteWhereInput | Prisma.ProfileInviteWhereInput[]
   senderId?: Prisma.StringFilter<"ProfileInvite"> | string
+  profileId?: Prisma.StringFilter<"ProfileInvite"> | string
   status?: Prisma.EnumInviteStatusFilter<"ProfileInvite"> | $Enums.InviteStatus
+  direction?: Prisma.EnumInviteDirectionFilter<"ProfileInvite"> | $Enums.InviteDirection
+  creatorRelation?: Prisma.StringNullableFilter<"ProfileInvite"> | string | null
   invitePhone?: Prisma.StringNullableFilter<"ProfileInvite"> | string | null
+  invitePhoneCountryCode?: Prisma.StringNullableFilter<"ProfileInvite"> | string | null
   inviteEmail?: Prisma.StringNullableFilter<"ProfileInvite"> | string | null
   otpVerifiedAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
   emailOtpVerifiedAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
   phoneOtpVerifiedAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
+  emailVerificationTokenHash?: Prisma.StringNullableFilter<"ProfileInvite"> | string | null
+  emailVerificationExpiresAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
+  emailVerificationSentAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
   expiresAt?: Prisma.DateTimeFilter<"ProfileInvite"> | Date | string
   acceptedAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
   lastSentAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
@@ -310,7 +371,7 @@ export type ProfileInviteWhereUniqueInput = Prisma.AtLeast<{
   sender?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
   inviteOtps?: Prisma.InviteOtpListRelationFilter
-}, "id" | "profileId" | "token">
+}, "id" | "token" | "profileId_direction">
 
 export type ProfileInviteOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -318,11 +379,17 @@ export type ProfileInviteOrderByWithAggregationInput = {
   profileId?: Prisma.SortOrder
   token?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  direction?: Prisma.SortOrder
+  creatorRelation?: Prisma.SortOrderInput | Prisma.SortOrder
   invitePhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  invitePhoneCountryCode?: Prisma.SortOrderInput | Prisma.SortOrder
   inviteEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   otpVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   emailOtpVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   phoneOtpVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  emailVerificationTokenHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  emailVerificationExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  emailVerificationSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -342,11 +409,17 @@ export type ProfileInviteScalarWhereWithAggregatesInput = {
   profileId?: Prisma.StringWithAggregatesFilter<"ProfileInvite"> | string
   token?: Prisma.StringWithAggregatesFilter<"ProfileInvite"> | string
   status?: Prisma.EnumInviteStatusWithAggregatesFilter<"ProfileInvite"> | $Enums.InviteStatus
+  direction?: Prisma.EnumInviteDirectionWithAggregatesFilter<"ProfileInvite"> | $Enums.InviteDirection
+  creatorRelation?: Prisma.StringNullableWithAggregatesFilter<"ProfileInvite"> | string | null
   invitePhone?: Prisma.StringNullableWithAggregatesFilter<"ProfileInvite"> | string | null
+  invitePhoneCountryCode?: Prisma.StringNullableWithAggregatesFilter<"ProfileInvite"> | string | null
   inviteEmail?: Prisma.StringNullableWithAggregatesFilter<"ProfileInvite"> | string | null
   otpVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ProfileInvite"> | Date | string | null
   emailOtpVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ProfileInvite"> | Date | string | null
   phoneOtpVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ProfileInvite"> | Date | string | null
+  emailVerificationTokenHash?: Prisma.StringNullableWithAggregatesFilter<"ProfileInvite"> | string | null
+  emailVerificationExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ProfileInvite"> | Date | string | null
+  emailVerificationSentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ProfileInvite"> | Date | string | null
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"ProfileInvite"> | Date | string
   acceptedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ProfileInvite"> | Date | string | null
   lastSentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ProfileInvite"> | Date | string | null
@@ -358,18 +431,24 @@ export type ProfileInviteCreateInput = {
   id?: string
   token?: string
   status?: $Enums.InviteStatus
+  direction?: $Enums.InviteDirection
+  creatorRelation?: string | null
   invitePhone?: string | null
+  invitePhoneCountryCode?: string | null
   inviteEmail?: string | null
   otpVerifiedAt?: Date | string | null
   emailOtpVerifiedAt?: Date | string | null
   phoneOtpVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   lastSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sender: Prisma.UserCreateNestedOneWithoutSentInvitesInput
-  profile: Prisma.ProfileCreateNestedOneWithoutInviteInput
+  profile: Prisma.ProfileCreateNestedOneWithoutInvitesInput
   inviteOtps?: Prisma.InviteOtpCreateNestedManyWithoutInviteInput
 }
 
@@ -379,11 +458,17 @@ export type ProfileInviteUncheckedCreateInput = {
   profileId: string
   token?: string
   status?: $Enums.InviteStatus
+  direction?: $Enums.InviteDirection
+  creatorRelation?: string | null
   invitePhone?: string | null
+  invitePhoneCountryCode?: string | null
   inviteEmail?: string | null
   otpVerifiedAt?: Date | string | null
   emailOtpVerifiedAt?: Date | string | null
   phoneOtpVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   lastSentAt?: Date | string | null
@@ -396,18 +481,24 @@ export type ProfileInviteUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   token?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
+  direction?: Prisma.EnumInviteDirectionFieldUpdateOperationsInput | $Enums.InviteDirection
+  creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitePhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inviteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   phoneOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sender?: Prisma.UserUpdateOneRequiredWithoutSentInvitesNestedInput
-  profile?: Prisma.ProfileUpdateOneRequiredWithoutInviteNestedInput
+  profile?: Prisma.ProfileUpdateOneRequiredWithoutInvitesNestedInput
   inviteOtps?: Prisma.InviteOtpUpdateManyWithoutInviteNestedInput
 }
 
@@ -417,11 +508,17 @@ export type ProfileInviteUncheckedUpdateInput = {
   profileId?: Prisma.StringFieldUpdateOperationsInput | string
   token?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
+  direction?: Prisma.EnumInviteDirectionFieldUpdateOperationsInput | $Enums.InviteDirection
+  creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitePhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inviteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   phoneOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -436,11 +533,17 @@ export type ProfileInviteCreateManyInput = {
   profileId: string
   token?: string
   status?: $Enums.InviteStatus
+  direction?: $Enums.InviteDirection
+  creatorRelation?: string | null
   invitePhone?: string | null
+  invitePhoneCountryCode?: string | null
   inviteEmail?: string | null
   otpVerifiedAt?: Date | string | null
   emailOtpVerifiedAt?: Date | string | null
   phoneOtpVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   lastSentAt?: Date | string | null
@@ -452,11 +555,17 @@ export type ProfileInviteUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   token?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
+  direction?: Prisma.EnumInviteDirectionFieldUpdateOperationsInput | $Enums.InviteDirection
+  creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitePhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inviteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   phoneOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -470,11 +579,17 @@ export type ProfileInviteUncheckedUpdateManyInput = {
   profileId?: Prisma.StringFieldUpdateOperationsInput | string
   token?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
+  direction?: Prisma.EnumInviteDirectionFieldUpdateOperationsInput | $Enums.InviteDirection
+  creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitePhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inviteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   phoneOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -492,9 +607,9 @@ export type ProfileInviteOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type ProfileInviteNullableScalarRelationFilter = {
-  is?: Prisma.ProfileInviteWhereInput | null
-  isNot?: Prisma.ProfileInviteWhereInput | null
+export type ProfileInviteProfileIdDirectionCompoundUniqueInput = {
+  profileId: string
+  direction: $Enums.InviteDirection
 }
 
 export type ProfileInviteCountOrderByAggregateInput = {
@@ -503,11 +618,17 @@ export type ProfileInviteCountOrderByAggregateInput = {
   profileId?: Prisma.SortOrder
   token?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  direction?: Prisma.SortOrder
+  creatorRelation?: Prisma.SortOrder
   invitePhone?: Prisma.SortOrder
+  invitePhoneCountryCode?: Prisma.SortOrder
   inviteEmail?: Prisma.SortOrder
   otpVerifiedAt?: Prisma.SortOrder
   emailOtpVerifiedAt?: Prisma.SortOrder
   phoneOtpVerifiedAt?: Prisma.SortOrder
+  emailVerificationTokenHash?: Prisma.SortOrder
+  emailVerificationExpiresAt?: Prisma.SortOrder
+  emailVerificationSentAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   lastSentAt?: Prisma.SortOrder
@@ -521,11 +642,17 @@ export type ProfileInviteMaxOrderByAggregateInput = {
   profileId?: Prisma.SortOrder
   token?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  direction?: Prisma.SortOrder
+  creatorRelation?: Prisma.SortOrder
   invitePhone?: Prisma.SortOrder
+  invitePhoneCountryCode?: Prisma.SortOrder
   inviteEmail?: Prisma.SortOrder
   otpVerifiedAt?: Prisma.SortOrder
   emailOtpVerifiedAt?: Prisma.SortOrder
   phoneOtpVerifiedAt?: Prisma.SortOrder
+  emailVerificationTokenHash?: Prisma.SortOrder
+  emailVerificationExpiresAt?: Prisma.SortOrder
+  emailVerificationSentAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   lastSentAt?: Prisma.SortOrder
@@ -539,11 +666,17 @@ export type ProfileInviteMinOrderByAggregateInput = {
   profileId?: Prisma.SortOrder
   token?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  direction?: Prisma.SortOrder
+  creatorRelation?: Prisma.SortOrder
   invitePhone?: Prisma.SortOrder
+  invitePhoneCountryCode?: Prisma.SortOrder
   inviteEmail?: Prisma.SortOrder
   otpVerifiedAt?: Prisma.SortOrder
   emailOtpVerifiedAt?: Prisma.SortOrder
   phoneOtpVerifiedAt?: Prisma.SortOrder
+  emailVerificationTokenHash?: Prisma.SortOrder
+  emailVerificationExpiresAt?: Prisma.SortOrder
+  emailVerificationSentAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   lastSentAt?: Prisma.SortOrder
@@ -598,40 +731,54 @@ export type ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput = {
   deleteMany?: Prisma.ProfileInviteScalarWhereInput | Prisma.ProfileInviteScalarWhereInput[]
 }
 
-export type ProfileInviteCreateNestedOneWithoutProfileInput = {
-  create?: Prisma.XOR<Prisma.ProfileInviteCreateWithoutProfileInput, Prisma.ProfileInviteUncheckedCreateWithoutProfileInput>
-  connectOrCreate?: Prisma.ProfileInviteCreateOrConnectWithoutProfileInput
-  connect?: Prisma.ProfileInviteWhereUniqueInput
+export type ProfileInviteCreateNestedManyWithoutProfileInput = {
+  create?: Prisma.XOR<Prisma.ProfileInviteCreateWithoutProfileInput, Prisma.ProfileInviteUncheckedCreateWithoutProfileInput> | Prisma.ProfileInviteCreateWithoutProfileInput[] | Prisma.ProfileInviteUncheckedCreateWithoutProfileInput[]
+  connectOrCreate?: Prisma.ProfileInviteCreateOrConnectWithoutProfileInput | Prisma.ProfileInviteCreateOrConnectWithoutProfileInput[]
+  createMany?: Prisma.ProfileInviteCreateManyProfileInputEnvelope
+  connect?: Prisma.ProfileInviteWhereUniqueInput | Prisma.ProfileInviteWhereUniqueInput[]
 }
 
-export type ProfileInviteUncheckedCreateNestedOneWithoutProfileInput = {
-  create?: Prisma.XOR<Prisma.ProfileInviteCreateWithoutProfileInput, Prisma.ProfileInviteUncheckedCreateWithoutProfileInput>
-  connectOrCreate?: Prisma.ProfileInviteCreateOrConnectWithoutProfileInput
-  connect?: Prisma.ProfileInviteWhereUniqueInput
+export type ProfileInviteUncheckedCreateNestedManyWithoutProfileInput = {
+  create?: Prisma.XOR<Prisma.ProfileInviteCreateWithoutProfileInput, Prisma.ProfileInviteUncheckedCreateWithoutProfileInput> | Prisma.ProfileInviteCreateWithoutProfileInput[] | Prisma.ProfileInviteUncheckedCreateWithoutProfileInput[]
+  connectOrCreate?: Prisma.ProfileInviteCreateOrConnectWithoutProfileInput | Prisma.ProfileInviteCreateOrConnectWithoutProfileInput[]
+  createMany?: Prisma.ProfileInviteCreateManyProfileInputEnvelope
+  connect?: Prisma.ProfileInviteWhereUniqueInput | Prisma.ProfileInviteWhereUniqueInput[]
 }
 
-export type ProfileInviteUpdateOneWithoutProfileNestedInput = {
-  create?: Prisma.XOR<Prisma.ProfileInviteCreateWithoutProfileInput, Prisma.ProfileInviteUncheckedCreateWithoutProfileInput>
-  connectOrCreate?: Prisma.ProfileInviteCreateOrConnectWithoutProfileInput
-  upsert?: Prisma.ProfileInviteUpsertWithoutProfileInput
-  disconnect?: Prisma.ProfileInviteWhereInput | boolean
-  delete?: Prisma.ProfileInviteWhereInput | boolean
-  connect?: Prisma.ProfileInviteWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileInviteUpdateToOneWithWhereWithoutProfileInput, Prisma.ProfileInviteUpdateWithoutProfileInput>, Prisma.ProfileInviteUncheckedUpdateWithoutProfileInput>
+export type ProfileInviteUpdateManyWithoutProfileNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileInviteCreateWithoutProfileInput, Prisma.ProfileInviteUncheckedCreateWithoutProfileInput> | Prisma.ProfileInviteCreateWithoutProfileInput[] | Prisma.ProfileInviteUncheckedCreateWithoutProfileInput[]
+  connectOrCreate?: Prisma.ProfileInviteCreateOrConnectWithoutProfileInput | Prisma.ProfileInviteCreateOrConnectWithoutProfileInput[]
+  upsert?: Prisma.ProfileInviteUpsertWithWhereUniqueWithoutProfileInput | Prisma.ProfileInviteUpsertWithWhereUniqueWithoutProfileInput[]
+  createMany?: Prisma.ProfileInviteCreateManyProfileInputEnvelope
+  set?: Prisma.ProfileInviteWhereUniqueInput | Prisma.ProfileInviteWhereUniqueInput[]
+  disconnect?: Prisma.ProfileInviteWhereUniqueInput | Prisma.ProfileInviteWhereUniqueInput[]
+  delete?: Prisma.ProfileInviteWhereUniqueInput | Prisma.ProfileInviteWhereUniqueInput[]
+  connect?: Prisma.ProfileInviteWhereUniqueInput | Prisma.ProfileInviteWhereUniqueInput[]
+  update?: Prisma.ProfileInviteUpdateWithWhereUniqueWithoutProfileInput | Prisma.ProfileInviteUpdateWithWhereUniqueWithoutProfileInput[]
+  updateMany?: Prisma.ProfileInviteUpdateManyWithWhereWithoutProfileInput | Prisma.ProfileInviteUpdateManyWithWhereWithoutProfileInput[]
+  deleteMany?: Prisma.ProfileInviteScalarWhereInput | Prisma.ProfileInviteScalarWhereInput[]
 }
 
-export type ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput = {
-  create?: Prisma.XOR<Prisma.ProfileInviteCreateWithoutProfileInput, Prisma.ProfileInviteUncheckedCreateWithoutProfileInput>
-  connectOrCreate?: Prisma.ProfileInviteCreateOrConnectWithoutProfileInput
-  upsert?: Prisma.ProfileInviteUpsertWithoutProfileInput
-  disconnect?: Prisma.ProfileInviteWhereInput | boolean
-  delete?: Prisma.ProfileInviteWhereInput | boolean
-  connect?: Prisma.ProfileInviteWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileInviteUpdateToOneWithWhereWithoutProfileInput, Prisma.ProfileInviteUpdateWithoutProfileInput>, Prisma.ProfileInviteUncheckedUpdateWithoutProfileInput>
+export type ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileInviteCreateWithoutProfileInput, Prisma.ProfileInviteUncheckedCreateWithoutProfileInput> | Prisma.ProfileInviteCreateWithoutProfileInput[] | Prisma.ProfileInviteUncheckedCreateWithoutProfileInput[]
+  connectOrCreate?: Prisma.ProfileInviteCreateOrConnectWithoutProfileInput | Prisma.ProfileInviteCreateOrConnectWithoutProfileInput[]
+  upsert?: Prisma.ProfileInviteUpsertWithWhereUniqueWithoutProfileInput | Prisma.ProfileInviteUpsertWithWhereUniqueWithoutProfileInput[]
+  createMany?: Prisma.ProfileInviteCreateManyProfileInputEnvelope
+  set?: Prisma.ProfileInviteWhereUniqueInput | Prisma.ProfileInviteWhereUniqueInput[]
+  disconnect?: Prisma.ProfileInviteWhereUniqueInput | Prisma.ProfileInviteWhereUniqueInput[]
+  delete?: Prisma.ProfileInviteWhereUniqueInput | Prisma.ProfileInviteWhereUniqueInput[]
+  connect?: Prisma.ProfileInviteWhereUniqueInput | Prisma.ProfileInviteWhereUniqueInput[]
+  update?: Prisma.ProfileInviteUpdateWithWhereUniqueWithoutProfileInput | Prisma.ProfileInviteUpdateWithWhereUniqueWithoutProfileInput[]
+  updateMany?: Prisma.ProfileInviteUpdateManyWithWhereWithoutProfileInput | Prisma.ProfileInviteUpdateManyWithWhereWithoutProfileInput[]
+  deleteMany?: Prisma.ProfileInviteScalarWhereInput | Prisma.ProfileInviteScalarWhereInput[]
 }
 
 export type EnumInviteStatusFieldUpdateOperationsInput = {
   set?: $Enums.InviteStatus
+}
+
+export type EnumInviteDirectionFieldUpdateOperationsInput = {
+  set?: $Enums.InviteDirection
 }
 
 export type ProfileInviteCreateNestedOneWithoutInviteOtpsInput = {
@@ -652,17 +799,23 @@ export type ProfileInviteCreateWithoutSenderInput = {
   id?: string
   token?: string
   status?: $Enums.InviteStatus
+  direction?: $Enums.InviteDirection
+  creatorRelation?: string | null
   invitePhone?: string | null
+  invitePhoneCountryCode?: string | null
   inviteEmail?: string | null
   otpVerifiedAt?: Date | string | null
   emailOtpVerifiedAt?: Date | string | null
   phoneOtpVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   lastSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  profile: Prisma.ProfileCreateNestedOneWithoutInviteInput
+  profile: Prisma.ProfileCreateNestedOneWithoutInvitesInput
   inviteOtps?: Prisma.InviteOtpCreateNestedManyWithoutInviteInput
 }
 
@@ -671,11 +824,17 @@ export type ProfileInviteUncheckedCreateWithoutSenderInput = {
   profileId: string
   token?: string
   status?: $Enums.InviteStatus
+  direction?: $Enums.InviteDirection
+  creatorRelation?: string | null
   invitePhone?: string | null
+  invitePhoneCountryCode?: string | null
   inviteEmail?: string | null
   otpVerifiedAt?: Date | string | null
   emailOtpVerifiedAt?: Date | string | null
   phoneOtpVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   lastSentAt?: Date | string | null
@@ -719,11 +878,17 @@ export type ProfileInviteScalarWhereInput = {
   profileId?: Prisma.StringFilter<"ProfileInvite"> | string
   token?: Prisma.StringFilter<"ProfileInvite"> | string
   status?: Prisma.EnumInviteStatusFilter<"ProfileInvite"> | $Enums.InviteStatus
+  direction?: Prisma.EnumInviteDirectionFilter<"ProfileInvite"> | $Enums.InviteDirection
+  creatorRelation?: Prisma.StringNullableFilter<"ProfileInvite"> | string | null
   invitePhone?: Prisma.StringNullableFilter<"ProfileInvite"> | string | null
+  invitePhoneCountryCode?: Prisma.StringNullableFilter<"ProfileInvite"> | string | null
   inviteEmail?: Prisma.StringNullableFilter<"ProfileInvite"> | string | null
   otpVerifiedAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
   emailOtpVerifiedAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
   phoneOtpVerifiedAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
+  emailVerificationTokenHash?: Prisma.StringNullableFilter<"ProfileInvite"> | string | null
+  emailVerificationExpiresAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
+  emailVerificationSentAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
   expiresAt?: Prisma.DateTimeFilter<"ProfileInvite"> | Date | string
   acceptedAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
   lastSentAt?: Prisma.DateTimeNullableFilter<"ProfileInvite"> | Date | string | null
@@ -735,11 +900,17 @@ export type ProfileInviteCreateWithoutProfileInput = {
   id?: string
   token?: string
   status?: $Enums.InviteStatus
+  direction?: $Enums.InviteDirection
+  creatorRelation?: string | null
   invitePhone?: string | null
+  invitePhoneCountryCode?: string | null
   inviteEmail?: string | null
   otpVerifiedAt?: Date | string | null
   emailOtpVerifiedAt?: Date | string | null
   phoneOtpVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   lastSentAt?: Date | string | null
@@ -754,11 +925,17 @@ export type ProfileInviteUncheckedCreateWithoutProfileInput = {
   senderId: string
   token?: string
   status?: $Enums.InviteStatus
+  direction?: $Enums.InviteDirection
+  creatorRelation?: string | null
   invitePhone?: string | null
+  invitePhoneCountryCode?: string | null
   inviteEmail?: string | null
   otpVerifiedAt?: Date | string | null
   emailOtpVerifiedAt?: Date | string | null
   phoneOtpVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   lastSentAt?: Date | string | null
@@ -772,69 +949,49 @@ export type ProfileInviteCreateOrConnectWithoutProfileInput = {
   create: Prisma.XOR<Prisma.ProfileInviteCreateWithoutProfileInput, Prisma.ProfileInviteUncheckedCreateWithoutProfileInput>
 }
 
-export type ProfileInviteUpsertWithoutProfileInput = {
-  update: Prisma.XOR<Prisma.ProfileInviteUpdateWithoutProfileInput, Prisma.ProfileInviteUncheckedUpdateWithoutProfileInput>
-  create: Prisma.XOR<Prisma.ProfileInviteCreateWithoutProfileInput, Prisma.ProfileInviteUncheckedCreateWithoutProfileInput>
-  where?: Prisma.ProfileInviteWhereInput
+export type ProfileInviteCreateManyProfileInputEnvelope = {
+  data: Prisma.ProfileInviteCreateManyProfileInput | Prisma.ProfileInviteCreateManyProfileInput[]
+  skipDuplicates?: boolean
 }
 
-export type ProfileInviteUpdateToOneWithWhereWithoutProfileInput = {
-  where?: Prisma.ProfileInviteWhereInput
+export type ProfileInviteUpsertWithWhereUniqueWithoutProfileInput = {
+  where: Prisma.ProfileInviteWhereUniqueInput
+  update: Prisma.XOR<Prisma.ProfileInviteUpdateWithoutProfileInput, Prisma.ProfileInviteUncheckedUpdateWithoutProfileInput>
+  create: Prisma.XOR<Prisma.ProfileInviteCreateWithoutProfileInput, Prisma.ProfileInviteUncheckedCreateWithoutProfileInput>
+}
+
+export type ProfileInviteUpdateWithWhereUniqueWithoutProfileInput = {
+  where: Prisma.ProfileInviteWhereUniqueInput
   data: Prisma.XOR<Prisma.ProfileInviteUpdateWithoutProfileInput, Prisma.ProfileInviteUncheckedUpdateWithoutProfileInput>
 }
 
-export type ProfileInviteUpdateWithoutProfileInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  token?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
-  invitePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  inviteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  emailOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  phoneOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  sender?: Prisma.UserUpdateOneRequiredWithoutSentInvitesNestedInput
-  inviteOtps?: Prisma.InviteOtpUpdateManyWithoutInviteNestedInput
-}
-
-export type ProfileInviteUncheckedUpdateWithoutProfileInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  senderId?: Prisma.StringFieldUpdateOperationsInput | string
-  token?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
-  invitePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  inviteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  otpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  emailOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  phoneOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  inviteOtps?: Prisma.InviteOtpUncheckedUpdateManyWithoutInviteNestedInput
+export type ProfileInviteUpdateManyWithWhereWithoutProfileInput = {
+  where: Prisma.ProfileInviteScalarWhereInput
+  data: Prisma.XOR<Prisma.ProfileInviteUpdateManyMutationInput, Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileInput>
 }
 
 export type ProfileInviteCreateWithoutInviteOtpsInput = {
   id?: string
   token?: string
   status?: $Enums.InviteStatus
+  direction?: $Enums.InviteDirection
+  creatorRelation?: string | null
   invitePhone?: string | null
+  invitePhoneCountryCode?: string | null
   inviteEmail?: string | null
   otpVerifiedAt?: Date | string | null
   emailOtpVerifiedAt?: Date | string | null
   phoneOtpVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   lastSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sender: Prisma.UserCreateNestedOneWithoutSentInvitesInput
-  profile: Prisma.ProfileCreateNestedOneWithoutInviteInput
+  profile: Prisma.ProfileCreateNestedOneWithoutInvitesInput
 }
 
 export type ProfileInviteUncheckedCreateWithoutInviteOtpsInput = {
@@ -843,11 +1000,17 @@ export type ProfileInviteUncheckedCreateWithoutInviteOtpsInput = {
   profileId: string
   token?: string
   status?: $Enums.InviteStatus
+  direction?: $Enums.InviteDirection
+  creatorRelation?: string | null
   invitePhone?: string | null
+  invitePhoneCountryCode?: string | null
   inviteEmail?: string | null
   otpVerifiedAt?: Date | string | null
   emailOtpVerifiedAt?: Date | string | null
   phoneOtpVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   lastSentAt?: Date | string | null
@@ -875,18 +1038,24 @@ export type ProfileInviteUpdateWithoutInviteOtpsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   token?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
+  direction?: Prisma.EnumInviteDirectionFieldUpdateOperationsInput | $Enums.InviteDirection
+  creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitePhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inviteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   phoneOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sender?: Prisma.UserUpdateOneRequiredWithoutSentInvitesNestedInput
-  profile?: Prisma.ProfileUpdateOneRequiredWithoutInviteNestedInput
+  profile?: Prisma.ProfileUpdateOneRequiredWithoutInvitesNestedInput
 }
 
 export type ProfileInviteUncheckedUpdateWithoutInviteOtpsInput = {
@@ -895,11 +1064,17 @@ export type ProfileInviteUncheckedUpdateWithoutInviteOtpsInput = {
   profileId?: Prisma.StringFieldUpdateOperationsInput | string
   token?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
+  direction?: Prisma.EnumInviteDirectionFieldUpdateOperationsInput | $Enums.InviteDirection
+  creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitePhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inviteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   phoneOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -912,11 +1087,17 @@ export type ProfileInviteCreateManySenderInput = {
   profileId: string
   token?: string
   status?: $Enums.InviteStatus
+  direction?: $Enums.InviteDirection
+  creatorRelation?: string | null
   invitePhone?: string | null
+  invitePhoneCountryCode?: string | null
   inviteEmail?: string | null
   otpVerifiedAt?: Date | string | null
   emailOtpVerifiedAt?: Date | string | null
   phoneOtpVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   lastSentAt?: Date | string | null
@@ -928,17 +1109,23 @@ export type ProfileInviteUpdateWithoutSenderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   token?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
+  direction?: Prisma.EnumInviteDirectionFieldUpdateOperationsInput | $Enums.InviteDirection
+  creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitePhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inviteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   phoneOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  profile?: Prisma.ProfileUpdateOneRequiredWithoutInviteNestedInput
+  profile?: Prisma.ProfileUpdateOneRequiredWithoutInvitesNestedInput
   inviteOtps?: Prisma.InviteOtpUpdateManyWithoutInviteNestedInput
 }
 
@@ -947,11 +1134,17 @@ export type ProfileInviteUncheckedUpdateWithoutSenderInput = {
   profileId?: Prisma.StringFieldUpdateOperationsInput | string
   token?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
+  direction?: Prisma.EnumInviteDirectionFieldUpdateOperationsInput | $Enums.InviteDirection
+  creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitePhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inviteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   phoneOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -965,11 +1158,111 @@ export type ProfileInviteUncheckedUpdateManyWithoutSenderInput = {
   profileId?: Prisma.StringFieldUpdateOperationsInput | string
   token?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
+  direction?: Prisma.EnumInviteDirectionFieldUpdateOperationsInput | $Enums.InviteDirection
+  creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invitePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitePhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inviteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   otpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   emailOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   phoneOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ProfileInviteCreateManyProfileInput = {
+  id?: string
+  senderId: string
+  token?: string
+  status?: $Enums.InviteStatus
+  direction?: $Enums.InviteDirection
+  creatorRelation?: string | null
+  invitePhone?: string | null
+  invitePhoneCountryCode?: string | null
+  inviteEmail?: string | null
+  otpVerifiedAt?: Date | string | null
+  emailOtpVerifiedAt?: Date | string | null
+  phoneOtpVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
+  expiresAt: Date | string
+  acceptedAt?: Date | string | null
+  lastSentAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ProfileInviteUpdateWithoutProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  token?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
+  direction?: Prisma.EnumInviteDirectionFieldUpdateOperationsInput | $Enums.InviteDirection
+  creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitePhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sender?: Prisma.UserUpdateOneRequiredWithoutSentInvitesNestedInput
+  inviteOtps?: Prisma.InviteOtpUpdateManyWithoutInviteNestedInput
+}
+
+export type ProfileInviteUncheckedUpdateWithoutProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  senderId?: Prisma.StringFieldUpdateOperationsInput | string
+  token?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
+  direction?: Prisma.EnumInviteDirectionFieldUpdateOperationsInput | $Enums.InviteDirection
+  creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitePhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inviteOtps?: Prisma.InviteOtpUncheckedUpdateManyWithoutInviteNestedInput
+}
+
+export type ProfileInviteUncheckedUpdateManyWithoutProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  senderId?: Prisma.StringFieldUpdateOperationsInput | string
+  token?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInviteStatusFieldUpdateOperationsInput | $Enums.InviteStatus
+  direction?: Prisma.EnumInviteDirectionFieldUpdateOperationsInput | $Enums.InviteDirection
+  creatorRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitePhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invitePhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inviteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneOtpVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1014,11 +1307,17 @@ export type ProfileInviteSelect<ExtArgs extends runtime.Types.Extensions.Interna
   profileId?: boolean
   token?: boolean
   status?: boolean
+  direction?: boolean
+  creatorRelation?: boolean
   invitePhone?: boolean
+  invitePhoneCountryCode?: boolean
   inviteEmail?: boolean
   otpVerifiedAt?: boolean
   emailOtpVerifiedAt?: boolean
   phoneOtpVerifiedAt?: boolean
+  emailVerificationTokenHash?: boolean
+  emailVerificationExpiresAt?: boolean
+  emailVerificationSentAt?: boolean
   expiresAt?: boolean
   acceptedAt?: boolean
   lastSentAt?: boolean
@@ -1036,11 +1335,17 @@ export type ProfileInviteSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   profileId?: boolean
   token?: boolean
   status?: boolean
+  direction?: boolean
+  creatorRelation?: boolean
   invitePhone?: boolean
+  invitePhoneCountryCode?: boolean
   inviteEmail?: boolean
   otpVerifiedAt?: boolean
   emailOtpVerifiedAt?: boolean
   phoneOtpVerifiedAt?: boolean
+  emailVerificationTokenHash?: boolean
+  emailVerificationExpiresAt?: boolean
+  emailVerificationSentAt?: boolean
   expiresAt?: boolean
   acceptedAt?: boolean
   lastSentAt?: boolean
@@ -1056,11 +1361,17 @@ export type ProfileInviteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   profileId?: boolean
   token?: boolean
   status?: boolean
+  direction?: boolean
+  creatorRelation?: boolean
   invitePhone?: boolean
+  invitePhoneCountryCode?: boolean
   inviteEmail?: boolean
   otpVerifiedAt?: boolean
   emailOtpVerifiedAt?: boolean
   phoneOtpVerifiedAt?: boolean
+  emailVerificationTokenHash?: boolean
+  emailVerificationExpiresAt?: boolean
+  emailVerificationSentAt?: boolean
   expiresAt?: boolean
   acceptedAt?: boolean
   lastSentAt?: boolean
@@ -1076,11 +1387,17 @@ export type ProfileInviteSelectScalar = {
   profileId?: boolean
   token?: boolean
   status?: boolean
+  direction?: boolean
+  creatorRelation?: boolean
   invitePhone?: boolean
+  invitePhoneCountryCode?: boolean
   inviteEmail?: boolean
   otpVerifiedAt?: boolean
   emailOtpVerifiedAt?: boolean
   phoneOtpVerifiedAt?: boolean
+  emailVerificationTokenHash?: boolean
+  emailVerificationExpiresAt?: boolean
+  emailVerificationSentAt?: boolean
   expiresAt?: boolean
   acceptedAt?: boolean
   lastSentAt?: boolean
@@ -1088,7 +1405,7 @@ export type ProfileInviteSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProfileInviteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "senderId" | "profileId" | "token" | "status" | "invitePhone" | "inviteEmail" | "otpVerifiedAt" | "emailOtpVerifiedAt" | "phoneOtpVerifiedAt" | "expiresAt" | "acceptedAt" | "lastSentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["profileInvite"]>
+export type ProfileInviteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "senderId" | "profileId" | "token" | "status" | "direction" | "creatorRelation" | "invitePhone" | "invitePhoneCountryCode" | "inviteEmail" | "otpVerifiedAt" | "emailOtpVerifiedAt" | "phoneOtpVerifiedAt" | "emailVerificationTokenHash" | "emailVerificationExpiresAt" | "emailVerificationSentAt" | "expiresAt" | "acceptedAt" | "lastSentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["profileInvite"]>
 export type ProfileInviteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -1117,11 +1434,23 @@ export type $ProfileInvitePayload<ExtArgs extends runtime.Types.Extensions.Inter
     profileId: string
     token: string
     status: $Enums.InviteStatus
+    direction: $Enums.InviteDirection
+    /**
+     * How the invited creator relates to the candidate (TO_CREATOR only).
+     */
+    creatorRelation: string | null
     invitePhone: string | null
+    invitePhoneCountryCode: string | null
     inviteEmail: string | null
     otpVerifiedAt: Date | null
     emailOtpVerifiedAt: Date | null
     phoneOtpVerifiedAt: Date | null
+    /**
+     * Opaque email verify-link (signup-style), not a 6-digit OTP.
+     */
+    emailVerificationTokenHash: string | null
+    emailVerificationExpiresAt: Date | null
+    emailVerificationSentAt: Date | null
     expiresAt: Date
     acceptedAt: Date | null
     lastSentAt: Date | null
@@ -1558,11 +1887,17 @@ export interface ProfileInviteFieldRefs {
   readonly profileId: Prisma.FieldRef<"ProfileInvite", 'String'>
   readonly token: Prisma.FieldRef<"ProfileInvite", 'String'>
   readonly status: Prisma.FieldRef<"ProfileInvite", 'InviteStatus'>
+  readonly direction: Prisma.FieldRef<"ProfileInvite", 'InviteDirection'>
+  readonly creatorRelation: Prisma.FieldRef<"ProfileInvite", 'String'>
   readonly invitePhone: Prisma.FieldRef<"ProfileInvite", 'String'>
+  readonly invitePhoneCountryCode: Prisma.FieldRef<"ProfileInvite", 'String'>
   readonly inviteEmail: Prisma.FieldRef<"ProfileInvite", 'String'>
   readonly otpVerifiedAt: Prisma.FieldRef<"ProfileInvite", 'DateTime'>
   readonly emailOtpVerifiedAt: Prisma.FieldRef<"ProfileInvite", 'DateTime'>
   readonly phoneOtpVerifiedAt: Prisma.FieldRef<"ProfileInvite", 'DateTime'>
+  readonly emailVerificationTokenHash: Prisma.FieldRef<"ProfileInvite", 'String'>
+  readonly emailVerificationExpiresAt: Prisma.FieldRef<"ProfileInvite", 'DateTime'>
+  readonly emailVerificationSentAt: Prisma.FieldRef<"ProfileInvite", 'DateTime'>
   readonly expiresAt: Prisma.FieldRef<"ProfileInvite", 'DateTime'>
   readonly acceptedAt: Prisma.FieldRef<"ProfileInvite", 'DateTime'>
   readonly lastSentAt: Prisma.FieldRef<"ProfileInvite", 'DateTime'>

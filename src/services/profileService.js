@@ -1,4 +1,4 @@
-import api from './api';
+import api, { API_LONG_REQUEST_TIMEOUT_MS } from './api';
 
 /**
  * GET /profile/me
@@ -104,6 +104,7 @@ export async function createBiodataImport(profileId, file) {
     headers: { 'Content-Type': 'multipart/form-data' },
     maxBodyLength: Infinity,
     maxContentLength: Infinity,
+    timeout: API_LONG_REQUEST_TIMEOUT_MS,
   });
 
   let checksumSha256;
@@ -121,6 +122,7 @@ export async function createBiodataImport(profileId, file) {
   const completed = await api.post(
     `/biodata-imports/${session.biodataImportId}/complete`,
     { checksumSha256 },
+    { timeout: API_LONG_REQUEST_TIMEOUT_MS },
   );
   return completed.data;
 }

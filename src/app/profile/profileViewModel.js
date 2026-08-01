@@ -20,6 +20,104 @@ export const PHOTO_VISIBILITY = Object.freeze({
 
 export const INTEREST_ARM_MS = 4000;
 
+const PROFILE_FOR_RELATION_FALLBACK = Object.freeze({
+  SON: 'Parent',
+  DAUGHTER: 'Parent',
+  BROTHER: 'Sibling',
+  SISTER: 'Sibling',
+  OTHER: 'Family',
+});
+
+function cleanManagementText(value) {
+  if (value == null) return '';
+  const text = String(value).trim();
+  return text;
+}
+
+/**
+ * Who manages this profile for the public trust line.
+ * - Self only → "Managed by Self"
+ * - Candidate + creator both linked → "Candidate + Mother · both can manage"
+ * - Creator-only (candidate not claimed yet) → "Family · Mother"
+ */
+export function deriveProfileManagement(profile) {
+  const profileForKey = String(profile?.profileFor || '').trim().toUpperCase();
+  const candidateUserId = profile?.candidateUserId ? String(profile.candidateUserId) : '';
+  const createdByUserId = profile?.createdByUserId ? String(profile.createdByUserId) : '';
+  const hasDistinctCreator = Boolean(
+    createdByUserId
+    && (
+      !candidateUserId
+      || createdByUserId !== candidateUserId
+    ),
+  );
+  const signedUpAsFamily = Boolean(profileForKey && profileForKey !== 'SELF');
+  const isSelf = !hasDistinctCreator && !signedUpAsFamily;
+
+  const candidateFirst =
+    cleanManagementText(profile?.candidateFirstName)
+    || cleanManagementText(String(profile?.candidateFullName || '').split(/\s+/)[0]);
+  const candidateLabel = candidateFirst || 'The candidate';
+
+  if (isSelf) {
+    return {
+      label: 'Managed by Self',
+      title: 'This profile is managed by the candidate on their own WaniConnect account.',
+      isSelf: true,
+      relation: null,
+      bothCanManage: false,
+      candidateHasLogin: true,
+    };
+  }
+
+  const relation =
+    cleanManagementText(profile?.creatorRelation)
+    || (profileForKey === 'OTHER' ? cleanManagementText(profile?.profileForOther) : '')
+    || PROFILE_FOR_RELATION_FALLBACK[profileForKey]
+    || 'Family';
+
+  const bothCanManage = Boolean(candidateUserId && hasDistinctCreator);
+
+  if (bothCanManage) {
+    return {
+      label: `Candidate + ${relation} · both can manage`,
+      title: `${candidateLabel} has their own WaniConnect login. ${relation} is linked as family manager.`,
+      isSelf: false,
+      relation,
+      bothCanManage: true,
+      candidateHasLogin: true,
+    };
+  }
+
+  // Creator-only: candidate invite not accepted yet.
+  return {
+    label: `Family · ${relation}`,
+    title: `Only family is handling this profile right now (${relation}). ${candidateLabel} hasn’t accepted their invite on WaniConnect yet.`,
+    isSelf: false,
+    relation,
+    bothCanManage: false,
+    candidateHasLogin: false,
+  };
+}
+
+/**
+ * Label for who viewed a profile (visitors feed / activity).
+ * Family creator views → "{First Last}'s family".
+ */
+export function formatProfileViewerWho(visitor = {}) {
+  if (visitor.viewedBy === 'family' || visitor.viewedByKind === 'family') {
+    const custom = cleanManagementText(visitor.viewedByLabel);
+    if (custom) return custom;
+    const name = cleanManagementText(visitor.name) || 'Someone';
+    return `${name}'s family`;
+  }
+  return cleanManagementText(visitor.name) || 'Someone';
+}
+
+export function formatProfileViewedActivity(visitor = {}) {
+  return `${formatProfileViewerWho(visitor)} viewed your profile`;
+}
+
 export function normalizePhotoVisibility(value) {
   const raw = String(value || '').trim().toUpperCase();
   if (raw === PHOTO_VISIBILITY.ALL) return PHOTO_VISIBILITY.ALL;
@@ -176,19 +274,23 @@ export function formatCompactPresenceLabel({ online, lastSeenAt } = {}) {
 
 /**
  * Short management label for compact trust meta line.
- * Self-managed → "Managed by Self"; family-managed → "Managed by Parent", etc.
+ * Self → "Managed by Self"; dual accounts → "Candidate + Mother · both can manage".
  */
 export function formatCompactManagementLabel(profileManagement) {
   if (!profileManagement) return 'Managed by Self';
   if (profileManagement.isSelf) return 'Managed by Self';
   const label = String(profileManagement.label || '').trim();
-  const match = /^Managed by (.+)$/i.exec(label);
-  if (match?.[1]) return `Managed by ${match[1]}`;
-  return label || 'Managed by family';
+  if (label) return label;
+  const relation = String(profileManagement.relation || '').trim();
+  if (profileManagement.bothCanManage && relation) {
+    return `Candidate + ${relation} · both can manage`;
+  }
+  if (relation) return `Family · ${relation}`;
+  return 'Family · both can manage';
 }
 
 /**
- * Dot-separated trust meta: `Managed by Self · Via Ladshakhiya Wani`.
+ * Dot-separated trust meta: `Candidate + Mother · both can manage · Via Ladshakhiya Wani`.
  */
 export function buildCompactTrustMetaLine({ profileManagement, managedByCommunity } = {}) {
   const parts = [formatCompactManagementLabel(profileManagement)];
@@ -273,6 +375,11 @@ export function mapInteractionStatus(result = {}) {
   const mapped = {};
   if (result.interestSent != null) mapped.interestSent = Boolean(result.interestSent);
   if (result.interestReceived != null) mapped.interestReceived = Boolean(result.interestReceived);
+  if (result.interestReceivedFrom === 'family' || result.interestReceivedFrom === 'candidate') {
+    mapped.interestReceivedFrom = result.interestReceivedFrom;
+  } else if (result.interestReceived === false) {
+    mapped.interestReceivedFrom = null;
+  }
   if (result.liked != null) mapped.liked = Boolean(result.liked);
   if (result.shortlisted != null) mapped.shortlisted = Boolean(result.shortlisted);
   if (result.skipped != null) mapped.hidden = Boolean(result.skipped);
@@ -287,6 +394,9 @@ export function applyInteractionStatus(setters, result) {
   const mapped = mapInteractionStatus(result);
   if (mapped.interestSent != null) setters.setInterestSent?.(mapped.interestSent);
   if (mapped.interestReceived != null) setters.setInterestReceived?.(mapped.interestReceived);
+  if (Object.prototype.hasOwnProperty.call(mapped, 'interestReceivedFrom')) {
+    setters.setInterestReceivedFrom?.(mapped.interestReceivedFrom);
+  }
   if (mapped.liked != null) setters.setLiked?.(mapped.liked);
   if (mapped.shortlisted != null) setters.setShortlisted?.(mapped.shortlisted);
   if (mapped.hidden != null) setters.setHidden?.(mapped.hidden);
@@ -300,6 +410,7 @@ export function resetInteractionFlags(setters) {
   setters.setShortlisted?.(false);
   setters.setInterestSent?.(false);
   setters.setInterestReceived?.(false);
+  setters.setInterestReceivedFrom?.(null);
   setters.setDenied?.(false);
   setters.setInterestDenied?.(false);
   setters.setHidden?.(true);
@@ -311,6 +422,7 @@ export function clearInteractionFlagsForProfileChange(setters) {
   setters.setShortlisted?.(false);
   setters.setInterestSent?.(false);
   setters.setInterestReceived?.(false);
+  setters.setInterestReceivedFrom?.(null);
   setters.setDenied?.(false);
   setters.setInterestDenied?.(false);
   setters.setHidden?.(false);

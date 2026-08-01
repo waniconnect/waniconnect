@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { InteractionType, InviteStatus, Prisma } from '../prisma/client';
+import { InteractionType, InviteDirection, InviteStatus, Prisma } from '../prisma/client';
 import { Role } from '../auth/roles.enum';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { PrismaService } from '../prisma/prisma.service';
@@ -8,6 +8,7 @@ import {
   getMatchingEssentialsGaps,
   isMatchingEssentialsGateEnabled,
 } from '../verification/matching-essentials-gate';
+import { interestSenderKindFromRole } from '../interactions/interaction-identity.util';
 
 const DENY_INTERACTION = 'DENY' as unknown as InteractionType;
 
@@ -45,6 +46,7 @@ type MatchItem = {
   shortlisted?: boolean;
   interestSent: boolean;
   interestReceived?: boolean;
+  interestReceivedFrom?: 'candidate' | 'family' | null;
   denied?: boolean;
   skipped?: boolean;
   lastSeenAt: string | null;
@@ -78,6 +80,10 @@ type ProfileVisitorItem = {
   weeklyViews: number;
   viewedMultipleTimes: boolean;
   badgeText: string;
+  /** candidate = they viewed; family = creator account viewed on their behalf */
+  viewedBy: 'candidate' | 'family';
+  /** e.g. "Ananya Deshmukh's family" when viewedBy is family */
+  viewedByLabel: string;
   interestSent: boolean;
   shortlisted: boolean;
   photoVisibility: string;
@@ -128,6 +134,8 @@ type InterestRequestItem = {
   companyName?: string;
   photo: string;
   receivedAt: string;
+  /** Who clicked Interest: candidate self vs family (creator account). */
+  interestSentBy: 'candidate' | 'family';
   photoVisibility: string;
   lastSeenAt: string | null;
   showLastSeen: boolean;
@@ -195,7 +203,7 @@ type ViewerProfile = Prisma.ProfileGetPayload<{
     siblings: true;
     relatives: true;
     addresses: true;
-    invite: true;
+    invites: true;
   };
 }>;
 
@@ -295,6 +303,9 @@ export class DashboardService {
       shortlisted: Boolean(m.shortlisted),
       interestSent: Boolean(m.interestSent),
       interestReceived: Boolean(m.interestReceived),
+      interestReceivedFrom: m.interestReceivedFrom === 'family' || m.interestReceivedFrom === 'candidate'
+        ? m.interestReceivedFrom
+        : null,
       denied: Boolean(m.denied),
       skipped: Boolean(m.skipped),
       lastSeenAt: m.lastSeenAt || null,
@@ -805,6 +816,7 @@ export class DashboardService {
       select: {
         actorUserId: true,
         updatedAt: true,
+        actorUser: { select: { role: true } },
       },
     });
 
@@ -927,6 +939,7 @@ export class DashboardService {
             ? requesterProfile.photos[0]?.url || ''
             : '',
           receivedAt: item.updatedAt.toISOString(),
+          interestSentBy: interestSenderKindFromRole(item.actorUser?.role),
           photoVisibility: presenceUser?.settings?.photoVisibility || 'MATCHES',
           lastSeenAt: presenceUser?.settings?.showOnlineStatus
             ? this.toIsoString(presenceUser?.lastSeenAt)
@@ -1014,6 +1027,7 @@ export class DashboardService {
         where: {
           senderId: actor.userId,
           status: InviteStatus.PENDING,
+          direction: InviteDirection.TO_CANDIDATE,
         },
       });
     }
@@ -1040,7 +1054,10 @@ export class DashboardService {
       siblings: true,
       relatives: true,
       addresses: true,
-      invite: true,
+      invites: {
+        where: { direction: InviteDirection.TO_CANDIDATE },
+        take: 1,
+      },
     };
   }
 
@@ -1070,7 +1087,7 @@ export class DashboardService {
       return null;
     }
 
-    const invite = profile.invite;
+    const invite = profile.invites?.[0] ?? null;
     let status = invite?.status || 'PENDING';
     if (status === InviteStatus.ACCEPTED) {
       status = 'PENDING';
@@ -1211,55 +1228,72 @@ export class DashboardService {
     const viewerIds = recentViewerGroups.map((item) => item.viewerUserId);
     const weeklyCounts = new Map(weeklyViewerGroups.map((item) => [item.viewerUserId, Number(item.weeklyViews)]));
 
-    const visitorProfiles = await this.prisma.profile.findMany({
-      where: {
-        verificationStatus: 'APPROVED',
-        OR: [
-          { candidateUserId: { in: viewerIds } },
-          { createdByUserId: { in: viewerIds } },
-        ],
-      },
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        createdByUserId: true,
-        candidateUserId: true,
-        candidateFullName: true,
-        candidateDateOfBirth: true,
-        currentCity: true,
-        nativePlace: true,
-        occupation: true,
-        ...this.primaryEmploymentSelect(),
-        candidatePhoneVerified: true,
-        photos: {
-          orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
-          take: 1,
-          select: { url: true },
+    const [visitorProfiles, viewerUsers] = await Promise.all([
+      this.prisma.profile.findMany({
+        where: {
+          verificationStatus: 'APPROVED',
+          OR: [
+            { candidateUserId: { in: viewerIds } },
+            { createdByUserId: { in: viewerIds } },
+          ],
         },
-        candidateUser: {
-          select: {
-            lastSeenAt: true,
-            phoneVerified: true,
-            emailVerified: true,
-            settings: { select: { photoVisibility: true, showOnlineStatus: true } },
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          createdByUserId: true,
+          candidateUserId: true,
+          candidateFirstName: true,
+          candidateLastName: true,
+          candidateFullName: true,
+          candidateDateOfBirth: true,
+          currentCity: true,
+          nativePlace: true,
+          occupation: true,
+          ...this.primaryEmploymentSelect(),
+          candidatePhoneVerified: true,
+          photos: {
+            orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
+            take: 1,
+            select: { url: true },
+          },
+          candidateUser: {
+            select: {
+              lastSeenAt: true,
+              phoneVerified: true,
+              emailVerified: true,
+              settings: { select: { photoVisibility: true, showOnlineStatus: true } },
+            },
+          },
+          createdByUser: {
+            select: {
+              lastSeenAt: true,
+              phoneVerified: true,
+              emailVerified: true,
+              settings: { select: { photoVisibility: true, showOnlineStatus: true } },
+            },
           },
         },
-        createdByUser: {
-          select: {
-            lastSeenAt: true,
-            phoneVerified: true,
-            emailVerified: true,
-            settings: { select: { photoVisibility: true, showOnlineStatus: true } },
-          },
-        },
-      },
-    });
+      }),
+      this.prisma.user.findMany({
+        where: { id: { in: viewerIds } },
+        select: { id: true, role: true },
+      }),
+    ]);
+
+    const viewerRoleById = new Map(viewerUsers.map((user) => [user.id, user.role]));
 
     const visitorProfileByUserId = new Map<string, (typeof visitorProfiles)[number]>();
     for (const profile of visitorProfiles) {
-      const key = profile.candidateUserId || profile.createdByUserId;
-      if (key && !visitorProfileByUserId.has(key)) {
-        visitorProfileByUserId.set(key, profile);
+      if (profile.candidateUserId && !visitorProfileByUserId.has(profile.candidateUserId)) {
+        visitorProfileByUserId.set(profile.candidateUserId, profile);
+      }
+      // Creator lookups must work even when candidateUserId is also set.
+      if (profile.createdByUserId && !visitorProfileByUserId.has(profile.createdByUserId)) {
+        visitorProfileByUserId.set(profile.createdByUserId, profile);
+      }
+      // Prefer creator-owned mapping when this viewer is the creator of that profile.
+      if (profile.createdByUserId && viewerIds.includes(profile.createdByUserId)) {
+        visitorProfileByUserId.set(profile.createdByUserId, profile);
       }
     }
 
@@ -1296,10 +1330,19 @@ export class DashboardService {
             ? profile.candidateUser
             : profile.createdByUser;
         const photoVisibility = presenceUser?.settings?.photoVisibility || 'MATCHES';
+        const displayName = this.formatVisitorCandidateName(profile);
+        const viewerRole = viewerRoleById.get(item.viewerUserId);
+        const viewedByFamily = viewerRole === Role.CREATOR
+          || (
+            profile.createdByUserId === item.viewerUserId
+            && profile.candidateUserId !== item.viewerUserId
+          );
+        const viewedBy = viewedByFamily ? 'family' as const : 'candidate' as const;
+        const viewedByLabel = viewedByFamily ? `${displayName}'s family` : displayName;
 
         return {
           profileId: profile.id,
-          name: profile.candidateFullName || 'Profile visitor',
+          name: displayName,
           age: profile.candidateDateOfBirth
             ? Math.floor((Date.now() - profile.candidateDateOfBirth.getTime()) / (1000 * 60 * 60 * 24 * 365.25))
             : null,
@@ -1310,7 +1353,13 @@ export class DashboardService {
           viewedAt: viewedAt.toISOString(),
           weeklyViews,
           viewedMultipleTimes: weeklyViews > 1,
-          badgeText: weeklyViews > 1 ? `Viewed ${weeklyViews} times this week` : 'Viewed this week',
+          badgeText: viewedByFamily
+            ? (weeklyViews > 1
+              ? `Family viewed ${weeklyViews} times this week`
+              : 'Viewed by family')
+            : (weeklyViews > 1 ? `Viewed ${weeklyViews} times this week` : 'Viewed this week'),
+          viewedBy,
+          viewedByLabel,
           interestSent: interestSentIds.has(profile.id),
           shortlisted: shortlistedIds.has(profile.id),
           photoVisibility,
@@ -1326,6 +1375,19 @@ export class DashboardService {
         } as ProfileVisitorItem;
       })
       .filter((item): item is ProfileVisitorItem => Boolean(item));
+  }
+
+  private formatVisitorCandidateName(profile: {
+    candidateFirstName?: string | null;
+    candidateLastName?: string | null;
+    candidateFullName?: string | null;
+  }): string {
+    const first = String(profile.candidateFirstName || '').trim();
+    const last = String(profile.candidateLastName || '').trim();
+    const combined = [first, last].filter(Boolean).join(' ').trim();
+    if (combined) return combined;
+    const full = String(profile.candidateFullName || '').trim();
+    return full || 'Profile visitor';
   }
 
   private async getProfileAnalytics(actor: AuthenticatedUser, viewerProfile: ViewerProfile | null): Promise<ProfileAnalytics> {

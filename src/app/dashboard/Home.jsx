@@ -16,13 +16,24 @@ import {
   BrandNavLockup,
   LanguageToggle,
   HEADER_ACTIONS_CLASS,
+  PAGE_HEADER_SHELL_CLASS,
+  PAGE_HEADER_ROW_CLASS,
 } from '../common/navbar';
 import { DarkModeToggle } from '../components/DarkModeToggle';
 import { NotificationsPopup } from '../components/NotificationsPopup';
+import {
+  SECTION_CHIP_BASE_CLASS,
+  SECTION_CHIP_ICON_CLASS,
+  SECTION_CHIP_LABEL_STYLE,
+  SECTION_CHIP_ROW_CLASS,
+  SECTION_CHIP_ROW_WRAP_CLASS,
+} from '../common/sectionChipChrome';
 import { useAuthContext } from '../../context/AuthContext';
 import { getHomeDashboard } from '../../services/dashboardService';
 import { setProfileInteraction } from '../../services/interactionsService';
 import { ProfileVerificationCard } from '../components/ProfileVerificationCard';
+import { InterestSenderBadge } from '../matches/InterestSenderBadge';
+import { formatProfileViewerWho } from '../profile/profileViewModel';
 import { BiodataImportButton } from '../components/biodata-import/BiodataImportDialog';
 import { canShowProfilePhotos } from '../profile/profileViewModel';
 import { buildProfilePath } from '../profile/profileNavPath';
@@ -124,15 +135,6 @@ function formatPersonMeta(person) {
     ? (/cm|ft|'|"/i.test(String(person.height)) ? String(person.height) : `${person.height} cm`)
     : '';
   return [person?.age, person?.location, heightLabel].filter(Boolean).join(' · ');
-}
-
-function isViewedToday(value) {
-  if (!value) return false;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return false;
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-  return date >= start;
 }
 
 const DAILY_TIPS = [
@@ -373,6 +375,12 @@ export function HomeScreen() {
     shortlisted: Boolean(profile?.shortlisted),
     interestSent: Boolean(profile?.interestSent),
     interestReceived: Boolean(profile?.interestReceived),
+    interestReceivedFrom:
+      profile?.interestReceivedFrom === 'family' || profile?.interestReceivedFrom === 'candidate'
+        ? profile.interestReceivedFrom
+        : (profile?.interestSentBy === 'family' || profile?.interestSentBy === 'candidate'
+          ? profile.interestSentBy
+          : null),
     denied: Boolean(profile?.denied),
     skipped: Boolean(profile?.skipped),
     verified: Boolean(profile?.verified),
@@ -504,47 +512,6 @@ export function HomeScreen() {
     }
     return null;
   }, [biodataIncomplete, photosIncomplete, navigate, t]);
-
-  const viewedYouTodayCount = useMemo(
-    () => profileVisitors.filter((visitor) => isViewedToday(visitor.viewedAt || visitor.lastViewedAt)).length,
-    [profileVisitors],
-  );
-
-  const greetingSubtitle = useMemo(() => {
-    if (viewedYouTodayCount > 0) {
-      return t('home.greeting.viewedToday', {
-        count: viewedYouTodayCount,
-        defaultValue: viewedYouTodayCount === 1
-          ? '1 person viewed you today'
-          : `${viewedYouTodayCount} people viewed you today`,
-      });
-    }
-    if (interestRequests.length > 0) {
-      return t('home.greeting.interestsWaiting', {
-        count: interestRequests.length,
-        defaultValue: interestRequests.length === 1
-          ? '1 new interest is waiting'
-          : `${interestRequests.length} new interests are waiting`,
-      });
-    }
-    const weeklyViews = Number(dashboard?.profileAnalytics?.weeklyViews ?? 0);
-    if (weeklyViews > 0) {
-      return t('home.greeting.viewedWeek', {
-        count: weeklyViews,
-        defaultValue: weeklyViews === 1
-          ? '1 person viewed you this week'
-          : `${weeklyViews} people viewed you this week`,
-      });
-    }
-    const matchCount = Number(dashboard?.stats?.totalMatches ?? dashboard?.totals?.searchableProfiles ?? 0);
-    if (matchCount > 0) {
-      return t('home.greeting.poolReady', {
-        count: matchCount,
-        defaultValue: `${matchCount} profiles in your match pool`,
-      });
-    }
-    return t('home.greeting.ready', { defaultValue: "Your home for today's matches" });
-  }, [viewedYouTodayCount, interestRequests.length, dashboard, t]);
 
   const dailyTip = DAILY_TIPS[new Date().getDay() % DAILY_TIPS.length];
   const weeklyInsight = useMemo(() => {
@@ -903,16 +870,72 @@ export function HomeScreen() {
                 </div>
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <header className={`sticky top-0 z-30 ${pageBg} border-b ${shellBorder} shrink-0`}>
-          <div
-            className="px-4 h-14 flex items-center justify-between gap-3 box-border"
-            style={{ marginTop: 'env(safe-area-inset-top, 0px)' }}
-          >
-            <BrandNavLockup onClick={() => navigateAppTab(navigate, '/home', { pathname: location.pathname })} />
-            <div className={HEADER_ACTIONS_CLASS}>
-              <LanguageToggle />
-              <NotificationsPopup />
-              <DarkModeToggle bare />
+        <header className={`sticky top-0 z-30 ${pageBg} shrink-0`}>
+          <div className={PAGE_HEADER_SHELL_CLASS}>
+            <div className={`${PAGE_HEADER_ROW_CLASS} items-center`}>
+              <BrandNavLockup onClick={() => navigateAppTab(navigate, '/home', { pathname: location.pathname })} />
+              <div className={HEADER_ACTIONS_CLASS}>
+                <LanguageToggle />
+                <NotificationsPopup />
+                <DarkModeToggle bare />
+              </div>
+            </div>
+
+            <div className={SECTION_CHIP_ROW_WRAP_CLASS}>
+              <div
+                className={SECTION_CHIP_ROW_CLASS}
+                role="tablist"
+                aria-label={t('home.modeSwitcher.label', { defaultValue: 'App mode' })}
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  className={`${SECTION_CHIP_BASE_CLASS} text-white border-transparent shadow-[0_2px_8px_rgba(107,20,40,0.22)]`}
+                  style={{ background: primaryBtnGradient }}
+                >
+                  <img
+                    src={brandLogoMark}
+                    alt=""
+                    className={`${SECTION_CHIP_ICON_CLASS} object-contain`}
+                    width={24}
+                    height={24}
+                    decoding="async"
+                  />
+                  <span
+                    className="w-full text-center font-bold whitespace-nowrap tracking-tight leading-none text-white"
+                    style={SECTION_CHIP_LABEL_STYLE}
+                  >
+                    {t('home.modeSwitcher.matrimony', { defaultValue: 'Matrimony' })}
+                  </span>
+                </button>
+                <motion.button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  onClick={() => setShowWeddingSoon(true)}
+                  className={`${SECTION_CHIP_BASE_CLASS} ${shellBorder} ${innerWell} text-[#8A6A14] dark:text-[#F3E0A8] overflow-hidden`}
+                  whileHover={{ scale: 1.01 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+                >
+                  <motion.span
+                    className="absolute inset-0 rounded-xl bg-[#C4A052]/20"
+                    animate={{ opacity: [0.2, 0.45, 0.2] }}
+                    transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+                    aria-hidden
+                  />
+                  <span className={`relative z-[1] inline-flex ${SECTION_CHIP_ICON_CLASS} items-center justify-center overflow-hidden`}>
+                    <DiamondRingMark size={24} />
+                  </span>
+                  <span
+                    className="relative z-[1] w-full text-center font-bold whitespace-nowrap tracking-tight leading-none"
+                    style={SECTION_CHIP_LABEL_STYLE}
+                  >
+                    {t('home.modeSwitcher.wedding', { defaultValue: 'Wedding' })}
+                  </span>
+                </motion.button>
+              </div>
             </div>
           </div>
         </header>
@@ -921,65 +944,12 @@ export function HomeScreen() {
           <div className="max-w-xl mx-auto px-4 pt-3 sm:pt-4 space-y-4">
             <motion.section
               initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25 }}
-              className="flex items-center justify-between gap-2.5"
             >
-              <div className="min-w-0 flex-1 pr-1">
-                <h1 className={`${textHeading} font-semibold text-[clamp(1.15rem,4.6vw,1.45rem)] leading-tight tracking-tight whitespace-nowrap truncate`}>
-                  {greetingForHour(new Date().getHours(), greetName, t)}
-                </h1>
-                <p className={`${textBody} text-xs mt-1 truncate`}>
-                  {greetingSubtitle}
-                </p>
-                          </div>
-
-                          <div
-                className="shrink-0 inline-flex p-1 rounded-[1.15rem] bg-card border border-[#E8DDD4] dark:border-border shadow-[0_3px_10px_rgba(61,15,26,0.08)] gap-1"
-                role="tablist"
-                aria-label={t('home.modeSwitcher.label', { defaultValue: 'App mode' })}
-                          >
-                        <button
-                          type="button"
-                  role="tab"
-                  aria-selected="true"
-                  className="w-[4.35rem] rounded-[0.85rem] px-1 py-1.5 inline-flex flex-col items-center justify-center gap-0.5 text-white"
-                  style={{ background: primaryBtnGradient }}
-                >
-                  <img
-                    src={brandLogoMark}
-                    alt=""
-                    className="w-6 h-6 object-contain"
-                    width={24}
-                    height={24}
-                    decoding="async"
-                  />
-                  <span className="text-[9px] font-semibold leading-tight text-center">
-                    {t('home.modeSwitcher.matrimony', { defaultValue: 'Matrimony' })}
-                              </span>
-                              </button>
-                <motion.button
-                                type="button"
-                  role="tab"
-                  aria-selected="false"
-                  onClick={() => setShowWeddingSoon(true)}
-                  className="w-[4.5rem] rounded-[0.85rem] px-1 py-1.5 inline-flex flex-col items-center justify-center gap-0.5 text-[#B8860B] relative overflow-hidden"
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.92 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 22 }}
-                >
-                                  <motion.span
-                    className="absolute inset-0 rounded-[0.85rem] bg-[#C4A052]/15"
-                    animate={{ opacity: [0.15, 0.4, 0.15] }}
-                    transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-                    aria-hidden
-                  />
-                  <DiamondRingMark className="relative z-[1]" size={26} />
-                  <span className="relative z-[1] text-[9px] font-semibold leading-tight text-center">
-                    {t('home.modeSwitcher.wedding', { defaultValue: 'Wedding' })}
-                  </span>
-                </motion.button>
-                            </div>
+              <h1 className={`${textHeading} font-semibold text-[clamp(1.15rem,4.6vw,1.45rem)] leading-tight tracking-tight whitespace-nowrap truncate`}>
+                {greetingForHour(new Date().getHours(), greetName, t)}
+              </h1>
             </motion.section>
 
             {error ? (
@@ -1185,6 +1155,12 @@ export function HomeScreen() {
 
                             <div className="mt-auto pt-2.5 w-full">
                               {todayChoice.interestReceived && !todayChoice.interestSent ? (
+                                <div className="w-full space-y-2">
+                                  {todayChoice.interestReceivedFrom ? (
+                                    <div className="flex justify-center">
+                                      <InterestSenderBadge kind={todayChoice.interestReceivedFrom} compact />
+                                    </div>
+                                  ) : null}
                                 <div className="w-full flex gap-2">
                                   <button
                                     type="button"
@@ -1206,6 +1182,7 @@ export function HomeScreen() {
                                       ? t('home.updating', { defaultValue: 'Updating…' })
                                       : t('home.interestRequests.accept', { defaultValue: 'Accept Interest' })}
                                   </button>
+                                </div>
                                 </div>
                               ) : interestArm?.id === todayChoice.profileId ? (
                                 <div className="w-full flex h-9 rounded-full overflow-hidden border border-[#6B1428]/30 dark:border-[#E8D5A3]/25 shadow-[0_4px_12px_rgba(107,20,40,0.14)]">
@@ -1463,6 +1440,11 @@ export function HomeScreen() {
                     <div className="flex-1 min-w-0">
                           <p className={`text-sm font-semibold truncate ${textHeading}`}>{request.name}</p>
                           <p className={`text-xs truncate ${textBody}`}>{formatPersonMeta(request) || t('home.yourTurn.sentInterest', { defaultValue: 'Sent you an interest' })}</p>
+                          {request.interestSentBy ? (
+                            <div className="mt-1">
+                              <InterestSenderBadge kind={request.interestSentBy} compact />
+                            </div>
+                          ) : null}
                       </div>
                         {renderInterestActions(request)}
                       </div>
@@ -1493,7 +1475,19 @@ export function HomeScreen() {
                           )}
                       <div className="flex-1 min-w-0">
                             <p className={`text-sm font-semibold truncate ${textHeading}`}>{visitor.name}</p>
-                            <p className={`text-xs truncate ${textBody}`}>{formatViewedAt(visitor.viewedAt || visitor.lastViewedAt, t)}</p>
+                            <p className={`text-xs truncate ${textBody}`}>
+                              {visitor.viewedBy === 'family'
+                                ? `Viewed by ${formatProfileViewerWho(visitor)}`
+                                : formatViewedAt(visitor.viewedAt || visitor.lastViewedAt, t)}
+                            </p>
+                            {visitor.viewedBy === 'family' ? (
+                              <p className={`text-[11px] truncate mt-0.5 ${textBody}`}>
+                                {formatViewedAt(visitor.viewedAt || visitor.lastViewedAt, t)}
+                                {visitor.badgeText ? ` · ${visitor.badgeText}` : ''}
+                              </p>
+                            ) : visitor.badgeText ? (
+                              <p className={`text-[11px] truncate mt-0.5 ${textBody}`}>{visitor.badgeText}</p>
+                            ) : null}
                         </div>
                           </button>
                       ))

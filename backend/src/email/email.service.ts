@@ -375,21 +375,108 @@ export class EmailService {
     });
   }
 
+  async sendCreatorInviteEmail(params: {
+    to: string;
+    inviteUrl: string;
+    candidateName?: string | null;
+    creatorRelation?: string | null;
+    expiresAt?: Date;
+  }): Promise<void> {
+    const { to, inviteUrl, candidateName, creatorRelation, expiresAt } = params;
+    const formattedExpiry = expiresAt
+      ? expiresAt.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+      : null;
+    const who = candidateName || 'a candidate';
+    const relationBit = creatorRelation
+      ? ` as their <strong style="color:#1F2937;">${creatorRelation}</strong>`
+      : '';
+
+    await this.sendHtmlEmail({
+      to,
+      subject: 'You are invited to manage a Wani Connect profile',
+      errorMessage: 'Failed to send creator invite email',
+      fromAddress: this.inviteFromAddress,
+      fromName: this.inviteFromName,
+      html: `
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>Family invite – Wani Connect</title>
+          </head>
+          <body style="margin:0;padding:0;background-color:#F7F7F8;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+            <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background-color:#F7F7F8;padding:48px 16px;">
+              <tr>
+                <td align="center">
+                  <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:560px;background-color:#FFFFFF;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.06);">
+                    <tr>
+                      <td style="background:linear-gradient(135deg,#6B1428 0%,#8B2540 100%);padding:36px 40px 32px;text-align:center;">
+                        <p style="margin:0;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.75);">Wani Connect</p>
+                        <h1 style="margin:12px 0 0;font-size:26px;font-weight:700;color:#FFFFFF;letter-spacing:-0.5px;">Join as family</h1>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding:36px 40px 32px;">
+                        <p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:#4B5563;">
+                          Hi,
+                        </p>
+                        <p style="margin:0 0 20px;font-size:15px;line-height:1.7;color:#4B5563;">
+                          <strong style="color:#1F2937;">${who}</strong> invited you${relationBit} to help manage their profile on Wani Connect.
+                          Open the link below to verify and set your password.
+                        </p>
+
+                        <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+                          <tr>
+                            <td align="center" style="padding:8px 0 18px;">
+                              <a href="${inviteUrl}" style="display:inline-block;background:#6B1428;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:700;padding:12px 22px;border-radius:10px;">
+                                Accept family invite
+                              </a>
+                            </td>
+                          </tr>
+                        </table>
+
+                        <p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:#6B7280;">
+                          If the button does not work, copy this link into your browser:
+                        </p>
+                        <p style="margin:0 0 20px;font-size:12px;line-height:1.6;word-break:break-all;color:#6B1428;">${inviteUrl}</p>
+
+                        <p style="margin:0;font-size:13px;line-height:1.6;color:#9CA3AF;">
+                          ${formattedExpiry ? `This invite link is valid until <strong style="color:#4B5563;">${formattedExpiry}</strong>.` : 'This invite link is time-limited for your security.'}
+                        </p>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </body>
+          </html>
+        `,
+    });
+  }
+
   async sendEmailVerificationLink(params: {
     to: string;
     verifyUrl: string;
     name?: string | null;
     expiresAt: Date;
+    /** Override default signup body copy (e.g. invite accept). */
+    bodyText?: string;
+    subject?: string;
   }): Promise<void> {
-    const { to, verifyUrl, name, expiresAt } = params;
+    const { to, verifyUrl, name, expiresAt, bodyText, subject } = params;
     const formattedExpiry = expiresAt.toLocaleString('en-IN', {
       dateStyle: 'medium',
       timeStyle: 'short',
     });
+    const message =
+      bodyText ||
+      'Please confirm this email address for your Wani Connect account. This helps with account recovery and important updates.';
 
     await this.sendHtmlEmail({
       to,
-      subject: 'Verify your email for Wani Connect',
+      subject: subject || 'Verify your email for Wani Connect',
       errorMessage: 'Failed to send email verification link',
       html: `
           <!DOCTYPE html>
@@ -416,7 +503,7 @@ export class EmailService {
                           ${name ? `Hi <strong style="color:#1F2937;">${name}</strong>,` : 'Hi,'}
                         </p>
                         <p style="margin:0 0 20px;font-size:15px;line-height:1.7;color:#4B5563;">
-                          Please confirm this email address for your Wani Connect account. This helps with account recovery and important updates.
+                          ${message}
                         </p>
 
                         <table width="100%" cellpadding="0" cellspacing="0" role="presentation">

@@ -4583,11 +4583,17 @@ export const ProfileInviteScalarFieldEnum = {
   profileId: 'profileId',
   token: 'token',
   status: 'status',
+  direction: 'direction',
+  creatorRelation: 'creatorRelation',
   invitePhone: 'invitePhone',
+  invitePhoneCountryCode: 'invitePhoneCountryCode',
   inviteEmail: 'inviteEmail',
   otpVerifiedAt: 'otpVerifiedAt',
   emailOtpVerifiedAt: 'emailOtpVerifiedAt',
   phoneOtpVerifiedAt: 'phoneOtpVerifiedAt',
+  emailVerificationTokenHash: 'emailVerificationTokenHash',
+  emailVerificationExpiresAt: 'emailVerificationExpiresAt',
+  emailVerificationSentAt: 'emailVerificationSentAt',
   expiresAt: 'expiresAt',
   acceptedAt: 'acceptedAt',
   lastSentAt: 'lastSentAt',
@@ -5352,6 +5358,20 @@ export type EnumInviteStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pri
  * Reference to a field of type 'InviteStatus[]'
  */
 export type ListEnumInviteStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InviteStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'InviteDirection'
+ */
+export type EnumInviteDirectionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InviteDirection'>
+    
+
+
+/**
+ * Reference to a field of type 'InviteDirection[]'
+ */
+export type ListEnumInviteDirectionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InviteDirection[]'>
     
 
 

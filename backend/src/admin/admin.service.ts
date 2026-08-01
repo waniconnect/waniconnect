@@ -503,7 +503,10 @@ export class AdminService {
         });
 
         const reopenInvites = await tx.profileInvite.findMany({
-          where: { profileId: { in: candidateProfileIds } },
+          where: {
+            profileId: { in: candidateProfileIds },
+            direction: 'TO_CANDIDATE',
+          },
           select: { id: true },
         });
         const reopenInviteIds = reopenInvites.map((i) => i.id);
@@ -519,6 +522,9 @@ export class AdminService {
               otpVerifiedAt: null,
               emailOtpVerifiedAt: null,
               phoneOtpVerifiedAt: null,
+              emailVerificationTokenHash: null,
+              emailVerificationExpiresAt: null,
+              emailVerificationSentAt: null,
               expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
             },
           });

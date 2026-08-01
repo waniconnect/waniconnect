@@ -1263,7 +1263,7 @@ export type ProfileWhereInput = {
   profileVisitsReceived?: Prisma.ProfileVisitListRelationFilter
   verificationDocuments?: Prisma.VerificationDocumentListRelationFilter
   biodataImports?: Prisma.BiodataImportListRelationFilter
-  invite?: Prisma.XOR<Prisma.ProfileInviteNullableScalarRelationFilter, Prisma.ProfileInviteWhereInput> | null
+  invites?: Prisma.ProfileInviteListRelationFilter
   editPermissions?: Prisma.ProfileEditPermissionListRelationFilter
   managerNotes?: Prisma.ManagerProfileNoteListRelationFilter
   adoptRequests?: Prisma.CommunityAdoptRequestListRelationFilter
@@ -1430,7 +1430,7 @@ export type ProfileOrderByWithRelationInput = {
   profileVisitsReceived?: Prisma.ProfileVisitOrderByRelationAggregateInput
   verificationDocuments?: Prisma.VerificationDocumentOrderByRelationAggregateInput
   biodataImports?: Prisma.BiodataImportOrderByRelationAggregateInput
-  invite?: Prisma.ProfileInviteOrderByWithRelationInput
+  invites?: Prisma.ProfileInviteOrderByRelationAggregateInput
   editPermissions?: Prisma.ProfileEditPermissionOrderByRelationAggregateInput
   managerNotes?: Prisma.ManagerProfileNoteOrderByRelationAggregateInput
   adoptRequests?: Prisma.CommunityAdoptRequestOrderByRelationAggregateInput
@@ -1600,7 +1600,7 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   profileVisitsReceived?: Prisma.ProfileVisitListRelationFilter
   verificationDocuments?: Prisma.VerificationDocumentListRelationFilter
   biodataImports?: Prisma.BiodataImportListRelationFilter
-  invite?: Prisma.XOR<Prisma.ProfileInviteNullableScalarRelationFilter, Prisma.ProfileInviteWhereInput> | null
+  invites?: Prisma.ProfileInviteListRelationFilter
   editPermissions?: Prisma.ProfileEditPermissionListRelationFilter
   managerNotes?: Prisma.ManagerProfileNoteListRelationFilter
   adoptRequests?: Prisma.CommunityAdoptRequestListRelationFilter
@@ -2049,7 +2049,7 @@ export type ProfileCreateInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -2214,7 +2214,7 @@ export type ProfileUncheckedCreateInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -2379,7 +2379,7 @@ export type ProfileUpdateInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -2544,7 +2544,7 @@ export type ProfileUncheckedUpdateInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -3778,18 +3778,18 @@ export type ProfileUpdateOneRequiredWithoutAddressesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutAddressesInput, Prisma.ProfileUpdateWithoutAddressesInput>, Prisma.ProfileUncheckedUpdateWithoutAddressesInput>
 }
 
-export type ProfileCreateNestedOneWithoutInviteInput = {
-  create?: Prisma.XOR<Prisma.ProfileCreateWithoutInviteInput, Prisma.ProfileUncheckedCreateWithoutInviteInput>
-  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutInviteInput
+export type ProfileCreateNestedOneWithoutInvitesInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutInvitesInput, Prisma.ProfileUncheckedCreateWithoutInvitesInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutInvitesInput
   connect?: Prisma.ProfileWhereUniqueInput
 }
 
-export type ProfileUpdateOneRequiredWithoutInviteNestedInput = {
-  create?: Prisma.XOR<Prisma.ProfileCreateWithoutInviteInput, Prisma.ProfileUncheckedCreateWithoutInviteInput>
-  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutInviteInput
-  upsert?: Prisma.ProfileUpsertWithoutInviteInput
+export type ProfileUpdateOneRequiredWithoutInvitesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutInvitesInput, Prisma.ProfileUncheckedCreateWithoutInvitesInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutInvitesInput
+  upsert?: Prisma.ProfileUpsertWithoutInvitesInput
   connect?: Prisma.ProfileWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutInviteInput, Prisma.ProfileUpdateWithoutInviteInput>, Prisma.ProfileUncheckedUpdateWithoutInviteInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutInvitesInput, Prisma.ProfileUpdateWithoutInvitesInput>, Prisma.ProfileUncheckedUpdateWithoutInvitesInput>
 }
 
 export type ProfileCreateNestedOneWithoutInteractionsInput = {
@@ -4162,7 +4162,7 @@ export type ProfileCreateWithoutCreatedByUserInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -4326,7 +4326,7 @@ export type ProfileUncheckedCreateWithoutCreatedByUserInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -4500,7 +4500,7 @@ export type ProfileCreateWithoutCandidateUserInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -4664,7 +4664,7 @@ export type ProfileUncheckedCreateWithoutCandidateUserInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -5001,7 +5001,7 @@ export type ProfileUpdateWithoutCandidateUserInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -5165,7 +5165,7 @@ export type ProfileUncheckedUpdateWithoutCandidateUserInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -5329,7 +5329,7 @@ export type ProfileCreateWithoutBiodataImportsInput = {
   kundaliGirlMatches?: Prisma.KundaliMatchCreateNestedManyWithoutGirlProfileInput
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -5493,7 +5493,7 @@ export type ProfileUncheckedCreateWithoutBiodataImportsInput = {
   kundaliGirlMatches?: Prisma.KundaliMatchUncheckedCreateNestedManyWithoutGirlProfileInput
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -5673,7 +5673,7 @@ export type ProfileUpdateWithoutBiodataImportsInput = {
   kundaliGirlMatches?: Prisma.KundaliMatchUpdateManyWithoutGirlProfileNestedInput
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -5837,7 +5837,7 @@ export type ProfileUncheckedUpdateWithoutBiodataImportsInput = {
   kundaliGirlMatches?: Prisma.KundaliMatchUncheckedUpdateManyWithoutGirlProfileNestedInput
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -6001,7 +6001,7 @@ export type ProfileCreateWithoutVerificationDocumentsInput = {
   kundaliGirlMatches?: Prisma.KundaliMatchCreateNestedManyWithoutGirlProfileInput
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -6165,7 +6165,7 @@ export type ProfileUncheckedCreateWithoutVerificationDocumentsInput = {
   kundaliGirlMatches?: Prisma.KundaliMatchUncheckedCreateNestedManyWithoutGirlProfileInput
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -6345,7 +6345,7 @@ export type ProfileUpdateWithoutVerificationDocumentsInput = {
   kundaliGirlMatches?: Prisma.KundaliMatchUpdateManyWithoutGirlProfileNestedInput
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -6509,7 +6509,7 @@ export type ProfileUncheckedUpdateWithoutVerificationDocumentsInput = {
   kundaliGirlMatches?: Prisma.KundaliMatchUncheckedUpdateManyWithoutGirlProfileNestedInput
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -6673,7 +6673,7 @@ export type ProfileCreateWithoutProfileVisitsReceivedInput = {
   kundaliGirlMatches?: Prisma.KundaliMatchCreateNestedManyWithoutGirlProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -6837,7 +6837,7 @@ export type ProfileUncheckedCreateWithoutProfileVisitsReceivedInput = {
   kundaliGirlMatches?: Prisma.KundaliMatchUncheckedCreateNestedManyWithoutGirlProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -7017,7 +7017,7 @@ export type ProfileUpdateWithoutProfileVisitsReceivedInput = {
   kundaliGirlMatches?: Prisma.KundaliMatchUpdateManyWithoutGirlProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -7181,7 +7181,7 @@ export type ProfileUncheckedUpdateWithoutProfileVisitsReceivedInput = {
   kundaliGirlMatches?: Prisma.KundaliMatchUncheckedUpdateManyWithoutGirlProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -7345,7 +7345,7 @@ export type ProfileCreateWithoutPhotosInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -7509,7 +7509,7 @@ export type ProfileUncheckedCreateWithoutPhotosInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -7689,7 +7689,7 @@ export type ProfileUpdateWithoutPhotosInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -7853,7 +7853,7 @@ export type ProfileUncheckedUpdateWithoutPhotosInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -8017,7 +8017,7 @@ export type ProfileCreateWithoutEducationsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -8181,7 +8181,7 @@ export type ProfileUncheckedCreateWithoutEducationsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -8361,7 +8361,7 @@ export type ProfileUpdateWithoutEducationsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -8525,7 +8525,7 @@ export type ProfileUncheckedUpdateWithoutEducationsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -8689,7 +8689,7 @@ export type ProfileCreateWithoutEmploymentsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -8853,7 +8853,7 @@ export type ProfileUncheckedCreateWithoutEmploymentsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -9033,7 +9033,7 @@ export type ProfileUpdateWithoutEmploymentsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -9197,7 +9197,7 @@ export type ProfileUncheckedUpdateWithoutEmploymentsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -9361,7 +9361,7 @@ export type ProfileCreateWithoutBusinessesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -9525,7 +9525,7 @@ export type ProfileUncheckedCreateWithoutBusinessesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -9705,7 +9705,7 @@ export type ProfileUpdateWithoutBusinessesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -9869,7 +9869,7 @@ export type ProfileUncheckedUpdateWithoutBusinessesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -10033,7 +10033,7 @@ export type ProfileCreateWithoutIncomeSourcesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -10197,7 +10197,7 @@ export type ProfileUncheckedCreateWithoutIncomeSourcesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -10377,7 +10377,7 @@ export type ProfileUpdateWithoutIncomeSourcesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -10541,7 +10541,7 @@ export type ProfileUncheckedUpdateWithoutIncomeSourcesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -10705,7 +10705,7 @@ export type ProfileCreateWithoutSiblingsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -10869,7 +10869,7 @@ export type ProfileUncheckedCreateWithoutSiblingsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -11049,7 +11049,7 @@ export type ProfileUpdateWithoutSiblingsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -11213,7 +11213,7 @@ export type ProfileUncheckedUpdateWithoutSiblingsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -11377,7 +11377,7 @@ export type ProfileCreateWithoutRelativesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -11541,7 +11541,7 @@ export type ProfileUncheckedCreateWithoutRelativesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -11721,7 +11721,7 @@ export type ProfileUpdateWithoutRelativesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -11885,7 +11885,7 @@ export type ProfileUncheckedUpdateWithoutRelativesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -12049,7 +12049,7 @@ export type ProfileCreateWithoutAddressesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -12213,7 +12213,7 @@ export type ProfileUncheckedCreateWithoutAddressesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -12393,7 +12393,7 @@ export type ProfileUpdateWithoutAddressesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -12557,7 +12557,7 @@ export type ProfileUncheckedUpdateWithoutAddressesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -12565,7 +12565,7 @@ export type ProfileUncheckedUpdateWithoutAddressesInput = {
   introAsB?: Prisma.CommunityIntroUncheckedUpdateManyWithoutProfileBNestedInput
 }
 
-export type ProfileCreateWithoutInviteInput = {
+export type ProfileCreateWithoutInvitesInput = {
   id?: string
   profileFor: $Enums.ProfileFor
   profileForOther?: string | null
@@ -12729,7 +12729,7 @@ export type ProfileCreateWithoutInviteInput = {
   introAsB?: Prisma.CommunityIntroCreateNestedManyWithoutProfileBInput
 }
 
-export type ProfileUncheckedCreateWithoutInviteInput = {
+export type ProfileUncheckedCreateWithoutInvitesInput = {
   id?: string
   createdByUserId: string
   candidateUserId?: string | null
@@ -12893,23 +12893,23 @@ export type ProfileUncheckedCreateWithoutInviteInput = {
   introAsB?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutProfileBInput
 }
 
-export type ProfileCreateOrConnectWithoutInviteInput = {
+export type ProfileCreateOrConnectWithoutInvitesInput = {
   where: Prisma.ProfileWhereUniqueInput
-  create: Prisma.XOR<Prisma.ProfileCreateWithoutInviteInput, Prisma.ProfileUncheckedCreateWithoutInviteInput>
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutInvitesInput, Prisma.ProfileUncheckedCreateWithoutInvitesInput>
 }
 
-export type ProfileUpsertWithoutInviteInput = {
-  update: Prisma.XOR<Prisma.ProfileUpdateWithoutInviteInput, Prisma.ProfileUncheckedUpdateWithoutInviteInput>
-  create: Prisma.XOR<Prisma.ProfileCreateWithoutInviteInput, Prisma.ProfileUncheckedCreateWithoutInviteInput>
+export type ProfileUpsertWithoutInvitesInput = {
+  update: Prisma.XOR<Prisma.ProfileUpdateWithoutInvitesInput, Prisma.ProfileUncheckedUpdateWithoutInvitesInput>
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutInvitesInput, Prisma.ProfileUncheckedCreateWithoutInvitesInput>
   where?: Prisma.ProfileWhereInput
 }
 
-export type ProfileUpdateToOneWithWhereWithoutInviteInput = {
+export type ProfileUpdateToOneWithWhereWithoutInvitesInput = {
   where?: Prisma.ProfileWhereInput
-  data: Prisma.XOR<Prisma.ProfileUpdateWithoutInviteInput, Prisma.ProfileUncheckedUpdateWithoutInviteInput>
+  data: Prisma.XOR<Prisma.ProfileUpdateWithoutInvitesInput, Prisma.ProfileUncheckedUpdateWithoutInvitesInput>
 }
 
-export type ProfileUpdateWithoutInviteInput = {
+export type ProfileUpdateWithoutInvitesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   profileFor?: Prisma.EnumProfileForFieldUpdateOperationsInput | $Enums.ProfileFor
   profileForOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13073,7 +13073,7 @@ export type ProfileUpdateWithoutInviteInput = {
   introAsB?: Prisma.CommunityIntroUpdateManyWithoutProfileBNestedInput
 }
 
-export type ProfileUncheckedUpdateWithoutInviteInput = {
+export type ProfileUncheckedUpdateWithoutInvitesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   candidateUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13393,7 +13393,7 @@ export type ProfileCreateWithoutInteractionsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -13557,7 +13557,7 @@ export type ProfileUncheckedCreateWithoutInteractionsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -13737,7 +13737,7 @@ export type ProfileUpdateWithoutInteractionsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -13901,7 +13901,7 @@ export type ProfileUncheckedUpdateWithoutInteractionsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -14065,7 +14065,7 @@ export type ProfileCreateWithoutMatchesAsLowInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -14229,7 +14229,7 @@ export type ProfileUncheckedCreateWithoutMatchesAsLowInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -14398,7 +14398,7 @@ export type ProfileCreateWithoutMatchesAsHighInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -14562,7 +14562,7 @@ export type ProfileUncheckedCreateWithoutMatchesAsHighInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -14742,7 +14742,7 @@ export type ProfileUpdateWithoutMatchesAsLowInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -14906,7 +14906,7 @@ export type ProfileUncheckedUpdateWithoutMatchesAsLowInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -15081,7 +15081,7 @@ export type ProfileUpdateWithoutMatchesAsHighInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -15245,7 +15245,7 @@ export type ProfileUncheckedUpdateWithoutMatchesAsHighInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -15409,7 +15409,7 @@ export type ProfileCreateWithoutActorNotificationsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -15573,7 +15573,7 @@ export type ProfileUncheckedCreateWithoutActorNotificationsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -15742,7 +15742,7 @@ export type ProfileCreateWithoutTargetNotificationsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -15906,7 +15906,7 @@ export type ProfileUncheckedCreateWithoutTargetNotificationsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -16086,7 +16086,7 @@ export type ProfileUpdateWithoutActorNotificationsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -16250,7 +16250,7 @@ export type ProfileUncheckedUpdateWithoutActorNotificationsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -16425,7 +16425,7 @@ export type ProfileUpdateWithoutTargetNotificationsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -16589,7 +16589,7 @@ export type ProfileUncheckedUpdateWithoutTargetNotificationsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -16753,7 +16753,7 @@ export type ProfileCreateWithoutReportedByInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -16917,7 +16917,7 @@ export type ProfileUncheckedCreateWithoutReportedByInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -17097,7 +17097,7 @@ export type ProfileUpdateWithoutReportedByInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -17261,7 +17261,7 @@ export type ProfileUncheckedUpdateWithoutReportedByInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -17425,7 +17425,7 @@ export type ProfileCreateWithoutBlockedByInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -17589,7 +17589,7 @@ export type ProfileUncheckedCreateWithoutBlockedByInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -17769,7 +17769,7 @@ export type ProfileUpdateWithoutBlockedByInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -17933,7 +17933,7 @@ export type ProfileUncheckedUpdateWithoutBlockedByInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -18097,7 +18097,7 @@ export type ProfileCreateWithoutKundaliProfileDataInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -18261,7 +18261,7 @@ export type ProfileUncheckedCreateWithoutKundaliProfileDataInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -18441,7 +18441,7 @@ export type ProfileUpdateWithoutKundaliProfileDataInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -18605,7 +18605,7 @@ export type ProfileUncheckedUpdateWithoutKundaliProfileDataInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -18769,7 +18769,7 @@ export type ProfileCreateWithoutKundaliBoyMatchesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -18933,7 +18933,7 @@ export type ProfileUncheckedCreateWithoutKundaliBoyMatchesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -19102,7 +19102,7 @@ export type ProfileCreateWithoutKundaliGirlMatchesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -19266,7 +19266,7 @@ export type ProfileUncheckedCreateWithoutKundaliGirlMatchesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -19446,7 +19446,7 @@ export type ProfileUpdateWithoutKundaliBoyMatchesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -19610,7 +19610,7 @@ export type ProfileUncheckedUpdateWithoutKundaliBoyMatchesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -19785,7 +19785,7 @@ export type ProfileUpdateWithoutKundaliGirlMatchesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -19949,7 +19949,7 @@ export type ProfileUncheckedUpdateWithoutKundaliGirlMatchesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -20114,7 +20114,7 @@ export type ProfileCreateWithoutAdoptRequestsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   introAsA?: Prisma.CommunityIntroCreateNestedManyWithoutProfileAInput
@@ -20278,7 +20278,7 @@ export type ProfileUncheckedCreateWithoutAdoptRequestsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   introAsA?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutProfileAInput
@@ -20458,7 +20458,7 @@ export type ProfileUpdateWithoutAdoptRequestsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   introAsA?: Prisma.CommunityIntroUpdateManyWithoutProfileANestedInput
@@ -20622,7 +20622,7 @@ export type ProfileUncheckedUpdateWithoutAdoptRequestsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   introAsA?: Prisma.CommunityIntroUncheckedUpdateManyWithoutProfileANestedInput
@@ -20786,7 +20786,7 @@ export type ProfileCreateWithoutIntroAsAInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -20950,7 +20950,7 @@ export type ProfileUncheckedCreateWithoutIntroAsAInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -21119,7 +21119,7 @@ export type ProfileCreateWithoutIntroAsBInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
@@ -21283,7 +21283,7 @@ export type ProfileUncheckedCreateWithoutIntroAsBInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
@@ -21463,7 +21463,7 @@ export type ProfileUpdateWithoutIntroAsAInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -21627,7 +21627,7 @@ export type ProfileUncheckedUpdateWithoutIntroAsAInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -21802,7 +21802,7 @@ export type ProfileUpdateWithoutIntroAsBInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -21966,7 +21966,7 @@ export type ProfileUncheckedUpdateWithoutIntroAsBInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -22130,7 +22130,7 @@ export type ProfileCreateWithoutManagerNotesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
   introAsA?: Prisma.CommunityIntroCreateNestedManyWithoutProfileAInput
@@ -22294,7 +22294,7 @@ export type ProfileUncheckedCreateWithoutManagerNotesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
   introAsA?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutProfileAInput
@@ -22474,7 +22474,7 @@ export type ProfileUpdateWithoutManagerNotesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
   introAsA?: Prisma.CommunityIntroUpdateManyWithoutProfileANestedInput
@@ -22638,7 +22638,7 @@ export type ProfileUncheckedUpdateWithoutManagerNotesInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
   introAsA?: Prisma.CommunityIntroUncheckedUpdateManyWithoutProfileANestedInput
@@ -22802,7 +22802,7 @@ export type ProfileCreateWithoutEditPermissionsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestCreateNestedManyWithoutProfileInput
   introAsA?: Prisma.CommunityIntroCreateNestedManyWithoutProfileAInput
@@ -22966,7 +22966,7 @@ export type ProfileUncheckedCreateWithoutEditPermissionsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutTargetProfileInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutProfileInput
   biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutProfileInput
-  invite?: Prisma.ProfileInviteUncheckedCreateNestedOneWithoutProfileInput
+  invites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutProfileInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedCreateNestedManyWithoutProfileInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedCreateNestedManyWithoutProfileInput
   introAsA?: Prisma.CommunityIntroUncheckedCreateNestedManyWithoutProfileAInput
@@ -23146,7 +23146,7 @@ export type ProfileUpdateWithoutEditPermissionsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
   introAsA?: Prisma.CommunityIntroUpdateManyWithoutProfileANestedInput
@@ -23310,7 +23310,7 @@ export type ProfileUncheckedUpdateWithoutEditPermissionsInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
   introAsA?: Prisma.CommunityIntroUncheckedUpdateManyWithoutProfileANestedInput
@@ -23610,7 +23610,7 @@ export type ProfileUpdateWithoutCreatedByUserInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUpdateManyWithoutProfileNestedInput
@@ -23774,7 +23774,7 @@ export type ProfileUncheckedUpdateWithoutCreatedByUserInput = {
   profileVisitsReceived?: Prisma.ProfileVisitUncheckedUpdateManyWithoutTargetProfileNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutProfileNestedInput
   biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutProfileNestedInput
-  invite?: Prisma.ProfileInviteUncheckedUpdateOneWithoutProfileNestedInput
+  invites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutProfileNestedInput
   editPermissions?: Prisma.ProfileEditPermissionUncheckedUpdateManyWithoutProfileNestedInput
   managerNotes?: Prisma.ManagerProfileNoteUncheckedUpdateManyWithoutProfileNestedInput
   adoptRequests?: Prisma.CommunityAdoptRequestUncheckedUpdateManyWithoutProfileNestedInput
@@ -23945,6 +23945,7 @@ export type ProfileCountOutputType = {
   profileVisitsReceived: number
   verificationDocuments: number
   biodataImports: number
+  invites: number
   editPermissions: number
   managerNotes: number
   adoptRequests: number
@@ -23973,6 +23974,7 @@ export type ProfileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   profileVisitsReceived?: boolean | ProfileCountOutputTypeCountProfileVisitsReceivedArgs
   verificationDocuments?: boolean | ProfileCountOutputTypeCountVerificationDocumentsArgs
   biodataImports?: boolean | ProfileCountOutputTypeCountBiodataImportsArgs
+  invites?: boolean | ProfileCountOutputTypeCountInvitesArgs
   editPermissions?: boolean | ProfileCountOutputTypeCountEditPermissionsArgs
   managerNotes?: boolean | ProfileCountOutputTypeCountManagerNotesArgs
   adoptRequests?: boolean | ProfileCountOutputTypeCountAdoptRequestsArgs
@@ -24128,6 +24130,13 @@ export type ProfileCountOutputTypeCountVerificationDocumentsArgs<ExtArgs extends
  */
 export type ProfileCountOutputTypeCountBiodataImportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.BiodataImportWhereInput
+}
+
+/**
+ * ProfileCountOutputType without action
+ */
+export type ProfileCountOutputTypeCountInvitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProfileInviteWhereInput
 }
 
 /**
@@ -24325,7 +24334,7 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   profileVisitsReceived?: boolean | Prisma.Profile$profileVisitsReceivedArgs<ExtArgs>
   verificationDocuments?: boolean | Prisma.Profile$verificationDocumentsArgs<ExtArgs>
   biodataImports?: boolean | Prisma.Profile$biodataImportsArgs<ExtArgs>
-  invite?: boolean | Prisma.Profile$inviteArgs<ExtArgs>
+  invites?: boolean | Prisma.Profile$invitesArgs<ExtArgs>
   editPermissions?: boolean | Prisma.Profile$editPermissionsArgs<ExtArgs>
   managerNotes?: boolean | Prisma.Profile$managerNotesArgs<ExtArgs>
   adoptRequests?: boolean | Prisma.Profile$adoptRequestsArgs<ExtArgs>
@@ -24777,7 +24786,7 @@ export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   profileVisitsReceived?: boolean | Prisma.Profile$profileVisitsReceivedArgs<ExtArgs>
   verificationDocuments?: boolean | Prisma.Profile$verificationDocumentsArgs<ExtArgs>
   biodataImports?: boolean | Prisma.Profile$biodataImportsArgs<ExtArgs>
-  invite?: boolean | Prisma.Profile$inviteArgs<ExtArgs>
+  invites?: boolean | Prisma.Profile$invitesArgs<ExtArgs>
   editPermissions?: boolean | Prisma.Profile$editPermissionsArgs<ExtArgs>
   managerNotes?: boolean | Prisma.Profile$managerNotesArgs<ExtArgs>
   adoptRequests?: boolean | Prisma.Profile$adoptRequestsArgs<ExtArgs>
@@ -24820,7 +24829,7 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     profileVisitsReceived: Prisma.$ProfileVisitPayload<ExtArgs>[]
     verificationDocuments: Prisma.$VerificationDocumentPayload<ExtArgs>[]
     biodataImports: Prisma.$BiodataImportPayload<ExtArgs>[]
-    invite: Prisma.$ProfileInvitePayload<ExtArgs> | null
+    invites: Prisma.$ProfileInvitePayload<ExtArgs>[]
     editPermissions: Prisma.$ProfileEditPermissionPayload<ExtArgs>[]
     managerNotes: Prisma.$ManagerProfileNotePayload<ExtArgs>[]
     adoptRequests: Prisma.$CommunityAdoptRequestPayload<ExtArgs>[]
@@ -25392,7 +25401,7 @@ export interface Prisma__ProfileClient<T, Null = never, ExtArgs extends runtime.
   profileVisitsReceived<T extends Prisma.Profile$profileVisitsReceivedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$profileVisitsReceivedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileVisitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   verificationDocuments<T extends Prisma.Profile$verificationDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$verificationDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VerificationDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   biodataImports<T extends Prisma.Profile$biodataImportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$biodataImportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BiodataImportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  invite<T extends Prisma.Profile$inviteArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$inviteArgs<ExtArgs>>): Prisma.Prisma__ProfileInviteClient<runtime.Types.Result.GetResult<Prisma.$ProfileInvitePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  invites<T extends Prisma.Profile$invitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$invitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileInvitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   editPermissions<T extends Prisma.Profile$editPermissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$editPermissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileEditPermissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   managerNotes<T extends Prisma.Profile$managerNotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$managerNotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ManagerProfileNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   adoptRequests<T extends Prisma.Profile$adoptRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$adoptRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommunityAdoptRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -26481,9 +26490,9 @@ export type Profile$biodataImportsArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
- * Profile.invite
+ * Profile.invites
  */
-export type Profile$inviteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Profile$invitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the ProfileInvite
    */
@@ -26497,6 +26506,11 @@ export type Profile$inviteArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   include?: Prisma.ProfileInviteInclude<ExtArgs> | null
   where?: Prisma.ProfileInviteWhereInput
+  orderBy?: Prisma.ProfileInviteOrderByWithRelationInput | Prisma.ProfileInviteOrderByWithRelationInput[]
+  cursor?: Prisma.ProfileInviteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProfileInviteScalarFieldEnum | Prisma.ProfileInviteScalarFieldEnum[]
 }
 
 /**

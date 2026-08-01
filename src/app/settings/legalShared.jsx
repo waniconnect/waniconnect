@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router';
-import { ArrowLeft } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 
 export const LEGAL_APP_NAME = 'Wani Connect';
 export const LEGAL_SUPPORT_EMAIL = 'support@waniconnect.com';
@@ -37,24 +37,21 @@ export function LegalLi({ children }) {
   );
 }
 
-export function LegalDocShell({ eyebrow = 'Legal', title, children, footer }) {
+export function LegalDocShell({ title, children, footer }) {
   const navigate = useNavigate();
   return (
     <div className="min-h-[100dvh] bg-background">
-      <header className="sticky top-0 z-10 border-b border-[#E8DDD4] dark:border-border bg-[#F7F3EE]/95 dark:bg-background/95 backdrop-blur-sm px-4 pt-[max(0.35rem,env(safe-area-inset-top))] pb-3 sm:px-6">
-        <div className="mx-auto flex w-full max-w-3xl items-center gap-3">
+      <header className="sticky top-0 z-10 border-b border-[#E8DDD4] dark:border-border bg-[#F7F3EE] dark:bg-background pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto w-full max-w-3xl h-14 px-1 flex items-center gap-0.5">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className={`flex items-center gap-1.5 min-h-[44px] min-w-[44px] justify-center rounded-full text-sm font-medium ${legalTextBody} hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors`}
+            className="shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-foreground active:opacity-70"
             aria-label="Go back"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ChevronLeft className="w-7 h-7" strokeWidth={2.25} />
           </button>
-          <div className="min-w-0">
-            <p className={`text-xs font-semibold uppercase tracking-wider ${legalTextBody}`}>{eyebrow}</p>
-            <h1 className={`font-semibold text-[1.35rem] leading-tight ${legalTextHeading}`}>{title}</h1>
-          </div>
+          <h1 className={`font-bold text-[1.35rem] leading-none tracking-tight ${legalTextHeading}`}>{title}</h1>
         </div>
       </header>
 

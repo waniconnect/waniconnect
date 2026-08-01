@@ -1,6 +1,17 @@
+const http = require('http');
 const { createProxyMiddleware } = require('http-proxy-middleware');
 
 const target = process.env.REACT_APP_API_PROXY || 'http://127.0.0.1:4000';
+
+/**
+ * Keep-alive across Nest restarts leaves half-open sockets that hang forever
+ * (CRA proxy never returns → React skeletons never clear). Fresh connections
+ * per request fail fast when the backend is down or was restarted.
+ */
+const noKeepAliveAgent = new http.Agent({
+  keepAlive: false,
+  maxSockets: 64,
+});
 
 /** CRA dies when http-proxy emits unhandled socket ECONNRESET; swallow only those. */
 if (!global.__waniDevProxyGuardInstalled) {
@@ -40,7 +51,7 @@ function swallowSocketError(label) {
 const sharedProxyOptions = {
   target,
   changeOrigin: true,
-  proxyTimeout: 30_000,
+  agent: noKeepAliveAgent,
   on: {
     error: proxyOnError,
     proxyReq(proxyReq) {
@@ -64,7 +75,17 @@ module.exports = function setupProxy(app) {
     next();
   });
 
-  app.use('/api', createProxyMiddleware(sharedProxyOptions));
+  // REST: fail within 15s if Nest is wedged/unreachable (no infinite hang).
+  app.use(
+    '/api',
+    createProxyMiddleware({
+      ...sharedProxyOptions,
+      timeout: 15_000,
+      proxyTimeout: 15_000,
+    }),
+  );
+
+  // Socket.IO needs long-lived upgrades; do not apply the short REST timeouts.
   app.use(
     '/socket.io',
     createProxyMiddleware({

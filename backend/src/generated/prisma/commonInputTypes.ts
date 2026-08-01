@@ -531,6 +531,13 @@ export type EnumInviteStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumInviteStatusFilter<$PrismaModel> | $Enums.InviteStatus
 }
 
+export type EnumInviteDirectionFilter<$PrismaModel = never> = {
+  equals?: $Enums.InviteDirection | Prisma.EnumInviteDirectionFieldRefInput<$PrismaModel>
+  in?: $Enums.InviteDirection[] | Prisma.ListEnumInviteDirectionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InviteDirection[] | Prisma.ListEnumInviteDirectionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInviteDirectionFilter<$PrismaModel> | $Enums.InviteDirection
+}
+
 export type EnumInviteStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.InviteStatus | Prisma.EnumInviteStatusFieldRefInput<$PrismaModel>
   in?: $Enums.InviteStatus[] | Prisma.ListEnumInviteStatusFieldRefInput<$PrismaModel>
@@ -539,6 +546,16 @@ export type EnumInviteStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumInviteStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumInviteStatusFilter<$PrismaModel>
+}
+
+export type EnumInviteDirectionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InviteDirection | Prisma.EnumInviteDirectionFieldRefInput<$PrismaModel>
+  in?: $Enums.InviteDirection[] | Prisma.ListEnumInviteDirectionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InviteDirection[] | Prisma.ListEnumInviteDirectionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInviteDirectionWithAggregatesFilter<$PrismaModel> | $Enums.InviteDirection
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInviteDirectionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInviteDirectionFilter<$PrismaModel>
 }
 
 export type EnumInteractionTypeFilter<$PrismaModel = never> = {
@@ -1315,6 +1332,13 @@ export type NestedEnumInviteStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumInviteStatusFilter<$PrismaModel> | $Enums.InviteStatus
 }
 
+export type NestedEnumInviteDirectionFilter<$PrismaModel = never> = {
+  equals?: $Enums.InviteDirection | Prisma.EnumInviteDirectionFieldRefInput<$PrismaModel>
+  in?: $Enums.InviteDirection[] | Prisma.ListEnumInviteDirectionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InviteDirection[] | Prisma.ListEnumInviteDirectionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInviteDirectionFilter<$PrismaModel> | $Enums.InviteDirection
+}
+
 export type NestedEnumInviteStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.InviteStatus | Prisma.EnumInviteStatusFieldRefInput<$PrismaModel>
   in?: $Enums.InviteStatus[] | Prisma.ListEnumInviteStatusFieldRefInput<$PrismaModel>
@@ -1323,6 +1347,16 @@ export type NestedEnumInviteStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumInviteStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumInviteStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumInviteDirectionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InviteDirection | Prisma.EnumInviteDirectionFieldRefInput<$PrismaModel>
+  in?: $Enums.InviteDirection[] | Prisma.ListEnumInviteDirectionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InviteDirection[] | Prisma.ListEnumInviteDirectionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInviteDirectionWithAggregatesFilter<$PrismaModel> | $Enums.InviteDirection
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInviteDirectionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInviteDirectionFilter<$PrismaModel>
 }
 
 export type NestedEnumInteractionTypeFilter<$PrismaModel = never> = {

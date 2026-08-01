@@ -13,6 +13,7 @@ import {
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
 import { InterestArmPill } from '../components/InterestArmPill';
+import { InterestSenderBadge } from '../matches/InterestSenderBadge';
 import {
   canShowProfilePhotos,
   formatCompactPresenceLabel,
@@ -231,6 +232,15 @@ export function DiscoverGlanceCard({
             <MapPin className="w-3.5 h-3.5 flex-shrink-0 text-[#6B1428] dark:text-[#E8D5A3]" aria-hidden="true" />
             <span className="truncate">{location}</span>
           </p>
+        ) : null}
+
+        {pendingIncoming && (match.interestReceivedFrom || match.interestSentBy) ? (
+          <div className="mt-2">
+            <InterestSenderBadge
+              kind={match.interestReceivedFrom || match.interestSentBy}
+              compact
+            />
+          </div>
         ) : null}
       </div>
 
