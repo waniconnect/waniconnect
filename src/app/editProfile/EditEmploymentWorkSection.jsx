@@ -30,7 +30,7 @@ import { PackageIncomeField } from '../components/PackageIncomeField';
 import { EMPTY_BUSINESS, EMPTY_EMPLOYMENT } from './profileFormMappers';
 import { employmentSummary } from './editProfileHelpers';
 
-const inputCls = 'w-full min-h-[54px] box-border py-3 px-4 rounded-2xl border border-[#E5E7EB] dark:border-border text-base text-foreground placeholder:text-[#9CA3AF] dark:placeholder:text-muted-foreground bg-[#F8F9FB] dark:bg-muted focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
+const inputCls = 'w-full min-h-[48px] box-border py-2.5 px-0 sm:px-4 sm:rounded-2xl border-0 border-b sm:border border-[#D1D5DB] sm:border-[#E5E7EB] dark:border-border text-[15px] text-foreground placeholder:text-[#9CA3AF] dark:placeholder:text-muted-foreground bg-transparent sm:bg-[#F8F9FB] dark:sm:bg-muted focus:outline-none focus:border-[#6B1428] dark:focus:border-[#E8D5A3] sm:focus:ring-2 sm:focus:ring-[#6B1428]/10 transition-all';
 
 function Label({ children }) {
   return <label className="block text-[15px] font-semibold text-[#374151] dark:text-muted-foreground mb-2">{children}</label>;
@@ -71,10 +71,10 @@ function SectorPill({ label, selected, onSelect }) {
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={`inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-2xl border text-[15px] font-medium transition-all ${
+      className={`inline-flex items-center justify-center min-h-[40px] px-3.5 py-2 rounded-full border text-[13px] font-medium transition-colors ${
         selected
-          ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm'
-          : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#4B5563] dark:text-muted-foreground hover:border-[#6B1428] hover:text-[#6B1428]'
+          ? 'bg-[#6B142814] dark:bg-[#E8D5A325] border-[#6B1428]/35 dark:border-[#E8D5A3]/40 text-[#4A0D1C] dark:text-[#E8D5A3]'
+          : 'bg-card border-[#D1D5DB] dark:border-border text-[#6B7280] dark:text-muted-foreground hover:border-[#6B1428]/40'
       }`}
     >
       {label}
@@ -127,22 +127,22 @@ function PackageField({
 
 function WorkTypeAndOffs({ f, set }) {
   return (
-    <div className="space-y-5 mb-6">
+    <div className="space-y-4 mb-5">
       <div>
         <Label>Work Type</Label>
-        <div className="grid gap-2 grid-cols-1 sm:flex sm:flex-wrap">
+        <div className="flex flex-wrap gap-2">
           {WORK_TYPE_OPTIONS.map((opt) => (
             <button
               key={opt}
               type="button"
               onClick={() => set('workType', f.workType === opt ? '' : opt)}
-              className={`min-h-[52px] px-4 py-3 rounded-2xl text-[15px] font-medium transition-all border flex items-center justify-center text-center leading-tight ${
+              className={`min-h-[36px] px-3 py-1.5 rounded-full text-[13px] font-medium border transition-colors ${
                 f.workType === opt
-                  ? 'bg-[#6B1428] border-[#6B1428] text-white shadow-sm'
-                  : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#4B5563] dark:text-muted-foreground hover:border-[#6B1428] hover:text-[#6B1428]'
+                  ? 'bg-[#6B142814] dark:bg-[#E8D5A325] border-[#6B1428]/40 dark:border-[#E8D5A3]/40 text-[#4A0D1C] dark:text-[#E8D5A3]'
+                  : 'bg-card border-[#D1D5DB] dark:border-border text-[#6B7280]'
               }`}
             >
-              {opt}
+              {opt === 'Work from Home / Remote' ? 'Remote' : opt === 'Work from Office' ? 'Office' : opt}
             </button>
           ))}
         </div>
@@ -158,13 +158,13 @@ function WorkTypeAndOffs({ f, set }) {
                 set('leaveDays', f.leaveDays === opt ? '' : opt);
                 set('leaveDaysCustom', []);
               }}
-              className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-all ${
+              className={`min-h-[36px] px-3 py-1.5 rounded-full text-[13px] font-medium border transition-colors ${
                 f.leaveDays === opt
-                  ? 'bg-[#6B1428] border-[#6B1428] text-white'
-                  : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'
+                  ? 'bg-[#6B142814] dark:bg-[#E8D5A325] border-[#6B1428]/40 dark:border-[#E8D5A3]/40 text-[#4A0D1C] dark:text-[#E8D5A3]'
+                  : 'bg-card border-[#D1D5DB] dark:border-border text-[#6B7280]'
               }`}
             >
-              {opt}
+              {opt === 'Rotating / Variable' ? 'Rotating' : opt}
             </button>
           ))}
           <button
@@ -173,37 +173,41 @@ function WorkTypeAndOffs({ f, set }) {
               set('leaveDays', f.leaveDays === 'Custom' ? '' : 'Custom');
               if (f.leaveDays === 'Custom') set('leaveDaysCustom', []);
             }}
-            className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-all ${
+            className={`min-h-[36px] px-3 py-1.5 rounded-full text-[13px] font-medium border transition-colors ${
               f.leaveDays === 'Custom'
-                ? 'bg-[#6B1428] border-[#6B1428] text-white'
-                : 'bg-white dark:bg-muted border-dashed border-[#9CA3AF] text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'
+                ? 'bg-[#6B142814] dark:bg-[#E8D5A325] border-[#6B1428]/40 dark:border-[#E8D5A3]/40 text-[#4A0D1C] dark:text-[#E8D5A3]'
+                : 'bg-card border-dashed border-[#9CA3AF] text-[#6B7280]'
             }`}
           >
-            Choose Specific Days
+            Specific days
           </button>
         </div>
         {f.leaveDays === 'Custom' && (
-          <div className="flex flex-wrap gap-2 mt-2">
-            {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => (
-              <button
-                key={day}
-                type="button"
-                onClick={() => {
-                  const days = Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : [];
-                  set(
-                    'leaveDaysCustom',
-                    days.includes(day) ? days.filter((d) => d !== day) : [...days, day],
-                  );
-                }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${
-                  (Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : []).includes(day)
-                    ? 'bg-[#6B1428] border-[#6B1428] text-white'
-                    : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#6B7280] hover:border-[#6B1428] hover:text-[#6B1428]'
-                }`}
-              >
-                {day}
-              </button>
-            ))}
+          <div className="flex flex-wrap gap-1.5 mt-2">
+            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((short, i) => {
+              const day = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i];
+              const on = (Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : []).includes(day);
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  onClick={() => {
+                    const days = Array.isArray(f.leaveDaysCustom) ? f.leaveDaysCustom : [];
+                    set(
+                      'leaveDaysCustom',
+                      days.includes(day) ? days.filter((d) => d !== day) : [...days, day],
+                    );
+                  }}
+                  className={`min-h-[32px] min-w-[40px] px-2 rounded-full text-[12px] font-semibold border ${
+                    on
+                      ? 'bg-[#6B1428] border-[#6B1428] text-white'
+                      : 'bg-card border-[#D1D5DB] dark:border-border text-[#6B7280]'
+                  }`}
+                >
+                  {short}
+                </button>
+              );
+            })}
           </div>
         )}
       </div>
@@ -398,7 +402,7 @@ export function EditEmploymentWorkSection({
               key={idx}
               title={emp.isCurrent !== false ? 'Current job' : `Previous job ${idx}`}
               summary={employmentSummary(emp)}
-              defaultOpen={idx === 0}
+              defaultOpen={idx === 0 && !emp.designation && !emp.companyName}
               done={Boolean(emp.designation || emp.companyName)}
             >
               <div className="pt-3 space-y-4">

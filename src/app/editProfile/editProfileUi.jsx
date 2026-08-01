@@ -15,7 +15,7 @@ import {
   toggleCappedMulti,
 } from './partnerExpectations';
 
-const inputCls = 'w-full min-h-[54px] box-border py-3 px-4 rounded-2xl border border-[#E5E7EB] dark:border-border text-base text-foreground placeholder:text-[#9CA3AF] dark:placeholder:text-muted-foreground bg-[#F8F9FB] dark:bg-muted focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
+const inputCls = 'w-full min-h-[48px] box-border py-2.5 px-0 border-0 border-b border-[#D1D5DB] dark:border-border text-[15px] text-foreground placeholder:text-[#9CA3AF] dark:placeholder:text-muted-foreground bg-transparent focus:outline-none focus:border-[#6B1428] dark:focus:border-[#E8D5A3] transition-colors';
 
 export function FieldImpact({ children, tone = 'match' }) {
   const cls = tone === 'private'
@@ -42,7 +42,7 @@ export function NextPillButton({ label, onClick }) {
 export function PillFormShell({ tabs, activeTab, children, footer = null }) {
   const active = tabs.find((tab) => tab.id === activeTab);
   return (
-    <div className="rounded-[28px] border border-[#E8DDD4] dark:border-border bg-card px-4 py-4 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none">
+    <div className="px-0 py-1">
       {active?.hint ? (
         <p className="text-xs text-[#9CA3AF] dark:text-muted-foreground mb-4">{active.hint}</p>
       ) : null}
@@ -166,12 +166,12 @@ export function PartnerPreferencesForm({ f, set, onPreview }) {
                       type="button"
                       disabled={atMax}
                       onClick={() => toggleChip(opt, category)}
-                      className={`min-h-[40px] px-3 rounded-2xl text-sm font-medium border transition-all ${
+                      className={`min-h-[40px] px-3.5 rounded-full text-[13px] font-medium border transition-colors ${
                         on
-                          ? 'bg-[#6B1428] border-[#6B1428] text-white'
+                          ? 'bg-[#6B142814] border-[#6B1428]/35 text-[#4A0D1C] dark:bg-[#E8D5A325] dark:border-[#E8D5A3]/40 dark:text-[#E8D5A3]'
                           : atMax
                             ? 'opacity-40 border-[#E5E7EB] dark:border-border text-[#9CA3AF]'
-                            : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#4B5563] dark:text-muted-foreground'
+                            : 'bg-card border-[#D1D5DB] dark:border-border text-[#6B7280] dark:text-muted-foreground'
                       }`}
                     >
                       {opt}
@@ -323,12 +323,12 @@ export function PartnerPreferencesForm({ f, set, onPreview }) {
 export function CollapsibleBioField({ value, onChange, expanded, onToggleExpand }) {
   return (
     <div>
-      <label className="block text-[15px] font-semibold text-[#374151] dark:text-muted-foreground mb-2">Bio / About Yourself</label>
+      <label className="block text-[13px] font-semibold text-[#4B5563] dark:text-muted-foreground mb-1.5">Bio</label>
       <textarea
         value={value}
         onChange={onChange}
         rows={expanded ? 5 : 3}
-        placeholder="Tell potential matches about yourself — your personality, values, what you enjoy..."
+        placeholder="Mention details about yourself, your personality & more"
         className={`${inputCls} resize-none ${expanded ? 'min-h-[120px]' : 'min-h-[84px]'}`}
       />
       <div className="flex items-center justify-between mt-1.5">

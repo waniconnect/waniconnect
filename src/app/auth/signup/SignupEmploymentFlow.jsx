@@ -144,6 +144,7 @@ function EmploymentPill({ label, selected, onSelect }) {
 
 export function ProfessionSearchList({ groups, value, onChange, error, inputClassName }) {
   const [q, setQ] = useState('');
+  const [open, setOpen] = useState(false);
   const query = q.trim().toLowerCase();
 
   const filteredGroups = useMemo(() => {
@@ -156,50 +157,80 @@ export function ProfessionSearchList({ groups, value, onChange, error, inputClas
       .filter((group) => group.options.length > 0);
   }, [groups, query]);
 
+  const showList = open || query.length > 0;
+
   return (
     <div className="space-y-3">
-      <input
-        type="search"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder="Type to search"
-        className={`${inputClassName || flowInputCls} ${error ? flowInputErrorCls : ''}`}
-        aria-label="Search profession"
-      />
+      {value && !showList ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="w-full flex items-center justify-between gap-2 min-h-[48px] px-0 border-b border-[#D1D5DB] dark:border-border text-left"
+        >
+          <span className="text-[15px] font-medium text-foreground truncate">{value}</span>
+          <span className="text-[13px] font-semibold text-[#6B1428] dark:text-[#E8D5A3] flex-shrink-0">Change</span>
+        </button>
+      ) : (
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => { setQ(e.target.value); setOpen(true); }}
+          onFocus={() => setOpen(true)}
+          placeholder={value || 'Type to search'}
+          className={`${inputClassName || flowInputCls} ${error ? flowInputErrorCls : ''}`}
+          aria-label="Search profession"
+          autoFocus={open && !value}
+        />
+      )}
       {error ? <p className="text-[13px] text-[#DC2626]" role="alert">{error}</p> : null}
-      <div className="max-h-[min(52vh,420px)] overflow-y-auto -mx-1 px-1 space-y-4">
-        {filteredGroups.map((group) => (
-          <div key={group.category}>
-            <p className="text-[13px] font-bold text-[#1A1A1A] mb-1">{group.category}</p>
-            {group.options.map((opt) => {
-              const selected = value === opt;
-              return (
-                <button
-                  key={opt}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => onChange(opt)}
-                  className="w-full flex items-center gap-3 py-3 px-1 text-left border-b border-[#F0E8E0] last:border-0 active:bg-[#FFF9F5]"
-                >
-                  <span
-                    className={`flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                      selected ? 'border-[#6B1428]' : 'border-[#DACDC1]'
-                    }`}
-                    aria-hidden
+      {showList ? (
+        <div className="max-h-[min(40vh,280px)] overflow-y-auto -mx-1 px-1 space-y-4 border border-[#E8DDD4] dark:border-border rounded-xl p-2">
+          {filteredGroups.map((group) => (
+            <div key={group.category}>
+              <p className="text-[12px] font-bold text-muted-foreground mb-1 px-1">{group.category}</p>
+              {group.options.map((opt) => {
+                const selected = value === opt;
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => {
+                      onChange(opt);
+                      setQ('');
+                      setOpen(false);
+                    }}
+                    className="w-full flex items-center gap-3 py-2.5 px-1 text-left border-b border-[#F0E8E0] dark:border-border last:border-0"
                   >
-                    {selected ? <span className="w-2.5 h-2.5 rounded-full bg-[#6B1428]" /> : null}
-                  </span>
-                  <span className="text-[16px] text-[#1A1A1A] leading-snug">{opt}</span>
-                </button>
-              );
-            })}
-          </div>
-        ))}
-        {filteredGroups.length === 0 ? (
-          <p className="py-6 text-center text-[14px] text-[#6B5344]">No matches</p>
-        ) : null}
-      </div>
+                    <span
+                      className={`flex-shrink-0 w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                        selected ? 'border-[#6B1428]' : 'border-[#DACDC1] dark:border-border'
+                      }`}
+                      aria-hidden
+                    >
+                      {selected ? <span className="w-2 h-2 rounded-full bg-[#6B1428]" /> : null}
+                    </span>
+                    <span className="text-[15px] text-foreground leading-snug">{opt}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+          {filteredGroups.length === 0 ? (
+            <p className="py-4 text-center text-[14px] text-muted-foreground">No matches</p>
+          ) : null}
+          {value ? (
+            <button
+              type="button"
+              onClick={() => { setOpen(false); setQ(''); }}
+              className="w-full text-center text-[13px] font-semibold text-[#6B1428] dark:text-[#E8D5A3] py-2"
+            >
+              Done
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

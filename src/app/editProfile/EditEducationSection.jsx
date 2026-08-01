@@ -19,7 +19,7 @@ import {
 import { EMPTY_EDUCATION } from './profileFormMappers';
 import { educationSummary } from './editProfileHelpers';
 
-const inputCls = 'w-full min-h-[54px] box-border py-3 px-4 rounded-2xl border border-[#E5E7EB] dark:border-border text-base text-foreground placeholder:text-[#9CA3AF] dark:placeholder:text-muted-foreground bg-[#F8F9FB] dark:bg-muted focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 transition-all';
+const inputCls = 'w-full min-h-[48px] box-border py-2.5 px-0 sm:px-4 sm:rounded-2xl border-0 border-b sm:border border-[#D1D5DB] sm:border-[#E5E7EB] dark:border-border text-[15px] text-foreground placeholder:text-[#9CA3AF] dark:placeholder:text-muted-foreground bg-transparent sm:bg-[#F8F9FB] dark:sm:bg-muted focus:outline-none focus:border-[#6B1428] dark:focus:border-[#E8D5A3] sm:focus:ring-2 sm:focus:ring-[#6B1428]/10 transition-all';
 
 function Label({ children }) {
   return <label className="block text-[15px] font-semibold text-[#374151] dark:text-muted-foreground mb-2">{children}</label>;
