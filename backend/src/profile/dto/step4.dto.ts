@@ -20,6 +20,8 @@ export class EducationItemDto {
   @IsOptional() @IsString() fieldOfStudy?: string;
   @IsOptional() @IsString() collegeName?: string;
   @IsOptional() @IsString() universityName?: string;
+  @IsOptional() @IsString() collegeDomain?: string;
+  @IsOptional() @IsString() collegeLogoUrl?: string;
   @IsOptional() @IsString() collegeCity?: string;
   @IsOptional() @IsString() collegeCityOther?: string;
   @IsOptional() @IsString() collegeState?: string;

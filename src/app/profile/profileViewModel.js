@@ -176,19 +176,19 @@ export function formatCompactPresenceLabel({ online, lastSeenAt } = {}) {
 
 /**
  * Short management label for compact trust meta line.
- * Self-managed → "Self"; family-managed → "Parent manages", etc.
+ * Self-managed → "Managed by Self"; family-managed → "Managed by Parent", etc.
  */
 export function formatCompactManagementLabel(profileManagement) {
-  if (!profileManagement) return 'Self';
-  if (profileManagement.isSelf) return 'Self';
+  if (!profileManagement) return 'Managed by Self';
+  if (profileManagement.isSelf) return 'Managed by Self';
   const label = String(profileManagement.label || '').trim();
   const match = /^Managed by (.+)$/i.exec(label);
-  if (match?.[1]) return `${match[1]} manages`;
-  return label || 'Family manages';
+  if (match?.[1]) return `Managed by ${match[1]}`;
+  return label || 'Managed by family';
 }
 
 /**
- * Dot-separated trust meta: `Self · Via Ladshakhiya Wani`.
+ * Dot-separated trust meta: `Managed by Self · Via Ladshakhiya Wani`.
  */
 export function buildCompactTrustMetaLine({ profileManagement, managedByCommunity } = {}) {
   const parts = [formatCompactManagementLabel(profileManagement)];

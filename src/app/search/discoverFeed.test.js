@@ -40,9 +40,9 @@ describe('discoverFeed partner prefs', () => {
 
   it('filters and ranks For You list', () => {
     const matches = [
-      { id: 'a', name: 'A', age: 28, maritalStatus: 'Never Married', location: 'Pune', compatibility: 40, skipped: false },
-      { id: 'b', name: 'B', age: 45, maritalStatus: 'Never Married', location: 'Pune', compatibility: 90, skipped: false },
-      { id: 'c', name: 'C', age: 27, maritalStatus: 'Never Married', location: 'Pune', compatibility: 80, skipped: false },
+      { id: 'a', name: 'A', age: 28, maritalStatus: 'Never Married', location: 'Pune', skipped: false },
+      { id: 'b', name: 'B', age: 45, maritalStatus: 'Never Married', location: 'Pune', skipped: false },
+      { id: 'c', name: 'C', age: 27, maritalStatus: 'Never Married', location: 'Pune', verified: true, skipped: false },
     ];
     const fitted = filterMatchesByPartnerPrefs(prefs, matches);
     expect(fitted.map((m) => m.id)).toEqual(['a', 'c']);

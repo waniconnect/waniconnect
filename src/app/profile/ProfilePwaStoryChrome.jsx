@@ -1,7 +1,8 @@
 import { useEffect, useId, useState } from 'react';
 import { motion } from 'motion/react';
-import { BookmarkPlus, ChevronLeft, EllipsisVertical, Eye, Handshake, MessageCircle, Check, Settings, UserPen, AlertTriangle, Ban } from 'lucide-react';
+import { BookmarkPlus, Bookmark, ChevronLeft, EllipsisVertical, Eye, Handshake, MessageCircle, Check, Settings, UserPen, AlertTriangle, Ban } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
+import { SingleLineFitText } from '../components/SingleLineFitText';
 import { PROFILE_PWA_DOCK_BOTTOM } from './profilePwaChrome';
 import { INTEREST_ARM_MS } from './profileViewModel';
 
@@ -155,7 +156,6 @@ export function ProfilePwaStickyHeader({
   subtitle,
   avatarUrl = null,
   verified = false,
-  compatibilityPercent = null,
   isOwnProfile = false,
   visible = true,
   onBack,
@@ -207,22 +207,29 @@ export function ProfilePwaStickyHeader({
               {initials}
             </span>
           )}
-          <div className="min-w-0">
-            <p className="text-[15px] font-semibold text-foreground truncate leading-tight flex items-center gap-1.5">
-              <span className="truncate">{fullName}</span>
+          <div className="min-w-0 flex-1 overflow-hidden">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <SingleLineFitText
+                as="p"
+                className="flex-1 text-[15px] font-semibold text-foreground leading-tight"
+                minFontPx={11}
+                title={fullName}
+              >
+                {fullName}
+              </SingleLineFitText>
               {verified ? (
                 <Check className="w-3.5 h-3.5 text-[#6B1428] dark:text-[#E8D5A3] flex-shrink-0" strokeWidth={2.5} aria-label="Verified" />
               ) : null}
-              {typeof compatibilityPercent === 'number' ? (
-                <span className="flex-shrink-0 text-[11px] font-bold tabular-nums px-1.5 py-0.5 rounded-md bg-[#C4A052]/15 text-[#7A5C20] dark:text-[#E8D5A3]">
-                  {Math.round(compatibilityPercent)}%
-                </span>
-              ) : null}
-            </p>
+            </div>
             {subtitle ? (
-              <p className="text-[12px] font-normal text-muted-foreground truncate leading-tight mt-0.5">
+              <SingleLineFitText
+                as="p"
+                className="text-[12px] font-normal text-muted-foreground leading-tight mt-0.5"
+                minFontPx={9}
+                title={subtitle}
+              >
                 {subtitle}
-              </p>
+              </SingleLineFitText>
             ) : null}
           </div>
         </div>
@@ -263,13 +270,18 @@ export function ProfilePwaStickyHeader({
               disabled={shortlistDisabled}
               tabIndex={visible ? 0 : -1}
               aria-label={shortlisted ? 'Shortlisted' : 'Shortlist'}
+              aria-pressed={shortlisted}
               className={`min-h-[44px] min-w-[44px] rounded-full border inline-flex items-center justify-center transition-colors disabled:opacity-50 ${
                 shortlisted
-                  ? 'border-[#F59E0B] text-[#F59E0B] bg-[#F59E0B12]'
+                  ? 'border-[#D97706] bg-[#F59E0B] text-white shadow-[0_2px_8px_rgba(245,158,11,0.45)]'
                   : 'border-[#E8DDD4] dark:border-border text-[#374151] dark:text-muted-foreground bg-[#FDF8F3] dark:bg-muted'
               }`}
             >
-              <BookmarkPlus className="w-5 h-5" />
+              {shortlisted ? (
+                <Bookmark className="w-5 h-5 fill-current" aria-hidden="true" />
+              ) : (
+                <BookmarkPlus className="w-5 h-5" aria-hidden="true" />
+              )}
             </button>
             {onOpenMore ? (
               <button
@@ -410,7 +422,7 @@ export function ProfilePwaFabBar({
       data-profile-story-shell="fab-bar"
       aria-hidden={barHidden}
     >
-      <div className="pointer-events-auto mx-auto max-w-md">
+      <div className={`mx-auto max-w-md ${barHidden ? 'pointer-events-none' : 'pointer-events-auto'}`}>
         {bannerTone ? (
           <div
             role="status"

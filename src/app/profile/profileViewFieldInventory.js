@@ -35,12 +35,11 @@ export const PROFILE_VIEW_INVENTORY_FILES = [
   'profileTrustCopy.js',
   '../components/FamilyDetailsDisplay.jsx',
   '../kundali/KundaliMilanSection.jsx',
-  '../blood/BloodCompatibilitySection.jsx',
   'compatibility.js',
 ];
 
 /**
- * @typedef {'identity'|'stats'|'badges'|'compatibility'|'kundaliMilan'|'health'|'about'|'career'|'kundali'|'lifestyle'|'family'|'preferences'|'similar'|'actions'} InventorySection
+ * @typedef {'identity'|'stats'|'badges'|'compatibility'|'kundaliMilan'|'about'|'career'|'kundali'|'lifestyle'|'family'|'preferences'|'similar'|'actions'} InventorySection
  *
  * @typedef {{
  *   id: string,
@@ -140,7 +139,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     id: 'shell.trustCallouts',
     section: 'identity',
     label: 'Trust callouts (fields still shown)',
-    tokens: ['ProfileTrustCallout', 'TRUST_FAMILY_CONTACT_PLAIN', 'TRUST_INCOME_PLAIN', 'TRUST_COMPATIBILITY_PLAIN'],
+    tokens: ['ProfileTrustCallout', 'TRUST_FAMILY_CONTACT_PLAIN', 'TRUST_INCOME_PLAIN'],
     files: ['ProfileViewScreen.jsx', 'ProfileCompatibilityHub.jsx', 'profileTrustCopy.js'],
   },
   {
@@ -246,8 +245,8 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
   {
     id: 'shell.careerTimeline',
     section: 'career',
-    label: 'About & Career card (inline)',
-    tokens: ['ProfileCareerEducationCard', 'data-profile-story-shell="about-career"', 'About ', 'Show'],
+    label: 'Know & Career card (inline)',
+    tokens: ['ProfileCareerEducationCard', 'data-profile-story-shell="about-career"', 'Know ', 'Show'],
     files: ['ProfileViewScreen.jsx', 'ProfileCareerEducationCard.jsx', 'ProfileCandidateDetailsCard.jsx'],
   },
   {
@@ -316,7 +315,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     label: 'Blood group',
     sources: ['bloodGroup'],
     tokens: ['Blood Group', 'profile.bloodGroup', 'Blood group'],
-    files: ['ProfileViewScreen.jsx', 'ProfileCandidateDetailsCard.jsx', 'ProfileCompatibilityHub.jsx'],
+    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileCareerEducationCard.jsx'],
   },
 
   // â”€â”€ Badges / meta â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -370,58 +369,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     tokens: ['profile.maritalStatus'],
   },
 
-  // â”€â”€ Match Compatibility â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  {
-    id: 'compatibility.overall',
-    section: 'compatibility',
-    label: 'Overall match %',
-    tokens: ['computeCompatibility', 'Match Compatibility'],
-    files: ['ProfileViewScreen.jsx', 'compatibility.js'],
-  },
-  {
-    id: 'compatibility.dimensions.preferences',
-    section: 'compatibility',
-    label: 'Dimension: Partner Preferences',
-    tokens: ["label: 'Partner Preferences'"],
-    files: ['compatibility.js'],
-  },
-  {
-    id: 'compatibility.dimensions.lifestyle',
-    section: 'compatibility',
-    label: 'Dimension: Lifestyle & Habits',
-    tokens: ["label: 'Lifestyle & Habits'"],
-    files: ['compatibility.js'],
-  },
-  {
-    id: 'compatibility.dimensions.education',
-    section: 'compatibility',
-    label: 'Dimension: Education',
-    tokens: ["key: 'education', label: 'Education'"],
-    files: ['compatibility.js'],
-  },
-  {
-    id: 'compatibility.dimensions.age',
-    section: 'compatibility',
-    label: 'Dimension: Age',
-    tokens: ["key: 'age', label: 'Age'"],
-    files: ['compatibility.js'],
-  },
-  {
-    id: 'compatibility.dimensions.location',
-    section: 'compatibility',
-    label: 'Dimension: Location',
-    tokens: ["key: 'location', label: 'Location'"],
-    files: ['compatibility.js'],
-  },
-  {
-    id: 'compatibility.disclaimer',
-    section: 'compatibility',
-    label: 'Indicative-only disclaimer',
-    tokens: ['Indicative only'],
-    files: ['ProfileCompatibilityHub.jsx'],
-  },
-
-  // â”€â”€ Kundali Milan (embedded) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // — Kundali Milan (embedded) —
   {
     id: 'kundaliMilan.persons',
     section: 'kundaliMilan',
@@ -458,30 +406,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     files: ['../kundali/KundaliMilanSection.jsx'],
   },
 
-  // â”€â”€ Rh health â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  {
-    id: 'health.rhAdvisory',
-    section: 'health',
-    label: 'Rh Blood Group Advisory',
-    tokens: ['View advisory', 'BloodCompatibilitySection', 'computeRhPregnancyAdvisory', 'ProfileCompatibilityHub', 'TRUST_RH_PLAIN'],
-    files: ['ProfileViewScreen.jsx', 'ProfileCompatibilityHub.jsx', '../blood/BloodCompatibilitySection.jsx', 'profileTrustCopy.js'],
-  },
-  {
-    id: 'health.bloodChips',
-    section: 'health',
-    label: 'You / Them blood group chips',
-    tokens: ["label='You'", "label='Them'", 'myBloodGroup', 'theirBloodGroup'],
-    files: ['../blood/BloodCompatibilitySection.jsx'],
-  },
-  {
-    id: 'health.disclaimer',
-    section: 'health',
-    label: 'Medical disclaimer',
-    tokens: ['Informational only', 'laboratory testing'],
-    files: ['../blood/BloodCompatibilitySection.jsx'],
-  },
-
-  // â”€â”€ About â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // About
   {
     id: 'about.bio',
     section: 'about',
@@ -503,6 +428,13 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     label: 'Family Type',
     sources: ['familyType'],
     tokens: ['Family Type', 'profile.familyType'],
+  },
+  {
+    id: 'about.livesWithParents',
+    section: 'family',
+    label: 'Living with parents',
+    sources: ['livesWithParents'],
+    tokens: ['Living with parents', 'Does not live with parents', 'profile.livesWithParents'],
   },
 
   // Career & Education (inline card — jobs/businesses merged; income on glance)
@@ -544,7 +476,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     section: 'career',
     label: 'Work Type',
     sources: ['workType'],
-    tokens: ['workType', 'formatWorkTypeLabel', 'WorkRhythmChips'],
+    tokens: ['workType', 'formatWorkTypeLabel', 'WorkRhythmMeta', 'data-work-rhythm'],
     files: ['ProfileCareerEducationCard.jsx'],
   },
   {
@@ -552,7 +484,7 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     section: 'career',
     label: 'Weekly Off',
     sources: ['leaveDays', 'leaveDaysCustom'],
-    tokens: ['leaveDays', 'formatWeeklyOffLabel', 'WorkRhythmChips', 'Holiday'],
+    tokens: ['leaveDays', 'formatWeeklyOffLabel', 'WorkRhythmMeta', 'Holiday'],
     files: ['ProfileCareerEducationCard.jsx'],
   },
   {
@@ -888,8 +820,8 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     section: 'preferences',
     label: 'Looking For / expectations',
     sources: ['expectations', 'expectationsOther'],
-    tokens: ["I'm looking for", 'buildLookingForItems', 'expectationsOther', 'profile.expectations', 'Partner preferences'],
-    files: ['ProfileViewScreen.jsx', 'ProfileStoryPrompts.jsx'],
+    tokens: ["I'm looking for", 'is looking for…', 'buildLookingForItems', 'expectationsOther', 'profile.expectations', 'AvatarRing'],
+    files: ['ProfileViewScreen.jsx', 'ProfilePreferenceMatchSection.jsx', 'ProfileStoryPrompts.jsx'],
   },
 ];
 
@@ -908,8 +840,8 @@ export const PROFILE_VIEW_NOT_CURRENTLY_RENDERED = [
   { id: 'schema.nakshatra', note: 'Not shown on Candidate Details; not collected in signup.' },
   { id: 'schema.kundaliAvailable', note: 'Not collected in signup; hidden from Candidate Details.' },
   { id: 'shell.similarRail', note: 'Similar profiles rail removed from PWA story; queue still uses similar for next-match fallback.' },
-  { id: 'shell.dossierNav', note: 'Pills: About Career Lifestyle Family Compatibility; hub consolidates prefs/Milan/Rh/match.' },
-  { id: 'shell.preferenceGlance', note: 'Preferences + Blood Group on second glance row; also Compatibility hub.' },
+  { id: 'shell.dossierNav', note: 'Pills: About Career Family Kundali; hub is Kundali Milan.' },
+  { id: 'shell.preferenceGlance', note: 'Glance strip is Income · Height · Kundali only; Preferences + Blood Group removed from first viewport.' },
 ];
 
 export function listInventoryBySection() {

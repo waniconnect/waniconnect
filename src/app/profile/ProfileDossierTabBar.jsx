@@ -14,7 +14,7 @@ export function ProfileDossierTabBar({
   return (
     <div
       data-profile-story-shell="dossier-tabs"
-      className={`sticky top-[52px] z-20 -mx-3 px-3 py-2 bg-[#FDF8F3]/95 dark:bg-[#000000]/95 backdrop-blur-sm border-b border-[#E8DDD4]/80 dark:border-[#3F3F3F]/80 ${className}`}
+      className={`sticky top-[52px] z-20 -mx-5 px-5 py-2 bg-white/95 dark:bg-card/95 backdrop-blur-sm border-b border-[#E8DDD4]/80 dark:border-[#3F3F3F]/80 ${className}`}
     >
       <div className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map((tab) => {

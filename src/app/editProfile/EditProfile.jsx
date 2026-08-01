@@ -461,8 +461,8 @@ function Step1Form({ f, set, hobbies, setHobbies, pendingTab, onConsumePendingTa
                   <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select community" /></SelectTrigger>
                   <SelectContent>{COMMUNITY_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
                 </Select>
-                <FieldHint>Your caste/community — used for matching compatibility.</FieldHint>
-                <FieldImpact tone="match">Helps matching compatibility.</FieldImpact>
+                <FieldHint>Your caste/community — used in search and partner preferences.</FieldHint>
+                <FieldImpact tone="match">Helps preference-based discovery.</FieldImpact>
               </div>
 
               <div>
@@ -1140,8 +1140,26 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
           {activeTab === 'overview' && (
             <div>
               <Label>Family Type</Label>
-              <ButtonGroup options={['Nuclear','Joint','Extended']} value={f.familyType} onChange={(v) => set('familyType', v)} />
+              <ButtonGroup
+                options={['Nuclear', 'Joint', 'Extended']}
+                value={f.familyType}
+                onChange={(v) => {
+                  set('familyType', v);
+                  // Nuclear defaults to living with parents; clear when switching away.
+                  set('livesWithParents', v === 'Nuclear' ? true : null);
+                }}
+              />
               <p className="text-xs text-[#9CA3AF] dark:text-muted-foreground mt-1.5">Nuclear = you + parents/spouse. Joint = multiple generations together. Extended = includes grandparents or relatives.</p>
+              {f.familyType === 'Nuclear' ? (
+                <div className="mt-4">
+                  <Label>Living with family?</Label>
+                  <ButtonGroup
+                    options={['Yes', 'No']}
+                    value={f.livesWithParents === false ? 'No' : 'Yes'}
+                    onChange={(v) => set('livesWithParents', v === 'Yes')}
+                  />
+                </div>
+              ) : null}
             </div>
           )}
 
@@ -1589,6 +1607,7 @@ export function EditProfileScreen() {
     ...emptyLocationFields('work'),
     studentCourse: '', expectedYear: '', notWorkingReason: '',
     familyType: '',
+    livesWithParents: null,
     fatherName: '', fatherOccupation: '', fatherMobile: '', fatherCity: '', fatherIsDeceased: false,
     motherName: '', motherOccupation: '', motherMobile: '', motherCity: '', motherIsDeceased: false,
     paternalGrandName: '', paternalGrandMobile: '', paternalGrandCity: '', paternalGrandIsDeceased: false,
@@ -1819,6 +1838,9 @@ export function EditProfileScreen() {
           expectedYear:        p.expectedYear        || '',
           notWorkingReason:    p.notWorkingReason    || '',
           familyType:          p.familyType          || '',
+          livesWithParents:    typeof p.livesWithParents === 'boolean'
+            ? p.livesWithParents
+            : (p.familyType === 'Nuclear' ? true : null),
           fatherName:          p.fatherName          || '',
           fatherOccupation:    p.fatherOccupation    || '',
           fatherMobile:        p.fatherMobile        || '',
@@ -2093,6 +2115,9 @@ export function EditProfileScreen() {
         ];
         await updateStep5(profileId, {
           familyType:              f.familyType              || undefined,
+          livesWithParents:        f.familyType === 'Nuclear'
+            ? f.livesWithParents !== false
+            : null,
           fatherName:              f.fatherName              || undefined,
           fatherOccupation:        f.fatherOccupation        || undefined,
           fatherMobile:            f.fatherMobile            || undefined,

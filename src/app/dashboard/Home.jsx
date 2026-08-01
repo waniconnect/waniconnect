@@ -376,7 +376,6 @@ export function HomeScreen() {
     denied: Boolean(profile?.denied),
     skipped: Boolean(profile?.skipped),
     verified: Boolean(profile?.verified),
-    compatibility: typeof profile?.compatibility === 'number' ? profile.compatibility : null,
     lastSeenAt: profile?.lastSeenAt || null,
     showLastSeen: Boolean(profile?.showLastSeen),
     candidateUserId: profile?.candidateUserId || null,
@@ -439,8 +438,6 @@ export function HomeScreen() {
   const todayChoice = useMemo(() => {
     const pool = [
       ...(Array.isArray(suggestions?.todayBestMatches) ? suggestions.todayBestMatches : []),
-      ...(Array.isArray(dashboard?.topCompatibilityToday) ? dashboard.topCompatibilityToday : []),
-      ...(Array.isArray(suggestions?.highlyCompatible) ? suggestions.highlyCompatible : []),
       ...(Array.isArray(suggestions?.newThisWeek) ? suggestions.newThisWeek : []),
       ...(Array.isArray(suggestions?.mostActiveNearby) ? suggestions.mostActiveNearby : []),
     ]
@@ -452,7 +449,7 @@ export function HomeScreen() {
         const aPending = a.interestReceived && !a.interestSent ? 1 : 0;
         const bPending = b.interestReceived && !b.interestSent ? 1 : 0;
         if (bPending !== aPending) return bPending - aPending;
-        return (Number(b.compatibility) || -1) - (Number(a.compatibility) || -1);
+        return String(a.name || '').localeCompare(String(b.name || ''));
       })[0] || null;
   }, [dashboard]);
 
@@ -561,12 +558,7 @@ export function HomeScreen() {
       return {
         title: t('home.insights.weeklyTitle', { defaultValue: 'Weekly matchmaking insight' }),
         body: qualitySummary,
-        meta: quality.highlyCompatibleMatches > 0
-          ? t('home.insights.highQuality', {
-            count: quality.highlyCompatibleMatches,
-            defaultValue: `${quality.highlyCompatibleMatches} high-quality matches nearby`,
-          })
-          : null,
+        meta: null,
       };
     }
     if (signal?.insight) {
@@ -1131,11 +1123,6 @@ export function HomeScreen() {
                           <Lock className="w-6 h-6 text-[#C4A052]" />
                         </span>
                       )}
-                      {typeof todayChoice.compatibility === 'number' ? (
-                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[11px] font-bold text-[#E8D5A3] bg-black/45 backdrop-blur-sm">
-                          {Math.round(todayChoice.compatibility)}%
-                        </span>
-                      ) : null}
                     </button>
 
                     <div className="min-w-0 flex-1 flex flex-col self-stretch">

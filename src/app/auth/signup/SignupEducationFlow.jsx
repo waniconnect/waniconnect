@@ -8,6 +8,7 @@ import {
   isSchoolLevel,
   mostSelectedDegreesForLevel,
 } from '../../../config/educationOptions';
+import CompanyAutocomplete from '../../components/CompanyAutocomplete';
 import { FlowField, flowInputCls, flowInputErrorCls } from './SignupFlowShell';
 
 export const EDU_STAGE = {
@@ -15,7 +16,11 @@ export const EDU_STAGE = {
   DEGREE: 'degree',
   SPECIALIZATION: 'specialization',
   STREAM: 'stream',
+  INSTITUTION: 'institution',
 };
+
+export const INSTITUTION_WEBSITE_HINT =
+  'Enter your website name of College/Institute/University/Board';
 
 export function emptyEducationDraft() {
   return {
@@ -24,6 +29,9 @@ export function emptyEducationDraft() {
     degreeTypeOther: '',
     fieldOfStudy: '',
     fieldOfStudyOther: '',
+    collegeName: '',
+    collegeDomain: '',
+    collegeLogoUrl: '',
   };
 }
 
@@ -40,6 +48,9 @@ export function educationEntryFromDraft(draft) {
     degreeType: school ? '' : degree,
     degreeTypeOther: !school && draft.degreeType === 'Other' ? (draft.degreeTypeOther || '') : '',
     fieldOfStudy: field || '',
+    collegeName: String(draft.collegeName || '').trim(),
+    collegeDomain: String(draft.collegeDomain || '').trim(),
+    collegeLogoUrl: String(draft.collegeLogoUrl || '').trim(),
   };
 }
 
@@ -55,6 +66,7 @@ export function formatEducationEntry(entry) {
   } else if (entry.fieldOfStudy) {
     parts.push(entry.fieldOfStudy);
   }
+  if (entry.collegeName) parts.push(entry.collegeName);
   return parts.join(' · ');
 }
 
@@ -68,6 +80,8 @@ export function nextEducationStage(stage, draft) {
       return EDU_STAGE.SPECIALIZATION;
     case EDU_STAGE.SPECIALIZATION:
     case EDU_STAGE.STREAM:
+      return EDU_STAGE.INSTITUTION;
+    case EDU_STAGE.INSTITUTION:
       return null;
     default:
       return null;
@@ -75,12 +89,15 @@ export function nextEducationStage(stage, draft) {
 }
 
 export function prevEducationStage(stage, draft) {
+  const school = isSchoolLevel(draft?.level);
   switch (stage) {
     case EDU_STAGE.DEGREE:
     case EDU_STAGE.STREAM:
       return EDU_STAGE.LEVEL;
     case EDU_STAGE.SPECIALIZATION:
       return EDU_STAGE.DEGREE;
+    case EDU_STAGE.INSTITUTION:
+      return school ? EDU_STAGE.STREAM : EDU_STAGE.SPECIALIZATION;
     default:
       return null;
   }
@@ -99,6 +116,11 @@ export function getEducationStageCopy(stage) {
       return { title: 'Select your specialization', subtitle: 'Branch or field of study.' };
     case EDU_STAGE.STREAM:
       return { title: 'Which stream?', subtitle: '' };
+    case EDU_STAGE.INSTITUTION:
+      return {
+        title: 'College / Institute / University / Board',
+        subtitle: 'Search by name or website — we’ll fetch the logo when available.',
+      };
     default:
       return { title: 'Education', subtitle: '' };
   }
@@ -125,6 +147,11 @@ export function validateEducationStage(stage, draft) {
       if (!draft.fieldOfStudy) return { fieldOfStudy: 'Please select a stream.' };
       if (draft.fieldOfStudy === 'Other' && !String(draft.fieldOfStudyOther || '').trim()) {
         return { fieldOfStudyOther: 'Please enter your stream.' };
+      }
+      return null;
+    case EDU_STAGE.INSTITUTION:
+      if (!String(draft.collegeName || '').trim()) {
+        return { collegeName: INSTITUTION_WEBSITE_HINT };
       }
       return null;
     default:
@@ -245,8 +272,9 @@ export function SearchableOptionList({
 }
 
 /**
- * Self-signup education sub-flow body (stages driven by parent).
- * Signup asks level → degree → specialization (or stream for school); college/year stay in Edit Profile.
+ * Self-signup education sub-flow:
+ * level → degree → specialization → institution (logo.dev)
+ * or level → stream → institution for school.
  */
 export default function SignupEducationFlow({
   stage,
@@ -364,6 +392,28 @@ export default function SignupEducationFlow({
             ) : null}
           </div>
         ) : null}
+      </FlowField>
+    );
+  }
+
+  if (stage === EDU_STAGE.INSTITUTION) {
+    return (
+      <FlowField fieldKey="collegeName" error={fieldErrors.collegeName}>
+        <CompanyAutocomplete
+          value={draft.collegeName || ''}
+          domain={draft.collegeDomain || ''}
+          logoUrl={draft.collegeLogoUrl || ''}
+          error={fieldErrors.collegeName}
+          placeholder={INSTITUTION_WEBSITE_HINT}
+          ariaLabel="College, institute, university, or board"
+          resultsLabel="Select an institution"
+          onChange={(name, meta) => onDraftChange({
+            ...draft,
+            collegeName: name,
+            collegeDomain: meta?.domain || '',
+            collegeLogoUrl: meta?.logoUrl || '',
+          })}
+        />
       </FlowField>
     );
   }

@@ -58,28 +58,32 @@ describe('profileViewLayout Phase 3', () => {
     expect(displayOrPending('')).toBe('Not added yet');
   });
 
-  it('sticky pills are the four destinations', () => {
+  it('sticky pills include prefs and kundali', () => {
     expect(PROFILE_JUMP_LINKS.map((t) => t.id)).toEqual([
       'about',
       'career',
       'family',
+      'preferences',
       'compatibility',
     ]);
     expect(PROFILE_JUMP_LINKS.map((t) => t.label)).toEqual([
       'About',
       'Career',
       'Family',
-      'Compatibility',
+      'Prefs',
+      'Kundali',
     ]);
   });
 
-  it('maps hub section ids to tabs', () => {
+  it('maps hub section ids to kundali hub', () => {
     expect(isCompatibilityHubSection('preferences')).toBe(false);
     expect(isCompatibilityHubSection('career')).toBe(false);
     expect(isCompatibilityHubSection('compatibility')).toBe(true);
+    expect(isCompatibilityHubSection('kundaliMilan')).toBe(true);
+    expect(isCompatibilityHubSection('health')).toBe(false);
     expect(compatibilityHubTabForSection('kundaliMilan')).toBe('kundali');
-    expect(compatibilityHubTabForSection('health')).toBe('health');
-    expect(compatibilityHubTabForSection('preferences')).toBe('match');
-    expect(compatibilityHubTabForSection('compatibility')).toBe('match');
+    expect(compatibilityHubTabForSection('health')).toBe('kundali');
+    expect(compatibilityHubTabForSection('preferences')).toBe('kundali');
+    expect(compatibilityHubTabForSection('compatibility')).toBe('kundali');
   });
 });

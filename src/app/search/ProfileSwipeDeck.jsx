@@ -82,16 +82,6 @@ function DeckCardFace({ match, online, onOpen }) {
         </div>
       )}
 
-      {typeof match.compatibility === 'number' ? (
-        <div
-          className="absolute top-3.5 left-3.5 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-semibold text-white shadow"
-          style={{ background: 'rgba(196,160,82,0.95)' }}
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          {match.compatibility}% match
-        </div>
-      ) : null}
-
       {online ? (
         <div className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#22C55E] text-white shadow">
           <span className="w-1.5 h-1.5 rounded-full bg-white" />

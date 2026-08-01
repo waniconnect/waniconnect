@@ -70,7 +70,6 @@ export function DiscoverGlanceCard({
     online: online === true,
     lastSeenAt: match.showLastSeen ? match.lastSeenAt : null,
   });
-  const hasCompat = typeof match.compatibility === 'number';
   const photoCount = Number(match.photoCount) > 0
     ? Number(match.photoCount)
     : (match.photo ? 1 : 0);
@@ -159,15 +158,6 @@ export function DiscoverGlanceCard({
           className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/40"
           aria-hidden="true"
         />
-
-        {hasCompat ? (
-          <span
-            className="absolute top-3 left-3 z-10 inline-flex items-center rounded-full bg-black/45 backdrop-blur-sm px-2.5 py-1 text-[1.05rem] font-bold tabular-nums tracking-tight leading-none text-[#E8D5A3] shadow-[0_2px_10px_rgba(0,0,0,0.25)]"
-            aria-label={`${Math.round(match.compatibility)} percent match`}
-          >
-            {Math.round(match.compatibility)}%
-          </span>
-        ) : null}
 
         {showPresence ? (
           <span

@@ -90,15 +90,10 @@
       "verified": "Verified",
       "activeAgo": "Active {{value}} ago"
     },
-    "topCompatibility": {
-      "title": "Top Compatibility Today",
-      "empty": "High-compatibility matches will appear here as we learn your preferences."
-    },
     "suggestionTabs": {
       "todayBestMatches": "Today's Best",
       "newThisWeek": "New This Week",
-      "mostActiveNearby": "Active Nearby",
-      "highlyCompatible": "Highly Compatible"
+      "mostActiveNearby": "Active Nearby"
     },
     "profileVisitors": {
       "title": "Who viewed you",
@@ -114,10 +109,6 @@
       "view": "View",
       "photoPrivate": "Photo private"
     },
-    "compatibilityHighlights": {
-      "title": "Compatibility Highlights",
-      "empty": "Compatibility signals will appear once we have enough profile data."
-    },
     "profileAnalytics": {
       "title": "How you’re doing",
       "weeklyViews": "Weekly views",
@@ -127,25 +118,6 @@
       "tipPhotos": "Profiles with clear photos usually get more views.",
       "tipReply": "Replying to interests within 48 hours improves responses.",
       "tipComplete": "A complete profile helps families trust your profile faster."
-    },
-    "matchQuality": {
-      "title": "Match Quality Score",
-      "indexSuffix": "/ 100 quality index",
-      "empty": "We are preparing quality insights for your profile.",
-      "explainer": "Based on profile activity, compatibility, and preferences."
-    },
-    "bestMatch": {
-      "eyebrow": "Today's Best Match",
-      "cta": "View Profile",
-      "professionFallback": "Profession not shared",
-      "locationFallback": "Location not shared",
-      "reasons": {
-        "default": "Strong overall compatibility based on your profile preferences.",
-        "sharedInterests": "{{count}} shared interests and compatible lifestyle choices.",
-        "profileQuality": "Highly complete profile with reliable matching signals.",
-        "activeNow": "Active recently, increasing chances of quick response.",
-        "educationBackground": "Shared education background and aligned partner intent."
-      }
     },
     "premium": {
       "title": "Upgrade to Premium",

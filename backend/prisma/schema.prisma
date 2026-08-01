@@ -453,6 +453,8 @@ model Profile {
 
   // Step 5: Family summary and direct members
   familyType           String?
+  /// When familyType is Nuclear: whether the candidate currently lives with parents.
+  livesWithParents     Boolean?
 
   fatherName           String?
   fatherOccupation     String?
@@ -666,6 +668,8 @@ model ProfileEducation {
   fieldOfStudy    String?
   collegeName     String?
   universityName  String?
+  collegeDomain   String?
+  collegeLogoUrl  String?
   collegeCity     String?
   collegeCityOther String?
   collegeState    String?

@@ -16,6 +16,8 @@ export const EMPTY_EDUCATION = {
   fieldOfStudyOther: '',
   collegeName: '',
   universityName: '',
+  collegeDomain: '',
+  collegeLogoUrl: '',
   collegeCity: '',
   collegeCityOther: '',
   collegeState: '',
@@ -72,8 +74,8 @@ export function hydrateEducationRow(row = {}) {
 }
 
 /**
- * Persist education for step4 — signup qualification shape + institution + location.
- * Clears universityName / passingYear / cgpa from this UI path.
+ * Persist education for step4 — qualification + institution logo.
+ * Location / universityName / passingYear / cgpa cleared from this UI path.
  */
 export function serializeEducationForSave(edu, sortOrder = 0) {
   const school = isSchoolLevel(edu?.level);
@@ -97,12 +99,14 @@ export function serializeEducationForSave(edu, sortOrder = 0) {
     fieldOfStudy: field,
     collegeName: edu?.collegeName || '',
     universityName: '',
-    collegeCity: edu?.collegeCity || '',
-    collegeCityOther: edu?.collegeCityOther || '',
-    collegeState: edu?.collegeState || '',
-    collegeStateOther: edu?.collegeStateOther || '',
-    collegeCountry: edu?.collegeCountry || '',
-    collegeCountryOther: edu?.collegeCountryOther || '',
+    collegeDomain: edu?.collegeDomain || '',
+    collegeLogoUrl: edu?.collegeLogoUrl || '',
+    collegeCity: '',
+    collegeCityOther: '',
+    collegeState: '',
+    collegeStateOther: '',
+    collegeCountry: '',
+    collegeCountryOther: '',
     cgpa: '',
     passingYear: '',
     sortOrder,

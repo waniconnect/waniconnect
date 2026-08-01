@@ -17,6 +17,7 @@ export default function App() {
             position="bottom-center"
             toastOptions={{ duration: 2500 }}
             containerStyle={{
+              top: 'calc(env(safe-area-inset-top, 0px) + 4.25rem)',
               bottom: 'calc(5.75rem + env(safe-area-inset-bottom, 0px))',
             }}
           />

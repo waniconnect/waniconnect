@@ -213,6 +213,7 @@ export function SignupScreen() {
     favTravel: [], favTravelOther: '',
     expectations: [], expectationsOther: '', about: '',
     familyType: '',
+    livesWithParents: null,
     fatherName: '', fatherOccupation: '', fatherMobile: '', fatherCity: '', fatherIsDeceased: false,
     motherName: '', motherOccupation: '', motherMobile: '', motherCity: '', motherIsDeceased: false,
     paternalGrandName: '', paternalGrandOccupation: '', paternalGrandMobile: '', paternalGrandCity: '', paternalGrandIsDeceased: false,
@@ -952,6 +953,9 @@ export function SignupScreen() {
   const createStep5Payload = () => {
       const step5Payload = {
         familyType: f.familyType || '',
+        livesWithParents: f.familyType === 'Nuclear'
+          ? f.livesWithParents !== false
+          : null,
         fatherName: f.fatherName || '',
         fatherOccupation: f.fatherOccupation || '',
         fatherMobile: f.fatherMobile || '',

@@ -576,6 +576,8 @@ export class ProfileService {
 							fieldOfStudy:   e.fieldOfStudy,
 							collegeName:    e.collegeName,
 							universityName: e.universityName,
+							collegeDomain:  e.collegeDomain,
+							collegeLogoUrl: e.collegeLogoUrl,
 							collegeCity:         e.collegeCity,
 							collegeCityOther:    e.collegeCityOther,
 							collegeState:        e.collegeState,
@@ -679,6 +681,9 @@ export class ProfileService {
 				where: { id },
 				data: {
 					familyType:              dto.familyType              ?? undefined,
+					livesWithParents:        dto.livesWithParents === undefined
+						? undefined
+						: dto.livesWithParents,
 					fatherName:              dto.fatherName              ?? undefined,
 					fatherOccupation:        dto.fatherOccupation        ?? undefined,
 					fatherMobile:            dto.fatherMobile            ?? undefined,

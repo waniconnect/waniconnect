@@ -136,7 +136,6 @@ function createdBoost(createdAt) {
 /** Personalized recommendation score (higher = earlier in For You). */
 export function scoreForYou(match, { online = null } = {}) {
   let score = 0;
-  score += (Number(match.compatibility) || 0) * 3.2;
   if (match.verified) score += 45;
   if (online === true) score += 28;
   if (match.interestReceived && !match.interestSent) score += 90;
@@ -154,7 +153,6 @@ export function scoreDiscover(match, { online = null } = {}) {
   if (online === true) score += 42;
   if (match.verified) score += 28;
   if (!match.interestSent) score += 22;
-  score += (Number(match.compatibility) || 0) * 0.55;
   return score;
 }
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BadgeCheck, Info, ShieldCheck } from 'lucide-react';
+import { PROFILE_SECTION_TITLE_CLASS, PROFILE_SHEET_SECTION_CLASS } from './profileTypography';
 
 export const TRUST_SEAL_VERIFIED =
   'Verified on WaniConnect — contact details on this profile have passed our verification checks.';
@@ -18,6 +19,7 @@ export function ProfileTrustSeal({
   unmetVerificationChecks = [],
   isOwnProfile = false,
   onVerify,
+  flush = false,
 }) {
   const [showHint, setShowHint] = useState(false);
   const checks = Array.isArray(unmetVerificationChecks) ? unmetVerificationChecks : [];
@@ -25,7 +27,11 @@ export function ProfileTrustSeal({
   return (
     <section
       data-profile-story-shell="trust-seal"
-      className="rounded-[28px] border border-[#E8DDD4] dark:border-border bg-gradient-to-br from-[#FDF8F3] to-white dark:from-muted dark:to-card p-5 shadow-[0px_2px_16px_rgba(107,20,40,0.05)]"
+      className={
+        flush
+          ? PROFILE_SHEET_SECTION_CLASS
+          : 'rounded-[28px] border border-[#E8DDD4] dark:border-border bg-gradient-to-br from-[#FDF8F3] to-white dark:from-muted dark:to-card p-5 shadow-[0px_2px_16px_rgba(107,20,40,0.05)]'
+      }
     >
       <div className="flex items-start gap-3">
         <span
@@ -42,7 +48,7 @@ export function ProfileTrustSeal({
           )}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9CA3AF] mb-1">
+          <p className={`${PROFILE_SECTION_TITLE_CLASS} mb-3`}>
             Trust on WaniConnect
           </p>
           {verified ? (

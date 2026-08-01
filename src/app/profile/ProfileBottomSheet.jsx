@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'motion/react';
 import { X } from 'lucide-react';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
+import { PROFILE_SECTION_TITLE_CLASS } from './profileTypography';
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -123,7 +124,7 @@ export function ProfileBottomSheet({
               />
               <div className="flex items-center justify-between gap-3 pb-3">
                 {title ? (
-                  <h3 id={labelledBy} className="text-foreground font-semibold text-base sm:text-lg">
+                  <h3 id={labelledBy} className={PROFILE_SECTION_TITLE_CLASS}>
                     {title}
                   </h3>
                 ) : <span />}

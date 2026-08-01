@@ -1,8 +1,8 @@
-import { Droplets, Sparkles, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 
 /**
- * Phase 4 — compact insight summary cards.
- * Tap opens the existing full CollapsibleSection widgets (no content dropped).
+ * Compact insight summary cards.
+ * Tap opens the Kundali Milan sheet.
  */
 
 function InsightCard({
@@ -41,24 +41,14 @@ function InsightCard({
 
 /**
  * @param {{
- *   showCompatibility?: boolean,
- *   compatibilityValue?: string,
- *   compatibilityHint?: string,
  *   milanValue?: string,
  *   milanHint?: string,
- *   healthValue?: string,
- *   healthHint?: string,
  *   onOpen: (sectionId: string) => void,
  * }} props
  */
 export function ProfileInsightCardRow({
-  showCompatibility = true,
-  compatibilityValue = '—',
-  compatibilityHint,
   milanValue = '—',
   milanHint,
-  healthValue = '—',
-  healthHint,
   onOpen,
 }) {
   return (
@@ -66,29 +56,12 @@ export function ProfileInsightCardRow({
       data-profile-story-shell="insight-cards"
       className="flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
     >
-      {showCompatibility ? (
-        <InsightCard
-          title="Match"
-          value={compatibilityValue}
-          hint={compatibilityHint || 'Based on shared answers'}
-          icon={Sparkles}
-          onOpen={() => onOpen('compatibility')}
-        />
-      ) : null}
       <InsightCard
         title="Milan"
         value={milanValue}
         hint={milanHint || 'Traditional Ashtakoot score'}
         icon={Star}
         onOpen={() => onOpen('kundaliMilan')}
-      />
-      <InsightCard
-        title="Rh note"
-        value={healthValue}
-        hint={healthHint || 'Plain-language blood advisory'}
-        icon={Droplets}
-        accentClass="bg-[#DCFCE7] dark:bg-[#163227] text-[#166534] dark:text-[#86EFAC]"
-        onOpen={() => onOpen('health')}
       />
     </div>
   );

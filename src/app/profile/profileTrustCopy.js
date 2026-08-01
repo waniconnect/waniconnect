@@ -4,19 +4,13 @@
  */
 
 export const TRUST_INSIGHTS_INTRO =
-  'Optional cultural and health insights. Use them as conversation aids — not as a pass/fail score for marriage.';
-
-export const TRUST_COMPATIBILITY_PLAIN =
-  'This percentage compares answers both of you filled in (lifestyle, education, location, and similar). Missing answers are skipped (N/A).';
+  'Optional cultural insights. Use them as conversation aids — not as a pass/fail score for marriage.';
 
 export const TRUST_KUNDALI_MILAN_PLAIN =
   'Kundali Milan is a traditional Ashtakoot score from birth details. Families often review it together with a priest or elder. It is cultural guidance, not a medical or legal result.';
 
 export const TRUST_KUNDALI_DETAILS_PLAIN =
   'Birth name, time, place, gotra, rashi, and related fields as shared on the profile. Exact values stay listed below.';
-
-export const TRUST_RH_PLAIN =
-  'Rh advisory only checks a common pregnancy consideration from blood groups. It is not fertility advice, overall health matching, or a lab report.';
 
 export const TRUST_INCOME_PLAIN =
   'Income figures are self-reported annual amounts as entered on the profile.';

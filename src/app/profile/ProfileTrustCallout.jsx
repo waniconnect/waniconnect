@@ -35,11 +35,18 @@ export function ProfileTrustCallout({
   variant = 'info',
   title = null,
   className = '',
+  flush = false,
 }) {
   const styles = VARIANTS[variant] || VARIANTS.info;
   const Icon = styles.Icon;
   return (
-    <div className={`rounded-xl border px-3.5 py-3 flex gap-3 ${styles.wrap} ${className}`}>
+    <div
+      className={
+        flush
+          ? `py-3 flex gap-3 ${className}`
+          : `rounded-xl border px-3.5 py-3 flex gap-3 ${styles.wrap} ${className}`
+      }
+    >
       <Icon className={`w-4 h-4 mt-0.5 flex-shrink-0 ${styles.icon}`} aria-hidden="true" />
       <div className="min-w-0">
         {title ? (

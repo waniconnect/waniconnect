@@ -3,6 +3,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '../../components/ui/select';
 import { LocationSelect } from '../../components/LocationSelect';
+import CompanyAutocomplete from '../../components/CompanyAutocomplete';
 import { IncomeInput } from '../../components/IncomeInput';
 import {
   isRemoteWorkType,
@@ -194,50 +195,34 @@ export function SignupStep4({
                     </SelectContent>
                   </Select>
                 </div>
-                {/* Row 3: College + University */}
-                <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-3">
-                  <div>
-                    <Label>College / Institute Name</Label>
-                    <input
-                      type="text"
-                      value={edu.collegeName}
-                      onChange={(e) => setEdu(idx, 'collegeName', e.target.value)}
-                      placeholder="e.g. COEP, NIT Srinagar"
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <Label>University / Board</Label>
-                    <input
-                      type="text"
-                      value={edu.universityName}
-                      onChange={(e) => setEdu(idx, 'universityName', e.target.value)}
-                      placeholder="e.g. Pune University"
-                      className={inputCls}
-                    />
-                  </div>
+                {/* Row 3: College / Institute (Logo.dev) */}
+                <div>
+                  <Label>College / Institute / University / Board</Label>
+                  <CompanyAutocomplete
+                    value={edu.collegeName || ''}
+                    domain={edu.collegeDomain || ''}
+                    logoUrl={edu.collegeLogoUrl || ''}
+                    placeholder="Enter your website name of College/Institute/University/Board"
+                    ariaLabel="College, institute, university, or board"
+                    resultsLabel="Select an institution"
+                    onChange={(name, meta) => {
+                      setEdu(idx, 'collegeName', name);
+                      setEdu(idx, 'collegeDomain', meta?.domain || '');
+                      setEdu(idx, 'collegeLogoUrl', meta?.logoUrl || '');
+                    }}
+                  />
                 </div>
 
-                {/* Row 4: College location + CGPA */}
-                <div className="grid grid-cols-2 max-lg:grid-cols-1 gap-3">
-                  <div className="col-span-2">
-                    <Label>College Location</Label>
-                    <LocationSelect
-                      prefix="college"
-                      values={edu}
-                      onChange={(field, value) => setEdu(idx, field, value)}
-                    />
-                  </div>
-                  <div className="col-span-2 sm:col-span-1">
-                    <Label>Percentage <span className="text-[#9CA3AF] font-normal">(Optional)</span></Label>
-                    <input
-                      type="text"
-                      value={edu.cgpa}
-                      onChange={(e) => setEdu(idx, 'cgpa', e.target.value)}
-                      placeholder="e.g. 8.4 CGPA or 82%"
-                      className={inputCls}
-                    />
-                  </div>
+                {/* Row 4: CGPA */}
+                <div>
+                  <Label>Percentage <span className="text-[#9CA3AF] font-normal">(Optional)</span></Label>
+                  <input
+                    type="text"
+                    value={edu.cgpa}
+                    onChange={(e) => setEdu(idx, 'cgpa', e.target.value)}
+                    placeholder="e.g. 8.4 CGPA or 82%"
+                    className={inputCls}
+                  />
                 </div>
               </div>
             </div>

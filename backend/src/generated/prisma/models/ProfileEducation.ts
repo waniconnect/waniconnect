@@ -44,6 +44,8 @@ export type ProfileEducationMinAggregateOutputType = {
   fieldOfStudy: string | null
   collegeName: string | null
   universityName: string | null
+  collegeDomain: string | null
+  collegeLogoUrl: string | null
   collegeCity: string | null
   collegeCityOther: string | null
   collegeState: string | null
@@ -67,6 +69,8 @@ export type ProfileEducationMaxAggregateOutputType = {
   fieldOfStudy: string | null
   collegeName: string | null
   universityName: string | null
+  collegeDomain: string | null
+  collegeLogoUrl: string | null
   collegeCity: string | null
   collegeCityOther: string | null
   collegeState: string | null
@@ -90,6 +94,8 @@ export type ProfileEducationCountAggregateOutputType = {
   fieldOfStudy: number
   collegeName: number
   universityName: number
+  collegeDomain: number
+  collegeLogoUrl: number
   collegeCity: number
   collegeCityOther: number
   collegeState: number
@@ -123,6 +129,8 @@ export type ProfileEducationMinAggregateInputType = {
   fieldOfStudy?: true
   collegeName?: true
   universityName?: true
+  collegeDomain?: true
+  collegeLogoUrl?: true
   collegeCity?: true
   collegeCityOther?: true
   collegeState?: true
@@ -146,6 +154,8 @@ export type ProfileEducationMaxAggregateInputType = {
   fieldOfStudy?: true
   collegeName?: true
   universityName?: true
+  collegeDomain?: true
+  collegeLogoUrl?: true
   collegeCity?: true
   collegeCityOther?: true
   collegeState?: true
@@ -169,6 +179,8 @@ export type ProfileEducationCountAggregateInputType = {
   fieldOfStudy?: true
   collegeName?: true
   universityName?: true
+  collegeDomain?: true
+  collegeLogoUrl?: true
   collegeCity?: true
   collegeCityOther?: true
   collegeState?: true
@@ -279,6 +291,8 @@ export type ProfileEducationGroupByOutputType = {
   fieldOfStudy: string | null
   collegeName: string | null
   universityName: string | null
+  collegeDomain: string | null
+  collegeLogoUrl: string | null
   collegeCity: string | null
   collegeCityOther: string | null
   collegeState: string | null
@@ -325,6 +339,8 @@ export type ProfileEducationWhereInput = {
   fieldOfStudy?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   collegeName?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   universityName?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
+  collegeDomain?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
+  collegeLogoUrl?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   collegeCity?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   collegeCityOther?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   collegeState?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
@@ -349,6 +365,8 @@ export type ProfileEducationOrderByWithRelationInput = {
   fieldOfStudy?: Prisma.SortOrderInput | Prisma.SortOrder
   collegeName?: Prisma.SortOrderInput | Prisma.SortOrder
   universityName?: Prisma.SortOrderInput | Prisma.SortOrder
+  collegeDomain?: Prisma.SortOrderInput | Prisma.SortOrder
+  collegeLogoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   collegeCity?: Prisma.SortOrderInput | Prisma.SortOrder
   collegeCityOther?: Prisma.SortOrderInput | Prisma.SortOrder
   collegeState?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -376,6 +394,8 @@ export type ProfileEducationWhereUniqueInput = Prisma.AtLeast<{
   fieldOfStudy?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   collegeName?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   universityName?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
+  collegeDomain?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
+  collegeLogoUrl?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   collegeCity?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   collegeCityOther?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   collegeState?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
@@ -400,6 +420,8 @@ export type ProfileEducationOrderByWithAggregationInput = {
   fieldOfStudy?: Prisma.SortOrderInput | Prisma.SortOrder
   collegeName?: Prisma.SortOrderInput | Prisma.SortOrder
   universityName?: Prisma.SortOrderInput | Prisma.SortOrder
+  collegeDomain?: Prisma.SortOrderInput | Prisma.SortOrder
+  collegeLogoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   collegeCity?: Prisma.SortOrderInput | Prisma.SortOrder
   collegeCityOther?: Prisma.SortOrderInput | Prisma.SortOrder
   collegeState?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -431,6 +453,8 @@ export type ProfileEducationScalarWhereWithAggregatesInput = {
   fieldOfStudy?: Prisma.StringNullableWithAggregatesFilter<"ProfileEducation"> | string | null
   collegeName?: Prisma.StringNullableWithAggregatesFilter<"ProfileEducation"> | string | null
   universityName?: Prisma.StringNullableWithAggregatesFilter<"ProfileEducation"> | string | null
+  collegeDomain?: Prisma.StringNullableWithAggregatesFilter<"ProfileEducation"> | string | null
+  collegeLogoUrl?: Prisma.StringNullableWithAggregatesFilter<"ProfileEducation"> | string | null
   collegeCity?: Prisma.StringNullableWithAggregatesFilter<"ProfileEducation"> | string | null
   collegeCityOther?: Prisma.StringNullableWithAggregatesFilter<"ProfileEducation"> | string | null
   collegeState?: Prisma.StringNullableWithAggregatesFilter<"ProfileEducation"> | string | null
@@ -453,6 +477,8 @@ export type ProfileEducationCreateInput = {
   fieldOfStudy?: string | null
   collegeName?: string | null
   universityName?: string | null
+  collegeDomain?: string | null
+  collegeLogoUrl?: string | null
   collegeCity?: string | null
   collegeCityOther?: string | null
   collegeState?: string | null
@@ -477,6 +503,8 @@ export type ProfileEducationUncheckedCreateInput = {
   fieldOfStudy?: string | null
   collegeName?: string | null
   universityName?: string | null
+  collegeDomain?: string | null
+  collegeLogoUrl?: string | null
   collegeCity?: string | null
   collegeCityOther?: string | null
   collegeState?: string | null
@@ -499,6 +527,8 @@ export type ProfileEducationUpdateInput = {
   fieldOfStudy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   universityName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -523,6 +553,8 @@ export type ProfileEducationUncheckedUpdateInput = {
   fieldOfStudy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   universityName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -546,6 +578,8 @@ export type ProfileEducationCreateManyInput = {
   fieldOfStudy?: string | null
   collegeName?: string | null
   universityName?: string | null
+  collegeDomain?: string | null
+  collegeLogoUrl?: string | null
   collegeCity?: string | null
   collegeCityOther?: string | null
   collegeState?: string | null
@@ -568,6 +602,8 @@ export type ProfileEducationUpdateManyMutationInput = {
   fieldOfStudy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   universityName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -591,6 +627,8 @@ export type ProfileEducationUncheckedUpdateManyInput = {
   fieldOfStudy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   universityName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -624,6 +662,8 @@ export type ProfileEducationCountOrderByAggregateInput = {
   fieldOfStudy?: Prisma.SortOrder
   collegeName?: Prisma.SortOrder
   universityName?: Prisma.SortOrder
+  collegeDomain?: Prisma.SortOrder
+  collegeLogoUrl?: Prisma.SortOrder
   collegeCity?: Prisma.SortOrder
   collegeCityOther?: Prisma.SortOrder
   collegeState?: Prisma.SortOrder
@@ -651,6 +691,8 @@ export type ProfileEducationMaxOrderByAggregateInput = {
   fieldOfStudy?: Prisma.SortOrder
   collegeName?: Prisma.SortOrder
   universityName?: Prisma.SortOrder
+  collegeDomain?: Prisma.SortOrder
+  collegeLogoUrl?: Prisma.SortOrder
   collegeCity?: Prisma.SortOrder
   collegeCityOther?: Prisma.SortOrder
   collegeState?: Prisma.SortOrder
@@ -674,6 +716,8 @@ export type ProfileEducationMinOrderByAggregateInput = {
   fieldOfStudy?: Prisma.SortOrder
   collegeName?: Prisma.SortOrder
   universityName?: Prisma.SortOrder
+  collegeDomain?: Prisma.SortOrder
+  collegeLogoUrl?: Prisma.SortOrder
   collegeCity?: Prisma.SortOrder
   collegeCityOther?: Prisma.SortOrder
   collegeState?: Prisma.SortOrder
@@ -742,6 +786,8 @@ export type ProfileEducationCreateWithoutProfileInput = {
   fieldOfStudy?: string | null
   collegeName?: string | null
   universityName?: string | null
+  collegeDomain?: string | null
+  collegeLogoUrl?: string | null
   collegeCity?: string | null
   collegeCityOther?: string | null
   collegeState?: string | null
@@ -764,6 +810,8 @@ export type ProfileEducationUncheckedCreateWithoutProfileInput = {
   fieldOfStudy?: string | null
   collegeName?: string | null
   universityName?: string | null
+  collegeDomain?: string | null
+  collegeLogoUrl?: string | null
   collegeCity?: string | null
   collegeCityOther?: string | null
   collegeState?: string | null
@@ -816,6 +864,8 @@ export type ProfileEducationScalarWhereInput = {
   fieldOfStudy?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   collegeName?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   universityName?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
+  collegeDomain?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
+  collegeLogoUrl?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   collegeCity?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   collegeCityOther?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
   collegeState?: Prisma.StringNullableFilter<"ProfileEducation"> | string | null
@@ -838,6 +888,8 @@ export type ProfileEducationCreateManyProfileInput = {
   fieldOfStudy?: string | null
   collegeName?: string | null
   universityName?: string | null
+  collegeDomain?: string | null
+  collegeLogoUrl?: string | null
   collegeCity?: string | null
   collegeCityOther?: string | null
   collegeState?: string | null
@@ -860,6 +912,8 @@ export type ProfileEducationUpdateWithoutProfileInput = {
   fieldOfStudy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   universityName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -882,6 +936,8 @@ export type ProfileEducationUncheckedUpdateWithoutProfileInput = {
   fieldOfStudy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   universityName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -904,6 +960,8 @@ export type ProfileEducationUncheckedUpdateManyWithoutProfileInput = {
   fieldOfStudy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   universityName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeLogoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeCityOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   collegeState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -929,6 +987,8 @@ export type ProfileEducationSelect<ExtArgs extends runtime.Types.Extensions.Inte
   fieldOfStudy?: boolean
   collegeName?: boolean
   universityName?: boolean
+  collegeDomain?: boolean
+  collegeLogoUrl?: boolean
   collegeCity?: boolean
   collegeCityOther?: boolean
   collegeState?: boolean
@@ -953,6 +1013,8 @@ export type ProfileEducationSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   fieldOfStudy?: boolean
   collegeName?: boolean
   universityName?: boolean
+  collegeDomain?: boolean
+  collegeLogoUrl?: boolean
   collegeCity?: boolean
   collegeCityOther?: boolean
   collegeState?: boolean
@@ -977,6 +1039,8 @@ export type ProfileEducationSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   fieldOfStudy?: boolean
   collegeName?: boolean
   universityName?: boolean
+  collegeDomain?: boolean
+  collegeLogoUrl?: boolean
   collegeCity?: boolean
   collegeCityOther?: boolean
   collegeState?: boolean
@@ -1001,6 +1065,8 @@ export type ProfileEducationSelectScalar = {
   fieldOfStudy?: boolean
   collegeName?: boolean
   universityName?: boolean
+  collegeDomain?: boolean
+  collegeLogoUrl?: boolean
   collegeCity?: boolean
   collegeCityOther?: boolean
   collegeState?: boolean
@@ -1014,7 +1080,7 @@ export type ProfileEducationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProfileEducationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "level" | "levelOther" | "degreeType" | "degreeTypeOther" | "fieldOfStudy" | "collegeName" | "universityName" | "collegeCity" | "collegeCityOther" | "collegeState" | "collegeStateOther" | "collegeCountry" | "collegeCountryOther" | "cgpa" | "passingYear" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["profileEducation"]>
+export type ProfileEducationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileId" | "level" | "levelOther" | "degreeType" | "degreeTypeOther" | "fieldOfStudy" | "collegeName" | "universityName" | "collegeDomain" | "collegeLogoUrl" | "collegeCity" | "collegeCityOther" | "collegeState" | "collegeStateOther" | "collegeCountry" | "collegeCountryOther" | "cgpa" | "passingYear" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["profileEducation"]>
 export type ProfileEducationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
 }
@@ -1040,6 +1106,8 @@ export type $ProfileEducationPayload<ExtArgs extends runtime.Types.Extensions.In
     fieldOfStudy: string | null
     collegeName: string | null
     universityName: string | null
+    collegeDomain: string | null
+    collegeLogoUrl: string | null
     collegeCity: string | null
     collegeCityOther: string | null
     collegeState: string | null
@@ -1484,6 +1552,8 @@ export interface ProfileEducationFieldRefs {
   readonly fieldOfStudy: Prisma.FieldRef<"ProfileEducation", 'String'>
   readonly collegeName: Prisma.FieldRef<"ProfileEducation", 'String'>
   readonly universityName: Prisma.FieldRef<"ProfileEducation", 'String'>
+  readonly collegeDomain: Prisma.FieldRef<"ProfileEducation", 'String'>
+  readonly collegeLogoUrl: Prisma.FieldRef<"ProfileEducation", 'String'>
   readonly collegeCity: Prisma.FieldRef<"ProfileEducation", 'String'>
   readonly collegeCityOther: Prisma.FieldRef<"ProfileEducation", 'String'>
   readonly collegeState: Prisma.FieldRef<"ProfileEducation", 'String'>

@@ -27,6 +27,7 @@ export default function CompanyAutocomplete({
   onChange,
   placeholder = 'Type to search your company',
   ariaLabel = 'Company name',
+  resultsLabel = 'Select a company',
   error = '',
   disabled = false,
 }) {
@@ -262,7 +263,7 @@ export default function CompanyAutocomplete({
         >
           <div className="flex items-center gap-2 border-b border-[#F0E8E0] px-3 py-2 text-[12px] text-[#6B5344]">
             <Search className="size-3.5" />
-            {loading ? 'Searching…' : 'Select a company'}
+            {loading ? 'Searching…' : resultsLabel}
           </div>
           <ul className="max-h-64 overflow-y-auto py-1">
             {results.map((row, index) => {

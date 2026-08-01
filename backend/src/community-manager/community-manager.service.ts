@@ -2194,6 +2194,8 @@ export class CommunityManagerService {
 							fieldOfStudy: e.fieldOfStudy,
 							collegeName: e.collegeName,
 							universityName: e.universityName,
+							collegeDomain: e.collegeDomain,
+							collegeLogoUrl: e.collegeLogoUrl,
 							collegeCity: e.collegeCity,
 							collegeCityOther: e.collegeCityOther,
 							collegeState: e.collegeState,
@@ -2287,6 +2289,9 @@ export class CommunityManagerService {
 				where: { id: profileId },
 				data: {
 					familyType: data.familyType ?? undefined,
+					livesWithParents: data.livesWithParents === undefined
+						? undefined
+						: data.livesWithParents,
 					fatherName: data.fatherName ?? undefined,
 					fatherOccupation: data.fatherOccupation ?? undefined,
 					fatherMobile: data.fatherMobile ?? undefined,

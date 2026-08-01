@@ -70,7 +70,25 @@ export function SignupStep5({
       >
         <div>
           <Label>Family Type</Label>
-          <ButtonGroup options={FAMILY_TYPE_OPTIONS} value={f.familyType} onChange={(v) => set('familyType', v)} />
+          <ButtonGroup
+            options={FAMILY_TYPE_OPTIONS}
+            value={f.familyType}
+            onChange={(v) => {
+              set('familyType', v);
+              // Nuclear defaults to living with parents; clear when switching away.
+              set('livesWithParents', v === 'Nuclear' ? true : null);
+            }}
+          />
+          {f.familyType === 'Nuclear' ? (
+            <div className="mt-4">
+              <Label>Living with family?</Label>
+              <ButtonGroup
+                options={['Yes', 'No']}
+                value={f.livesWithParents === false ? 'No' : 'Yes'}
+                onChange={(v) => set('livesWithParents', v === 'Yes')}
+              />
+            </div>
+          ) : null}
         </div>
       </SignupSectionCard>
 

@@ -413,13 +413,13 @@ export function SearchScreen() {
         const params = feedMode === 'For You'
           ? {
               mode: 'forYou',
-              sort: 'compatibility_desc',
+              sort: 'age_asc',
               page: 1,
               limit: 100,
             }
           : {
               mode: 'discover',
-              sort: 'compatibility_desc',
+              sort: 'age_asc',
               ageMin: appliedFilters.ageMin ? Number(appliedFilters.ageMin) : undefined,
               ageMax: appliedFilters.ageMax ? Number(appliedFilters.ageMax) : undefined,
               heightMin: appliedFilters.heightMin ? Number(appliedFilters.heightMin) : undefined,

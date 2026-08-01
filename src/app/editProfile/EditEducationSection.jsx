@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, Plus, Trash2 } from 'lucide-react';
-import { LocationSelect } from '../components/LocationSelect';
+import CompanyAutocomplete from '../components/CompanyAutocomplete';
 import {
   EducationPill,
+  INSTITUTION_WEBSITE_HINT,
   SearchableOptionList,
 } from '../auth/signup/SignupEducationFlow';
 import {
@@ -86,12 +87,8 @@ function EducationEntryForm({ edu, idx, educationsLength, setEdu, onRemove }) {
                   ...EMPTY_EDUCATION,
                   level: opt,
                   collegeName: edu.collegeName,
-                  collegeCity: edu.collegeCity,
-                  collegeCityOther: edu.collegeCityOther,
-                  collegeState: edu.collegeState,
-                  collegeStateOther: edu.collegeStateOther,
-                  collegeCountry: edu.collegeCountry,
-                  collegeCountryOther: edu.collegeCountryOther,
+                  collegeDomain: edu.collegeDomain,
+                  collegeLogoUrl: edu.collegeLogoUrl,
                 })}
               />
             ))}
@@ -180,26 +177,22 @@ function EducationEntryForm({ edu, idx, educationsLength, setEdu, onRemove }) {
         ) : null}
 
         {edu.level ? (
-          <>
-            <div>
-              <Label>College / Institute / University / Board</Label>
-              <input
-                type="text"
-                value={edu.collegeName || ''}
-                onChange={(e) => setEdu(idx, 'collegeName', e.target.value)}
-                placeholder={school ? 'e.g. Fergusson Junior College' : 'e.g. COEP / Pune University'}
-                className={inputCls}
-              />
-            </div>
-            <div>
-              <Label>{school ? 'School location' : 'College location'}</Label>
-              <LocationSelect
-                prefix="college"
-                values={edu}
-                onChange={(field, value) => setEdu(idx, field, value)}
-              />
-            </div>
-          </>
+          <div>
+            <Label>College / Institute / University / Board</Label>
+            <CompanyAutocomplete
+              value={edu.collegeName || ''}
+              domain={edu.collegeDomain || ''}
+              logoUrl={edu.collegeLogoUrl || ''}
+              placeholder={INSTITUTION_WEBSITE_HINT}
+              ariaLabel="College, institute, university, or board"
+              resultsLabel="Select an institution"
+              onChange={(name, meta) => setEdu(idx, {
+                collegeName: name,
+                collegeDomain: meta?.domain || '',
+                collegeLogoUrl: meta?.logoUrl || '',
+              })}
+            />
+          </div>
         ) : null}
       </div>
     </CollapsibleFormSection>
@@ -208,7 +201,7 @@ function EducationEntryForm({ edu, idx, educationsLength, setEdu, onRemove }) {
 
 /**
  * Edit Profile education — signup-style level / degree / specialization (or stream),
- * plus institution free-text and location. No year / CGPA / separate university.
+ * plus institution + Logo.dev logo. No location / year / CGPA.
  */
 export function EditEducationSection({ educations, setEducations }) {
   const setEdu = (i, keyOrPatch, value) => {

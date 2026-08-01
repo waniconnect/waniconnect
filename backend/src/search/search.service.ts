@@ -25,7 +25,6 @@ import {
 	parseCsvAllowed,
 	normalizeAllowedValue,
 } from './search.constants';
-import { computeCompatibilityOverall } from './compatibility.util';
 import { normalizeCandidateFullName } from '../interactions/interaction-identity.util';
 
 const EDUCATION_RANK: Record<string, number> = {
@@ -71,8 +70,8 @@ export class SearchService {
 		const viewerProfileId = viewerProfile?.id ?? null;
 		const blockedProfileIds = await this.getBlockedProfileIds(actor.userId);
 
-		// forYou without partner prefs still ranks opposite-gender profiles by
-		// compatibility (Home / Matches). Pref chips only tighten the pool.
+		// forYou without partner prefs still ranks opposite-gender profiles
+		// (Home / Matches). Pref chips only tighten the pool.
 		const effectiveQuery = forYou
 			? this.buildForYouSearchQuery(viewerProfile, query)
 			: query;
@@ -146,7 +145,6 @@ export class SearchService {
 				interestReceived: false,
 				denied: false,
 			};
-			const compatibility = computeCompatibilityOverall(viewerProfile, p);
 			const primaryPhotoUrl = p.photos.find((x) => x.isPrimary && x.url?.trim())?.url;
 			const fallbackPhotoUrl = p.photos.find((x) => x.url?.trim())?.url;
 			const ownerUser =
@@ -190,7 +188,6 @@ export class SearchService {
 					'',
 				photo: canViewPhoto ? primaryPhotoUrl || fallbackPhotoUrl || '' : '',
 				photoCount: p.photos.filter((x) => x.url?.trim()).length,
-				compatibility,
 				height: p.height || '',
 				gotra: p.gotra || '',
 				kuldevi: p.kuldevi || '',
@@ -228,7 +225,7 @@ export class SearchService {
 		if (forYou) {
 			mapped.sort((a, b) => this.sortForYouRows(a, b));
 		} else {
-			mapped.sort((a, b) => this.sortRows(a, b, effectiveQuery.sort || 'compatibility_desc'));
+			mapped.sort((a, b) => this.sortRows(a, b, effectiveQuery.sort || 'age_asc'));
 		}
 
 		const total = mapped.length;
@@ -444,7 +441,7 @@ export class SearchService {
 		return this.search(actor, {
 			...query,
 			mode: query.mode ?? 'forYou',
-			sort: query.sort ?? 'compatibility_desc',
+			sort: query.sort ?? 'age_asc',
 			limit: query.limit ?? 20,
 		});
 	}
@@ -477,7 +474,7 @@ export class SearchService {
 		return {
 			page: query.page,
 			limit: query.limit ?? 100,
-			sort: 'compatibility_desc',
+			sort: 'age_asc',
 			mode: 'forYou',
 			ageMin: viewer?.prefAgeMin ?? undefined,
 			ageMax: viewer?.prefAgeMax ?? undefined,
@@ -609,7 +606,6 @@ export class SearchService {
 
 	private sortForYouRows(
 		a: {
-			compatibility: number | null;
 			verified?: boolean;
 			interestReceived?: boolean;
 			interestSent?: boolean;
@@ -618,7 +614,6 @@ export class SearchService {
 			name: string;
 		},
 		b: {
-			compatibility: number | null;
 			verified?: boolean;
 			interestReceived?: boolean;
 			interestSent?: boolean;
@@ -633,14 +628,13 @@ export class SearchService {
 	}
 
 	private scoreForYou(row: {
-		compatibility: number | null;
 		verified?: boolean;
 		interestReceived?: boolean;
 		interestSent?: boolean;
 		shortlisted?: boolean;
 		lastSeenAt?: Date | string | null;
 	}): number {
-		let score = (Number(row.compatibility) || 0) * 3.2;
+		let score = 0;
 		if (row.verified) score += 45;
 		if (row.interestReceived && !row.interestSent) score += 90;
 		if (!row.interestSent) score += 18;
@@ -1035,15 +1029,11 @@ export class SearchService {
 	}
 
 	private sortRows(
-		a: { compatibility: number | null; age: number | null; name: string },
-		b: { compatibility: number | null; age: number | null; name: string },
+		a: { age: number | null; name: string },
+		b: { age: number | null; name: string },
 		sort: NonNullable<SearchQueryDto['sort']>,
 	): number {
 		switch (sort) {
-			case 'compatibility_desc':
-				return (b.compatibility ?? -1) - (a.compatibility ?? -1);
-			case 'compatibility_asc':
-				return (a.compatibility ?? 101) - (b.compatibility ?? 101);
 			case 'age_asc':
 				return (a.age ?? 999) - (b.age ?? 999);
 			case 'age_desc':

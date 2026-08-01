@@ -311,8 +311,6 @@ export const FAMILY_TYPE_OPTIONS = ['Nuclear', 'Joint', 'Extended'];
 export const SIBLING_TYPE_OPTIONS = ['Brother', 'Sister'];
 
 export const SEARCH_SORT_OPTIONS = [
-  { value: 'compatibility_desc', label: 'Compatibility', sub: 'High to Low' },
-  { value: 'compatibility_asc', label: 'Compatibility', sub: 'Low to High' },
   { value: 'age_asc', label: 'Age', sub: 'Youngest First' },
   { value: 'age_desc', label: 'Age', sub: 'Oldest First' },
   { value: 'name_asc', label: 'Name', sub: 'A to Z' },

@@ -22,7 +22,6 @@ type MatchItem = {
   occupation: string;
   companyName?: string;
   height?: string;
-  compatibility: number | null;
   photo: string;
   photoVisibility: string;
   lifestyle?: {
@@ -87,17 +86,10 @@ type ProfileVisitorItem = {
   showLastSeen?: boolean;
 };
 
-type CompatibilityHighlight = {
-  label: string;
-  value: string;
-  positive: boolean;
-};
-
 type SuggestionsBlock = {
   todayBestMatches: MatchItem[];
   newThisWeek: MatchItem[];
   mostActiveNearby: MatchItem[];
-  highlyCompatible: MatchItem[];
 };
 
 type ProfileAnalytics = {
@@ -109,7 +101,7 @@ type ProfileAnalytics = {
 };
 
 type MatchQuality = {
-  highlyCompatibleMatches: number;
+  verifiedMatches: number;
   qualityScore: number;
   summary: string;
 };
@@ -280,7 +272,6 @@ export class DashboardService {
         || m.gotra
         || m.motherTongue
         || '',
-      compatibility: m.compatibility,
       photo: m.photo,
       photoVisibility: m.photoVisibility || 'MATCHES',
       lifestyle: {
@@ -316,7 +307,6 @@ export class DashboardService {
 
     const recentMatches = suggestionMatches.slice(0, 3);
     const suggestions = this.buildDailySuggestions(suggestionMatches, viewerProfile);
-    const compatibilityInsights = this.buildCompatibilityInsights(viewerProfile, suggestionMatches[0] || null);
 
     const profileScore = this.computeProfileScore(viewerProfile);
     const completeness = this.computeCompleteness(viewerProfile);
@@ -336,11 +326,6 @@ export class DashboardService {
       profileAnalytics,
       matchQuality,
     });
-    const topCompatibilityToday = suggestionMatches
-      .slice()
-      .sort((a, b) => (b.compatibility ?? -1) - (a.compatibility ?? -1))
-      .slice(0, 3);
-
     return {
       role: actor.role,
       stats: {
@@ -355,14 +340,12 @@ export class DashboardService {
       recentMatches,
       suggestions,
       profileVisitors,
-      compatibilityInsights,
       profileAnalytics,
       matchQuality,
       statSignals,
       pendingActions,
       matchingGaps,
       creatorInvite,
-      topCompatibilityToday,
       interestRequests,
       acceptedRequests,
       shortlistedProfiles,
@@ -1451,74 +1434,18 @@ export class DashboardService {
     };
   }
 
-  private buildCompatibilityInsights(viewerProfile: ViewerProfile | null, topMatch: MatchItem | null): CompatibilityHighlight[] {
-    if (!viewerProfile || !topMatch) {
-      return [
-        { label: 'Lifestyle compatibility', value: 'Add lifestyle details to unlock', positive: false },
-        { label: 'Health insight', value: 'Add habits to improve matching accuracy', positive: false },
-      ];
-    }
-
-    const lifestyleSignals = [
-      { a: viewerProfile.diet, b: topMatch.lifestyle?.diet },
-      { a: viewerProfile.exercise, b: topMatch.lifestyle?.exercise },
-      { a: viewerProfile.smoking, b: topMatch.lifestyle?.smoking },
-      { a: viewerProfile.drinking, b: topMatch.lifestyle?.drinking },
-    ];
-
-    const comparableLifestyle = lifestyleSignals.filter((item) => item.a && item.b).length;
-    const matchingLifestyle = lifestyleSignals.filter(
-      (item) => item.a && item.b && String(item.a).toLowerCase() === String(item.b).toLowerCase(),
-    ).length;
-    const lifestylePercent = comparableLifestyle
-      ? Math.round((matchingLifestyle / comparableLifestyle) * 100)
-      : (topMatch.compatibility ?? 70);
-
-    const sharedInterests = Array.isArray(topMatch.hobbies)
-      ? topMatch.hobbies.filter((interest) => viewerProfile.hobbies.includes(interest)).length
-      : 0;
-
-    const similarFamilyPreference = Boolean(
-      viewerProfile.familyType &&
-      topMatch.familyType &&
-      viewerProfile.familyType.toLowerCase() === topMatch.familyType.toLowerCase(),
-    );
-
-    const kundaliScore =
-      viewerProfile.manglik && topMatch.manglik
-        ? viewerProfile.manglik.toLowerCase() === topMatch.manglik.toLowerCase()
-          ? 88
-          : 64
-        : Math.max(60, (topMatch.compatibility ?? 72) - 12);
-
-    return [
-      { label: 'Kundali score', value: `${kundaliScore}% signal alignment`, positive: kundaliScore >= 70 },
-      { label: 'Lifestyle compatibility', value: `${lifestylePercent}% lifestyle match`, positive: lifestylePercent >= 75 },
-      {
-        label: 'Health insight',
-        value: matchingLifestyle >= 2 ? 'Healthy habit alignment looks strong' : 'Lifestyle details differ in key areas',
-        positive: matchingLifestyle >= 2,
-      },
-      {
-        label: 'Shared interests',
-        value: sharedInterests > 0 ? `${sharedInterests} common interests found` : 'Discover more shared interests',
-        positive: sharedInterests > 0,
-      },
-      {
-        label: 'Family preference',
-        value: similarFamilyPreference ? 'Similar family preferences' : 'Different family preferences',
-        positive: similarFamilyPreference,
-      },
-    ];
-  }
-
   private buildDailySuggestions(matches: MatchItem[], viewerProfile: ViewerProfile | null): SuggestionsBlock {
     const thisWeekStart = this.getRollingWeekStart(7);
     const viewerCity = (viewerProfile?.currentCity || '').toLowerCase();
 
-    const todayBestMatches = [...matches]
-      .sort((a, b) => (b.compatibility ?? -1) - (a.compatibility ?? -1))
-      .slice(0, 1);
+    const byVerifiedThenRecent = (a: MatchItem, b: MatchItem) => {
+      if (Boolean(a.verified) !== Boolean(b.verified)) {
+        return a.verified ? -1 : 1;
+      }
+      return Date.parse(b.lastSeenAt || '0') - Date.parse(a.lastSeenAt || '0');
+    };
+
+    const todayBestMatches = [...matches].sort(byVerifiedThenRecent).slice(0, 1);
 
     const newThisWeek = matches
       .filter((item) => item.createdAt && Date.parse(item.createdAt) >= thisWeekStart.getTime())
@@ -1538,40 +1465,32 @@ export class DashboardService {
       .sort((a, b) => Date.parse(b.lastSeenAt || '0') - Date.parse(a.lastSeenAt || '0'))
       .slice(0, 3);
 
-    const highlyCompatible = matches
-      .filter((item) => (item.compatibility ?? 0) >= 85)
-      .sort((a, b) => (b.compatibility ?? -1) - (a.compatibility ?? -1))
-      .slice(0, 3);
-
     return {
       todayBestMatches,
       newThisWeek,
       mostActiveNearby,
-      highlyCompatible,
     };
   }
 
   private buildMatchQuality(matches: MatchItem[]): MatchQuality {
     if (matches.length === 0) {
       return {
-        highlyCompatibleMatches: 0,
+        verifiedMatches: 0,
         qualityScore: 0,
         summary: 'No matches available yet',
       };
     }
 
-    const highlyCompatibleMatches = matches.filter((item) => (item.compatibility ?? 0) >= 85).length;
-    const qualityBase = matches.slice(0, 10).filter((item) => item.compatibility != null);
-    const qualityScore = qualityBase.length
-      ? Math.round(
-          qualityBase.reduce((sum, item) => sum + (item.compatibility ?? 0), 0) / qualityBase.length,
-        )
-      : 0;
+    const verifiedMatches = matches.filter((item) => item.verified).length;
+    const qualityScore = Math.min(
+      100,
+      Math.round((verifiedMatches / Math.max(1, matches.length)) * 70 + Math.min(matches.length, 10) * 3),
+    );
 
     return {
-      highlyCompatibleMatches,
+      verifiedMatches,
       qualityScore,
-      summary: `You have ${highlyCompatibleMatches} highly compatible matches`,
+      summary: `You have ${matches.length} matches${verifiedMatches > 0 ? `, including ${verifiedMatches} verified` : ''}`,
     };
   }
 
@@ -1693,8 +1612,8 @@ export class DashboardService {
     };
 
     const totalTrend: StatSignalItem = {
-      trend: input.matchQuality.highlyCompatibleMatches > 0 ? 'up' : 'flat',
-      deltaLabel: `${input.matchQuality.highlyCompatibleMatches} high-quality`,
+      trend: input.matchQuality.verifiedMatches > 0 ? 'up' : 'flat',
+      deltaLabel: `${input.matchQuality.verifiedMatches} verified`,
       insight: `${input.profileCount} discoverable profiles in your pool`,
     };
 

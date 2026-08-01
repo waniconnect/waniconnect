@@ -106,12 +106,12 @@ describe('profileViewModel Phase 1 helpers', () => {
       expect(formatCompactPresenceLabel({
         lastSeenAt: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
       })).toBe('10m ago');
-      expect(formatCompactManagementLabel({ isSelf: true, label: 'Self-managed' })).toBe('Self');
-      expect(formatCompactManagementLabel({ isSelf: false, label: 'Managed by Parent' })).toBe('Parent manages');
+      expect(formatCompactManagementLabel({ isSelf: true, label: 'Self-managed' })).toBe('Managed by Self');
+      expect(formatCompactManagementLabel({ isSelf: false, label: 'Managed by Parent' })).toBe('Managed by Parent');
       expect(buildCompactTrustMetaLine({
         profileManagement: { isSelf: true, label: 'Self-managed' },
         managedByCommunity: 'Ladshakhiya Wani',
-      })).toBe('Self · Via Ladshakhiya Wani');
+      })).toBe('Managed by Self · Via Ladshakhiya Wani');
     });
   });
 

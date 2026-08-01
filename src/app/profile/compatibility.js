@@ -1,55 +1,14 @@
 /**
- * Match Compatibility engine (reciprocal, weighted, content-based).
+ * Preference-fit helpers for Profile View.
  *
- * Design follows the documented approach of large matrimony platforms
- * (BharatMatrimony's MIMA, Shaadi.com's Partner Preference engine) and the
- * reciprocal-recommender literature:
- *
- *   1. CONTENT-BASED SCORING — compare the two profiles attribute by attribute.
- *   2. RECIPROCITY (two-sided) — for anything that is directional (age with the
- *      usual convention, and stated partner expectations), we score BOTH
- *      "how well them fits me" and "how well me fits them", then combine with a
- *      HARMONIC MEAN so a lopsided match cannot score high. This is the standard
- *      aggregation used by reciprocal recommenders (Pizzato et al.).
- *   3. WEIGHTED IMPORTANCE — each dimension has a weight; the overall is a
- *      weighted average over only the dimensions we could actually evaluate.
- *   4. HONEST CONFIDENCE — dimensions missing on either side are excluded (N/A),
- *      never invented, and we expose how many factors were evaluated.
- *
- * NOTE: This is the deterministic content-based + reciprocal layer. A behavioural
- * collaborative-filtering layer (learning from interests/skips) can be layered on
- * top later using aggregate ProfileInteraction data; it is intentionally not
- * faked here.
+ * Builds Shaadi-style preference checklists (stated expectations + Profile Fit
+ * criteria), shared-commonality chips, and partner-fit detection.
+ * Kundali Milan lives in its own section.
  */
 import { PARTNER_EXPECTATION_CATEGORIES } from '../../config/constants';
 
 const norm = (v) => String(v ?? '').trim().toLowerCase();
 
-function clamp(n, min = 0, max = 100) {
-  return Math.max(min, Math.min(max, n));
-}
-
-/** Harmonic mean — penalises one-sided fits. Returns null if either side null. */
-function harmonic(a, b) {
-  if (a == null && b == null) return null;
-  if (a == null) return b;
-  if (b == null) return a;
-  if (a <= 0 || b <= 0) return 0;
-  return (2 * a * b) / (a + b);
-}
-
-function statusFromScore(score) {
-  if (score == null) return 'unknown';
-  if (score >= 80) return 'strong';
-  if (score >= 55) return 'moderate';
-  return 'low';
-}
-
-// ----- ordinal scales -----------------------------------------------------
-
-const SMOKING_RANK = { 'non-smoker': 0, 'occasionally': 1, 'regular smoker': 2 };
-const DRINKING_RANK = { 'non-drinker': 0, 'occasionally': 1, 'regular drinker': 2 };
-const EXERCISE_RANK = { 'never': 0, 'sometimes': 1, 'regularly': 2 };
 const EDUCATION_RANK = {
   '10th (ssc)': 1,
   '12th (hsc)': 2,
@@ -64,15 +23,6 @@ const EDUCATION_RANK = {
 };
 
 // Soft expectation tags are display-only — not scored against profiles.
-
-// ----- small helpers -------------------------------------------------------
-
-function ordinalScore(rankMap, a, b, stepPenalty) {
-  const ra = rankMap[norm(a)];
-  const rb = rankMap[norm(b)];
-  if (ra == null || rb == null) return null;
-  return clamp(100 - Math.abs(ra - rb) * stepPenalty);
-}
 
 function ageFromDob(dob) {
   if (!dob) return null;
@@ -99,179 +49,6 @@ function locationParts(profile) {
   };
 }
 
-// ----- dimension calculators (return { score, detail }) --------------------
-
-function lifestyleDimension(me, them) {
-  const subs = [];
-
-  const da = norm(me.diet);
-  const db = norm(them.diet);
-  if (da && db) {
-    let s;
-    if (da === db) s = 100;
-    else if ([da, db].includes('vegetarian') && [da, db].includes('non-veg')) s = 30;
-    else s = 70;
-    subs.push({ s, label: `Diet (${me.diet} vs ${them.diet})` });
-  }
-
-  const smoke = ordinalScore(SMOKING_RANK, me.smoking, them.smoking, 35);
-  if (smoke != null) subs.push({ s: smoke, label: `Smoking (${me.smoking} vs ${them.smoking})` });
-
-  const drink = ordinalScore(DRINKING_RANK, me.drinking, them.drinking, 35);
-  if (drink != null) subs.push({ s: drink, label: `Drinking (${me.drinking} vs ${them.drinking})` });
-
-  const ex = ordinalScore(EXERCISE_RANK, me.exercise, them.exercise, 25);
-  if (ex != null) subs.push({ s: ex, label: `Exercise (${me.exercise} vs ${them.exercise})` });
-
-  if (!subs.length) return { score: null, detail: 'Lifestyle details not filled on both profiles.' };
-  const score = Math.round(subs.reduce((a, x) => a + x.s, 0) / subs.length);
-  const weakest = subs.slice().sort((a, b) => a.s - b.s)[0];
-  const detail = score >= 80
-    ? 'Similar diet and daily habits.'
-    : score >= 55
-      ? `Mostly aligned; watch ${weakest.label}.`
-      : `Notable differences, mainly ${weakest.label}.`;
-  return { score, detail };
-}
-
-function locationDimension(me, them) {
-  const a = locationParts(me);
-  const b = locationParts(them);
-  if (!a.country || !b.country) return { score: null, detail: 'Location not filled on both profiles.' };
-  if (a.country !== b.country) return { score: 30, detail: 'Based in different countries.' };
-  if (a.state && b.state && a.state === b.state) {
-    if (a.city && b.city && a.city === b.city) return { score: 100, detail: 'Same city.' };
-    return { score: 75, detail: 'Same state, different city.' };
-  }
-  return { score: 55, detail: 'Same country, different state.' };
-}
-
-function educationDimension(me, them) {
-  const ra = highestEducationRank(me);
-  const rb = highestEducationRank(them);
-  if (ra == null || rb == null) return { score: null, detail: 'Education level not filled on both profiles.' };
-  const diff = Math.abs(ra - rb);
-  const score = clamp(100 - diff * 12, 30);
-  const detail = diff === 0
-    ? 'Similar education level.'
-    : diff <= 2 ? 'Comparable education levels.' : 'Noticeable gap in education level.';
-  return { score, detail };
-}
-
-/**
- * Age with reciprocal, gender-aware convention. When both genders are known and
- * the pair is opposite-sex, we apply the widely-used matrimony convention that a
- * modest groom-older gap is most acceptable, while scoring purely on magnitude
- * otherwise. Kept gentle so it is a nudge, not a hard rule.
- */
-function ageDimension(me, them) {
-  const aMe = ageFromDob(me.candidateDateOfBirth);
-  const aThem = ageFromDob(them.candidateDateOfBirth);
-  if (aMe == null || aThem == null) return { score: null, detail: 'Date of birth not available on both profiles.' };
-
-  const gap = Math.abs(aMe - aThem);
-  const gMe = norm(me.candidateGender);
-  const gThem = norm(them.candidateGender);
-  const opposite = (gMe === 'male' && gThem === 'female') || (gMe === 'female' && gThem === 'male');
-
-  let score;
-  if (opposite) {
-    const maleAge = gMe === 'male' ? aMe : aThem;
-    const femaleAge = gMe === 'female' ? aMe : aThem;
-    const d = maleAge - femaleAge; // + means groom older (conventionally preferred)
-    if (d >= 0 && d <= 5) score = 100;
-    else if (d > 5 && d <= 8) score = 80;
-    else if (d > 8 && d <= 11) score = 55;
-    else if (d > 11) score = 35;
-    else if (d >= -2) score = 80; // bride slightly older — widely accepted
-    else if (d >= -4) score = 60;
-    else score = 40;
-  } else {
-    if (gap <= 2) score = 100;
-    else if (gap <= 4) score = 85;
-    else if (gap <= 6) score = 70;
-    else if (gap <= 8) score = 55;
-    else if (gap <= 10) score = 40;
-    else score = 25;
-  }
-
-  const detail = gap <= 2 ? 'Very close in age.' : `About ${gap} year${gap === 1 ? '' : 's'} apart.`;
-  return { score, detail };
-}
-
-/**
- * Structured partner-fit (saved criteria vs their profile). Soft expectation chips are not scored.
- */
-function partnerFitDimension(me, them) {
-  const rows = buildProfileAlignmentRows(me, them);
-  const verifiable = rows.filter((r) => r.verifiable && r.status !== 'unknown');
-  if (!verifiable.length) {
-    return { score: null, detail: 'Set Profile Fit criteria (age, height, income…) to compare.' };
-  }
-  const matched = verifiable.filter((r) => r.status === 'match').length;
-  const score = Math.round((matched / verifiable.length) * 100);
-  return {
-    score,
-    detail: `${matched} of ${verifiable.length} Profile Fit criteria matched.`,
-  };
-}
-
-// ----- public API ----------------------------------------------------------
-
-const DIMENSIONS = [
-  { key: 'preferences', label: 'Profile Fit', weight: 24, calc: partnerFitDimension },
-  { key: 'lifestyle', label: 'Lifestyle & Habits', weight: 24, calc: lifestyleDimension },
-  { key: 'education', label: 'Education', weight: 19, calc: educationDimension },
-  { key: 'age', label: 'Age', weight: 18, calc: ageDimension },
-  { key: 'location', label: 'Location', weight: 15, calc: locationDimension },
-];
-
-export function computeCompatibility(me, them) {
-  const dimensions = DIMENSIONS.map((d) => {
-    const res = me && them ? d.calc(me, them) : { score: null, detail: 'Your profile is needed to compare.' };
-    return {
-      key: d.key,
-      label: d.label,
-      weight: d.weight,
-      score: res.score,
-      status: statusFromScore(res.score),
-      detail: res.detail,
-    };
-  });
-
-  const evaluated = dimensions.filter((d) => d.score != null);
-  const weightSum = evaluated.reduce((a, d) => a + d.weight, 0);
-  const overall = weightSum > 0
-    ? Math.round(evaluated.reduce((a, d) => a + d.score * d.weight, 0) / weightSum)
-    : null;
-
-  return {
-    overall,
-    evaluatedCount: evaluated.length,
-    totalCount: dimensions.length,
-    hasEnoughData: evaluated.length >= 3,
-    dimensions,
-  };
-}
-
-export function compatibilityBandLabel(overall) {
-  if (overall == null) return 'Not enough info';
-  if (overall >= 80) return 'Strong match';
-  if (overall >= 65) return 'Good match';
-  if (overall >= 50) return 'Fair match';
-  return 'Low match';
-}
-
-function displayLocation(profile) {
-  const parts = locationParts(profile);
-  const raw = [
-    profile?.currentCity === 'Other' ? profile?.currentCityOther : profile?.currentCity,
-    profile?.currentState === 'Other' ? profile?.currentStateOther : profile?.currentState,
-    profile?.currentCountry === 'Other' ? profile?.currentCountryOther : profile?.currentCountry,
-  ].map((v) => String(v ?? '').trim()).filter(Boolean);
-  return raw.join(', ') || null;
-}
-
 function displayMotherTongue(profile) {
   if (!profile) return null;
   return profile.motherTongue === 'Other'
@@ -292,11 +69,6 @@ function highestEducationLabel(profile) {
     }
   }
   return label;
-}
-
-function fitStatus(score) {
-  if (score == null) return 'unknown';
-  return score >= 55 ? 'match' : 'miss';
 }
 
 function heightToCm(value) {
@@ -480,14 +252,6 @@ function buildShaadiFitRows(prefsOwner, candidate) {
   }
 
   return rows;
-}
-
-/** @deprecated alias — UI now uses Shaadi single-value rows */
-function buildProfileAlignmentRows(me, them) {
-  // Prefer Shaadi: their prefs vs me. Fallback: my prefs vs them.
-  if (hasPartnerFitCriteria(them)) return buildShaadiFitRows(them, me);
-  if (hasPartnerFitCriteria(me)) return buildShaadiFitRows(me, them);
-  return [];
 }
 
 function buildOwnFitCriteriaRows(profile) {
@@ -725,11 +489,16 @@ export function buildCommonalities(me, them) {
     });
   }
 
-  const loc = locationDimension(me, them);
-  if (loc.score === 100) {
-    items.push({ id: 'common-city', text: loc.detail });
-  } else if (loc.score != null && loc.score >= 75) {
-    items.push({ id: 'common-state', text: loc.detail });
+  const a = locationParts(me);
+  const b = locationParts(them);
+  if (a.country && b.country && a.country === b.country) {
+    if (a.state && b.state && a.state === b.state) {
+      if (a.city && b.city && a.city === b.city) {
+        items.push({ id: 'common-city', text: 'Same city.' });
+      } else {
+        items.push({ id: 'common-state', text: 'Same state, different city.' });
+      }
+    }
   }
 
   return items;

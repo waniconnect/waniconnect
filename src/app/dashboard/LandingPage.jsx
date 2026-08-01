@@ -447,7 +447,7 @@ const faqs = [
     accent: brandMaroonLight,
     badge: null,
     q: 'How does the smart matching work?',
-    a: 'Our AI-powered engine analyses your preferences, values, education, family background, and lifestyle to compute a compatibility score with every profile — helping you find meaningful connections faster.',
+    a: 'We help you discover profiles using your partner preferences — age, location, education, family background, and lifestyle — so you can focus on people who already fit what you are looking for.',
   },
   {
     icon: ShieldCheck,
@@ -740,7 +740,7 @@ const platformFeatures = [
     icon: Sparkles,
     tag: 'Intelligence',
     title: 'Smart Matching',
-    desc: 'AI-powered compatibility scores based on your preferences, values, and lifestyle. Find matches that truly resonate.',
+    desc: 'Discover profiles that match your partner preferences — age, location, education, values, and lifestyle.',
     iconGradient: `linear-gradient(135deg, ${brandMaroon}, ${brandMaroonLight})`,
     featured: true,
   },

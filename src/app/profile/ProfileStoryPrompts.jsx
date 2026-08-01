@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { ProfilePreferenceMatchTeaser } from './ProfilePreferenceMatchSection';
 import { sectionDomId } from './profileViewLayout';
+import { PROFILE_SECTION_TITLE_CLASS, PROFILE_SECTION_CARD_CLASS, PROFILE_SHEET_SECTION_CLASS } from './profileTypography';
 
 function PromptCard({
   eyebrow,
@@ -14,25 +15,26 @@ function PromptCard({
   onJump,
   jumpLabel,
   id,
+  flush = false,
   'data-story-prompt': dataStoryPrompt,
 }) {
   return (
     <article
       id={id}
       data-story-prompt={dataStoryPrompt}
-      className="rounded-[28px] border border-[#E8DDD4] dark:border-[#3F3F3F] bg-[#FDF8F3] dark:bg-[#1A1A1A] p-5 sm:p-6 shadow-[0px_2px_16px_rgba(107,20,40,0.05)] scroll-mt-24"
+      className={flush ? PROFILE_SHEET_SECTION_CLASS : PROFILE_SECTION_CARD_CLASS}
     >
       {eyebrow ? (
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9CA3AF] mb-2">
+        <p className={`${PROFILE_SECTION_TITLE_CLASS} mb-3`}>
           {eyebrow}
         </p>
       ) : null}
       {lead ? (
-        <h3 className="text-[1.65rem] sm:text-[1.85rem] font-semibold leading-[1.15] tracking-tight text-foreground mb-3">
+        <h3 className={`${PROFILE_SECTION_TITLE_CLASS} mb-3`}>
           {lead}
         </h3>
       ) : null}
-      <div className="text-[1.15rem] sm:text-[1.25rem] leading-relaxed text-[#4A0D1C]/90 dark:text-foreground/90 font-medium">
+      <div className="text-[16px] leading-relaxed text-foreground font-medium">
         {children}
       </div>
       {onJump && jumpLabel ? (
@@ -58,35 +60,50 @@ export function ProfileAboutStoryPrompt({
   aboutText,
   emptyBio = 'No introduction has been added yet.',
   id,
+  flush = false,
 }) {
   const [expanded, setExpanded] = useState(false);
   const text = String(aboutText || '').trim();
   const hasBio = Boolean(text);
-  const needsClamp = hasBio && (text.length > 90 || text.includes('\n'));
+  const needsClamp = hasBio && (text.length > 140 || text.split(/\n/).length > 3);
+  const fadeFrom = flush
+    ? 'from-white via-white/85 dark:from-card dark:via-card/85'
+    : 'from-[#FDF8F3] via-[#FDF8F3]/85 dark:from-[#1A1A1A] dark:via-[#1A1A1A]/85';
 
   return (
     <PromptCard
       id={id}
+      flush={flush}
       data-story-prompt="about"
       eyebrow="About Me"
       lead={hasBio ? null : 'About me'}
     >
       {hasBio ? (
         <>
-          <p
-            className={`text-[1.15rem] sm:text-[1.25rem] font-semibold leading-snug tracking-tight text-foreground whitespace-pre-wrap ${
-              !expanded && needsClamp ? 'line-clamp-2' : ''
-            }`}
-          >
-            {text}
-          </p>
+          <div className="relative">
+            <p
+              className={`text-[16px] font-medium leading-snug text-foreground whitespace-pre-wrap ${
+                !expanded && needsClamp ? 'line-clamp-3' : ''
+              }`}
+            >
+              {text}
+            </p>
+            {!expanded && needsClamp ? (
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t ${fadeFrom} to-transparent`}
+              />
+            ) : null}
+          </div>
           {needsClamp ? (
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
-              className="mt-3 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-sm"
+              className={`relative z-[1] text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-sm ${
+                !expanded ? '-mt-1' : 'mt-3'
+              }`}
             >
-              {expanded ? 'Show less' : 'Read more ↓'}
+              {expanded ? 'Show less' : 'Read more'}
             </button>
           ) : null}
         </>
@@ -150,16 +167,18 @@ export function ProfileLookingForStoryPrompt({
 export function ProfileStoryPromptStack({
   aboutText,
   emptyBio,
+  flush = false,
 }) {
   return (
     <div
       data-profile-story-shell="prompts"
-      className="flex flex-col gap-3 sm:gap-4"
+      className={flush ? '' : 'flex flex-col gap-3 sm:gap-4'}
     >
       <ProfileAboutStoryPrompt
         id={sectionDomId('about')}
         aboutText={aboutText}
         emptyBio={emptyBio}
+        flush={flush}
       />
     </div>
   );

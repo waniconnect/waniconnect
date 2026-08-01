@@ -3,6 +3,8 @@ import { Briefcase, Building2, CalendarDays, ChevronUp, CircleDollarSign, Gradua
 import { formatFullLocation } from '../../config/constants';
 import { SIGNUP_EMPLOYMENT_TYPE } from '../../config/employmentOptions';
 import { formatPackageDisplay } from '../../config/currencyOptions';
+import { SingleLineFitText } from '../components/SingleLineFitText';
+import { PROFILE_SECTION_TITLE_CLASS, PROFILE_SECTION_CARD_CLASS, PROFILE_SHEET_SECTION_CLASS } from './profileTypography';
 import { sectionDomId } from './profileViewLayout';
 import { CandidateDetailsBody, hasCandidateDetails } from './ProfileCandidateDetailsCard';
 
@@ -21,17 +23,6 @@ function isUsableLogoUrl(url) {
   if (!raw) return false;
   if (/logo\.dev/i.test(raw)) return false;
   return true;
-}
-
-function educationLocation(edu) {
-  return formatFullLocation({
-    city: edu?.collegeCity,
-    cityOther: edu?.collegeCityOther,
-    state: edu?.collegeState,
-    stateOther: edu?.collegeStateOther,
-    country: edu?.collegeCountry,
-    countryOther: edu?.collegeCountryOther,
-  });
 }
 
 /** Compact work-type label for profile scan. */
@@ -201,15 +192,13 @@ function buildEducationItems(educations) {
       const institution = cleanText(edu?.collegeName)
         || cleanText(edu?.universityName)
         || null;
-      const location = educationLocation(edu);
-      // One quiet meta line: institution · location (like career address)
-      const meta = [institution, location].filter(Boolean).join(' · ') || null;
       return {
         key: edu?.id || `edu-${index}`,
         levelLabel: formatEducationLevelLabel(level),
         title,
         subtitle: degree && field ? field : null,
-        meta,
+        meta: institution,
+        logoUrl: isUsableLogoUrl(edu?.collegeLogoUrl) ? edu.collegeLogoUrl : null,
       };
     });
 }
@@ -252,17 +241,32 @@ function workTypeIcon(label) {
   return Briefcase;
 }
 
-function WorkRhythmChip({ icon: Icon, label }) {
-  if (!label) return null;
+/** Quiet job meta under title/company — not a floating chip row in the scroll flow. */
+function WorkRhythmMeta({ workTypeLabel, weeklyOffLabel }) {
+  if (!workTypeLabel && !weeklyOffLabel) return null;
+  const TypeIcon = workTypeIcon(workTypeLabel);
+
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E8DDD4] dark:border-[#E8D5A3]/35 bg-[#FDF8F3] dark:bg-[#2A2226] pl-2 pr-2.5 py-1 shadow-sm dark:shadow-none">
-      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#6B142812] dark:bg-[#E8D5A3]/20 text-[#6B1428] dark:text-[#E8D5A3]">
-        <Icon className="w-3 h-3" aria-hidden="true" strokeWidth={2.25} />
-      </span>
-      <span className="text-[13px] font-semibold text-[#4A3728] dark:text-[#F0E6D8] leading-none">
-        {label}
-      </span>
-    </span>
+    <p
+      className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-medium text-[#8B7355] dark:text-[#C4B5A0] leading-snug"
+      data-work-rhythm="chips"
+    >
+      {workTypeLabel ? (
+        <span className="inline-flex items-center gap-1 min-w-0">
+          <TypeIcon className="w-3 h-3 flex-shrink-0 opacity-80" aria-hidden="true" strokeWidth={2.25} />
+          <span className="truncate">{workTypeLabel}</span>
+        </span>
+      ) : null}
+      {workTypeLabel && weeklyOffLabel ? (
+        <span className="text-[#D4C4B0] dark:text-[#5A5048]" aria-hidden="true">·</span>
+      ) : null}
+      {weeklyOffLabel ? (
+        <span className="inline-flex items-center gap-1 min-w-0">
+          <CalendarDays className="w-3 h-3 flex-shrink-0 opacity-80" aria-hidden="true" strokeWidth={2.25} />
+          <span className="truncate">{weeklyOffLabel}</span>
+        </span>
+      ) : null}
+    </p>
   );
 }
 
@@ -277,17 +281,6 @@ function SectorEyebrow({ label }) {
       <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#6B1428] dark:text-[#E8D5A3] leading-none truncate">
         {text}
       </p>
-    </div>
-  );
-}
-
-function WorkRhythmChips({ workTypeLabel, weeklyOffLabel }) {
-  if (!workTypeLabel && !weeklyOffLabel) return null;
-  const TypeIcon = workTypeIcon(workTypeLabel);
-  return (
-    <div className="flex flex-wrap items-center gap-2 mt-1.5 mb-2" data-work-rhythm="chips">
-      <WorkRhythmChip icon={TypeIcon} label={workTypeLabel} />
-      <WorkRhythmChip icon={CalendarDays} label={weeklyOffLabel} />
     </div>
   );
 }
@@ -321,10 +314,10 @@ function LpaPill({ parts, className = '' }) {
 
 /**
  * Job / business row:
- * Title (+ LPA right) → Company → Address
+ * Title (+ LPA right) → Company → Address → work rhythm (type / weekly off)
  * No work-city location, no Current/Past status (elder-friendly scan).
  */
-function CareerRow({ item, isLast }) {
+function CareerRow({ item, isLast, workTypeLabel = null, weeklyOffLabel = null }) {
   const Icon = item.kind === 'business' ? Building2 : Briefcase;
 
   return (
@@ -354,7 +347,7 @@ function CareerRow({ item, isLast }) {
               {item.title}
             </p>
             {item.company ? (
-              <p className="text-[13px] font-medium text-[#4A0D1C]/80 dark:text-foreground/80 leading-snug mt-0.5">
+              <p className="text-[13px] font-bold text-[#6B5344] dark:text-[#F5EDE3] leading-snug mt-0.5">
                 {item.company}
               </p>
             ) : null}
@@ -363,6 +356,7 @@ function CareerRow({ item, isLast }) {
                 {item.address}
               </p>
             ) : null}
+            <WorkRhythmMeta workTypeLabel={workTypeLabel} weeklyOffLabel={weeklyOffLabel} />
           </div>
           <LpaPill parts={item.packageParts} className="flex-shrink-0" />
         </div>
@@ -392,7 +386,7 @@ function IncomeSourceRow({ item, isLast }) {
               {item.title}
             </p>
             {item.description ? (
-              <p className="text-[13px] font-medium text-[#4A0D1C]/80 dark:text-foreground/80 leading-snug mt-0.5">
+              <p className="text-[13px] font-bold text-[#6B5344] dark:text-[#F5EDE3] leading-snug mt-0.5">
                 {item.description}
               </p>
             ) : null}
@@ -406,9 +400,7 @@ function IncomeSourceRow({ item, isLast }) {
 
 /**
  * Education entry — same scaffold as Career:
- *   Level eyebrow full-bleed (aligned with sector)
- *   Then icon row: Degree → specialization → institution · location
- * Quieter type so location doesn’t overcrowding the card.
+ *   Level eyebrow, then logo/icon + degree → specialization → institution
  */
 function EducationEntry({ item, isLast }) {
   return (
@@ -420,9 +412,19 @@ function EducationEntry({ item, isLast }) {
       ) : null}
       <div className="flex gap-3 min-w-0">
         <div className="flex flex-col items-center flex-shrink-0">
-          <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3] border border-[#E8DDD4] dark:border-border">
-            <GraduationCap className="w-4 h-4" aria-hidden="true" />
-          </span>
+          {item.logoUrl ? (
+            <img
+              src={item.logoUrl}
+              alt=""
+              width={36}
+              height={36}
+              className="mt-0.5 h-9 w-9 rounded-lg object-contain bg-white border border-[#E8DDD4] dark:border-border"
+            />
+          ) : (
+            <span className="mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3] border border-[#E8DDD4] dark:border-border">
+              <GraduationCap className="w-4 h-4" aria-hidden="true" />
+            </span>
+          )}
           {!isLast ? (
             <span className="w-px flex-1 min-h-[0.75rem] bg-[#E8DDD4] dark:bg-elevated mt-1" aria-hidden="true" />
           ) : null}
@@ -432,7 +434,7 @@ function EducationEntry({ item, isLast }) {
             {item.title}
           </p>
           {item.subtitle ? (
-            <p className="text-[13px] font-medium text-[#4A0D1C]/80 dark:text-foreground/80 leading-snug mt-0.5">
+            <p className="text-[13px] font-bold text-[#6B5344] dark:text-[#F5EDE3] leading-snug mt-0.5">
               {item.subtitle}
             </p>
           ) : null}
@@ -484,7 +486,7 @@ function EmploymentStatusBlock({ profile }) {
 }
 
 /**
- * Inline About {firstName} card for Profile View.
+ * Inline Know {firstName} card for Profile View.
  *
  * Hierarchy:
  *   Candidate: Birth → Personal (gotra, height, diet…)
@@ -499,11 +501,12 @@ export function ProfileCareerEducationCard({
   onAddIncome = null,
   onOpenAstro = null,
   showAstroLink = false,
+  flush = false,
 }) {
   const firstName = cleanText(profile?.candidateFirstName)
     || cleanText(String(profile?.candidateFullName || '').split(/\s+/)[0])
     || null;
-  const cardTitle = firstName ? `About ${firstName}` : 'About';
+  const cardTitle = firstName ? `Know ${firstName}` : 'Know more';
   const careerItems = useMemo(
     () => buildCareerItems(profile?.employments, profile?.businesses, profile),
     [profile],
@@ -582,11 +585,15 @@ export function ProfileCareerEducationCard({
       data-profile-section="career"
       data-profile-story-shell="about-career"
       data-story-prompt="candidate-details"
-      className={`rounded-[28px] border border-[#E8DDD4] dark:border-[#3F3F3F] bg-[#FDF8F3] dark:bg-[#1A1A1A] p-5 sm:p-6 shadow-[0px_2px_16px_rgba(107,20,40,0.05)] ${className}`.trim()}
+      className={`${flush ? PROFILE_SHEET_SECTION_CLASS : PROFILE_SECTION_CARD_CLASS} ${className}`.trim()}
     >
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9CA3AF] mb-2">
+      <SingleLineFitText
+        as="p"
+        className={`${PROFILE_SECTION_TITLE_CLASS} mb-3`}
+        minFontPx={14}
+      >
         {cardTitle}
-      </p>
+      </SingleLineFitText>
 
       {showCandidate ? (
         <CandidateDetailsBody
@@ -606,17 +613,15 @@ export function ProfileCareerEducationCard({
       {primaryCareer.length > 0 ? (
         <div className={careerStartsWithDivider || showStatusBlock ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-3'}>
           <SectorEyebrow label={sectorHeader || 'Career'} />
-          {(workTypeLabel || weeklyOffLabel) ? (
-            <WorkRhythmChips workTypeLabel={workTypeLabel} weeklyOffLabel={weeklyOffLabel} />
-          ) : (
-            <div className="mb-2" />
-          )}
+          <div className="mb-2" />
           <ul className="list-none m-0 p-0">
             {primaryCareer.map((item) => (
               <CareerRow
                 key={item.key}
                 item={item}
                 isLast
+                workTypeLabel={workTypeLabel}
+                weeklyOffLabel={weeklyOffLabel}
               />
             ))}
           </ul>

@@ -1,8 +1,10 @@
 import { BadgeCheck, MapPin, ShieldAlert } from 'lucide-react';
+import { SingleLineFitText } from '../components/SingleLineFitText';
 import {
   buildCompactTrustMetaLine,
   formatCompactPresenceLabel,
 } from './profileViewModel';
+import { PROFILE_SECTION_TITLE_CLASS } from './profileTypography';
 
 function PresenceChip({ children, className = '', ariaLabel }) {
   return (
@@ -29,7 +31,7 @@ function StatAction({ onClick, ariaLabel, className = '', children }) {
 }
 
 /**
- * Compact PWA identity block: name + age + verification, match %, presence, work.
+ * Compact PWA identity block: name + age + verification, presence, work.
  */
 export function ProfileCompactIdentityHeader({
   fullName,
@@ -38,16 +40,13 @@ export function ProfileCompactIdentityHeader({
   companyName = null,
   companyLogoUrl = null,
   workLocation = null,
-  compatibilityPercent = null,
   verified = false,
-  showCompatibility = false,
   online = false,
   lastSeenAt = null,
   showPresence = false,
   profileManagement = null,
   managedByCommunity = null,
   trustMetaTitle = null,
-  onCompatibilityClick,
   onVerificationClick,
 }) {
   const presenceText = formatCompactPresenceLabel({ online, lastSeenAt });
@@ -60,8 +59,12 @@ export function ProfileCompactIdentityHeader({
 
   return (
     <div className="flex flex-col gap-2.5" data-profile-story-shell="identity-header">
-      <div className="flex items-center gap-2 min-w-0">
-        <h2 className="text-[1.65rem] font-bold text-foreground leading-tight truncate min-w-0">
+      <div className="flex items-center gap-2 min-w-0 w-full">
+        <SingleLineFitText
+          as="h2"
+          className={`flex-1 ${PROFILE_SECTION_TITLE_CLASS}`}
+          minFontPx={14}
+        >
           {fullName}
           {age != null ? (
             <>
@@ -69,7 +72,7 @@ export function ProfileCompactIdentityHeader({
               <span className="tabular-nums">{age}</span>
             </>
           ) : null}
-        </h2>
+        </SingleLineFitText>
         <StatAction
           onClick={onVerificationClick}
           ariaLabel={verified ? 'Verified. View details' : 'Not verified. View details'}
@@ -91,36 +94,34 @@ export function ProfileCompactIdentityHeader({
         </StatAction>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 min-h-[36px]">
-        {showCompatibility && typeof compatibilityPercent === 'number' ? (
-          <StatAction
-            onClick={onCompatibilityClick}
-            ariaLabel={`${Math.round(compatibilityPercent)} percent compatible. View details`}
-            className="text-[#C4A052] dark:text-[#D4B062]"
-          >
-            <span className="text-[1.2rem] font-bold tabular-nums tracking-tight">
-              {Math.round(compatibilityPercent)}% Compatible
-            </span>
-          </StatAction>
-        ) : null}
-
-        {showPresence ? (
-          <PresenceChip
-            className={
-              online
-                ? 'bg-[#22C55E14] text-[#166534] dark:bg-[#163227] dark:text-[#86EFAC] border border-[#22C55E]/25'
-                : 'bg-[#F7EFE6] text-[#6B7280] dark:bg-elevated dark:text-muted-foreground border border-[#E8DDD4] dark:border-border'
-            }
-            ariaLabel={online ? 'Active now' : `Last active ${presenceText}`}
-          >
+      {trustMeta || showPresence ? (
+        <div className="flex flex-wrap items-center gap-2 min-h-[36px]">
+          {trustMeta ? (
             <span
-              className={`w-2 h-2 rounded-full flex-shrink-0 ${online ? 'bg-[#22C55E]' : 'bg-[#9CA3AF]'}`}
-              aria-hidden="true"
-            />
-            {presenceText}
-          </PresenceChip>
-        ) : null}
-      </div>
+              className="inline-flex w-fit items-center rounded-full border border-[#E8DDD4] dark:border-border bg-[#F7EFE6] dark:bg-elevated px-3 py-1.5 text-sm font-medium text-[#374151] dark:text-foreground leading-none"
+              title={trustMetaTitle || trustMeta}
+            >
+              {trustMeta}
+            </span>
+          ) : null}
+          {showPresence ? (
+            <PresenceChip
+              className={
+                online
+                  ? 'bg-[#22C55E14] text-[#166534] dark:bg-[#163227] dark:text-[#86EFAC] border border-[#22C55E]/25'
+                  : 'bg-[#F7EFE6] text-[#6B7280] dark:bg-elevated dark:text-muted-foreground border border-[#E8DDD4] dark:border-border'
+              }
+              ariaLabel={online ? 'Active now' : `Last active ${presenceText}`}
+            >
+              <span
+                className={`w-2 h-2 rounded-full flex-shrink-0 ${online ? 'bg-[#22C55E]' : 'bg-[#9CA3AF]'}`}
+                aria-hidden="true"
+              />
+              {presenceText}
+            </PresenceChip>
+          ) : null}
+        </div>
+      ) : null}
 
       {occupationTitle || companyName ? (
         <p className="text-[16px] font-medium text-foreground leading-snug flex items-center gap-2 min-w-0">
@@ -133,25 +134,27 @@ export function ProfileCompactIdentityHeader({
               className="h-[22px] w-[22px] flex-shrink-0 rounded object-contain bg-white border border-[#E8DDD4] dark:border-border"
             />
           ) : null}
-          <span className="truncate min-w-0">
+          <SingleLineFitText
+            as="span"
+            className="min-w-0 flex-1 text-[16px] font-medium leading-snug"
+            minFontPx={11}
+          >
             {[occupationTitle, companyName].filter(Boolean).join(' · ')}
-          </span>
+          </SingleLineFitText>
         </p>
       ) : null}
 
       {workLocation ? (
-        <p className="text-[15px] text-[#4B5563] dark:text-muted-foreground leading-snug flex items-start gap-1.5">
-          <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
-          <span>{workLocation}</span>
-        </p>
-      ) : null}
-
-      {trustMeta ? (
-        <p
-          className="text-xs text-[#9CA3AF] leading-relaxed"
-          title={trustMetaTitle || trustMeta}
-        >
-          {trustMeta}
+        <p className="text-[15px] text-[#4B5563] dark:text-muted-foreground leading-snug flex items-center gap-1.5 min-w-0">
+          <MapPin className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+          <SingleLineFitText
+            as="span"
+            className="min-w-0 flex-1 text-[15px] leading-snug"
+            minFontPx={10}
+            title={workLocation}
+          >
+            {workLocation}
+          </SingleLineFitText>
         </p>
       ) : null}
     </div>

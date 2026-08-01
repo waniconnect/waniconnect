@@ -134,6 +134,7 @@ export type ProfileMinAggregateOutputType = {
   expectedYear: string | null
   notWorkingReason: string | null
   familyType: string | null
+  livesWithParents: boolean | null
   fatherName: string | null
   fatherOccupation: string | null
   fatherMobile: string | null
@@ -259,6 +260,7 @@ export type ProfileMaxAggregateOutputType = {
   expectedYear: string | null
   notWorkingReason: string | null
   familyType: string | null
+  livesWithParents: boolean | null
   fatherName: string | null
   fatherOccupation: string | null
   fatherMobile: string | null
@@ -396,6 +398,7 @@ export type ProfileCountAggregateOutputType = {
   expectedYear: number
   notWorkingReason: number
   familyType: number
+  livesWithParents: number
   fatherName: number
   fatherOccupation: number
   fatherMobile: number
@@ -547,6 +550,7 @@ export type ProfileMinAggregateInputType = {
   expectedYear?: true
   notWorkingReason?: true
   familyType?: true
+  livesWithParents?: true
   fatherName?: true
   fatherOccupation?: true
   fatherMobile?: true
@@ -672,6 +676,7 @@ export type ProfileMaxAggregateInputType = {
   expectedYear?: true
   notWorkingReason?: true
   familyType?: true
+  livesWithParents?: true
   fatherName?: true
   fatherOccupation?: true
   fatherMobile?: true
@@ -809,6 +814,7 @@ export type ProfileCountAggregateInputType = {
   expectedYear?: true
   notWorkingReason?: true
   familyType?: true
+  livesWithParents?: true
   fatherName?: true
   fatherOccupation?: true
   fatherMobile?: true
@@ -1033,6 +1039,7 @@ export type ProfileGroupByOutputType = {
   expectedYear: string | null
   notWorkingReason: string | null
   familyType: string | null
+  livesWithParents: boolean | null
   fatherName: string | null
   fatherOccupation: string | null
   fatherMobile: string | null
@@ -1193,6 +1200,7 @@ export type ProfileWhereInput = {
   expectedYear?: Prisma.StringNullableFilter<"Profile"> | string | null
   notWorkingReason?: Prisma.StringNullableFilter<"Profile"> | string | null
   familyType?: Prisma.StringNullableFilter<"Profile"> | string | null
+  livesWithParents?: Prisma.BoolNullableFilter<"Profile"> | boolean | null
   fatherName?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -1359,6 +1367,7 @@ export type ProfileOrderByWithRelationInput = {
   expectedYear?: Prisma.SortOrderInput | Prisma.SortOrder
   notWorkingReason?: Prisma.SortOrderInput | Prisma.SortOrder
   familyType?: Prisma.SortOrderInput | Prisma.SortOrder
+  livesWithParents?: Prisma.SortOrderInput | Prisma.SortOrder
   fatherName?: Prisma.SortOrderInput | Prisma.SortOrder
   fatherOccupation?: Prisma.SortOrderInput | Prisma.SortOrder
   fatherMobile?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -1528,6 +1537,7 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   expectedYear?: Prisma.StringNullableFilter<"Profile"> | string | null
   notWorkingReason?: Prisma.StringNullableFilter<"Profile"> | string | null
   familyType?: Prisma.StringNullableFilter<"Profile"> | string | null
+  livesWithParents?: Prisma.BoolNullableFilter<"Profile"> | boolean | null
   fatherName?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -1694,6 +1704,7 @@ export type ProfileOrderByWithAggregationInput = {
   expectedYear?: Prisma.SortOrderInput | Prisma.SortOrder
   notWorkingReason?: Prisma.SortOrderInput | Prisma.SortOrder
   familyType?: Prisma.SortOrderInput | Prisma.SortOrder
+  livesWithParents?: Prisma.SortOrderInput | Prisma.SortOrder
   fatherName?: Prisma.SortOrderInput | Prisma.SortOrder
   fatherOccupation?: Prisma.SortOrderInput | Prisma.SortOrder
   fatherMobile?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -1839,6 +1850,7 @@ export type ProfileScalarWhereWithAggregatesInput = {
   expectedYear?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   notWorkingReason?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   familyType?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
+  livesWithParents?: Prisma.BoolNullableWithAggregatesFilter<"Profile"> | boolean | null
   fatherName?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   fatherOccupation?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   fatherMobile?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
@@ -1974,6 +1986,7 @@ export type ProfileCreateInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -2140,6 +2153,7 @@ export type ProfileUncheckedCreateInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -2302,6 +2316,7 @@ export type ProfileUpdateInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2468,6 +2483,7 @@ export type ProfileUncheckedUpdateInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2632,6 +2648,7 @@ export type ProfileCreateManyInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -2767,6 +2784,7 @@ export type ProfileUpdateManyMutationInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2904,6 +2922,7 @@ export type ProfileUncheckedUpdateManyInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3064,6 +3083,7 @@ export type ProfileCountOrderByAggregateInput = {
   expectedYear?: Prisma.SortOrder
   notWorkingReason?: Prisma.SortOrder
   familyType?: Prisma.SortOrder
+  livesWithParents?: Prisma.SortOrder
   fatherName?: Prisma.SortOrder
   fatherOccupation?: Prisma.SortOrder
   fatherMobile?: Prisma.SortOrder
@@ -3201,6 +3221,7 @@ export type ProfileMaxOrderByAggregateInput = {
   expectedYear?: Prisma.SortOrder
   notWorkingReason?: Prisma.SortOrder
   familyType?: Prisma.SortOrder
+  livesWithParents?: Prisma.SortOrder
   fatherName?: Prisma.SortOrder
   fatherOccupation?: Prisma.SortOrder
   fatherMobile?: Prisma.SortOrder
@@ -3326,6 +3347,7 @@ export type ProfileMinOrderByAggregateInput = {
   expectedYear?: Prisma.SortOrder
   notWorkingReason?: Prisma.SortOrder
   familyType?: Prisma.SortOrder
+  livesWithParents?: Prisma.SortOrder
   fatherName?: Prisma.SortOrder
   fatherOccupation?: Prisma.SortOrder
   fatherMobile?: Prisma.SortOrder
@@ -3592,6 +3614,10 @@ export type ProfileUpdateprefLocationsInput = {
 export type ProfileUpdateleaveDaysCustomInput = {
   set?: string[]
   push?: string | string[]
+}
+
+export type NullableBoolFieldUpdateOperationsInput = {
+  set?: boolean | null
 }
 
 export type EnumProfileVerificationStatusFieldUpdateOperationsInput = {
@@ -4074,6 +4100,7 @@ export type ProfileCreateWithoutCreatedByUserInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -4238,6 +4265,7 @@ export type ProfileUncheckedCreateWithoutCreatedByUserInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -4410,6 +4438,7 @@ export type ProfileCreateWithoutCandidateUserInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -4574,6 +4603,7 @@ export type ProfileUncheckedCreateWithoutCandidateUserInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -4762,6 +4792,7 @@ export type ProfileScalarWhereInput = {
   expectedYear?: Prisma.StringNullableFilter<"Profile"> | string | null
   notWorkingReason?: Prisma.StringNullableFilter<"Profile"> | string | null
   familyType?: Prisma.StringNullableFilter<"Profile"> | string | null
+  livesWithParents?: Prisma.BoolNullableFilter<"Profile"> | boolean | null
   fatherName?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherOccupation?: Prisma.StringNullableFilter<"Profile"> | string | null
   fatherMobile?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -4908,6 +4939,7 @@ export type ProfileUpdateWithoutCandidateUserInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5072,6 +5104,7 @@ export type ProfileUncheckedUpdateWithoutCandidateUserInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5234,6 +5267,7 @@ export type ProfileCreateWithoutBiodataImportsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -5399,6 +5433,7 @@ export type ProfileUncheckedCreateWithoutBiodataImportsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -5576,6 +5611,7 @@ export type ProfileUpdateWithoutBiodataImportsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5741,6 +5777,7 @@ export type ProfileUncheckedUpdateWithoutBiodataImportsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5902,6 +5939,7 @@ export type ProfileCreateWithoutVerificationDocumentsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -6067,6 +6105,7 @@ export type ProfileUncheckedCreateWithoutVerificationDocumentsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -6244,6 +6283,7 @@ export type ProfileUpdateWithoutVerificationDocumentsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6409,6 +6449,7 @@ export type ProfileUncheckedUpdateWithoutVerificationDocumentsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6570,6 +6611,7 @@ export type ProfileCreateWithoutProfileVisitsReceivedInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -6735,6 +6777,7 @@ export type ProfileUncheckedCreateWithoutProfileVisitsReceivedInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -6912,6 +6955,7 @@ export type ProfileUpdateWithoutProfileVisitsReceivedInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7077,6 +7121,7 @@ export type ProfileUncheckedUpdateWithoutProfileVisitsReceivedInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7238,6 +7283,7 @@ export type ProfileCreateWithoutPhotosInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -7403,6 +7449,7 @@ export type ProfileUncheckedCreateWithoutPhotosInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -7580,6 +7627,7 @@ export type ProfileUpdateWithoutPhotosInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7745,6 +7793,7 @@ export type ProfileUncheckedUpdateWithoutPhotosInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7906,6 +7955,7 @@ export type ProfileCreateWithoutEducationsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -8071,6 +8121,7 @@ export type ProfileUncheckedCreateWithoutEducationsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -8248,6 +8299,7 @@ export type ProfileUpdateWithoutEducationsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8413,6 +8465,7 @@ export type ProfileUncheckedUpdateWithoutEducationsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8574,6 +8627,7 @@ export type ProfileCreateWithoutEmploymentsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -8739,6 +8793,7 @@ export type ProfileUncheckedCreateWithoutEmploymentsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -8916,6 +8971,7 @@ export type ProfileUpdateWithoutEmploymentsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9081,6 +9137,7 @@ export type ProfileUncheckedUpdateWithoutEmploymentsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9242,6 +9299,7 @@ export type ProfileCreateWithoutBusinessesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -9407,6 +9465,7 @@ export type ProfileUncheckedCreateWithoutBusinessesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -9584,6 +9643,7 @@ export type ProfileUpdateWithoutBusinessesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9749,6 +9809,7 @@ export type ProfileUncheckedUpdateWithoutBusinessesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9910,6 +9971,7 @@ export type ProfileCreateWithoutIncomeSourcesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -10075,6 +10137,7 @@ export type ProfileUncheckedCreateWithoutIncomeSourcesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -10252,6 +10315,7 @@ export type ProfileUpdateWithoutIncomeSourcesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10417,6 +10481,7 @@ export type ProfileUncheckedUpdateWithoutIncomeSourcesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10578,6 +10643,7 @@ export type ProfileCreateWithoutSiblingsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -10743,6 +10809,7 @@ export type ProfileUncheckedCreateWithoutSiblingsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -10920,6 +10987,7 @@ export type ProfileUpdateWithoutSiblingsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11085,6 +11153,7 @@ export type ProfileUncheckedUpdateWithoutSiblingsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11246,6 +11315,7 @@ export type ProfileCreateWithoutRelativesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -11411,6 +11481,7 @@ export type ProfileUncheckedCreateWithoutRelativesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -11588,6 +11659,7 @@ export type ProfileUpdateWithoutRelativesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11753,6 +11825,7 @@ export type ProfileUncheckedUpdateWithoutRelativesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11914,6 +11987,7 @@ export type ProfileCreateWithoutAddressesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -12079,6 +12153,7 @@ export type ProfileUncheckedCreateWithoutAddressesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -12256,6 +12331,7 @@ export type ProfileUpdateWithoutAddressesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12421,6 +12497,7 @@ export type ProfileUncheckedUpdateWithoutAddressesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12582,6 +12659,7 @@ export type ProfileCreateWithoutInviteInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -12747,6 +12825,7 @@ export type ProfileUncheckedCreateWithoutInviteInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -12924,6 +13003,7 @@ export type ProfileUpdateWithoutInviteInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13089,6 +13169,7 @@ export type ProfileUncheckedUpdateWithoutInviteInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13250,6 +13331,7 @@ export type ProfileCreateWithoutInteractionsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -13415,6 +13497,7 @@ export type ProfileUncheckedCreateWithoutInteractionsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -13592,6 +13675,7 @@ export type ProfileUpdateWithoutInteractionsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13757,6 +13841,7 @@ export type ProfileUncheckedUpdateWithoutInteractionsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13918,6 +14003,7 @@ export type ProfileCreateWithoutMatchesAsLowInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -14083,6 +14169,7 @@ export type ProfileUncheckedCreateWithoutMatchesAsLowInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -14249,6 +14336,7 @@ export type ProfileCreateWithoutMatchesAsHighInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -14414,6 +14502,7 @@ export type ProfileUncheckedCreateWithoutMatchesAsHighInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -14591,6 +14680,7 @@ export type ProfileUpdateWithoutMatchesAsLowInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14756,6 +14846,7 @@ export type ProfileUncheckedUpdateWithoutMatchesAsLowInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14928,6 +15019,7 @@ export type ProfileUpdateWithoutMatchesAsHighInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15093,6 +15185,7 @@ export type ProfileUncheckedUpdateWithoutMatchesAsHighInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15254,6 +15347,7 @@ export type ProfileCreateWithoutActorNotificationsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -15419,6 +15513,7 @@ export type ProfileUncheckedCreateWithoutActorNotificationsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -15585,6 +15680,7 @@ export type ProfileCreateWithoutTargetNotificationsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -15750,6 +15846,7 @@ export type ProfileUncheckedCreateWithoutTargetNotificationsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -15927,6 +16024,7 @@ export type ProfileUpdateWithoutActorNotificationsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16092,6 +16190,7 @@ export type ProfileUncheckedUpdateWithoutActorNotificationsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16264,6 +16363,7 @@ export type ProfileUpdateWithoutTargetNotificationsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16429,6 +16529,7 @@ export type ProfileUncheckedUpdateWithoutTargetNotificationsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16590,6 +16691,7 @@ export type ProfileCreateWithoutReportedByInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -16755,6 +16857,7 @@ export type ProfileUncheckedCreateWithoutReportedByInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -16932,6 +17035,7 @@ export type ProfileUpdateWithoutReportedByInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17097,6 +17201,7 @@ export type ProfileUncheckedUpdateWithoutReportedByInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17258,6 +17363,7 @@ export type ProfileCreateWithoutBlockedByInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -17423,6 +17529,7 @@ export type ProfileUncheckedCreateWithoutBlockedByInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -17600,6 +17707,7 @@ export type ProfileUpdateWithoutBlockedByInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17765,6 +17873,7 @@ export type ProfileUncheckedUpdateWithoutBlockedByInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17926,6 +18035,7 @@ export type ProfileCreateWithoutKundaliProfileDataInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -18091,6 +18201,7 @@ export type ProfileUncheckedCreateWithoutKundaliProfileDataInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -18268,6 +18379,7 @@ export type ProfileUpdateWithoutKundaliProfileDataInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18433,6 +18545,7 @@ export type ProfileUncheckedUpdateWithoutKundaliProfileDataInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18594,6 +18707,7 @@ export type ProfileCreateWithoutKundaliBoyMatchesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -18759,6 +18873,7 @@ export type ProfileUncheckedCreateWithoutKundaliBoyMatchesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -18925,6 +19040,7 @@ export type ProfileCreateWithoutKundaliGirlMatchesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -19090,6 +19206,7 @@ export type ProfileUncheckedCreateWithoutKundaliGirlMatchesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -19267,6 +19384,7 @@ export type ProfileUpdateWithoutKundaliBoyMatchesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19432,6 +19550,7 @@ export type ProfileUncheckedUpdateWithoutKundaliBoyMatchesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19604,6 +19723,7 @@ export type ProfileUpdateWithoutKundaliGirlMatchesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19769,6 +19889,7 @@ export type ProfileUncheckedUpdateWithoutKundaliGirlMatchesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19930,6 +20051,7 @@ export type ProfileCreateWithoutAdoptRequestsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -20095,6 +20217,7 @@ export type ProfileUncheckedCreateWithoutAdoptRequestsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -20272,6 +20395,7 @@ export type ProfileUpdateWithoutAdoptRequestsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20437,6 +20561,7 @@ export type ProfileUncheckedUpdateWithoutAdoptRequestsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20598,6 +20723,7 @@ export type ProfileCreateWithoutIntroAsAInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -20763,6 +20889,7 @@ export type ProfileUncheckedCreateWithoutIntroAsAInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -20929,6 +21056,7 @@ export type ProfileCreateWithoutIntroAsBInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -21094,6 +21222,7 @@ export type ProfileUncheckedCreateWithoutIntroAsBInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -21271,6 +21400,7 @@ export type ProfileUpdateWithoutIntroAsAInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -21436,6 +21566,7 @@ export type ProfileUncheckedUpdateWithoutIntroAsAInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -21608,6 +21739,7 @@ export type ProfileUpdateWithoutIntroAsBInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -21773,6 +21905,7 @@ export type ProfileUncheckedUpdateWithoutIntroAsBInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -21934,6 +22067,7 @@ export type ProfileCreateWithoutManagerNotesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -22099,6 +22233,7 @@ export type ProfileUncheckedCreateWithoutManagerNotesInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -22276,6 +22411,7 @@ export type ProfileUpdateWithoutManagerNotesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22441,6 +22577,7 @@ export type ProfileUncheckedUpdateWithoutManagerNotesInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22602,6 +22739,7 @@ export type ProfileCreateWithoutEditPermissionsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -22767,6 +22905,7 @@ export type ProfileUncheckedCreateWithoutEditPermissionsInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -22944,6 +23083,7 @@ export type ProfileUpdateWithoutEditPermissionsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23109,6 +23249,7 @@ export type ProfileUncheckedUpdateWithoutEditPermissionsInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23271,6 +23412,7 @@ export type ProfileCreateManyCreatedByUserInput = {
   expectedYear?: string | null
   notWorkingReason?: string | null
   familyType?: string | null
+  livesWithParents?: boolean | null
   fatherName?: string | null
   fatherOccupation?: string | null
   fatherMobile?: string | null
@@ -23406,6 +23548,7 @@ export type ProfileUpdateWithoutCreatedByUserInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23570,6 +23713,7 @@ export type ProfileUncheckedUpdateWithoutCreatedByUserInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23733,6 +23877,7 @@ export type ProfileUncheckedUpdateManyWithoutCreatedByUserInput = {
   expectedYear?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notWorkingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   familyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  livesWithParents?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherOccupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fatherMobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -24117,6 +24262,7 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   expectedYear?: boolean
   notWorkingReason?: boolean
   familyType?: boolean
+  livesWithParents?: boolean
   fatherName?: boolean
   fatherOccupation?: boolean
   fatherMobile?: boolean
@@ -24284,6 +24430,7 @@ export type ProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   expectedYear?: boolean
   notWorkingReason?: boolean
   familyType?: boolean
+  livesWithParents?: boolean
   fatherName?: boolean
   fatherOccupation?: boolean
   fatherMobile?: boolean
@@ -24423,6 +24570,7 @@ export type ProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   expectedYear?: boolean
   notWorkingReason?: boolean
   familyType?: boolean
+  livesWithParents?: boolean
   fatherName?: boolean
   fatherOccupation?: boolean
   fatherMobile?: boolean
@@ -24562,6 +24710,7 @@ export type ProfileSelectScalar = {
   expectedYear?: boolean
   notWorkingReason?: boolean
   familyType?: boolean
+  livesWithParents?: boolean
   fatherName?: boolean
   fatherOccupation?: boolean
   fatherMobile?: boolean
@@ -24603,7 +24752,7 @@ export type ProfileSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdByUserId" | "candidateUserId" | "profileFor" | "profileForOther" | "creatorRelation" | "candidateFirstName" | "candidateLastName" | "candidateFullName" | "candidateEmail" | "candidatePhone" | "candidatePhoneCountryCode" | "candidatePhoneVerified" | "candidateEmailVerified" | "candidateGender" | "candidateDateOfBirth" | "community" | "maritalStatus" | "gotra" | "gotraOther" | "kuldevi" | "motherTongue" | "motherTongueOther" | "religiousPractice" | "nativePlace" | "currentCity" | "currentCityOther" | "currentState" | "currentStateOther" | "currentCountry" | "currentCountryOther" | "currentLatitude" | "currentLongitude" | "about" | "birthName" | "birthPlace" | "birthTime" | "birthLatitude" | "birthLongitude" | "birthTimezone" | "manglik" | "kundaliAvailable" | "rashi" | "nakshatra" | "complexion" | "height" | "bloodGroup" | "disability" | "disabilityOther" | "diet" | "exercise" | "smoking" | "drinking" | "hobbies" | "favCuisine" | "favCuisineOther" | "favMusic" | "favMusicOther" | "favSports" | "favSportsOther" | "languagesKnown" | "languagesKnownOther" | "favMovies" | "favMoviesOther" | "favTravel" | "favTravelOther" | "expectations" | "expectationsOther" | "prefAgeMin" | "prefAgeMax" | "prefHeightMin" | "prefHeightMax" | "prefIncomeMinLpa" | "prefMaritalStatuses" | "prefEducationLevels" | "prefLocations" | "employmentStatus" | "workType" | "leaveDays" | "leaveDaysCustom" | "occupation" | "annualIncome" | "annualIncomeCurrency" | "workCity" | "workCityOther" | "workState" | "workStateOther" | "workCountry" | "workCountryOther" | "workLatitude" | "workLongitude" | "studentCourse" | "expectedYear" | "notWorkingReason" | "familyType" | "fatherName" | "fatherOccupation" | "fatherMobile" | "fatherCity" | "fatherIsDeceased" | "motherName" | "motherOccupation" | "motherMobile" | "motherCity" | "motherIsDeceased" | "paternalGrandName" | "paternalGrandOccupation" | "paternalGrandMobile" | "paternalGrandCity" | "paternalGrandIsDeceased" | "paternalGrandmotherName" | "paternalGrandmotherOccupation" | "paternalGrandmotherMobile" | "paternalGrandmotherCity" | "paternalGrandmotherIsDeceased" | "maternalGrandName" | "maternalGrandOccupation" | "maternalGrandMobile" | "maternalGrandCity" | "maternalGrandIsDeceased" | "maternalGrandmotherName" | "maternalGrandmotherOccupation" | "maternalGrandmotherMobile" | "maternalGrandmotherCity" | "maternalGrandmotherIsDeceased" | "isClaimed" | "verificationStatus" | "verificationGrandfatheredAt" | "verificationSubmittedAt" | "verificationReviewedAt" | "verificationReviewedByUserId" | "verificationDecisionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
+export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdByUserId" | "candidateUserId" | "profileFor" | "profileForOther" | "creatorRelation" | "candidateFirstName" | "candidateLastName" | "candidateFullName" | "candidateEmail" | "candidatePhone" | "candidatePhoneCountryCode" | "candidatePhoneVerified" | "candidateEmailVerified" | "candidateGender" | "candidateDateOfBirth" | "community" | "maritalStatus" | "gotra" | "gotraOther" | "kuldevi" | "motherTongue" | "motherTongueOther" | "religiousPractice" | "nativePlace" | "currentCity" | "currentCityOther" | "currentState" | "currentStateOther" | "currentCountry" | "currentCountryOther" | "currentLatitude" | "currentLongitude" | "about" | "birthName" | "birthPlace" | "birthTime" | "birthLatitude" | "birthLongitude" | "birthTimezone" | "manglik" | "kundaliAvailable" | "rashi" | "nakshatra" | "complexion" | "height" | "bloodGroup" | "disability" | "disabilityOther" | "diet" | "exercise" | "smoking" | "drinking" | "hobbies" | "favCuisine" | "favCuisineOther" | "favMusic" | "favMusicOther" | "favSports" | "favSportsOther" | "languagesKnown" | "languagesKnownOther" | "favMovies" | "favMoviesOther" | "favTravel" | "favTravelOther" | "expectations" | "expectationsOther" | "prefAgeMin" | "prefAgeMax" | "prefHeightMin" | "prefHeightMax" | "prefIncomeMinLpa" | "prefMaritalStatuses" | "prefEducationLevels" | "prefLocations" | "employmentStatus" | "workType" | "leaveDays" | "leaveDaysCustom" | "occupation" | "annualIncome" | "annualIncomeCurrency" | "workCity" | "workCityOther" | "workState" | "workStateOther" | "workCountry" | "workCountryOther" | "workLatitude" | "workLongitude" | "studentCourse" | "expectedYear" | "notWorkingReason" | "familyType" | "livesWithParents" | "fatherName" | "fatherOccupation" | "fatherMobile" | "fatherCity" | "fatherIsDeceased" | "motherName" | "motherOccupation" | "motherMobile" | "motherCity" | "motherIsDeceased" | "paternalGrandName" | "paternalGrandOccupation" | "paternalGrandMobile" | "paternalGrandCity" | "paternalGrandIsDeceased" | "paternalGrandmotherName" | "paternalGrandmotherOccupation" | "paternalGrandmotherMobile" | "paternalGrandmotherCity" | "paternalGrandmotherIsDeceased" | "maternalGrandName" | "maternalGrandOccupation" | "maternalGrandMobile" | "maternalGrandCity" | "maternalGrandIsDeceased" | "maternalGrandmotherName" | "maternalGrandmotherOccupation" | "maternalGrandmotherMobile" | "maternalGrandmotherCity" | "maternalGrandmotherIsDeceased" | "isClaimed" | "verificationStatus" | "verificationGrandfatheredAt" | "verificationSubmittedAt" | "verificationReviewedAt" | "verificationReviewedByUserId" | "verificationDecisionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
 export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   candidateUser?: boolean | Prisma.Profile$candidateUserArgs<ExtArgs>
@@ -24783,6 +24932,10 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     expectedYear: string | null
     notWorkingReason: string | null
     familyType: string | null
+    /**
+     * When familyType is Nuclear: whether the candidate currently lives with parents.
+     */
+    livesWithParents: boolean | null
     fatherName: string | null
     fatherOccupation: string | null
     fatherMobile: string | null
@@ -25369,6 +25522,7 @@ export interface ProfileFieldRefs {
   readonly expectedYear: Prisma.FieldRef<"Profile", 'String'>
   readonly notWorkingReason: Prisma.FieldRef<"Profile", 'String'>
   readonly familyType: Prisma.FieldRef<"Profile", 'String'>
+  readonly livesWithParents: Prisma.FieldRef<"Profile", 'Boolean'>
   readonly fatherName: Prisma.FieldRef<"Profile", 'String'>
   readonly fatherOccupation: Prisma.FieldRef<"Profile", 'String'>
   readonly fatherMobile: Prisma.FieldRef<"Profile", 'String'>

@@ -1,6 +1,4 @@
 export const SEARCH_SORT_VALUES = [
-	'compatibility_desc',
-	'compatibility_asc',
 	'age_asc',
 	'age_desc',
 	'name_asc',

@@ -1,7 +1,7 @@
 /**
  * Family Background — warm, scannable people cards.
- * Parents + Siblings always open. Color-coded facts:
- * occupation (maroon) · location (gold) · mobile (teal).
+ * Card collapses to title + Nuclear / living pills.
+ * When open: Parents + Siblings always visible; Grandparents / Relatives / Addresses as dropdowns.
  */
 import { useMemo, useState } from 'react';
 import {
@@ -11,7 +11,9 @@ import {
   Phone,
 } from 'lucide-react';
 import { formatPersonName } from '../../config/constants';
+import { SingleLineFitText } from '../components/SingleLineFitText';
 import { sectionDomId } from './profileViewLayout';
+import { PROFILE_SECTION_TITLE_CLASS, PROFILE_SECTION_CARD_CLASS, PROFILE_SHEET_SECTION_CLASS } from './profileTypography';
 
 const RELATIVE_GROUPS = [
   { key: 'KAKA', label: 'Kaka', plural: 'Kakas' },
@@ -127,14 +129,21 @@ function buildSiblingBlock(sibling) {
   return { key: sibling?.id || self.name, kind, isMarried, self, related };
 }
 
-function FactRow({ kind, value }) {
+function FactRow({ kind, value, className = '' }) {
   if (!value) return null;
   const style = FACT_STYLE[kind] || FACT_STYLE.occupation;
   const Icon = style.Icon;
   return (
-    <span className={`inline-flex min-w-0 max-w-full items-center gap-1 text-[13px] font-bold leading-snug ${style.className}`}>
+    <span className={`inline-flex min-w-0 flex-1 items-center gap-1 text-[13px] font-bold leading-snug ${style.className} ${className}`.trim()}>
       <Icon className="w-3.5 h-3.5 flex-shrink-0 opacity-95" aria-hidden="true" strokeWidth={2.5} />
-      <span className="truncate">{value}</span>
+      <SingleLineFitText
+        as="span"
+        className="min-w-0 flex-1 text-[13px] font-bold leading-snug"
+        minFontPx={9}
+        title={value}
+      >
+        {value}
+      </SingleLineFitText>
     </span>
   );
 }
@@ -146,9 +155,14 @@ function FactList({ facts = [] }) {
   return (
     <div className="mt-1 min-w-0 space-y-0.5">
       {primary.length ? (
-        <div className="flex min-w-0 items-center gap-x-1.5 overflow-hidden">
+        <div className="flex min-w-0 flex-nowrap items-center gap-x-1 overflow-hidden">
           {primary.map((f, i) => (
-            <span key={`${f.kind}-${f.value}`} className="inline-flex min-w-0 max-w-full items-center gap-x-1.5 overflow-hidden">
+            <span
+              key={`${f.kind}-${f.value}`}
+              className={`inline-flex min-w-0 items-center gap-x-1 overflow-hidden ${
+                primary.length > 1 ? 'flex-1' : 'w-full'
+              }`}
+            >
               {i > 0 ? (
                 <span className="flex-shrink-0 text-[#9A7B4F] dark:text-[#E8D5A3]/70 select-none font-bold" aria-hidden="true">·</span>
               ) : null}
@@ -157,7 +171,7 @@ function FactList({ facts = [] }) {
           ))}
         </div>
       ) : null}
-      {mobile ? <FactRow kind={mobile.kind} value={mobile.value} /> : null}
+      {mobile ? <FactRow kind={mobile.kind} value={mobile.value} className="flex-none" /> : null}
     </div>
   );
 }
@@ -177,17 +191,21 @@ function StatusPill({ married }) {
   );
 }
 
-/** Warm person card — parents, siblings, spouse, FIL share this shell. */
-function PersonCard({ role, name, facts = [], trailing = null }) {
+/** Person card — flat in Tal flush sheet; bordered tile otherwise. */
+function PersonCard({ role, name, facts = [], trailing = null, flush = false }) {
   if (!name) return null;
   return (
     <div
-      className="h-full min-w-0 rounded-lg border border-[#E8D5A3]/70 dark:border-[#E8D5A3]/25 bg-gradient-to-br from-[#FFF9F4] to-[#F5E6D3]/80 dark:from-[#241C20] dark:to-[#1A1418] px-2.5 py-2"
+      className={
+        flush
+          ? 'h-full min-w-0 py-1.5'
+          : 'h-full min-w-0 rounded-xl border border-[#E8DDD4] dark:border-border bg-white/60 dark:bg-[#141414] px-2.5 py-2'
+      }
       data-family-person={role || ''}
     >
       <div className="flex min-h-[16px] items-center justify-between gap-1">
         {role ? (
-          <p className="min-w-0 text-[11px] font-bold uppercase tracking-[0.06em] text-[#7A5F3A] dark:text-[#E8D5A3] leading-none">
+          <p className="min-w-0 text-[11px] font-bold uppercase tracking-[0.06em] text-[#6B1428] dark:text-[#E8D5A3] leading-none">
             {role}
           </p>
         ) : (
@@ -195,15 +213,20 @@ function PersonCard({ role, name, facts = [], trailing = null }) {
         )}
         {trailing}
       </div>
-      <p className="mt-1 text-[15px] font-bold leading-snug tracking-tight text-foreground line-clamp-2">
+      <SingleLineFitText
+        as="p"
+        className="mt-1 text-[15px] font-bold leading-snug tracking-tight text-foreground"
+        minFontPx={11}
+        title={name}
+      >
         {name}
-      </p>
+      </SingleLineFitText>
       <FactList facts={facts} />
     </div>
   );
 }
 
-function SiblingBlock({ block }) {
+function SiblingBlock({ block, flush = false }) {
   const { kind, isMarried, self, related } = block;
   const { spouse, fatherInLaw } = related;
 
@@ -211,18 +234,20 @@ function SiblingBlock({ block }) {
   if (isMarried && (spouse || fatherInLaw)) {
     return (
       <div className="space-y-1" data-sibling-showcase="married">
-        <div className="grid grid-cols-2 gap-1">
+        <div className={`grid grid-cols-2 ${flush ? 'gap-3' : 'gap-1'}`}>
           <PersonCard
             role={kind}
             name={self.name}
             facts={self.facts}
             trailing={<StatusPill married />}
+            flush={flush}
           />
           {spouse ? (
             <PersonCard
               role={spouse.role}
               name={spouse.name}
               facts={spouse.facts}
+              flush={flush}
             />
           ) : (
             <div className="min-w-0" aria-hidden="true" />
@@ -233,6 +258,7 @@ function SiblingBlock({ block }) {
             role={fatherInLaw.role}
             name={fatherInLaw.name}
             facts={fatherInLaw.facts}
+            flush={flush}
           />
         ) : null}
       </div>
@@ -245,6 +271,7 @@ function SiblingBlock({ block }) {
       name={self.name}
       facts={self.facts}
       trailing={<StatusPill married={isMarried} />}
+      flush={flush}
     />
   );
 }
@@ -274,7 +301,7 @@ function ExpandMore({ hiddenCount, expanded, onExpand, onCollapse, singular, plu
   );
 }
 
-function RelativeGroup({ group, people }) {
+function RelativeGroup({ group, people, flush = false }) {
   const [expanded, setExpanded] = useState(false);
   const visible = expanded ? people : people.slice(0, PER_GROUP_VISIBLE);
   const hidden = Math.max(0, people.length - PER_GROUP_VISIBLE);
@@ -282,16 +309,17 @@ function RelativeGroup({ group, people }) {
 
   return (
     <div className="mb-1.5 last:mb-0" data-relative-group={group.key}>
-      <p className="text-[12px] font-bold text-[#7A5F3A] dark:text-[#E8D5A3] mb-1.5">
+      <p className="text-[12px] font-bold text-[#6B1428] dark:text-[#E8D5A3] mb-1.5">
         {people.length > 1 ? `${group.plural} · ${people.length}` : group.label}
       </p>
-      <div className="grid grid-cols-2 gap-1">
+      <div className={`grid grid-cols-2 ${flush ? 'gap-3' : 'gap-1'}`}>
         {visible.map((p) => (
           <PersonCard
             key={p.key}
             role={showRole ? p.role : group.label}
             name={p.name}
             facts={p.facts}
+            flush={flush}
           />
         ))}
       </div>
@@ -310,7 +338,7 @@ function RelativeGroup({ group, people }) {
 function DisclosurePanel({ id, title, count = null, preview = null, open, onToggle, children }) {
   const countLabel = count != null && count > 0 ? ` · ${count}` : '';
   return (
-    <div className="border-t border-[#E8D5A3]/50 dark:border-[#E8D5A3]/20" data-family-disclosure={id}>
+    <div className="border-t border-[#E8DDD4]/80 dark:border-border" data-family-disclosure={id}>
       <button
         type="button"
         onClick={() => onToggle(id)}
@@ -318,7 +346,7 @@ function DisclosurePanel({ id, title, count = null, preview = null, open, onTogg
         className="w-full min-h-[44px] flex items-center justify-between gap-2 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-sm"
       >
         <span className="min-w-0 flex-1">
-          <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#7A5F3A] dark:text-[#E8D5A3]">
+          <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#6B1428] dark:text-[#E8D5A3]">
             {title}{countLabel}
           </span>
           {!open && preview ? (
@@ -328,7 +356,7 @@ function DisclosurePanel({ id, title, count = null, preview = null, open, onTogg
           ) : null}
         </span>
         <ChevronDown
-          className={`w-4 h-4 flex-shrink-0 text-[#7A5F3A] dark:text-[#E8D5A3] transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`w-4 h-4 flex-shrink-0 text-[#6B1428] dark:text-[#E8D5A3] transition-transform ${open ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>
@@ -359,6 +387,7 @@ export function ProfileFamilyCard({
   profile,
   siblings: siblingsProp = null,
   className = '',
+  flush = false,
 }) {
   const siblings = useMemo(() => {
     if (Array.isArray(siblingsProp)) return siblingsProp;
@@ -417,6 +446,10 @@ export function ProfileFamilyCard({
   }, [profile?.addresses]);
 
   const familyType = cleanText(profile?.familyType);
+  // Nuclear defaults to living with parents when unset.
+  const livingWithLabel = familyType === 'Nuclear'
+    ? (profile?.livesWithParents === false ? 'Does not live with parents' : 'Living with parents')
+    : null;
   const relativeCount = relativeGroups.reduce((n, g) => n + g.people.length, 0);
 
   const grandparentsPreview = grandparents
@@ -435,6 +468,7 @@ export function ProfileFamilyCard({
     ? addresses.map((a) => a.label).join(' · ')
     : null;
 
+  const [cardOpen, setCardOpen] = useState(true);
   const [openSecondary, setOpenSecondary] = useState(null);
   const toggleSecondary = (id) => {
     setOpenSecondary((prev) => (prev === id ? null : id));
@@ -453,124 +487,161 @@ export function ProfileFamilyCard({
 
   const marriedBlocks = siblingBlocks.filter((b) => b.isMarried);
   const unmarriedBlocks = siblingBlocks.filter((b) => !b.isMarried);
+  const hasBody = Boolean(
+    parents.length
+    || siblingBlocks.length
+    || grandparents.length
+    || relativeCount
+    || addresses.length,
+  );
 
   return (
     <section
       id={sectionDomId('family')}
       data-profile-section="family"
       data-profile-story-shell="family"
-      className={`rounded-[20px] border border-[#E8D5A3]/80 dark:border-[#E8D5A3]/25 bg-gradient-to-b from-[#FDF8F3] to-[#F7F0E8] dark:from-[#1A1A1A] dark:to-[#141414] p-3.5 sm:p-4 shadow-[0px_2px_12px_rgba(107,20,40,0.05)] scroll-mt-24 ${className}`.trim()}
+      data-family-card-open={cardOpen ? 'true' : 'false'}
+      className={`${flush ? PROFILE_SHEET_SECTION_CLASS : PROFILE_SECTION_CARD_CLASS} ${className}`.trim()}
     >
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#7A5F3A] dark:text-[#E8D5A3]">
-          Family Background
-        </p>
-        {familyType ? (
-          <span className="inline-flex items-center rounded-full bg-[#6B1428] dark:bg-[#E8D5A3] px-2.5 py-1 text-[13px] font-bold text-white dark:text-[#1A1418] leading-none">
-            {familyType}
-          </span>
-        ) : null}
-      </div>
-
-      {parents.length ? (
-        <div className="mt-2.5 pt-2 border-t border-[#E8D5A3]/50 dark:border-[#E8D5A3]/20">
-          <SectionTitle>Parents</SectionTitle>
-          <div className="grid grid-cols-2 gap-1">
-            {parents.map((p) => (
-              <PersonCard
-                key={p.role}
-                role={p.role}
-                name={p.name}
-                facts={p.facts}
-              />
-            ))}
-          </div>
+      <button
+        type="button"
+        onClick={() => setCardOpen((v) => !v)}
+        aria-expanded={cardOpen}
+        className="w-full flex items-start justify-between gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-sm"
+      >
+        <div className="min-w-0 flex-1 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+          <p className={PROFILE_SECTION_TITLE_CLASS}>
+            Family Background
+          </p>
+          {familyType || livingWithLabel ? (
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {familyType ? (
+                <span className="inline-flex items-center rounded-full bg-[#6B1428] dark:bg-[#E8D5A3] px-2.5 py-1 text-[13px] font-bold text-white dark:text-[#1A1418] leading-none">
+                  {familyType}
+                </span>
+              ) : null}
+              {livingWithLabel ? (
+                <span className="inline-flex items-center rounded-full border border-[#E8DDD4] dark:border-border bg-white/70 dark:bg-[#2A2226] px-2.5 py-1 text-[12px] font-bold text-[#6B1428] dark:text-[#E8D5A3] leading-none">
+                  {livingWithLabel}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
         </div>
-      ) : null}
+        {hasBody ? (
+          <ChevronDown
+            className={`mt-1.5 w-5 h-5 flex-shrink-0 text-[#6B1428] dark:text-[#E8D5A3] transition-transform ${cardOpen ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
+        ) : null}
+      </button>
 
-      {siblingBlocks.length ? (
-        <div className="mt-2.5 pt-2 border-t border-[#E8D5A3]/50 dark:border-[#E8D5A3]/20" data-siblings-showcase="">
-          <SectionTitle>Siblings</SectionTitle>
-          <div className="flex flex-col gap-1.5">
-            {unmarriedBlocks.length === 1 ? (
-              <SiblingBlock key={unmarriedBlocks[0].key} block={unmarriedBlocks[0]} />
-            ) : unmarriedBlocks.length > 1 ? (
-              <div className="grid grid-cols-2 gap-1">
-                {unmarriedBlocks.map((block) => (
-                  <SiblingBlock key={block.key} block={block} />
+      {cardOpen && hasBody ? (
+        <div className="mt-3">
+          {parents.length ? (
+            <div className="pt-3 border-t border-[#E8DDD4]/80 dark:border-border">
+              <SectionTitle>Parents</SectionTitle>
+              <div className={`grid grid-cols-2 ${flush ? 'gap-3' : 'gap-1'}`}>
+                {parents.map((p) => (
+                  <PersonCard
+                    key={p.role}
+                    role={p.role}
+                    name={p.name}
+                    facts={p.facts}
+                    flush={flush}
+                  />
                 ))}
               </div>
-            ) : null}
-            {marriedBlocks.map((block) => (
-              <SiblingBlock key={block.key} block={block} />
-            ))}
-          </div>
+            </div>
+          ) : null}
+
+          {siblingBlocks.length ? (
+            <div className="mt-2.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border" data-siblings-showcase="">
+              <SectionTitle>Siblings</SectionTitle>
+              <div className="flex flex-col gap-1.5">
+                {unmarriedBlocks.length === 1 ? (
+                  <SiblingBlock key={unmarriedBlocks[0].key} block={unmarriedBlocks[0]} flush={flush} />
+                ) : unmarriedBlocks.length > 1 ? (
+                  <div className={`grid grid-cols-2 ${flush ? 'gap-3' : 'gap-1'}`}>
+                    {unmarriedBlocks.map((block) => (
+                      <SiblingBlock key={block.key} block={block} flush={flush} />
+                    ))}
+                  </div>
+                ) : null}
+                {marriedBlocks.map((block) => (
+                  <SiblingBlock key={block.key} block={block} flush={flush} />
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {grandparents.length ? (
+            <DisclosurePanel
+              id="grandparents"
+              title="Grandparents"
+              count={grandparents.length}
+              preview={grandparentsPreview}
+              open={openSecondary === 'grandparents'}
+              onToggle={toggleSecondary}
+            >
+              <div className={`grid grid-cols-2 ${flush ? 'gap-3' : 'gap-1'}`}>
+                {grandparents.map((p) => (
+                  <PersonCard key={p.role} role={p.role} name={p.name} facts={p.facts} flush={flush} />
+                ))}
+              </div>
+            </DisclosurePanel>
+          ) : null}
+
+          {relativeCount ? (
+            <DisclosurePanel
+              id="relatives"
+              title="Relatives"
+              count={relativeCount}
+              preview={relativesPreview}
+              open={openSecondary === 'relatives'}
+              onToggle={toggleSecondary}
+            >
+              <div className="flex flex-col">
+                {relativeGroups.map(({ group, people }) => (
+                  <RelativeGroup key={group.key} group={group} people={people} flush={flush} />
+                ))}
+              </div>
+            </DisclosurePanel>
+          ) : null}
+
+          {addresses.length ? (
+            <DisclosurePanel
+              id="addresses"
+              title="Addresses"
+              count={addresses.length}
+              preview={addressesPreview}
+              open={openSecondary === 'addresses'}
+              onToggle={toggleSecondary}
+            >
+              <div className="flex flex-col gap-1">
+                {addresses.map((a) => (
+                  <div
+                    key={a.label}
+                    className={
+                      flush
+                        ? 'py-2'
+                        : 'rounded-xl border border-[#E8DDD4] dark:border-border bg-white/60 dark:bg-[#141414] px-2.5 py-2'
+                    }
+                  >
+                    <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#6B1428] dark:text-[#E8D5A3] leading-none">
+                      {a.label}
+                    </p>
+                    <p className="mt-1 flex items-start gap-1.5 text-[14px] font-bold leading-snug text-[#6B5344] dark:text-muted-foreground">
+                      <MapPin className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" aria-hidden="true" strokeWidth={2.5} />
+                      <span className="text-foreground">{a.value}</span>
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </DisclosurePanel>
+          ) : null}
         </div>
       ) : null}
-
-      {grandparents.length ? (
-        <DisclosurePanel
-          id="grandparents"
-          title="Grandparents"
-          count={grandparents.length}
-          preview={grandparentsPreview}
-          open={openSecondary === 'grandparents'}
-          onToggle={toggleSecondary}
-        >
-          <div className="grid grid-cols-2 gap-1">
-            {grandparents.map((p) => (
-              <PersonCard key={p.role} role={p.role} name={p.name} facts={p.facts} />
-            ))}
-          </div>
-        </DisclosurePanel>
-      ) : null}
-
-      {relativeCount ? (
-        <DisclosurePanel
-          id="relatives"
-          title="Relatives"
-          count={relativeCount}
-          preview={relativesPreview}
-          open={openSecondary === 'relatives'}
-          onToggle={toggleSecondary}
-        >
-          <div className="flex flex-col">
-            {relativeGroups.map(({ group, people }) => (
-              <RelativeGroup key={group.key} group={group} people={people} />
-            ))}
-          </div>
-        </DisclosurePanel>
-      ) : null}
-
-      {addresses.length ? (
-        <DisclosurePanel
-          id="addresses"
-          title="Addresses"
-          count={addresses.length}
-          preview={addressesPreview}
-          open={openSecondary === 'addresses'}
-          onToggle={toggleSecondary}
-        >
-          <div className="flex flex-col gap-1">
-            {addresses.map((a) => (
-              <div
-                key={a.label}
-                className="rounded-lg border border-[#E8D5A3]/70 dark:border-[#E8D5A3]/25 bg-gradient-to-br from-[#FFF9F4] to-[#F5E6D3]/80 dark:from-[#241C20] dark:to-[#1A1418] px-2.5 py-2"
-              >
-                <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#7A5F3A] dark:text-[#E8D5A3] leading-none">
-                  {a.label}
-                </p>
-                <p className="mt-1 flex items-start gap-1.5 text-[14px] font-bold leading-snug text-[#7A5F3A] dark:text-[#E8D5A3]">
-                  <MapPin className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" aria-hidden="true" strokeWidth={2.5} />
-                  <span className="text-foreground">{a.value}</span>
-                </p>
-              </div>
-            ))}
-          </div>
-        </DisclosurePanel>
-      ) : null}
-
-      {/* Inventory: Father, Mother, Siblings, Spouse, Father-in-law, KAKA, MAMA, FUVA, MAVSA, Relatives, Addresses */}
     </section>
   );
 }

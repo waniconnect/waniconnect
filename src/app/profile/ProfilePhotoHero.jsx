@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  BadgeCheck, BookmarkPlus, Briefcase, Camera, ChevronLeft, ChevronRight,
+  BadgeCheck, Bookmark, BookmarkPlus, Briefcase, Camera, ChevronLeft, ChevronRight,
   EllipsisVertical, GraduationCap, MapPin, RotateCcw, Settings, UserPen,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
 import { PhotoVisibilityPlaceholder } from '../components/PhotoVisibilityPlaceholder';
+import { SingleLineFitText } from '../components/SingleLineFitText';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 
 const SWIPE_THRESHOLD_PX = 48;
@@ -33,7 +34,6 @@ export function ProfilePhotoHero({
   education = null,
   verified = false,
   online = false,
-  compatibility = null,
   datingCard = false,
   onRewind = null,
   canRewind = false,
@@ -285,9 +285,18 @@ export function ProfilePhotoHero({
                       onClick={(e) => { e.stopPropagation(); onShortlist(); }}
                       disabled={shortlistDisabled}
                       aria-label={shortlisted ? 'Shortlisted' : 'Shortlist'}
-                      className={`${frostBtn} ${shortlisted ? 'text-[#F59E0B]' : ''}`}
+                      aria-pressed={shortlisted}
+                      className={`${frostBtn} ${
+                        shortlisted
+                          ? 'bg-[#F59E0B] text-white ring-2 ring-[#F59E0B]/50'
+                          : ''
+                      }`}
                     >
-                      <BookmarkPlus className="w-5 h-5" />
+                      {shortlisted ? (
+                        <Bookmark className="w-5 h-5 fill-current" aria-hidden="true" />
+                      ) : (
+                        <BookmarkPlus className="w-5 h-5" aria-hidden="true" />
+                      )}
                     </button>
                   ) : null}
                   {onOpenMore ? (
@@ -314,29 +323,44 @@ export function ProfilePhotoHero({
           <>
             <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none z-[1]" />
             <div className="absolute bottom-4 left-4 right-4 pointer-events-none z-[2]">
-              <h2 className="text-white text-2xl sm:text-3xl font-bold leading-tight flex items-center gap-2 min-w-0">
-                <span className="truncate">
+              <div className="flex items-center gap-2 min-w-0">
+                <SingleLineFitText
+                  as="h2"
+                  className="flex-1 text-white text-2xl sm:text-3xl font-bold leading-tight"
+                  minFontPx={16}
+                >
                   {fullName}{age ? `, ${age}` : ''}
-                </span>
+                </SingleLineFitText>
                 {verified ? (
                   <BadgeCheck className="w-6 h-6 flex-shrink-0 text-white fill-[#22C55E]" aria-label="Verified" />
                 ) : null}
-              </h2>
+              </div>
               {occupation ? (
-                <div className="flex items-center gap-1.5 mt-1.5">
+                <div className="flex items-center gap-1.5 mt-1.5 min-w-0">
                   <Briefcase className="w-3.5 h-3.5 text-white/85 flex-shrink-0" />
-                  <span className="text-white/90 text-sm truncate">{occupation}</span>
+                  <SingleLineFitText as="span" className="flex-1 text-white/90 text-sm" minFontPx={10} title={occupation}>
+                    {occupation}
+                  </SingleLineFitText>
                 </div>
               ) : null}
               {education ? (
-                <div className="flex items-center gap-1.5 mt-1">
+                <div className="flex items-center gap-1.5 mt-1 min-w-0">
                   <GraduationCap className="w-3.5 h-3.5 text-white/85 flex-shrink-0" />
-                  <span className="text-white/85 text-sm truncate">{education}</span>
+                  <SingleLineFitText as="span" className="flex-1 text-white/85 text-sm" minFontPx={10} title={education}>
+                    {education}
+                  </SingleLineFitText>
                 </div>
               ) : null}
-              <div className="flex items-center gap-1.5 mt-1.5">
-                <MapPin className="w-4 h-4 text-white/85" />
-                <span className="text-white/85 text-sm sm:text-base">{location || 'Location not set'}</span>
+              <div className="flex items-center gap-1.5 mt-1.5 min-w-0">
+                <MapPin className="w-4 h-4 text-white/85 flex-shrink-0" />
+                <SingleLineFitText
+                  as="span"
+                  className="flex-1 text-white/85 text-sm sm:text-base"
+                  minFontPx={10}
+                  title={location || 'Location not set'}
+                >
+                  {location || 'Location not set'}
+                </SingleLineFitText>
               </div>
             </div>
           </>

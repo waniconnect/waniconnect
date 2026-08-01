@@ -55,6 +55,7 @@ export class AddressItemDto {
 // Step 5 — Family Background
 export class Step5Dto {
   @IsOptional() @IsString() familyType?: string;
+  @IsOptional() @IsBoolean() livesWithParents?: boolean;
 
   @IsOptional() @IsString() fatherName?: string;
   @IsOptional() @IsString() fatherOccupation?: string;

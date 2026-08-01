@@ -1,7 +1,9 @@
 /**
  * Phase 3 — Tal-style glance strip.
- * Compact embedded: Income · Height · Kundali, then Preferences · Blood Group.
+ * Compact embedded: Income · Height · Kundali only.
  */
+
+import { PROFILE_SECTION_TITLE_CLASS } from './profileTypography';
 
 function KundaliCell({
   value,
@@ -11,7 +13,7 @@ function KundaliCell({
   labelClass,
 }) {
   return (
-    <button type="button" onClick={onClick} className={cellClass} aria-label="Open kundali compatibility">
+    <button type="button" onClick={onClick} className={cellClass} aria-label="Open kundali milan">
       <p className={valueClass}>{value}</p>
       <p className={labelClass}>Kundali</p>
     </button>
@@ -23,16 +25,12 @@ export function ProfileGlanceStrip({
   ageLabel,
   incomeLabel = null,
   height,
-  preferencesValue = '—',
   astroValue = '—',
-  bloodGroup,
   onJumpAge,
   onJumpIncome,
   onJumpLifestyle,
   onJumpHeight,
-  onJumpPreferences,
   onJumpAstro,
-  onJumpHealth,
   glanceHint,
   compact = false,
   /** Compact Tal: divider columns inside parent sheet, no outer card chrome */
@@ -55,23 +53,24 @@ export function ProfileGlanceStrip({
     ? 'text-[12px] text-muted-foreground mt-1'
     : 'text-sm text-[#7A5C20] dark:text-muted-foreground mt-1';
 
-  const preferencesCell = (
-    <button
-      type="button"
-      onClick={onJumpPreferences}
-      className={cellClass}
-      aria-label="Open partner preferences"
-    >
-      <p className={valueClass}>{preferencesValue}</p>
-      <p className={labelClass}>Preferences</p>
-    </button>
-  );
-
-  const bloodCell = (
-    <button type="button" onClick={onJumpHealth} className={cellClass} aria-label="Open blood group advisory">
-      <p className={valueClass}>{bloodGroup}</p>
-      <p className={labelClass}>Blood Group</p>
-    </button>
+  const primaryRow = (
+    <>
+      <button type="button" onClick={onJumpPrimary} className={cellClass}>
+        <p className={valueClass}>{primaryValue}</p>
+        <p className={labelClass}>{primaryLabel}</p>
+      </button>
+      <button type="button" onClick={onJumpHeight || onJumpLifestyle} className={cellClass}>
+        <p className={valueClass}>{height}</p>
+        <p className={labelClass}>Height</p>
+      </button>
+      <KundaliCell
+        value={astroValue}
+        onClick={onJumpAstro}
+        cellClass={cellClass}
+        valueClass={valueClass}
+        labelClass={labelClass}
+      />
+    </>
   );
 
   if (compact && embedded) {
@@ -79,25 +78,7 @@ export function ProfileGlanceStrip({
       <div data-profile-story-shell="glance" className="pt-1">
         <p className="sr-only">{title}</p>
         <div className="grid grid-cols-3 divide-x divide-[#E8DDD4] dark:divide-border text-center border-t border-[#E8DDD4] dark:border-border pt-4">
-          <button type="button" onClick={onJumpPrimary} className={cellClass}>
-            <p className={valueClass}>{primaryValue}</p>
-            <p className={labelClass}>{primaryLabel}</p>
-          </button>
-          <button type="button" onClick={onJumpHeight || onJumpLifestyle} className={cellClass}>
-            <p className={valueClass}>{height}</p>
-            <p className={labelClass}>Height</p>
-          </button>
-          <KundaliCell
-            value={astroValue}
-            onClick={onJumpAstro}
-            cellClass={cellClass}
-            valueClass={valueClass}
-            labelClass={labelClass}
-          />
-        </div>
-        <div className="grid grid-cols-2 divide-x divide-[#E8DDD4] dark:divide-border text-center border-t border-[#E8DDD4] dark:border-border mt-3 pt-3">
-          {preferencesCell}
-          {bloodCell}
+          {primaryRow}
         </div>
         {glanceHint ? (
           <p className="text-[11px] text-[#9CA3AF] mt-3 leading-relaxed">{glanceHint}</p>
@@ -115,54 +96,18 @@ export function ProfileGlanceStrip({
           : 'bg-[#FDF8F3] dark:bg-card rounded-3xl p-4 sm:p-5 border border-[#E8DDD4] dark:border-border shadow-[0px_2px_12px_rgba(0,0,0,0.05)]'
       }
     >
-      <p className="text-xs font-semibold uppercase tracking-wide text-[#9CA3AF] mb-3">
+      <p className={`${PROFILE_SECTION_TITLE_CLASS} mb-3`}>
         {title}
       </p>
 
       {compact ? (
         <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          <button type="button" onClick={onJumpPrimary} className={cellClass}>
-            <p className={valueClass}>{primaryValue}</p>
-            <p className={labelClass}>{primaryLabel}</p>
-          </button>
-          <button type="button" onClick={onJumpHeight || onJumpLifestyle} className={cellClass}>
-            <p className={valueClass}>{height}</p>
-            <p className={labelClass}>Height</p>
-          </button>
-          <KundaliCell
-            value={astroValue}
-            onClick={onJumpAstro}
-            cellClass={cellClass}
-            valueClass={valueClass}
-            labelClass={labelClass}
-          />
-          {preferencesCell}
-          {bloodCell}
+          {primaryRow}
         </div>
       ) : (
-        <>
-          <div className="grid grid-cols-3 divide-x divide-[#E8DDD4] dark:divide-border text-center mb-2">
-            <button type="button" onClick={onJumpPrimary} className={cellClass}>
-              <p className={valueClass}>{primaryValue}</p>
-              <p className={labelClass}>{primaryLabel}</p>
-            </button>
-            <button type="button" onClick={onJumpHeight || onJumpLifestyle} className={cellClass}>
-              <p className={valueClass}>{height}</p>
-              <p className={labelClass}>Height</p>
-            </button>
-            <KundaliCell
-              value={astroValue}
-              onClick={onJumpAstro}
-              cellClass={cellClass}
-              valueClass={valueClass}
-              labelClass={labelClass}
-            />
-          </div>
-          <div className="grid grid-cols-2 divide-x divide-[#E8DDD4] dark:divide-border text-center border-t border-[#E8DDD4] dark:border-border pt-2">
-            {preferencesCell}
-            {bloodCell}
-          </div>
-        </>
+        <div className="grid grid-cols-3 divide-x divide-[#E8DDD4] dark:divide-border text-center">
+          {primaryRow}
+        </div>
       )}
 
       {compact && metaFacts.length > 0 ? (

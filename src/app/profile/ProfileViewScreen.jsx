@@ -23,9 +23,9 @@ import { createSharedProfileLink } from '../../services/shareProfileService';
 import { getChatConversations, ensureConversationForProfile } from '../../services/chatService';
 import { isAadhaarBrowseLimitError, getAadhaarBrowseLimitPayload } from '../../services/verificationService';
 import { AadhaarBrowseLockCard } from '../components/AadhaarBrowseLockCard';
+import { SingleLineFitText } from '../components/SingleLineFitText';
 import { usePresence } from '../../context/PresenceContext';
-import { computeRhPregnancyAdvisory } from '../blood/bloodCompatibility';
-import { computeCompatibility, buildPreferenceMatchRows, buildCommonalities } from './compatibility';
+import { buildPreferenceMatchRows, buildCommonalities } from './compatibility';
 import { getRecommendedMatches } from '../../services/searchService';
 import { formatFullLocation, formatPersonName, formatCandidateDisplayName, formatMoney } from '../../config/constants';
 import {
@@ -53,7 +53,7 @@ import { PROFILE_PWA_DOCK_BOTTOM, PROFILE_PWA_TAB_NAV_HEIGHT } from './profilePw
 import { ProfilePwaActionSheet } from './ProfilePwaActionSheet';
 import { ProfilePhotoLightbox } from './ProfilePhotoLightbox';
 import { ProfileCompactIdentityHeader } from './ProfileCompactIdentityHeader';
-import { ProfileStoryPromptStack, ProfileStoryDetailsAndPrefs } from './ProfileStoryPrompts';
+import { ProfileStoryPromptStack } from './ProfileStoryPrompts';
 import { ProfileGlanceStrip } from './ProfileGlanceStrip';
 import { ProfileNextMatchBar } from './ProfileNextMatchBar';
 import { ProfileDossierTabBar } from './ProfileDossierTabBar';
@@ -77,7 +77,6 @@ import {
   sectionDomId,
   isSheetSection,
   isCompatibilityHubSection,
-  compatibilityHubTabForSection,
 } from './profileViewLayout';
 
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
@@ -108,12 +107,6 @@ const innerWell = 'bg-[#FDF8F3] dark:bg-muted';
 const softWell = 'bg-[#FDF8F3] dark:bg-muted';
 const brandChip = 'bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3]';
 const hoverRow = 'hover:bg-[#FDF8F3] dark:hover:bg-muted';
-
-const HEALTH_BADGE_STYLES = {
-  good: { bg: 'bg-[#DCFCE7] dark:bg-[#163227]', text: 'text-[#166534] dark:text-[#86EFAC]', label: 'No Rh concern' },
-  attention: { bg: 'bg-[#FEF9C3] dark:bg-[#3f2e15]', text: 'text-[#92400E] dark:text-[#FCD34D]', label: 'Worth reviewing' },
-  unknown: { bg: 'bg-[#FDF8F3] dark:bg-elevated', text: 'text-muted-foreground', label: 'Needs blood data' },
-};
 
 function SectionHeading({ children }) {
   return (
@@ -198,7 +191,7 @@ function deriveProfileManagement(profile) {
   const profileForKey = String(profile?.profileFor || '').trim().toUpperCase();
   if (!profileForKey || profileForKey === 'SELF') {
     return {
-      label: 'Self-managed',
+      label: 'Managed by Self',
       title: 'This profile is managed by the candidate',
       isSelf: true,
     };
@@ -424,9 +417,11 @@ export function ProfileViewScreen() {
   const interestCommitInFlightRef = useRef(false);
   const mainScrollRef = useRef(null);
   const heroSentinelRef = useRef(null);
+  const nextMatchBarRef = useRef(null);
   const lastScrollTopRef = useRef(0);
   const [stickyHeaderVisible, setStickyHeaderVisible] = useState(false);
   const [fabHidden, setFabHidden] = useState(false);
+  const [nearNextMatchBar, setNearNextMatchBar] = useState(false);
   const [photoGalleryOpen, setPhotoGalleryOpen] = useState(false);
   const [interestPulseKey, setInterestPulseKey] = useState(0);
 
@@ -441,12 +436,7 @@ export function ProfileViewScreen() {
     if (!sectionId) return;
     if (isSheetSection(sectionId)) {
       setActiveDossierTab(isCompatibilityHubSection(sectionId) ? 'compatibility' : sectionId);
-      if (sectionId === 'preferences') {
-        setPreferencesSheetOpen(true);
-        return;
-      }
       if (isCompatibilityHubSection(sectionId)) {
-        setCompatibilityHubTab(compatibilityHubTabForSection(sectionId));
         setCompatibilityHubOpen(true);
       }
       return;
@@ -491,8 +481,6 @@ export function ProfileViewScreen() {
   const [copied, setCopied] = useState(false);
   const [verificationSheetOpen, setVerificationSheetOpen] = useState(false);
   const [compatibilityHubOpen, setCompatibilityHubOpen] = useState(false);
-  const [compatibilityHubTab, setCompatibilityHubTab] = useState('match');
-  const [preferencesSheetOpen, setPreferencesSheetOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [denied, setDenied] = useState(false);
   const [interestDenied, setInterestDenied] = useState(false);
@@ -565,8 +553,61 @@ export function ProfileViewScreen() {
     return () => root.removeEventListener('scroll', onScroll);
   }, [isCompact, profile?.id]);
 
+  // Slide FAB away when the Pull-up next bar approaches (must run before early returns).
+  useEffect(() => {
+    if (!isCompact || loading) {
+      setNearNextMatchBar(false);
+      return undefined;
+    }
+    const root = mainScrollRef.current;
+    if (!root) return undefined;
+
+    let io = null;
+    const attach = () => {
+      io?.disconnect();
+      io = null;
+      const target = nextMatchBarRef.current;
+      if (!target) {
+        setNearNextMatchBar(false);
+        return;
+      }
+      io = new IntersectionObserver(
+        ([entry]) => setNearNextMatchBar(Boolean(entry?.isIntersecting)),
+        {
+          root,
+          rootMargin: '0px 0px 160px 0px',
+          threshold: 0,
+        },
+      );
+      io.observe(target);
+    };
+
+    attach();
+    const raf = requestAnimationFrame(attach);
+    const retry = window.setTimeout(attach, 120);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(retry);
+      io?.disconnect();
+      setNearNextMatchBar(false);
+    };
+  }, [isCompact, loading, profile?.id]);
+
   const displayName = user?.fullName || user?.name || 'User';
   const displayInitials = displayName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+
+  // Boss-style: hide Interest/Message dock while any sheet/overlay is open.
+  const actionOverlayOpen = Boolean(
+    moreOpen
+    || shareOpen
+    || reportOpen
+    || hideConfirmOpen
+    || blockConfirmOpen
+    || verificationSheetOpen
+    || compatibilityHubOpen
+    || photoGalleryOpen,
+  );
+  const fabBarHidden = (fabHidden || actionOverlayOpen || nearNextMatchBar) && !interestArm;
 
   useEffect(() => {
     const handler = (e) => {
@@ -617,13 +658,7 @@ export function ProfileViewScreen() {
     const sectionId = normalizeSectionHash(location.hash);
     if (!sectionId) return undefined;
     if (isSheetSection(sectionId)) {
-      if (sectionId === 'preferences') {
-        setPreferencesSheetOpen(true);
-        setActiveDossierTab('preferences');
-        return undefined;
-      }
       if (isCompatibilityHubSection(sectionId)) {
-        setCompatibilityHubTab(compatibilityHubTabForSection(sectionId));
         setCompatibilityHubOpen(true);
         setActiveDossierTab('compatibility');
       }
@@ -759,7 +794,7 @@ export function ProfileViewScreen() {
       }
       try {
         setSimilarLoading(true);
-        const res = await getRecommendedMatches({ limit: 12, sort: 'compatibility_desc' });
+        const res = await getRecommendedMatches({ limit: 12, sort: 'age_asc' });
         if (cancelled) return;
         const items = Array.isArray(res?.items) ? res.items : [];
         setSimilarProfiles(
@@ -974,20 +1009,6 @@ export function ProfileViewScreen() {
       verificationMeaning: verification.meaning,
     };
   }, [profile]);
-
-  const healthCompat = useMemo(() => {
-    return computeRhPregnancyAdvisory(
-      myProfile?.bloodGroup,
-      myProfile?.candidateGender,
-      profile?.bloodGroup,
-      profile?.candidateGender,
-    );
-  }, [
-    myProfile?.bloodGroup,
-    myProfile?.candidateGender,
-    profile?.bloodGroup,
-    profile?.candidateGender,
-  ]);
 
   const preferenceMatchData = useMemo(
     () => buildPreferenceMatchRows(myProfile, profile),
@@ -1468,11 +1489,6 @@ export function ProfileViewScreen() {
     { icon: User, text: cleanText(profile.maritalStatus) },
   ].filter((x) => x.text);
 
-  const compatibilityResult = computeCompatibility(myProfile, profile);
-  const compatibility = compatibilityResult.overall;
-
-  const healthBadge = HEALTH_BADGE_STYLES[healthCompat.level] || HEALTH_BADGE_STYLES.unknown;
-
   const lookingForItems = buildLookingForItems(profile, profile.expectations || []);
   const viewerIsCreator = user?.role === 'CREATOR';
   const profileIsFamilyManaged = Boolean(derived?.profileManagement && !derived.profileManagement.isSelf);
@@ -1515,6 +1531,7 @@ export function ProfileViewScreen() {
   const goToPreviousMatch = () => goToQueuedProfile(previousMatch);
   const canRewindProfile = Boolean(previousMatch) && Boolean(location.state?.queueAdvanced);
   const chatUnlocked = interestSent && interestReceived;
+
   const openChatWithProfile = async () => {
     if (!profile?.id || !chatUnlocked || user?.role === 'CREATOR') return;
     try {
@@ -1553,7 +1570,6 @@ export function ProfileViewScreen() {
             ].filter(Boolean).join(' · ')}
             avatarUrl={canShowPhotos && derived.photos?.[0] ? derived.photos[0] : null}
             verified={Boolean(derived?.verified)}
-            compatibilityPercent={!isOwnProfile && typeof compatibility === 'number' ? compatibility : null}
             isOwnProfile={isOwnProfile}
             visible={stickyHeaderVisible}
             onBack={handleBackFromProfile}
@@ -1582,8 +1598,14 @@ export function ProfileViewScreen() {
               <ChevronLeft className='w-6 h-6' />
             </button>
 
-            <h1 className='text-foreground font-semibold truncate text-base sm:text-lg'>
-              {`${derived.fullName} Profile`}
+            <h1 className='text-foreground font-semibold min-w-0 flex-1'>
+              <SingleLineFitText
+                as="span"
+                className="block text-base sm:text-lg font-semibold"
+                minFontPx={12}
+              >
+                {`${derived.fullName} Profile`}
+              </SingleLineFitText>
             </h1>
           </div>
 
@@ -1719,7 +1741,7 @@ export function ProfileViewScreen() {
           ) : null}
 
           <div className={`grid grid-cols-1 lg:grid-cols-5 gap-4 sm:gap-6 items-start`}>
-            <div className="lg:col-span-2 flex flex-col gap-4 sm:gap-5 order-1">
+            <div className={`flex flex-col gap-4 sm:gap-5 order-1 ${isCompact ? 'col-span-1' : 'lg:col-span-2'}`}>
               <div className={isCompact ? 'relative' : ''}>
               <ProfilePhotoHero
                 photos={derived.photos}
@@ -1735,7 +1757,6 @@ export function ProfileViewScreen() {
                 education={derived.educationPrimary}
                 verified={Boolean(derived?.verified)}
                 online={Boolean(resolvedOnlineStatus)}
-                compatibility={null}
                 datingCard={isCompact}
                 canRewind={canRewindProfile}
                 onRewind={canRewindProfile ? goToPreviousMatch : null}
@@ -1758,126 +1779,127 @@ export function ProfileViewScreen() {
               ) : null}
               </div>
 
-              {/* Tal sheet: identity + glance overlap photo; dossier continues below */}
+              {/* Tal continuous sheet: identity → dossier → rounded end */}
               <div
                 data-profile-story-shell="sheet"
                 className={isCompact
-                  ? 'relative z-[1] -mt-10 mx-0 rounded-t-[28px] bg-card border-t border-x border-[#E8DDD4] dark:border-border shadow-[0_-12px_40px_rgba(0,0,0,0.12)] px-5 pt-6 pb-4 flex flex-col gap-4'
+                  ? 'relative z-[1] -mt-10 mx-0 rounded-t-[28px] rounded-b-[28px] bg-white dark:bg-card shadow-[0_-12px_40px_rgba(0,0,0,0.12)] px-5 pt-6 pb-8 flex flex-col divide-y divide-[#E8DDD4]/80 dark:divide-border'
                   : 'contents'}
               >
 
               {isCompact ? (
-                <ProfileCompactIdentityHeader
-                  fullName={derived.fullName}
-                  age={derived.age}
-                  occupationTitle={derived.occupationTitle || cleanText(profile.designation)}
-                  companyName={derived.companyPrimary}
-                  companyLogoUrl={derived.companyLogoUrl}
-                  workLocation={derived.workLocation || null}
-                  compatibilityPercent={compatibility}
-                  verified={Boolean(derived?.verified)}
-                  showCompatibility={!isOwnProfile && typeof compatibility === 'number'}
-                  online={Boolean(resolvedOnlineStatus)}
-                  lastSeenAt={derived?.lastSeenAt}
-                  showPresence={canRenderPresenceBadge}
-                  profileManagement={derived?.profileManagement}
-                  managedByCommunity={derived?.managedByCommunity}
-                  trustMetaTitle={[
-                    derived?.profileManagement?.title,
-                    derived?.managedByCommunity
-                      ? `Profile referred via ${derived.managedByCommunity}`
-                      : null,
-                  ].filter(Boolean).join(' · ')}
-                  onCompatibilityClick={() => jumpToSection('compatibility')}
-                  onVerificationClick={() => setVerificationSheetOpen(true)}
+                <div className="pb-4">
+                  <ProfileCompactIdentityHeader
+                    fullName={derived.fullName}
+                    age={derived.age}
+                    occupationTitle={derived.occupationTitle || cleanText(profile.designation)}
+                    companyName={derived.companyPrimary}
+                    companyLogoUrl={derived.companyLogoUrl}
+                    workLocation={derived.workLocation || null}
+                    verified={Boolean(derived?.verified)}
+                    online={Boolean(resolvedOnlineStatus)}
+                    lastSeenAt={derived?.lastSeenAt}
+                    showPresence={canRenderPresenceBadge}
+                    profileManagement={derived?.profileManagement}
+                    managedByCommunity={derived?.managedByCommunity}
+                    trustMetaTitle={[
+                      derived?.profileManagement?.title,
+                      derived?.managedByCommunity
+                        ? `Profile referred via ${derived.managedByCommunity}`
+                        : null,
+                    ].filter(Boolean).join(' · ')}
+                    onVerificationClick={() => setVerificationSheetOpen(true)}
+                  />
+                  <ProfileGlanceStrip
+                    compact
+                    embedded
+                    title={t('profileView.atAGlance')}
+                    ageLabel={displayOrPending(derived.age ? `${derived.age} yrs` : null)}
+                    incomeLabel={displayOrPending(derived.incomePrimary)}
+                    onJumpIncome={() => jumpToSection('career')}
+                    height={displayOrPending(cleanText(profile.height))}
+                    astroValue={
+                      kundaliLoading
+                        ? '…'
+                        : kundali?.total
+                          ? `${kundali.total.obtained}/${kundali.total.maximum}`
+                          : (cleanText(profile.rashi) || '—')
+                    }
+                    onJumpAge={() => jumpToSection('about')}
+                    onJumpLifestyle={() => jumpToSection('career')}
+                    onJumpHeight={() => jumpToSection('about')}
+                    onJumpAstro={() => jumpToSection('kundaliMilan')}
+                    glanceHint={null}
+                    metaFacts={[]}
+                  />
+                </div>
+              ) : (
+                <ProfileGlanceStrip
+                  compact={false}
+                  embedded={false}
+                  title={t('profileView.atAGlance')}
+                  ageLabel={displayOrPending(derived.age ? `${derived.age} yrs` : null)}
+                  height={displayOrPending(cleanText(profile.height))}
+                  astroValue={
+                    kundaliLoading
+                      ? '…'
+                      : kundali?.total
+                        ? `${kundali.total.obtained}/${kundali.total.maximum}`
+                        : (cleanText(profile.rashi) || '—')
+                  }
+                  onJumpAge={() => jumpToSection('about')}
+                  onJumpLifestyle={() => jumpToSection('career')}
+                  onJumpHeight={() => jumpToSection('about')}
+                  onJumpAstro={() => jumpToSection('kundaliMilan')}
+                  glanceHint={t('profileView.glanceHint')}
+                  metaFacts={[]}
                 />
-              ) : null}
-
-              <ProfileGlanceStrip
-                compact={isCompact}
-                embedded={isCompact}
-                title={t('profileView.atAGlance')}
-                ageLabel={displayOrPending(derived.age ? `${derived.age} yrs` : null)}
-                incomeLabel={isCompact ? displayOrPending(derived.incomePrimary) : null}
-                onJumpIncome={isCompact ? () => jumpToSection('career') : undefined}
-                height={displayOrPending(cleanText(profile.height))}
-                preferencesValue={
-                  !isOwnProfile && preferenceMatchData.summary.total > 0
-                    ? `${preferenceMatchData.summary.matched}/${preferenceMatchData.summary.total}`
-                    : !isOwnProfile && preferenceMatchData.summary.expectationTotal > 0
-                      ? `${preferenceMatchData.summary.expectationMatched || 0}/${preferenceMatchData.summary.expectationTotal}`
-                      : lookingForItems.length > 0
-                        ? String(lookingForItems.length)
-                        : '—'
-                }
-                astroValue={
-                  kundaliLoading
-                    ? '…'
-                    : kundali?.total
-                      ? `${kundali.total.obtained}/${kundali.total.maximum}`
-                      : (cleanText(profile.rashi) || '—')
-                }
-                bloodGroup={displayOrPending(cleanText(profile.bloodGroup))}
-                onJumpAge={() => jumpToSection('about')}
-                onJumpLifestyle={() => jumpToSection('career')}
-                onJumpHeight={() => jumpToSection('about')}
-                onJumpPreferences={() => jumpToSection('preferences')}
-                onJumpAstro={() => jumpToSection('kundaliMilan')}
-                onJumpHealth={() => jumpToSection('health')}
-                glanceHint={isCompact ? null : t('profileView.glanceHint')}
-                metaFacts={[]}
-              />
-
-              </div>
-
-              <div className={isCompact ? 'px-3 flex flex-col gap-4' : 'contents'}>
-
-              {isCompact && (
-                <>
-                  {showFamilyManagerBanner && (
-                    <div>
-                      <ProfileTrustCallout variant='privacy' title={viewerIsCreator ? 'Viewing as family manager' : 'Family-managed profile'}>
-                        {viewerIsCreator
-                          ? 'You’re browsing on behalf of your candidate. Chat may be limited for creator accounts — review details carefully with your family.'
-                          : (derived.profileManagement?.title
-                            || 'This profile is managed by family. All fields below are part of the complete biodata.')}
-                      </ProfileTrustCallout>
-                    </div>
-                  )}
-                  {!isOwnProfile && profileIsFamilyManaged && !viewerIsCreator && (
-                    <div>
-                      <ProfileTrustCallout variant='info' title='Managed by family'>
-                        {derived.profileManagement?.title
-                          || 'A relative manages this profile. The full dossier below is still shown.'}
-                      </ProfileTrustCallout>
-                    </div>
-                  )}
-                  {isOwnProfile && (
-                    <div>
-                      <ProfileTrustCallout variant='info' title={t('profileView.ownPreview')}>
-                        {t('profileView.ownPreviewHint')}
-                      </ProfileTrustCallout>
-                    </div>
-                  )}
-                </>
               )}
 
-              {isCompact ? (
-                <ProfileDossierTabBar
-                  activeId={activeDossierTab}
-                  onSelect={jumpToSection}
-                />
+              {isCompact && (showFamilyManagerBanner || (!isOwnProfile && profileIsFamilyManaged && !viewerIsCreator) || isOwnProfile) ? (
+                <div>
+                  {showFamilyManagerBanner ? (
+                    <ProfileTrustCallout flush variant='privacy' title={viewerIsCreator ? 'Viewing as family manager' : 'Family-managed profile'}>
+                      {viewerIsCreator
+                        ? 'You’re browsing on behalf of your candidate. Chat may be limited for creator accounts — review details carefully with your family.'
+                        : (derived.profileManagement?.title
+                          || 'This profile is managed by family. All fields below are part of the complete biodata.')}
+                    </ProfileTrustCallout>
+                  ) : null}
+                  {!isOwnProfile && profileIsFamilyManaged && !viewerIsCreator ? (
+                    <ProfileTrustCallout flush variant='info' title='Managed by family'>
+                      {derived.profileManagement?.title
+                        || 'A relative manages this profile. The full dossier below is still shown.'}
+                    </ProfileTrustCallout>
+                  ) : null}
+                  {isOwnProfile ? (
+                    <ProfileTrustCallout flush variant='info' title={t('profileView.ownPreview')}>
+                      {t('profileView.ownPreviewHint')}
+                    </ProfileTrustCallout>
+                  ) : null}
+                </div>
               ) : null}
 
-              {isCompact && (
+              {isCompact ? (
+                <div className="!border-t-0">
+                  <ProfileDossierTabBar
+                    activeId={activeDossierTab}
+                    onSelect={jumpToSection}
+                  />
+                </div>
+              ) : null}
+
+              {isCompact ? (
                 <ProfileStoryPromptStack
+                  flush
                   aboutText={cleanText(profile.about)}
                   emptyBio={t('profileView.emptyBio')}
                 />
-              )}
+              ) : null}
 
               {isCompact ? (
                 <ProfileCareerEducationCard
+                  flush
                   profile={profile}
                   isOwnProfile={isOwnProfile}
                   showAstroLink={!isOwnProfile}
@@ -1888,13 +1910,49 @@ export function ProfileViewScreen() {
               ) : null}
 
               {isCompact ? (
-                <ProfileStoryDetailsAndPrefs
-                  lookingForItems={lookingForItems}
-                  preferenceMatchSummary={preferenceMatchData.summary}
-                  isOwnProfile={isOwnProfile}
-                  onJumpToPreferences={() => jumpToSection('preferences')}
+                <ProfileFamilyCard
+                  flush
+                  profile={profile}
+                  siblings={derived?.siblings}
                 />
               ) : null}
+
+              {isCompact ? (
+                <ProfilePreferenceMatchSection
+                  flush
+                  matchData={preferenceMatchData}
+                  isOwnProfile={isOwnProfile}
+                  firstName={
+                    cleanText(profile?.candidateFirstName)
+                    || cleanText(String(profile?.candidateFullName || '').split(/\s+/)[0])
+                  }
+                  gender={profile?.candidateGender}
+                  profilePhotoUrl={canShowPhotos ? (derived.photos?.[0] || null) : null}
+                  viewerPhotoUrl={(() => {
+                    if (isOwnProfile) return canShowPhotos ? (derived.photos?.[0] || null) : null;
+                    const photos = Array.isArray(myProfile?.photos) ? myProfile.photos : [];
+                    const primary = photos.find((p) => p?.isPrimary && p?.url?.trim())
+                      || photos.find((p) => p?.url?.trim());
+                    return primary?.url || null;
+                  })()}
+                />
+              ) : null}
+
+              </div>
+
+              {isCompact && !isOwnProfile && nextMatch ? (
+                <div className="px-3 pt-4 pb-2" ref={nextMatchBarRef}>
+                  <ProfileNextMatchBar
+                    nextName={nextMatch.name}
+                    nextPhotoUrl={nextMatchPhoto}
+                    onNext={goToNextMatch}
+                    reducedMotion={reducedMotion}
+                  />
+                </div>
+              ) : null}
+
+              <div className="contents">
+
               <div className={`hidden lg:flex bg-card rounded-2xl p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none border ${shellBorder} flex-col gap-3`}>
                 {hidden ? (
                   <div className='flex items-center justify-center gap-2 rounded-xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted px-3 py-2.5'>
@@ -2113,24 +2171,19 @@ export function ProfileViewScreen() {
               </div>
             </div>
 
-            {isCompact && !isOwnProfile && nextMatch ? (
-              <div className="order-3 lg:col-span-5 px-3">
-                <ProfileNextMatchBar
-                  nextName={nextMatch.name}
-                  nextPhotoUrl={nextMatchPhoto}
-                  onNext={goToNextMatch}
-                  reducedMotion={reducedMotion}
-                />
-              </div>
-            ) : null}
-
-            <div className={`lg:col-span-3 flex flex-col gap-4 sm:gap-5 order-2 ${isCompact ? 'px-3' : ''}`}>
+            <div className={`lg:col-span-3 flex flex-col gap-4 sm:gap-5 order-2 ${isCompact ? 'hidden' : 'px-3'}`}>
               <div className={`bg-card rounded-3xl p-5 sm:p-6 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] border border-[#E8DDD4] dark:border-border ${isCompact ? 'hidden' : ''}`}>
                 <div className='flex items-start justify-between mb-4'>
                   <div>
                     <p className={`text-xs font-semibold uppercase tracking-wide text-[#9CA3AF] mb-1 ${isCompact ? 'hidden' : ''}`}>{t('profileView.profileDetails')}</p>
-                    <div className='flex items-center gap-2 flex-wrap'>
-                      <h2 className={`text-[#4A0D1C] dark:text-foreground text-xl sm:text-2xl font-semibold ${isCompact ? 'sr-only' : ''}`}>{derived.fullName}</h2>
+                    <div className='flex items-center gap-2 min-w-0'>
+                      <SingleLineFitText
+                        as="h2"
+                        className={`flex-1 text-[#4A0D1C] dark:text-foreground text-xl sm:text-2xl font-semibold ${isCompact ? 'sr-only' : ''}`}
+                        minFontPx={14}
+                      >
+                        {derived.fullName}
+                      </SingleLineFitText>
                       <VerificationBadgeButton
                         verified={Boolean(derived?.verified)}
                         onClick={() => setVerificationSheetOpen(true)}
@@ -2245,10 +2298,32 @@ export function ProfileViewScreen() {
                 />
               ) : null}
 
-              <ProfileFamilyCard
-                profile={profile}
-                siblings={derived?.siblings}
-              />
+              {!isCompact ? (
+                <ProfileFamilyCard
+                  profile={profile}
+                  siblings={derived?.siblings}
+                />
+              ) : null}
+
+              {!isCompact ? (
+                <ProfilePreferenceMatchSection
+                  matchData={preferenceMatchData}
+                  isOwnProfile={isOwnProfile}
+                  firstName={
+                    cleanText(profile?.candidateFirstName)
+                    || cleanText(String(profile?.candidateFullName || '').split(/\s+/)[0])
+                  }
+                  gender={profile?.candidateGender}
+                  profilePhotoUrl={canShowPhotos ? (derived.photos?.[0] || null) : null}
+                  viewerPhotoUrl={(() => {
+                    if (isOwnProfile) return canShowPhotos ? (derived.photos?.[0] || null) : null;
+                    const photos = Array.isArray(myProfile?.photos) ? myProfile.photos : [];
+                    const primary = photos.find((p) => p?.isPrimary && p?.url?.trim())
+                      || photos.find((p) => p?.url?.trim());
+                    return primary?.url || null;
+                  })()}
+                />
+              ) : null}
 
             </div>
           </div>
@@ -2277,7 +2352,7 @@ export function ProfileViewScreen() {
             denyLabel={t('profileView.denyInterest', { defaultValue: 'Deny interest' })}
             blocked={blocked}
             profileHidden={hidden}
-            barHidden={fabHidden && !interestArm && !moreOpen}
+            barHidden={fabBarHidden}
             interestPulseKey={interestPulseKey}
             armDurationMs={INTEREST_ARM_MS}
             revokeWarningTitle={t('profileView.armRevokeWarningTitle', { defaultValue: 'Removing interest' })}
@@ -2302,10 +2377,15 @@ export function ProfileViewScreen() {
           />
         ) : (
         <div
-          className="lg:hidden fixed inset-x-0 z-30 px-3 pointer-events-none"
+          className={`lg:hidden fixed inset-x-0 z-30 px-3 pointer-events-none transition-[transform,opacity] duration-300 ease-out ${
+            actionOverlayOpen && !interestArm
+              ? 'translate-y-[calc(100%+1.25rem)] opacity-0'
+              : 'translate-y-0 opacity-100'
+          }`}
           style={{ bottom: PROFILE_PWA_DOCK_BOTTOM }}
+          aria-hidden={actionOverlayOpen && !interestArm}
         >
-          <div className='pointer-events-auto mx-auto max-w-md' ref={compactMoreRef}>
+          <div className={`mx-auto max-w-md ${actionOverlayOpen && !interestArm ? 'pointer-events-none' : 'pointer-events-auto'}`} ref={compactMoreRef}>
             <div className={`flex items-center gap-3 py-1 min-h-16 ${hidden ? 'justify-between' : 'justify-end'}`}>
               {hidden ? (
                 <button
@@ -2469,22 +2549,16 @@ export function ProfileViewScreen() {
       <ProfileBottomSheet
         open={compatibilityHubOpen}
         onClose={() => setCompatibilityHubOpen(false)}
-        title="Compatibility"
+        title="Kundali"
         labelledBy="profile-compatibility-hub-title"
         maxWidthClass="sm:max-w-lg"
       >
         <ProfileCompatibilityHub
-          activeTab={compatibilityHubTab}
-          onTabChange={setCompatibilityHubTab}
           isOwnProfile={isOwnProfile}
-          myProfile={myProfile}
           profile={profile}
-          compatibility={compatibility}
-          compatibilityResult={compatibilityResult}
           kundali={kundali}
           kundaliLoading={kundaliLoading}
           kundaliError={kundaliError}
-          healthBadge={{ ...healthBadge, level: healthCompat.level }}
           onOpenBirthChart={() => {
             setCompatibilityHubOpen(false);
             jumpToSection('about');
@@ -2492,19 +2566,6 @@ export function ProfileViewScreen() {
           InfoRow={InfoRow}
           fmt={fmt}
           cleanText={cleanText}
-        />
-      </ProfileBottomSheet>
-
-      <ProfileBottomSheet
-        open={preferencesSheetOpen}
-        onClose={() => setPreferencesSheetOpen(false)}
-        title="Preferences"
-        labelledBy="profile-preferences-sheet-title"
-        maxWidthClass="sm:max-w-lg"
-      >
-        <ProfilePreferenceMatchSection
-          matchData={preferenceMatchData}
-          isOwnProfile={isOwnProfile}
         />
       </ProfileBottomSheet>
 
