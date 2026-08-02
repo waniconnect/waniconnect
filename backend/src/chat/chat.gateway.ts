@@ -54,18 +54,11 @@ const socketAllowedOrigins = Array.from(
 );
 
 const isDev = process.env.NODE_ENV !== 'production';
-const localDevOrigins = [
-  'http://localhost:3000',
-  'http://127.0.0.1:3000',
-  'http://localhost:4000',
-  'http://127.0.0.1:4000',
-];
 
-/** Allow explicit allowlist in prod; always permit local CRA in development. */
-const gatewayCorsOrigin =
-  isDev || socketAllowedOrigins.length === 0
-    ? true
-    : Array.from(new Set([...socketAllowedOrigins, ...localDevOrigins]));
+/** Explicit allowlist in production; open only in development. */
+const gatewayCorsOrigin = isDev
+  ? true
+  : Array.from(new Set([...socketAllowedOrigins]));
 
 /**
  * Chat is restricted to CANDIDATE role only.
@@ -127,13 +120,16 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
           isBanned: true,
           emailVerified: true,
           phoneVerified: true,
+          tokenVersion: true,
           candidateProfile: { select: { verificationStatus: true } },
         },
       });
+      const tokenVersion = Number(payload.tv ?? 0);
       if (
         !user
         || !user.isActive
         || user.isBanned
+        || tokenVersion !== user.tokenVersion
         || !user.emailVerified
         || !user.phoneVerified
         || user.candidateProfile?.verificationStatus !== 'APPROVED'
@@ -183,7 +179,26 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @ConnectedSocket() client: Socket,
     @MessageBody() data: { conversationId?: string | null },
   ) {
-    this.chatService.setActiveConversation(client.data.userId, data?.conversationId || null);
-    return { ok: true };
+    const userId = client.data.userId as string | undefined;
+    if (!userId) {
+      client.disconnect();
+      return { ok: false };
+    }
+
+    try {
+      await this.chatService.assertChatSessionActive(userId);
+      await this.chatService.setActiveConversation(userId, data?.conversationId || null);
+      return { ok: true };
+    } catch {
+      await this.chatService.setActiveConversation(userId, null);
+      const user = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { isActive: true, isBanned: true },
+      });
+      if (!user || !user.isActive || user.isBanned) {
+        client.disconnect();
+      }
+      return { ok: false };
+    }
   }
 }

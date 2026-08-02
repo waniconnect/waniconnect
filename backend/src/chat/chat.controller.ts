@@ -18,14 +18,13 @@ import { Roles } from '../auth/roles.decorator';
 import { Role } from '../auth/roles.enum';
 import { RolesGuard } from '../auth/roles.guard';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
+import { ChatAccessGuard } from './chat-access.guard';
 import { ChatGateway } from './chat.gateway';
 import { ChatService, UploadedChatFile } from './chat.service';
 import { FlagChatMessageDto } from './dto/flag-chat-message.dto';
 import { SendChatMessageDto } from './dto/send-chat-message.dto';
-import { VerificationAccessGuard } from '../verification/verification-access.guard';
-import { MatchingEssentialsGuard } from '../verification/matching-essentials.guard';
 
-@UseGuards(JwtAuthGuard, RolesGuard, VerificationAccessGuard, MatchingEssentialsGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, ChatAccessGuard)
 @Roles(Role.CANDIDATE)
 @Controller('chat')
 export class ChatController {
@@ -82,7 +81,11 @@ export class ChatController {
   }
 
   @Post('messages')
-  @UseInterceptors(FilesInterceptor('files', 5))
+  @UseInterceptors(
+    FilesInterceptor('files', 5, {
+      limits: { fileSize: 10 * 1024 * 1024 },
+    }),
+  )
   sendMessage(
     @Request() req: { user: AuthenticatedUser },
     @Body() dto: SendChatMessageDto,
@@ -142,9 +145,13 @@ export class ChatController {
     @Res() res: Response,
   ) {
     const file = await this.chatService.getAttachmentFile(req.user.userId, attachmentId);
+    const safeName = (file.originalFileName || 'attachment').replace(/[\r\n"]/g, '_');
     res.setHeader('Content-Type', file.mimeType);
     res.setHeader('Content-Length', String(file.byteSize));
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
+    res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('X-Watermark-Policy', file.watermarkRequired ? 'required' : 'optional');
-    res.sendFile(file.absolutePath);
+    res.send(file.buffer);
   }
 }

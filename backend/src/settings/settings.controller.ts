@@ -10,6 +10,7 @@ import {
   RequestPhoneChangeDto,
 } from './dto/request-contact-change.dto';
 import { SetAccountPausedDto } from './dto/set-account-paused.dto';
+import { DeleteAccountDto } from './dto/delete-account.dto';
 import { UpdateSettingsAccountDto } from './dto/update-settings-account.dto';
 import { UpdateSettingsPreferencesDto } from './dto/update-settings-preferences.dto';
 import { SettingsService } from './settings.service';
@@ -121,11 +122,14 @@ export class SettingsController {
     @Request() req: { user: AuthenticatedUser },
     @Body() dto: SetAccountPausedDto,
   ) {
-    return this.settingsService.setAccountPaused(req.user, dto.paused);
+    return this.settingsService.setAccountPaused(req.user, dto);
   }
 
   @Delete('account')
-  deleteAccount(@Request() req: { user: AuthenticatedUser }) {
-    return this.settingsService.deleteAccount(req.user);
+  deleteAccount(
+    @Request() req: { user: AuthenticatedUser },
+    @Body() dto: DeleteAccountDto,
+  ) {
+    return this.settingsService.deleteAccount(req.user, dto);
   }
 }

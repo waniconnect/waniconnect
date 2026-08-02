@@ -11,6 +11,7 @@
 export type * from './models/User'
 export type * from './models/SearchFilterPreset'
 export type * from './models/UserSettings'
+export type * from './models/AccountClosureEvent'
 export type * from './models/Profile'
 export type * from './models/BiodataImport'
 export type * from './models/BiodataImportEvent'

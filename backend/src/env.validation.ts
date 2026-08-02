@@ -73,6 +73,30 @@ export function validateEnv(): void {
 		process.exit(1);
 	}
 
+	const chatSecret = process.env.CHAT_ENCRYPTION_SECRET!;
+	if (chatSecret.trim().length < 32) {
+		process.stderr.write(
+			'\nSTARTUP FAILED: CHAT_ENCRYPTION_SECRET must be at least 32 characters.\n' +
+			'Generate one with: openssl rand -base64 32\n\n',
+		);
+		process.exit(1);
+	}
+
+	const previousChatSecret = process.env.CHAT_ENCRYPTION_SECRET_PREVIOUS?.trim();
+	const previousChatVersion = process.env.CHAT_ENCRYPTION_KEY_VERSION_PREVIOUS?.trim();
+	if ((previousChatSecret && !previousChatVersion) || (!previousChatSecret && previousChatVersion)) {
+		process.stderr.write(
+			'\nSTARTUP FAILED: Set both CHAT_ENCRYPTION_SECRET_PREVIOUS and CHAT_ENCRYPTION_KEY_VERSION_PREVIOUS for rotation.\n\n',
+		);
+		process.exit(1);
+	}
+	if (previousChatSecret && previousChatSecret.trim().length < 32) {
+		process.stderr.write(
+			'\nSTARTUP FAILED: CHAT_ENCRYPTION_SECRET_PREVIOUS must be at least 32 characters.\n\n',
+		);
+		process.exit(1);
+	}
+
 	if (process.env.BIODATA_IMPORT_ENABLED === 'true') {
 		const biodataRequired = [
 			'S3_KYC_BUCKET_NAME',
@@ -109,6 +133,17 @@ export function validateEnv(): void {
 			process.stderr.write(
 				'\nSTARTUP FAILED: WhatsApp OTP and invite templates are required in production.\n' +
 				`Missing: ${missingWa.join(', ')}\n\n`,
+			);
+			process.exit(1);
+		}
+
+		const corsAllowlist = [process.env.ALLOWED_ORIGINS, process.env.CLIENT_URL]
+			.flatMap((value) => (value || '').split(','))
+			.map((origin) => origin.trim())
+			.filter(Boolean);
+		if (corsAllowlist.length === 0) {
+			process.stderr.write(
+				'\nSTARTUP FAILED: Set ALLOWED_ORIGINS and/or CLIENT_URL in production (CORS must not be open).\n\n',
 			);
 			process.exit(1);
 		}

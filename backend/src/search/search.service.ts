@@ -26,6 +26,7 @@ import {
 	normalizeAllowedValue,
 } from './search.constants';
 import { normalizeCandidateFullName, interestSenderKindFromRole, pickLatestInterestForProfile, type InterestSenderKind } from '../interactions/interaction-identity.util';
+import { discoverableProfileWhere } from './discoverability.util';
 
 const EDUCATION_RANK: Record<string, number> = {
 	'10th (ssc)': 1,
@@ -719,43 +720,8 @@ export class SearchService {
 			where.id = { notIn: blockedProfileIds };
 		}
 
-		// Filter out profiles where user has disabled profileVisible
-		andFilters.push({
-			OR: [
-				{
-					candidateUser: {
-						isNot: { settings: { is: { profileVisible: false } } },
-					},
-				},
-				{
-					candidateUser: { is: null },
-				},
-				{
-					createdByUser: {
-						isNot: { settings: { is: { profileVisible: false } } },
-					},
-				},
-			],
-		});
-
-		// Filter out profiles where the owner has paused their account
-		andFilters.push({
-			OR: [
-				{
-					candidateUser: {
-						isNot: { settings: { is: { accountPaused: true } } },
-					},
-				},
-				{
-					candidateUser: { is: null },
-				},
-				{
-					createdByUser: {
-						isNot: { settings: { is: { accountPaused: true } } },
-					},
-				},
-			],
-		});
+		// Filter out profiles whose owner is deleted/banned/paused/hidden
+		andFilters.push(discoverableProfileWhere());
 
 		const q = query.q?.trim();
 		if (q) {

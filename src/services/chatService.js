@@ -66,3 +66,20 @@ export async function deleteChatMessageForEveryone(messageId) {
   const res = await api.patch(`/chat/messages/${messageId}/delete-for-everyone`);
   return res.data;
 }
+
+/** Authenticated download — Bearer token is required (plain <a href> cannot send it). */
+export async function openChatAttachment(attachment) {
+  const res = await api.get(`/chat/attachments/${attachment.id}/file`, {
+    responseType: 'blob',
+  });
+  const blob = res.data;
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = objectUrl;
+  link.download = attachment.fileName || 'attachment';
+  link.rel = 'noreferrer';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 30_000);
+}

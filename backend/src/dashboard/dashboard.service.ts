@@ -4,6 +4,7 @@ import { Role } from '../auth/roles.enum';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { PrismaService } from '../prisma/prisma.service';
 import { SearchService } from '../search/search.service';
+import { discoverableProfileWhere } from '../search/discoverability.util';
 import {
   getMatchingEssentialsGaps,
   isMatchingEssentialsGateEnabled,
@@ -234,22 +235,7 @@ export class DashboardService {
       this.prisma.profile.count({
         where: {
           id: viewerProfileId ? { not: viewerProfileId } : undefined,
-          AND: [
-            {
-              OR: [
-                { candidateUser: { isNot: { settings: { is: { profileVisible: false } } } } },
-                { candidateUser: { is: null } },
-                { createdByUser: { isNot: { settings: { is: { profileVisible: false } } } } },
-              ],
-            },
-				{
-					OR: [
-						{ candidateUser: { isNot: { settings: { is: { accountPaused: true } } } } },
-						{ candidateUser: { is: null } },
-						{ createdByUser: { isNot: { settings: { is: { accountPaused: true } } } } },
-					],
-				},
-          ],
+          AND: [discoverableProfileWhere()],
         },
       }),
       this.getProfileViewsProxy(actor, viewerProfileId),

@@ -9,7 +9,7 @@ export function MessageBubble({
   textBrand,
   protectedBubbleStyle,
   primaryGradient,
-  apiBaseUrl,
+  onOpenAttachment,
   onPointerDown,
   onPointerMove,
   onPointerUp,
@@ -56,15 +56,17 @@ export function MessageBubble({
           {item.attachments?.length > 0 && !item.deletedAt ? (
             <div className="mt-2 space-y-1">
               {item.attachments.map((attachment) => (
-                <a
+                <button
                   key={attachment.id}
-                  href={`${apiBaseUrl}${attachment.url}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`block text-xs underline ${mine ? 'text-[#E8D5A3]' : textBrand}`}
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onOpenAttachment?.(attachment);
+                  }}
+                  className={`block w-full text-left text-xs underline ${mine ? 'text-[#E8D5A3]' : textBrand}`}
                 >
                   {attachment.fileName}
-                </a>
+                </button>
               ))}
             </div>
           ) : null}

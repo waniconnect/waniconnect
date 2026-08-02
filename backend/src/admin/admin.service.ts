@@ -7,6 +7,7 @@ import {
 } from '../verification/dto/verification-document.dto';
 import { VerificationService } from '../verification/verification.service';
 import { InviteService } from '../invite/invite.service';
+import { ChatCryptoService } from '../chat/chat-crypto.service';
 
 function csvEscape(value: unknown): string {
   if (value == null) return '';
@@ -29,6 +30,7 @@ export class AdminService {
     private readonly prisma: PrismaService,
     private readonly verificationService: VerificationService,
     private readonly inviteService: InviteService,
+    private readonly chatCryptoService: ChatCryptoService,
   ) {}
 
   listPendingProfileVerifications(params?: {
@@ -71,6 +73,54 @@ export class AdminService {
 
     if (!message) throw new NotFoundException('Message not found');
     return message;
+  }
+
+  /** Decrypt on read for admin moderation — do not rely on stored previewText bodies. */
+  private moderationPreviewForAdmin(message: {
+    deletedAt?: Date | null;
+    ciphertext?: string | null;
+    iv?: string | null;
+    authTag?: string | null;
+    previewText?: string | null;
+    messageType?: string | null;
+  }): string {
+    if (message.deletedAt) {
+      return 'This message was deleted';
+    }
+    if (message.ciphertext && message.iv && message.authTag) {
+      try {
+        const plain = this.chatCryptoService.decrypt(
+          {
+            ciphertext: message.ciphertext,
+            iv: message.iv,
+            authTag: message.authTag,
+            keyVersion: (message as { keyVersion?: string | null }).keyVersion,
+          },
+          (message as { conversationId?: string }).conversationId
+            ? `chat:${(message as { conversationId?: string }).conversationId}`
+            : undefined,
+        );
+        if (plain && plain !== '[attachment]') {
+          return plain;
+        }
+      } catch {
+        // fall through to type label
+      }
+    }
+    if (message.messageType === 'IMAGE') return 'Photo';
+    if (message.messageType === 'DOCUMENT') return 'Document';
+    const stored = (message.previewText || '').trim();
+    if (
+      stored === 'Message'
+      || stored === 'Photo'
+      || stored === 'Document'
+      || stored === 'This message was deleted'
+      || stored.endsWith(' photos')
+      || stored.endsWith(' attachments')
+    ) {
+      return stored;
+    }
+    return 'Message';
   }
 
   private buildUserWhere(params?: {
@@ -890,7 +940,7 @@ export class AdminService {
         .map((item) => ({
           id: item.id,
           senderUserId: item.senderUserId,
-          previewText: item.previewText,
+          previewText: this.moderationPreviewForAdmin(item),
           sentAt: item.sentAt,
           moderationState: item.moderationState,
         }));
@@ -911,7 +961,7 @@ export class AdminService {
         },
         flaggedMessage: {
           id: event.message.id,
-          previewText: event.message.previewText,
+          previewText: this.moderationPreviewForAdmin(event.message),
           sentAt: event.message.sentAt,
           moderationState: event.message.moderationState,
         },

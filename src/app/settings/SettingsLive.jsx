@@ -924,7 +924,15 @@ export function SettingsScreen() {
     const nextValue = !preferences.accountPaused;
     try {
       const res = await setSettingsPaused(nextValue);
-      await patchPreferences({ accountPaused: res.accountPaused }, nextValue ? 'Account paused.' : 'Account resumed.');
+      const accountPaused = Boolean(res?.accountPaused);
+      setSettingsData((prev) => ({
+        ...prev,
+        preferences: {
+          ...(prev?.preferences || preferences),
+          accountPaused,
+        },
+      }));
+      showToast(accountPaused ? 'Account paused. Your profile is hidden from search.' : 'Account resumed.');
     } catch (err) {
       showToast(err?.response?.data?.message || 'Unable to update pause status');
     }

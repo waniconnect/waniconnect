@@ -387,6 +387,7 @@ export const ModelName = {
   User: 'User',
   SearchFilterPreset: 'SearchFilterPreset',
   UserSettings: 'UserSettings',
+  AccountClosureEvent: 'AccountClosureEvent',
   Profile: 'Profile',
   BiodataImport: 'BiodataImport',
   BiodataImportEvent: 'BiodataImportEvent',
@@ -448,7 +449,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "searchFilterPreset" | "userSettings" | "profile" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "profileMatch" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission" | "geoCountry" | "geoState" | "geoCity"
+    modelProps: "user" | "searchFilterPreset" | "userSettings" | "accountClosureEvent" | "profile" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "profileMatch" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission" | "geoCountry" | "geoState" | "geoCity"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -671,6 +672,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserSettingsCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserSettingsCountAggregateOutputType> | number
+        }
+      }
+    }
+    AccountClosureEvent: {
+      payload: Prisma.$AccountClosureEventPayload<ExtArgs>
+      fields: Prisma.AccountClosureEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AccountClosureEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountClosureEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AccountClosureEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountClosureEventPayload>
+        }
+        findFirst: {
+          args: Prisma.AccountClosureEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountClosureEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AccountClosureEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountClosureEventPayload>
+        }
+        findMany: {
+          args: Prisma.AccountClosureEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountClosureEventPayload>[]
+        }
+        create: {
+          args: Prisma.AccountClosureEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountClosureEventPayload>
+        }
+        createMany: {
+          args: Prisma.AccountClosureEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AccountClosureEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountClosureEventPayload>[]
+        }
+        delete: {
+          args: Prisma.AccountClosureEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountClosureEventPayload>
+        }
+        update: {
+          args: Prisma.AccountClosureEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountClosureEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.AccountClosureEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AccountClosureEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AccountClosureEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountClosureEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.AccountClosureEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountClosureEventPayload>
+        }
+        aggregate: {
+          args: Prisma.AccountClosureEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAccountClosureEvent>
+        }
+        groupBy: {
+          args: Prisma.AccountClosureEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccountClosureEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AccountClosureEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccountClosureEventCountAggregateOutputType> | number
         }
       }
     }
@@ -4184,11 +4259,30 @@ export const UserSettingsScalarFieldEnum = {
   notifEmailDigest: 'notifEmailDigest',
   notifSounds: 'notifSounds',
   accountPaused: 'accountPaused',
+  accountPausedUntil: 'accountPausedUntil',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type UserSettingsScalarFieldEnum = (typeof UserSettingsScalarFieldEnum)[keyof typeof UserSettingsScalarFieldEnum]
+
+
+export const AccountClosureEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  action: 'action',
+  reasonCode: 'reasonCode',
+  reasonDetail: 'reasonDetail',
+  marriedViaApp: 'marriedViaApp',
+  partnerName: 'partnerName',
+  storyText: 'storyText',
+  botherReasons: 'botherReasons',
+  feedbackText: 'feedbackText',
+  pauseDays: 'pauseDays',
+  createdAt: 'createdAt'
+} as const
+
+export type AccountClosureEventScalarFieldEnum = (typeof AccountClosureEventScalarFieldEnum)[keyof typeof AccountClosureEventScalarFieldEnum]
 
 
 export const ProfileScalarFieldEnum = {
@@ -5697,6 +5791,7 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   searchFilterPreset?: Prisma.SearchFilterPresetOmit
   userSettings?: Prisma.UserSettingsOmit
+  accountClosureEvent?: Prisma.AccountClosureEventOmit
   profile?: Prisma.ProfileOmit
   biodataImport?: Prisma.BiodataImportOmit
   biodataImportEvent?: Prisma.BiodataImportEventOmit

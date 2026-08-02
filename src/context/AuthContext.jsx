@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { forceDisconnectSockets } from '../config/socket';
+import { clearChatCaches } from '../app/chat/chatMessageCache';
 
 const AuthContext = createContext(null);
 
@@ -78,6 +79,7 @@ export function AuthProvider({ children }) {
   function logout() {
     // Cut sockets before clearing auth so peers get chat:presence offline immediately.
     forceDisconnectSockets();
+    clearChatCaches();
     clearAuthStorage();
     setToken(null);
     setUser(null);

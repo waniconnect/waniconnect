@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -22,6 +23,7 @@ import {
 } from './dto/request-contact-change.dto';
 import { UpdateSettingsAccountDto } from './dto/update-settings-account.dto';
 import { UpdateSettingsPreferencesDto } from './dto/update-settings-preferences.dto';
+import { DeleteAccountDto } from './dto/delete-account.dto';
 
 @Injectable()
 export class SettingsService {
@@ -32,7 +34,9 @@ export class SettingsService {
   ) {}
 
   async getSettingsOverview(actor: AuthenticatedUser) {
-    const { user, profile, settings } = await this.getContext(actor);
+    const context = await this.getContext(actor);
+    const { user, profile } = context;
+    const settings = await this.expirePausedIfNeeded(user.id, context.settings);
     const [blockedUsersCount, reportedUsersCount, hiddenUsersCount] = await Promise.all([
       this.prisma.profileBlock.count({
         where: { blockerUserId: actor.userId },
@@ -824,38 +828,93 @@ export class SettingsService {
     };
   }
 
-  async setAccountPaused(actor: AuthenticatedUser, paused: boolean) {
+  async setAccountPaused(actor: AuthenticatedUser, dto: { paused: boolean; durationDays?: number | null }) {
     const { user } = await this.getContext(actor);
+    const paused = Boolean(dto.paused);
+    let accountPausedUntil: Date | null = null;
+    if (paused && dto.durationDays) {
+      accountPausedUntil = new Date(Date.now() + dto.durationDays * 24 * 60 * 60 * 1000);
+    }
 
     const settings = await this.prisma.userSettings.upsert({
       where: { userId: user.id },
-      update: { accountPaused: paused },
+      update: {
+        accountPaused: paused,
+        accountPausedUntil: paused ? accountPausedUntil : null,
+      },
       create: {
         userId: user.id,
         accountPaused: paused,
+        accountPausedUntil: paused ? accountPausedUntil : null,
       },
     });
 
-    return { accountPaused: settings.accountPaused };
+    if (paused) {
+      await this.prisma.accountClosureEvent.create({
+        data: {
+          userId: user.id,
+          action: 'PAUSE',
+          pauseDays: dto.durationDays ?? null,
+        },
+      });
+    }
+
+    return {
+      accountPaused: settings.accountPaused,
+      accountPausedUntil: settings.accountPausedUntil,
+    };
   }
 
-  async deleteAccount(actor: AuthenticatedUser) {
+  async deleteAccount(actor: AuthenticatedUser, dto: DeleteAccountDto = {}) {
     const user = await this.prisma.user.findUnique({ where: { id: actor.userId } });
     if (!user) {
       throw new NotFoundException('User not found');
     }
+    if (user.role === Role.ADMIN || user.role === Role.STAFF || user.role === Role.COMMUNITY_MANAGER) {
+      throw new ForbiddenException('This account type cannot be deleted from the app');
+    }
 
     const suffix = `${Date.now()}_${user.id.slice(0, 6)}`;
 
-    await this.prisma.user.update({
-      where: { id: user.id },
-      data: {
-        isActive: false,
-        isBanned: true,
-        email: user.email ? `deleted_${suffix}@waniconnect.local` : user.email,
-        phone: user.phone ? `deleted_${suffix}` : user.phone,
-      },
-    });
+    await this.prisma.$transaction([
+      this.prisma.accountClosureEvent.create({
+        data: {
+          userId: user.id,
+          action: 'DELETE',
+          reasonCode: dto.reasonCode || null,
+          reasonDetail: dto.reasonDetail?.trim() || null,
+          marriedViaApp: typeof dto.marriedViaApp === 'boolean' ? dto.marriedViaApp : null,
+          partnerName: dto.partnerName?.trim() || null,
+          storyText: dto.storyText?.trim() || null,
+          botherReasons: Array.isArray(dto.botherReasons) ? dto.botherReasons : undefined,
+          feedbackText: dto.feedbackText?.trim() || null,
+        },
+      }),
+      this.prisma.userSettings.upsert({
+        where: { userId: user.id },
+        update: {
+          accountPaused: true,
+          accountPausedUntil: null,
+          profileVisible: false,
+        },
+        create: {
+          userId: user.id,
+          accountPaused: true,
+          accountPausedUntil: null,
+          profileVisible: false,
+        },
+      }),
+      this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          isActive: false,
+          isBanned: true,
+          tokenVersion: { increment: 1 },
+          email: user.email ? `deleted_${suffix}@waniconnect.local` : user.email,
+          phone: user.phone ? `deleted_${suffix}` : user.phone,
+        },
+      }),
+    ]);
 
     return { success: true, message: 'Account deleted successfully' };
   }
@@ -912,23 +971,25 @@ export class SettingsService {
     return { user, profile, settings: user.settings };
   }
 
-  private mapPreferences(settings: {
-    twoFactorEnabled: boolean;
-    loginAlertsEnabled: boolean;
-    profileVisible: boolean;
-    showOnlineStatus: boolean;
-    showLastSeen: boolean;
-    photoVisibility: PhotoVisibility;
-    readReceipts: boolean;
-    showDistance: boolean;
-    notifMatches: boolean;
-    notifMessages: boolean;
-    notifProfileViews: boolean;
-    notifInterests: boolean;
-    notifEmailDigest: boolean;
-    notifSounds: boolean;
-    accountPaused: boolean;
-  } | null) {
+  private async expirePausedIfNeeded(userId: string, settings: any) {
+    if (
+      !settings?.accountPaused
+      || !settings.accountPausedUntil
+      || new Date(settings.accountPausedUntil).getTime() > Date.now()
+    ) {
+      return settings;
+    }
+
+    return this.prisma.userSettings.update({
+      where: { userId },
+      data: {
+        accountPaused: false,
+        accountPausedUntil: null,
+      },
+    });
+  }
+
+  private mapPreferences(settings: any) {
     return {
       twoFactorEnabled: settings?.twoFactorEnabled ?? false,
       loginAlertsEnabled: settings?.loginAlertsEnabled ?? true,
@@ -945,6 +1006,9 @@ export class SettingsService {
       notifEmailDigest: settings?.notifEmailDigest ?? true,
       notifSounds: settings?.notifSounds ?? true,
       accountPaused: settings?.accountPaused ?? false,
+      accountPausedUntil: settings?.accountPausedUntil
+        ? new Date(settings.accountPausedUntil).toISOString()
+        : null,
     };
   }
 

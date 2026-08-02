@@ -25,7 +25,7 @@ waniconnect/
 │   ├── src/
 │   │   ├── auth/          # JWT strategy, roles guards, login/signup
 │   │   ├── profile/       # Profile CRUD, multi-step form (Steps 1–5)
-│   │   ├── chat/          # Conversations, end-to-end encrypted messages
+│   │   ├── chat/          # Conversations, server-side AES-GCM encrypted messages
 │   │   ├── kundali/       # Astrological matching engine
 │   │   ├── [feature]/     # Interactions, notifications, search, etc.
 │   │   ├── prisma/        # Prisma service (singleton)
@@ -43,7 +43,7 @@ The system models a multi-profile matrimony platform:
 - **Profile** (belongs to creator or candidate, 5-step form progression: personal → cultural → physical → career → family)
 - **ProfileInvite** (creator invites relatives/friends to fill profiles on their behalf)
 - **ProfileInteraction** (INTEREST, LIKE, SHORTLIST, SKIP, DENY actions)
-- **ChatConversation** + **ChatMessage** (E2E encrypted via ciphertext/iv/authTag fields)
+- **ChatConversation** + **ChatMessage** (server-side AES-256-GCM via ciphertext/iv/authTag; see `backend/docs/chat-security.md`)
 - **KundaliMatch** (astrological compatibility scoring)
 - **Notification**, **PushSubscription**, **ProfileBlock**, **ProfileReport**, **AdminAuditLog**
 
@@ -178,8 +178,8 @@ Multi-step forms use an explicit step-by-step UI:
 - **Repeatable sections**: Education, Employment, Business, Income Sources, Siblings, Relatives, Addresses, Photos
 
 ### Chat & Notifications
-- **E2E Encryption**: Messages stored as `ciphertext`, `iv`, `authTag` (AES-256-GCM)
-- **Encryption key**: Derived from `CHAT_ENCRYPTION_SECRET` env var (must differ from JWT_SECRET)
+- **At-rest encryption**: Messages stored as `ciphertext`, `iv`, `authTag` (AES-256-GCM on the server — not client E2E)
+- **Encryption key**: Derived from `CHAT_ENCRYPTION_SECRET` env var (must differ from JWT_SECRET; see `backend/docs/chat-security.md`)
 - **Moderation**: ChatModerationState (CLEAN, FLAGGED, HIDDEN, REVIEW_REQUIRED)
 - **Unread tracking**: ChatParticipantState tracks `lastReadMessageId` and `unreadCount`
 - **Push notifications**: PushSubscription table stores service-worker keys for Web Push

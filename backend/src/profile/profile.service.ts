@@ -53,8 +53,19 @@ export class ProfileService {
 					phoneCountryCode: true,
 					emailVerified: true,
 					phoneVerified: true,
+					isActive: true,
+					isBanned: true,
 					lastSeenAt: true,
-					settings: { select: { profileVisible: true, photoVisibility: true, showOnlineStatus: true, readReceipts: true } },
+					settings: {
+						select: {
+							profileVisible: true,
+							photoVisibility: true,
+							showOnlineStatus: true,
+							readReceipts: true,
+							accountPaused: true,
+							accountPausedUntil: true,
+						},
+					},
 					referredByManager: {
 						select: { id: true, groupName: true, slug: true },
 					},
@@ -69,8 +80,19 @@ export class ProfileService {
 					phoneCountryCode: true,
 					emailVerified: true,
 					phoneVerified: true,
+					isActive: true,
+					isBanned: true,
 					lastSeenAt: true,
-					settings: { select: { profileVisible: true, photoVisibility: true, showOnlineStatus: true, readReceipts: true } },
+					settings: {
+						select: {
+							profileVisible: true,
+							photoVisibility: true,
+							showOnlineStatus: true,
+							readReceipts: true,
+							accountPaused: true,
+							accountPausedUntil: true,
+						},
+					},
 					referredByManager: {
 						select: { id: true, groupName: true, slug: true },
 					},
@@ -113,17 +135,44 @@ export class ProfileService {
 			id: string;
 			createdByUserId: string;
 			candidateUserId: string | null;
-			createdByUser: { settings: { profileVisible: boolean; photoVisibility: string } | null };
+			createdByUser: {
+				isActive?: boolean;
+				isBanned?: boolean;
+				settings: {
+					profileVisible: boolean;
+					photoVisibility: string;
+					accountPaused?: boolean;
+					accountPausedUntil?: Date | string | null;
+				} | null;
+			};
 			candidateUser: {
-				settings: { profileVisible: boolean; photoVisibility: string } | null;
+				isActive?: boolean;
+				isBanned?: boolean;
+				settings: {
+					profileVisible: boolean;
+					photoVisibility: string;
+					accountPaused?: boolean;
+					accountPausedUntil?: Date | string | null;
+				} | null;
 			} | null;
 			photos: unknown[];
 		},
 		actor: AuthenticatedUser,
 	) {
 		const owner = profile.candidateUser || profile.createdByUser;
+		if (!owner || owner.isActive === false || owner.isBanned === true) {
+			throw new NotFoundException('Profile not found');
+		}
 		if (owner.settings?.profileVisible === false) {
 			throw new NotFoundException('Profile not found');
+		}
+		if (owner.settings?.accountPaused === true) {
+			const until = owner.settings.accountPausedUntil
+				? new Date(owner.settings.accountPausedUntil).getTime()
+				: null;
+			if (!until || until > Date.now()) {
+				throw new NotFoundException('Profile not found');
+			}
 		}
 
 		const viewerProfile = await this.prisma.profile.findFirst({

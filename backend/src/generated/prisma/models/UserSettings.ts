@@ -42,6 +42,7 @@ export type UserSettingsMinAggregateOutputType = {
   notifEmailDigest: boolean | null
   notifSounds: boolean | null
   accountPaused: boolean | null
+  accountPausedUntil: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -64,6 +65,7 @@ export type UserSettingsMaxAggregateOutputType = {
   notifEmailDigest: boolean | null
   notifSounds: boolean | null
   accountPaused: boolean | null
+  accountPausedUntil: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -86,6 +88,7 @@ export type UserSettingsCountAggregateOutputType = {
   notifEmailDigest: number
   notifSounds: number
   accountPaused: number
+  accountPausedUntil: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -110,6 +113,7 @@ export type UserSettingsMinAggregateInputType = {
   notifEmailDigest?: true
   notifSounds?: true
   accountPaused?: true
+  accountPausedUntil?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -132,6 +136,7 @@ export type UserSettingsMaxAggregateInputType = {
   notifEmailDigest?: true
   notifSounds?: true
   accountPaused?: true
+  accountPausedUntil?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -154,6 +159,7 @@ export type UserSettingsCountAggregateInputType = {
   notifEmailDigest?: true
   notifSounds?: true
   accountPaused?: true
+  accountPausedUntil?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -249,6 +255,7 @@ export type UserSettingsGroupByOutputType = {
   notifEmailDigest: boolean
   notifSounds: boolean
   accountPaused: boolean
+  accountPausedUntil: Date | null
   createdAt: Date
   updatedAt: Date
   _count: UserSettingsCountAggregateOutputType | null
@@ -292,6 +299,7 @@ export type UserSettingsWhereInput = {
   notifEmailDigest?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifSounds?: Prisma.BoolFilter<"UserSettings"> | boolean
   accountPaused?: Prisma.BoolFilter<"UserSettings"> | boolean
+  accountPausedUntil?: Prisma.DateTimeNullableFilter<"UserSettings"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"UserSettings"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"UserSettings"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -315,6 +323,7 @@ export type UserSettingsOrderByWithRelationInput = {
   notifEmailDigest?: Prisma.SortOrder
   notifSounds?: Prisma.SortOrder
   accountPaused?: Prisma.SortOrder
+  accountPausedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -341,6 +350,7 @@ export type UserSettingsWhereUniqueInput = Prisma.AtLeast<{
   notifEmailDigest?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifSounds?: Prisma.BoolFilter<"UserSettings"> | boolean
   accountPaused?: Prisma.BoolFilter<"UserSettings"> | boolean
+  accountPausedUntil?: Prisma.DateTimeNullableFilter<"UserSettings"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"UserSettings"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"UserSettings"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -364,6 +374,7 @@ export type UserSettingsOrderByWithAggregationInput = {
   notifEmailDigest?: Prisma.SortOrder
   notifSounds?: Prisma.SortOrder
   accountPaused?: Prisma.SortOrder
+  accountPausedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserSettingsCountOrderByAggregateInput
@@ -392,6 +403,7 @@ export type UserSettingsScalarWhereWithAggregatesInput = {
   notifEmailDigest?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   notifSounds?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   accountPaused?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
+  accountPausedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"UserSettings"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"UserSettings"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"UserSettings"> | Date | string
 }
@@ -413,6 +425,7 @@ export type UserSettingsCreateInput = {
   notifEmailDigest?: boolean
   notifSounds?: boolean
   accountPaused?: boolean
+  accountPausedUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSettingsInput
@@ -436,6 +449,7 @@ export type UserSettingsUncheckedCreateInput = {
   notifEmailDigest?: boolean
   notifSounds?: boolean
   accountPaused?: boolean
+  accountPausedUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -457,6 +471,7 @@ export type UserSettingsUpdateInput = {
   notifEmailDigest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifSounds?: Prisma.BoolFieldUpdateOperationsInput | boolean
   accountPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accountPausedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSettingsNestedInput
@@ -480,6 +495,7 @@ export type UserSettingsUncheckedUpdateInput = {
   notifEmailDigest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifSounds?: Prisma.BoolFieldUpdateOperationsInput | boolean
   accountPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accountPausedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -502,6 +518,7 @@ export type UserSettingsCreateManyInput = {
   notifEmailDigest?: boolean
   notifSounds?: boolean
   accountPaused?: boolean
+  accountPausedUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -523,6 +540,7 @@ export type UserSettingsUpdateManyMutationInput = {
   notifEmailDigest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifSounds?: Prisma.BoolFieldUpdateOperationsInput | boolean
   accountPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accountPausedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -545,6 +563,7 @@ export type UserSettingsUncheckedUpdateManyInput = {
   notifEmailDigest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifSounds?: Prisma.BoolFieldUpdateOperationsInput | boolean
   accountPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accountPausedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -572,6 +591,7 @@ export type UserSettingsCountOrderByAggregateInput = {
   notifEmailDigest?: Prisma.SortOrder
   notifSounds?: Prisma.SortOrder
   accountPaused?: Prisma.SortOrder
+  accountPausedUntil?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -594,6 +614,7 @@ export type UserSettingsMaxOrderByAggregateInput = {
   notifEmailDigest?: Prisma.SortOrder
   notifSounds?: Prisma.SortOrder
   accountPaused?: Prisma.SortOrder
+  accountPausedUntil?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -616,6 +637,7 @@ export type UserSettingsMinOrderByAggregateInput = {
   notifEmailDigest?: Prisma.SortOrder
   notifSounds?: Prisma.SortOrder
   accountPaused?: Prisma.SortOrder
+  accountPausedUntil?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -673,6 +695,7 @@ export type UserSettingsCreateWithoutUserInput = {
   notifEmailDigest?: boolean
   notifSounds?: boolean
   accountPaused?: boolean
+  accountPausedUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -694,6 +717,7 @@ export type UserSettingsUncheckedCreateWithoutUserInput = {
   notifEmailDigest?: boolean
   notifSounds?: boolean
   accountPaused?: boolean
+  accountPausedUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -731,6 +755,7 @@ export type UserSettingsUpdateWithoutUserInput = {
   notifEmailDigest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifSounds?: Prisma.BoolFieldUpdateOperationsInput | boolean
   accountPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accountPausedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -752,6 +777,7 @@ export type UserSettingsUncheckedUpdateWithoutUserInput = {
   notifEmailDigest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifSounds?: Prisma.BoolFieldUpdateOperationsInput | boolean
   accountPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accountPausedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -776,6 +802,7 @@ export type UserSettingsSelect<ExtArgs extends runtime.Types.Extensions.Internal
   notifEmailDigest?: boolean
   notifSounds?: boolean
   accountPaused?: boolean
+  accountPausedUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -799,6 +826,7 @@ export type UserSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   notifEmailDigest?: boolean
   notifSounds?: boolean
   accountPaused?: boolean
+  accountPausedUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -822,6 +850,7 @@ export type UserSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   notifEmailDigest?: boolean
   notifSounds?: boolean
   accountPaused?: boolean
+  accountPausedUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -845,11 +874,12 @@ export type UserSettingsSelectScalar = {
   notifEmailDigest?: boolean
   notifSounds?: boolean
   accountPaused?: boolean
+  accountPausedUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "twoFactorEnabled" | "loginAlertsEnabled" | "profileVisible" | "showOnlineStatus" | "showLastSeen" | "photoVisibility" | "readReceipts" | "showDistance" | "notifMatches" | "notifMessages" | "notifProfileViews" | "notifInterests" | "notifEmailDigest" | "notifSounds" | "accountPaused" | "createdAt" | "updatedAt", ExtArgs["result"]["userSettings"]>
+export type UserSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "twoFactorEnabled" | "loginAlertsEnabled" | "profileVisible" | "showOnlineStatus" | "showLastSeen" | "photoVisibility" | "readReceipts" | "showDistance" | "notifMatches" | "notifMessages" | "notifProfileViews" | "notifInterests" | "notifEmailDigest" | "notifSounds" | "accountPaused" | "accountPausedUntil" | "createdAt" | "updatedAt", ExtArgs["result"]["userSettings"]>
 export type UserSettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -883,6 +913,7 @@ export type $UserSettingsPayload<ExtArgs extends runtime.Types.Extensions.Intern
     notifEmailDigest: boolean
     notifSounds: boolean
     accountPaused: boolean
+    accountPausedUntil: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["userSettings"]>
@@ -1326,6 +1357,7 @@ export interface UserSettingsFieldRefs {
   readonly notifEmailDigest: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly notifSounds: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly accountPaused: Prisma.FieldRef<"UserSettings", 'Boolean'>
+  readonly accountPausedUntil: Prisma.FieldRef<"UserSettings", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"UserSettings", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"UserSettings", 'DateTime'>
 }

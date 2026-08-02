@@ -74,13 +74,17 @@ export async function changeSettingsPassword(data) {
   return res.data;
 }
 
-export async function setSettingsPaused(paused) {
-  const res = await api.patch('/settings/pause', { paused });
+export async function setSettingsPaused(paused, durationDays = null) {
+  const payload = { paused };
+  if (paused && durationDays) {
+    payload.durationDays = durationDays;
+  }
+  const res = await api.patch('/settings/pause', payload);
   return res.data;
 }
 
-export async function deleteMyAccount() {
-  const res = await api.delete('/settings/account');
+export async function deleteMyAccount(payload = {}) {
+  const res = await api.delete('/settings/account', { data: payload });
   return res.data;
 }
 

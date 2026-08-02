@@ -55,6 +55,11 @@ export type SearchFilterPreset = Prisma.SearchFilterPresetModel
  */
 export type UserSettings = Prisma.UserSettingsModel
 /**
+ * Model AccountClosureEvent
+ * 
+ */
+export type AccountClosureEvent = Prisma.AccountClosureEventModel
+/**
  * Model Profile
  * 
  */

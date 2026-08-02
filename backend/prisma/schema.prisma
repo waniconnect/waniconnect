@@ -256,6 +256,7 @@ model User {
   sentInvites      ProfileInvite[] @relation("InviteSender")
   otpCodes         OtpCode[]
   settings         UserSettings?
+  accountClosureEvents AccountClosureEvent[]
   profileInteractions ProfileInteraction[]
   notifications    Notification[]  @relation("UserNotifications")
   profileReports   ProfileReport[] @relation("ProfileReports")
@@ -328,11 +329,31 @@ model UserSettings {
   notifSounds            Boolean         @default(true)
 
   accountPaused          Boolean         @default(false)
+  accountPausedUntil     DateTime?
 
   createdAt              DateTime        @default(now())
   updatedAt              DateTime        @updatedAt
 
   @@map("user_settings")
+}
+
+model AccountClosureEvent {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action          String
+  reasonCode      String?
+  reasonDetail    String?
+  marriedViaApp   Boolean?
+  partnerName     String?
+  storyText       String?
+  botherReasons   Json?
+  feedbackText    String?
+  pauseDays       Int?
+  createdAt       DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("account_closure_events")
 }
 
 model Profile {

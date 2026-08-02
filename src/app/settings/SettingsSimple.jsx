@@ -48,6 +48,7 @@ import {
 } from '../../services/inviteService';
 import { PhoneInput, isValidNationalPhone } from '../components/PhoneInput';
 import toast from 'react-hot-toast';
+import { DeleteAccountFlow, PauseAccountFlow } from './AccountLifecycleFlows';
 
 const FAMILY_CREATOR_RELATION_OPTIONS = ['Father', 'Mother', 'Brother', 'Sister', 'Other'];
 
@@ -79,6 +80,7 @@ const defaultPreferences = {
   notifInterests: true,
   notifSounds: true,
   accountPaused: false,
+  accountPausedUntil: null,
 };
 
 function Toggle({ enabled, onToggle, disabled = false }) {
@@ -227,52 +229,6 @@ function ChangePasswordModal({ onClose, onSave, saving, hasPassword = true }) {
         >
           {saving ? 'Updating...' : (hasPassword ? 'Update Password' : 'Set Password')}
         </button>
-      </div>
-    </ModalShell>
-  );
-}
-
-function DeleteAccountModal({ onClose, onConfirm, deleting }) {
-  const [typed, setTyped] = useState('');
-
-  return (
-    <ModalShell title="Delete Account" onClose={onClose}>
-      <div className="space-y-4">
-        <p className={`text-sm ${textMuted} leading-relaxed`}>
-          Your account will be deactivated and hidden. You can no longer use this profile unless support restores it.
-        </p>
-        <div>
-          <label className={`block text-xs font-medium ${textMuted} mb-1.5`}>
-            Type <strong className={textHeading}>DELETE</strong> to confirm
-          </label>
-          <input
-            value={typed}
-            onChange={(e) => setTyped(e.target.value)}
-            className={`w-full rounded-2xl border ${shellBorder} bg-transparent px-3 py-3 text-sm ${textHeading} ${focusRing}`}
-            placeholder="Type DELETE"
-            disabled={deleting}
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={deleting}
-            className={`min-h-[48px] rounded-2xl border ${shellBorder} text-sm font-medium ${textBody} ${hoverRow}`}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            disabled={typed !== 'DELETE' || deleting}
-            className={`min-h-[48px] rounded-2xl text-sm font-semibold text-white ${
-              typed === 'DELETE' && !deleting ? 'bg-[#EF4444]' : 'bg-[#FCA5A5] cursor-not-allowed'
-            }`}
-          >
-            {deleting ? 'Deleting...' : 'Delete'}
-          </button>
-        </div>
       </div>
     </ModalShell>
   );
@@ -841,10 +797,10 @@ export function SettingsScreen() {
     }
   };
 
-  const handleDeleteAccount = async () => {
+  const handleDeleteAccount = async (payload = {}) => {
     setDeleting(true);
     try {
-      await deleteMyAccount();
+      await deleteMyAccount(payload);
       logout();
       navigate('/login');
     } catch (err) {
@@ -853,18 +809,53 @@ export function SettingsScreen() {
     }
   };
 
-  const handlePauseAccount = async () => {
-    const nextValue = !preferences.accountPaused;
+  const handlePauseAccount = async (durationDays = null) => {
     try {
-      const res = await setSettingsPaused(nextValue);
-      await patchPreferences(
-        { accountPaused: res.accountPaused },
-        nextValue ? 'Account paused. Full hiding will be completed in the next backend phase.' : 'Account resumed.',
+      const res = await setSettingsPaused(true, durationDays);
+      const accountPaused = Boolean(res?.accountPaused);
+      setSettingsData((prev) => ({
+        ...prev,
+        preferences: {
+          ...(prev?.preferences || preferences),
+          accountPaused,
+          accountPausedUntil: res?.accountPausedUntil || null,
+        },
+      }));
+      setModal(null);
+      showToast(
+        accountPaused
+          ? 'Account paused. Your profile is hidden from search.'
+          : 'Account resumed.',
       );
     } catch (err) {
       showToast(err?.response?.data?.message || 'Unable to update pause status');
     }
   };
+
+  const handleResumeAccount = async () => {
+    try {
+      const res = await setSettingsPaused(false);
+      setSettingsData((prev) => ({
+        ...prev,
+        preferences: {
+          ...(prev?.preferences || preferences),
+          accountPaused: Boolean(res?.accountPaused),
+          accountPausedUntil: null,
+        },
+      }));
+      showToast('Account resumed. Your profile is visible again.');
+    } catch (err) {
+      showToast(err?.response?.data?.message || 'Unable to resume account');
+    }
+  };
+
+  const pausedUntilLabel = preferences.accountPausedUntil
+    ? new Date(preferences.accountPausedUntil).toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    })
+    : null;
 
   const memberSinceLabel = account.memberSince
     ? new Date(account.memberSince).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -1286,25 +1277,35 @@ export function SettingsScreen() {
                     <div>
                       <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>Availability</p>
                       <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
-                        <div className="flex items-center gap-4 px-5 py-4 min-h-[72px]">
-                          <div className={`w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 bg-[#F59E0B15]`}>
-                            <PauseCircle className="w-4 h-4 text-[#B45309] dark:text-[#FCD34D]" />
+                        {preferences.accountPaused ? (
+                          <div className="flex items-center gap-4 px-5 py-4 min-h-[72px]">
+                            <div className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 bg-[#F59E0B15]">
+                              <PauseCircle className="w-4 h-4 text-[#B45309] dark:text-[#FCD34D]" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className={`text-sm font-medium ${textHeading}`}>Profile hidden</p>
+                              <p className={`text-xs sm:text-sm ${textMuted} mt-0.5 leading-snug`}>
+                                {pausedUntilLabel
+                                  ? `Hidden until ${pausedUntilLabel}`
+                                  : 'Hidden until you resume'}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => void handleResumeAccount()}
+                              className={`text-sm font-semibold ${textBrand} min-h-[44px] px-2`}
+                            >
+                              Unhide
+                            </button>
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <p className={`text-sm font-medium ${textHeading}`}>
-                              {preferences.accountPaused ? 'Account paused' : 'Pause account'}
-                            </p>
-                            <p className={`text-xs sm:text-sm ${textMuted} mt-0.5 leading-snug`}>
-                              {preferences.accountPaused
-                                ? 'Your profile is hidden from search and suggestions'
-                                : 'Temporarily hide your profile — you can resume at any time'}
-                            </p>
-                          </div>
-                          <Toggle
-                            enabled={Boolean(preferences.accountPaused)}
-                            onToggle={() => void handlePauseAccount()}
+                        ) : (
+                          <SettingRow
+                            icon={PauseCircle}
+                            label="Pause account"
+                            sublabel="Temporarily hide your profile for a set duration"
+                            onClick={() => setModal('pause')}
                           />
-                        </div>
+                        )}
                       </div>
                     </div>
 
@@ -1333,7 +1334,7 @@ export function SettingsScreen() {
                           <SettingRow
                             icon={Trash2}
                             label="Delete account"
-                            sublabel="Deactivate and permanently hide this account"
+                            sublabel="Tell us why, then confirm with a safety timer"
                             onClick={() => setModal('delete')}
                             danger
                           />
@@ -1359,14 +1360,24 @@ export function SettingsScreen() {
             hasPassword={Boolean(user?.hasPassword)}
           />
         ) : null}
-        {modal === 'delete' ? (
-          <DeleteAccountModal
-            onClose={() => setModal(null)}
-            onConfirm={handleDeleteAccount}
-            deleting={deleting}
-          />
-        ) : null}
       </AnimatePresence>
+
+      {modal === 'pause' ? (
+        <PauseAccountFlow
+          onClose={() => setModal(null)}
+          submitting={false}
+          onConfirm={(days) => void handlePauseAccount(days)}
+        />
+      ) : null}
+
+      {modal === 'delete' ? (
+        <DeleteAccountFlow
+          onClose={() => setModal(null)}
+          submitting={deleting}
+          userName={(account.fullName || user?.fullName || 'there').split(' ')[0]}
+          onConfirm={(payload) => void handleDeleteAccount(payload)}
+        />
+      ) : null}
     </div>
   );
 }

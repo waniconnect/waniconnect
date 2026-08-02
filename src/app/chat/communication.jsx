@@ -52,6 +52,7 @@ import {
   pinChatConversation,
   sendChatMessage,
   toggleChatMessageReaction,
+  openChatAttachment,
 } from '../../services/chatService';
 import { getBlockStatus, toggleBlock } from '../../services/blocksService';
 import { reportProfile } from '../../services/reportsService';
@@ -66,7 +67,6 @@ import { readMessageCache, persistMessageCache, readConversationCache, persistCo
 import { getApiErrorMessage, handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 
 const SOCKET_HOLDER_ID = 'chat-screen';
-const API_BASE_URL = window.location.origin;
 
 const BRAND_MAROON = '#6B1428';
 const BRAND_MAROON_LIGHT = '#8B2540';
@@ -1875,7 +1875,11 @@ export function ChatScreen() {
                                 textBrand={textBrand}
                                 protectedBubbleStyle={protectedBubbleStyle}
                                 primaryGradient={PRIMARY_BTN_GRADIENT}
-                                apiBaseUrl={API_BASE_URL}
+                                onOpenAttachment={(attachment) => {
+                                  void openChatAttachment(attachment).catch(() => {
+                                    toast.error('Could not download attachment');
+                                  });
+                                }}
                                 onPointerDown={startMessageLongPress}
                                 onPointerMove={handleMessagePointerMove}
                                 onPointerUp={cancelMessageLongPress}

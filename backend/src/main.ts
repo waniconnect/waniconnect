@@ -83,12 +83,17 @@ async function bootstrap() {
 			}
 
 			const normalizedOrigin = origin ? normalizeOrigin(origin) : origin;
-			if (!normalizedOrigin || allowedOrigins.size === 0 || allowedOrigins.has(normalizedOrigin)) {
+			// Non-browser clients may omit Origin; browsers always send it.
+			if (!normalizedOrigin) {
 				callback(null, true);
 				return;
 			}
+			if (allowedOrigins.size === 0 || !allowedOrigins.has(normalizedOrigin)) {
+				callback(new Error(`Not allowed by CORS: ${origin}`));
+				return;
+			}
 
-			callback(new Error(`Not allowed by CORS: ${origin}`));
+			callback(null, true);
 		},
 		credentials: true,
 	});

@@ -54,6 +54,7 @@ export const ModelName = {
   User: 'User',
   SearchFilterPreset: 'SearchFilterPreset',
   UserSettings: 'UserSettings',
+  AccountClosureEvent: 'AccountClosureEvent',
   Profile: 'Profile',
   BiodataImport: 'BiodataImport',
   BiodataImportEvent: 'BiodataImportEvent',
@@ -185,11 +186,30 @@ export const UserSettingsScalarFieldEnum = {
   notifEmailDigest: 'notifEmailDigest',
   notifSounds: 'notifSounds',
   accountPaused: 'accountPaused',
+  accountPausedUntil: 'accountPausedUntil',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type UserSettingsScalarFieldEnum = (typeof UserSettingsScalarFieldEnum)[keyof typeof UserSettingsScalarFieldEnum]
+
+
+export const AccountClosureEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  action: 'action',
+  reasonCode: 'reasonCode',
+  reasonDetail: 'reasonDetail',
+  marriedViaApp: 'marriedViaApp',
+  partnerName: 'partnerName',
+  storyText: 'storyText',
+  botherReasons: 'botherReasons',
+  feedbackText: 'feedbackText',
+  pauseDays: 'pauseDays',
+  createdAt: 'createdAt'
+} as const
+
+export type AccountClosureEventScalarFieldEnum = (typeof AccountClosureEventScalarFieldEnum)[keyof typeof AccountClosureEventScalarFieldEnum]
 
 
 export const ProfileScalarFieldEnum = {

@@ -13,8 +13,8 @@ import {
   InteractionType,
   NotificationType,
 } from '../prisma/client';
-import { randomUUID } from 'crypto';
-import { existsSync, mkdirSync, writeFileSync } from 'fs';
+import { createHash, randomUUID } from 'crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { Server } from 'socket.io';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -32,6 +32,52 @@ const SAFE_ATTACHMENT_TYPES = [
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ];
 const DELETE_FOR_EVERYONE_WINDOW_MS = 15 * 60 * 1000;
+/** Max upload size per chat attachment (bytes). */
+const MAX_CHAT_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+/** Non-body labels only — never store or return message plaintext in previewText. */
+const SAFE_PREVIEW_MESSAGE = 'Message';
+const SAFE_PREVIEW_PHOTO = 'Photo';
+const SAFE_PREVIEW_DOCUMENT = 'Document';
+const SAFE_PREVIEW_DELETED = 'This message was deleted';
+
+function sniffAttachmentMime(buffer: Buffer): string | null {
+  if (!buffer || buffer.length < 4) {
+    return null;
+  }
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return 'image/jpeg';
+  }
+  if (
+    buffer[0] === 0x89
+    && buffer[1] === 0x50
+    && buffer[2] === 0x4e
+    && buffer[3] === 0x47
+  ) {
+    return 'image/png';
+  }
+  if (
+    buffer.length >= 12
+    && buffer.toString('ascii', 0, 4) === 'RIFF'
+    && buffer.toString('ascii', 8, 12) === 'WEBP'
+  ) {
+    return 'image/webp';
+  }
+  if (buffer.toString('ascii', 0, 4) === '%PDF') {
+    return 'application/pdf';
+  }
+  if (
+    buffer[0] === 0xd0
+    && buffer[1] === 0xcf
+    && buffer[2] === 0x11
+    && buffer[3] === 0xe0
+  ) {
+    return 'application/msword';
+  }
+  if (buffer[0] === 0x50 && buffer[1] === 0x4b) {
+    return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  }
+  return null;
+}
 
 export type UploadedChatFile = {
   originalname: string;
@@ -86,13 +132,29 @@ export class ChatService {
     this.onlineUsers.set(userId, sockets);
   }
 
-  setActiveConversation(userId: string, conversationId: string | null) {
+  async setActiveConversation(userId: string, conversationId: string | null) {
     if (!conversationId) {
       this.activeConversationByUser.delete(userId);
       return;
     }
 
+    await this.assertConversationMember(userId, conversationId);
     this.activeConversationByUser.set(userId, conversationId);
+  }
+
+  /** Re-check ban/active on long-lived sockets (e.g. chat:activate). */
+  async assertChatSessionActive(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { isActive: true, isBanned: true },
+    });
+    if (!user || !user.isActive || user.isBanned) {
+      throw new ForbiddenException('Session invalid');
+    }
+  }
+
+  getSocketIds(userId: string): string[] {
+    return Array.from(this.onlineUsers.get(userId) || []);
   }
 
   isUserOnline(userId: string) {
@@ -230,11 +292,13 @@ export class ChatService {
           select: {
             id: true,
             senderUserId: true,
+            messageType: true,
+            deletedAt: true,
             previewText: true,
             sentAt: true,
             deliveredAt: true,
             readAt: true,
-            attachments: { select: { id: true } },
+            attachments: { select: { id: true, mimeType: true } },
           },
         },
       },
@@ -280,9 +344,7 @@ export class ChatService {
           ? {
               id: conversation.lastMessage.id,
               senderUserId: conversation.lastMessage.senderUserId,
-              preview:
-                conversation.lastMessage.previewText ||
-                (conversation.lastMessage.attachments.length ? 'Attachment' : ''),
+              preview: this.toSafePreviewText(conversation.lastMessage),
               sentAt: conversation.lastMessage.sentAt,
               deliveredAt: conversation.lastMessage.deliveredAt,
               readAt: visibleReadAt,
@@ -475,7 +537,7 @@ export class ChatService {
       data: { hiddenAt: hidden ? new Date() : null },
     });
     if (hidden) {
-      this.setActiveConversation(userId, null);
+      await this.setActiveConversation(userId, null);
     }
     return { success: true, hidden };
   }
@@ -519,12 +581,10 @@ export class ChatService {
     }
 
     const moderation = await this.evaluateModeration(fromUserId, content, files);
-    const encrypted = this.chatCryptoService.encrypt(content || '[attachment]');
-    const previewText = content
-      ? content.slice(0, 120)
-      : files.length === 1
-        ? files[0].originalname
-        : `${files.length} attachments`;
+    const aad = this.messageAad(conversation.id);
+    const encrypted = this.chatCryptoService.encrypt(content || '[attachment]', aad);
+    const messageType = this.resolveMessageType(content, files);
+    const previewText = this.buildSafePreviewText(content, files, messageType);
 
     const now = new Date();
     const recipientUserId = this.otherParticipantId(conversation, fromUserId);
@@ -536,7 +596,7 @@ export class ChatService {
         data: {
           conversationId: conversation.id,
           senderUserId: fromUserId,
-          messageType: this.resolveMessageType(content, files),
+          messageType,
           ciphertext: encrypted.ciphertext,
           iv: encrypted.iv,
           authTag: encrypted.authTag,
@@ -551,7 +611,7 @@ export class ChatService {
       });
 
       if (files.length > 0) {
-        await Promise.all(files.map((file) => this.storeAttachment(tx, message.id, file)));
+        await Promise.all(files.map((file) => this.storeAttachment(tx, message.id, conversation.id, file)));
       }
 
       await tx.chatConversation.update({
@@ -587,7 +647,10 @@ export class ChatService {
             reasonCode: moderation.reason,
             metadataJson: {
               attachmentCount: files.length,
-              previewText,
+              messageType,
+              contentFingerprint: content
+                ? createHash('sha256').update(content.slice(0, 200)).digest('hex').slice(0, 16)
+                : null,
             },
           },
         });
@@ -636,7 +699,10 @@ export class ChatService {
             senderProfileName: senderProfile.candidateFullName,
             conversationId: conversation.id,
             messageId: result.id,
-            previewText,
+            previewText:
+              previewText === SAFE_PREVIEW_MESSAGE
+                ? 'Sent you a message'
+                : previewText,
           });
         } catch (err) {
           // Notification failure must not break message delivery
@@ -818,13 +884,33 @@ export class ChatService {
     }
 
     const deletedAt = new Date();
+    const wiped = this.chatCryptoService.encrypt('', this.messageAad(message.conversationId));
     await this.prisma.chatMessage.update({
       where: { id: messageId },
       data: {
         deletedAt,
-        previewText: 'This message was deleted',
+        previewText: SAFE_PREVIEW_DELETED,
+        ciphertext: wiped.ciphertext,
+        iv: wiped.iv,
+        authTag: wiped.authTag,
+        keyVersion: wiped.keyVersion,
       },
     });
+
+    const attachments = await this.prisma.chatMessageAttachment.findMany({
+      where: { messageId },
+      select: { storageKey: true },
+    });
+    for (const attachment of attachments) {
+      try {
+        const absolutePath = join(this.storageRoot, attachment.storageKey);
+        if (existsSync(absolutePath)) {
+          writeFileSync(absolutePath, Buffer.alloc(0));
+        }
+      } catch {
+        // Best-effort wipe; message ciphertext already replaced.
+      }
+    }
 
     const latestVisibleMessage = await this.prisma.chatMessage.findFirst({
       where: {
@@ -870,11 +956,22 @@ export class ChatService {
 
     await this.assertConversationMember(userId, attachment.message.conversationId);
 
+    const absolutePath = join(this.storageRoot, attachment.storageKey);
+    if (!existsSync(absolutePath)) {
+      throw new NotFoundException('Attachment file not found');
+    }
+    const raw = readFileSync(absolutePath);
+    const buffer = this.chatCryptoService.decryptBuffer(
+      raw,
+      this.messageAad(attachment.message.conversationId),
+    );
+
     return {
-      absolutePath: join(this.storageRoot, attachment.storageKey),
+      buffer,
       mimeType: attachment.mimeType,
-      byteSize: attachment.byteSize,
+      byteSize: buffer.length,
       watermarkRequired: attachment.watermarkRequired,
+      originalFileName: attachment.originalFileName,
     };
   }
 
@@ -927,7 +1024,9 @@ export class ChatService {
             'Candidate',
         },
         flaggedMessage: {
-          previewText: event.message.previewText,
+          previewText: event.message.deletedAt
+            ? SAFE_PREVIEW_DELETED
+            : this.safeDecryptMessage(event.message) || this.toSafePreviewText(event.message),
           sentAt: event.message.sentAt,
         },
         surroundingContext: context
@@ -935,7 +1034,9 @@ export class ChatService {
           .map((item) => ({
             id: item.id,
             senderUserId: item.senderUserId,
-            previewText: item.previewText,
+            previewText: item.deletedAt
+              ? SAFE_PREVIEW_DELETED
+              : this.safeDecryptMessage(item) || this.toSafePreviewText(item),
             sentAt: item.sentAt,
             moderationState: item.moderationState,
           })),
@@ -1058,20 +1159,27 @@ export class ChatService {
       /@\w+\./,
     ];
 
+    const hasOversized = files.some((file) => (file.size || file.buffer?.length || 0) > MAX_CHAT_ATTACHMENT_BYTES);
+    if (hasOversized) {
+      throw new BadRequestException('Each attachment must be 10MB or smaller');
+    }
+
+    for (const file of files) {
+      const sniffed = sniffAttachmentMime(file.buffer);
+      if (!sniffed || !SAFE_ATTACHMENT_TYPES.includes(sniffed)) {
+        throw new BadRequestException('Only JPEG, PNG, WEBP, PDF and Word documents are supported');
+      }
+      // Prefer sniffed type over client-reported MIME.
+      file.mimetype = sniffed;
+    }
+
     const hasUnsafeType = files.some((file) => !SAFE_ATTACHMENT_TYPES.includes(file.mimetype));
     if (hasUnsafeType) {
       throw new BadRequestException('Only JPEG, PNG, WEBP, PDF and Word documents are supported');
     }
 
-    const repeatedPreview = content.slice(0, 120);
-    const repeatedCount = repeatedPreview
-      ? await this.prisma.chatMessage.count({
-          where: {
-            senderUserId: userId,
-            previewText: repeatedPreview,
-            sentAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
-          },
-        })
+    const repeatedCount = content
+      ? await this.countRepeatedContent(userId, content)
       : 0;
 
     if (suspiciousPatterns.some((pattern) => pattern.test(normalized)) || repeatedCount >= 3) {
@@ -1087,16 +1195,25 @@ export class ChatService {
     };
   }
 
-  private async storeAttachment(tx: any, messageId: string, file: UploadedChatFile) {
+  private async storeAttachment(
+    tx: any,
+    messageId: string,
+    conversationId: string,
+    file: UploadedChatFile,
+  ) {
     const dateFolder = new Date().toISOString().slice(0, 10);
-    const fileName = `${randomUUID()}-${file.originalname.replace(/[^a-zA-Z0-9_.-]/g, '_')}`;
+    const fileName = `${randomUUID()}-${file.originalname.replace(/[^a-zA-Z0-9_.-]/g, '_')}.enc`;
     const relativePath = join(dateFolder, fileName);
     const absoluteDir = join(this.storageRoot, dateFolder);
     if (!existsSync(absoluteDir)) {
       mkdirSync(absoluteDir, { recursive: true });
     }
 
-    writeFileSync(join(this.storageRoot, relativePath), file.buffer);
+    const encrypted = this.chatCryptoService.encryptBuffer(
+      file.buffer,
+      this.messageAad(conversationId),
+    );
+    writeFileSync(join(this.storageRoot, relativePath), encrypted);
 
     await tx.chatMessageAttachment.create({
       data: {
@@ -1108,6 +1225,95 @@ export class ChatService {
         watermarkRequired: true,
       },
     });
+  }
+
+  private buildSafePreviewText(
+    content: string,
+    files: Array<UploadedChatFile>,
+    messageType: ChatMessageType,
+  ): string {
+    if (messageType === ChatMessageType.IMAGE) {
+      return files.length > 1 ? `${files.length} photos` : SAFE_PREVIEW_PHOTO;
+    }
+    if (messageType === ChatMessageType.DOCUMENT || files.length > 0) {
+      return files.length > 1 ? `${files.length} attachments` : SAFE_PREVIEW_DOCUMENT;
+    }
+    if (content) {
+      return SAFE_PREVIEW_MESSAGE;
+    }
+    return SAFE_PREVIEW_MESSAGE;
+  }
+
+  private toSafePreviewText(message: {
+    deletedAt?: Date | string | null;
+    messageType?: ChatMessageType | string | null;
+    previewText?: string | null;
+    attachments?: Array<{ mimeType?: string | null }>;
+  }): string {
+    if (message.deletedAt) {
+      return SAFE_PREVIEW_DELETED;
+    }
+
+    const attachments = message.attachments || [];
+    const type = message.messageType;
+    if (
+      type === ChatMessageType.IMAGE
+      || (attachments.length > 0 && attachments.every((item) => item.mimeType?.startsWith(IMAGE_PREFIX)))
+    ) {
+      return attachments.length > 1 ? `${attachments.length} photos` : SAFE_PREVIEW_PHOTO;
+    }
+    if (type === ChatMessageType.DOCUMENT || attachments.length > 0) {
+      return attachments.length > 1 ? `${attachments.length} attachments` : SAFE_PREVIEW_DOCUMENT;
+    }
+
+    const stored = (message.previewText || '').trim();
+    if (
+      stored === SAFE_PREVIEW_MESSAGE
+      || stored === SAFE_PREVIEW_PHOTO
+      || stored === SAFE_PREVIEW_DOCUMENT
+      || stored === SAFE_PREVIEW_DELETED
+      || stored.endsWith(' photos')
+      || stored.endsWith(' attachments')
+    ) {
+      return stored;
+    }
+
+    // Discard historical plaintext previews that were stored before Phase 1.
+    return SAFE_PREVIEW_MESSAGE;
+  }
+
+  private async countRepeatedContent(userId: string, content: string): Promise<number> {
+    const needle = content.slice(0, 120);
+    if (!needle) {
+      return 0;
+    }
+
+    const recent = await this.prisma.chatMessage.findMany({
+      where: {
+        senderUserId: userId,
+        sentAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        conversationId: true,
+        ciphertext: true,
+        iv: true,
+        authTag: true,
+        keyVersion: true,
+      },
+      orderBy: { sentAt: 'desc' },
+      take: 50,
+    });
+
+    let count = 0;
+    for (const message of recent) {
+      const plain = this.safeDecryptMessage(message);
+      if (plain.slice(0, 120) === needle) {
+        count += 1;
+      }
+    }
+    return count;
   }
 
   private resolveMessageType(content: string, files: Array<UploadedChatFile>) {
@@ -1220,6 +1426,7 @@ export class ChatService {
     },
   ) {
     const deleted = Boolean(message.deletedAt);
+    const safePreview = this.toSafePreviewText(message);
     return {
       id: message.id,
       conversationId: message.conversationId,
@@ -1229,7 +1436,7 @@ export class ChatService {
         deleted || message.moderationState === ChatModerationState.HIDDEN
           ? ''
           : this.safeDecryptMessage(message),
-      previewText: message.previewText,
+      previewText: safePreview,
       deletedAt: message.deletedAt,
       replyToMessageId: message.replyToMessageId ?? null,
       replyTo:
@@ -1241,7 +1448,7 @@ export class ChatService {
                 message.replyToMessage.moderationState === ChatModerationState.HIDDEN
                   ? ''
                   : this.safeDecryptMessage(message.replyToMessage),
-              previewText: message.replyToMessage.previewText,
+              previewText: this.toSafePreviewText(message.replyToMessage),
               messageType: message.replyToMessage.messageType,
             }
           : null,
@@ -1295,14 +1502,21 @@ export class ChatService {
     return Array.from(grouped.values());
   }
 
+  private messageAad(conversationId: string): string {
+    return `chat:${conversationId}`;
+  }
+
   private safeDecryptMessage(message: {
     id?: string;
+    conversationId?: string;
     ciphertext: string;
     iv: string;
     authTag: string;
+    keyVersion?: string | null;
   }): string {
     try {
-      return this.chatCryptoService.decrypt(message);
+      const aad = message.conversationId ? this.messageAad(message.conversationId) : undefined;
+      return this.chatCryptoService.decrypt(message, aad);
     } catch (error) {
       this.logger.warn(
         `Failed to decrypt chat message ${message?.id || 'unknown'}; returning empty content`,

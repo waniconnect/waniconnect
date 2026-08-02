@@ -47,3 +47,12 @@ export function persistConversationCache(items) {
     // Ignore quota / private mode errors.
   }
 }
+
+export function clearChatCaches() {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(LIST_STORAGE_KEY);
+  } catch {
+    // Ignore private mode errors.
+  }
+}
