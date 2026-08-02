@@ -130,7 +130,7 @@ export class AuthController {
   // POST /auth/signup/check-contact — public, throttled availability check
   @AllowDesktop()
   @Post('signup/check-contact')
-  @Throttle({ default: { limit: 40, ttl: 60 * 60 * 1000 } })
+  @Throttle({ default: { limit: 120, ttl: 60 * 60 * 1000 } })
   checkSignupContact(@Body() body: CheckSignupContactDto) {
     return this.authService.checkSignupContactAvailability(body);
   }
@@ -138,7 +138,7 @@ export class AuthController {
   // POST /auth/signup/self — public, creates CANDIDATE user (OTP proofs required)
   @AllowDesktop()
   @Post('signup/self')
-  @Throttle({ default: { limit: 20, ttl: 60 * 60 * 1000 } })
+  @Throttle({ default: { limit: 60, ttl: 60 * 60 * 1000 } })
   signupSelf(@Body() body: SignupSelfDto) {
     return this.authService.signupSelf(body);
   }
@@ -146,7 +146,7 @@ export class AuthController {
   // POST /auth/signup/creator — public, creates CREATOR user (OTP proofs required)
   @AllowDesktop()
   @Post('signup/creator')
-  @Throttle({ default: { limit: 20, ttl: 60 * 60 * 1000 } })
+  @Throttle({ default: { limit: 60, ttl: 60 * 60 * 1000 } })
   signupCreator(@Body() body: SignupCreatorDto) {
     return this.authService.signupCreator(body);
   }
