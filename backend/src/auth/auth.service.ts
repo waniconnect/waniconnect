@@ -205,12 +205,11 @@ export class AuthService {
 	}
 
 	async signupCreator(dto: SignupCreatorDto) {
-		// The creator verifies only their own account during signup. Candidate
-		// ownership and email verification happen later through the invite flow;
-		// phone verification can then be completed from the candidate profile.
+		// The creator verifies only their own WhatsApp during signup. Candidate
+		// ownership happens later through the WhatsApp invite flow.
 		const result = await this.createCreatorSignupWithInvite(dto, {
 			enforceCandidateVerification: false,
-			sendInviteEmail: false,
+			sendInviteWhatsApp: true,
 		});
 
 		return {
@@ -1110,7 +1109,7 @@ export class AuthService {
 			creatorName?: string;
 			creatorPhone: string;
 			creatorPhoneCountryCode?: string;
-			creatorEmail: string;
+			creatorEmail?: string;
 			creatorGender?: string;
 			creatorRelation?: string;
 			password: string;
@@ -1131,6 +1130,7 @@ export class AuthService {
 			enforceCandidateVerification?: boolean;
 			requireProofs?: boolean;
 			sendInviteEmail?: boolean;
+			sendInviteWhatsApp?: boolean;
 		} = {},
 	) {
 		if (dto.profileFor === 'Self') {
@@ -1139,12 +1139,12 @@ export class AuthService {
 			);
 		}
 
-		const creatorEmail = this.normalizeEmail(dto.creatorEmail);
+		const creatorEmail = this.normalizeOptionalEmail(dto.creatorEmail);
 		const creatorPhone = this.normalizePhone(dto.creatorPhone);
 		const creatorPhoneCountryCode = this.normalizeCountryCode(dto.creatorPhoneCountryCode);
 
 		await this.assertPreSignupVerifications(
-			creatorEmail,
+			creatorEmail || '',
 			creatorPhone,
 			creatorPhoneCountryCode,
 			{
@@ -1161,6 +1161,12 @@ export class AuthService {
 			? this.normalizeCountryCode(dto.phoneCountryCode)
 			: null;
 
+		if (!candidatePhone) {
+			throw new BadRequestException(
+				'Candidate WhatsApp number is required for the invite.',
+			);
+		}
+
 		// Block inviting a candidate contact that already belongs to a login user.
 		if (candidateEmail || candidatePhone) {
 			const existingCandidate = await this.prisma.user.findFirst({
@@ -1173,20 +1179,20 @@ export class AuthService {
 			});
 			if (existingCandidate) {
 				throw new BadRequestException(
-					'This email or WhatsApp number already has an account. Ask them to sign in, or use different contact details for the invite.',
+					'This WhatsApp number already has an account. Ask them to sign in, or use a different number for the invite.',
 				);
 			}
 		}
 
 		const enforceCandidateVerification = options.enforceCandidateVerification !== false;
 		if (enforceCandidateVerification) {
-			if (!candidateEmail || !candidatePhone || !candidatePhoneCountryCode) {
+			if (!candidatePhone || !candidatePhoneCountryCode) {
 				throw new BadRequestException(
-					'Candidate email and phone are required and must be verified',
+					'Candidate phone is required and must be verified',
 				);
 			}
 			await this.assertPreSignupVerifications(
-				candidateEmail,
+				candidateEmail || '',
 				candidatePhone,
 				candidatePhoneCountryCode,
 			);
@@ -1222,7 +1228,7 @@ export class AuthService {
 					lastName: creatorName.lastName,
 					fullName: creatorName.fullName,
 					gender: dto.creatorGender,
-					email: creatorEmail,
+					email: creatorEmail || undefined,
 					phone: creatorPhone,
 					phoneCountryCode: creatorPhoneCountryCode,
 					emailVerified: false,
@@ -1243,7 +1249,7 @@ export class AuthService {
 					candidateEmail,
 					candidatePhone,
 					candidatePhoneCountryCode,
-					candidateEmailVerified: enforceCandidateVerification,
+					candidateEmailVerified: false,
 					candidatePhoneVerified: enforceCandidateVerification,
 					candidateGender: dto.gender,
 					candidateDateOfBirth: candidateDob,
@@ -1260,7 +1266,6 @@ export class AuthService {
 					invitePhone: candidatePhone,
 					inviteEmail: candidateEmail,
 					expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-					// Invite is created but not auto-emailed — creator sends from Home.
 					lastSentAt: null,
 				},
 			});
@@ -1268,7 +1273,39 @@ export class AuthService {
 			return { creator, profile, invite };
 		});
 
-		if (options.sendInviteEmail !== false && result.invite.inviteEmail) {
+		if (options.sendInviteWhatsApp === true && result.invite.invitePhone) {
+			try {
+				const inviteSlug = this.buildInviteSlug(
+					result.profile.candidateFullName,
+					result.creator.fullName,
+				);
+				const invitePath = `${inviteSlug}?t=${encodeURIComponent(result.invite.token)}`;
+				const firstName = String(result.profile.candidateFullName || '')
+					.trim()
+					.split(/\s+/)[0] || 'there';
+				const relation = String(dto.creatorRelation || '').trim();
+				const creatorLabel = relation && relation !== 'Other'
+					? `${result.creator.fullName} (${relation})`
+					: result.creator.fullName;
+				const toE164 = this.whatsAppService.buildE164(
+					result.profile.candidatePhoneCountryCode || '91',
+					result.invite.invitePhone,
+				);
+				await this.whatsAppService.sendCandidateProfileInvite({
+					toE164,
+					candidateName: firstName,
+					creatorName: creatorLabel,
+					invitePath,
+				});
+				await this.prisma.profileInvite.update({
+					where: { id: result.invite.id },
+					data: { lastSentAt: new Date() },
+				});
+			} catch (err) {
+				// Account is already created — creator can resend from Home.
+				console.error('WhatsApp invite send failed after creator signup', err);
+			}
+		} else if (options.sendInviteEmail !== false && result.invite.inviteEmail) {
 			const frontendBaseUrl =
 				process.env.FRONTEND_BASE_URL ||
 				process.env.FRONTEND_URL ||
@@ -1292,7 +1329,9 @@ export class AuthService {
 			});
 		}
 
-		await this.issueAndSendEmailVerification(result.creator.id).catch(() => undefined);
+		if (result.creator.email) {
+			await this.issueAndSendEmailVerification(result.creator.id).catch(() => undefined);
+		}
 
 		return result;
 	}
@@ -1317,9 +1356,6 @@ export class AuthService {
 	private validateCreatorBulkRow(item: StaffBulkSignupItem): void {
 		if (!item.creatorName?.trim() && !(item as { creatorFirstName?: string }).creatorFirstName?.trim()) {
 			throw new BadRequestException('Creator name is required for creator flow');
-		}
-		if (!item.creatorEmail?.trim()) {
-			throw new BadRequestException('Creator email is required for creator flow');
 		}
 		if (!item.creatorPhone?.trim()) {
 			throw new BadRequestException('Creator phone is required for creator flow');

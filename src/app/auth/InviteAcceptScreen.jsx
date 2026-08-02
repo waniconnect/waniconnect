@@ -214,7 +214,8 @@ export function InviteAcceptScreen() {
   const inviteValid = Boolean(inviteInfo?.valid);
   const inviteExpired = Boolean(inviteInfo?.expired);
   const requiresPhone = Boolean(inviteInfo?.requiresPhoneVerification ?? inviteInfo?.invitePhone);
-  const bothVerified = emailVerified && (!requiresPhone || phoneVerified);
+  const requiresEmail = Boolean(inviteInfo?.requiresEmailVerification ?? inviteInfo?.inviteEmail);
+  const bothVerified = (!requiresEmail || emailVerified) && (!requiresPhone || phoneVerified);
 
   useEffect(() => {
     phoneOtpRef.current = phoneOtp;
@@ -226,9 +227,9 @@ export function InviteAcceptScreen() {
     phoneVerifiedRef.current = phoneVerified;
   }, [phoneVerified]);
 
-  // Poll while waiting for the verify-email link (user may verify in another tab).
+  // Poll while waiting for the verify-email link (legacy / creator-family invites only).
   useEffect(() => {
-    if (!inviteToken || !codesSent || emailVerified || !inviteValid || bothVerified) {
+    if (!requiresEmail || !inviteToken || !codesSent || emailVerified || !inviteValid || bothVerified) {
       return undefined;
     }
     let cancelled = false;
@@ -254,6 +255,7 @@ export function InviteAcceptScreen() {
     emailVerified,
     inviteValid,
     bothVerified,
+    requiresEmail,
     applyInviteValidation,
   ]);
 
@@ -279,9 +281,9 @@ export function InviteAcceptScreen() {
     [creatorName, candidateName, isCreatorInvite, creatorRelation],
   );
 
-  /** Quiet background email verify link — never shown in the invite UI. */
+  /** Quiet background email verify link — only for invites that still carry an email. */
   const sendEmailVerificationQuietly = useCallback(async () => {
-    if (!inviteToken || emailVerifiedRef.current) return;
+    if (!requiresEmail || !inviteToken || emailVerifiedRef.current) return;
     try {
       const result = await sendInviteOtp(inviteToken, 'EMAIL');
       if (result?.alreadyVerified) {
@@ -291,7 +293,7 @@ export function InviteAcceptScreen() {
     } catch {
       // Silent — user only sees WhatsApp on this screen.
     }
-  }, [inviteToken]);
+  }, [inviteToken, requiresEmail]);
 
   const sendPhoneCode = useCallback(async () => {
     if (!inviteToken || !requiresPhone) return;
@@ -311,7 +313,7 @@ export function InviteAcceptScreen() {
     }
   }, [inviteToken, requiresPhone]);
 
-  // Auto-start: send verify-email quietly + WhatsApp OTP for the visible step.
+  // Auto-start: WhatsApp OTP (+ quiet email only when still required).
   useEffect(() => {
     if (loading || !inviteValid || bothVerified || autoBootstrapRef.current) return undefined;
     autoBootstrapRef.current = true;
@@ -319,7 +321,7 @@ export function InviteAcceptScreen() {
 
     (async () => {
       setCodesSent(true);
-      void sendEmailVerificationQuietly();
+      if (requiresEmail) void sendEmailVerificationQuietly();
       if (!requiresPhone) return;
       try {
         await sendPhoneCode();
@@ -339,6 +341,7 @@ export function InviteAcceptScreen() {
     inviteValid,
     bothVerified,
     requiresPhone,
+    requiresEmail,
     sendEmailVerificationQuietly,
     sendPhoneCode,
   ]);
@@ -356,8 +359,7 @@ export function InviteAcceptScreen() {
       setWhatsappSendError('');
       setPhoneOtpError('');
       toast.success('WhatsApp verified.', { position: 'top-center' });
-      // If email link was already opened, poll may have set emailVerified; otherwise keep waiting quietly.
-      void sendEmailVerificationQuietly();
+      if (requiresEmail) void sendEmailVerificationQuietly();
     } catch (err) {
       const message = err?.response?.data?.message || 'Invalid or expired WhatsApp OTP.';
       setPhoneOtpError(Array.isArray(message) ? message[0] : message);
@@ -365,7 +367,7 @@ export function InviteAcceptScreen() {
     } finally {
       phoneVerifyingRef.current = false;
     }
-  }, [inviteToken, sendEmailVerificationQuietly]);
+  }, [inviteToken, requiresEmail, sendEmailVerificationQuietly]);
 
   const onPhoneOtpChange = useCallback((value) => {
     setPhoneOtp(value);

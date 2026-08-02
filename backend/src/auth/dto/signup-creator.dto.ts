@@ -25,8 +25,9 @@ export class SignupCreatorDto {
 	@IsString()
 	creatorPhoneCountryCode?: string;
 
+	@IsOptional()
 	@IsEmail()
-	creatorEmail!: string;
+	creatorEmail?: string;
 
 	@IsOptional()
 	@IsString()
@@ -73,8 +74,9 @@ export class SignupCreatorDto {
 	@IsString()
 	phoneCountryCode?: string;
 
+	@IsOptional()
 	@IsEmail()
-	email!: string;
+	email?: string;
 
 	@IsOptional()
 	@IsString()

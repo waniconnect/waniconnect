@@ -16,6 +16,18 @@ export type SendOtpResult = {
 	usedDevBypass: boolean;
 };
 
+export type SendInviteResult = {
+	usedDevBypass: boolean;
+};
+
+type SendCandidateInviteOptions = {
+	toE164: string;
+	candidateName: string;
+	creatorName: string;
+	/** Dynamic URL suffix after `/invite/` — e.g. `slug?t=token`. */
+	invitePath: string;
+};
+
 @Injectable()
 export class WhatsAppService {
 	private readonly logger = new Logger(WhatsAppService.name);
@@ -33,6 +45,14 @@ export class WhatsAppService {
 		return Boolean(
 			this.hasCredentials()
 				&& process.env.WHATSAPP_OTP_TEMPLATE_NAME?.trim(),
+		);
+	}
+
+	/** Credentials + approved Utility invite template. */
+	isInviteConfigured(): boolean {
+		return Boolean(
+			this.hasCredentials()
+				&& process.env.WHATSAPP_INVITE_TEMPLATE_NAME?.trim(),
 		);
 	}
 
@@ -82,6 +102,85 @@ export class WhatsAppService {
 		const templateName = process.env.WHATSAPP_OTP_TEMPLATE_NAME!.trim();
 		await this.sendTemplateOtp(toE164, code, templateName);
 		return { usedDevBypass: false };
+	}
+
+	/**
+	 * Sends the Utility `candidate_profile_invite` template (named body vars + URL button).
+	 * Locally, incomplete config logs the invite path instead of calling Meta.
+	 */
+	async sendCandidateProfileInvite(
+		options: SendCandidateInviteOptions,
+	): Promise<SendInviteResult> {
+		const candidateName = this.sanitizeTemplateText(options.candidateName, 'there');
+		const creatorName = this.sanitizeTemplateText(options.creatorName, 'A family member');
+		const invitePath = String(options.invitePath || '').trim().replace(/^\//, '');
+		if (!invitePath) {
+			throw new BadRequestException('Invite link path is required.');
+		}
+
+		if (!this.isInviteConfigured()) {
+			if (this.isProduction()) {
+				throw new InternalServerErrorException(
+					'WhatsApp invite is not configured. Set WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, and WHATSAPP_INVITE_TEMPLATE_NAME.',
+				);
+			}
+
+			this.logger.warn(
+				`[DEV] WhatsApp invite unavailable — to=+${options.toE164} path=${invitePath} candidate=${candidateName} creator=${creatorName}`,
+			);
+			return { usedDevBypass: true };
+		}
+
+		const templateName = process.env.WHATSAPP_INVITE_TEMPLATE_NAME!.trim();
+		const language = (
+			process.env.WHATSAPP_INVITE_TEMPLATE_LANGUAGE
+			|| process.env.WHATSAPP_OTP_TEMPLATE_LANGUAGE
+			|| 'en'
+		).trim();
+
+		await this.postMessage({
+			messaging_product: 'whatsapp',
+			to: options.toE164,
+			type: 'template',
+			template: {
+				name: templateName,
+				language: { code: language },
+				components: [
+					{
+						type: 'body',
+						parameters: [
+							{
+								type: 'text',
+								parameter_name: 'candidate_name',
+								text: candidateName,
+							},
+							{
+								type: 'text',
+								parameter_name: 'creator_name',
+								text: creatorName,
+							},
+						],
+					},
+					{
+						type: 'button',
+						sub_type: 'url',
+						index: '0',
+						parameters: [{ type: 'text', text: invitePath }],
+					},
+				],
+			},
+		});
+
+		return { usedDevBypass: false };
+	}
+
+	private sanitizeTemplateText(value: string | undefined, fallback: string): string {
+		const cleaned = String(value || '')
+			.replace(/[\r\n\t]+/g, ' ')
+			.replace(/\s+/g, ' ')
+			.trim()
+			.slice(0, 60);
+		return cleaned || fallback;
 	}
 
 	private async sendTemplateOtp(

@@ -1073,6 +1073,7 @@ export class DashboardService {
     profileId: string;
     candidateName: string;
     inviteEmail: string | null;
+    invitePhone: string | null;
     status: string;
     expiresAt: string | null;
     lastSentAt: string | null;
@@ -1100,6 +1101,7 @@ export class DashboardService {
       profileId: profile.id,
       candidateName: profile.candidateFullName || 'Candidate',
       inviteEmail: invite?.inviteEmail || profile.candidateEmail || null,
+      invitePhone: invite?.invitePhone || profile.candidatePhone || null,
       status,
       expiresAt: invite?.expiresAt ? this.toIsoString(invite.expiresAt) : null,
       lastSentAt: invite?.lastSentAt

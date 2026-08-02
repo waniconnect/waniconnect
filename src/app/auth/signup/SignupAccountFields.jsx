@@ -434,9 +434,8 @@ export function AccountScreenFields({
   }
 
   if (screen === 'contact') {
-    const emailLabel = isCreator || isSelf
-      ? ui.yourEmail
-      : (resolvedLang === 'mr' ? `${childWho} यांचा ईमेल` : `${childCap}'s email`);
+    const showEmail = isSelf;
+    const emailLabel = ui.yourEmail;
     const phoneLabel = isCreator || isSelf
       ? ui.yourWhatsapp
       : (resolvedLang === 'mr' ? `${childWho} यांचा WhatsApp` : `${childCap}'s WhatsApp`);
@@ -446,28 +445,30 @@ export function AccountScreenFields({
 
     const fields = (
       <>
-        <FlowField
-          label={emailLabel}
-          fieldKey="email"
-          error={fieldErrors.email}
-        >
-          <div className="relative">
-            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
-            <input
-              type="email"
-              value={email.value}
-              onChange={(e) => {
-                clearError('email');
-                email.onChange(e.target.value);
-              }}
-              onBlur={() => blurField('email')}
-              placeholder={isCreator || isSelf ? 'yourname@example.com' : 'theirname@example.com'}
-              autoComplete="email"
-              aria-invalid={fieldErrors.email ? 'true' : undefined}
-              className={inputClass(Boolean(fieldErrors.email), 'pl-11')}
-            />
-          </div>
-        </FlowField>
+        {showEmail ? (
+          <FlowField
+            label={emailLabel}
+            fieldKey="email"
+            error={fieldErrors.email}
+          >
+            <div className="relative">
+              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
+              <input
+                type="email"
+                value={email.value}
+                onChange={(e) => {
+                  clearError('email');
+                  email.onChange(e.target.value);
+                }}
+                onBlur={() => blurField('email')}
+                placeholder="yourname@example.com"
+                autoComplete="email"
+                aria-invalid={fieldErrors.email ? 'true' : undefined}
+                className={inputClass(Boolean(fieldErrors.email), 'pl-11')}
+              />
+            </div>
+          </FlowField>
+        ) : null}
 
         <FlowField
           label={phoneLabel}
@@ -665,12 +666,18 @@ export function AccountScreenFields({
   }
 
   if (screen === 'location') {
+    const locationPlaceholder = resolvedLang === 'mr'
+      ? 'शहर शोधा'
+      : (isSelf ? 'Type to search your city' : 'Type to search their city');
+    const locationAria = resolvedLang === 'mr'
+      ? 'सध्याचे शहर'
+      : (isSelf ? 'Current city' : 'Their current city');
     return (
       <FlowField fieldKey="currentCity" error={fieldErrors.currentCity}>
         <CityAutocomplete
           value={f.currentCity || ''}
-          placeholder="Type to search your city"
-          ariaLabel="Current city"
+          placeholder={locationPlaceholder}
+          ariaLabel={locationAria}
           error={fieldErrors.currentCity || ''}
           popularOnly
           onClear={() => {
@@ -706,7 +713,7 @@ export function AccountScreenFields({
 
   if (screen === 'password') {
     const inviteName = f.name || (resolvedLang === 'mr' ? 'उमेदवार' : 'the candidate');
-    const inviteEmail = f.email || '';
+    const invitePhone = f.phone || '';
     const passwordError = fieldErrors.password
       || (f.password && !passwordRegex.test(f.password)
         ? (resolvedLang === 'mr' ? 'पासवर्ड अजून अटी पूर्ण करत नाही.' : 'Password does not meet the requirements yet.')
@@ -717,7 +724,7 @@ export function AccountScreenFields({
         : null);
     return (
       <>
-        {isCreator && inviteEmail ? (
+        {isCreator && invitePhone ? (
           <div className="rounded-2xl border border-[#E8D5A3] bg-[#FFFBF5] px-4 py-4 space-y-2">
             <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#9A8470]">
               {resolvedLang === 'mr' ? 'पुढे काय होते' : 'What happens next'}
@@ -725,25 +732,18 @@ export function AccountScreenFields({
             <p className="text-[15px] text-[#1A1A1A] leading-relaxed">
               {resolvedLang === 'mr' ? (
                 <>
-                  पूर्ण झाल्यावर तुम्ही Home वरून{' '}
+                  पूर्ण झाल्यावर आम्ही{' '}
                   <span className="font-semibold">{inviteName}</span>
-                  {inviteEmail ? (
-                    <>
-                      {' '}(<span className="font-semibold">{inviteEmail}</span>)
-                    </>
-                  ) : null}
-                  {' '}यांना आमंत्रित करू शकता. ते स्वतःचे लॉगिन बनवतील. दोघेही प्रोफाइल अपडेट करू शकता — फक्त तेच मॅचशी चॅट करू शकतात.
+                  {' '}यांना WhatsApp वर आमंत्रण पाठवू (
+                  <span className="font-semibold">{invitePhone}</span>
+                  ). ते स्वतःचे लॉगिन बनवतील. दोघेही प्रोफाइल अपडेट करू शकता — फक्त तेच मॅचशी चॅट करू शकतात.
                 </>
               ) : (
                 <>
-                  After you finish, you can invite{' '}
+                  After you finish, we&apos;ll WhatsApp an invite to{' '}
                   <span className="font-semibold">{inviteName}</span>
-                  {inviteEmail ? (
-                    <>
-                      {' '}at <span className="font-semibold">{inviteEmail}</span>
-                    </>
-                  ) : null}
-                  {' '}from Home. They create their own login. Both of you can update the shared profile — only they can chat with matches.
+                  {' '}at <span className="font-semibold">{invitePhone}</span>
+                  . They create their own login. Both of you can update the shared profile — only they can chat with matches.
                 </>
               )}
             </p>

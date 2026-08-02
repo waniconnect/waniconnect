@@ -11,6 +11,7 @@ import { currencyUsesLpa, parseAmountNumber } from '../../../config/currencyOpti
 import CompanyAutocomplete from '../../components/CompanyAutocomplete';
 import { PackageIncomeField } from '../../components/PackageIncomeField';
 import { FlowField, flowInputCls, flowInputErrorCls } from './SignupFlowShell';
+import { childPlain, childWhose, normalizeCreatorSignupLang } from './signupCreatorI18n';
 
 export const EMP_STAGE = {
   TYPE: 'type',
@@ -60,7 +61,75 @@ export function prevEmploymentStage(stage) {
   }
 }
 
-export function getEmploymentStageCopy(stage, draft) {
+export function getEmploymentStageCopy(stage, draft, {
+  lang = 'en',
+  profileFor = 'Self',
+  profileForOther,
+} = {}) {
+  const isSelf = profileFor === 'Self';
+  const resolvedLang = (!isSelf && normalizeCreatorSignupLang(lang) === 'mr') ? 'mr' : 'en';
+  const who = childPlain(profileFor, profileForOther, resolvedLang);
+  const whose = childWhose(profileFor, profileForOther, resolvedLang);
+  const isBusiness = draft?.employmentType === SIGNUP_EMPLOYMENT_TYPE.BUSINESS;
+
+  if (resolvedLang === 'mr') {
+    switch (stage) {
+      case EMP_STAGE.TYPE:
+        return {
+          title: `${who} कोणत्या क्षेत्रात काम करतात?`,
+          subtitle: '',
+        };
+      case EMP_STAGE.PROFESSION:
+        return {
+          title: isBusiness
+            ? `${whose} व्यवसाय श्रेणी निवडा`
+            : `${whose} व्यवसाय / नोकरी निवडा`,
+          subtitle: '',
+        };
+      case EMP_STAGE.COMPANY:
+        if (draft?.employmentType === SIGNUP_EMPLOYMENT_TYPE.PRIVATE) {
+          return { title: `${who} कोणत्या कंपनीत काम करतात?`, subtitle: 'कंपनी शोधा आणि निवडा.' };
+        }
+        if (isBusiness) {
+          return { title: 'व्यवसाय / कंपनीचे नाव', subtitle: `${whose} व्यवसायाचे नाव लिहा.` };
+        }
+        return { title: 'संस्था / विभाग', subtitle: `${who} कुठे काम करतात ते लिहा.` };
+      case EMP_STAGE.PACKAGE:
+        return { title: `${whose} वार्षिक उत्पन्न किती आहे?`, subtitle: 'चलन निवडा, मग रक्कम लिहा.' };
+      default:
+        return { title: 'रोजगार', subtitle: '' };
+    }
+  }
+
+  if (!isSelf) {
+    switch (stage) {
+      case EMP_STAGE.TYPE:
+        return {
+          title: `Which sector does ${who} work in?`,
+          subtitle: '',
+        };
+      case EMP_STAGE.PROFESSION:
+        return {
+          title: isBusiness
+            ? `Select ${whose} business category`
+            : `Select ${whose} profession / occupation`,
+          subtitle: '',
+        };
+      case EMP_STAGE.COMPANY:
+        if (draft?.employmentType === SIGNUP_EMPLOYMENT_TYPE.PRIVATE) {
+          return { title: `Which company does ${who} work for?`, subtitle: 'Search and select their company.' };
+        }
+        if (isBusiness) {
+          return { title: 'Business / company name', subtitle: `Enter the name of ${whose} business.` };
+        }
+        return { title: 'Organisation / department', subtitle: `Enter where ${who} works.` };
+      case EMP_STAGE.PACKAGE:
+        return { title: `What is ${whose} annual income?`, subtitle: 'Choose currency, then enter amount.' };
+      default:
+        return { title: 'Employment', subtitle: '' };
+    }
+  }
+
   switch (stage) {
     case EMP_STAGE.TYPE:
       return {
@@ -69,7 +138,7 @@ export function getEmploymentStageCopy(stage, draft) {
       };
     case EMP_STAGE.PROFESSION:
       return {
-        title: draft?.employmentType === SIGNUP_EMPLOYMENT_TYPE.BUSINESS
+        title: isBusiness
           ? 'Select your business category'
           : 'Select your profession / occupation',
         subtitle: '',
@@ -78,7 +147,7 @@ export function getEmploymentStageCopy(stage, draft) {
       if (draft?.employmentType === SIGNUP_EMPLOYMENT_TYPE.PRIVATE) {
         return { title: 'Which company do you work for?', subtitle: 'Search and select your company.' };
       }
-      if (draft?.employmentType === SIGNUP_EMPLOYMENT_TYPE.BUSINESS) {
+      if (isBusiness) {
         return { title: 'Business / company name', subtitle: 'Enter the name of your business.' };
       }
       return { title: 'Organisation / department', subtitle: 'Enter where you work.' };

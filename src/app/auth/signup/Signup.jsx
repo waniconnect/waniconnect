@@ -491,8 +491,6 @@ export function SignupScreen() {
     if (!data.creatorGender && !impliedCreatorGender) return 'Please select how you are related to the candidate.';
     if (!String(data.creatorPhone || '').trim()) return 'Please enter creator phone number.';
     if (!isValidNationalPhone(data.creatorPhone, data.creatorPhoneCountryCode)) return 'Please enter a valid creator phone number.';
-    if (!String(data.creatorEmail || '').trim()) return 'Please enter creator email address.';
-    if (!isValidEmail(data.creatorEmail)) return 'Please enter a valid creator email address.';
     if (!creatorPhoneVerified) return 'Please verify creator WhatsApp OTP before continuing.';
     if (!String(data.password || '').trim()) return 'Please enter password.';
     if (!passwordRegex.test(data.password)) return 'Password must include at least 6 letters, 1 number, and 1 special character.';
@@ -509,23 +507,38 @@ export function SignupScreen() {
 
     if (!String(data.firstName || '').trim()) return `Please enter ${whose} first name.`;
     if (!String(data.lastName || '').trim()) return `Please enter ${whose} last name.`;
-    if (!String(data.email || '').trim()) return `Please enter ${whose} email address.`;
-    if (!isValidEmail(data.email)) return `Please enter a valid email for ${who}.`;
+    if (data.profileFor === 'Self') {
+      if (!String(data.email || '').trim()) return `Please enter ${whose} email address.`;
+      if (!isValidEmail(data.email)) return `Please enter a valid email for ${who}.`;
+    }
     if (!String(data.phone || '').trim()) return `Please enter ${whose} phone number.`;
     if (!isValidNationalPhone(data.phone, data.phoneCountryCode)) return `Please enter a valid phone number for ${who}.`;
     if (!data.gender) return `Please select ${whose} gender.`;
     if (!data.dob) return `Please select ${whose} date of birth.`;
-    if (data.profileFor === 'Self' && !String(data.height || '').trim()) {
-      return 'Please select your height.';
+    if (!String(data.height || '').trim()) {
+      return data.profileFor === 'Self'
+        ? 'Please select your height.'
+        : `Please select ${whose} height.`;
     }
-    if (data.profileFor === 'Self' && !String(data.maritalStatus || '').trim()) {
-      return 'Please select your marital status.';
+    if (!String(data.maritalStatus || '').trim()) {
+      return data.profileFor === 'Self'
+        ? 'Please select your marital status.'
+        : `Please select ${whose} marital status.`;
     }
-    if (data.profileFor === 'Self' && signupEducationEntries.length < 1) {
-      return 'Please add at least one education qualification.';
+    if (signupEducationEntries.length < 1) {
+      return data.profileFor === 'Self'
+        ? 'Please add at least one education qualification.'
+        : `Please add at least one education qualification for ${who}.`;
     }
-    if (data.profileFor === 'Self' && !String(employmentDraft.employmentType || '').trim()) {
-      return 'Please select your employment type.';
+    if (!String(employmentDraft.employmentType || '').trim()) {
+      return data.profileFor === 'Self'
+        ? 'Please select your employment type.'
+        : `Please select ${whose} employment type.`;
+    }
+    if (!String(data.currentCity || '').trim()) {
+      return data.profileFor === 'Self'
+        ? 'Please select the city where you live.'
+        : `Please select where ${who} currently lives.`;
     }
 
     // A Self signup owns these credentials and must verify WhatsApp now.
@@ -537,9 +550,6 @@ export function SignupScreen() {
     }
 
     if (data.profileFor !== 'Self') {
-      if (String(data.creatorEmail || '').trim().toLowerCase() === String(data.email || '').trim().toLowerCase()) {
-        return 'Creator and candidate email addresses must be different.';
-      }
       if (
         phoneDigits(data.creatorPhone) === phoneDigits(data.phone)
         && String(data.creatorPhoneCountryCode || '91') === String(data.phoneCountryCode || '91')
@@ -630,11 +640,6 @@ export function SignupScreen() {
       const who = candidateLabel(data.profileFor, data.profileForOther);
       const whose = possessive(who);
       if (isCreator) {
-        if (!String(data.creatorEmail || '').trim()) {
-          errors.email = mr ? mr.yourEmail : 'Please enter your email address.';
-        } else if (!isValidEmail(data.creatorEmail)) {
-          errors.email = mr ? mr.yourEmailInvalid : 'Please enter a valid email address.';
-        }
         if (!String(data.creatorPhone || '').trim()) {
           errors.phone = mr ? mr.yourWhatsapp : 'Please enter your WhatsApp number.';
         } else if (!isValidNationalPhone(data.creatorPhone, data.creatorPhoneCountryCode)) {
@@ -642,14 +647,12 @@ export function SignupScreen() {
         }
         return errors;
       }
-      if (!String(data.email || '').trim()) {
-        errors.email = isSelf
-          ? 'Please enter your email address.'
-          : (mr ? mr.theirEmail : `Please enter ${whose} email address.`);
-      } else if (!isValidEmail(data.email)) {
-        errors.email = isSelf
-          ? 'Please enter a valid email address.'
-          : (mr ? mr.theirEmailInvalid : `Please enter a valid email for ${who}.`);
+      if (isSelf) {
+        if (!String(data.email || '').trim()) {
+          errors.email = 'Please enter your email address.';
+        } else if (!isValidEmail(data.email)) {
+          errors.email = 'Please enter a valid email address.';
+        }
       }
       if (!String(data.phone || '').trim()) {
         errors.phone = isSelf
@@ -659,11 +662,6 @@ export function SignupScreen() {
         errors.phone = isSelf
           ? 'Please enter a valid WhatsApp number.'
           : (mr ? mr.theirWhatsappInvalid : `Please enter a valid WhatsApp number for ${who}.`);
-      }
-      if (!isSelf && !errors.email) {
-        if (String(data.creatorEmail || '').trim().toLowerCase() === String(data.email || '').trim().toLowerCase()) {
-          errors.email = mr ? mr.emailSame : `Your email and ${whose} email must be different.`;
-        }
       }
       if (!isSelf && !errors.phone) {
         if (
@@ -747,14 +745,22 @@ export function SignupScreen() {
 
     if (screen === 'height') {
       if (!String(data.height || '').trim()) {
-        errors.height = 'Please select your height.';
+        const who = candidateLabel(data.profileFor, data.profileForOther);
+        const whose = possessive(who);
+        errors.height = isSelf
+          ? 'Please select your height.'
+          : (mr ? mr.height : `Please select ${whose} height.`);
       }
       return errors;
     }
 
     if (screen === 'maritalStatus') {
       if (!String(data.maritalStatus || '').trim()) {
-        errors.maritalStatus = 'Please select your marital status.';
+        const who = candidateLabel(data.profileFor, data.profileForOther);
+        const whose = possessive(who);
+        errors.maritalStatus = isSelf
+          ? 'Please select your marital status.'
+          : (mr ? mr.maritalStatus : `Please select ${whose} marital status.`);
       }
       return errors;
     }
@@ -770,7 +776,10 @@ export function SignupScreen() {
 
     if (screen === 'location') {
       if (!String(data.currentCity || '').trim()) {
-        errors.currentCity = 'Please select the city where you live.';
+        const who = candidateLabel(data.profileFor, data.profileForOther);
+        errors.currentCity = isSelf
+          ? 'Please select the city where you live.'
+          : (mr ? mr.currentCity : `Please select where ${who} currently lives.`);
       }
       return errors;
     }
@@ -1072,14 +1081,14 @@ export function SignupScreen() {
         creatorFirstName: f.creatorFirstName, creatorLastName: f.creatorLastName,
         creatorName: [f.creatorFirstName, f.creatorLastName].map((p) => String(p || '').trim()).filter(Boolean).join(' '),
         creatorPhone: f.creatorPhone,
-        creatorPhoneCountryCode: f.creatorPhoneCountryCode, creatorEmail: f.creatorEmail,
+        creatorPhoneCountryCode: f.creatorPhoneCountryCode,
         creatorGender: f.creatorGender
           || genderFromCreatorRelation(getEffectiveCreatorRelation(f)),
         creatorRelation: getEffectiveCreatorRelation(f),
         password: f.password, profileFor: f.profileFor, profileForOther: f.profileForOther,
         firstName: f.firstName, lastName: f.lastName,
         name: [f.firstName, f.lastName].map((p) => String(p || '').trim()).filter(Boolean).join(' '),
-        phone: f.phone, phoneCountryCode: f.phoneCountryCode, email: f.email,
+        phone: f.phone, phoneCountryCode: f.phoneCountryCode,
         gender: f.gender, dob: f.dob,
         phoneProof: creatorPhoneProof,
       });
@@ -1127,11 +1136,12 @@ export function SignupScreen() {
       });
     }
     // One-time Home toast for creators who just sent a candidate invite.
-    if (f.profileFor && f.profileFor !== 'Self' && f.email) {
+    if (f.profileFor && f.profileFor !== 'Self' && f.phone) {
       try {
         sessionStorage.setItem('waniconnect.postSignupInviteToast', JSON.stringify({
-          email: String(f.email).trim().toLowerCase(),
-          name: f.name || 'the candidate',
+          phone: String(f.phone).trim(),
+          phoneCountryCode: f.phoneCountryCode || '91',
+          name: f.name || [f.firstName, f.lastName].filter(Boolean).join(' ') || 'the candidate',
         }));
       } catch {
         // ignore storage failures
@@ -1172,8 +1182,8 @@ export function SignupScreen() {
     try {
       // Both Self and Creator need a profileId before the biodata gate can upload.
       const profileId = await ensureAccount();
-      // Self collects height + marital + education + employment + location early — persist before biodata.
-      if (f.profileFor === 'Self' && profileId) {
+      // Self and creator candidate pass collect height/marital/edu/emp/location early — persist before biodata.
+      if (profileId) {
         const marital = String(f.maritalStatus || '').trim();
         const height = String(f.height || '').trim();
         if (marital) await updateStep2(profileId, { maritalStatus: marital });
@@ -1752,33 +1762,33 @@ export function SignupScreen() {
 
     // Early duplicate-contact check + OTP send when leaving the contact screen.
     if (currentAccountScreen === 'contact') {
-      const email = isCreatorPhase ? f.creatorEmail : f.email;
+      const email = f.profileFor === 'Self' ? f.email : undefined;
       const phone = isCreatorPhase ? f.creatorPhone : f.phone;
       const phoneCountryCode = isCreatorPhase ? f.creatorPhoneCountryCode : f.phoneCountryCode;
       setLoading(true);
       try {
         try {
           const result = await checkSignupContactAvailability({
-            email,
+            ...(email ? { email } : {}),
             phone,
             phoneCountryCode,
           });
           if (result && result.available === false) {
             const message = result.message
-              || 'This email or WhatsApp number already belongs to an account. Ask them to sign in, or use different contact details.';
+              || 'This WhatsApp number already belongs to an account. Ask them to sign in, or use a different number.';
             trackSignupEvent('signup_duplicate_contact_blocked', {
               signupType: f.profileFor === 'Self' ? 'self' : 'creator',
               phase: mobileAccountPhase,
               screen: 'contact',
             });
-            applyFieldErrors({ email: message, phone: message });
+            applyFieldErrors({ phone: message, ...(email ? { email: message } : {}) });
             return;
           }
         } catch (err) {
           // Non-blocking if the check endpoint fails — final signup still enforces uniqueness.
           const message = err?.response?.data?.message;
           if (typeof message === 'string' && message.toLowerCase().includes('already')) {
-            applyFieldErrors({ email: message, phone: message });
+            applyFieldErrors({ phone: message, ...(email ? { email: message } : {}) });
             return;
           }
         }
@@ -2232,10 +2242,18 @@ export function SignupScreen() {
     : accountStageMeta.eyebrow;
 
   const educationCopy = currentAccountScreen === 'education'
-    ? getEducationStageCopy(educationStage)
+    ? getEducationStageCopy(educationStage, {
+      lang: signupLang,
+      profileFor: f.profileFor,
+      profileForOther: f.profileForOther,
+    })
     : null;
   const employmentCopy = currentAccountScreen === 'employment'
-    ? getEmploymentStageCopy(employmentStage, employmentDraft)
+    ? getEmploymentStageCopy(employmentStage, employmentDraft, {
+      lang: signupLang,
+      profileFor: f.profileFor,
+      profileForOther: f.profileForOther,
+    })
     : null;
   const stageCopy = educationCopy || employmentCopy;
 

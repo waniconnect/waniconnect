@@ -326,5 +326,10 @@ export function creatorFieldErrorsMr(profileFor, profileForOther) {
     gender: `${whose} लिंग निवडा.`,
     dob: `${whose} जन्मदिनांक लिहा.`,
     dobMin: (minAge) => `किमान वय ${minAge} वर्षे असावे.`,
+    height: `${whose} उंची निवडा.`,
+    maritalStatus: `${whose} वैवाहिक स्थिती निवडा.`,
+    education: `${whose} किमान एक शिक्षण पात्रता जोडा.`,
+    employment: `${whose} रोजगार प्रकार निवडा.`,
+    currentCity: `${who} सध्या कुठे राहतात ते शहर निवडा.`,
   };
 }

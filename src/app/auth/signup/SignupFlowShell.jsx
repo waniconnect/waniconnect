@@ -81,7 +81,7 @@ const SIGNUP_BRAND_HIGHLIGHTS = [
   {
     icon: Heart,
     title: 'One shared profile',
-    description: 'The candidate gets their own login from an email invite. After they join, both of you can update the same profile.',
+    description: 'The candidate gets their own login from a WhatsApp invite. After they join, both of you can update the same profile.',
   },
   {
     icon: MessageCircle,
@@ -92,11 +92,11 @@ const SIGNUP_BRAND_HIGHLIGHTS = [
 
 /**
  * Ordered sub-screens for signup Step 1.
- * Self (own profile): name → gender → DOB → height → marital → contact → OTP → password.
- * Non-Self collects both names once on the creator pass, then skips identity
- * on the candidate pass. Only the person creating the account is verified;
- * an invited candidate verifies their own contact details when accepting.
- * Creator relation/gender are collected on identity (quick pick + title).
+ * Self (own profile): name → gender → DOB → height → marital → education → employment →
+ * location → contact → OTP → password.
+ * Non-Self: creator pass collects names + creator contact/OTP/password; candidate pass
+ * then collects the candidate's contact, DOB, and the same early profile fields (height,
+ * marital, education, employment, location) from the creator's point of view.
  * Candidate gender is skipped when implied by Son/Daughter/Brother/Sister;
  * only Other asks gender explicitly.
  */
@@ -105,8 +105,9 @@ export function getAccountScreens(profileFor, phase) {
     return ['identity', 'gender', 'dob', 'height', 'maritalStatus', 'education', 'employment', 'location', 'contact', 'verify', 'password'];
   }
   if (phase === 'creator') return ['identity', 'contact', 'verify', 'password'];
-  if (profileFor === 'Other') return ['contact', 'gender', 'dob'];
-  return ['contact', 'dob'];
+  const candidateBasics = ['height', 'maritalStatus', 'education', 'employment', 'location'];
+  if (profileFor === 'Other') return ['contact', 'gender', 'dob', ...candidateBasics];
+  return ['contact', 'dob', ...candidateBasics];
 }
 
 /** True when WhatsApp is verified and the signup phone proof is stored. */
@@ -272,39 +273,37 @@ function getAccountScreenCopyMr(screen, ctx) {
 
   if (screen === 'contact') {
     if (isCreatorPhase) {
-      const tip = creatorName && candidateName
-        ? `${creatorRef} ईमेल आणि WhatsApp टाका. ${candidateRef} ईमेल आणि WhatsApp इथे टाकू नका.`
-        : creatorName
-          ? `${creatorRef} ईमेल आणि WhatsApp टाका — ${whose} नाही.`
-          : `तुमचा ईमेल आणि WhatsApp टाका — ${whose} नाही.`;
+      const tip = creatorName
+        ? `${creatorRef} WhatsApp टाका. ${whose} WhatsApp इथे टाकू नका.`
+        : `तुमचा WhatsApp टाका — ${whose} नाही.`;
       return {
-        title: creatorName ? `${creatorGen} ईमेल आणि WhatsApp` : 'तुमचा ईमेल आणि WhatsApp',
-        subtitle: 'सत्यापनासाठी WhatsApp वर वन-टाइम कोड पाठवू. खाते तयार झाल्यावर ईमेलवर पडताळणी लिंक जाईल.',
+        title: creatorName ? `${creatorGen} WhatsApp` : 'तुमचा WhatsApp',
+        subtitle: 'सत्यापनासाठी WhatsApp वर वन-टाइम कोड पाठवू.',
         footnote: '',
         guide: {
           tone: 'you',
           tip,
           title: 'हे तुमच्यासाठी आहे',
           detail: candidateName
-            ? `${candidateGen} संपर्क पुढच्या पायरीवर — आमंत्रणासाठी.`
-            : `${whose} संपर्क पुढच्या पायरीवर — आमंत्रणासाठी.`,
+            ? `${candidateGen} WhatsApp पुढच्या पायरीवर — आमंत्रणासाठी.`
+            : `${whose} WhatsApp पुढच्या पायरीवर — आमंत्रणासाठी.`,
         },
       };
     }
     const tip = creatorName && candidateName
-      ? `${candidateRef} ईमेल आणि WhatsApp टाका. ${creatorRef} ईमेल आणि WhatsApp इथे टाकू नका.`
-      : `आता ${whose} ईमेल आणि WhatsApp टाका — तुमचे नाही.`;
+      ? `${candidateRef} WhatsApp टाका. ${creatorRef} WhatsApp इथे टाकू नका.`
+      : `आता ${whose} WhatsApp टाका — तुमचे नाही.`;
     return {
-      title: candidateName ? `${candidateGen} ईमेल आणि WhatsApp` : `${whose} ईमेल आणि WhatsApp`,
-      subtitle: 'आवश्यकतेनुसार WhatsApp कोड पाठवला जाऊ शकतो. ईमेल आमंत्रण आणि खाते पुनर्प्राप्तीसाठी आहे.',
+      title: candidateName ? `${candidateGen} WhatsApp` : `${whose} WhatsApp`,
+      subtitle: 'या क्रमांकावर आमंत्रण WhatsApp वर जाईल.',
       footnote: '',
       guide: {
         tone: 'them',
         tip,
         title: candidateName ? `${candidateName} यांची माहिती` : `${child} यांची माहिती`,
         detail: creatorName
-          ? `${creatorName} यांच्याहून वेगळा ईमेल आणि क्रमांक वापरा.`
-          : 'तुमच्याहून वेगळा ईमेल आणि क्रमांक वापरा.',
+          ? `${creatorName} यांच्याहून वेगळा क्रमांक वापरा.`
+          : 'तुमच्याहून वेगळा क्रमांक वापरा.',
       },
     };
   }
@@ -356,12 +355,73 @@ function getAccountScreenCopyMr(screen, ctx) {
 
   if (screen === 'dob') {
     return {
-      title: 'तुमचा जन्मदिन केव्हा आहे?',
+      title: `${whose} जन्मदिन केव्हा आहे?`,
       subtitle: '',
       footnote: '',
       guide: {
         tone: 'them',
         tip: `${whose} जन्मदिनांक टाका — तुमची नाही.`,
+      },
+    };
+  }
+
+  if (screen === 'height') {
+    return {
+      title: `${whose} उंची किती आहे?`,
+      subtitle: 'प्रोफाइलवर चांगल्या मॅचसाठी दिसते.',
+      footnote: '',
+      guide: {
+        tone: 'them',
+        tip: `${whose} उंची निवडा — तुमची नाही.`,
+      },
+    };
+  }
+
+  if (screen === 'maritalStatus') {
+    return {
+      title: `${whose} वैवाहिक स्थिती कोणती आहे?`,
+      subtitle: 'कुटुंबांना योग्य मॅच शोधण्यासाठी मदत होते.',
+      footnote: '',
+      guide: {
+        tone: 'them',
+        tip: `${whose} वैवाहिक स्थिती निवडा.`,
+      },
+    };
+  }
+
+  if (screen === 'education') {
+    return {
+      title: `${whose} सर्वोच्च शिक्षण कोणते आहे?`,
+      subtitle: 'नंतर Edit Profile मधून आणखी दोन पात्रता जोडता येतील.',
+      footnote: '',
+      guide: {
+        tone: 'them',
+        tip: `${whose} शिक्षण निवडा.`,
+      },
+    };
+  }
+
+  if (screen === 'employment') {
+    return {
+      title: `${child} कोणत्या क्षेत्रात काम करतात?`,
+      subtitle: '',
+      footnote: '',
+      guide: {
+        tone: 'them',
+        tip: `${whose} कार्यक्षेत्र निवडा.`,
+      },
+    };
+  }
+
+  if (screen === 'location') {
+    return {
+      title: `${child} सध्या कुठे राहतात?`,
+      subtitle: 'शहर किंवा जिल्हा मुख्यालय निवडा — गावे यादीत नाहीत.',
+      footnote: '',
+      locationPlaceholder: 'शहर शोधा',
+      guide: {
+        tone: 'them',
+        tip: `${whose} सध्याचे शहर निवडा.`,
       },
     };
   }
@@ -486,38 +546,38 @@ export function getAccountScreenCopy(screen, {
     }
     if (isCreatorPhase) {
       const tip = creatorName !== 'you' && candidateName !== childCap
-        ? `Enter ${creatorPossessive} email and WhatsApp number. Do not enter ${candidatePossessive} email and WhatsApp here.`
+        ? `Enter ${creatorPossessive} WhatsApp number. Do not enter ${candidatePossessive} WhatsApp here.`
         : creatorName !== 'you'
-          ? `Enter ${creatorPossessive} email and WhatsApp — not ${whose}.`
-          : `Use YOUR email and WhatsApp — not ${whose}.`;
+          ? `Enter ${creatorPossessive} WhatsApp — not ${whose}.`
+          : `Use YOUR WhatsApp — not ${whose}.`;
       return {
-        title: creatorName !== 'you' ? `${creatorPossessive} email & WhatsApp` : 'Your email & WhatsApp',
-        subtitle: "We'll send a WhatsApp code to verify this number. A verification link will go to this email after account creation.",
+        title: creatorName !== 'you' ? `${creatorPossessive} WhatsApp` : 'Your WhatsApp',
+        subtitle: "We'll send a WhatsApp code to verify this number.",
         footnote: '',
         guide: {
           tone: 'you',
           tip,
           title: 'This is for you',
           detail: candidateName !== childCap
-            ? `${candidatePossessive} contact comes next, for their invite.`
-            : `${childCap}'s contact comes next, for their invite.`,
+            ? `${candidatePossessive} WhatsApp comes next, for their invite.`
+            : `${childCap}'s WhatsApp comes next, for their invite.`,
         },
       };
     }
     const tip = creatorName !== 'you' && candidateName !== childCap
-      ? `Enter ${candidatePossessive} email and WhatsApp number. Do not enter ${creatorPossessive} email and WhatsApp here.`
-      : `Now enter ${whose} email and WhatsApp — not yours.`;
+      ? `Enter ${candidatePossessive} WhatsApp number. Do not enter ${creatorPossessive} WhatsApp here.`
+      : `Now enter ${whose} WhatsApp — not yours.`;
     return {
-      title: candidateName !== childCap ? `${candidatePossessive} email & WhatsApp` : `${childCap}'s email & WhatsApp`,
-      subtitle: "We'll send a WhatsApp code for this number when needed. Email is collected for invites and account recovery.",
+      title: candidateName !== childCap ? `${candidatePossessive} WhatsApp` : `${childCap}'s WhatsApp`,
+      subtitle: "We'll send the profile invite to this WhatsApp number.",
       footnote: '',
       guide: {
         tone: 'them',
         tip,
         title: candidateName !== childCap ? `${candidateName}'s details` : `${childCap}'s details`,
         detail: creatorName !== 'you'
-          ? `Use a different email and number from ${creatorName}.`
-          : 'Use a different email and number from yours.',
+          ? `Use a different number from ${creatorName}.`
+          : 'Use a different number from yours.',
       },
     };
   }
@@ -588,7 +648,7 @@ export function getAccountScreenCopy(screen, {
         guide: null,
       }
       : {
-        title: "When's your birthday?",
+        title: `When is ${whose} birthday?`,
         subtitle: '',
         footnote: '',
         guide: {
@@ -599,48 +659,100 @@ export function getAccountScreenCopy(screen, {
   }
 
   if (screen === 'height') {
-    return {
-      title: 'What is your height?',
-      subtitle: 'Shown on your profile for better matching.',
-      footnote: '',
-      guide: null,
-    };
+    return first
+      ? {
+        title: 'What is your height?',
+        subtitle: 'Shown on your profile for better matching.',
+        footnote: '',
+        guide: null,
+      }
+      : {
+        title: `What is ${whose} height?`,
+        subtitle: 'Shown on the profile for better matching.',
+        footnote: '',
+        guide: {
+          tone: 'them',
+          tip: `Choose ${whose} height — not yours.`,
+        },
+      };
   }
 
   if (screen === 'maritalStatus') {
-    return {
-      title: "What's your marital status?",
-      subtitle: 'Helps families find the right matches.',
-      footnote: '',
-      guide: null,
-    };
+    return first
+      ? {
+        title: "What's your marital status?",
+        subtitle: 'Helps families find the right matches.',
+        footnote: '',
+        guide: null,
+      }
+      : {
+        title: `What is ${whose} marital status?`,
+        subtitle: 'Helps families find the right matches.',
+        footnote: '',
+        guide: {
+          tone: 'them',
+          tip: `Choose ${whose} marital status.`,
+        },
+      };
   }
 
   if (screen === 'education') {
-    return {
-      title: 'Tell us your highest qualification',
-      subtitle: 'You can add upto two more qualifications later from Edit Profile.',
-      footnote: '',
-      guide: null,
-    };
+    return first
+      ? {
+        title: 'Tell us your highest qualification',
+        subtitle: 'You can add upto two more qualifications later from Edit Profile.',
+        footnote: '',
+        guide: null,
+      }
+      : {
+        title: `What is ${whose} highest qualification?`,
+        subtitle: 'You can add up to two more qualifications later from Edit Profile.',
+        footnote: '',
+        guide: {
+          tone: 'them',
+          tip: `Enter ${whose} education details.`,
+        },
+      };
   }
 
   if (screen === 'employment') {
-    return {
-      title: 'Which sector do you work in?',
-      subtitle: '',
-      footnote: '',
-      guide: null,
-    };
+    return first
+      ? {
+        title: 'Which sector do you work in?',
+        subtitle: '',
+        footnote: '',
+        guide: null,
+      }
+      : {
+        title: `Which sector does ${who === 'you' ? 'the candidate' : who} work in?`,
+        subtitle: '',
+        footnote: '',
+        guide: {
+          tone: 'them',
+          tip: `Choose ${whose} work sector.`,
+        },
+      };
   }
 
   if (screen === 'location') {
-    return {
-      title: 'Where do you currently live?',
-      subtitle: 'Choose a city or district headquarters — villages are not listed.',
-      footnote: '',
-      guide: null,
-    };
+    return first
+      ? {
+        title: 'Where do you currently live?',
+        subtitle: 'Choose a city or district headquarters — villages are not listed.',
+        footnote: '',
+        locationPlaceholder: 'Type to search your city',
+        guide: null,
+      }
+      : {
+        title: `Where does ${who === 'you' ? 'the candidate' : who} currently live?`,
+        subtitle: 'Choose a city or district headquarters — villages are not listed.',
+        footnote: '',
+        locationPlaceholder: 'Type to search their city',
+        guide: {
+          tone: 'them',
+          tip: `Select ${whose} current city.`,
+        },
+      };
   }
 
   if (screen === 'profileFor') {
@@ -1597,14 +1709,13 @@ export function heightToInches(height) {
   return Number(match[1]) * 12 + Number(match[2]);
 }
 
-/** Display label matching the reference: `5' 7" (1.70 mts)`. */
+/** Display label in feet/inches only: `5' 7"`. */
 export function formatHeightWheelLabel(height) {
   const inches = heightToInches(height);
   if (inches == null) return String(height || '');
   const feet = Math.floor(inches / 12);
   const inch = inches % 12;
-  const meters = (inches * 0.0254).toFixed(2);
-  return `${feet}' ${inch}" (${meters} mts)`;
+  return `${feet}' ${inch}"`;
 }
 
 /**

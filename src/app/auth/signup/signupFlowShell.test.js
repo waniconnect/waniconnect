@@ -19,7 +19,9 @@ describe('getAccountScreens', () => {
 
   it('collects both names on the creator pass and skips identity on the candidate pass', () => {
     expect(getAccountScreens('Son', 'creator')).toEqual(['identity', 'contact', 'verify', 'password']);
-    expect(getAccountScreens('Son', 'candidate')).toEqual(['contact', 'dob']);
+    expect(getAccountScreens('Son', 'candidate')).toEqual([
+      'contact', 'dob', 'height', 'maritalStatus', 'education', 'employment', 'location',
+    ]);
   });
 
   it('skips candidate gender when Son/Daughter/Brother/Sister already implies it', () => {
@@ -29,7 +31,9 @@ describe('getAccountScreens', () => {
   });
 
   it('asks candidate gender only for Other (friend / relative)', () => {
-    expect(getAccountScreens('Other', 'candidate')).toEqual(['contact', 'gender', 'dob']);
+    expect(getAccountScreens('Other', 'candidate')).toEqual([
+      'contact', 'gender', 'dob', 'height', 'maritalStatus', 'education', 'employment', 'location',
+    ]);
   });
 
   it('never asks the invited candidate for verification, password, or a second name screen', () => {
@@ -191,7 +195,7 @@ describe('getAccountScreenCopy', () => {
 
   it('marks creator contact as the parent\'s own details', () => {
     const copy = getAccountScreenCopy('contact', { profileFor: 'Son', phase: 'creator' });
-    expect(copy.title).toBe('Your email & WhatsApp');
+    expect(copy.title).toBe('Your WhatsApp');
     expect(copy.guide?.tone).toBe('you');
   });
 
@@ -204,9 +208,9 @@ describe('getAccountScreenCopy', () => {
       candidateFirstName: 'Ankita',
       candidateLastName: 'Wani',
     });
-    expect(copy.title).toBe("Sanjay Wani's email & WhatsApp");
+    expect(copy.title).toBe("Sanjay Wani's WhatsApp");
     expect(copy.guide?.tip).toBe(
-      "Enter Sanjay Wani's email and WhatsApp number. Do not enter Ankita Wani's email and WhatsApp here.",
+      "Enter Sanjay Wani's WhatsApp number. Do not enter Ankita Wani's WhatsApp here.",
     );
   });
 
@@ -219,9 +223,9 @@ describe('getAccountScreenCopy', () => {
       candidateFirstName: 'Ankita',
       candidateLastName: 'Wani',
     });
-    expect(copy.title).toBe("Ankita Wani's email & WhatsApp");
+    expect(copy.title).toBe("Ankita Wani's WhatsApp");
     expect(copy.guide?.tip).toBe(
-      "Enter Ankita Wani's email and WhatsApp number. Do not enter Sanjay Wani's email and WhatsApp here.",
+      "Enter Ankita Wani's WhatsApp number. Do not enter Sanjay Wani's WhatsApp here.",
     );
   });
 
@@ -233,13 +237,15 @@ describe('getAccountScreenCopy', () => {
     }
   });
 
-  it('uses When\'s your birthday for Self and creator-filled candidate DOB', () => {
+  it('uses first-person DOB for Self and third-person for creator-filled candidate', () => {
     expect(getAccountScreenCopy('dob', { profileFor: 'Self', phase: 'creator' }).title)
       .toBe("When's your birthday?");
     expect(getAccountScreenCopy('dob', { profileFor: 'Son', phase: 'candidate' }).title)
-      .toBe("When's your birthday?");
+      .toBe("When is your son's birthday?");
     expect(getAccountScreenCopy('dob', { profileFor: 'Other', profileForOther: 'Cousin', phase: 'candidate' }).title)
-      .toBe("When's your birthday?");
+      .toBe("When is Cousin's birthday?");
+    expect(getAccountScreenCopy('dob', { profileFor: 'Daughter', phase: 'candidate', lang: 'mr' }).title)
+      .toMatch(/मुलीचे जन्मदिन/);
   });
 
   it('asks Self for height and marital status with first-person copy', () => {
@@ -255,12 +261,19 @@ describe('getAccountScreenCopy', () => {
       .toMatch(/currently live/i);
   });
 
-  it('keeps creator candidate screens without height or marital status', () => {
+  it('asks creator candidate pass for height, marital, education, employment, and location', () => {
     expect(getAccountScreens('Son', 'creator')).not.toContain('height');
-    expect(getAccountScreens('Son', 'candidate')).not.toContain('maritalStatus');
-    expect(getAccountScreens('Son', 'creator')).not.toContain('education');
-    expect(getAccountScreens('Son', 'creator')).not.toContain('employment');
-    expect(getAccountScreens('Son', 'creator')).not.toContain('location');
+    expect(getAccountScreens('Son', 'candidate')).toEqual(expect.arrayContaining([
+      'height', 'maritalStatus', 'education', 'employment', 'location',
+    ]));
+    expect(getAccountScreenCopy('height', { profileFor: 'Son', phase: 'candidate' }).title)
+      .toMatch(/son's height/i);
+    expect(getAccountScreenCopy('maritalStatus', { profileFor: 'Daughter', phase: 'candidate' }).title)
+      .toMatch(/daughter's marital/i);
+    expect(getAccountScreenCopy('height', { profileFor: 'Son', phase: 'candidate', lang: 'mr' }).title)
+      .toMatch(/उंची/);
+    expect(getAccountScreenCopy('location', { profileFor: 'Daughter', phase: 'candidate', lang: 'mr' }).title)
+      .toMatch(/राहतात/);
   });
 
   it('always returns a title for an unknown screen rather than throwing', () => {

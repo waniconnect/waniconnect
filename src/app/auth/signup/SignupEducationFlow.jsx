@@ -10,6 +10,7 @@ import {
 } from '../../../config/educationOptions';
 import CompanyAutocomplete from '../../components/CompanyAutocomplete';
 import { FlowField, flowInputCls, flowInputErrorCls } from './SignupFlowShell';
+import { childWhose, normalizeCreatorSignupLang } from './signupCreatorI18n';
 
 export const EDU_STAGE = {
   LEVEL: 'level',
@@ -103,7 +104,61 @@ export function prevEducationStage(stage, draft) {
   }
 }
 
-export function getEducationStageCopy(stage) {
+export function getEducationStageCopy(stage, {
+  lang = 'en',
+  profileFor = 'Self',
+  profileForOther,
+} = {}) {
+  const isSelf = profileFor === 'Self';
+  const resolvedLang = (!isSelf && normalizeCreatorSignupLang(lang) === 'mr') ? 'mr' : 'en';
+  const whose = childWhose(profileFor, profileForOther, resolvedLang);
+
+  if (resolvedLang === 'mr') {
+    switch (stage) {
+      case EDU_STAGE.LEVEL:
+        return {
+          title: `${whose} सर्वोच्च शिक्षण कोणते आहे?`,
+          subtitle: 'नंतर Edit Profile मधून आणखी दोन पात्रता जोडता येतील.',
+        };
+      case EDU_STAGE.DEGREE:
+        return { title: `${whose} पदवी निवडा`, subtitle: '' };
+      case EDU_STAGE.SPECIALIZATION:
+        return { title: `${whose} specialization निवडा`, subtitle: 'शाखा किंवा अभ्यासक्षेत्र.' };
+      case EDU_STAGE.STREAM:
+        return { title: 'कोणती शाखा?', subtitle: '' };
+      case EDU_STAGE.INSTITUTION:
+        return {
+          title: 'कॉलेज / संस्थान / विद्यापीठ / बोर्ड',
+          subtitle: 'नाव किंवा वेबसाइटने शोधा — उपलब्ध असल्यास लोगो मिळेल.',
+        };
+      default:
+        return { title: 'शिक्षण', subtitle: '' };
+    }
+  }
+
+  if (!isSelf) {
+    switch (stage) {
+      case EDU_STAGE.LEVEL:
+        return {
+          title: `What is ${whose} highest qualification?`,
+          subtitle: 'You can add up to 2 more qualifications later from Edit Profile.',
+        };
+      case EDU_STAGE.DEGREE:
+        return { title: `Select ${whose} degree`, subtitle: '' };
+      case EDU_STAGE.SPECIALIZATION:
+        return { title: `Select ${whose} specialization`, subtitle: 'Branch or field of study.' };
+      case EDU_STAGE.STREAM:
+        return { title: `What is ${whose} stream?`, subtitle: '' };
+      case EDU_STAGE.INSTITUTION:
+        return {
+          title: 'College / Institute / University / Board',
+          subtitle: 'Search by name or website — we’ll fetch the logo when available.',
+        };
+      default:
+        return { title: 'Education', subtitle: '' };
+    }
+  }
+
   switch (stage) {
     case EDU_STAGE.LEVEL:
       return {

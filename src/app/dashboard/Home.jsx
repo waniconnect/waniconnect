@@ -422,13 +422,13 @@ export function HomeScreen() {
       if (!raw) return;
       sessionStorage.removeItem('waniconnect.postSignupInviteToast');
       const payload = JSON.parse(raw);
-      const email = payload?.email;
-      if (!email) return;
+      const phone = payload?.phone;
+      if (!phone) return;
       toast.success(
         t('home.creatorInvite.justSent', {
-          email,
+          phone,
           name: payload?.name || 'the candidate',
-          defaultValue: `Invitation sent to ${email}. After they join, both of you can access the same profile.`,
+          defaultValue: `Invitation sent on WhatsApp to ${phone}. After they join, both of you can access the same profile.`,
         }),
         { duration: 6000 },
       );
@@ -965,8 +965,9 @@ export function HomeScreen() {
                 <p className={`text-sm font-semibold ${textHeading}`}>{t('home.creatorInvite.title', { defaultValue: 'Invite pending' })}</p>
                 <p className={`text-sm mt-1 ${textBody}`}>
                   {t('home.creatorInvite.body', {
-                    email: creatorInvite?.email || '',
-                    defaultValue: `Waiting for ${creatorInvite?.email || 'your invitee'} to join.`,
+                    phone: creatorInvite?.invitePhone || creatorInvite?.phone || t('home.creatorInvite.theirPhone', { defaultValue: 'their WhatsApp' }),
+                    name: creatorInvite?.candidateName || 'the candidate',
+                    defaultValue: `Waiting for ${creatorInvite?.invitePhone || 'your invitee'} to join.`,
                   })}
                 </p>
                             <button
