@@ -167,12 +167,12 @@ function ModalShell({ title, onClose, children }) {
   );
 }
 
-function ChangePasswordModal({ onClose, onSave, saving }) {
+function ChangePasswordModal({ onClose, onSave, saving, hasPassword = true }) {
   const [form, setForm] = useState({ current: '', next: '', confirm: '' });
   const [error, setError] = useState('');
 
   const handleSubmit = async () => {
-    if (!form.current) {
+    if (hasPassword && !form.current) {
       setError('Enter your current password.');
       return;
     }
@@ -185,17 +185,27 @@ function ChangePasswordModal({ onClose, onSave, saving }) {
       return;
     }
     setError('');
-    await onSave({ currentPassword: form.current, newPassword: form.next });
+    await onSave({
+      ...(hasPassword ? { currentPassword: form.current } : {}),
+      newPassword: form.next,
+    });
   };
 
+  const fields = [
+    ...(hasPassword ? [{ key: 'current', label: 'Current Password' }] : []),
+    { key: 'next', label: hasPassword ? 'New Password' : 'Password' },
+    { key: 'confirm', label: 'Confirm Password' },
+  ];
+
   return (
-    <ModalShell title="Change Password" onClose={onClose}>
+    <ModalShell title={hasPassword ? 'Change Password' : 'Set Password'} onClose={onClose}>
       <div className="space-y-4">
-        {[
-          { key: 'current', label: 'Current Password' },
-          { key: 'next', label: 'New Password' },
-          { key: 'confirm', label: 'Confirm New Password' },
-        ].map((field) => (
+        {!hasPassword ? (
+          <p className={`text-sm ${textMuted} leading-relaxed`}>
+            You signed up with WhatsApp. Set a password to also sign in with phone + password later.
+          </p>
+        ) : null}
+        {fields.map((field) => (
           <div key={field.key}>
             <label className={`block text-sm font-medium ${textBody} mb-1.5`}>{field.label}</label>
             <input
@@ -215,7 +225,7 @@ function ChangePasswordModal({ onClose, onSave, saving }) {
           className="w-full min-h-[48px] rounded-2xl text-sm font-semibold text-white disabled:opacity-60"
           style={{ background: PRIMARY_BTN_GRADIENT }}
         >
-          {saving ? 'Updating...' : 'Update Password'}
+          {saving ? 'Updating...' : (hasPassword ? 'Update Password' : 'Set Password')}
         </button>
       </div>
     </ModalShell>
@@ -819,8 +829,11 @@ export function SettingsScreen() {
     setSaving(true);
     try {
       await changeSettingsPassword(payload);
+      if (token && user) {
+        login(token, { ...user, hasPassword: true }, profileId || null);
+      }
       setModal(null);
-      showToast('Password changed successfully.');
+      showToast(user?.hasPassword ? 'Password changed successfully.' : 'Password set successfully.');
     } catch (err) {
       showToast(err?.response?.data?.message || 'Unable to change password');
     } finally {
@@ -1038,8 +1051,10 @@ export function SettingsScreen() {
                         />
                         <SettingRow
                           icon={KeyRound}
-                          label="Change password"
-                          sublabel="Update your login password securely"
+                          label={user?.hasPassword ? 'Change password' : 'Set password'}
+                          sublabel={user?.hasPassword
+                            ? 'Update your login password securely'
+                            : 'Add a password for phone + password login'}
                           onClick={() => setModal('password')}
                         />
                       </div>
@@ -1341,6 +1356,7 @@ export function SettingsScreen() {
             onClose={() => setModal(null)}
             onSave={handleChangePassword}
             saving={saving}
+            hasPassword={Boolean(user?.hasPassword)}
           />
         ) : null}
         {modal === 'delete' ? (

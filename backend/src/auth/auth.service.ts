@@ -263,9 +263,9 @@ export class AuthService {
 
 		const ok = await bcrypt.compare(
 			dto.password,
-			eligible && user ? user.passwordHash : LOGIN_TIMING_DUMMY_HASH,
+			eligible && user?.passwordHash ? user.passwordHash : LOGIN_TIMING_DUMMY_HASH,
 		);
-		if (!eligible || !ok) {
+		if (!eligible || !user?.passwordHash || !ok) {
 			throw new UnauthorizedException(GENERIC_INVALID_CREDENTIALS);
 		}
 
@@ -567,9 +567,9 @@ export class AuthService {
 
 		const ok = await bcrypt.compare(
 			dto.password,
-			roleOk && user ? user.passwordHash : LOGIN_TIMING_DUMMY_HASH,
+			roleOk && user?.passwordHash ? user.passwordHash : LOGIN_TIMING_DUMMY_HASH,
 		);
-		if (!roleOk || !ok || !user) {
+		if (!roleOk || !user?.passwordHash || !ok) {
 			throw new UnauthorizedException(GENERIC_INVALID_CREDENTIALS);
 		}
 
@@ -625,9 +625,9 @@ export class AuthService {
 
 		const ok = await bcrypt.compare(
 			dto.password,
-			eligible && user ? user.passwordHash : LOGIN_TIMING_DUMMY_HASH,
+			eligible && user?.passwordHash ? user.passwordHash : LOGIN_TIMING_DUMMY_HASH,
 		);
-		if (!eligible || !ok || !user) {
+		if (!eligible || !user?.passwordHash || !ok) {
 			throw new UnauthorizedException(GENERIC_INVALID_CREDENTIALS);
 		}
 
@@ -1112,7 +1112,7 @@ export class AuthService {
 			creatorEmail?: string;
 			creatorGender?: string;
 			creatorRelation?: string;
-			password: string;
+			password?: string;
 			profileFor: string;
 			profileForOther?: string;
 			firstName?: string;
@@ -1205,7 +1205,9 @@ export class AuthService {
 		});
 		const candidateDob = this.parseOptionalDate(dto.dob);
 
-		const passwordHash = await bcrypt.hash(dto.password, 10);
+		const passwordHash = dto.password?.trim()
+			? await bcrypt.hash(dto.password, 10)
+			: null;
 		const profileFor = PROFILE_FOR_MAP[dto.profileFor] || ProfileFor.OTHER;
 		const creatorName = resolvePersonNameParts({
 			firstName: dto.creatorFirstName,
@@ -1233,7 +1235,7 @@ export class AuthService {
 					phoneCountryCode: creatorPhoneCountryCode,
 					emailVerified: false,
 					phoneVerified: true,
-					passwordHash,
+					passwordHash: passwordHash ?? null,
 				},
 			});
 
@@ -1934,6 +1936,9 @@ export class AuthService {
 			emailVerificationTokenHash,
 			...safe
 		} = user as User & { emailVerificationTokenHash?: string | null };
-		return safe;
+		return {
+			...safe,
+			hasPassword: Boolean(passwordHash),
+		};
 	}
 }

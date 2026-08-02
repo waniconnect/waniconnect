@@ -795,13 +795,17 @@ export class SettingsService {
       throw new NotFoundException('User not found');
     }
 
-    const valid = await bcrypt.compare(dto.currentPassword, user.passwordHash);
-    if (!valid) {
-      throw new UnauthorizedException('Current password is incorrect');
-    }
-
-    if (dto.currentPassword === dto.newPassword) {
-      throw new BadRequestException('New password must be different from current password');
+    if (user.passwordHash) {
+      if (!dto.currentPassword) {
+        throw new BadRequestException('Enter your current password.');
+      }
+      const valid = await bcrypt.compare(dto.currentPassword, user.passwordHash);
+      if (!valid) {
+        throw new UnauthorizedException('Current password is incorrect');
+      }
+      if (dto.currentPassword === dto.newPassword) {
+        throw new BadRequestException('New password must be different from current password');
+      }
     }
 
     const passwordHash = await bcrypt.hash(dto.newPassword, 10);
@@ -813,7 +817,11 @@ export class SettingsService {
       },
     });
 
-    return { success: true, message: 'Password changed successfully' };
+    return {
+      success: true,
+      message: user.passwordHash ? 'Password changed successfully' : 'Password set successfully',
+      hasPassword: true,
+    };
   }
 
   async setAccountPaused(actor: AuthenticatedUser, paused: boolean) {

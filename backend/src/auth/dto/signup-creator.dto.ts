@@ -1,4 +1,12 @@
+import { Transform } from 'class-transformer';
 import { IsEmail, IsIn, IsOptional, IsString, Matches, MinLength, ValidateIf } from 'class-validator';
+
+/** Treat blank strings as absent so @IsOptional skips @IsEmail. */
+function emptyToUndefined(value: unknown): unknown {
+	if (typeof value !== 'string') return value;
+	const trimmed = value.trim();
+	return trimmed ? trimmed : undefined;
+}
 
 export class SignupCreatorDto {
 	// Creator account fields
@@ -25,6 +33,7 @@ export class SignupCreatorDto {
 	@IsString()
 	creatorPhoneCountryCode?: string;
 
+	@Transform(({ value }) => emptyToUndefined(value))
 	@IsOptional()
 	@IsEmail()
 	creatorEmail?: string;
@@ -37,11 +46,14 @@ export class SignupCreatorDto {
 	@IsString()
 	creatorRelation?: string;
 
+	/** Optional — creators can set a password later from Settings. */
+	@Transform(({ value }) => emptyToUndefined(value))
+	@IsOptional()
 	@Matches(/^(?=(?:.*[A-Za-z]){6,})(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/, {
 		message:
 			'Password must be at least 8 characters and include 6 letters, 1 number, and 1 special character.',
 	})
-	password!: string;
+	password?: string;
 
 	// Candidate profile fields in Step 1
 	@IsIn(['Son', 'Daughter', 'Brother', 'Sister', 'Other'])
@@ -74,6 +86,7 @@ export class SignupCreatorDto {
 	@IsString()
 	phoneCountryCode?: string;
 
+	@Transform(({ value }) => emptyToUndefined(value))
 	@IsOptional()
 	@IsEmail()
 	email?: string;

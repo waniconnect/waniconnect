@@ -104,7 +104,7 @@ export function getAccountScreens(profileFor, phase) {
   if (profileFor === 'Self') {
     return ['identity', 'gender', 'dob', 'height', 'maritalStatus', 'education', 'employment', 'location', 'contact', 'verify', 'password'];
   }
-  if (phase === 'creator') return ['identity', 'contact', 'verify', 'password'];
+  if (phase === 'creator') return ['identity', 'contact', 'verify'];
   const candidateBasics = ['height', 'maritalStatus', 'education', 'employment', 'location'];
   if (profileFor === 'Other') return ['contact', 'gender', 'dob', ...candidateBasics];
   return ['contact', 'dob', ...candidateBasics];
@@ -131,7 +131,14 @@ export function clampSignupAccountScreen(screenIndex, profileFor, phase, verific
   const safeIndex = Math.min(Math.max(Number(screenIndex) || 0, 0), screens.length - 1);
   const verifyIdx = screens.indexOf('verify');
   const passwordIdx = screens.indexOf('password');
-  if (verifyIdx < 0 || passwordIdx < 0) return safeIndex;
+  if (verifyIdx < 0) return safeIndex;
+  if (passwordIdx < 0) {
+    // Creator flow ends at verify — do not advance past it without OTP proofs.
+    if (!hasSignupOtpProofs(verification, profileFor, phase) && safeIndex > verifyIdx) {
+      return verifyIdx;
+    }
+    return safeIndex;
+  }
   if (!hasSignupOtpProofs(verification, profileFor, phase) && safeIndex >= passwordIdx) {
     return verifyIdx;
   }

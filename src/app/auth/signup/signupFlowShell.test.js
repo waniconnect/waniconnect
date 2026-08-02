@@ -18,7 +18,7 @@ describe('getAccountScreens', () => {
   });
 
   it('collects both names on the creator pass and skips identity on the candidate pass', () => {
-    expect(getAccountScreens('Son', 'creator')).toEqual(['identity', 'contact', 'verify', 'password']);
+    expect(getAccountScreens('Son', 'creator')).toEqual(['identity', 'contact', 'verify']);
     expect(getAccountScreens('Son', 'candidate')).toEqual([
       'contact', 'dob', 'height', 'maritalStatus', 'education', 'employment', 'location',
     ]);

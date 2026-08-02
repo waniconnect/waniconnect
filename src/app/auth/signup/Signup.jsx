@@ -492,10 +492,6 @@ export function SignupScreen() {
     if (!String(data.creatorPhone || '').trim()) return 'Please enter creator phone number.';
     if (!isValidNationalPhone(data.creatorPhone, data.creatorPhoneCountryCode)) return 'Please enter a valid creator phone number.';
     if (!creatorPhoneVerified) return 'Please verify creator WhatsApp OTP before continuing.';
-    if (!String(data.password || '').trim()) return 'Please enter password.';
-    if (!passwordRegex.test(data.password)) return 'Password must include at least 6 letters, 1 number, and 1 special character.';
-    if (!String(data.confirmPassword || '').trim()) return 'Please confirm password.';
-    if (data.password !== data.confirmPassword) return 'Passwords do not match.';
 
     return '';
   };
@@ -1085,7 +1081,7 @@ export function SignupScreen() {
         creatorGender: f.creatorGender
           || genderFromCreatorRelation(getEffectiveCreatorRelation(f)),
         creatorRelation: getEffectiveCreatorRelation(f),
-        password: f.password, profileFor: f.profileFor, profileForOther: f.profileForOther,
+        profileFor: f.profileFor, profileForOther: f.profileForOther,
         firstName: f.firstName, lastName: f.lastName,
         name: [f.firstName, f.lastName].map((p) => String(p || '').trim()).filter(Boolean).join(' '),
         phone: f.phone, phoneCountryCode: f.phoneCountryCode,

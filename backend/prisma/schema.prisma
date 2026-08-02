@@ -242,7 +242,7 @@ model User {
   pendingEmail              String?
   pendingPhone              String?
   pendingPhoneCountryCode   String?
-  passwordHash  String
+  passwordHash  String?
 
   isActive      Boolean  @default(true)
   isBanned      Boolean  @default(false)

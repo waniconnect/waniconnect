@@ -377,13 +377,13 @@ function MarriedAchievementPanel({ onClose, onSubmit, saving }) {
   );
 }
 
-function ChangePasswordPanel({ onClose, onSave, saving }) {
+function ChangePasswordPanel({ onClose, onSave, saving, hasPassword = true }) {
   const [form, setForm] = useState({ current: '', next: '', confirm: '' });
   const [show, setShow] = useState({ current: false, next: false, confirm: false });
   const [error, setError] = useState('');
 
   const handleSave = async () => {
-    if (!form.current) {
+    if (hasPassword && !form.current) {
       setError('Enter your current password.');
       return;
     }
@@ -397,19 +397,33 @@ function ChangePasswordPanel({ onClose, onSave, saving }) {
     }
 
     setError('');
-    await onSave({ currentPassword: form.current, newPassword: form.next });
+    await onSave({
+      ...(hasPassword ? { currentPassword: form.current } : {}),
+      newPassword: form.next,
+    });
   };
 
+  const fields = [
+    ...(hasPassword ? ['current'] : []),
+    'next',
+    'confirm',
+  ];
+
   return (
-    <Panel title="Change Password" onClose={onClose}>
+    <Panel title={hasPassword ? 'Change Password' : 'Set Password'} onClose={onClose}>
       <div className="space-y-4">
-        {['current', 'next', 'confirm'].map((field) => (
+        {!hasPassword ? (
+          <p className={`text-sm ${textMuted} leading-relaxed`}>
+            You signed up with WhatsApp. Set a password to also sign in with phone + password later.
+          </p>
+        ) : null}
+        {fields.map((field) => (
           <div key={field}>
             <label className={`block text-sm font-medium ${textBody} mb-1.5`}>
               {field === 'next'
-                ? 'New Password'
+                ? (hasPassword ? 'New Password' : 'Password')
                 : field === 'confirm'
-                  ? 'Confirm New Password'
+                  ? 'Confirm Password'
                   : 'Current Password'}
             </label>
             <div className="relative">
@@ -439,7 +453,7 @@ function ChangePasswordPanel({ onClose, onSave, saving }) {
           className="w-full min-h-[44px] py-2.5 text-white text-sm font-semibold rounded-xl hover:opacity-95 transition-opacity disabled:opacity-60"
           style={{ background: PRIMARY_BTN_GRADIENT }}
         >
-          {saving ? 'Updating...' : 'Update Password'}
+          {saving ? 'Updating...' : (hasPassword ? 'Update Password' : 'Set Password')}
         </button>
       </div>
     </Panel>
@@ -976,8 +990,11 @@ export function SettingsScreen() {
     setSaving(true);
     try {
       await changeSettingsPassword(payload);
+      if (token && user) {
+        login(token, { ...user, hasPassword: true }, profileId || null);
+      }
       setModal(null);
-      showToast('Password changed successfully.');
+      showToast(user?.hasPassword ? 'Password changed successfully.' : 'Password set successfully.');
     } catch (err) {
       showToast(err?.response?.data?.message || 'Unable to change password');
     } finally {
@@ -1183,8 +1200,14 @@ export function SettingsScreen() {
                     <Key className={`w-4 h-4 ${textBrand}`} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className={`text-sm font-medium ${textHeading}`}>Change Password</p>
-                    <p className={`text-xs sm:text-sm ${textMuted} mt-0.5`}>Update your password securely</p>
+                    <p className={`text-sm font-medium ${textHeading}`}>
+                      {user?.hasPassword ? 'Change Password' : 'Set Password'}
+                    </p>
+                    <p className={`text-xs sm:text-sm ${textMuted} mt-0.5`}>
+                      {user?.hasPassword
+                        ? 'Update your password securely'
+                        : 'Add a password for phone + password login'}
+                    </p>
                   </div>
                   <ChevronRight className={`w-4 h-4 ${textMuted} flex-shrink-0`} />
                 </button>
@@ -1946,6 +1969,7 @@ export function SettingsScreen() {
             onClose={() => setModal(null)}
             onSave={handleChangePassword}
             saving={saving}
+            hasPassword={Boolean(user?.hasPassword)}
           />
         )}
         {modal === 'marriedUpdate' && (

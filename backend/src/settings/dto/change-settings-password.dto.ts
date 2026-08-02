@@ -1,8 +1,10 @@
-import { IsString, MinLength } from 'class-validator';
+import { IsOptional, IsString, MinLength } from 'class-validator';
 
 export class ChangeSettingsPasswordDto {
+  /** Required when the account already has a password. */
+  @IsOptional()
   @IsString()
-  currentPassword!: string;
+  currentPassword?: string;
 
   @IsString()
   @MinLength(8)

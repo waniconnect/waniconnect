@@ -352,7 +352,7 @@ export type UserGroupByOutputType = {
   pendingEmail: string | null
   pendingPhone: string | null
   pendingPhoneCountryCode: string | null
-  passwordHash: string
+  passwordHash: string | null
   isActive: boolean
   isBanned: boolean
   lastSeenAt: Date | null
@@ -408,7 +408,7 @@ export type UserWhereInput = {
   pendingEmail?: Prisma.StringNullableFilter<"User"> | string | null
   pendingPhone?: Prisma.StringNullableFilter<"User"> | string | null
   pendingPhoneCountryCode?: Prisma.StringNullableFilter<"User"> | string | null
-  passwordHash?: Prisma.StringFilter<"User"> | string
+  passwordHash?: Prisma.StringNullableFilter<"User"> | string | null
   isActive?: Prisma.BoolFilter<"User"> | boolean
   isBanned?: Prisma.BoolFilter<"User"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -470,7 +470,7 @@ export type UserOrderByWithRelationInput = {
   pendingEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   pendingPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   pendingPhoneCountryCode?: Prisma.SortOrderInput | Prisma.SortOrder
-  passwordHash?: Prisma.SortOrder
+  passwordHash?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isBanned?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -535,7 +535,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   pendingEmail?: Prisma.StringNullableFilter<"User"> | string | null
   pendingPhone?: Prisma.StringNullableFilter<"User"> | string | null
   pendingPhoneCountryCode?: Prisma.StringNullableFilter<"User"> | string | null
-  passwordHash?: Prisma.StringFilter<"User"> | string
+  passwordHash?: Prisma.StringNullableFilter<"User"> | string | null
   isActive?: Prisma.BoolFilter<"User"> | boolean
   isBanned?: Prisma.BoolFilter<"User"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -597,7 +597,7 @@ export type UserOrderByWithAggregationInput = {
   pendingEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   pendingPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   pendingPhoneCountryCode?: Prisma.SortOrderInput | Prisma.SortOrder
-  passwordHash?: Prisma.SortOrder
+  passwordHash?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   isBanned?: Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -638,7 +638,7 @@ export type UserScalarWhereWithAggregatesInput = {
   pendingEmail?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   pendingPhone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   pendingPhoneCountryCode?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
-  passwordHash?: Prisma.StringWithAggregatesFilter<"User"> | string
+  passwordHash?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   isBanned?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
@@ -671,7 +671,7 @@ export type UserCreateInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -732,7 +732,7 @@ export type UserUncheckedCreateInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -793,7 +793,7 @@ export type UserUpdateInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -854,7 +854,7 @@ export type UserUncheckedUpdateInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -915,7 +915,7 @@ export type UserCreateManyInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -948,7 +948,7 @@ export type UserUpdateManyMutationInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -980,7 +980,7 @@ export type UserUncheckedUpdateManyInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1620,7 +1620,7 @@ export type UserCreateWithoutSearchFilterPresetsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -1680,7 +1680,7 @@ export type UserUncheckedCreateWithoutSearchFilterPresetsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -1756,7 +1756,7 @@ export type UserUpdateWithoutSearchFilterPresetsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1816,7 +1816,7 @@ export type UserUncheckedUpdateWithoutSearchFilterPresetsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1876,7 +1876,7 @@ export type UserCreateWithoutSettingsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -1936,7 +1936,7 @@ export type UserUncheckedCreateWithoutSettingsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -2012,7 +2012,7 @@ export type UserUpdateWithoutSettingsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2072,7 +2072,7 @@ export type UserUncheckedUpdateWithoutSettingsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2132,7 +2132,7 @@ export type UserCreateWithoutCreatedProfilesInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -2192,7 +2192,7 @@ export type UserUncheckedCreateWithoutCreatedProfilesInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -2257,7 +2257,7 @@ export type UserCreateWithoutCandidateProfileInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -2317,7 +2317,7 @@ export type UserUncheckedCreateWithoutCandidateProfileInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -2393,7 +2393,7 @@ export type UserUpdateWithoutCreatedProfilesInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2453,7 +2453,7 @@ export type UserUncheckedUpdateWithoutCreatedProfilesInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2524,7 +2524,7 @@ export type UserUpdateWithoutCandidateProfileInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2584,7 +2584,7 @@ export type UserUncheckedUpdateWithoutCandidateProfileInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2644,7 +2644,7 @@ export type UserCreateWithoutBiodataImportsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -2704,7 +2704,7 @@ export type UserUncheckedCreateWithoutBiodataImportsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -2780,7 +2780,7 @@ export type UserUpdateWithoutBiodataImportsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2840,7 +2840,7 @@ export type UserUncheckedUpdateWithoutBiodataImportsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2900,7 +2900,7 @@ export type UserCreateWithoutUploadedVerificationDocumentsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -2960,7 +2960,7 @@ export type UserUncheckedCreateWithoutUploadedVerificationDocumentsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -3025,7 +3025,7 @@ export type UserCreateWithoutReviewedVerificationDocumentsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -3085,7 +3085,7 @@ export type UserUncheckedCreateWithoutReviewedVerificationDocumentsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -3161,7 +3161,7 @@ export type UserUpdateWithoutUploadedVerificationDocumentsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3221,7 +3221,7 @@ export type UserUncheckedUpdateWithoutUploadedVerificationDocumentsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3292,7 +3292,7 @@ export type UserUpdateWithoutReviewedVerificationDocumentsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3352,7 +3352,7 @@ export type UserUncheckedUpdateWithoutReviewedVerificationDocumentsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3412,7 +3412,7 @@ export type UserCreateWithoutProfileVisitsGivenInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -3472,7 +3472,7 @@ export type UserUncheckedCreateWithoutProfileVisitsGivenInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -3548,7 +3548,7 @@ export type UserUpdateWithoutProfileVisitsGivenInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3608,7 +3608,7 @@ export type UserUncheckedUpdateWithoutProfileVisitsGivenInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3668,7 +3668,7 @@ export type UserCreateWithoutSentInvitesInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -3728,7 +3728,7 @@ export type UserUncheckedCreateWithoutSentInvitesInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -3804,7 +3804,7 @@ export type UserUpdateWithoutSentInvitesInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3864,7 +3864,7 @@ export type UserUncheckedUpdateWithoutSentInvitesInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3924,7 +3924,7 @@ export type UserCreateWithoutProfileInteractionsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -3984,7 +3984,7 @@ export type UserUncheckedCreateWithoutProfileInteractionsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -4060,7 +4060,7 @@ export type UserUpdateWithoutProfileInteractionsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4120,7 +4120,7 @@ export type UserUncheckedUpdateWithoutProfileInteractionsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4180,7 +4180,7 @@ export type UserCreateWithoutNotificationsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -4240,7 +4240,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -4316,7 +4316,7 @@ export type UserUpdateWithoutNotificationsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4376,7 +4376,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4436,7 +4436,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -4496,7 +4496,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -4572,7 +4572,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4632,7 +4632,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4692,7 +4692,7 @@ export type UserCreateWithoutChatConversationsAInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -4752,7 +4752,7 @@ export type UserUncheckedCreateWithoutChatConversationsAInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -4817,7 +4817,7 @@ export type UserCreateWithoutChatConversationsBInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -4877,7 +4877,7 @@ export type UserUncheckedCreateWithoutChatConversationsBInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -4953,7 +4953,7 @@ export type UserUpdateWithoutChatConversationsAInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5013,7 +5013,7 @@ export type UserUncheckedUpdateWithoutChatConversationsAInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5084,7 +5084,7 @@ export type UserUpdateWithoutChatConversationsBInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5144,7 +5144,7 @@ export type UserUncheckedUpdateWithoutChatConversationsBInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5204,7 +5204,7 @@ export type UserCreateWithoutChatParticipantStatesInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -5264,7 +5264,7 @@ export type UserUncheckedCreateWithoutChatParticipantStatesInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -5340,7 +5340,7 @@ export type UserUpdateWithoutChatParticipantStatesInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5400,7 +5400,7 @@ export type UserUncheckedUpdateWithoutChatParticipantStatesInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5460,7 +5460,7 @@ export type UserCreateWithoutSentChatMessagesInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -5520,7 +5520,7 @@ export type UserUncheckedCreateWithoutSentChatMessagesInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -5596,7 +5596,7 @@ export type UserUpdateWithoutSentChatMessagesInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5656,7 +5656,7 @@ export type UserUncheckedUpdateWithoutSentChatMessagesInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5716,7 +5716,7 @@ export type UserCreateWithoutChatMessageReactionsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -5776,7 +5776,7 @@ export type UserUncheckedCreateWithoutChatMessageReactionsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -5852,7 +5852,7 @@ export type UserUpdateWithoutChatMessageReactionsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5912,7 +5912,7 @@ export type UserUncheckedUpdateWithoutChatMessageReactionsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5972,7 +5972,7 @@ export type UserCreateWithoutChatMessageStatesInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -6032,7 +6032,7 @@ export type UserUncheckedCreateWithoutChatMessageStatesInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -6108,7 +6108,7 @@ export type UserUpdateWithoutChatMessageStatesInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6168,7 +6168,7 @@ export type UserUncheckedUpdateWithoutChatMessageStatesInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6228,7 +6228,7 @@ export type UserCreateWithoutChatAbuseSignalsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -6288,7 +6288,7 @@ export type UserUncheckedCreateWithoutChatAbuseSignalsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -6364,7 +6364,7 @@ export type UserUpdateWithoutChatAbuseSignalsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6424,7 +6424,7 @@ export type UserUncheckedUpdateWithoutChatAbuseSignalsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6484,7 +6484,7 @@ export type UserCreateWithoutAdminAuditLogsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -6544,7 +6544,7 @@ export type UserUncheckedCreateWithoutAdminAuditLogsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -6620,7 +6620,7 @@ export type UserUpdateWithoutAdminAuditLogsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6680,7 +6680,7 @@ export type UserUncheckedUpdateWithoutAdminAuditLogsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6740,7 +6740,7 @@ export type UserCreateWithoutProfileReportsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -6800,7 +6800,7 @@ export type UserUncheckedCreateWithoutProfileReportsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -6865,7 +6865,7 @@ export type UserCreateWithoutAssignedProfileReportsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -6925,7 +6925,7 @@ export type UserUncheckedCreateWithoutAssignedProfileReportsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -7001,7 +7001,7 @@ export type UserUpdateWithoutProfileReportsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7061,7 +7061,7 @@ export type UserUncheckedUpdateWithoutProfileReportsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7132,7 +7132,7 @@ export type UserUpdateWithoutAssignedProfileReportsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7192,7 +7192,7 @@ export type UserUncheckedUpdateWithoutAssignedProfileReportsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7252,7 +7252,7 @@ export type UserCreateWithoutProfileBlocksInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -7312,7 +7312,7 @@ export type UserUncheckedCreateWithoutProfileBlocksInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -7388,7 +7388,7 @@ export type UserUpdateWithoutProfileBlocksInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7448,7 +7448,7 @@ export type UserUncheckedUpdateWithoutProfileBlocksInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7508,7 +7508,7 @@ export type UserCreateWithoutOtpCodesInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -7568,7 +7568,7 @@ export type UserUncheckedCreateWithoutOtpCodesInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -7644,7 +7644,7 @@ export type UserUpdateWithoutOtpCodesInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7704,7 +7704,7 @@ export type UserUncheckedUpdateWithoutOtpCodesInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7764,7 +7764,7 @@ export type UserCreateWithoutCommunityManagerInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -7824,7 +7824,7 @@ export type UserUncheckedCreateWithoutCommunityManagerInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -7889,7 +7889,7 @@ export type UserCreateWithoutReferredByManagerInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -7949,7 +7949,7 @@ export type UserUncheckedCreateWithoutReferredByManagerInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -8030,7 +8030,7 @@ export type UserUpdateWithoutCommunityManagerInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8090,7 +8090,7 @@ export type UserUncheckedUpdateWithoutCommunityManagerInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8169,7 +8169,7 @@ export type UserScalarWhereInput = {
   pendingEmail?: Prisma.StringNullableFilter<"User"> | string | null
   pendingPhone?: Prisma.StringNullableFilter<"User"> | string | null
   pendingPhoneCountryCode?: Prisma.StringNullableFilter<"User"> | string | null
-  passwordHash?: Prisma.StringFilter<"User"> | string
+  passwordHash?: Prisma.StringNullableFilter<"User"> | string | null
   isActive?: Prisma.BoolFilter<"User"> | boolean
   isBanned?: Prisma.BoolFilter<"User"> | boolean
   lastSeenAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -8202,7 +8202,7 @@ export type UserCreateWithoutCommunityOrgMembershipsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -8262,7 +8262,7 @@ export type UserUncheckedCreateWithoutCommunityOrgMembershipsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -8338,7 +8338,7 @@ export type UserUpdateWithoutCommunityOrgMembershipsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8398,7 +8398,7 @@ export type UserUncheckedUpdateWithoutCommunityOrgMembershipsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8458,7 +8458,7 @@ export type UserCreateWithoutCommunityAssignmentsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -8518,7 +8518,7 @@ export type UserUncheckedCreateWithoutCommunityAssignmentsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -8594,7 +8594,7 @@ export type UserUpdateWithoutCommunityAssignmentsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8654,7 +8654,7 @@ export type UserUncheckedUpdateWithoutCommunityAssignmentsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8714,7 +8714,7 @@ export type UserCreateWithoutCommunityAuditLogsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -8774,7 +8774,7 @@ export type UserUncheckedCreateWithoutCommunityAuditLogsInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -8850,7 +8850,7 @@ export type UserUpdateWithoutCommunityAuditLogsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8910,7 +8910,7 @@ export type UserUncheckedUpdateWithoutCommunityAuditLogsInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8970,7 +8970,7 @@ export type UserCreateManyReferredByManagerInput = {
   pendingEmail?: string | null
   pendingPhone?: string | null
   pendingPhoneCountryCode?: string | null
-  passwordHash: string
+  passwordHash?: string | null
   isActive?: boolean
   isBanned?: boolean
   lastSeenAt?: Date | string | null
@@ -9002,7 +9002,7 @@ export type UserUpdateWithoutReferredByManagerInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9062,7 +9062,7 @@ export type UserUncheckedUpdateWithoutReferredByManagerInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9122,7 +9122,7 @@ export type UserUncheckedUpdateManyWithoutReferredByManagerInput = {
   pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9662,7 +9662,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     pendingEmail: string | null
     pendingPhone: string | null
     pendingPhoneCountryCode: string | null
-    passwordHash: string
+    passwordHash: string | null
     isActive: boolean
     isBanned: boolean
     lastSeenAt: Date | null
