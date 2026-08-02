@@ -15,11 +15,16 @@ export function formatWhatsAppOtpError(error, fallback = 'Could not send a Whats
   if (lower.includes('not configured') || lower.includes('whatsapp otp is not configured')) {
     return 'WhatsApp delivery is temporarily unavailable. Please try again shortly, or use email OTP if offered.';
   }
+  // Surface template / config mismatches as-is — do not remap to "number unreachable".
   if (
-    lower.includes('failed to send whatsapp')
-    || lower.includes('template')
-    || lower.includes('meta')
+    lower.includes('template mismatch')
+    || lower.includes('header_image')
+    || lower.includes('whatsapp invite template')
+    || lower.includes('whatsapp delivery failed')
   ) {
+    return message;
+  }
+  if (lower.includes('failed to send whatsapp') || lower.includes('undeliverable')) {
     return "We couldn't reach this number on WhatsApp. Confirm it has WhatsApp, then try again.";
   }
   if (lower.includes('too many')) {

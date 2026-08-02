@@ -137,6 +137,45 @@ export class WhatsAppService {
 			|| process.env.WHATSAPP_OTP_TEMPLATE_LANGUAGE
 			|| 'en'
 		).trim();
+		const headerImageUrl = process.env.WHATSAPP_INVITE_HEADER_IMAGE_URL?.trim();
+
+		// Meta rejects sends when the approved template has an IMAGE header but
+		// the payload omits it (#132012). Include it when configured.
+		const components: Record<string, unknown>[] = [];
+		if (headerImageUrl) {
+			components.push({
+				type: 'header',
+				parameters: [
+					{
+						type: 'image',
+						image: { link: headerImageUrl },
+					},
+				],
+			});
+		}
+		components.push(
+			{
+				type: 'body',
+				parameters: [
+					{
+						type: 'text',
+						parameter_name: 'candidate_name',
+						text: candidateName,
+					},
+					{
+						type: 'text',
+						parameter_name: 'creator_name',
+						text: creatorName,
+					},
+				],
+			},
+			{
+				type: 'button',
+				sub_type: 'url',
+				index: '0',
+				parameters: [{ type: 'text', text: invitePath }],
+			},
+		);
 
 		await this.postMessage({
 			messaging_product: 'whatsapp',
@@ -145,29 +184,7 @@ export class WhatsAppService {
 			template: {
 				name: templateName,
 				language: { code: language },
-				components: [
-					{
-						type: 'body',
-						parameters: [
-							{
-								type: 'text',
-								parameter_name: 'candidate_name',
-								text: candidateName,
-							},
-							{
-								type: 'text',
-								parameter_name: 'creator_name',
-								text: creatorName,
-							},
-						],
-					},
-					{
-						type: 'button',
-						sub_type: 'url',
-						index: '0',
-						parameters: [{ type: 'text', text: invitePath }],
-					},
-				],
+				components,
 			},
 		});
 
@@ -231,9 +248,41 @@ export class WhatsAppService {
 		if (!response.ok) {
 			const errorText = await response.text();
 			this.logger.error(`WhatsApp API error (${response.status}): ${errorText}`);
-			throw new InternalServerErrorException(
-				"We couldn't reach this number on WhatsApp. Confirm it has WhatsApp, then try again.",
-			);
+			throw new InternalServerErrorException(this.mapWhatsAppApiError(errorText));
 		}
+	}
+
+	/** Prefer actionable Meta error copy over a generic "number unreachable" message. */
+	private mapWhatsAppApiError(errorText: string): string {
+		try {
+			const parsed = JSON.parse(errorText) as {
+				error?: {
+					code?: number;
+					message?: string;
+					error_data?: { details?: string };
+				};
+			};
+			const code = parsed?.error?.code;
+			const details = String(parsed?.error?.error_data?.details || '');
+			const metaMessage = String(parsed?.error?.message || '');
+
+			if (code === 132012 || /format mismatch|expected IMAGE/i.test(details + metaMessage)) {
+				return (
+					'WhatsApp invite template mismatch: Meta expects an IMAGE header. '
+					+ 'Set WHATSAPP_INVITE_HEADER_IMAGE_URL to a public HTTPS image, '
+					+ 'or recreate the template without a media header.'
+				);
+			}
+			if (code === 131026 || /not a valid whatsapp user|undeliverable/i.test(details + metaMessage)) {
+				return "We couldn't reach this number on WhatsApp. Confirm it has WhatsApp, then try again.";
+			}
+			if (metaMessage) {
+				return `WhatsApp delivery failed: ${metaMessage}`;
+			}
+		} catch {
+			/* fall through */
+		}
+
+		return "We couldn't reach this number on WhatsApp. Confirm it has WhatsApp, then try again.";
 	}
 }
