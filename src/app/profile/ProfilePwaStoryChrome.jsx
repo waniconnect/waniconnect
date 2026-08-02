@@ -155,12 +155,15 @@ export function ProfilePwaStickyHeader({
   fullName,
   subtitle,
   avatarUrl = null,
+  showAvatar = true,
+  largeTitle = false,
   verified = false,
   isOwnProfile = false,
   visible = true,
   onBack,
   onEdit,
   onSettings = null,
+  onPreview = null,
   onShortlist,
   onOpenMore = null,
   shortlisted = false,
@@ -169,6 +172,7 @@ export function ProfilePwaStickyHeader({
   goBackLabel = 'Go back',
   editLabel = 'Edit',
   settingsLabel = 'Settings',
+  previewLabel = 'Preview',
   moreLabel = 'More options',
 }) {
   const initials = initialsFromName(fullName);
@@ -177,124 +181,141 @@ export function ProfilePwaStickyHeader({
     <header
       data-profile-story-shell="sticky-header"
       aria-hidden={!visible}
-      className={`fixed top-0 inset-x-0 z-40 border-b border-[#E8DDD4]/80 dark:border-[#3F3F3F]/80 px-3 min-h-[60px] box-border flex items-center justify-between shrink-0 pt-[env(safe-area-inset-top)] bg-[#FDF8F3]/95 dark:bg-[#000000]/95 backdrop-blur-md transition-all duration-200 ${
+      className={`fixed top-0 inset-x-0 z-40 shrink-0 bg-[#F7F3EE] dark:bg-background border-b border-[#E8DDD4] dark:border-border pt-[env(safe-area-inset-top)] transition-all duration-200 ${
         visible
           ? 'opacity-100 translate-y-0 pointer-events-auto'
           : 'opacity-0 -translate-y-full pointer-events-none'
       }`}
     >
-      <div className="min-w-0 flex items-center gap-1.5 flex-1">
-        {isOwnProfile && onEdit ? (
-          <button
-            type="button"
-            onClick={onEdit}
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-[#6B1428] dark:text-[#E8D5A3] hover:bg-[#F7EFE6] dark:hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
-            aria-label={editLabel}
-            tabIndex={visible ? 0 : -1}
-          >
-            <UserPen className="w-5 h-5" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onBack}
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-foreground hover:bg-[#F7EFE6] dark:hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
-            aria-label={goBackLabel}
-            tabIndex={visible ? 0 : -1}
-          >
-            <ChevronLeft className="w-6 h-6" />
-          </button>
-        )}
-
-        <div className="min-w-0 flex items-center gap-2.5">
-          {avatarUrl ? (
-            <span className="w-10 h-10 rounded-full flex-shrink-0 overflow-hidden border border-[#E8DDD4] dark:border-border">
-              <ImageWithFallback src={avatarUrl} alt="" className="w-full h-full object-cover" />
-            </span>
-          ) : (
-            <span
-              className="w-10 h-10 rounded-full flex-shrink-0 inline-flex items-center justify-center text-sm font-semibold text-[#6B1428] bg-[#F7EFE6] dark:bg-muted dark:text-[#E8D5A3]"
-              aria-hidden="true"
+      <div className={`px-4 pb-3 flex items-center justify-between gap-3 ${largeTitle ? 'pt-3 min-h-[40px]' : 'pb-2.5 min-h-[52px]'}`}>
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          {onBack ? (
+            <button
+              type="button"
+              onClick={onBack}
+              className="w-10 h-10 rounded-full flex items-center justify-center text-muted-foreground hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors flex-shrink-0"
+              aria-label={goBackLabel}
+              tabIndex={visible ? 0 : -1}
             >
-              {initials}
-            </span>
-          )}
-          <div className="min-w-0 flex-1 overflow-hidden">
+              <ChevronLeft className="w-5 h-5" strokeWidth={2.25} />
+            </button>
+          ) : null}
+
+          {showAvatar ? (
+            avatarUrl ? (
+              <span className="w-10 h-10 rounded-full flex-shrink-0 overflow-hidden ring-2 ring-[#E8D5A3]/60 dark:ring-[#C4A052]/35">
+                <ImageWithFallback src={avatarUrl} alt="" className="w-full h-full object-cover" />
+              </span>
+            ) : (
+              <span
+                className="w-10 h-10 rounded-full flex-shrink-0 inline-flex items-center justify-center text-sm font-semibold text-white"
+                style={{ background: PRIMARY_BTN_GRADIENT }}
+                aria-hidden="true"
+              >
+                {initials}
+              </span>
+            )
+          ) : null}
+
+          <div className="text-left min-w-0 flex-1">
             <div className="flex items-center gap-1.5 min-w-0">
-              <SingleLineFitText
-                as="p"
-                className="flex-1 text-[15px] font-semibold text-foreground leading-tight"
-                minFontPx={11}
+              <h1
+                className={`min-w-0 truncate text-[#4A0D1C] dark:text-foreground ${
+                  largeTitle
+                    ? 'font-semibold text-[2.15rem] leading-none tracking-tight'
+                    : 'font-semibold text-[15px] leading-tight'
+                }`}
                 title={fullName}
               >
                 {fullName}
-              </SingleLineFitText>
+              </h1>
               {verified ? (
                 <Check className="w-3.5 h-3.5 text-[#6B1428] dark:text-[#E8D5A3] flex-shrink-0" strokeWidth={2.5} aria-label="Verified" />
               ) : null}
             </div>
             {subtitle ? (
-              <SingleLineFitText
-                as="p"
-                className="text-[12px] font-normal text-muted-foreground leading-tight mt-0.5"
-                minFontPx={9}
-                title={subtitle}
-              >
+              <p className="text-[11px] text-[#7A5C20] dark:text-muted-foreground truncate mt-0.5" title={subtitle}>
                 {subtitle}
-              </SingleLineFitText>
+              </p>
             ) : null}
           </div>
         </div>
-      </div>
 
-      <div className="flex items-center gap-1.5 flex-shrink-0 pl-2">
-        {isOwnProfile ? (
-          onSettings ? (
-            <button
-              type="button"
-              onClick={onSettings}
-              tabIndex={visible ? 0 : -1}
-              aria-label={settingsLabel}
-              className="min-h-[44px] min-w-[44px] rounded-full border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted text-[#374151] dark:text-muted-foreground inline-flex items-center justify-center"
-            >
-              <Settings className="w-5 h-5" />
-            </button>
-          ) : null
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={onShortlist}
-              disabled={shortlistDisabled}
-              tabIndex={visible ? 0 : -1}
-              aria-label={shortlisted ? 'Shortlisted' : 'Shortlist'}
-              aria-pressed={shortlisted}
-              className={`min-h-[44px] min-w-[44px] rounded-full border inline-flex items-center justify-center transition-colors disabled:opacity-50 ${
-                shortlisted
-                  ? 'border-[#D97706] bg-[#F59E0B] text-white shadow-[0_2px_8px_rgba(245,158,11,0.45)]'
-                  : 'border-[#E8DDD4] dark:border-border text-[#374151] dark:text-muted-foreground bg-[#FDF8F3] dark:bg-muted'
-              }`}
-            >
-              {shortlisted ? (
-                <Bookmark className="w-5 h-5 fill-current" aria-hidden="true" />
-              ) : (
-                <BookmarkPlus className="w-5 h-5" aria-hidden="true" />
-              )}
-            </button>
-            {onOpenMore ? (
-              <button
-                type="button"
-                onClick={onOpenMore}
-                disabled={moreDisabled}
-                tabIndex={visible ? 0 : -1}
-                aria-label={moreLabel}
-                className="min-h-[44px] min-w-[44px] rounded-full border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted text-[#374151] dark:text-muted-foreground inline-flex items-center justify-center disabled:opacity-50"
-              >
-                <EllipsisVertical className="w-5 h-5" />
-              </button>
-            ) : null}
-          </>
-        )}
+        <div className="relative flex items-center flex-shrink-0">
+          {isOwnProfile ? (
+            <>
+              {onEdit ? (
+                <button
+                  type="button"
+                  onClick={onEdit}
+                  tabIndex={visible ? 0 : -1}
+                  aria-label={editLabel}
+                  className="w-10 h-10 rounded-full flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors"
+                >
+                  <UserPen className="w-7 h-7" strokeWidth={1.7} />
+                </button>
+              ) : null}
+              {onPreview ? (
+                <button
+                  type="button"
+                  onClick={onPreview}
+                  tabIndex={visible ? 0 : -1}
+                  aria-label={previewLabel}
+                  className="w-10 h-10 rounded-full flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors"
+                >
+                  <Eye className="w-7 h-7" strokeWidth={1.7} />
+                </button>
+              ) : null}
+              {onSettings ? (
+                <button
+                  type="button"
+                  onClick={onSettings}
+                  tabIndex={visible ? 0 : -1}
+                  aria-label={settingsLabel}
+                  className="w-10 h-10 rounded-full flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors"
+                >
+                  <Settings className="w-7 h-7" strokeWidth={1.7} />
+                </button>
+              ) : null}
+            </>
+          ) : (
+            <>
+              {onShortlist ? (
+                <button
+                  type="button"
+                  onClick={onShortlist}
+                  disabled={shortlistDisabled}
+                  tabIndex={visible ? 0 : -1}
+                  aria-label={shortlisted ? 'Shortlisted' : 'Shortlist'}
+                  aria-pressed={shortlisted}
+                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors disabled:opacity-50 ${
+                    shortlisted
+                      ? 'text-[#F59E0B]'
+                      : 'text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10'
+                  }`}
+                >
+                  {shortlisted ? (
+                    <Bookmark className="w-5 h-5 fill-current" aria-hidden="true" />
+                  ) : (
+                    <BookmarkPlus className="w-5 h-5" aria-hidden="true" />
+                  )}
+                </button>
+              ) : null}
+              {onOpenMore ? (
+                <button
+                  type="button"
+                  onClick={onOpenMore}
+                  disabled={moreDisabled}
+                  tabIndex={visible ? 0 : -1}
+                  aria-label={moreLabel}
+                  className="w-10 h-10 rounded-full flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors disabled:opacity-50"
+                >
+                  <EllipsisVertical className="w-7 h-7" strokeWidth={1.7} />
+                </button>
+              ) : null}
+            </>
+          )}
+        </div>
       </div>
     </header>
   );

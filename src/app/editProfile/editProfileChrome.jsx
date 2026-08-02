@@ -45,6 +45,34 @@ export function SoftChipGroup({ options, value, onChange, multi = false, classNa
   );
 }
 
+/** Category interest chip — theme-aligned capsule (light + dark). */
+export function InterestChip({
+  label,
+  emoji = null,
+  selected = false,
+  disabled = false,
+  onClick,
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-2xl text-[13px] font-semibold border transition-all ${
+        selected
+          ? 'bg-[#6B142814] dark:bg-[#E8D5A325] border-[#6B1428]/45 dark:border-[#E8D5A3]/50 text-[#4A0D1C] dark:text-[#E8D5A3] shadow-[0_1px_4px_rgba(74,13,28,0.08)] dark:shadow-none'
+          : disabled
+            ? 'opacity-35 cursor-not-allowed bg-card border-[#E5E7EB] dark:border-border text-[#9CA3AF]'
+            : 'bg-card border-[#D6CBBF] dark:border-[#4A4246] text-[#4B5563] dark:text-[#D6D3D1] hover:border-[#6B1428]/35 dark:hover:border-[#E8D5A3]/35'
+      }`}
+    >
+      {emoji ? <span className="text-[15px] leading-none" aria-hidden>{emoji}</span> : null}
+      <span className="leading-none">{label}</span>
+    </button>
+  );
+}
+
+
 export const underlineInputClass =
   'w-full bg-transparent border-0 border-b border-[#D1D5DB] dark:border-border rounded-none px-0 py-2.5 text-[15px] text-foreground placeholder:text-[#9CA3AF] dark:placeholder:text-muted-foreground focus:outline-none focus:border-[#6B1428] dark:focus:border-[#E8D5A3] transition-colors';
 
@@ -105,12 +133,39 @@ export function SectionEditHeader({ title, subtitle, onClose }) {
           </h1>
         </div>
       </div>
-      {subtitle ? (
-        <p className="px-4 pb-3 -mt-1 text-[13px] text-[#9CA3AF] dark:text-muted-foreground leading-snug">
-          {subtitle}
-        </p>
-      ) : null}
     </header>
+  );
+}
+
+/** Segmented control — denser / clearer than pills; light + dark theme. */
+export function SegmentedTabBar({ tabs, activeId, onChange, className = '' }) {
+  const count = Math.max(1, tabs?.length || 1);
+  return (
+    <div
+      role="tablist"
+      className={`grid gap-1 p-1 rounded-2xl bg-[#EFE6DC] dark:bg-[#2A2226] border border-[#E8DDD4] dark:border-border ${className}`.trim()}
+      style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
+    >
+      {(tabs || []).map((tab) => {
+        const selected = activeId === tab.id;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            onClick={() => onChange(tab.id)}
+            className={`min-h-[40px] px-1.5 rounded-[14px] text-[12px] sm:text-[13px] font-semibold transition-all truncate ${
+              selected
+                ? 'bg-white dark:bg-[#3F3438] text-[#4A0D1C] dark:text-[#E8D5A3] shadow-[0_1px_5px_rgba(74,13,28,0.14)] dark:shadow-none ring-1 ring-[#6B142828] dark:ring-[#E8D5A340]'
+                : 'text-[#6B5344] dark:text-[#A8A29E] hover:text-[#4A0D1C] dark:hover:text-[#E8D5A3]'
+            }`}
+          >
+            {tab.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

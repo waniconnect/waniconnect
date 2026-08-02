@@ -486,11 +486,13 @@ function EmploymentStatusBlock({ profile }) {
 }
 
 /**
- * Inline Know {firstName} card for Profile View.
+ * Know {firstName} + Career & Education as titled sections
+ * (same title weight as Family / Preferences).
  *
  * Hierarchy:
- *   Candidate: Birth → Personal (gotra, height, diet…)
- *   Then Career / Other income / Education
+ *   Know: Birth → Personal
+ *   Career & Education: work / income / qualifications
+ *   Lifestyle lives under Preferences pills (beside Looking for)
  */
 export function ProfileCareerEducationCard({
   profile,
@@ -506,7 +508,7 @@ export function ProfileCareerEducationCard({
   const firstName = cleanText(profile?.candidateFirstName)
     || cleanText(String(profile?.candidateFullName || '').split(/\s+/)[0])
     || null;
-  const cardTitle = firstName ? `Know ${firstName}` : 'Know more';
+  const knowTitle = firstName ? `Know ${firstName}` : 'Know more';
   const careerItems = useMemo(
     () => buildCareerItems(profile?.employments, profile?.businesses, profile),
     [profile],
@@ -553,16 +555,13 @@ export function ProfileCareerEducationCard({
     && primaryCareer.length > 0,
   );
 
-  const hasCareerContent = Boolean(
-    primaryCareer.length
-    || educationItems.length
-    || incomeItems.length
-    || showStatusBlock
-    || showAddEducation
-    || showAddIncome,
-  );
+  const hasCareerBlock = primaryCareer.length > 0 || showStatusBlock;
+  const hasIncomeBlock = incomeItems.length > 0;
+  const showCareerWork = Boolean(hasCareerBlock || hasIncomeBlock || showAddIncome);
+  const showEducationBlock = Boolean(educationItems.length > 0 || showAddEducation);
+  const showCareerEducationSection = showCareerWork || showEducationBlock;
 
-  if (!showCandidate && !hasCareerContent) {
+  if (!showCandidate && !showCareerEducationSection) {
     return null;
   }
 
@@ -570,150 +569,167 @@ export function ProfileCareerEducationCard({
     ? educationItems
     : educationItems.slice(0, initialVisible);
   const educationHidden = Math.max(0, educationItems.length - initialVisible);
-
-  const hasCareerBlock = primaryCareer.length > 0 || showStatusBlock;
-  const hasIncomeBlock = incomeItems.length > 0;
   const moreEduLabel = educationHidden === 1
     ? '+1 more qualification'
     : `+${educationHidden} more qualifications`;
 
-  const careerStartsWithDivider = showCandidate;
+  const shellClass = `${flush ? PROFILE_SHEET_SECTION_CLASS : PROFILE_SECTION_CARD_CLASS} ${className}`.trim();
+
+  const SectionTitle = ({ children }) => (
+    <SingleLineFitText
+      as="p"
+      className={`${PROFILE_SECTION_TITLE_CLASS} mb-3`}
+      minFontPx={14}
+    >
+      {children}
+    </SingleLineFitText>
+  );
 
   return (
-    <section
-      id={sectionDomId('career')}
-      data-profile-section="career"
-      data-profile-story-shell="about-career"
-      data-story-prompt="candidate-details"
-      className={`${flush ? PROFILE_SHEET_SECTION_CLASS : PROFILE_SECTION_CARD_CLASS} ${className}`.trim()}
-    >
-      <SingleLineFitText
-        as="p"
-        className={`${PROFILE_SECTION_TITLE_CLASS} mb-3`}
-        minFontPx={14}
-      >
-        {cardTitle}
-      </SingleLineFitText>
-
+    <>
       {showCandidate ? (
-        <CandidateDetailsBody
-          profile={profile}
-          firstSection
-          showAstroLink={showAstroLink}
-          onOpenAstro={onOpenAstro}
-        />
-      ) : null}
-
-      {showStatusBlock ? (
-        <div className={careerStartsWithDivider ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-3'}>
-          <EmploymentStatusBlock profile={profile} />
-        </div>
-      ) : null}
-
-      {primaryCareer.length > 0 ? (
-        <div className={careerStartsWithDivider || showStatusBlock ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-3'}>
-          <SectorEyebrow label={sectorHeader || 'Career'} />
-          <div className="mb-2" />
-          <ul className="list-none m-0 p-0">
-            {primaryCareer.map((item) => (
-              <CareerRow
-                key={item.key}
-                item={item}
-                isLast
-                workTypeLabel={workTypeLabel}
-                weeklyOffLabel={weeklyOffLabel}
-              />
-            ))}
-          </ul>
-        </div>
-      ) : null}
-
-      {hasIncomeBlock ? (
-        <div
-          className={(showCandidate || hasCareerBlock) ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-3'}
-          data-other-income-block=""
+        <section
+          id={!showCareerEducationSection ? sectionDomId('career') : undefined}
+          data-profile-section="know"
+          data-profile-story-shell="know"
+          data-story-prompt="candidate-details"
+          className={shellClass}
         >
-          <SectorEyebrow label="Other income" />
-          <div className="mb-2" />
-          <ul className="list-none m-0 p-0">
-            {incomeItems.map((item, i) => (
-              <IncomeSourceRow
-                key={item.key}
-                item={item}
-                isLast={i === incomeItems.length - 1}
-              />
-            ))}
-          </ul>
-        </div>
-      ) : null}
-
-      {showAddIncome ? (
-        <div className={(showCandidate || hasCareerBlock) ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-3'}>
-          <button
-            type="button"
-            onClick={onAddIncome}
-            className="w-full flex items-center gap-3 rounded-2xl border border-dashed border-[#E8DDD4] dark:border-border bg-[#FDF8F3]/60 dark:bg-muted/40 px-3 py-3 text-left hover:border-[#6B1428]/40 dark:hover:border-[#E8D5A3]/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
-          >
-            <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3] border border-[#E8DDD4] dark:border-border">
-              <CircleDollarSign className="w-4 h-4" aria-hidden="true" />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[15px] font-semibold text-[#6B1428] dark:text-[#E8D5A3]">
-                Add other income
-              </span>
-              <span className="block text-[13px] text-[#6B5344] dark:text-muted-foreground mt-0.5">
-                Rental, investments, farming, etc.
-              </span>
-            </span>
-          </button>
-        </div>
-      ) : null}
-
-      {educationItems.length > 0 ? (
-        <div
-          className={(showCandidate || hasCareerBlock || hasIncomeBlock || showAddIncome) ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-3'}
-          data-education-block=""
-        >
-          <ul className="list-none m-0 p-0">
-            {visibleEducation.map((item, i) => (
-              <EducationEntry
-                key={item.key}
-                item={item}
-                isLast={i === visibleEducation.length - 1 && !(educationHidden > 0 && !educationExpanded)}
-              />
-            ))}
-          </ul>
-          <ExpandToggle
-            hiddenCount={educationHidden}
-            expanded={educationExpanded}
-            moreLabel={moreEduLabel}
-            onExpand={() => setEducationExpanded(true)}
-            onCollapse={() => setEducationExpanded(false)}
+          <SectionTitle>{knowTitle}</SectionTitle>
+          <CandidateDetailsBody
+            profile={profile}
+            firstSection
+            showAstroLink={showAstroLink}
+            onOpenAstro={onOpenAstro}
           />
-        </div>
+        </section>
       ) : null}
 
-      {showAddEducation ? (
-        <div className={(showCandidate || hasCareerBlock || hasIncomeBlock || showAddIncome) ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-3'}>
-          <button
-            type="button"
-            onClick={onAddEducation}
-            className="w-full flex items-center gap-3 rounded-2xl border border-dashed border-[#E8DDD4] dark:border-border bg-[#FDF8F3]/60 dark:bg-muted/40 px-3 py-3 text-left hover:border-[#6B1428]/40 dark:hover:border-[#E8D5A3]/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
-          >
-            <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3] border border-[#E8DDD4] dark:border-border">
-              <GraduationCap className="w-4 h-4" aria-hidden="true" />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[15px] font-semibold text-[#6B1428] dark:text-[#E8D5A3]">
-                Add education
-              </span>
-              <span className="block text-[13px] text-[#6B5344] dark:text-muted-foreground mt-0.5">
-                Degree, college and location
-              </span>
-            </span>
-          </button>
-        </div>
+      {showCareerEducationSection ? (
+        <section
+          id={sectionDomId('career')}
+          data-profile-section="career"
+          data-profile-story-shell="career-education"
+          className={shellClass}
+        >
+          <SectionTitle>Career & Education</SectionTitle>
+
+          {showStatusBlock ? (
+            <div className="mt-1">
+              <EmploymentStatusBlock profile={profile} />
+            </div>
+          ) : null}
+
+          {primaryCareer.length > 0 ? (
+            <div className={showStatusBlock ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-1'}>
+              {sectorHeader ? (
+                <>
+                  <SectorEyebrow label={sectorHeader} />
+                  <div className="mb-2" />
+                </>
+              ) : null}
+              <ul className="list-none m-0 p-0">
+                {primaryCareer.map((item) => (
+                  <CareerRow
+                    key={item.key}
+                    item={item}
+                    isLast
+                    workTypeLabel={workTypeLabel}
+                    weeklyOffLabel={weeklyOffLabel}
+                  />
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {hasIncomeBlock ? (
+            <div
+              className={hasCareerBlock ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-1'}
+              data-other-income-block=""
+            >
+              <SectorEyebrow label="Other income" />
+              <div className="mb-2" />
+              <ul className="list-none m-0 p-0">
+                {incomeItems.map((item, i) => (
+                  <IncomeSourceRow
+                    key={item.key}
+                    item={item}
+                    isLast={i === incomeItems.length - 1}
+                  />
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {showAddIncome ? (
+            <div className={(hasCareerBlock || hasIncomeBlock) ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-1'}>
+              <button
+                type="button"
+                onClick={onAddIncome}
+                className="w-full flex items-center gap-3 rounded-2xl border border-dashed border-[#E8DDD4] dark:border-border bg-[#FDF8F3]/60 dark:bg-muted/40 px-3 py-3 text-left hover:border-[#6B1428]/40 dark:hover:border-[#E8D5A3]/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
+              >
+                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3] border border-[#E8DDD4] dark:border-border">
+                  <CircleDollarSign className="w-4 h-4" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[15px] font-semibold text-[#6B1428] dark:text-[#E8D5A3]">
+                    Add other income
+                  </span>
+                  <span className="block text-[13px] text-[#6B5344] dark:text-muted-foreground mt-0.5">
+                    Rental, investments, farming, etc.
+                  </span>
+                </span>
+              </button>
+            </div>
+          ) : null}
+
+          {educationItems.length > 0 ? (
+            <div
+              className={showCareerWork ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-1'}
+              data-education-block=""
+            >
+              <ul className="list-none m-0 p-0">
+                {visibleEducation.map((item, i) => (
+                  <EducationEntry
+                    key={item.key}
+                    item={item}
+                    isLast={i === visibleEducation.length - 1 && !(educationHidden > 0 && !educationExpanded)}
+                  />
+                ))}
+              </ul>
+              <ExpandToggle
+                hiddenCount={educationHidden}
+                expanded={educationExpanded}
+                moreLabel={moreEduLabel}
+                onExpand={() => setEducationExpanded(true)}
+                onCollapse={() => setEducationExpanded(false)}
+              />
+            </div>
+          ) : null}
+
+          {showAddEducation ? (
+            <div className={(showCareerWork || educationItems.length > 0) ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-1'}>
+              <button
+                type="button"
+                onClick={onAddEducation}
+                className="w-full flex items-center gap-3 rounded-2xl border border-dashed border-[#E8DDD4] dark:border-border bg-[#FDF8F3]/60 dark:bg-muted/40 px-3 py-3 text-left hover:border-[#6B1428]/40 dark:hover:border-[#E8D5A3]/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
+              >
+                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3] border border-[#E8DDD4] dark:border-border">
+                  <GraduationCap className="w-4 h-4" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[15px] font-semibold text-[#6B1428] dark:text-[#E8D5A3]">
+                    Add education
+                  </span>
+                  <span className="block text-[13px] text-[#6B5344] dark:text-muted-foreground mt-0.5">
+                    Degree, college and location
+                  </span>
+                </span>
+              </button>
+            </div>
+          ) : null}
+        </section>
       ) : null}
-    </section>
+    </>
   );
 }

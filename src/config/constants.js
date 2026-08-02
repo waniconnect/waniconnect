@@ -146,54 +146,130 @@ export const FAVOURITE_TRAVEL_OPTIONS = [
   'Road Trips', 'Staycations', 'Hill Stations', 'Cultural Festivals', 'Other',
 ];
 
-export const PARTNER_PREFERENCE_OPTIONS = [
-  'Suitable', 'Compatible', 'Conformist',
-  'Caring & Supportive', 'Friendly', 'Open-Minded', 'Humble', 'Respectful',
-  'Mature', 'Responsible', 'Calm', 'Patient', 'Positive',
-  'Family-Oriented', 'Traditional', 'Modern', 'Spiritual', 'Cultured',
-  'Independent', 'Career-Oriented', 'Homely',
-  'Well Educated', 'Career Focused', 'Entrepreneurial', 'Professionally Stable',
-  'Active Lifestyle', 'Fitness Conscious', 'Loves Travelling',
-  'Other',
-];
-
-/** Categorised partner expectations (soft “looking for” — not filters). */
+/**
+ * Soft “Looking for” qualities — 5 categories, 1 pick each (total 5).
+ * No emojis; display-only (not scored filters).
+ */
 export const PARTNER_EXPECTATION_CATEGORIES = [
   {
-    id: 'general',
-    label: 'General',
-    max: 3,
-    options: ['Suitable', 'Compatible', 'Conformist'],
-  },
-  {
-    id: 'personality',
-    label: 'Personality',
-    max: 5,
-    options: [
-      'Caring & Supportive', 'Friendly', 'Open-Minded', 'Humble', 'Respectful',
-      'Mature', 'Responsible', 'Calm', 'Patient', 'Positive',
-    ],
+    id: 'character',
+    label: 'Character',
+    max: 1,
+    options: ['Caring & Supportive', 'Respectful', 'Humble', 'Mature', 'Positive'],
   },
   {
     id: 'family',
     label: 'Family values',
-    max: 3,
-    options: [
-      'Family-Oriented', 'Traditional', 'Modern', 'Spiritual', 'Cultured',
-      'Independent', 'Career-Oriented', 'Homely',
-    ],
+    max: 1,
+    options: ['Family-Oriented', 'Traditional', 'Modern', 'Spiritual', 'Homely'],
   },
   {
-    id: 'career',
-    label: 'Education & career',
-    max: 2,
-    options: ['Well Educated', 'Career Focused', 'Entrepreneurial', 'Professionally Stable'],
+    id: 'mindset',
+    label: 'Mindset',
+    max: 1,
+    options: ['Open-Minded', 'Responsible', 'Patient', 'Independent'],
+  },
+  {
+    id: 'ambition',
+    label: 'Ambition',
+    max: 1,
+    options: ['Well Educated', 'Career Focused', 'Professionally Stable', 'Entrepreneurial'],
   },
   {
     id: 'lifestyle',
     label: 'Lifestyle',
-    max: 3,
-    options: ['Active Lifestyle', 'Fitness Conscious', 'Loves Travelling'],
+    max: 1,
+    options: ['Active Lifestyle', 'Fitness Conscious', 'Loves Travelling', 'Cultured'],
+  },
+];
+
+export const LOOKING_FOR_TOTAL_MAX = 5;
+
+export const PARTNER_PREFERENCE_OPTIONS = PARTNER_EXPECTATION_CATEGORIES.flatMap((c) => c.options);
+
+/**
+ * Profile hobbies — max 7 categories, 1 pick each.
+ * Favourites (cuisine/music/movies/travel) folded in as pill categories.
+ * Stored as `label` strings (emoji is display-only).
+ */
+export const HOBBY_CATEGORIES = [
+  {
+    id: 'creative',
+    label: 'Creative',
+    options: [
+      { label: 'Art', emoji: '🎨' },
+      { label: 'Photography', emoji: '📸' },
+      { label: 'Writing', emoji: '✍️' },
+      { label: 'Dancing', emoji: '💃' },
+      { label: 'Singing', emoji: '🎤' },
+    ],
+  },
+  {
+    id: 'active',
+    label: 'Sports & fitness',
+    options: [
+      { label: 'Cricket', emoji: '🏏' },
+      { label: 'Badminton', emoji: '🏸' },
+      { label: 'Gym', emoji: '🏋️' },
+      { label: 'Yoga', emoji: '🧘' },
+      { label: 'Trekking', emoji: '🥾' },
+      { label: 'Swimming', emoji: '🏊' },
+    ],
+  },
+  {
+    id: 'food',
+    label: 'Food',
+    options: [
+      { label: 'Cooking', emoji: '🍳' },
+      { label: 'Baking', emoji: '🧁' },
+      { label: 'Maharashtrian', emoji: '🍛' },
+      { label: 'Street food', emoji: '🌮' },
+      { label: 'Desserts', emoji: '🍰' },
+    ],
+  },
+  {
+    id: 'music',
+    label: 'Music',
+    options: [
+      { label: 'Classical', emoji: '🎻' },
+      { label: 'Bollywood', emoji: '🎵' },
+      { label: 'Devotional', emoji: '🙏' },
+      { label: 'Indie', emoji: '🎸' },
+      { label: 'Sufi', emoji: '🎶' },
+    ],
+  },
+  {
+    id: 'movies',
+    label: 'Movies & shows',
+    options: [
+      { label: 'Bollywood films', emoji: '🎬' },
+      { label: 'Hollywood', emoji: '🎥' },
+      { label: 'Web series', emoji: '📺' },
+      { label: 'Comedy', emoji: '😂' },
+      { label: 'Drama', emoji: '🎭' },
+    ],
+  },
+  {
+    id: 'travel',
+    label: 'Travel',
+    options: [
+      { label: 'Mountains', emoji: '🏔️' },
+      { label: 'Beaches', emoji: '🏖️' },
+      { label: 'Pilgrimage', emoji: '🛕' },
+      { label: 'Heritage', emoji: '🏛️' },
+      { label: 'Road trips', emoji: '🚗' },
+    ],
+  },
+  {
+    id: 'leisure',
+    label: 'Leisure & community',
+    options: [
+      { label: 'Reading', emoji: '📚' },
+      { label: 'Gaming', emoji: '🎮' },
+      { label: 'Volunteering', emoji: '🤝' },
+      { label: 'Spirituality', emoji: '🕉️' },
+      { label: 'Festivals', emoji: '🪔' },
+    ],
   },
 ];
 

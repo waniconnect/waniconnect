@@ -295,10 +295,18 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
   },
   {
     id: 'stats.diet',
-    section: 'career',
+    section: 'lifestyle',
     label: 'Diet',
     sources: ['diet'],
     tokens: ["label: 'Diet'", 'Diet', 'profile.diet'],
+    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileCareerEducationCard.jsx'],
+  },
+  {
+    id: 'stats.disability',
+    section: 'career',
+    label: 'Disability',
+    sources: ['disability', 'disabilityOther'],
+    tokens: ["label: 'Disability'", 'Disability', 'profile.disability'],
     files: ['ProfileCandidateDetailsCard.jsx', 'ProfileCareerEducationCard.jsx'],
   },
   {

@@ -1,10 +1,13 @@
-import { ChevronDown, ChevronRight, Eye, Sparkles } from 'lucide-react';
+import { ChevronRight, Eye, Sparkles } from 'lucide-react';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   MultiSelectWithOtherInput,
 } from '../components/ui/select';
+import { useEffect } from 'react';
 import {
   PARTNER_EXPECTATION_CATEGORIES,
+  LOOKING_FOR_TOTAL_MAX,
+  HOBBY_CATEGORIES,
   PARTNER_FIT_HEIGHT_OPTIONS,
   PARTNER_FIT_MARITAL_OPTIONS,
   PARTNER_FIT_EDUCATION_OPTIONS,
@@ -12,8 +15,11 @@ import {
   PARTNER_FIT_EDUCATION_MAX,
   PARTNER_FIT_LOCATION_MAX,
   toggleCategorisedExpectation,
+  toggleHobbyInCategory,
   toggleCappedMulti,
 } from './partnerExpectations';
+import { InterestChip, SegmentedTabBar, SoftChipGroup, FieldLabel } from './editProfileChrome';
+import { usePersistedTab } from './editProfileHelpers';
 
 const inputCls = 'w-full min-h-[48px] box-border py-2.5 px-0 border-0 border-b border-[#D1D5DB] dark:border-border text-[15px] text-foreground placeholder:text-[#9CA3AF] dark:placeholder:text-muted-foreground bg-transparent focus:outline-none focus:border-[#6B1428] dark:focus:border-[#E8D5A3] transition-colors';
 
@@ -40,12 +46,8 @@ export function NextPillButton({ label, onClick }) {
 }
 
 export function PillFormShell({ tabs, activeTab, children, footer = null }) {
-  const active = tabs.find((tab) => tab.id === activeTab);
   return (
     <div className="px-0 py-1">
-      {active?.hint ? (
-        <p className="text-xs text-[#9CA3AF] dark:text-muted-foreground mb-4">{active.hint}</p>
-      ) : null}
       {children}
       {footer}
     </div>
@@ -110,7 +112,6 @@ export function PartnerPreferencesLandingCard({ done, onOpen }) {
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-[15px] font-bold text-foreground">Partner Preferences</p>
-        <p className="text-[11px] text-[#9CA3AF] dark:text-muted-foreground mt-0.5">Who you&apos;re looking for — separate from your profile</p>
       </div>
       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${
         done
@@ -123,8 +124,16 @@ export function PartnerPreferencesLandingCard({ done, onOpen }) {
   );
 }
 
-export function PartnerPreferencesForm({ f, set, onPreview }) {
+export function PartnerPreferencesForm({ f, set, pendingTab = null, onConsumePendingTab = null, onPreview }) {
   const expectations = Array.isArray(f.expectations) ? f.expectations : [];
+  const [activeTab, setActiveTab] = usePersistedTab('wc-edit-partner-tab', 'fit');
+
+  useEffect(() => {
+    if (!pendingTab) return;
+    if (pendingTab === 'looking' || pendingTab === 'expectations') setActiveTab('looking');
+    else if (pendingTab === 'fit' || pendingTab === 'alignment') setActiveTab('fit');
+    onConsumePendingTab?.();
+  }, [pendingTab, onConsumePendingTab, setActiveTab]);
 
   const toggleChip = (option, category) => {
     set('expectations', toggleCategorisedExpectation(expectations, option, category));
@@ -134,178 +143,153 @@ export function PartnerPreferencesForm({ f, set, onPreview }) {
     set(key, toggleCappedMulti(f[key], value, max));
   };
 
+  const lookingCount = expectations.length;
+  const partnerTabs = [
+    { id: 'fit', label: 'Profile fit' },
+    { id: 'looking', label: 'Looking for' },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl bg-[#FDF8F3] dark:bg-muted border border-[#E8DDD4] dark:border-border px-4 py-3">
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          Set what you&apos;re looking for. Soft expectations are shown on your profile;
-          age, height, income and similar criteria power Profile Fit.
-        </p>
+    <div className="space-y-4 py-2">
+      <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-card/95 dark:bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-card/85">
+        <SegmentedTabBar tabs={partnerTabs} activeId={activeTab} onChange={setActiveTab} />
       </div>
 
-      <div className="space-y-5">
-        <div>
-          <p className="text-[15px] font-semibold text-[#374151] dark:text-muted-foreground">Looking for</p>
-          <p className="text-xs text-[#9CA3AF] mt-0.5">Optional qualities — display only, not scored</p>
-        </div>
-        {PARTNER_EXPECTATION_CATEGORIES.map((category) => {
-          const count = expectations.filter((v) => category.options.includes(v)).length;
-          return (
-            <div key={category.id}>
-              <div className="flex items-baseline justify-between gap-2 mb-2">
-                <label className="text-sm font-semibold text-[#374151] dark:text-muted-foreground">{category.label}</label>
-                <span className="text-[11px] text-[#9CA3AF]">{count}/{category.max}</span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {category.options.map((opt) => {
-                  const on = expectations.includes(opt);
-                  const atMax = !on && count >= category.max;
-                  return (
-                    <button
-                      key={opt}
-                      type="button"
-                      disabled={atMax}
-                      onClick={() => toggleChip(opt, category)}
-                      className={`min-h-[40px] px-3.5 rounded-full text-[13px] font-medium border transition-colors ${
-                        on
-                          ? 'bg-[#6B142814] border-[#6B1428]/35 text-[#4A0D1C] dark:bg-[#E8D5A325] dark:border-[#E8D5A3]/40 dark:text-[#E8D5A3]'
-                          : atMax
-                            ? 'opacity-40 border-[#E5E7EB] dark:border-border text-[#9CA3AF]'
-                            : 'bg-card border-[#D1D5DB] dark:border-border text-[#6B7280] dark:text-muted-foreground'
-                      }`}
-                    >
-                      {opt}
-                    </button>
-                  );
-                })}
-              </div>
+      {activeTab === 'fit' ? (
+        <section className="space-y-5">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <FieldLabel>Age from</FieldLabel>
+              <input type="number" min={18} max={80} value={f.prefAgeMin || ''} onChange={(e) => set('prefAgeMin', e.target.value)} placeholder="e.g. 24" className={inputCls} />
             </div>
-          );
-        })}
-        <div>
-          <label className="block text-sm font-semibold text-[#374151] dark:text-muted-foreground mb-2">Additional notes</label>
-          <input
-            type="text"
-            value={f.expectationsOther || ''}
-            onChange={(e) => set('expectationsOther', e.target.value)}
-            placeholder="Anything else you're looking for…"
-            className={inputCls}
-          />
-        </div>
-      </div>
+            <div>
+              <FieldLabel>Age to</FieldLabel>
+              <input type="number" min={18} max={80} value={f.prefAgeMax || ''} onChange={(e) => set('prefAgeMax', e.target.value)} placeholder="e.g. 30" className={inputCls} />
+            </div>
+          </div>
 
-      <div className="border-t border-[#E8DDD4] dark:border-border pt-5 space-y-5">
-        <div>
-          <p className="text-[15px] font-semibold text-[#374151] dark:text-muted-foreground">Profile Fit criteria</p>
-          <p className="text-xs text-[#9CA3AF] mt-0.5">Used for Profile Alignment (height, age, income, marital, education, location)</p>
-        </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <FieldLabel>Height from</FieldLabel>
+              <Select value={f.prefHeightMin || undefined} onValueChange={(v) => set('prefHeightMin', v)}>
+                <SelectTrigger className="h-[48px] rounded-2xl text-sm"><SelectValue placeholder="Min" /></SelectTrigger>
+                <SelectContent>
+                  {PARTNER_FIT_HEIGHT_OPTIONS.map((h) => <SelectItem key={h} value={h}>{h}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <FieldLabel>Height to</FieldLabel>
+              <Select value={f.prefHeightMax || undefined} onValueChange={(v) => set('prefHeightMax', v)}>
+                <SelectTrigger className="h-[48px] rounded-2xl text-sm"><SelectValue placeholder="Max" /></SelectTrigger>
+                <SelectContent>
+                  {PARTNER_FIT_HEIGHT_OPTIONS.map((h) => <SelectItem key={h} value={h}>{h}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
 
-        <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-semibold text-[#374151] dark:text-muted-foreground mb-2">Age from</label>
-            <input type="number" min={18} max={80} value={f.prefAgeMin || ''} onChange={(e) => set('prefAgeMin', e.target.value)} placeholder="e.g. 24" className={inputCls} />
+            <FieldLabel>Minimum income (LPA)</FieldLabel>
+            <input type="number" min={0} step={0.5} value={f.prefIncomeMinLpa || ''} onChange={(e) => set('prefIncomeMinLpa', e.target.value)} placeholder="e.g. 8" className={inputCls} />
           </div>
+
           <div>
-            <label className="block text-sm font-semibold text-[#374151] dark:text-muted-foreground mb-2">Age to</label>
-            <input type="number" min={18} max={80} value={f.prefAgeMax || ''} onChange={(e) => set('prefAgeMax', e.target.value)} placeholder="e.g. 30" className={inputCls} />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-sm font-semibold text-[#374151] dark:text-muted-foreground mb-2">Height from</label>
-            <Select value={f.prefHeightMin || undefined} onValueChange={(v) => set('prefHeightMin', v)}>
-              <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Min" /></SelectTrigger>
-              <SelectContent>
-                {PARTNER_FIT_HEIGHT_OPTIONS.map((h) => <SelectItem key={h} value={h}>{h}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <label className="block text-sm font-semibold text-[#374151] dark:text-muted-foreground mb-2">Height to</label>
-            <Select value={f.prefHeightMax || undefined} onValueChange={(v) => set('prefHeightMax', v)}>
-              <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Max" /></SelectTrigger>
-              <SelectContent>
-                {PARTNER_FIT_HEIGHT_OPTIONS.map((h) => <SelectItem key={h} value={h}>{h}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm font-semibold text-[#374151] dark:text-muted-foreground mb-2">Minimum income (LPA)</label>
-          <input type="number" min={0} step={0.5} value={f.prefIncomeMinLpa || ''} onChange={(e) => set('prefIncomeMinLpa', e.target.value)} placeholder="e.g. 8" className={inputCls} />
-        </div>
-
-        <div>
-          <label className="block text-sm font-semibold text-[#374151] dark:text-muted-foreground mb-2">Marital status</label>
-          <div className="flex flex-wrap gap-2">
-            {PARTNER_FIT_MARITAL_OPTIONS.map((opt) => {
-              const on = (f.prefMaritalStatuses || []).includes(opt);
-              return (
-                <button key={opt} type="button" onClick={() => toggleMulti('prefMaritalStatuses', opt)}
-                  className={`min-h-[40px] px-3 rounded-2xl text-sm font-medium border ${on ? 'bg-[#6B1428] border-[#6B1428] text-white' : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#4B5563] dark:text-muted-foreground'}`}>
-                  {opt}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div>
-          <div className="flex items-baseline justify-between gap-2 mb-2">
-            <label className="text-sm font-semibold text-[#374151] dark:text-muted-foreground">Education</label>
-            <span className="text-[11px] text-[#9CA3AF]">{(f.prefEducationLevels || []).length}/{PARTNER_FIT_EDUCATION_MAX}</span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {PARTNER_FIT_EDUCATION_OPTIONS.map((opt) => {
-              const on = (f.prefEducationLevels || []).includes(opt);
-              const atMax = !on && (f.prefEducationLevels || []).length >= PARTNER_FIT_EDUCATION_MAX;
-              return (
-                <button
+            <FieldLabel>Marital status</FieldLabel>
+            <div className="flex flex-wrap gap-2 mt-1">
+              {PARTNER_FIT_MARITAL_OPTIONS.map((opt) => (
+                <InterestChip
                   key={opt}
-                  type="button"
-                  disabled={atMax}
-                  onClick={() => toggleMulti('prefEducationLevels', opt, PARTNER_FIT_EDUCATION_MAX)}
-                  className={`min-h-[40px] px-3 rounded-2xl text-sm font-medium border ${
-                    on
-                      ? 'bg-[#6B1428] border-[#6B1428] text-white'
-                      : atMax
-                        ? 'opacity-40 border-[#E5E7EB] dark:border-border text-[#9CA3AF]'
-                        : 'bg-white dark:bg-muted border-[#E5E7EB] dark:border-border text-[#4B5563] dark:text-muted-foreground'
-                  }`}
-                >
-                  {opt}
-                </button>
-              );
-            })}
+                  label={opt}
+                  selected={(f.prefMaritalStatuses || []).includes(opt)}
+                  onClick={() => toggleMulti('prefMaritalStatuses', opt)}
+                />
+              ))}
+            </div>
           </div>
-        </div>
 
-        <div>
-          <div className="flex items-baseline justify-between gap-2 mb-2">
-            <label className="text-sm font-semibold text-[#374151] dark:text-muted-foreground">Location</label>
-            <span className="text-[11px] text-[#9CA3AF]">{(f.prefLocations || []).filter((v) => v !== 'Other').length}/{PARTNER_FIT_LOCATION_MAX}</span>
+          <div>
+            <div className="flex items-baseline justify-between gap-2 mb-2">
+              <FieldLabel>Education</FieldLabel>
+              <span className="text-[11px] text-[#9CA3AF] tabular-nums">{(f.prefEducationLevels || []).length}/{PARTNER_FIT_EDUCATION_MAX}</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {PARTNER_FIT_EDUCATION_OPTIONS.map((opt) => {
+                const on = (f.prefEducationLevels || []).includes(opt);
+                const atMax = !on && (f.prefEducationLevels || []).length >= PARTNER_FIT_EDUCATION_MAX;
+                return (
+                  <InterestChip
+                    key={opt}
+                    label={opt}
+                    selected={on}
+                    disabled={atMax}
+                    onClick={() => toggleMulti('prefEducationLevels', opt, PARTNER_FIT_EDUCATION_MAX)}
+                  />
+                );
+              })}
+            </div>
           </div>
-          <MultiSelectWithOtherInput
-            values={Array.isArray(f.prefLocations) ? f.prefLocations : []}
-            onValuesChange={(v) => {
-              const withoutOther = v.filter((x) => x !== 'Other');
-              const capped = withoutOther.slice(0, PARTNER_FIT_LOCATION_MAX);
-              const next = v.includes('Other') ? [...capped, 'Other'] : capped;
-              set('prefLocations', next);
-              if (!v.includes('Other')) set('prefLocationsOther', '');
-            }}
-            options={[...PARTNER_FIT_LOCATION_OPTIONS, 'Other']}
-            placeholder="Preferred cities (max 3)"
-            otherValue="Other"
-            otherInputValue={f.prefLocationsOther || ''}
-            onOtherInputChange={(v) => set('prefLocationsOther', v)}
-            otherInputPlaceholder="Add another city"
-          />
-          <FieldImpact tone="match">Pick up to 3 cities. On profile view we show only the matching city.</FieldImpact>
-        </div>
-      </div>
+
+          <div>
+            <div className="flex items-baseline justify-between gap-2 mb-2">
+              <FieldLabel>Preferred cities</FieldLabel>
+              <span className="text-[11px] text-[#9CA3AF] tabular-nums">{(f.prefLocations || []).filter((v) => v !== 'Other').length}/{PARTNER_FIT_LOCATION_MAX}</span>
+            </div>
+            <MultiSelectWithOtherInput
+              values={Array.isArray(f.prefLocations) ? f.prefLocations : []}
+              onValuesChange={(v) => {
+                const withoutOther = v.filter((x) => x !== 'Other');
+                const capped = withoutOther.slice(0, PARTNER_FIT_LOCATION_MAX);
+                const next = v.includes('Other') ? [...capped, 'Other'] : capped;
+                set('prefLocations', next);
+                if (!v.includes('Other')) set('prefLocationsOther', '');
+              }}
+              options={[...PARTNER_FIT_LOCATION_OPTIONS, 'Other']}
+              placeholder="Preferred cities (max 3)"
+              otherValue="Other"
+              otherInputValue={f.prefLocationsOther || ''}
+              onOtherInputChange={(v) => set('prefLocationsOther', v)}
+              otherInputPlaceholder="Add another city"
+            />
+          </div>
+        </section>
+      ) : (
+        <section className="space-y-4">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="text-[13px] text-[#6B7280] dark:text-muted-foreground">One pick per category · max {LOOKING_FOR_TOTAL_MAX}</p>
+            <span className="text-[12px] font-semibold text-[#9CA3AF] tabular-nums">{lookingCount}/{LOOKING_FOR_TOTAL_MAX}</span>
+          </div>
+          {lookingCount >= LOOKING_FOR_TOTAL_MAX ? (
+            <p className="text-[13px] text-[#6B7280] dark:text-muted-foreground">
+              You&apos;ve chosen all {LOOKING_FOR_TOTAL_MAX}.
+            </p>
+          ) : null}
+
+          {PARTNER_EXPECTATION_CATEGORIES.map((category) => {
+            const selectedInCat = expectations.find((v) => category.options.includes(v));
+            const atGlobalMax = !selectedInCat && lookingCount >= LOOKING_FOR_TOTAL_MAX;
+            return (
+              <div key={category.id}>
+                <FieldLabel>{category.label}</FieldLabel>
+                <div className="flex flex-wrap gap-2 mt-1">
+                  {category.options.map((opt) => {
+                    const on = expectations.includes(opt);
+                    return (
+                      <InterestChip
+                        key={opt}
+                        label={opt}
+                        selected={on}
+                        disabled={!on && atGlobalMax}
+                        onClick={() => toggleChip(opt, category)}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </section>
+      )}
 
       {onPreview ? (
         <button
@@ -316,6 +300,105 @@ export function PartnerPreferencesForm({ f, set, onPreview }) {
           <Eye className="w-4 h-4" /> Preview how this appears on your profile
         </button>
       ) : null}
+    </div>
+  );
+}
+
+/** About you: Lifestyle (habits) | Hobbies (interests). Not partner criteria. */
+export function LifestyleInterestsForm({
+  f,
+  set,
+  hobbies = [],
+  setHobbies = null,
+  pendingTab = null,
+  onConsumePendingTab = null,
+}) {
+  const [activeTab, setActiveTab] = usePersistedTab('wc-edit-lifestyle-interests-tab', 'lifestyle');
+  const hobbyList = Array.isArray(hobbies) ? hobbies : [];
+
+  useEffect(() => {
+    if (!pendingTab) return;
+    if (pendingTab === 'hobbies' || pendingTab === 'interests') setActiveTab('hobbies');
+    else setActiveTab('lifestyle');
+    onConsumePendingTab?.();
+  }, [pendingTab, onConsumePendingTab, setActiveTab]);
+
+  const toggleHobby = (label, category) => {
+    if (!setHobbies) return;
+    setHobbies((prev) => toggleHobbyInCategory(prev, label, category));
+  };
+
+  const mapSmoke = (v) => (v === 'No' ? 'Non-Smoker' : v === 'Yes' ? 'Regular Smoker' : v);
+  const mapDrink = (v) => (v === 'No' ? 'Non-Drinker' : v === 'Yes' ? 'Regular Drinker' : v);
+  const smokeUi = f.smoking === 'Non-Smoker' ? 'No' : f.smoking === 'Regular Smoker' ? 'Yes' : f.smoking === 'Occasionally' ? 'Occasionally' : '';
+  const drinkUi = f.drinking === 'Non-Drinker' ? 'No' : f.drinking === 'Regular Drinker' ? 'Yes' : f.drinking === 'Occasionally' ? 'Occasionally' : '';
+
+  const tabs = [
+    { id: 'lifestyle', label: 'Lifestyle' },
+    { id: 'hobbies', label: 'Hobbies' },
+  ];
+
+  return (
+    <div className="space-y-4 py-2">
+      <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-card/95 dark:bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-card/85">
+        <SegmentedTabBar tabs={tabs} activeId={activeTab} onChange={setActiveTab} />
+      </div>
+
+      {activeTab === 'lifestyle' ? (
+        <div className="space-y-5">
+          <div>
+            <FieldLabel>Diet</FieldLabel>
+            <SoftChipGroup
+              options={['Vegetarian', 'Non-Veg', 'Jain', 'Eggetarian']}
+              value={f.diet}
+              onChange={(v) => set('diet', v)}
+            />
+          </div>
+          <div>
+            <FieldLabel>Exercise / Fitness</FieldLabel>
+            <SoftChipGroup
+              options={['Never', 'Sometimes', 'Regularly']}
+              value={f.exercise}
+              onChange={(v) => set('exercise', v)}
+            />
+          </div>
+          <div>
+            <FieldLabel>Smoking</FieldLabel>
+            <SoftChipGroup
+              options={['No', 'Occasionally', 'Yes']}
+              value={smokeUi}
+              onChange={(v) => set('smoking', mapSmoke(v))}
+            />
+          </div>
+          <div>
+            <FieldLabel>Drinking</FieldLabel>
+            <SoftChipGroup
+              options={['No', 'Occasionally', 'Yes']}
+              value={drinkUi}
+              onChange={(v) => set('drinking', mapDrink(v))}
+            />
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-5">
+          {HOBBY_CATEGORIES.map((category) => (
+            <div key={category.id}>
+              <FieldLabel>{category.label}</FieldLabel>
+              <div className="flex flex-wrap gap-2 mt-1">
+                {category.options.map((opt) => (
+                  <InterestChip
+                    key={opt.label}
+                    label={opt.label}
+                    emoji={opt.emoji}
+                    selected={hobbyList.includes(opt.label)}
+                    onClick={() => toggleHobby(opt.label, category)}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

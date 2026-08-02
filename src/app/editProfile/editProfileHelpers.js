@@ -7,6 +7,11 @@ export {
   partnerPreferencesDone,
 } from './partnerExpectations';
 
+/** Creators never edit/view Lifestyle & Interests (same idea as hiding chat). */
+export function canAccessLifestyleInterests(user) {
+  return Boolean(user) && user.role !== 'CREATOR';
+}
+
 export function usePersistedTab(storageKey, defaultTab) {
   const [activeTab, setActiveTabState] = useState(() => {
     try {
@@ -34,13 +39,11 @@ export function getSectionMissingLabels(stepId, ctx) {
     if (!f.maritalStatus) missing.push('Marital status');
     if (!f.community) missing.push('Community');
     if (!f.gotra) missing.push('Gotra');
-    if (!hobbies?.length) missing.push('Hobbies');
-    if (!f.birthPlace && !f.birthTime) missing.push('Horoscope');
+    if (!f.birthPlace && !f.birthTime) missing.push('Birth details');
+    if (!f.height) missing.push('Height');
   } else if (stepId === 2) {
     if (!photos?.length) missing.push('Photos');
     else if (photos.length < 2) missing.push('More photos');
-    if (!f.height) missing.push('Height');
-    if (!f.diet) missing.push('Diet');
   } else if (stepId === 3) {
     if (!f.employmentStatus) missing.push('Employment');
     if (!educations?.some((e) => e.level || e.degreeType)) missing.push('Education');
@@ -58,6 +61,7 @@ export function buildWhatsLeftItems(ctx) {
   const {
     f, photos, hobbies, educations, siblings, sectionDone,
     contactInfo, verificationStatus, noSiblings,
+    allowLifestyleInterests = true,
   } = ctx;
   const items = [];
 
@@ -73,8 +77,8 @@ export function buildWhatsLeftItems(ctx) {
   if (!f.about?.trim()) {
     items.push({ id: 'bio', label: 'Write your bio', minutes: 2, action: { view: 'section', step: 1, tab: 'basic' } });
   }
-  if (!hobbies?.length) {
-    items.push({ id: 'hobbies', label: 'Add hobbies', minutes: 1, action: { view: 'section', step: 1, tab: 'interests' } });
+  if (allowLifestyleInterests && !hobbies?.length) {
+    items.push({ id: 'hobbies', label: 'Add hobbies', minutes: 1, action: { view: 'lifestyle', tab: 'hobbies' } });
   }
   if (!partnerPreferencesDone(f)) {
     items.push({ id: 'partner', label: 'Set partner preferences', minutes: 2, action: { view: 'partner' } });
@@ -83,7 +87,16 @@ export function buildWhatsLeftItems(ctx) {
     items.push({ id: 'community', label: 'Add community & gotra', minutes: 2, action: { view: 'section', step: 1, tab: 'community' } });
   }
   if (!f.birthPlace || !f.birthTime) {
-    items.push({ id: 'horoscope', label: 'Add birth details', minutes: 2, action: { view: 'section', step: 1, tab: 'horoscope' } });
+    items.push({ id: 'horoscope', label: 'Add birth details', minutes: 2, action: { view: 'section', step: 1, tab: 'kundali' } });
+  }
+  if (allowLifestyleInterests && !f.diet) {
+    items.push({ id: 'diet', label: 'Add diet preference', minutes: 1, action: { view: 'lifestyle', tab: 'lifestyle' } });
+  }
+  if (allowLifestyleInterests && (!f.exercise || !f.smoking || !f.drinking)) {
+    items.push({ id: 'lifestyle', label: 'Add lifestyle habits', minutes: 1, action: { view: 'lifestyle', tab: 'lifestyle' } });
+  }
+  if (!f.height) {
+    items.push({ id: 'height', label: 'Add height', minutes: 1, action: { view: 'section', step: 1, tab: 'community' } });
   }
   if (!sectionDone?.careerDone) {
     items.push({ id: 'career', label: 'Complete career & education', minutes: 4, action: { view: 'section', step: 3, tab: 'education' } });

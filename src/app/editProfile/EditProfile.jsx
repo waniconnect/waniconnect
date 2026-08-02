@@ -21,11 +21,11 @@ import {
 import {
   HEIGHTS,
   KuldeviOptions,
-  PRESET_HOBBIES,
   GOTRA_OPTIONS,
   MARITAL_STATUS_OPTIONS,
   COMMUNITY_OPTIONS,
   INCOME_SOURCE_OPTIONS,
+  HOBBY_CATEGORIES,
 } from '../../config/constants';
 import { EditEmploymentWorkSection } from './EditEmploymentWorkSection';
 import { EditEducationSection } from './EditEducationSection';
@@ -69,6 +69,7 @@ import {
   estimateWhatsLeftMinutes,
   getSectionMissingLabels,
   partnerPreferencesDone,
+  canAccessLifestyleInterests,
   usePersistedTab,
   incomeSourceSummary,
   parseEditProfileSearch,
@@ -79,6 +80,7 @@ import {
   HoroscopePreview,
   NextPillButton,
   PartnerPreferencesForm,
+  LifestyleInterestsForm,
   PillFormShell,
   PHOTO_SLOT_LABELS,
 } from './editProfileUi';
@@ -86,6 +88,7 @@ import {
   FieldLabel,
   FixedSaveBar,
   SectionEditHeader,
+  SegmentedTabBar,
   SoftChipGroup,
 } from './editProfileChrome';
 import { EditProfileOverview } from './EditProfileOverview';
@@ -102,22 +105,23 @@ const STEPS = [
 ];
 
 const SECTION_SHEET_META = {
-  basic: { title: 'About Me', subtitle: 'Mention details about yourself, your personality & more' },
-  community: { title: 'Personal', subtitle: 'Community, gotra and cultural details' },
-  horoscope: { title: 'Horoscope', subtitle: 'Birth details used for kundali matching' },
-  interests: { title: 'Interests', subtitle: 'Hobbies and favourites shown on your profile' },
-  photos: { title: 'Photos', subtitle: 'Add clear photos so matches recognise you' },
-  physical: { title: 'Appearance', subtitle: 'Height, complexion and related details' },
-  lifestyle: { title: 'Lifestyle', subtitle: 'Diet, habits and day-to-day preferences' },
-  education: { title: 'Education', subtitle: 'Update details about your educational background' },
-  work: { title: 'Career', subtitle: 'Update details about your professional background' },
-  income: { title: 'Income', subtitle: 'Additional income sources' },
-  overview: { title: 'Family Background', subtitle: 'Talk about your family members and background' },
-  parents: { title: 'Parents', subtitle: 'Father and mother details' },
-  siblings: { title: 'Siblings', subtitle: 'Brothers, sisters and their families' },
-  relatives: { title: 'Relatives', subtitle: 'Extended family members' },
-  'other-relatives': { title: 'Other Relatives', subtitle: 'Additional family connections' },
-  grandparents: { title: 'Grandparents', subtitle: 'Paternal and maternal grandparents' },
+  basic: { title: 'About Me' },
+  community: { title: 'Personal' },
+  kundali: { title: 'Birth/Kundali' },
+  horoscope: { title: 'Birth/Kundali' },
+  physical: { title: 'Personal' },
+  interests: { title: 'Interests' },
+  photos: { title: 'Photos' },
+  lifestyle: { title: 'Lifestyle' },
+  education: { title: 'Education' },
+  work: { title: 'Career' },
+  income: { title: 'Income' },
+  overview: { title: 'Family Background' },
+  parents: { title: 'Parents' },
+  siblings: { title: 'Siblings' },
+  relatives: { title: 'Relatives' },
+  'other-relatives': { title: 'Other Relatives' },
+  grandparents: { title: 'Grandparents' },
 };
 
 /** Boxed input kept for denser desktop / multi-field rows; mobile sheets prefer underline. */
@@ -152,32 +156,32 @@ function ButtonGroup({ options, value, onChange }) {
   return <SoftChipGroup options={options} value={value} onChange={onChange} />;
 }
 
-function sectionCompletion({ f, photos, hobbies, educations, siblings, kakas = [], mamas = [], fuvas = [], mavsas = [], customRelatives = [] }) {
-  // About You — 6 key fields
+function sectionCompletion({ f, photos, hobbies, educations, siblings, kakas = [], mamas = [], fuvas = [], mavsas = [], customRelatives = [], allowLifestyleInterests = true }) {
+  // About You — key fields
   const aboutFields = [
     Boolean(f.about),
     Boolean(f.maritalStatus),
     Boolean(f.community),
     Boolean(f.gotra),
-    Array.isArray(hobbies) && hobbies.length > 0,
     Boolean(f.birthPlace || f.birthTime),
+    Boolean(f.height),
+    ...(allowLifestyleInterests
+      ? [Array.isArray(hobbies) && hobbies.length > 0, Boolean(f.diet)]
+      : []),
   ];
   const aboutFilled = aboutFields.filter(Boolean).length;
   const aboutTotal = aboutFields.length;
   const aboutDone = aboutFilled >= Math.ceil(aboutTotal * 0.75);
 
-  // Photos & Lifestyle — 6 key fields
+  // Photos (& lifestyle habits only for candidates)
   const photoFields = [
     Array.isArray(photos) && photos.length > 0,
     Array.isArray(photos) && photos.length >= 2,
-    Boolean(f.height),
-    Boolean(f.complexion),
-    Boolean(f.diet),
-    Boolean(f.exercise),
+    ...(allowLifestyleInterests ? [Boolean(f.exercise)] : []),
   ];
   const photoFilled = photoFields.filter(Boolean).length;
   const photoTotal = photoFields.length;
-  const photoDone = photoFilled >= 4;
+  const photoDone = photoFilled >= Math.min(2, photoTotal);
   const personalDone = photoDone;
 
   // Career & Education — 4 key fields
@@ -191,7 +195,7 @@ function sectionCompletion({ f, photos, hobbies, educations, siblings, kakas = [
   const careerTotal = careerFields.length;
   const careerDone = careerFilled >= 2;
 
-  // Family & Horoscope — 4 key fields
+  // Family — 4 key fields
   const familyFields = [
     Boolean(f.familyType || f.fatherName),
     Boolean(f.motherName),
@@ -213,9 +217,9 @@ function sectionCompletion({ f, photos, hobbies, educations, siblings, kakas = [
   };
 }
 
-function estimateEditCompletion({ f, photos, hobbies, educations, siblings, kakas = [], mamas = [], fuvas = [], mavsas = [], customRelatives = [], contactInfo }) {
+function estimateEditCompletion({ f, photos, hobbies, educations, siblings, kakas = [], mamas = [], fuvas = [], mavsas = [], customRelatives = [], contactInfo, allowLifestyleInterests = true }) {
   const { photoDone, aboutDone, personalDone, careerDone, familyDone } =
-    sectionCompletion({ f, photos, hobbies, educations, siblings, kakas, mamas, fuvas, mavsas, customRelatives });
+    sectionCompletion({ f, photos, hobbies, educations, siblings, kakas, mamas, fuvas, mavsas, customRelatives, allowLifestyleInterests });
   const done = [aboutDone, photoDone, personalDone, careerDone, familyDone].filter(Boolean).length;
   return Math.round((done / 5) * 100);
 }
@@ -366,65 +370,74 @@ function FamilyRelativeSection({ label, items, setItem, addItem, removeItem, com
 
 /* ─────────────────────────────────────────────────────────────────────────────
    Step 1 — About You
-   Who you are: bio, cultural identity, interests
-   (Kundali/birth details moved to Step 4 — Family & Horoscope)
+   Who you are: bio, personal (community + birth/kundali), interests
 ───────────────────────────────────────────────────────────────────────────── */
-function Step1Form({ f, set, hobbies, setHobbies, pendingTab, onConsumePendingTab, lockTab = false }) {
+function Step1Form({ f, set, pendingTab, onConsumePendingTab, lockTab = false, onActiveTabChange = null }) {
   const MARITAL_OPTIONS = MARITAL_STATUS_OPTIONS;
-  const [otherHobbyInput, setOtherHobbyInput] = useState('');
-  const [showOtherHobby, setShowOtherHobby] = useState(false);
-  const [showAllHobbies, setShowAllHobbies] = useState(false);
   const [bioExpanded, setBioExpanded] = useState(false);
   const [activeTab, setActiveTab] = usePersistedTab('wc-edit-step1-tab', 'basic');
-  const toggleHobby = (h) => setHobbies((prev) => prev.includes(h) ? prev.filter((x) => x !== h) : [...prev, h]);
+
+  useEffect(() => {
+    if (activeTab === 'horoscope' || activeTab === 'physical' || activeTab === 'lifestyle' || activeTab === 'interests') {
+      setActiveTab(activeTab === 'horoscope' ? 'kundali' : 'community');
+    }
+  }, [activeTab, setActiveTab]);
 
   useEffect(() => {
     if (pendingTab) {
-      setActiveTab(pendingTab);
+      const next = pendingTab === 'horoscope' ? 'kundali'
+        : pendingTab === 'physical' ? 'community'
+          : (pendingTab === 'lifestyle' || pendingTab === 'interests' || pendingTab === 'hobbies')
+            ? 'community'
+            : pendingTab;
+      setActiveTab(next);
       onConsumePendingTab?.();
     }
   }, [pendingTab, onConsumePendingTab, setActiveTab]);
 
-  const SUGGESTED_HOBBIES = PRESET_HOBBIES.slice(0, 8);
-  const EXTRA_HOBBIES = PRESET_HOBBIES.slice(8);
-  const visiblePreset = showAllHobbies ? PRESET_HOBBIES : SUGGESTED_HOBBIES;
+  useEffect(() => {
+    if (lockTab && onActiveTabChange) onActiveTabChange(activeTab);
+  }, [activeTab, lockTab, onActiveTabChange]);
+
+  const personalDone = Boolean(f.maritalStatus) && Boolean(f.community) && Boolean(f.height);
+  const kundaliDone = Boolean(f.birthPlace) && Boolean(f.birthTime);
+
+  const personalPairTabs = [
+    { id: 'community', label: 'Personal', done: personalDone },
+    { id: 'kundali', label: 'Birth/Kundali', done: kundaliDone },
+  ];
 
   const aboutTabs = [
     {
       id: 'basic',
       label: 'Basic',
-      done: Boolean(f.about) && Boolean(f.maritalStatus),
-      hint: 'Bio and marital status',
+      done: Boolean(f.about),
+      hint: 'Bio shown on your profile',
     },
-    {
-      id: 'community',
-      label: 'Community',
-      done: Boolean(f.community) && Boolean(f.gotra),
-      hint: 'Community, gotra, kuldevi',
-    },
-    {
-      id: 'horoscope',
-      label: 'Horoscope',
-      done: Boolean(f.birthPlace) && Boolean(f.birthTime),
-      hint: 'Birth details and kundali info',
-    },
-    {
-      id: 'interests',
-      label: 'Interests',
-      done: hobbies.length > 0 || (Array.isArray(f.favCuisine) && f.favCuisine.length > 0),
-      hint: 'Hobbies, music, cuisine, movies',
-    },
+    ...personalPairTabs,
   ];
 
-  const nextTab = lockTab ? null : aboutTabs[aboutTabs.findIndex((tab) => tab.id === activeTab) + 1];
+  const showPersonalPair = lockTab && ['community', 'kundali'].includes(activeTab);
+  const showFullPills = !lockTab;
+  const pillTabs = showPersonalPair ? personalPairTabs : aboutTabs;
 
   return (
     <div className="space-y-4">
       <div className="space-y-4">
-        {!lockTab ? (
+        {showPersonalPair ? (
+          <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-card/95 dark:bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-card/85">
+            <SegmentedTabBar
+              tabs={personalPairTabs}
+              activeId={activeTab}
+              onChange={setActiveTab}
+            />
+          </div>
+        ) : null}
+
+        {showFullPills ? (
         <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-[#F7F3EE]/95 dark:bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-[#F7F3EE]/85">
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-            {aboutTabs.map((tab) => (
+            {pillTabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
@@ -445,9 +458,9 @@ function Step1Form({ f, set, hobbies, setHobbies, pendingTab, onConsumePendingTa
         ) : null}
 
         <PillFormShell
-          tabs={aboutTabs}
+          tabs={pillTabs}
           activeTab={activeTab}
-          footer={nextTab ? <NextPillButton label={nextTab.label} onClick={() => setActiveTab(nextTab.id)} /> : null}
+          footer={null}
         >
           {activeTab === 'basic' && (
             <div className="space-y-5">
@@ -457,71 +470,132 @@ function Step1Form({ f, set, hobbies, setHobbies, pendingTab, onConsumePendingTa
                 expanded={bioExpanded}
                 onToggleExpand={() => setBioExpanded((v) => !v)}
               />
-
-              <div>
-                <Label>Marital Status</Label>
-                <Select value={f.maritalStatus} onValueChange={(v) => set('maritalStatus', v)}>
-                  <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select status" /></SelectTrigger>
-                  <SelectContent>{MARITAL_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-                </Select>
-                <FieldImpact tone="match">Used for compatible match suggestions.</FieldImpact>
-              </div>
             </div>
           )}
 
           {activeTab === 'community' && (
-            <div className="space-y-5">
-              <div>
-                <Label>Community</Label>
-                <Select value={f.community} onValueChange={(v) => set('community', v)}>
-                  <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select community" /></SelectTrigger>
-                  <SelectContent>{COMMUNITY_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-                </Select>
-                <FieldHint>Your caste/community — used in search and partner preferences.</FieldHint>
-                <FieldImpact tone="match">Helps preference-based discovery.</FieldImpact>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="min-w-0">
+                  <Label>Marital status</Label>
+                  <Select value={f.maritalStatus} onValueChange={(v) => set('maritalStatus', v)}>
+                    <SelectTrigger className="h-[48px] rounded-2xl text-sm"><SelectValue placeholder="Status" /></SelectTrigger>
+                    <SelectContent>{MARITAL_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                <div className="min-w-0">
+                  <Label>Community</Label>
+                  <Select value={f.community} onValueChange={(v) => set('community', v)}>
+                    <SelectTrigger className="h-[48px] rounded-2xl text-sm"><SelectValue placeholder="Community" /></SelectTrigger>
+                    <SelectContent>{COMMUNITY_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="min-w-0">
+                  <Label>Gotra</Label>
+                  <Select value={f.gotra} onValueChange={(v) => set('gotra', v)}>
+                    <SelectTrigger className="h-[48px] rounded-2xl text-sm"><SelectValue placeholder="Gotra" /></SelectTrigger>
+                    <SelectContent>{GOTRA_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
+                  </Select>
+                  {f.gotra === 'Other' && <input type="text" value={f.gotraOther} onChange={(e) => set('gotraOther', e.target.value)} placeholder="Your gotra" className={`${inputCls} mt-2`} />}
+                </div>
+                <div className="min-w-0">
+                  <Label>Kuldevi</Label>
+                  <Select value={f.kuldevi} onValueChange={(v) => set('kuldevi', v)}>
+                    <SelectTrigger className="h-[48px] rounded-2xl text-sm"><SelectValue placeholder="Kuldevi" /></SelectTrigger>
+                    <SelectContent>
+                      {KuldeviOptions.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                      <SelectItem value="Other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {f.kuldevi === 'Other' && <input type="text" value={f.kuldeviOther} onChange={(e) => set('kuldeviOther', e.target.value)} placeholder="Your kuldevi" className={`${inputCls} mt-2`} />}
+                </div>
               </div>
 
               <div>
-                <Label>Gotra</Label>
-                <Select value={f.gotra} onValueChange={(v) => set('gotra', v)}>
-                  <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select Gotra" /></SelectTrigger>
-                  <SelectContent>{GOTRA_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-                </Select>
-                {f.gotra === 'Other' && <input type="text" value={f.gotraOther} onChange={(e) => set('gotraOther', e.target.value)} placeholder="Enter your gotra" className={`${inputCls} mt-2`} />}
-                <FieldHint>Your family gotra — important for traditional matching rules.</FieldHint>
+                <Label>Blood group</Label>
+                <div className="grid grid-cols-8 gap-1.5">
+                  {['A+','A-','B+','B-','AB+','AB-','O+','O-'].map((o) => (
+                    <button
+                      key={o}
+                      type="button"
+                      onClick={() => set('bloodGroup', o)}
+                      className={`min-h-[40px] px-0.5 rounded-xl text-[12px] font-semibold border transition-colors ${
+                        f.bloodGroup === o
+                          ? 'bg-[#6B142814] dark:bg-[#E8D5A325] border-[#6B1428]/40 dark:border-[#E8D5A3]/45 text-[#4A0D1C] dark:text-[#E8D5A3]'
+                          : 'bg-card border-[#D1D5DB] dark:border-border text-[#6B7280] dark:text-muted-foreground'
+                      }`}
+                    >
+                      {o}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div>
-                <Label>Kuldevi</Label>
-                <Select value={f.kuldevi} onValueChange={(v) => set('kuldevi', v)}>
-                  <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select Kuldevi" /></SelectTrigger>
-                  <SelectContent>
-                    {KuldeviOptions.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
-                    <SelectItem value="Other">Other</SelectItem>
-                  </SelectContent>
+                <Label>Height</Label>
+                <Select value={f.height} onValueChange={(v) => set('height', v)}>
+                  <SelectTrigger className="h-[48px] rounded-2xl text-sm"><SelectValue placeholder="Select height" /></SelectTrigger>
+                  <SelectContent>{HEIGHTS.map((h) => <SelectItem key={h} value={h}>{h}</SelectItem>)}</SelectContent>
                 </Select>
-                {f.kuldevi === 'Other' && <input type="text" value={f.kuldeviOther} onChange={(e) => set('kuldeviOther', e.target.value)} placeholder="Enter your kuldevi" className={`${inputCls} mt-2`} />}
+              </div>
+
+              {/* Complexion — hidden for denser Personal sheet
+              <div>
+                <Label>Complexion</Label>
+                <ButtonGroup options={['Very Fair','Fair','Wheatish','Olive','Dusky']} value={f.complexion} onChange={(v) => set('complexion', v)} />
+              </div>
+              */}
+
+              <div>
+                <Label>Any disability</Label>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {['None','Hearing','Vision','Physical','Other'].map((o) => (
+                    <button
+                      key={o}
+                      type="button"
+                      onClick={() => { set('disability', o); if (o !== 'Other') set('disabilityOther', ''); }}
+                      className={`min-h-[40px] px-1 rounded-xl text-[11px] sm:text-[13px] font-semibold border transition-colors truncate ${
+                        f.disability === o
+                          ? 'bg-[#6B142814] dark:bg-[#E8D5A325] border-[#6B1428]/40 dark:border-[#E8D5A3]/45 text-[#4A0D1C] dark:text-[#E8D5A3]'
+                          : 'bg-card border-[#D1D5DB] dark:border-border text-[#6B7280] dark:text-muted-foreground'
+                      }`}
+                    >
+                      {o}
+                    </button>
+                  ))}
+                </div>
+                {f.disability === 'Other' && (
+                  <input
+                    type="text"
+                    value={f.disabilityOther || ''}
+                    onChange={(e) => set('disabilityOther', e.target.value)}
+                    placeholder="Please specify"
+                    className={`${inputCls} mt-2`}
+                  />
+                )}
               </div>
             </div>
           )}
 
-          {activeTab === 'horoscope' && (
-            <div className="space-y-5">
+          {activeTab === 'kundali' && (
+            <div className="space-y-4">
               <HoroscopePreview f={f} />
-              <div className="bg-[#FFF7ED] dark:bg-[#2a2218] rounded-2xl px-4 py-3 border border-[#FDBA74]/40">
+              <div className="bg-[#FFF7ED] dark:bg-[#2a2218] rounded-2xl px-4 py-3 border border-[#FDBA74]/40 dark:border-[#FDBA74]/25">
                 <p className="text-sm text-[#B45309] dark:text-[#FCD34D] leading-relaxed">
-                  Rashi, Nakshatra and Manglik status are calculated automatically from your date of birth, birth place, and exact birth time.
+                  Rashi, Nakshatra and Manglik status are calculated from date of birth, birth place, and birth time.
                 </p>
               </div>
 
               <div>
-                <Label>Birth Name (as on Kundali)</Label>
+                <Label>Birth name (as on Kundali)</Label>
                 <input type="text" value={f.birthName} onChange={(e) => set('birthName', e.target.value)} placeholder="Name as written on your kundali" className={inputCls} />
-                <FieldHint>This may differ from your everyday name. Check your kundali document if unsure.</FieldHint>
               </div>
 
               <div>
-                <Label>Birth Place</Label>
+                <Label>Birth place</Label>
                 <BirthPlaceAutocomplete
                   value={f.birthPlace}
                   latitude={f.birthLatitude}
@@ -532,63 +606,15 @@ function Step1Form({ f, set, hobbies, setHobbies, pendingTab, onConsumePendingTa
                     set('birthLongitude', birthLongitude);
                   }}
                 />
-                <FieldHint>The city or village where you were born. Start typing to search.</FieldHint>
               </div>
 
               <div>
-                <Label>Birth Time</Label>
+                <Label>Birth time</Label>
                 <BirthTimeInput value={f.birthTime} onChange={(value) => set('birthTime', value)} />
-                <FieldHint>Exact birth time helps calculate precise kundali. Even an approximate time is helpful.</FieldHint>
               </div>
             </div>
           )}
 
-          {activeTab === 'interests' && (
-            <div className="space-y-5">
-              <div>
-                <Label>Hobbies <span className="text-[#9CA3AF] font-normal">(tap to select)</span></Label>
-                <FieldHint>Select all that apply — shown on your profile to matches.</FieldHint>
-                <div className="flex flex-wrap gap-2 mt-3">
-                  {visiblePreset.map((h) => (
-                    <button key={h} type="button" onClick={() => toggleHobby(h)}
-                      className={`min-h-[40px] px-3.5 py-2 rounded-full text-[13px] font-medium border transition-colors ${hobbies.includes(h) ? 'bg-[#6B142814] dark:bg-[#E8D5A325] border-[#6B1428]/35 dark:border-[#E8D5A3]/40 text-[#4A0D1C] dark:text-[#E8D5A3]' : 'bg-card border-[#D1D5DB] dark:border-border text-[#6B7280] dark:text-muted-foreground'}`}>
-                      {h}
-                    </button>
-                  ))}
-                  {!showAllHobbies && EXTRA_HOBBIES.length > 0 && (
-                    <button type="button" onClick={() => setShowAllHobbies(true)}
-                      className="min-h-[40px] px-3.5 py-2 rounded-full text-[13px] font-medium border border-dashed border-[#9CA3AF] text-[#6B7280]">
-                      Show all →
-                    </button>
-                  )}
-                  {hobbies.filter((h) => !PRESET_HOBBIES.includes(h)).map((h) => (
-                    <span key={h} className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-full text-[13px] font-medium bg-[#6B142814] border border-[#6B1428]/35 text-[#4A0D1C] dark:bg-[#E8D5A325] dark:border-[#E8D5A3]/40 dark:text-[#E8D5A3]">
-                      {h}<button type="button" onClick={() => setHobbies((p) => p.filter((x) => x !== h))} className="hover:opacity-70 text-lg leading-none">×</button>
-                    </span>
-                  ))}
-                  <button type="button" onClick={() => setShowOtherHobby((v) => !v)}
-                    className={`min-h-[40px] px-3.5 py-2 rounded-full text-[13px] font-medium border transition-colors ${showOtherHobby ? 'bg-[#6B142814] border-[#6B1428]/35 text-[#4A0D1C]' : 'bg-card border-dashed border-[#9CA3AF] text-[#6B7280]'}`}>
-                    + Add other
-                  </button>
-                </div>
-                {showOtherHobby && (
-                  <div className="flex gap-2 mt-3">
-                    <input type="text" value={otherHobbyInput} onChange={(e) => setOtherHobbyInput(e.target.value)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' && otherHobbyInput.trim()) { e.preventDefault(); const v = otherHobbyInput.trim(); setHobbies((p) => p.includes(v) ? p : [...p, v]); setOtherHobbyInput(''); }}}
-                      placeholder="Type a hobby and press Add or Enter" className={`${inputCls} flex-1`} />
-                    <button type="button" onClick={() => { const v = otherHobbyInput.trim(); if (v) { setHobbies((p) => p.includes(v) ? p : [...p, v]); setOtherHobbyInput(''); }}}
-                      className="min-h-[54px] px-5 rounded-2xl text-sm font-semibold text-white bg-[#6B1428] hover:opacity-90 transition-opacity flex-shrink-0">Add</button>
-                  </div>
-                )}
-              </div>
-
-              <div><Label>Favourite Cuisine</Label><MultiSelectWithOtherInput values={Array.isArray(f.favCuisine) ? f.favCuisine : []} onValuesChange={(v) => { set('favCuisine', v); if (!v.includes('Other')) set('favCuisineOther', ''); }} options={['Maharashtrian','North Indian','South Indian','Kashmiri','Punjabi','Gujarati','Rajasthani','Mughlai','Chinese','Italian','Mexican','Continental','Japanese','Thai','Street Food','Seafood','Vegan','Desserts','Other']} placeholder="Select cuisines" otherValue="Other" otherInputValue={f.favCuisineOther} onOtherInputChange={(v) => set('favCuisineOther', v)} otherInputPlaceholder="Add other cuisine" /></div>
-              <div><Label>Favourite Music Genre</Label><MultiSelectWithOtherInput values={Array.isArray(f.favMusic) ? f.favMusic : []} onValuesChange={(v) => { set('favMusic', v); if (!v.includes('Other')) set('favMusicOther', ''); }} options={['Classical','Sufi','Bollywood','Ghazal','Qawwali','Pop','Rock','Jazz','Hip-Hop','EDM','Indie','Folk','Bhajans / Devotional','Instrumental','Lo-fi','Retro','Other']} placeholder="Select music genres" otherValue="Other" otherInputValue={f.favMusicOther} onOtherInputChange={(v) => set('favMusicOther', v)} otherInputPlaceholder="Add other music genre" /></div>
-              <div><Label>Favourite Sports / Activity</Label><MultiSelectWithOtherInput values={Array.isArray(f.favSports) ? f.favSports : []} onValuesChange={(v) => { set('favSports', v); if (!v.includes('Other')) set('favSportsOther', ''); }} options={['Cricket','Football','Badminton','Tennis','Table Tennis','Kabaddi','Volleyball','Basketball','Running','Gym / Fitness','Yoga','Trekking','Cycling','Swimming','Martial Arts','Chess','Other']} placeholder="Select sports" otherValue="Other" otherInputValue={f.favSportsOther} onOtherInputChange={(v) => set('favSportsOther', v)} otherInputPlaceholder="Add other sport" /></div>
-              <div><Label>Favourite Movies / Series</Label><MultiSelectWithOtherInput values={Array.isArray(f.favMovies) ? f.favMovies : []} onValuesChange={(v) => { set('favMovies', v); if (!v.includes('Other')) set('favMoviesOther', ''); }} options={['Drama','Romance','Comedy','Action','Thriller','Sci-Fi','Mystery','Biography','Historical','Documentary','Anime','Regional Cinema','Bollywood','Hollywood','Web Series','Other']} placeholder="Select movie types" otherValue="Other" otherInputValue={f.favMoviesOther} onOtherInputChange={(v) => set('favMoviesOther', v)} otherInputPlaceholder="Add other preference" /></div>
-              <div><Label>Favourite Travel Destinations</Label><MultiSelectWithOtherInput values={Array.isArray(f.favTravel) ? f.favTravel : []} onValuesChange={(v) => { set('favTravel', v); if (!v.includes('Other')) set('favTravelOther', ''); }} options={['Mountains','Beaches','Pilgrimage Sites','Nature / Wildlife','Adventure Destinations','Heritage Places','International Travel','Road Trips','Staycations','Hill Stations','Cultural Festivals','Other']} placeholder="Select travel preferences" otherValue="Other" otherInputValue={f.favTravelOther} onOtherInputChange={(v) => set('favTravelOther', v)} otherInputPlaceholder="Add other preference" /></div>
-            </div>
-          )}
         </PillFormShell>
       </div>
     </div>
@@ -733,8 +759,11 @@ function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain })
 function Step2Form({ f, set, photos, setPhotos, photoError, onPhotoAdd, onPhotoRemove, pendingTab, onConsumePendingTab, lockTab = false }) {
   const [activeTab, setActiveTab] = usePersistedTab('wc-edit-step2-tab', 'photos');
   useEffect(() => {
+    if (activeTab === 'physical') setActiveTab('photos');
+  }, [activeTab, setActiveTab]);
+  useEffect(() => {
     if (pendingTab) {
-      setActiveTab(pendingTab);
+      setActiveTab(pendingTab === 'physical' ? 'photos' : pendingTab);
       onConsumePendingTab?.();
     }
   }, [pendingTab, onConsumePendingTab, setActiveTab]);
@@ -746,144 +775,15 @@ function Step2Form({ f, set, photos, setPhotos, photoError, onPhotoAdd, onPhotoR
     });
   };
 
-  const sectionTabs = [
-    {
-      id: 'photos',
-      label: 'Photos',
-      done: photos.length > 0,
-      hint: 'Main photo and gallery',
-    },
-    {
-      id: 'physical',
-      label: 'Physical',
-      done: Boolean(f.complexion) && Boolean(f.height),
-      hint: 'Height, complexion, blood group',
-    },
-    {
-      id: 'lifestyle',
-      label: 'Lifestyle',
-      done: Boolean(f.diet) && Boolean(f.exercise),
-      hint: 'Diet, exercise, smoking, drinking',
-    },
-  ];
-
-  const nextTab = lockTab ? null : sectionTabs[sectionTabs.findIndex((tab) => tab.id === activeTab) + 1];
-
   return (
     <div className="space-y-4">
-      <div className="space-y-4">
-        {!lockTab ? (
-        <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-[#F7F3EE]/95 dark:bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-[#F7F3EE]/85">
-          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-            {sectionTabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex-shrink-0 min-h-[40px] px-3.5 rounded-full border text-[13px] font-semibold transition-all ${
-                  activeTab === tab.id
-                    ? 'bg-[#6B142814] border-[#6B1428]/35 text-[#4A0D1C] dark:bg-[#E8D5A325] dark:border-[#E8D5A3]/40 dark:text-[#E8D5A3]'
-                    : tab.done
-                      ? 'bg-[#FDF1E8] border-[#E8C9A9] text-[#6B1428]'
-                      : 'bg-card border-[#D1D5DB] dark:border-border text-[#6B7280] dark:text-[#E8D5A3]'
-                }`}
-              >
-                {tab.done ? `✓ ${tab.label}` : tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        ) : null}
-
-        <PillFormShell
-          tabs={sectionTabs}
-          activeTab={activeTab}
-          footer={nextTab ? <NextPillButton label={nextTab.label} onClick={() => setActiveTab(nextTab.id)} /> : null}
-        >
-
-          {activeTab === 'photos' && (
-            <PhotoGrid
-              photos={photos}
-              photoError={photoError}
-              onPhotoAdd={onPhotoAdd}
-              onPhotoRemove={onPhotoRemove}
-              onSetMain={handleSetMain}
-            />
-          )}
-
-          {activeTab === 'physical' && (
-            <div className="space-y-5">
-              <div>
-                <Label>Complexion</Label>
-                <ButtonGroup options={['Very Fair','Fair','Wheatish','Olive','Dusky']} value={f.complexion} onChange={(v) => set('complexion', v)} />
-              </div>
-
-              <div>
-                <Label>Height</Label>
-                <Select value={f.height} onValueChange={(v) => set('height', v)}>
-                  <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select your height" /></SelectTrigger>
-                  <SelectContent>{HEIGHTS.map((h) => <SelectItem key={h} value={h}>{h}</SelectItem>)}</SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <Label>Blood Group</Label>
-                <ButtonGroup options={['A+','A-','B+','B-','AB+','AB-','O+','O-']} value={f.bloodGroup} onChange={(v) => set('bloodGroup', v)} />
-                <FieldHint>Optional — some families consider this for matching.</FieldHint>
-              </div>
-
-              <div>
-                <Label>Any Disability</Label>
-                <ButtonGroup options={['None','Hearing','Vision','Physical','Other']} value={f.disability} onChange={(v) => { set('disability', v); if (v !== 'Other') set('disabilityOther', ''); }} />
-                {f.disability === 'Other' && <input type="text" value={f.disabilityOther || ''} onChange={(e) => set('disabilityOther', e.target.value)} placeholder="Please specify" className={`${inputCls} mt-2`} />}
-                <FieldHint>This information is private and shared only with matched profiles you accept.</FieldHint>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'lifestyle' && (
-            <div className="space-y-5">
-              <div>
-                <Label>Diet</Label>
-                <ButtonGroup options={['Vegetarian', 'Non-Veg', 'Jain', 'Eggetarian']} value={f.diet} onChange={(v) => set('diet', v)} />
-              </div>
-
-              <div>
-                <Label>Exercise / Fitness</Label>
-                <ButtonGroup options={['Never','Sometimes','Regularly']} value={f.exercise} onChange={(v) => set('exercise', v)} />
-              </div>
-
-              <div>
-                <Label>Smoking Habits</Label>
-                <SoftChipGroup
-                  options={['No', 'Occasionally', 'Yes']}
-                  value={
-                    f.smoking === 'Non-Smoker' ? 'No'
-                      : f.smoking === 'Regular Smoker' ? 'Yes'
-                        : f.smoking === 'Occasionally' ? 'Occasionally'
-                          : ''
-                  }
-                  onChange={(v) => set('smoking', v === 'No' ? 'Non-Smoker' : v === 'Yes' ? 'Regular Smoker' : v)}
-                />
-              </div>
-
-              <div>
-                <Label>Drinking Habits</Label>
-                <SoftChipGroup
-                  options={['No', 'Occasionally', 'Yes']}
-                  value={
-                    f.drinking === 'Non-Drinker' ? 'No'
-                      : f.drinking === 'Regular Drinker' ? 'Yes'
-                        : f.drinking === 'Occasionally' ? 'Occasionally'
-                          : ''
-                  }
-                  onChange={(v) => set('drinking', v === 'No' ? 'Non-Drinker' : v === 'Yes' ? 'Regular Drinker' : v)}
-                />
-              </div>
-            </div>
-          )}
-        </PillFormShell>
-      </div>
+      <PhotoGrid
+        photos={photos}
+        photoError={photoError}
+        onPhotoAdd={onPhotoAdd}
+        onPhotoRemove={onPhotoRemove}
+        onSetMain={handleSetMain}
+      />
     </div>
   );
 }
@@ -955,9 +855,6 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
           <div className="mb-5">
             <p className="text-[17px] font-bold text-foreground">
               {sectionTabs.find((tab) => tab.id === activeTab)?.label}
-            </p>
-            <p className="text-xs text-[#9CA3AF] dark:text-muted-foreground mt-1">
-              {sectionTabs.find((tab) => tab.id === activeTab)?.hint}
             </p>
           </div>
           ) : null}
@@ -1240,9 +1137,6 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
           <div className="mb-3">
             <p className="text-[17px] font-bold text-foreground">
               {sectionTabs.find((tab) => tab.id === activeTab)?.label}
-            </p>
-            <p className="text-xs text-[#9CA3AF] dark:text-muted-foreground mt-0.5">
-              {sectionTabs.find((tab) => tab.id === activeTab)?.hint}
             </p>
           </div>
 
@@ -1661,6 +1555,7 @@ export function EditProfileScreen() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, profileId: ctxProfileId, token, login } = useAuthContext();
+  const allowLifestyleInterests = canAccessLifestyleInterests(user);
 
   const displayName     = user?.fullName || user?.name || 'User';
   const displayInitials = displayName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
@@ -1669,12 +1564,21 @@ export function EditProfileScreen() {
   const [landingView,     setLandingView]     = useState('menu');
   const [sectionMenuOpen, setSectionMenuOpen] = useState(true);
   const [profileReloadKey, setProfileReloadKey] = useState(0);
+
+  useEffect(() => {
+    if (!allowLifestyleInterests && landingView === 'lifestyle') {
+      setLandingView('menu');
+      setSectionMenuOpen(true);
+    }
+  }, [allowLifestyleInterests, landingView]);
+
   const [loading,         setLoading]         = useState(true);
   const [saving,          setSaving]          = useState(false);
   const [loadError,       setLoadError]       = useState(null);
   const [saveError,       setSaveError]       = useState('');
   const [savedStep,       setSavedStep]       = useState(null);
   const [savedPartner,    setSavedPartner]    = useState(false);
+  const [savedLifestyle,  setSavedLifestyle]  = useState(false);
   const [formDirty,       setFormDirty]       = useState(false);
   const [pendingTab,      setPendingTab]      = useState(null);
   const [pendingSubTab,   setPendingSubTab]   = useState(null);
@@ -2057,6 +1961,14 @@ export function EditProfileScreen() {
         };
         assignLocationPayload(step2Payload, 'current', f);
         await updateStep2(profileId, step2Payload);
+        // Appearance fields live in Personal UI but persist on step-3 API
+        await updateStep3(profileId, {
+          bloodGroup: f.bloodGroup || undefined,
+          height: f.height || undefined,
+          complexion: f.complexion || undefined,
+          disability: f.disability || undefined,
+          disabilityOther: f.disabilityOther || undefined,
+        });
       } else if (step === 2) {
         // Upload any locally-picked photos to S3 before saving profile
         const uploadedPhotos = await uploadPendingPhotos(photos);
@@ -2282,10 +2194,41 @@ export function EditProfileScreen() {
     setSaving(true);
     setSaveError('');
     try {
-      await updateStep2(profileId, getPartnerPreferencesPayload(f));
+      await updateStep2(profileId, {
+        ...getPartnerPreferencesPayload(f),
+        expectationsOther: '',
+      });
+      set('expectationsOther', '');
       setSavedPartner(true);
       setFormDirty(false);
       setTimeout(() => setSavedPartner(false), 2500);
+    } catch (err) {
+      setSaveError(err?.response?.data?.message || 'Save failed. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveLifestyle = async () => {
+    if (!profileId) return;
+    setSaving(true);
+    setSaveError('');
+    try {
+      const knownHobbyLabels = new Set(
+        HOBBY_CATEGORIES.flatMap((c) => c.options.map((o) => o.label)),
+      );
+      const nextHobbies = (hobbies || []).filter((h) => knownHobbyLabels.has(h));
+      await updateStep3(profileId, {
+        diet: f.diet || undefined,
+        exercise: f.exercise || undefined,
+        smoking: f.smoking || undefined,
+        drinking: f.drinking || undefined,
+        hobbies: nextHobbies,
+      });
+      setHobbies(nextHobbies);
+      setSavedLifestyle(true);
+      setFormDirty(false);
+      setTimeout(() => setSavedLifestyle(false), 2500);
     } catch (err) {
       setSaveError(err?.response?.data?.message || 'Save failed. Please try again.');
     } finally {
@@ -2299,12 +2242,23 @@ export function EditProfileScreen() {
   };
 
   const openSection = (stepId, tab = null, sub = null) => {
-    setStep(stepId);
+    if (tab === 'lifestyle' || tab === 'interests' || tab === 'hobbies' || tab === 'diet') {
+      if (!allowLifestyleInterests) return;
+      openLifestyleInterests(tab === 'interests' || tab === 'hobbies' ? 'hobbies' : 'lifestyle');
+      return;
+    }
+    let resolvedStep = stepId;
+    let resolvedTab = tab === 'horoscope' ? 'kundali' : tab;
+    if (tab === 'physical') {
+      resolvedStep = 1;
+      resolvedTab = 'community';
+    }
+    setStep(resolvedStep);
     setLandingView('section');
     setSectionMenuOpen(false);
-    if (tab) setPendingTab(tab);
+    if (resolvedTab) setPendingTab(resolvedTab);
     if (sub) setPendingSubTab(sub);
-    setSheetFocus(tab || (stepId === 4 ? 'overview' : stepId === 1 ? 'basic' : stepId === 2 ? 'lifestyle' : 'work'));
+    setSheetFocus(resolvedTab || (resolvedStep === 4 ? 'overview' : resolvedStep === 1 ? 'basic' : resolvedStep === 2 ? 'photos' : 'work'));
   };
 
   const openPartnerPreferences = () => {
@@ -2312,9 +2266,16 @@ export function EditProfileScreen() {
     setSectionMenuOpen(false);
   };
 
+  const openLifestyleInterests = (tab = 'lifestyle') => {
+    if (!allowLifestyleInterests) return;
+    setPendingTab(tab);
+    setLandingView('lifestyle');
+    setSectionMenuOpen(false);
+  };
+
   const goBackFromEdit = () => {
     if (formDirty && !window.confirm('You have unsaved changes. Leave without saving?')) return;
-    if (landingView === 'section' || landingView === 'partner') {
+    if (landingView === 'section' || landingView === 'partner' || landingView === 'lifestyle') {
       setLandingView('menu');
       setSectionMenuOpen(true);
       return;
@@ -2325,6 +2286,9 @@ export function EditProfileScreen() {
   const handleWhatsLeftAction = (action) => {
     if (!action) return;
     if (action.view === 'partner') openPartnerPreferences();
+    else if (action.view === 'lifestyle') {
+      if (allowLifestyleInterests) openLifestyleInterests(action.tab || 'lifestyle');
+    }
     else if (action.view === 'section') openSection(action.step, action.tab, action.sub);
     else if (action.view === 'menu') {
       setLandingView('menu');
@@ -2344,12 +2308,13 @@ export function EditProfileScreen() {
 
   const stepTitles = ['About You', 'Photos & Lifestyle', 'Career & Education', 'Family'];
   const stepDescs  = ['Who you are — bio, community, interests & kundali', 'How you look and how you live', 'Education, employment & income', 'Parents, siblings, relatives & addresses'];
-  const completionPct = estimateEditCompletion({ f, photos, hobbies, educations, siblings, kakas, mamas, fuvas, mavsas, customRelatives, contactInfo });
-  const sectionDone   = sectionCompletion({ f, photos, hobbies, educations, siblings, kakas, mamas, fuvas, mavsas, customRelatives });
+  const completionPct = estimateEditCompletion({ f, photos, hobbies, educations, siblings, kakas, mamas, fuvas, mavsas, customRelatives, contactInfo, allowLifestyleInterests });
+  const sectionDone   = sectionCompletion({ f, photos, hobbies, educations, siblings, kakas, mamas, fuvas, mavsas, customRelatives, allowLifestyleInterests });
   const sectionCounts = sectionDone.counts;
   const partnerDone = partnerPreferencesDone(f);
   const whatsLeftItems = buildWhatsLeftItems({
     f, photos, hobbies, educations, siblings, sectionDone, contactInfo, verificationStatus, noSiblings,
+    allowLifestyleInterests,
   });
   const whatsLeftMinutes = estimateWhatsLeftMinutes(whatsLeftItems);
   const sectionGridCtx = { f, photos, hobbies, educations, siblings, incomeSources, noSiblings, sectionDone };
@@ -2460,7 +2425,7 @@ export function EditProfileScreen() {
       <div className="hidden lg:flex h-full flex-shrink-0"><AppSidebar /></div>
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
 
-        {/* Header — desktop + when leaving overview; mobile overview uses EditProfileHero */}
+        {/* Header — desktop only; mobile overview uses profile-style photo + sheet */}
         <header className={`shrink-0 border-b border-[#E8DDD4] dark:border-border bg-background px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3 sm:px-6 items-center justify-between gap-3 ${sectionMenuOpen ? 'hidden lg:flex' : 'hidden lg:flex'}`}>
           {/* Left: back + title */}
           <div className="flex items-center gap-2 min-w-0">
@@ -2478,7 +2443,9 @@ export function EditProfileScreen() {
                   ? 'Edit Profile'
                   : landingView === 'partner'
                     ? 'Partner Preferences'
-                    : (STEPS.find((s) => s.id === step)?.label || 'Edit Profile')}
+                    : landingView === 'lifestyle'
+                      ? 'Lifestyle & Interests'
+                      : (STEPS.find((s) => s.id === step)?.label || 'Edit Profile')}
               </h1>
             </div>
           </div>
@@ -2541,6 +2508,8 @@ export function EditProfileScreen() {
                     onPreview={() => navigate('/profile/me/view')}
                     openSection={openSection}
                     openPartnerPreferences={openPartnerPreferences}
+                    openLifestyleInterests={openLifestyleInterests}
+                    canAccessLifestyleInterests={allowLifestyleInterests}
                     biodataProps={{
                       profileId,
                       onApplied: (result) => {
@@ -2585,18 +2554,52 @@ export function EditProfileScreen() {
                       />
                     )}
                   />
-                ) : landingView === 'partner' ? (
+                ) : landingView === 'lifestyle' && allowLifestyleInterests ? (
                   <div className="fixed inset-0 z-[60] lg:static lg:z-auto flex flex-col bg-card">
                     <SectionEditHeader
-                      title="Partner Preferences"
-                      subtitle="Who you're looking for in a life partner"
+                      title="Lifestyle & Interests"
                       onClose={() => {
                         setLandingView('menu');
                         setSectionMenuOpen(true);
                       }}
                     />
                     <div className="flex-1 overflow-y-auto px-5 pb-4">
-                      <PartnerPreferencesForm f={f} set={set} onPreview={() => navigate('/profile/me/view')} />
+                      <LifestyleInterestsForm
+                        f={f}
+                        set={set}
+                        hobbies={hobbies}
+                        setHobbies={(updater) => {
+                          setFormDirty(true);
+                          setHobbies(updater);
+                        }}
+                        pendingTab={pendingTab}
+                        onConsumePendingTab={consumePendingTab}
+                      />
+                    </div>
+                    <FixedSaveBar
+                      onSave={handleSaveLifestyle}
+                      saving={saving}
+                      saved={savedLifestyle}
+                      error={saveError}
+                    />
+                  </div>
+                ) : landingView === 'partner' ? (
+                  <div className="fixed inset-0 z-[60] lg:static lg:z-auto flex flex-col bg-card">
+                    <SectionEditHeader
+                      title="Partner Preferences"
+                      onClose={() => {
+                        setLandingView('menu');
+                        setSectionMenuOpen(true);
+                      }}
+                    />
+                    <div className="flex-1 overflow-y-auto px-5 pb-4">
+                      <PartnerPreferencesForm
+                        f={f}
+                        set={set}
+                        pendingTab={pendingTab}
+                        onConsumePendingTab={consumePendingTab}
+                        onPreview={() => navigate('/profile/me/view')}
+                      />
                     </div>
                     <FixedSaveBar
                       onSave={handleSavePartner}
@@ -2609,7 +2612,6 @@ export function EditProfileScreen() {
                   <div className="fixed inset-0 z-[60] lg:static lg:z-auto flex flex-col bg-card">
                     <SectionEditHeader
                       title={SECTION_SHEET_META[sheetFocus]?.title || STEPS.find((s) => s.id === step)?.label || 'Edit'}
-                      subtitle={SECTION_SHEET_META[sheetFocus]?.subtitle || ''}
                       onClose={() => {
                         setLandingView('menu');
                         setSectionMenuOpen(true);
@@ -2617,7 +2619,7 @@ export function EditProfileScreen() {
                       }}
                     />
                     <div className="flex-1 overflow-y-auto px-5 py-3">
-                      {step === 1 && <Step1Form f={f} set={set} hobbies={hobbies} setHobbies={setHobbies} pendingTab={pendingTab} onConsumePendingTab={consumePendingTab} lockTab />}
+                      {step === 1 && <Step1Form f={f} set={set} pendingTab={pendingTab} onConsumePendingTab={consumePendingTab} lockTab onActiveTabChange={setSheetFocus} />}
                       {step === 2 && <Step2Form f={f} set={set} photos={photos} setPhotos={setPhotos} photoError={photoError} onPhotoAdd={handlePhotoAdd} onPhotoRemove={handlePhotoRemove} pendingTab={pendingTab} onConsumePendingTab={consumePendingTab} lockTab />}
                       {step === 3 && <Step3Form f={f} set={set} educations={educations} setEducations={setEducations} employments={employments} setEmployments={setEmployments} businesses={businesses} setBusinesses={setBusinesses} incomeSources={incomeSources} setIncomeSources={setIncomeSources} pendingTab={pendingTab} onConsumePendingTab={consumePendingTab} lockTab />}
                       {step === 4 && <Step4Form f={f} set={set} siblings={siblings} setSiblings={setSiblings} kakas={kakas} setKakas={setKakas} mamas={mamas} setMamas={setMamas} fuvas={fuvas} setFuvas={setFuvas} mavsas={mavsas} setMavsas={setMavsas} customRelatives={customRelatives} setCustomRelatives={setCustomRelatives} addresses={addresses} setAddresses={setAddresses} noSiblings={noSiblings} setNoSiblings={setNoSiblings} pendingTab={pendingTab} pendingSubTab={pendingSubTab} onConsumePendingTab={consumePendingTab} />}
@@ -2640,7 +2642,7 @@ export function EditProfileScreen() {
                   <p className="text-sm text-[#7A5C20] dark:text-muted-foreground mt-0.5">{stepDescs[step - 1]}</p>
                 </div>
                 <div className="px-5 sm:px-6 py-5 sm:py-6">
-                  {step === 1 && <Step1Form f={f} set={set} hobbies={hobbies} setHobbies={setHobbies} />}
+                  {step === 1 && <Step1Form f={f} set={set} />}
                   {step === 2 && <Step2Form f={f} set={set} photos={photos} setPhotos={setPhotos} photoError={photoError} onPhotoAdd={handlePhotoAdd} onPhotoRemove={handlePhotoRemove} />}
                   {step === 3 && <Step3Form f={f} set={set} educations={educations} setEducations={setEducations} employments={employments} setEmployments={setEmployments} businesses={businesses} setBusinesses={setBusinesses} incomeSources={incomeSources} setIncomeSources={setIncomeSources} />}
                   {step === 4 && <Step4Form f={f} set={set} siblings={siblings} setSiblings={setSiblings} kakas={kakas} setKakas={setKakas} mamas={mamas} setMamas={setMamas} fuvas={fuvas} setFuvas={setFuvas} mavsas={mavsas} setMavsas={setMavsas} customRelatives={customRelatives} setCustomRelatives={setCustomRelatives} addresses={addresses} setAddresses={setAddresses} />}

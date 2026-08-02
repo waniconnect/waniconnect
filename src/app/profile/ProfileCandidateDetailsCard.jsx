@@ -1,6 +1,7 @@
 /**
  * Candidate birth / personal facts — equal-weight dense grid.
  * Shell-less body for merge into About {firstName} card.
+ * Lifestyle facts live under Preferences → Lifestyle pill.
  */
 
 function cleanText(value) {
@@ -16,6 +17,14 @@ function formatOption(value, other) {
   return v;
 }
 
+/** Show only when a real disability is set — hide empty / "None". */
+function formatDisability(value, other) {
+  const v = cleanText(value);
+  if (!v || /^none$/i.test(v)) return null;
+  if (v === 'Other') return cleanText(other) || v;
+  return v;
+}
+
 function formatDateOfBirth(raw) {
   if (!raw) return null;
   try {
@@ -25,6 +34,30 @@ function formatDateOfBirth(raw) {
   } catch {
     return cleanText(raw);
   }
+}
+
+/** Drop trailing country from "City, State, Country" birth-place labels on profile view. */
+const BIRTH_PLACE_COUNTRIES = new Set([
+  'india', 'united states', 'united states of america', 'usa', 'us',
+  'united kingdom', 'uk', 'great britain', 'england',
+  'united arab emirates', 'uae', 'canada', 'australia', 'singapore',
+  'new zealand', 'saudi arabia', 'qatar', 'kuwait', 'bahrain', 'oman',
+  'germany', 'france', 'italy', 'spain', 'netherlands', 'switzerland',
+  'japan', 'china', 'hong kong', 'south africa', 'nepal', 'sri lanka',
+  'bangladesh', 'pakistan', 'malaysia', 'indonesia', 'thailand',
+  'ireland', 'scotland', 'wales', 'eurozone',
+].map((s) => s.toLowerCase()));
+
+export function formatBirthPlaceDisplay(raw) {
+  const text = cleanText(raw);
+  if (!text) return null;
+  const parts = text.split(',').map((p) => p.trim()).filter(Boolean);
+  if (parts.length < 2) return text;
+  const last = parts[parts.length - 1].toLowerCase();
+  if (BIRTH_PLACE_COUNTRIES.has(last)) {
+    return parts.slice(0, -1).join(', ');
+  }
+  return text;
 }
 
 function SectorEyebrow({ label }) {
@@ -88,8 +121,19 @@ export function hasCandidateDetails(profile) {
     || cleanText(profile.bloodGroup)
     || cleanText(profile.height)
     || cleanText(profile.complexion)
-    || cleanText(profile.diet),
+    || formatDisability(profile.disability, profile.disabilityOther),
   );
+}
+
+/** Lifestyle facts for Preferences → Lifestyle pill (not Know card). */
+export function buildLifestyleFactRows(profile) {
+  if (!profile) return [];
+  return [
+    { id: 'diet', label: 'Diet', value: cleanText(profile.diet) },
+    { id: 'exercise', label: 'Exercise', value: cleanText(profile.exercise) },
+    { id: 'smoking', label: 'Smoking', value: cleanText(profile.smoking) },
+    { id: 'drinking', label: 'Drinking', value: cleanText(profile.drinking) },
+  ].filter((row) => row.value);
 }
 
 /**
@@ -106,7 +150,8 @@ export function CandidateDetailsBody({
   bloodGroup = null,
   height = null,
   complexion = null,
-  diet = null,
+  disability = null,
+  disabilityOther = null,
   onOpenAstro = null,
   showAstroLink = false,
   firstSection = true,
@@ -114,13 +159,15 @@ export function CandidateDetailsBody({
   const name = birthName ?? cleanText(profile?.birthName);
   const dob = dateOfBirth ?? formatDateOfBirth(profile?.candidateDateOfBirth);
   const time = birthTime ?? cleanText(profile?.birthTime);
-  const place = birthPlace ?? cleanText(profile?.birthPlace);
+  const place = formatBirthPlaceDisplay(birthPlace ?? profile?.birthPlace);
   const gotraVal = gotra ?? formatOption(profile?.gotra, profile?.gotraOther);
   const kuldeviVal = kuldevi ?? cleanText(profile?.kuldevi);
   const blood = bloodGroup ?? cleanText(profile?.bloodGroup);
   const heightVal = height ?? cleanText(profile?.height);
   const complexionVal = complexion ?? cleanText(profile?.complexion);
-  const dietVal = diet ?? cleanText(profile?.diet);
+  const disabilityVal = disability != null || disabilityOther != null
+    ? formatDisability(disability, disabilityOther)
+    : formatDisability(profile?.disability, profile?.disabilityOther);
 
   const birthFacts = [
     { label: 'Date of Birth', value: cleanText(dob) },
@@ -132,9 +179,9 @@ export function CandidateDetailsBody({
     { label: 'Gotra', value: cleanText(gotraVal) },
     { label: 'Kuldevi', value: cleanText(kuldeviVal) },
     { label: 'Height', value: cleanText(heightVal) },
-    { label: 'Blood Group', value: cleanText(blood) },
     { label: 'Complexion', value: cleanText(complexionVal) },
-    { label: 'Diet', value: cleanText(dietVal) },
+    { label: 'Blood Group', value: cleanText(blood) },
+    { label: 'Disability', value: cleanText(disabilityVal) },
   ];
 
   const hasBirth = birthFacts.some((f) => f.value);
@@ -177,7 +224,7 @@ export function CandidateDetailsBody({
           headerRight={!hasBirth ? kundaliLink : null}
         />
       ) : null}
-      {/* Inventory tokens: Date of Birth, Birth Name, Time of Birth, Place of Birth, label="Gotra" label="Kuldevi", Height, Blood Group, Complexion, Diet */}
+      {/* Inventory tokens: Date of Birth, Birth Name, Time of Birth, Place of Birth, Gotra, Kuldevi, Height, Complexion, Blood Group, Disability */}
     </div>
   );
 }

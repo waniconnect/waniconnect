@@ -46,7 +46,7 @@ export const PROFILE_SECTION_META = Object.freeze({
   compatibility: { title: 'Kundali', group: 'insights', hint: 'Traditional Ashtakoot Milan' },
   kundaliMilan: { title: 'Kundali Milan', group: 'insights', hint: 'Traditional Ashtakoot score' },
   about: { title: 'About', group: 'essentials', hint: 'Bio, birth & basics' },
-  career: { title: 'About', group: 'essentials', hint: 'Basics, work & studies' },
+  career: { title: 'Career & Education', group: 'essentials', hint: 'Work, income & studies' },
   preferences: { title: 'Preferences', group: 'details', hint: 'Profile Fit & looking for' },
   kundali: { title: 'Kundali & Astrology', group: 'details', hint: 'Birth details as entered' },
   family: { title: 'Family Background', group: 'details', hint: 'Parents, relatives & addresses' },

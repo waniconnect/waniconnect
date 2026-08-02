@@ -4,6 +4,7 @@ import {
   TRUST_KUNDALI_MILAN_PLAIN,
   TRUST_KUNDALI_DETAILS_PLAIN,
 } from './profileTrustCopy';
+import { formatBirthPlaceDisplay } from './ProfileCandidateDetailsCard';
 
 /**
  * Profile insights hub — Kundali Milan (and own-profile birth details).
@@ -47,7 +48,7 @@ export function ProfileCompatibilityHub({
                 value={profile?.candidateDateOfBirth ? new Date(profile.candidateDateOfBirth).toLocaleDateString() : null}
               />
               <InfoRow label="Birth Time" value={cleanText(profile?.birthTime)} />
-              <InfoRow label="Birth Place" value={cleanText(profile?.birthPlace)} />
+              <InfoRow label="Birth Place" value={formatBirthPlaceDisplay(profile?.birthPlace)} />
               <InfoRow label="Birth Name" value={cleanText(profile?.birthName)} />
               <InfoRow label="Gotra" value={fmt(profile?.gotra, profile?.gotraOther)} />
               <InfoRow label="Kuldevi" value={fmt(profile?.kuldevi, null)} />

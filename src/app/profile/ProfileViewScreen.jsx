@@ -57,7 +57,7 @@ import { ProfileCompactIdentityHeader } from './ProfileCompactIdentityHeader';
 import { ProfileStoryPromptStack } from './ProfileStoryPrompts';
 import { ProfileGlanceStrip } from './ProfileGlanceStrip';
 import { ProfileNextMatchBar } from './ProfileNextMatchBar';
-import { ProfileDossierTabBar } from './ProfileDossierTabBar';
+// import { ProfileDossierTabBar } from './ProfileDossierTabBar';
 import { ProfileCareerEducationCard } from './ProfileCareerEducationCard';
 import { ProfileFamilyCard } from './ProfileFamilyCard';
 import { InterestSenderBadge } from '../matches/InterestSenderBadge';
@@ -1460,6 +1460,7 @@ export function ProfileViewScreen() {
 
   const lookingForItems = buildLookingForItems(profile, profile.expectations || []);
   const viewerIsCreator = user?.role === 'CREATOR';
+  const showLifestyleInterests = !viewerIsCreator;
   const profileIsFamilyManaged = Boolean(derived?.profileManagement && !derived.profileManagement.isSelf);
   const showFamilyManagerBanner = viewerIsCreator || (isOwnProfile && profileIsFamilyManaged);
 
@@ -1532,16 +1533,15 @@ export function ProfileViewScreen() {
       <div className='flex-1 flex flex-col min-w-0 overflow-hidden'>
         {isCompact ? (
           <ProfilePwaStickyHeader
-            fullName={derived.fullName}
-            subtitle={[
-              derived.occupationPrimary || cleanText(profile.designation),
-              derived.location,
-            ].filter(Boolean).join(' · ')}
-            avatarUrl={canShowPhotos && derived.photos?.[0] ? derived.photos[0] : null}
+            fullName={isOwnProfile ? 'Preview' : derived.fullName}
+            subtitle={null}
+            showAvatar={false}
+            largeTitle={isOwnProfile}
+            avatarUrl={null}
             verified={Boolean(derived?.verified)}
             isOwnProfile={isOwnProfile}
-            visible={stickyHeaderVisible}
-            onBack={handleBackFromProfile}
+            visible
+            onBack={isOwnProfile ? null : handleBackFromProfile}
             onEdit={() => navigateDrillIn(navigate, '/profile/me/edit', { fromPath: location.pathname })}
             onSettings={() => navigateDrillIn(navigate, '/settings', { fromPath: location.pathname })}
             onShortlist={handleShortlist}
@@ -1671,8 +1671,8 @@ export function ProfileViewScreen() {
           className={`flex-1 overflow-y-auto overscroll-y-contain lg:pb-6 ${
             isCompact
               ? (isPreviewMode
-                ? `px-0 pt-0 pb-[calc(${PROFILE_PWA_TAB_NAV_HEIGHT}+env(safe-area-inset-bottom)+0.75rem)] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden`
-                : 'px-0 pt-0 pb-[max(8.5rem,calc(6.5rem+env(safe-area-inset-bottom)))] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden')
+                ? `px-0 pt-[calc(3.25rem+env(safe-area-inset-top))] pb-[calc(${PROFILE_PWA_TAB_NAV_HEIGHT}+env(safe-area-inset-bottom)+0.75rem)] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden`
+                : 'px-0 pt-[calc(3.25rem+env(safe-area-inset-top))] pb-[max(8.5rem,calc(6.5rem+env(safe-area-inset-bottom)))] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden')
               : 'p-3 sm:p-6 pb-[max(8rem,calc(6.5rem+env(safe-area-inset-bottom)))]'
           }`}
           initial={reducedMotion ? false : { opacity: 0, y: 8 }}
@@ -1721,16 +1721,16 @@ export function ProfileViewScreen() {
                 datingCard={isCompact}
                 canRewind={canRewindProfile}
                 onRewind={canRewindProfile ? goToPreviousMatch : null}
-                onBack={isCompact && !isOwnProfile ? () => navigateBack(navigate, { returnTo: returnToPath, fallback: '/home' }) : null}
+                onBack={null}
                 onPhotoOpen={isCompact && canShowPhotos && derived.photos?.length ? () => setPhotoGalleryOpen(true) : null}
-                onOpenMore={isCompact && !isOwnProfile && !stickyHeaderVisible ? () => setMoreOpen(true) : null}
-                onShortlist={isCompact && !isOwnProfile && !stickyHeaderVisible ? handleShortlist : null}
+                onOpenMore={null}
+                onShortlist={null}
                 shortlisted={shortlisted}
                 moreDisabled={blocked}
                 shortlistDisabled={interactionLoading || hidden || blocked}
                 isOwnProfile={isOwnProfile}
-                onEdit={isCompact ? () => navigateDrillIn(navigate, '/profile/me/edit', { fromPath: location.pathname }) : null}
-                onSettings={isCompact && isOwnProfile ? () => navigateDrillIn(navigate, '/settings', { fromPath: location.pathname }) : null}
+                onEdit={null}
+                onSettings={null}
                 goBackLabel={t('profileView.goBack')}
                 editLabel={t('profileView.editProfile')}
                 settingsLabel='Settings'
@@ -1835,6 +1835,7 @@ export function ProfileViewScreen() {
                 </div>
               ) : null}
 
+              {/* Dossier pills (About / Career / Family / Prefs / Kundali) — hidden for now
               {isCompact ? (
                 <div className="!border-t-0">
                   <ProfileDossierTabBar
@@ -1843,6 +1844,7 @@ export function ProfileViewScreen() {
                   />
                 </div>
               ) : null}
+              */}
 
               {isCompact ? (
                 <ProfileStoryPromptStack
@@ -1860,7 +1862,6 @@ export function ProfileViewScreen() {
                   showAstroLink={!isOwnProfile}
                   onOpenAstro={() => jumpToSection('kundaliMilan')}
                   onAddEducation={() => navigateDrillIn(navigate, '/profile/me/edit?step=3&tab=education', { fromPath: location.pathname })}
-                  onAddIncome={() => navigateDrillIn(navigate, '/profile/me/edit?step=3&tab=income', { fromPath: location.pathname })}
                 />
               ) : null}
 
@@ -1876,7 +1877,9 @@ export function ProfileViewScreen() {
                 <ProfilePreferenceMatchSection
                   flush
                   matchData={preferenceMatchData}
+                  profile={profile}
                   isOwnProfile={isOwnProfile}
+                  showLifestyleInterests={showLifestyleInterests}
                   firstName={
                     cleanText(profile?.candidateFirstName)
                     || cleanText(String(profile?.candidateFullName || '').split(/\s+/)[0])
@@ -2233,7 +2236,7 @@ export function ProfileViewScreen() {
                     </p>
                   </div>
 
-                  {derived.hobbies.length > 0 && (
+                  {showLifestyleInterests && derived.hobbies.length > 0 && (
                     <div>
                       <SectionHeading>Interests and Hobbies</SectionHeading>
                       <ProfileChipRow>
@@ -2256,7 +2259,6 @@ export function ProfileViewScreen() {
                   showAstroLink={!isOwnProfile}
                   onOpenAstro={() => jumpToSection('kundaliMilan')}
                   onAddEducation={() => navigateDrillIn(navigate, '/profile/me/edit?step=3&tab=education', { fromPath: location.pathname })}
-                  onAddIncome={() => navigateDrillIn(navigate, '/profile/me/edit?step=3&tab=income', { fromPath: location.pathname })}
                 />
               ) : null}
 
@@ -2270,7 +2272,9 @@ export function ProfileViewScreen() {
               {!isCompact ? (
                 <ProfilePreferenceMatchSection
                   matchData={preferenceMatchData}
+                  profile={profile}
                   isOwnProfile={isOwnProfile}
+                  showLifestyleInterests={showLifestyleInterests}
                   firstName={
                     cleanText(profile?.candidateFirstName)
                     || cleanText(String(profile?.candidateFullName || '').split(/\s+/)[0])

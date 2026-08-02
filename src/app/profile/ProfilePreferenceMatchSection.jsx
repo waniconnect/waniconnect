@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, Minus, User, X } from 'lucide-react';
 import { sectionDomId } from './profileViewLayout';
 import { PROFILE_SECTION_TITLE_CLASS, PROFILE_SECTION_CARD_CLASS, PROFILE_SHEET_SECTION_CLASS } from './profileTypography';
+import { buildLifestyleFactRows } from './ProfileCandidateDetailsCard';
 
 function cleanText(value) {
   const text = String(value ?? '').trim();
@@ -104,11 +105,7 @@ function PreferenceList({ rows, emptyHint, showStatus = true }) {
   );
 }
 
-function PillTabs({ active, onChange, alignmentSummary, expectationSummary }) {
-  const tabs = [
-    { id: 'alignment', label: 'Basic Details', hint: alignmentSummary },
-    { id: 'expectations', label: 'Looking for', hint: expectationSummary },
-  ];
+function PillTabs({ active, onChange, tabs }) {
   return (
     <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
       {tabs.map((tab) => {
@@ -145,20 +142,28 @@ function fitSummaryLine(summary, pronoun = 'their') {
   return `${matched}/${total} matched`;
 }
 
+const PILL_TITLES = {
+  alignment: 'Preferences',
+  expectations: 'Looking for',
+  lifestyle: 'Lifestyle',
+  hobbies: 'Hobbies',
+};
+
 /**
- * Preferences card — dual photos + "{Name} is looking for…" + checklist.
+ * Preferences & lifestyle — Profile fit, Looking for, Lifestyle, Hobbies.
  */
 export function ProfilePreferenceMatchSection({
   matchData,
+  profile = null,
   isOwnProfile = false,
   firstName = null,
   gender = null,
   profilePhotoUrl = null,
   viewerPhotoUrl = null,
+  showLifestyleInterests = true,
   className = '',
   flush = false,
 }) {
-  const [activePill, setActivePill] = useState('alignment');
   const {
     summary,
     alignmentRows,
@@ -167,11 +172,21 @@ export function ProfilePreferenceMatchSection({
     statedRows,
   } = matchData || {};
 
+  const lifestyleRows = showLifestyleInterests ? buildLifestyleFactRows(profile) : [];
+  const hobbyLabels = showLifestyleInterests && Array.isArray(profile?.hobbies)
+    ? profile.hobbies.filter(Boolean)
+    : [];
+  const showPrefCompare = isOwnProfile || Boolean(summary?.hasViewer);
+  const showPillBar = showPrefCompare || lifestyleRows.length > 0 || hobbyLabels.length > 0 || (isOwnProfile && showLifestyleInterests);
+
+  const defaultPill = showPrefCompare
+    ? 'alignment'
+    : (lifestyleRows.length ? 'lifestyle' : (hobbyLabels.length ? 'hobbies' : 'alignment'));
+  const [activePill, setActivePill] = useState(defaultPill);
+
   const displayName = cleanText(firstName) || 'They';
   const pronoun = possessivePronoun(gender);
-  const lookingTitle = isOwnProfile
-    ? 'You are looking for…'
-    : `${displayName} is looking for…`;
+  const sectionTitle = 'Preferences & lifestyle';
 
   const expRows = (expectationRows?.length
     ? expectationRows
@@ -189,7 +204,27 @@ export function ProfilePreferenceMatchSection({
     : '';
   const meetLine = !isOwnProfile ? fitSummaryLine(summary, pronoun) : null;
 
-  const showMatchColumn = !isOwnProfile && Boolean(summary?.hasViewer);
+  const pillTabs = [
+    ...(showPrefCompare
+      ? [
+          { id: 'alignment', label: 'Preferences', hint: alignHint },
+          { id: 'expectations', label: 'Looking for', hint: expHint },
+        ]
+      : []),
+    ...(showLifestyleInterests
+      ? [
+          { id: 'lifestyle', label: 'Lifestyle', hint: lifestyleRows.length ? String(lifestyleRows.length) : '' },
+          { id: 'hobbies', label: 'Hobbies', hint: hobbyLabels.length ? String(hobbyLabels.length) : '' },
+        ]
+      : []),
+  ];
+
+  const safeActivePill = pillTabs.some((t) => t.id === activePill)
+    ? activePill
+    : (pillTabs[0]?.id || 'lifestyle');
+
+  const showMatchColumn = !isOwnProfile && Boolean(summary?.hasViewer)
+    && (safeActivePill === 'alignment' || safeActivePill === 'expectations');
 
   const alignmentPanel = (
     <PreferenceList
@@ -197,7 +232,7 @@ export function ProfilePreferenceMatchSection({
       showStatus={showMatchColumn}
       emptyHint={
         isOwnProfile
-          ? 'Set Profile Fit criteria in Edit Profile.'
+          ? 'Set Profile Fit criteria in Partner Preferences.'
           : 'No partner preference criteria set yet.'
       }
     />
@@ -218,8 +253,45 @@ export function ProfilePreferenceMatchSection({
     </div>
   );
 
+  const lifestylePanel = (
+    <PreferenceList
+      rows={lifestyleRows}
+      showStatus={false}
+      emptyHint={
+        isOwnProfile
+          ? 'Add diet and lifestyle habits in Lifestyle & Interests.'
+          : 'No lifestyle details shared yet.'
+      }
+    />
+  );
+
+  const hobbiesPanel = hobbyLabels.length > 0 ? (
+    <div className="flex flex-wrap gap-2 py-3">
+      {hobbyLabels.map((h) => (
+        <span
+          key={h}
+          className="inline-flex min-h-[36px] items-center px-3 rounded-2xl text-[13px] font-semibold border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted text-foreground"
+        >
+          {h}
+        </span>
+      ))}
+    </div>
+  ) : (
+    <p className="py-4 text-sm text-muted-foreground">
+      {isOwnProfile
+        ? 'Add hobbies in Lifestyle & Interests.'
+        : 'No hobbies shared yet.'}
+    </p>
+  );
+
   const leftPhoto = profilePhotoUrl;
   const rightPhoto = isOwnProfile ? profilePhotoUrl : viewerPhotoUrl;
+
+  const panel =
+    safeActivePill === 'expectations' ? expectationsPanel
+      : safeActivePill === 'lifestyle' ? lifestylePanel
+        : safeActivePill === 'hobbies' ? hobbiesPanel
+          : alignmentPanel;
 
   return (
     <section
@@ -243,7 +315,7 @@ export function ProfilePreferenceMatchSection({
         </div>
 
         <h2 className={`${PROFILE_SECTION_TITLE_CLASS} max-w-[20rem]`}>
-          {lookingTitle}
+          {sectionTitle}
         </h2>
         {meetLine ? (
           <p className="mt-1.5 text-sm font-medium text-[#6B5344] dark:text-muted-foreground">
@@ -257,19 +329,18 @@ export function ProfilePreferenceMatchSection({
         ) : null}
       </div>
 
-      {!isOwnProfile && !summary?.hasViewer ? null : (
+      {showPillBar ? (
         <div className="flex flex-col gap-3">
           <PillTabs
-            active={activePill}
+            active={safeActivePill}
             onChange={setActivePill}
-            alignmentSummary={alignHint}
-            expectationSummary={expHint}
+            tabs={pillTabs}
           />
 
           <div className="rounded-2xl border border-[#E8DDD4] dark:border-border bg-white/70 dark:bg-[#141414] px-4 pt-3 pb-1">
             <div className="flex items-end justify-between gap-3 pb-2 border-b border-[#E8DDD4] dark:border-border">
               <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#9CA3AF]">
-                {activePill === 'alignment' ? 'Basic Details' : 'Looking for'}
+                {PILL_TITLES[safeActivePill] || 'Lifestyle'}
               </p>
               {showMatchColumn ? (
                 <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#9CA3AF] text-center w-10">
@@ -277,10 +348,10 @@ export function ProfilePreferenceMatchSection({
                 </p>
               ) : null}
             </div>
-            {activePill === 'alignment' ? alignmentPanel : expectationsPanel}
+            {panel}
           </div>
         </div>
-      )}
+      ) : null}
     </section>
   );
 }

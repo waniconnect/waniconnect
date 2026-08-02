@@ -1,13 +1,20 @@
 import {
   PARTNER_EXPECTATION_CATEGORIES,
   PARTNER_PREFERENCE_OPTIONS,
+  LOOKING_FOR_TOTAL_MAX,
+  HOBBY_CATEGORIES,
   HEIGHTS,
   MARITAL_STATUS_OPTIONS,
   EDUCATION_LEVEL_OPTIONS,
   SEARCH_CITY_OPTIONS,
 } from '../../config/constants';
 
-export { PARTNER_EXPECTATION_CATEGORIES, PARTNER_PREFERENCE_OPTIONS };
+export {
+  PARTNER_EXPECTATION_CATEGORIES,
+  PARTNER_PREFERENCE_OPTIONS,
+  LOOKING_FOR_TOTAL_MAX,
+  HOBBY_CATEGORIES,
+};
 
 /** Flat list used by legacy MultiSelect fallbacks. */
 export const PARTNER_PREF_OPTIONS = PARTNER_PREFERENCE_OPTIONS;
@@ -40,7 +47,6 @@ export function partnerFitFromProfile(p = {}) {
 
 export function partnerPreferencesDone(f) {
   if (Array.isArray(f?.expectations) && f.expectations.length > 0) return true;
-  if (f?.expectationsOther?.trim()) return true;
   if (f?.prefAgeMin || f?.prefAgeMax) return true;
   if (f?.prefHeightMin || f?.prefHeightMax) return true;
   if (f?.prefIncomeMinLpa) return true;
@@ -75,17 +81,36 @@ export function getPartnerFitPayload(data = {}) {
   };
 }
 
-export function toggleCategorisedExpectation(current, option, category) {
+/** One pick per category; hard cap across all Looking-for categories. */
+export function toggleCategorisedExpectation(
+  current,
+  option,
+  category,
+  totalMax = LOOKING_FOR_TOTAL_MAX,
+) {
   const selected = Array.isArray(current) ? [...current] : [];
-  const idx = selected.indexOf(option);
-  if (idx >= 0) {
-    selected.splice(idx, 1);
-    return selected;
+  if (selected.includes(option)) {
+    return selected.filter((v) => v !== option);
   }
-  const inCategory = selected.filter((v) => category.options.includes(v));
-  if (inCategory.length >= category.max) return selected;
-  selected.push(option);
-  return selected;
+  const catOpts = category.options || [];
+  const max = category.max ?? 1;
+  const withoutCat = selected.filter((v) => !catOpts.includes(v));
+  const inCat = selected.filter((v) => catOpts.includes(v));
+  if (inCat.length >= max) {
+    if (withoutCat.length >= totalMax) return selected;
+    return [...withoutCat, option];
+  }
+  if (selected.length >= totalMax) return selected;
+  return [...selected, option];
+}
+
+/** One hobby label per category (emoji not stored). */
+export function toggleHobbyInCategory(current, label, category) {
+  const labels = (category.options || []).map((o) => (typeof o === 'string' ? o : o.label));
+  const selected = Array.isArray(current) ? [...current] : [];
+  const withoutCat = selected.filter((h) => !labels.includes(h));
+  if (selected.includes(label)) return withoutCat;
+  return [...withoutCat, label];
 }
 
 export const PARTNER_FIT_EDUCATION_MAX = 2;
