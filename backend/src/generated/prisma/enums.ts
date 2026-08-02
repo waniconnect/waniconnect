@@ -240,10 +240,53 @@ export const AdminAuditEntityType = {
   CHAT_CONVERSATION: 'CHAT_CONVERSATION',
   USER: 'USER',
   PROFILE_REPORT: 'PROFILE_REPORT',
-  PROFILE_VERIFICATION: 'PROFILE_VERIFICATION'
+  PROFILE_VERIFICATION: 'PROFILE_VERIFICATION',
+  BUG_REPORT: 'BUG_REPORT'
 } as const
 
 export type AdminAuditEntityType = (typeof AdminAuditEntityType)[keyof typeof AdminAuditEntityType]
+
+
+export const BugReportCategory = {
+  CRASH: 'CRASH',
+  DISPLAY: 'DISPLAY',
+  FEATURE_BROKEN: 'FEATURE_BROKEN',
+  ACCOUNT_LOGIN: 'ACCOUNT_LOGIN',
+  PROFILE_PHOTOS: 'PROFILE_PHOTOS',
+  CHAT: 'CHAT',
+  SEARCH_MATCHING: 'SEARCH_MATCHING',
+  PERFORMANCE: 'PERFORMANCE',
+  OTHER: 'OTHER'
+} as const
+
+export type BugReportCategory = (typeof BugReportCategory)[keyof typeof BugReportCategory]
+
+
+export const BugReportPageArea = {
+  HOME_DISCOVER: 'HOME_DISCOVER',
+  SEARCH: 'SEARCH',
+  MY_PROFILE: 'MY_PROFILE',
+  VIEW_PROFILE: 'VIEW_PROFILE',
+  CHAT: 'CHAT',
+  SETTINGS: 'SETTINGS',
+  AUTH: 'AUTH',
+  FAMILY: 'FAMILY',
+  NOTIFICATIONS: 'NOTIFICATIONS',
+  KUNDALI: 'KUNDALI',
+  OTHER: 'OTHER'
+} as const
+
+export type BugReportPageArea = (typeof BugReportPageArea)[keyof typeof BugReportPageArea]
+
+
+export const BugReportStatus = {
+  OPEN: 'OPEN',
+  IN_PROGRESS: 'IN_PROGRESS',
+  RESOLVED: 'RESOLVED',
+  CLOSED: 'CLOSED'
+} as const
+
+export type BugReportStatus = (typeof BugReportStatus)[keyof typeof BugReportStatus]
 
 
 export const ProfileVerificationStatus = {

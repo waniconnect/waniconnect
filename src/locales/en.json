@@ -280,5 +280,149 @@
     "hidden": "Profile hidden",
     "unhidden": "Profile unhidden",
     "undo": "Undo"
+  },
+  "welcome": {
+    "nav": {
+      "why": "Why us",
+      "families": "For families",
+      "how": "How it works",
+      "trust": "Trust",
+      "about": "About",
+      "signIn": "Sign in",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "homeAria": "वाणी Connect home",
+      "primaryAria": "Primary"
+    },
+    "hero": {
+      "headline": "Matrimony for the Wani community — fair, private, and built for families.",
+      "subhead": "Equal visibility. Unlimited interests. Chat after mutual interest. Core matching stays open for everyone."
+    },
+    "invite": {
+      "title": "You're invited",
+      "tapToReveal": "Tap to reveal",
+      "tapToOpen": "Tap to open",
+      "comingSoon": "Something special is coming",
+      "beginTitle": "Begin here",
+      "beginBody": "Create your profile and join वाणी Connect.",
+      "getStarted": "Get started",
+      "ariaFront": "You're invited — flip card",
+      "ariaCountdown": "Launch countdown — flip back",
+      "ariaOpen": "Invitation open — get started or flip back",
+      "units": {
+        "days": "Days",
+        "hrs": "Hrs",
+        "min": "Min",
+        "sec": "Sec"
+      }
+    },
+    "values": {
+      "equalVisibility": "Equal visibility",
+      "mutualInterestFirst": "Mutual interest first",
+      "familyReady": "Family-ready",
+      "waniCommunity": "Wani community",
+      "privacyByDesign": "Privacy by design",
+      "communityEdition": "Community Edition"
+    },
+    "why": {
+      "eyebrow": "Why वाणी Connect",
+      "title": "A matrimony space that feels fair from the first scroll",
+      "body": "No marketplace pressure. No pay-to-rise. Just equal discovery, genuine interest, and privacy your family can trust."
+    },
+    "pillars": {
+      "equal": {
+        "title": "Equal for everyone",
+        "body": "No pay-to-boost profiles. Every member gets the same chance to be discovered — compatibility over spending.",
+        "accent": "Fair discovery"
+      },
+      "privacy": {
+        "title": "Privacy you control",
+        "body": "Chat opens after mutual interest. Contact details stay yours until you choose to share — never sold as a package.",
+        "accent": "Your pace"
+      },
+      "interest": {
+        "title": "Genuine interest, unlimited",
+        "body": "Send interests freely from day one. Shortlist is always free. Meaningful matching should not sit behind a quota.",
+        "accent": "No quotas"
+      },
+      "families": {
+        "title": "Built for families too",
+        "body": "Parents and candidates can work together with clear roles — familiar for elders, thoughtful for the next generation.",
+        "accent": "Together"
+      }
+    },
+    "contrast": {
+      "elsewhere": "Elsewhere",
+      "onBrand": "On वाणी Connect",
+      "visibility": { "bad": "Pay to appear first", "good": "Equal visibility for all" },
+      "limits": { "bad": "Daily interest limits", "good": "Unlimited genuine interests" },
+      "contacts": { "bad": "Buy contact packages", "good": "Chat after mutual interest" },
+      "audience": { "bad": "App only for candidates", "good": "Parents welcome, with clear roles" }
+    },
+    "families": {
+      "eyebrow": "For every generation",
+      "title": "Built so parents feel at home —",
+      "titleAccent": "and candidates stay in control.",
+      "body": "Marriage is a family journey. Create a profile for your son or daughter, invite help when you need it, and keep everyone aligned — without drowning in WhatsApp threads.",
+      "eldersTitle": "Simple for elders",
+      "eldersBody": "Calm screens, readable type, familiar language.",
+      "candidatesTitle": "Freedom for candidates",
+      "candidatesBody": "Discover and chat at your own pace.",
+      "accessTitle": "Secure family access",
+      "accessBody": "Parents join only when you invite them.",
+      "cardTitle": "One profile. Shared care.",
+      "cardSubtitle": "Roles stay clear from day one",
+      "candidateRole": "Candidate",
+      "candidateDetail": "Discovers & chats",
+      "parentRole": "Parent",
+      "parentDetail": "Helps manage profile",
+      "familyRole": "Family access",
+      "familyDetail": "Invited securely"
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "Three calm steps.",
+      "titleAccent": "No rush. No pressure.",
+      "createTitle": "Create your profile",
+      "createBody": "Sign up for yourself or for your son or daughter. Add biodata, photos, and what matters most to your family.",
+      "discoverTitle": "Discover with care",
+      "discoverBody": "Browse Wani community profiles with search that respects privacy. Express interest when someone feels right.",
+      "connectTitle": "Connect when both say yes",
+      "connectBody": "Conversations open only after mutual interest. Chat in-app safely — share contact only if and when you choose."
+    },
+    "privacy": {
+      "title": "Chat opens only when both say yes",
+      "body": "Express interest freely. Conversations unlock after mutual interest — so outreach stays respectful, and your number stays yours.",
+      "you": "You",
+      "interest": "Interest",
+      "mutual": "Mutual",
+      "chat": "Chat"
+    },
+    "trust": {
+      "eyebrow": "Trust on वाणी Connect",
+      "title": "Community Edition — matching without barriers",
+      "body": "Discover, interest, shortlist, and chat after mutual interest stay open. Fairness is not a premium add-on. Candidates may become Trusted Members through masked identity verification — encrypted, never shown to others.",
+      "verifiedTitle": "Trusted Member path",
+      "verifiedBody": "Masked identity verification for candidates — encrypted, never shown to other members.",
+      "safeTitle": "Safe conversations",
+      "safeBody": "In-app chat after mutual interest. No cold calls from strangers who bought your number.",
+      "familyTitle": "Family access",
+      "familyBody": "Invite parents securely when you want help managing a profile — roles stay clear.",
+      "editionTitle": "Community Edition",
+      "editionBody": "Core matchmaking stays accessible. Fairness is not a premium add-on."
+    },
+    "footer": {
+      "tagline": "An exclusive Wani matrimonial platform — tradition and technology together, with equal respect for every member and every family.",
+      "motto": "Where traditions meet true connections",
+      "explore": "Explore",
+      "legal": "Legal",
+      "privacyPolicy": "Privacy Policy",
+      "consumerTerms": "Consumer Terms",
+      "usagePolicy": "Usage Policy",
+      "matrimonialOnly": "This website is strictly for matrimonial purpose only and not a dating website.",
+      "copyright": "Copyright © 2026 Wani Connect. All rights reserved.",
+      "logoCredit": "Company logos provided by",
+      "logoDev": "Logo.dev"
+    }
   }
 }

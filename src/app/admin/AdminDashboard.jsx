@@ -10,12 +10,14 @@ import {
   ScrollText,
   Network,
   ArrowRight,
+  Bug,
 } from 'lucide-react';
 import {
   getAdminUserStats,
   getAdminAuditLogs,
   getAdminFlaggedMessages,
   getAdminProfileReports,
+  getAdminBugReports,
   getPendingProfileVerifications,
   listCommunityManagers,
 } from '../../services/adminService';
@@ -36,6 +38,7 @@ export function AdminDashboardScreen() {
   const [auditLogs, setAuditLogs] = useState([]);
   const [flaggedMessages, setFlaggedMessages] = useState([]);
   const [profileReports, setProfileReports] = useState([]);
+  const [bugReports, setBugReports] = useState([]);
   const [verifications, setVerifications] = useState([]);
   const [managers, setManagers] = useState([]);
 
@@ -43,11 +46,12 @@ export function AdminDashboardScreen() {
     setLoading(true);
     setError('');
     try {
-      const [userStats, logs, flagged, reports, pending, cms] = await Promise.all([
+      const [userStats, logs, flagged, reports, bugs, pending, cms] = await Promise.all([
         getAdminUserStats(),
         getAdminAuditLogs({ page: 1, pageSize: 6 }),
         getAdminFlaggedMessages(),
         getAdminProfileReports(),
+        getAdminBugReports({ status: 'OPEN' }),
         getPendingProfileVerifications({ status: 'PENDING_REVIEW' }),
         listCommunityManagers(),
       ]);
@@ -55,6 +59,7 @@ export function AdminDashboardScreen() {
       setAuditLogs(Array.isArray(logs?.items) ? logs.items : Array.isArray(logs) ? logs : []);
       setFlaggedMessages(Array.isArray(flagged) ? flagged : []);
       setProfileReports(Array.isArray(reports) ? reports : []);
+      setBugReports(Array.isArray(bugs) ? bugs : []);
       setVerifications(Array.isArray(pending) ? pending : []);
       setManagers(Array.isArray(cms) ? cms : []);
     } catch (e) {
@@ -89,6 +94,13 @@ export function AdminDashboardScreen() {
       hint: 'Member-reported profiles',
       to: '/admin/moderation',
       icon: ShieldAlert,
+    },
+    {
+      title: 'Bug reports',
+      count: bugReports.length,
+      hint: 'In-app problems & screenshots',
+      to: '/admin/bug-reports',
+      icon: Bug,
     },
   ];
 

@@ -39,6 +39,7 @@ import { AdminSettingsScreen } from './admin/AdminSettings';
 import { AdminMetricsScreen } from './admin/AdminMetrics';
 import { AdminInvitesScreen } from './admin/AdminInvites';
 import { AdminRetentionScreen } from './admin/AdminRetention';
+import { AdminBugReportsScreen } from './admin/AdminBugReports';
 import { StaffDashboardScreen } from './staff/StaffDashboard';
 import { CommunityLoginScreen } from './auth/CommunityLoginScreen';
 import { CommunityDashboardScreen } from './community/CommunityDashboard';
@@ -100,6 +101,7 @@ export const router = createBrowserRouter([
               { path: '/admin/metrics', Component: AdminMetricsScreen },
               { path: '/admin/users', Component: AdminUsersScreen },
               { path: '/admin/moderation', Component: AdminModerationScreen },
+              { path: '/admin/bug-reports', Component: AdminBugReportsScreen },
               { path: '/admin/verifications', Component: AdminVerificationsScreen },
               { path: '/admin/retention', Component: AdminRetentionScreen },
               { path: '/admin/invites', Component: AdminInvitesScreen },

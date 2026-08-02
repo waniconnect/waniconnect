@@ -426,6 +426,8 @@ export type UserWhereInput = {
   notifications?: Prisma.NotificationListRelationFilter
   profileReports?: Prisma.ProfileReportListRelationFilter
   assignedProfileReports?: Prisma.ProfileReportListRelationFilter
+  bugReports?: Prisma.BugReportListRelationFilter
+  assignedBugReports?: Prisma.BugReportListRelationFilter
   profileBlocks?: Prisma.ProfileBlockListRelationFilter
   pushSubscriptions?: Prisma.PushSubscriptionListRelationFilter
   chatConversationsA?: Prisma.ChatConversationListRelationFilter
@@ -489,6 +491,8 @@ export type UserOrderByWithRelationInput = {
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
   profileReports?: Prisma.ProfileReportOrderByRelationAggregateInput
   assignedProfileReports?: Prisma.ProfileReportOrderByRelationAggregateInput
+  bugReports?: Prisma.BugReportOrderByRelationAggregateInput
+  assignedBugReports?: Prisma.BugReportOrderByRelationAggregateInput
   profileBlocks?: Prisma.ProfileBlockOrderByRelationAggregateInput
   pushSubscriptions?: Prisma.PushSubscriptionOrderByRelationAggregateInput
   chatConversationsA?: Prisma.ChatConversationOrderByRelationAggregateInput
@@ -555,6 +559,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   notifications?: Prisma.NotificationListRelationFilter
   profileReports?: Prisma.ProfileReportListRelationFilter
   assignedProfileReports?: Prisma.ProfileReportListRelationFilter
+  bugReports?: Prisma.BugReportListRelationFilter
+  assignedBugReports?: Prisma.BugReportListRelationFilter
   profileBlocks?: Prisma.ProfileBlockListRelationFilter
   pushSubscriptions?: Prisma.PushSubscriptionListRelationFilter
   chatConversationsA?: Prisma.ChatConversationListRelationFilter
@@ -691,6 +697,8 @@ export type UserCreateInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -754,6 +762,8 @@ export type UserUncheckedCreateInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -815,6 +825,8 @@ export type UserUpdateInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -878,6 +890,8 @@ export type UserUncheckedUpdateInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -1490,6 +1504,36 @@ export type UserUpdateOneWithoutAssignedProfileReportsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedProfileReportsInput, Prisma.UserUpdateWithoutAssignedProfileReportsInput>, Prisma.UserUncheckedUpdateWithoutAssignedProfileReportsInput>
 }
 
+export type UserCreateNestedOneWithoutBugReportsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBugReportsInput, Prisma.UserUncheckedCreateWithoutBugReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBugReportsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutAssignedBugReportsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedBugReportsInput, Prisma.UserUncheckedCreateWithoutAssignedBugReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedBugReportsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutBugReportsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBugReportsInput, Prisma.UserUncheckedCreateWithoutBugReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBugReportsInput
+  upsert?: Prisma.UserUpsertWithoutBugReportsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBugReportsInput, Prisma.UserUpdateWithoutBugReportsInput>, Prisma.UserUncheckedUpdateWithoutBugReportsInput>
+}
+
+export type UserUpdateOneWithoutAssignedBugReportsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedBugReportsInput, Prisma.UserUncheckedCreateWithoutAssignedBugReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedBugReportsInput
+  upsert?: Prisma.UserUpsertWithoutAssignedBugReportsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedBugReportsInput, Prisma.UserUpdateWithoutAssignedBugReportsInput>, Prisma.UserUncheckedUpdateWithoutAssignedBugReportsInput>
+}
+
 export type UserCreateNestedOneWithoutProfileBlocksInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutProfileBlocksInput, Prisma.UserUncheckedCreateWithoutProfileBlocksInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutProfileBlocksInput
@@ -1658,6 +1702,8 @@ export type UserCreateWithoutSearchFilterPresetsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -1720,6 +1766,8 @@ export type UserUncheckedCreateWithoutSearchFilterPresetsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -1796,6 +1844,8 @@ export type UserUpdateWithoutSearchFilterPresetsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -1858,6 +1908,8 @@ export type UserUncheckedUpdateWithoutSearchFilterPresetsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -1917,6 +1969,8 @@ export type UserCreateWithoutSettingsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -1979,6 +2033,8 @@ export type UserUncheckedCreateWithoutSettingsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -2055,6 +2111,8 @@ export type UserUpdateWithoutSettingsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -2117,6 +2175,8 @@ export type UserUncheckedUpdateWithoutSettingsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -2177,6 +2237,8 @@ export type UserCreateWithoutAccountClosureEventsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -2239,6 +2301,8 @@ export type UserUncheckedCreateWithoutAccountClosureEventsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -2315,6 +2379,8 @@ export type UserUpdateWithoutAccountClosureEventsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -2377,6 +2443,8 @@ export type UserUncheckedUpdateWithoutAccountClosureEventsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -2437,6 +2505,8 @@ export type UserCreateWithoutCreatedProfilesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -2499,6 +2569,8 @@ export type UserUncheckedCreateWithoutCreatedProfilesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -2564,6 +2636,8 @@ export type UserCreateWithoutCandidateProfileInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -2626,6 +2700,8 @@ export type UserUncheckedCreateWithoutCandidateProfileInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -2702,6 +2778,8 @@ export type UserUpdateWithoutCreatedProfilesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -2764,6 +2842,8 @@ export type UserUncheckedUpdateWithoutCreatedProfilesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -2835,6 +2915,8 @@ export type UserUpdateWithoutCandidateProfileInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -2897,6 +2979,8 @@ export type UserUncheckedUpdateWithoutCandidateProfileInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -2958,6 +3042,8 @@ export type UserCreateWithoutBiodataImportsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -3020,6 +3106,8 @@ export type UserUncheckedCreateWithoutBiodataImportsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -3096,6 +3184,8 @@ export type UserUpdateWithoutBiodataImportsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -3158,6 +3248,8 @@ export type UserUncheckedUpdateWithoutBiodataImportsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -3218,6 +3310,8 @@ export type UserCreateWithoutUploadedVerificationDocumentsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -3280,6 +3374,8 @@ export type UserUncheckedCreateWithoutUploadedVerificationDocumentsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -3345,6 +3441,8 @@ export type UserCreateWithoutReviewedVerificationDocumentsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -3407,6 +3505,8 @@ export type UserUncheckedCreateWithoutReviewedVerificationDocumentsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -3483,6 +3583,8 @@ export type UserUpdateWithoutUploadedVerificationDocumentsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -3545,6 +3647,8 @@ export type UserUncheckedUpdateWithoutUploadedVerificationDocumentsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -3616,6 +3720,8 @@ export type UserUpdateWithoutReviewedVerificationDocumentsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -3678,6 +3784,8 @@ export type UserUncheckedUpdateWithoutReviewedVerificationDocumentsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -3738,6 +3846,8 @@ export type UserCreateWithoutProfileVisitsGivenInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -3800,6 +3910,8 @@ export type UserUncheckedCreateWithoutProfileVisitsGivenInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -3876,6 +3988,8 @@ export type UserUpdateWithoutProfileVisitsGivenInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -3938,6 +4052,8 @@ export type UserUncheckedUpdateWithoutProfileVisitsGivenInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -3997,6 +4113,8 @@ export type UserCreateWithoutSentInvitesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -4059,6 +4177,8 @@ export type UserUncheckedCreateWithoutSentInvitesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -4135,6 +4255,8 @@ export type UserUpdateWithoutSentInvitesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -4197,6 +4319,8 @@ export type UserUncheckedUpdateWithoutSentInvitesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -4257,6 +4381,8 @@ export type UserCreateWithoutProfileInteractionsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -4319,6 +4445,8 @@ export type UserUncheckedCreateWithoutProfileInteractionsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -4395,6 +4523,8 @@ export type UserUpdateWithoutProfileInteractionsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -4457,6 +4587,8 @@ export type UserUncheckedUpdateWithoutProfileInteractionsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -4517,6 +4649,8 @@ export type UserCreateWithoutNotificationsInput = {
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -4579,6 +4713,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -4655,6 +4791,8 @@ export type UserUpdateWithoutNotificationsInput = {
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -4717,6 +4855,8 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -4778,6 +4918,8 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
@@ -4840,6 +4982,8 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
@@ -4916,6 +5060,8 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
@@ -4978,6 +5124,8 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
@@ -5038,6 +5186,8 @@ export type UserCreateWithoutChatConversationsAInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
@@ -5100,6 +5250,8 @@ export type UserUncheckedCreateWithoutChatConversationsAInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
@@ -5165,6 +5317,8 @@ export type UserCreateWithoutChatConversationsBInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -5227,6 +5381,8 @@ export type UserUncheckedCreateWithoutChatConversationsBInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -5303,6 +5459,8 @@ export type UserUpdateWithoutChatConversationsAInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
@@ -5365,6 +5523,8 @@ export type UserUncheckedUpdateWithoutChatConversationsAInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
@@ -5436,6 +5596,8 @@ export type UserUpdateWithoutChatConversationsBInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -5498,6 +5660,8 @@ export type UserUncheckedUpdateWithoutChatConversationsBInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -5558,6 +5722,8 @@ export type UserCreateWithoutChatParticipantStatesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -5620,6 +5786,8 @@ export type UserUncheckedCreateWithoutChatParticipantStatesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -5696,6 +5864,8 @@ export type UserUpdateWithoutChatParticipantStatesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -5758,6 +5928,8 @@ export type UserUncheckedUpdateWithoutChatParticipantStatesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -5818,6 +5990,8 @@ export type UserCreateWithoutSentChatMessagesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -5880,6 +6054,8 @@ export type UserUncheckedCreateWithoutSentChatMessagesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -5956,6 +6132,8 @@ export type UserUpdateWithoutSentChatMessagesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -6018,6 +6196,8 @@ export type UserUncheckedUpdateWithoutSentChatMessagesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -6078,6 +6258,8 @@ export type UserCreateWithoutChatMessageReactionsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -6140,6 +6322,8 @@ export type UserUncheckedCreateWithoutChatMessageReactionsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -6216,6 +6400,8 @@ export type UserUpdateWithoutChatMessageReactionsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -6278,6 +6464,8 @@ export type UserUncheckedUpdateWithoutChatMessageReactionsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -6338,6 +6526,8 @@ export type UserCreateWithoutChatMessageStatesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -6400,6 +6590,8 @@ export type UserUncheckedCreateWithoutChatMessageStatesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -6476,6 +6668,8 @@ export type UserUpdateWithoutChatMessageStatesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -6538,6 +6732,8 @@ export type UserUncheckedUpdateWithoutChatMessageStatesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -6598,6 +6794,8 @@ export type UserCreateWithoutChatAbuseSignalsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -6660,6 +6858,8 @@ export type UserUncheckedCreateWithoutChatAbuseSignalsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -6736,6 +6936,8 @@ export type UserUpdateWithoutChatAbuseSignalsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -6798,6 +7000,8 @@ export type UserUncheckedUpdateWithoutChatAbuseSignalsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -6858,6 +7062,8 @@ export type UserCreateWithoutAdminAuditLogsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -6920,6 +7126,8 @@ export type UserUncheckedCreateWithoutAdminAuditLogsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -6996,6 +7204,8 @@ export type UserUpdateWithoutAdminAuditLogsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -7058,6 +7268,8 @@ export type UserUncheckedUpdateWithoutAdminAuditLogsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -7117,6 +7329,8 @@ export type UserCreateWithoutProfileReportsInput = {
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -7179,6 +7393,8 @@ export type UserUncheckedCreateWithoutProfileReportsInput = {
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -7244,6 +7460,8 @@ export type UserCreateWithoutAssignedProfileReportsInput = {
   profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -7306,6 +7524,8 @@ export type UserUncheckedCreateWithoutAssignedProfileReportsInput = {
   profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -7382,6 +7602,8 @@ export type UserUpdateWithoutProfileReportsInput = {
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -7444,6 +7666,8 @@ export type UserUncheckedUpdateWithoutProfileReportsInput = {
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -7515,6 +7739,8 @@ export type UserUpdateWithoutAssignedProfileReportsInput = {
   profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -7577,6 +7803,544 @@ export type UserUncheckedUpdateWithoutAssignedProfileReportsInput = {
   profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
+  chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
+  sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
+  profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
+  biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  communityManager?: Prisma.CommunityManagerUncheckedUpdateOneWithoutUserNestedInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutBugReportsInput = {
+  id?: string
+  role: $Enums.Role
+  firstName?: string | null
+  lastName?: string | null
+  fullName?: string | null
+  gender?: string | null
+  dateOfBirth?: Date | string | null
+  email?: string | null
+  phone?: string | null
+  phoneCountryCode?: string | null
+  phoneVerified?: boolean
+  emailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
+  tokenVersion?: number
+  contactVerificationDeadline?: Date | string | null
+  verificationHeldAt?: Date | string | null
+  pendingEmail?: string | null
+  pendingPhone?: string | null
+  pendingPhoneCountryCode?: string | null
+  passwordHash?: string | null
+  isActive?: boolean
+  isBanned?: boolean
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  crmStatus?: $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
+  candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
+  sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
+  otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
+  assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
+  profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
+  chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
+  chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
+  sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
+  profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
+  biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
+  referredByManager?: Prisma.CommunityManagerCreateNestedOneWithoutReferredUsersInput
+  communityManager?: Prisma.CommunityManagerCreateNestedOneWithoutUserInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutBugReportsInput = {
+  id?: string
+  role: $Enums.Role
+  firstName?: string | null
+  lastName?: string | null
+  fullName?: string | null
+  gender?: string | null
+  dateOfBirth?: Date | string | null
+  email?: string | null
+  phone?: string | null
+  phoneCountryCode?: string | null
+  phoneVerified?: boolean
+  emailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
+  tokenVersion?: number
+  contactVerificationDeadline?: Date | string | null
+  verificationHeldAt?: Date | string | null
+  pendingEmail?: string | null
+  pendingPhone?: string | null
+  pendingPhoneCountryCode?: string | null
+  passwordHash?: string | null
+  isActive?: boolean
+  isBanned?: boolean
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referredByManagerId?: string | null
+  crmStatus?: $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
+  sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
+  otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
+  chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
+  sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
+  profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
+  biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
+  communityManager?: Prisma.CommunityManagerUncheckedCreateNestedOneWithoutUserInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutBugReportsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBugReportsInput, Prisma.UserUncheckedCreateWithoutBugReportsInput>
+}
+
+export type UserCreateWithoutAssignedBugReportsInput = {
+  id?: string
+  role: $Enums.Role
+  firstName?: string | null
+  lastName?: string | null
+  fullName?: string | null
+  gender?: string | null
+  dateOfBirth?: Date | string | null
+  email?: string | null
+  phone?: string | null
+  phoneCountryCode?: string | null
+  phoneVerified?: boolean
+  emailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
+  tokenVersion?: number
+  contactVerificationDeadline?: Date | string | null
+  verificationHeldAt?: Date | string | null
+  pendingEmail?: string | null
+  pendingPhone?: string | null
+  pendingPhoneCountryCode?: string | null
+  passwordHash?: string | null
+  isActive?: boolean
+  isBanned?: boolean
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  crmStatus?: $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileCreateNestedManyWithoutCreatedByUserInput
+  candidateProfile?: Prisma.ProfileCreateNestedOneWithoutCandidateUserInput
+  sentInvites?: Prisma.ProfileInviteCreateNestedManyWithoutSenderInput
+  otpCodes?: Prisma.OtpCodeCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  accountClosureEvents?: Prisma.AccountClosureEventCreateNestedManyWithoutUserInput
+  profileInteractions?: Prisma.ProfileInteractionCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
+  assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
+  chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
+  chatParticipantStates?: Prisma.ChatParticipantStateCreateNestedManyWithoutUserInput
+  sentChatMessages?: Prisma.ChatMessageCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateCreateNestedManyWithoutUserInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorUserInput
+  profileVisitsGiven?: Prisma.ProfileVisitCreateNestedManyWithoutViewerUserInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutUploadedByUserInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewedByUserInput
+  biodataImports?: Prisma.BiodataImportCreateNestedManyWithoutUploadedByUserInput
+  referredByManager?: Prisma.CommunityManagerCreateNestedOneWithoutReferredUsersInput
+  communityManager?: Prisma.CommunityManagerCreateNestedOneWithoutUserInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberCreateNestedManyWithoutUserInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentCreateNestedManyWithoutAssigneeInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogCreateNestedManyWithoutActorInput
+  searchFilterPresets?: Prisma.SearchFilterPresetCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAssignedBugReportsInput = {
+  id?: string
+  role: $Enums.Role
+  firstName?: string | null
+  lastName?: string | null
+  fullName?: string | null
+  gender?: string | null
+  dateOfBirth?: Date | string | null
+  email?: string | null
+  phone?: string | null
+  phoneCountryCode?: string | null
+  phoneVerified?: boolean
+  emailVerified?: boolean
+  emailVerifiedAt?: Date | string | null
+  emailVerificationTokenHash?: string | null
+  emailVerificationExpiresAt?: Date | string | null
+  emailVerificationSentAt?: Date | string | null
+  tokenVersion?: number
+  contactVerificationDeadline?: Date | string | null
+  verificationHeldAt?: Date | string | null
+  pendingEmail?: string | null
+  pendingPhone?: string | null
+  pendingPhoneCountryCode?: string | null
+  passwordHash?: string | null
+  isActive?: boolean
+  isBanned?: boolean
+  lastSeenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referredByManagerId?: string | null
+  crmStatus?: $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  candidateProfile?: Prisma.ProfileUncheckedCreateNestedOneWithoutCandidateUserInput
+  sentInvites?: Prisma.ProfileInviteUncheckedCreateNestedManyWithoutSenderInput
+  otpCodes?: Prisma.OtpCodeUncheckedCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  accountClosureEvents?: Prisma.AccountClosureEventUncheckedCreateNestedManyWithoutUserInput
+  profileInteractions?: Prisma.ProfileInteractionUncheckedCreateNestedManyWithoutActorUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
+  chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUncheckedCreateNestedManyWithoutUserInput
+  sentChatMessages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutSenderUserInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedCreateNestedManyWithoutUserInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedCreateNestedManyWithoutUserInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedCreateNestedManyWithoutUserInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorUserInput
+  profileVisitsGiven?: Prisma.ProfileVisitUncheckedCreateNestedManyWithoutViewerUserInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewedByUserInput
+  biodataImports?: Prisma.BiodataImportUncheckedCreateNestedManyWithoutUploadedByUserInput
+  communityManager?: Prisma.CommunityManagerUncheckedCreateNestedOneWithoutUserInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedCreateNestedManyWithoutUserInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedCreateNestedManyWithoutActorInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAssignedBugReportsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedBugReportsInput, Prisma.UserUncheckedCreateWithoutAssignedBugReportsInput>
+}
+
+export type UserUpsertWithoutBugReportsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBugReportsInput, Prisma.UserUncheckedUpdateWithoutBugReportsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBugReportsInput, Prisma.UserUncheckedCreateWithoutBugReportsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBugReportsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBugReportsInput, Prisma.UserUncheckedUpdateWithoutBugReportsInput>
+}
+
+export type UserUpdateWithoutBugReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
+  candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
+  sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
+  otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
+  assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
+  profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
+  chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
+  sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
+  profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
+  biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
+  referredByManager?: Prisma.CommunityManagerUpdateOneWithoutReferredUsersNestedInput
+  communityManager?: Prisma.CommunityManagerUpdateOneWithoutUserNestedInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBugReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
+  sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
+  otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
+  chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUncheckedUpdateManyWithoutUserNestedInput
+  sentChatMessages?: Prisma.ChatMessageUncheckedUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUncheckedUpdateManyWithoutUserNestedInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUncheckedUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorUserNestedInput
+  profileVisitsGiven?: Prisma.ProfileVisitUncheckedUpdateManyWithoutViewerUserNestedInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewedByUserNestedInput
+  biodataImports?: Prisma.BiodataImportUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  communityManager?: Prisma.CommunityManagerUncheckedUpdateOneWithoutUserNestedInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUncheckedUpdateManyWithoutUserNestedInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserUpsertWithoutAssignedBugReportsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssignedBugReportsInput, Prisma.UserUncheckedUpdateWithoutAssignedBugReportsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedBugReportsInput, Prisma.UserUncheckedCreateWithoutAssignedBugReportsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssignedBugReportsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssignedBugReportsInput, Prisma.UserUncheckedUpdateWithoutAssignedBugReportsInput>
+}
+
+export type UserUpdateWithoutAssignedBugReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUpdateManyWithoutCreatedByUserNestedInput
+  candidateProfile?: Prisma.ProfileUpdateOneWithoutCandidateUserNestedInput
+  sentInvites?: Prisma.ProfileInviteUpdateManyWithoutSenderNestedInput
+  otpCodes?: Prisma.OtpCodeUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  accountClosureEvents?: Prisma.AccountClosureEventUpdateManyWithoutUserNestedInput
+  profileInteractions?: Prisma.ProfileInteractionUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
+  assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
+  chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
+  chatParticipantStates?: Prisma.ChatParticipantStateUpdateManyWithoutUserNestedInput
+  sentChatMessages?: Prisma.ChatMessageUpdateManyWithoutSenderUserNestedInput
+  chatMessageReactions?: Prisma.ChatMessageReactionUpdateManyWithoutUserNestedInput
+  chatMessageStates?: Prisma.ChatMessageUserStateUpdateManyWithoutUserNestedInput
+  chatAbuseSignals?: Prisma.ChatAbuseSignalUpdateManyWithoutUserNestedInput
+  adminAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorUserNestedInput
+  profileVisitsGiven?: Prisma.ProfileVisitUpdateManyWithoutViewerUserNestedInput
+  uploadedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutUploadedByUserNestedInput
+  reviewedVerificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutReviewedByUserNestedInput
+  biodataImports?: Prisma.BiodataImportUpdateManyWithoutUploadedByUserNestedInput
+  referredByManager?: Prisma.CommunityManagerUpdateOneWithoutReferredUsersNestedInput
+  communityManager?: Prisma.CommunityManagerUpdateOneWithoutUserNestedInput
+  communityOrgMemberships?: Prisma.CommunityOrgMemberUpdateManyWithoutUserNestedInput
+  communityAssignments?: Prisma.CommunityReferralAssignmentUpdateManyWithoutAssigneeNestedInput
+  communityAuditLogs?: Prisma.CommunityCrmAuditLogUpdateManyWithoutActorNestedInput
+  searchFilterPresets?: Prisma.SearchFilterPresetUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssignedBugReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  firstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerificationExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  emailVerificationSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contactVerificationDeadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verificationHeldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingPhoneCountryCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isBanned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referredByManagerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  crmStatus?: Prisma.EnumCrmReferralStatusFieldUpdateOperationsInput | $Enums.CrmReferralStatus
+  createdProfiles?: Prisma.ProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  candidateProfile?: Prisma.ProfileUncheckedUpdateOneWithoutCandidateUserNestedInput
+  sentInvites?: Prisma.ProfileInviteUncheckedUpdateManyWithoutSenderNestedInput
+  otpCodes?: Prisma.OtpCodeUncheckedUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  accountClosureEvents?: Prisma.AccountClosureEventUncheckedUpdateManyWithoutUserNestedInput
+  profileInteractions?: Prisma.ProfileInteractionUncheckedUpdateManyWithoutActorUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -7638,6 +8402,8 @@ export type UserCreateWithoutProfileBlocksInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
   chatConversationsB?: Prisma.ChatConversationCreateNestedManyWithoutParticipantBUserInput
@@ -7700,6 +8466,8 @@ export type UserUncheckedCreateWithoutProfileBlocksInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
   chatConversationsB?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantBUserInput
@@ -7776,6 +8544,8 @@ export type UserUpdateWithoutProfileBlocksInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
   chatConversationsB?: Prisma.ChatConversationUpdateManyWithoutParticipantBUserNestedInput
@@ -7838,6 +8608,8 @@ export type UserUncheckedUpdateWithoutProfileBlocksInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
   chatConversationsB?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantBUserNestedInput
@@ -7897,6 +8669,8 @@ export type UserCreateWithoutOtpCodesInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -7959,6 +8733,8 @@ export type UserUncheckedCreateWithoutOtpCodesInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -8035,6 +8811,8 @@ export type UserUpdateWithoutOtpCodesInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -8097,6 +8875,8 @@ export type UserUncheckedUpdateWithoutOtpCodesInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -8158,6 +8938,8 @@ export type UserCreateWithoutCommunityManagerInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -8220,6 +9002,8 @@ export type UserUncheckedCreateWithoutCommunityManagerInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -8285,6 +9069,8 @@ export type UserCreateWithoutReferredByManagerInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -8346,6 +9132,8 @@ export type UserUncheckedCreateWithoutReferredByManagerInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -8428,6 +9216,8 @@ export type UserUpdateWithoutCommunityManagerInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -8490,6 +9280,8 @@ export type UserUncheckedUpdateWithoutCommunityManagerInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -8602,6 +9394,8 @@ export type UserCreateWithoutCommunityOrgMembershipsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -8664,6 +9458,8 @@ export type UserUncheckedCreateWithoutCommunityOrgMembershipsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -8740,6 +9536,8 @@ export type UserUpdateWithoutCommunityOrgMembershipsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -8802,6 +9600,8 @@ export type UserUncheckedUpdateWithoutCommunityOrgMembershipsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -8862,6 +9662,8 @@ export type UserCreateWithoutCommunityAssignmentsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -8924,6 +9726,8 @@ export type UserUncheckedCreateWithoutCommunityAssignmentsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -9000,6 +9804,8 @@ export type UserUpdateWithoutCommunityAssignmentsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -9062,6 +9868,8 @@ export type UserUncheckedUpdateWithoutCommunityAssignmentsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -9122,6 +9930,8 @@ export type UserCreateWithoutCommunityAuditLogsInput = {
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationCreateNestedManyWithoutParticipantAUserInput
@@ -9184,6 +9994,8 @@ export type UserUncheckedCreateWithoutCommunityAuditLogsInput = {
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   profileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterUserInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutAssignedToUserInput
+  bugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutReporterUserInput
+  assignedBugReports?: Prisma.BugReportUncheckedCreateNestedManyWithoutAssignedToUserInput
   profileBlocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockerUserInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
   chatConversationsA?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutParticipantAUserInput
@@ -9260,6 +10072,8 @@ export type UserUpdateWithoutCommunityAuditLogsInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -9322,6 +10136,8 @@ export type UserUncheckedUpdateWithoutCommunityAuditLogsInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -9414,6 +10230,8 @@ export type UserUpdateWithoutReferredByManagerInput = {
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUpdateManyWithoutParticipantAUserNestedInput
@@ -9475,6 +10293,8 @@ export type UserUncheckedUpdateWithoutReferredByManagerInput = {
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   profileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterUserNestedInput
   assignedProfileReports?: Prisma.ProfileReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
+  bugReports?: Prisma.BugReportUncheckedUpdateManyWithoutReporterUserNestedInput
+  assignedBugReports?: Prisma.BugReportUncheckedUpdateManyWithoutAssignedToUserNestedInput
   profileBlocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockerUserNestedInput
   pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   chatConversationsA?: Prisma.ChatConversationUncheckedUpdateManyWithoutParticipantAUserNestedInput
@@ -9542,6 +10362,8 @@ export type UserCountOutputType = {
   notifications: number
   profileReports: number
   assignedProfileReports: number
+  bugReports: number
+  assignedBugReports: number
   profileBlocks: number
   pushSubscriptions: number
   chatConversationsA: number
@@ -9571,6 +10393,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
   profileReports?: boolean | UserCountOutputTypeCountProfileReportsArgs
   assignedProfileReports?: boolean | UserCountOutputTypeCountAssignedProfileReportsArgs
+  bugReports?: boolean | UserCountOutputTypeCountBugReportsArgs
+  assignedBugReports?: boolean | UserCountOutputTypeCountAssignedBugReportsArgs
   profileBlocks?: boolean | UserCountOutputTypeCountProfileBlocksArgs
   pushSubscriptions?: boolean | UserCountOutputTypeCountPushSubscriptionsArgs
   chatConversationsA?: boolean | UserCountOutputTypeCountChatConversationsAArgs
@@ -9655,6 +10479,20 @@ export type UserCountOutputTypeCountProfileReportsArgs<ExtArgs extends runtime.T
  */
 export type UserCountOutputTypeCountAssignedProfileReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ProfileReportWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBugReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BugReportWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAssignedBugReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BugReportWhereInput
 }
 
 /**
@@ -9825,6 +10663,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
   profileReports?: boolean | Prisma.User$profileReportsArgs<ExtArgs>
   assignedProfileReports?: boolean | Prisma.User$assignedProfileReportsArgs<ExtArgs>
+  bugReports?: boolean | Prisma.User$bugReportsArgs<ExtArgs>
+  assignedBugReports?: boolean | Prisma.User$assignedBugReportsArgs<ExtArgs>
   profileBlocks?: boolean | Prisma.User$profileBlocksArgs<ExtArgs>
   pushSubscriptions?: boolean | Prisma.User$pushSubscriptionsArgs<ExtArgs>
   chatConversationsA?: boolean | Prisma.User$chatConversationsAArgs<ExtArgs>
@@ -9961,6 +10801,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
   profileReports?: boolean | Prisma.User$profileReportsArgs<ExtArgs>
   assignedProfileReports?: boolean | Prisma.User$assignedProfileReportsArgs<ExtArgs>
+  bugReports?: boolean | Prisma.User$bugReportsArgs<ExtArgs>
+  assignedBugReports?: boolean | Prisma.User$assignedBugReportsArgs<ExtArgs>
   profileBlocks?: boolean | Prisma.User$profileBlocksArgs<ExtArgs>
   pushSubscriptions?: boolean | Prisma.User$pushSubscriptionsArgs<ExtArgs>
   chatConversationsA?: boolean | Prisma.User$chatConversationsAArgs<ExtArgs>
@@ -10003,6 +10845,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
     profileReports: Prisma.$ProfileReportPayload<ExtArgs>[]
     assignedProfileReports: Prisma.$ProfileReportPayload<ExtArgs>[]
+    bugReports: Prisma.$BugReportPayload<ExtArgs>[]
+    assignedBugReports: Prisma.$BugReportPayload<ExtArgs>[]
     profileBlocks: Prisma.$ProfileBlockPayload<ExtArgs>[]
     pushSubscriptions: Prisma.$PushSubscriptionPayload<ExtArgs>[]
     chatConversationsA: Prisma.$ChatConversationPayload<ExtArgs>[]
@@ -10486,6 +11330,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   profileReports<T extends Prisma.User$profileReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$profileReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignedProfileReports<T extends Prisma.User$assignedProfileReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedProfileReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  bugReports<T extends Prisma.User$bugReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$bugReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BugReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedBugReports<T extends Prisma.User$assignedBugReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedBugReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BugReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   profileBlocks<T extends Prisma.User$profileBlocksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$profileBlocksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileBlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pushSubscriptions<T extends Prisma.User$pushSubscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pushSubscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   chatConversationsA<T extends Prisma.User$chatConversationsAArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$chatConversationsAArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -11193,6 +12039,54 @@ export type User$assignedProfileReportsArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.ProfileReportScalarFieldEnum | Prisma.ProfileReportScalarFieldEnum[]
+}
+
+/**
+ * User.bugReports
+ */
+export type User$bugReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BugReport
+   */
+  select?: Prisma.BugReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BugReport
+   */
+  omit?: Prisma.BugReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BugReportInclude<ExtArgs> | null
+  where?: Prisma.BugReportWhereInput
+  orderBy?: Prisma.BugReportOrderByWithRelationInput | Prisma.BugReportOrderByWithRelationInput[]
+  cursor?: Prisma.BugReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BugReportScalarFieldEnum | Prisma.BugReportScalarFieldEnum[]
+}
+
+/**
+ * User.assignedBugReports
+ */
+export type User$assignedBugReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BugReport
+   */
+  select?: Prisma.BugReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BugReport
+   */
+  omit?: Prisma.BugReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BugReportInclude<ExtArgs> | null
+  where?: Prisma.BugReportWhereInput
+  orderBy?: Prisma.BugReportOrderByWithRelationInput | Prisma.BugReportOrderByWithRelationInput[]
+  cursor?: Prisma.BugReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BugReportScalarFieldEnum | Prisma.BugReportScalarFieldEnum[]
 }
 
 /**

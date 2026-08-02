@@ -111,7 +111,7 @@ export function buildWhatsLeftItems(ctx) {
     items.push({ id: 'phone', label: 'Verify WhatsApp', minutes: 2, action: { view: 'menu', scroll: 'contact' } });
   }
   if (['DOCUMENT_PENDING', 'REJECTED', 'ON_HOLD'].includes(verificationStatus)) {
-    items.push({ id: 'aadhaar', label: 'Verify Aadhaar', minutes: 3, action: { view: 'menu', scroll: 'verification' } });
+    items.push({ id: 'aadhaar', label: 'Become a Trusted Member', minutes: 3, action: { view: 'menu', scroll: 'verification' } });
   }
 
   return items.slice(0, 6);

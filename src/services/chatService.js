@@ -5,6 +5,11 @@ export async function getChatConversations() {
   return res.data;
 }
 
+export async function getChatIdentityAccess() {
+  const res = await api.get('/chat/identity-access');
+  return res.data;
+}
+
 export async function getChatMessages(conversationId) {
   const res = await api.get(`/chat/conversations/${conversationId}/messages`);
   return res.data;

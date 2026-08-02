@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { forwardRef, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Check,
@@ -21,6 +21,21 @@ const textBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
 const surfaceCard = `bg-card border ${shellBorder}`;
 const focusRing =
   'focus:outline-none focus:ring-2 focus:ring-[#6B1428]/25 dark:focus:ring-[#E8D5A3]/30 focus:border-[#6B1428] dark:focus:border-[#E8D5A3]';
+
+const bone = 'animate-pulse bg-[#E8DDD4] dark:bg-elevated';
+const boneSoft = 'animate-pulse bg-[#F0E7DE] dark:bg-muted';
+
+const sheetTransition = {
+  type: 'tween',
+  duration: 0.28,
+  ease: [0.22, 1, 0.36, 1],
+};
+
+const stepTransition = {
+  type: 'tween',
+  duration: 0.2,
+  ease: [0.22, 1, 0.36, 1],
+};
 
 export const PAUSE_DURATIONS = [
   { days: 7, label: '1 week' },
@@ -47,10 +62,62 @@ export const BOTHER_OPTIONS = [
   { code: 'other', label: 'Something else' },
 ];
 
-function FlowShell({ title, onBack, children, rightSlot = null }) {
+function Bone({ className = '' }) {
+  return <div className={`${bone} ${className}`} aria-hidden="true" />;
+}
+
+function SoftBone({ className = '' }) {
+  return <div className={`${boneSoft} ${className}`} aria-hidden="true" />;
+}
+
+/** Layout-shaped skeleton for pause / delete sheets (light + dark). */
+export function AccountLifecycleSkeleton({ rows = 4 }) {
   return (
-    <div className="fixed inset-0 z-[80] flex flex-col bg-[#F7F3EE] dark:bg-background">
-      <header className="shrink-0 pt-[env(safe-area-inset-top)] border-b border-[#E8DDD4] dark:border-border bg-[#F7F3EE] dark:bg-background">
+    <div
+      className="pt-6 pb-8 max-w-md mx-auto space-y-6"
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label="Loading"
+    >
+      <div className="flex flex-col items-center gap-3">
+        <Bone className="w-16 h-16 rounded-full" />
+        <Bone className="h-6 w-48 rounded-lg" />
+        <SoftBone className="h-4 w-64 max-w-full rounded-md" />
+      </div>
+      <div className="space-y-2.5">
+        {Array.from({ length: rows }, (_, index) => (
+          <div
+            key={index}
+            className={`flex items-center gap-3 min-h-[52px] px-4 py-3 rounded-2xl border ${shellBorder} bg-card`}
+          >
+            <SoftBone className="h-4 flex-1 rounded-md" />
+            <Bone className="w-6 h-6 rounded-full shrink-0" />
+          </div>
+        ))}
+      </div>
+      <Bone className="h-13 min-h-[52px] w-full rounded-full" />
+    </div>
+  );
+}
+
+const FlowShell = forwardRef(function FlowShell(
+  { title, onBack, children, rightSlot = null },
+  ref,
+) {
+  return (
+    <motion.div
+      ref={ref}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      className="fixed inset-0 z-[80] flex flex-col bg-[#F7F3EE] dark:bg-background"
+      initial={{ opacity: 0, x: '12%' }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: '8%' }}
+      transition={sheetTransition}
+    >
+      <header className="shrink-0 pt-[env(safe-area-inset-top)] bg-[#F7F3EE]/95 dark:bg-background/95 backdrop-blur-sm">
         <div className="h-14 px-1 flex items-center gap-0.5">
           <button
             type="button"
@@ -66,10 +133,24 @@ function FlowShell({ title, onBack, children, rightSlot = null }) {
           {rightSlot}
         </div>
       </header>
-      <div className="flex-1 overflow-y-auto px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <div className="relative flex-1 min-h-0 overflow-hidden">
         {children}
       </div>
-    </div>
+    </motion.div>
+  );
+});
+
+function StepPane({ children }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 18 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -14 }}
+      transition={stepTransition}
+      className="absolute inset-0 overflow-y-auto px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+    >
+      {children}
+    </motion.div>
   );
 }
 
@@ -104,7 +185,7 @@ function PrimaryButton({ children, onClick, disabled = false, danger = false }) 
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`w-full min-h-[52px] rounded-full text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed ${
+      className={`w-full min-h-[52px] rounded-full text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed transition-opacity ${
         danger && !disabled ? 'bg-[#EF4444]' : ''
       }`}
       style={!danger || disabled ? { background: PRIMARY_BTN_GRADIENT } : undefined}
@@ -114,51 +195,77 @@ function PrimaryButton({ children, onClick, disabled = false, danger = false }) 
   );
 }
 
-export function PauseAccountFlow({ onClose, onConfirm, submitting }) {
+const DELETE_TITLES = {
+  reason: 'Delete account',
+  congrats: 'Congratulations',
+  marriedVia: 'Your match',
+  story: 'Your story',
+  bother: 'Before you go',
+  feedback: 'Feedback',
+  final: 'Confirm delete',
+};
+
+export const PauseAccountFlow = forwardRef(function PauseAccountFlow(
+  { onClose, onConfirm, submitting },
+  ref,
+) {
   const [days, setDays] = useState(7);
 
   return (
-    <FlowShell title="Pause account" onBack={onClose}>
-      <div className="pt-6 pb-8 max-w-md mx-auto space-y-6">
-        <div className="text-center space-y-3">
-          <div className="mx-auto w-16 h-16 rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] flex items-center justify-center">
-            <EyeOff className={`w-7 h-7 ${textBrand}`} />
-          </div>
-          <h2 className={`text-xl font-bold ${textHeading}`}>Hide your profile</h2>
-          <p className={`text-sm ${textMuted} leading-relaxed px-2`}>
-            Pausing hides you from search and suggestions. You can resume anytime from Manage Account.
-          </p>
-        </div>
+    <FlowShell ref={ref} title="Pause account" onBack={() => { if (!submitting) onClose(); }}>
+      <AnimatePresence mode="wait" initial={false}>
+        {submitting ? (
+          <StepPane key="pause-loading">
+            <AccountLifecycleSkeleton rows={4} />
+          </StepPane>
+        ) : (
+          <StepPane key="pause-form">
+            <div className="pt-6 pb-8 max-w-md mx-auto space-y-6">
+              <div className="text-center space-y-3">
+                <div className="mx-auto w-16 h-16 rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] flex items-center justify-center">
+                  <EyeOff className={`w-7 h-7 ${textBrand}`} />
+                </div>
+                <h2 className={`text-xl font-bold ${textHeading}`}>Hide your profile</h2>
+                <p className={`text-sm ${textMuted} leading-relaxed px-2`}>
+                  Pausing hides you from search and suggestions. You can resume anytime from Manage Account.
+                </p>
+              </div>
 
-        <div className="space-y-2">
-          <p className={`text-sm font-semibold ${textHeading}`}>How long would you like to pause?</p>
-          <div className="space-y-2.5">
-            {PAUSE_DURATIONS.map((option) => (
-              <OptionRow
-                key={String(option.days)}
-                label={option.label}
-                selected={days === option.days}
-                chevron={false}
-                onClick={() => setDays(option.days)}
-              />
-            ))}
-          </div>
-        </div>
+              <div className="space-y-2">
+                <p className={`text-sm font-semibold ${textHeading}`}>How long would you like to pause?</p>
+                <div className="space-y-2.5">
+                  {PAUSE_DURATIONS.map((option) => (
+                    <OptionRow
+                      key={String(option.days)}
+                      label={option.label}
+                      selected={days === option.days}
+                      chevron={false}
+                      onClick={() => setDays(option.days)}
+                    />
+                  ))}
+                </div>
+              </div>
 
-        <PrimaryButton disabled={submitting} onClick={() => onConfirm(days)}>
-          {submitting ? 'Pausing...' : 'Pause my profile'}
-        </PrimaryButton>
-      </div>
+              <PrimaryButton disabled={submitting} onClick={() => onConfirm(days)}>
+                Pause my profile
+              </PrimaryButton>
+            </div>
+          </StepPane>
+        )}
+      </AnimatePresence>
     </FlowShell>
   );
-}
+});
 
-export function DeleteAccountFlow({
-  onClose,
-  onConfirm,
-  submitting,
-  userName = 'there',
-}) {
+export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
+  {
+    onClose,
+    onConfirm,
+    submitting,
+    userName = 'there',
+  },
+  ref,
+) {
   const [step, setStep] = useState('reason');
   const [reasonCode, setReasonCode] = useState('');
   const [marriedViaApp, setMarriedViaApp] = useState(null);
@@ -212,6 +319,7 @@ export function DeleteAccountFlow({
   };
 
   const back = () => {
+    if (submitting) return;
     if (step === 'reason') onClose();
     else if (step === 'congrats') setStep('reason');
     else if (step === 'marriedVia') setStep('congrats');
@@ -221,20 +329,35 @@ export function DeleteAccountFlow({
     else if (step === 'final') setStep('feedback');
   };
 
+  const storySkip = (
+    <button
+      type="button"
+      onClick={() => setStep('bother')}
+      className={`px-3 min-h-[44px] text-sm font-medium ${textBrand}`}
+    >
+      Skip
+    </button>
+  );
+
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={step}
-        initial={{ opacity: 0, x: 16 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: -12 }}
-        transition={{ duration: 0.18 }}
-      >
-        {step === 'reason' ? (
-          <FlowShell title="Delete account" onBack={back}>
+    <FlowShell
+      ref={ref}
+      title={DELETE_TITLES[step] || 'Delete account'}
+      onBack={back}
+      rightSlot={step === 'story' && !submitting ? storySkip : null}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        {submitting ? (
+          <StepPane key="delete-loading">
+            <AccountLifecycleSkeleton rows={3} />
+          </StepPane>
+        ) : null}
+
+        {!submitting && step === 'reason' ? (
+          <StepPane key="reason">
             <div className="pt-6 pb-8 max-w-md mx-auto space-y-6">
               <div className="text-center space-y-3">
-                <div className="mx-auto w-16 h-16 rounded-full bg-[#EF444415] flex items-center justify-center">
+                <div className="mx-auto w-16 h-16 rounded-full bg-[#EF444415] dark:bg-[#EF444425] flex items-center justify-center">
                   <Trash2 className="w-7 h-7 text-[#EF4444]" />
                 </div>
                 <h2 className={`text-xl font-bold ${textHeading}`}>Why do you want to delete?</h2>
@@ -250,17 +373,17 @@ export function DeleteAccountFlow({
                 ))}
               </div>
             </div>
-          </FlowShell>
+          </StepPane>
         ) : null}
 
-        {step === 'congrats' ? (
-          <FlowShell title="Congratulations" onBack={back}>
+        {!submitting && step === 'congrats' ? (
+          <StepPane key="congrats">
             <div className="pt-8 pb-8 max-w-md mx-auto space-y-8 text-center">
               <div className="mx-auto w-20 h-20 rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] flex items-center justify-center">
                 <PartyPopper className={`w-9 h-9 ${textBrand}`} />
               </div>
               <div className="space-y-2">
-                <h2 className={`text-2xl font-bold ${textHeading}`}>Congratulations 🎉</h2>
+                <h2 className={`text-2xl font-bold ${textHeading}`}>Congratulations</h2>
                 <p className={`text-lg font-semibold ${textHeading}`}>{userName}</p>
                 <p className={`text-sm ${textMuted} leading-relaxed px-4`}>
                   We&apos;re glad we could be a part of your journey. Share a little more so we can celebrate with you.
@@ -274,11 +397,11 @@ export function DeleteAccountFlow({
               </div>
               <PrimaryButton onClick={() => setStep('marriedVia')}>Continue</PrimaryButton>
             </div>
-          </FlowShell>
+          </StepPane>
         ) : null}
 
-        {step === 'marriedVia' ? (
-          <FlowShell title="Your match" onBack={back}>
+        {!submitting && step === 'marriedVia' ? (
+          <StepPane key="marriedVia">
             <div className="pt-6 pb-8 max-w-md mx-auto space-y-6">
               <div className="text-center space-y-3">
                 <div className="mx-auto w-16 h-16 rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] flex items-center justify-center">
@@ -307,23 +430,11 @@ export function DeleteAccountFlow({
                 Continue
               </PrimaryButton>
             </div>
-          </FlowShell>
+          </StepPane>
         ) : null}
 
-        {step === 'story' ? (
-          <FlowShell
-            title="Your story"
-            onBack={back}
-            rightSlot={(
-              <button
-                type="button"
-                onClick={() => setStep('bother')}
-                className={`px-3 min-h-[44px] text-sm font-medium ${textBrand}`}
-              >
-                Skip
-              </button>
-            )}
-          >
+        {!submitting && step === 'story' ? (
+          <StepPane key="story">
             <div className="pt-6 pb-8 max-w-md mx-auto space-y-5">
               <div className="text-center space-y-2">
                 <h2 className={`text-xl font-bold ${textHeading}`}>Tell us your story</h2>
@@ -350,11 +461,11 @@ export function DeleteAccountFlow({
               </div>
               <PrimaryButton onClick={() => setStep('bother')}>Continue</PrimaryButton>
             </div>
-          </FlowShell>
+          </StepPane>
         ) : null}
 
-        {step === 'bother' ? (
-          <FlowShell title="Before you go" onBack={back}>
+        {!submitting && step === 'bother' ? (
+          <StepPane key="bother">
             <div className="pt-6 pb-8 max-w-md mx-auto space-y-6">
               <div className="space-y-2">
                 <h2 className={`text-xl font-bold ${textHeading}`}>Still want to delete?</h2>
@@ -380,11 +491,11 @@ export function DeleteAccountFlow({
               />
               <PrimaryButton onClick={() => setStep('feedback')}>Continue</PrimaryButton>
             </div>
-          </FlowShell>
+          </StepPane>
         ) : null}
 
-        {step === 'feedback' ? (
-          <FlowShell title="Feedback" onBack={back}>
+        {!submitting && step === 'feedback' ? (
+          <StepPane key="feedback">
             <div className="pt-6 pb-8 max-w-md mx-auto space-y-6">
               <div className="space-y-2">
                 <h2 className={`text-xl font-bold ${textHeading}`}>Let us know the reason</h2>
@@ -399,11 +510,11 @@ export function DeleteAccountFlow({
               />
               <PrimaryButton onClick={() => setStep('final')}>Continue to delete</PrimaryButton>
             </div>
-          </FlowShell>
+          </StepPane>
         ) : null}
 
-        {step === 'final' ? (
-          <FlowShell title="Confirm delete" onBack={back}>
+        {!submitting && step === 'final' ? (
+          <StepPane key="final">
             <div className="pt-6 pb-8 max-w-md mx-auto space-y-6">
               <div className={`${surfaceCard} rounded-3xl p-5 space-y-2`}>
                 <p className={`text-sm font-semibold ${textHeading}`}>This cannot be undone from the app</p>
@@ -416,23 +527,21 @@ export function DeleteAccountFlow({
                 disabled={secondsLeft > 0 || submitting}
                 onClick={() => onConfirm(payload)}
               >
-                {submitting
-                  ? 'Deleting...'
-                  : secondsLeft > 0
-                    ? `Delete my account (${secondsLeft}s)`
-                    : 'Delete my account'}
+                {secondsLeft > 0
+                  ? `Delete my account (${secondsLeft}s)`
+                  : 'Delete my account'}
               </PrimaryButton>
               <button
                 type="button"
                 onClick={onClose}
-                className={`w-full min-h-[48px] rounded-full border ${shellBorder} text-sm font-medium ${textHeading}`}
+                className={`w-full min-h-[48px] rounded-full border ${shellBorder} text-sm font-medium ${textHeading} bg-card`}
               >
                 Keep my account
               </button>
             </div>
-          </FlowShell>
+          </StepPane>
         ) : null}
-      </motion.div>
-    </AnimatePresence>
+      </AnimatePresence>
+    </FlowShell>
   );
-}
+});

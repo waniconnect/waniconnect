@@ -9,9 +9,24 @@ import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { Role } from '../auth/roles.enum';
 import { PrismaService } from '../prisma/prisma.service';
 
+/** Human-readable contact gate (used by UI soft prompts / send path). */
+export function chatContactVerificationMessage(
+  emailVerified: boolean,
+  phoneVerified: boolean,
+): string | null {
+  if (emailVerified && phoneVerified) return null;
+  if (!emailVerified && !phoneVerified) {
+    return 'Verify email and phone before sending messages';
+  }
+  if (!emailVerified) {
+    return 'Verify your email before sending messages';
+  }
+  return 'Verify your phone before sending messages';
+}
+
 /**
- * Mirrors ChatGateway connection gates so REST cannot bypass
- * verified-contact + APPROVED profile requirements.
+ * Allows candidates to open chat (list + read) without hard-blocking on
+ * email / phone / Aadhaar. Outgoing send rules are enforced in ChatService.
  */
 @Injectable()
 export class ChatAccessGuard implements CanActivate {
@@ -32,20 +47,11 @@ export class ChatAccessGuard implements CanActivate {
       select: {
         isActive: true,
         isBanned: true,
-        emailVerified: true,
-        phoneVerified: true,
-        candidateProfile: { select: { verificationStatus: true } },
       },
     });
 
     if (!user || !user.isActive || user.isBanned) {
       throw new UnauthorizedException('Session invalid. Please sign in again.');
-    }
-    if (!user.emailVerified || !user.phoneVerified) {
-      throw new ForbiddenException('Verify email and phone before using chat');
-    }
-    if (user.candidateProfile?.verificationStatus !== 'APPROVED') {
-      throw new ForbiddenException('Chat is available after your profile is approved');
     }
 
     return true;

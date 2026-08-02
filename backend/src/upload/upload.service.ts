@@ -36,6 +36,7 @@ export class UploadService {
 		userId: string,
 		contentType: string,
 		fileSizeBytes: number,
+		folder: 'profile-photos' | 'bug-reports' = 'profile-photos',
 	): Promise<{ uploadUrl: string; storageKey: string; publicUrl: string }> {
 		const ext = ALLOWED_TYPES[contentType];
 		if (!ext) {
@@ -45,7 +46,7 @@ export class UploadService {
 			throw new BadRequestException(`File must be under ${process.env.MAX_FILE_SIZE_MB ?? 5} MB.`);
 		}
 
-		const storageKey = `profile-photos/${userId}/${crypto.randomUUID()}.${ext}`;
+		const storageKey = `${folder}/${userId}/${crypto.randomUUID()}.${ext}`;
 
 		const command = new PutObjectCommand({
 			Bucket:      this.bucket,

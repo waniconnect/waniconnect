@@ -55,6 +55,7 @@ import {
 } from '../../services/pushNotificationsService';
 import { getBlockedProfiles, toggleBlock } from '../../services/blocksService';
 import { ContactUpdateCard } from '../editProfile/ContactUpdateCard';
+import { ReportProblemSection } from './ReportProblemSection';
 
 const BRAND_MAROON = '#6B1428';
 const BRAND_MAROON_LIGHT = '#8B2540';
@@ -1069,7 +1070,10 @@ export function SettingsScreen() {
     [],
   );
 
-  const activeMeta = sections.find((s) => s.id === activeSection);
+  const activeMeta =
+    activeSection === 'report'
+      ? { id: 'report', icon: Flag, label: 'Report a Problem', desc: 'Tell us about a bug or issue' }
+      : sections.find((s) => s.id === activeSection);
 
   const renderSection = () => {
     switch (activeSection) {
@@ -1596,7 +1600,7 @@ export function SettingsScreen() {
                     icon: Flag,
                     label: 'Report a Problem',
                     sub: 'Tell us about a bug or issue',
-                    action: () => window.open('mailto:support@waniconnect.com?subject=Bug%20Report', '_self'),
+                    action: () => setActiveSection('report'),
                   },
                 ].map(({ icon: Icon, label, sub, action }) => (
                   <button
@@ -1648,6 +1652,9 @@ export function SettingsScreen() {
             </SettingsCard>
           </div>
         );
+
+      case 'report':
+        return <ReportProblemSection />;
 
       case 'danger':
         return (

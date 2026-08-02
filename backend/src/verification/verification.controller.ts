@@ -51,7 +51,9 @@ export class VerificationController {
     return this.verificationService.recordDiscoverBrowseView(req.user, profileId);
   }
 
+  /** Masked Aadhaar upload is candidate-only — parents/creators never upload. */
   @Post('masked-aadhaar/presign')
+  @Roles(Role.CANDIDATE)
   @Throttle({ default: { limit: 10, ttl: 60 * 60 * 1000 } })
   presign(
     @Request() req: { user: AuthenticatedUser },
@@ -61,6 +63,7 @@ export class VerificationController {
   }
 
   @Post('masked-aadhaar/:verificationDocumentId/upload')
+  @Roles(Role.CANDIDATE)
   @Throttle({ default: { limit: 10, ttl: 60 * 60 * 1000 } })
   @UseInterceptors(
     FileInterceptor('file', {
@@ -77,6 +80,7 @@ export class VerificationController {
   }
 
   @Post('masked-aadhaar/complete')
+  @Roles(Role.CANDIDATE)
   @Throttle({ default: { limit: 10, ttl: 60 * 60 * 1000 } })
   complete(
     @Request() req: { user: AuthenticatedUser },

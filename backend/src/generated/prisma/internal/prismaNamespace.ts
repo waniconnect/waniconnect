@@ -416,6 +416,8 @@ export const ModelName = {
   ChatAbuseSignal: 'ChatAbuseSignal',
   AdminAuditLog: 'AdminAuditLog',
   ProfileReport: 'ProfileReport',
+  BugReport: 'BugReport',
+  BugReportAttachment: 'BugReportAttachment',
   ProfileBlock: 'ProfileBlock',
   KundaliProfileData: 'KundaliProfileData',
   KundaliMatch: 'KundaliMatch',
@@ -449,7 +451,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "searchFilterPreset" | "userSettings" | "accountClosureEvent" | "profile" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "profileMatch" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission" | "geoCountry" | "geoState" | "geoCity"
+    modelProps: "user" | "searchFilterPreset" | "userSettings" | "accountClosureEvent" | "profile" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "profileMatch" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "bugReport" | "bugReportAttachment" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission" | "geoCountry" | "geoState" | "geoCity"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2821,6 +2823,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    BugReport: {
+      payload: Prisma.$BugReportPayload<ExtArgs>
+      fields: Prisma.BugReportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BugReportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BugReportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportPayload>
+        }
+        findFirst: {
+          args: Prisma.BugReportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BugReportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportPayload>
+        }
+        findMany: {
+          args: Prisma.BugReportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportPayload>[]
+        }
+        create: {
+          args: Prisma.BugReportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportPayload>
+        }
+        createMany: {
+          args: Prisma.BugReportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BugReportCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportPayload>[]
+        }
+        delete: {
+          args: Prisma.BugReportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportPayload>
+        }
+        update: {
+          args: Prisma.BugReportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportPayload>
+        }
+        deleteMany: {
+          args: Prisma.BugReportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BugReportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BugReportUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportPayload>[]
+        }
+        upsert: {
+          args: Prisma.BugReportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportPayload>
+        }
+        aggregate: {
+          args: Prisma.BugReportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBugReport>
+        }
+        groupBy: {
+          args: Prisma.BugReportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BugReportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BugReportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BugReportCountAggregateOutputType> | number
+        }
+      }
+    }
+    BugReportAttachment: {
+      payload: Prisma.$BugReportAttachmentPayload<ExtArgs>
+      fields: Prisma.BugReportAttachmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BugReportAttachmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportAttachmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BugReportAttachmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportAttachmentPayload>
+        }
+        findFirst: {
+          args: Prisma.BugReportAttachmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportAttachmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BugReportAttachmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportAttachmentPayload>
+        }
+        findMany: {
+          args: Prisma.BugReportAttachmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportAttachmentPayload>[]
+        }
+        create: {
+          args: Prisma.BugReportAttachmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportAttachmentPayload>
+        }
+        createMany: {
+          args: Prisma.BugReportAttachmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BugReportAttachmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportAttachmentPayload>[]
+        }
+        delete: {
+          args: Prisma.BugReportAttachmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportAttachmentPayload>
+        }
+        update: {
+          args: Prisma.BugReportAttachmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportAttachmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.BugReportAttachmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BugReportAttachmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BugReportAttachmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportAttachmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.BugReportAttachmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BugReportAttachmentPayload>
+        }
+        aggregate: {
+          args: Prisma.BugReportAttachmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBugReportAttachment>
+        }
+        groupBy: {
+          args: Prisma.BugReportAttachmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BugReportAttachmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BugReportAttachmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BugReportAttachmentCountAggregateOutputType> | number
+        }
+      }
+    }
     ProfileBlock: {
       payload: Prisma.$ProfileBlockPayload<ExtArgs>
       fields: Prisma.ProfileBlockFieldRefs
@@ -4914,6 +5064,41 @@ export const ProfileReportScalarFieldEnum = {
 export type ProfileReportScalarFieldEnum = (typeof ProfileReportScalarFieldEnum)[keyof typeof ProfileReportScalarFieldEnum]
 
 
+export const BugReportScalarFieldEnum = {
+  id: 'id',
+  reporterUserId: 'reporterUserId',
+  reporterEmail: 'reporterEmail',
+  category: 'category',
+  pageArea: 'pageArea',
+  description: 'description',
+  appPath: 'appPath',
+  userAgent: 'userAgent',
+  status: 'status',
+  assignedToUserId: 'assignedToUserId',
+  adminNotes: 'adminNotes',
+  resolvedAt: 'resolvedAt',
+  resolvedByUserId: 'resolvedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BugReportScalarFieldEnum = (typeof BugReportScalarFieldEnum)[keyof typeof BugReportScalarFieldEnum]
+
+
+export const BugReportAttachmentScalarFieldEnum = {
+  id: 'id',
+  bugReportId: 'bugReportId',
+  storageKey: 'storageKey',
+  url: 'url',
+  contentType: 'contentType',
+  fileSizeBytes: 'fileSizeBytes',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt'
+} as const
+
+export type BugReportAttachmentScalarFieldEnum = (typeof BugReportAttachmentScalarFieldEnum)[keyof typeof BugReportAttachmentScalarFieldEnum]
+
+
 export const ProfileBlockScalarFieldEnum = {
   id: 'id',
   blockerUserId: 'blockerUserId',
@@ -5568,6 +5753,48 @@ export type ListEnumAdminAuditEntityTypeFieldRefInput<$PrismaModel> = FieldRefIn
 
 
 /**
+ * Reference to a field of type 'BugReportCategory'
+ */
+export type EnumBugReportCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BugReportCategory'>
+    
+
+
+/**
+ * Reference to a field of type 'BugReportCategory[]'
+ */
+export type ListEnumBugReportCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BugReportCategory[]'>
+    
+
+
+/**
+ * Reference to a field of type 'BugReportPageArea'
+ */
+export type EnumBugReportPageAreaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BugReportPageArea'>
+    
+
+
+/**
+ * Reference to a field of type 'BugReportPageArea[]'
+ */
+export type ListEnumBugReportPageAreaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BugReportPageArea[]'>
+    
+
+
+/**
+ * Reference to a field of type 'BugReportStatus'
+ */
+export type EnumBugReportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BugReportStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'BugReportStatus[]'
+ */
+export type ListEnumBugReportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BugReportStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'InviteOtpChannel'
  */
 export type EnumInviteOtpChannelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InviteOtpChannel'>
@@ -5820,6 +6047,8 @@ export type GlobalOmitConfig = {
   chatAbuseSignal?: Prisma.ChatAbuseSignalOmit
   adminAuditLog?: Prisma.AdminAuditLogOmit
   profileReport?: Prisma.ProfileReportOmit
+  bugReport?: Prisma.BugReportOmit
+  bugReportAttachment?: Prisma.BugReportAttachmentOmit
   profileBlock?: Prisma.ProfileBlockOmit
   kundaliProfileData?: Prisma.KundaliProfileDataOmit
   kundaliMatch?: Prisma.KundaliMatchOmit

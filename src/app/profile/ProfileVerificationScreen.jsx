@@ -17,6 +17,7 @@ export function ProfileVerificationScreen() {
   const { logout, user } = useAuthContext();
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
+  const isCandidate = String(user?.role || '').toUpperCase() === 'CANDIDATE';
 
   const refreshStatus = async () => {
     try {
@@ -30,8 +31,12 @@ export function ProfileVerificationScreen() {
   };
 
   useEffect(() => {
+    if (!isCandidate) {
+      navigate('/settings', { replace: true });
+      return;
+    }
     refreshStatus();
-  }, []);
+  }, [isCandidate, navigate]);
 
   const browse = status?.browseAccess;
   const unlocked = isBrowseUnlocked(status);

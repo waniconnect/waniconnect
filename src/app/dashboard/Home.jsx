@@ -31,7 +31,6 @@ import {
 import { useAuthContext } from '../../context/AuthContext';
 import { getHomeDashboard } from '../../services/dashboardService';
 import { setProfileInteraction } from '../../services/interactionsService';
-import { ProfileVerificationCard } from '../components/ProfileVerificationCard';
 import { InterestSenderBadge } from '../matches/InterestSenderBadge';
 import { formatProfileViewerWho } from '../profile/profileViewModel';
 import { BiodataImportButton } from '../components/biodata-import/BiodataImportDialog';
@@ -957,8 +956,6 @@ export function HomeScreen() {
                 {error}
               </div>
             ) : null}
-
-            <ProfileVerificationCard />
 
             {showCreatorInviteBanner ? (
               <div className={`rounded-2xl border ${shellBorder} bg-card p-4`}>

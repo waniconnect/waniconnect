@@ -13,6 +13,10 @@ import { Step3Dto } from './dto/step3.dto';
 import { Step4Dto } from './dto/step4.dto';
 import { Step5Dto } from './dto/step5.dto';
 import { VerificationService } from '../verification/verification.service';
+import {
+	estimateProfileCompletionScore,
+	resolveIsFullyVerified,
+} from './profile-verified.util';
 
 const PROFILE_FOR_MAP: Record<string, ProfileFor> = {
 	Self: ProfileFor.SELF,
@@ -127,7 +131,20 @@ export class ProfileService {
 			await this.logProfileVisit(actor, profile.id, profile.createdByUserId, profile.candidateUserId);
 		}
 
-		return profile;
+		const owner = profile.candidateUser || profile.createdByUser;
+		const profileCompletionScore = estimateProfileCompletionScore(profile);
+		const isFullyVerified = resolveIsFullyVerified({
+			emailVerified: owner?.emailVerified,
+			phoneVerified: owner?.phoneVerified || (profile as { candidatePhoneVerified?: boolean }).candidatePhoneVerified,
+			verificationStatus: profile.verificationStatus,
+			profileCompletionScore,
+		});
+
+		return {
+			...profile,
+			profileCompletionScore,
+			isFullyVerified,
+		};
 	}
 
 	private async assertProfileVisibleToActor(

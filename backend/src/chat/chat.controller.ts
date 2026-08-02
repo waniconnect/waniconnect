@@ -38,6 +38,11 @@ export class ChatController {
     return this.chatService.listConversations(req.user.userId);
   }
 
+  @Get('identity-access')
+  getIdentityAccess(@Request() req: { user: AuthenticatedUser }) {
+    return this.chatService.getChatIdentityAccess(req.user.userId);
+  }
+
   @Get('conversations/:conversationId/messages')
   listMessages(
     @Request() req: { user: AuthenticatedUser },

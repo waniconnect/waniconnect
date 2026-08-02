@@ -118,10 +118,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         select: {
           isActive: true,
           isBanned: true,
-          emailVerified: true,
-          phoneVerified: true,
           tokenVersion: true,
-          candidateProfile: { select: { verificationStatus: true } },
         },
       });
       const tokenVersion = Number(payload.tv ?? 0);
@@ -130,9 +127,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         || !user.isActive
         || user.isBanned
         || tokenVersion !== user.tokenVersion
-        || !user.emailVerified
-        || !user.phoneVerified
-        || user.candidateProfile?.verificationStatus !== 'APPROVED'
       ) {
         client.disconnect();
         return;

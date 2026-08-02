@@ -1,12 +1,26 @@
-﻿import { useState, useEffect, useRef, useCallback } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { motion, AnimatePresence } from 'motion/react';
+import { useTranslation } from 'react-i18next';
+import { AnimatePresence, motion } from 'motion/react';
 import {
-  Heart, Sparkles, ShieldCheck, Users, Zap, ChevronDown,
-  Instagram, Twitter, Facebook, Youtube,
-  ArrowRight, Check, Menu, X, MessageCircle, Star,
-  Gift, Cpu, Lock, Smartphone, HelpCircle, MapPin, GraduationCap, Bell, Quote,
+  ArrowRight,
+  Check,
+  Eye,
+  Heart,
+  Lock,
+  Menu,
+  MessageCircle,
+  Scale,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  X,
+  Instagram,
+  Twitter,
+  Facebook,
+  Youtube,
 } from 'lucide-react';
+import { LanguageToggle } from '../common/navbar';
 
 const brandFavicon = `${process.env.PUBLIC_URL || ''}/brand-favicon.png`;
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
@@ -17,246 +31,92 @@ const brandMaroonDeep = '#3D0F1A';
 const brandMaroonLight = '#8B2540';
 const brandGold = '#C4A052';
 const brandGoldLight = '#E8D5A3';
-const brandGoldDark = '#B8860B';
-const brandCream = '#FDF8F3';
-const brandCreamDark = '#F5EDE4';
-const brandCreamWarm = '#FAF0E8';
-const brandTagline = '#7A5C20';
-const brandTaglineMid = '#9A7229';
-const brandTaglineBright = '#B8860B';
+const brandCream = '#F7F3EE';
+const brandInk = '#2D1810';
+const brandBody = '#5C4033';
+const brandMuted = '#8B7355';
+const brandRose = '#F3E4E7';
+const brandRoseDeep = '#E8CFD5';
 
-const brandFont = "Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-const brandFontDevanagari = "'Noto Serif Devanagari', serif";
+/** Display: warm editorial. Body: readable for all ages. */
+const fontDisplay = "'Fraunces', 'Noto Serif Devanagari', Georgia, serif";
+const fontBody = "'Source Sans 3', 'Noto Sans Devanagari', system-ui, sans-serif";
+const fontDevanagari = "'Noto Serif Devanagari', 'Fraunces', serif";
 
 const primaryBtnGradient = `linear-gradient(135deg, ${brandMaroon}, ${brandMaroonLight})`;
-const primaryBtnShadow = '0 4px 20px rgba(107,20,40,0.35)';
-const accentTextGradient = `linear-gradient(90deg, ${brandMaroon}, ${brandGoldDark})`;
-const heroBgGradient = `linear-gradient(135deg, ${brandCream} 0%, #ffffff 55%, ${brandCreamWarm} 100%)`;
-const sectionBgLight = `linear-gradient(180deg, ${brandCream} 0%, #FFFCF8 35%, ${brandCreamDark} 100%)`;
-const sectionBgMaroon = `linear-gradient(165deg, ${brandMaroonDeep} 0%, ${brandMaroon} 45%, ${brandMaroonDark} 100%)`;
 
-const landingNavLinks = [
-  { href: '#features', label: 'Features' },
-  { href: '#how-it-works', label: 'How it works' },
-  { href: '#success-stories', label: 'Success Stories' },
-  { href: '#faq', label: 'FAQ' },
-];
+/** Public launch gate: countdown until 14 Aug 2026, 11:59:59 PM IST. Opens from 15 Aug. */
+const LAUNCH_OPENS_AT = new Date('2026-08-14T23:59:59+05:30');
 
-const heroHighlights = [
-  { value: '120+', label: 'Success Stories' },
-  { value: '94%', label: 'Family joy' },
-  { value: '4.8★', label: 'Community rating' },
-];
-const ctaBgGradient = `linear-gradient(135deg, ${brandMaroonDeep} 0%, ${brandMaroon} 45%, ${brandTaglineMid} 100%)`;
-
-const successStories = [
-  {
-    names: 'Priya & Rahul',
-    location: 'Mumbai',
-    matched: 'Matched in 3 months',
-    quote: 'We found each other through वाणी Connect and instantly felt aligned on values, family expectations, and future goals. Our families connected beautifully too.',
-    score: 96,
-    photo: 'https://images.unsplash.com/photo-1722805740177-04256b6517f2?auto=format&fit=crop&w=800&q=85',
-  },
-  {
-    names: 'Ananya & Vikram',
-    location: 'Pune',
-    matched: 'Married Feb 2025',
-    quote: 'The verification process gave us confidence from day one. Smart matching surfaced profiles we would never have found otherwise — truly grateful to the platform.',
-    score: 94,
-    photo: 'https://images.unsplash.com/photo-1721635513002-287a3a3b2fa1?auto=format&fit=crop&w=800&q=85',
-    featured: true,
-  },
-  {
-    names: 'Shreya & Karan',
-    location: 'Nashik',
-    matched: 'Matched in 5 months',
-    quote: 'What stood out was how community-focused the experience felt. Every conversation was meaningful, and we knew we were meeting the right people within the Wani community.',
-    score: 91,
-    photo: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=800&q=85',
-  },
-];
-
-const successStats = [
-  { value: '120+', label: 'Love stories', sub: 'Written across India' },
-  { value: '4.8', label: 'Excellence', sub: 'Average community rating', stars: 5 },
-];
-
-function SuccessStatBadge({ stat, entranceDelay, floatDelay, index }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 1.15, delay: entranceDelay, ease: 'easeOut' }}
-      className="w-[9.5rem] sm:w-[10.5rem] shrink-0"
-    >
-      <motion.div
-        animate={{ y: [0, -7, 0] }}
-        transition={{ duration: 4.8 + index * 0.5, repeat: Infinity, ease: 'easeInOut', delay: floatDelay }}
-      >
-        <div
-          className="relative rounded-xl overflow-hidden border border-white/15"
-          style={{ background: primaryBtnGradient, boxShadow: primaryBtnShadow }}
-        >
-          <div className="absolute inset-0 opacity-20 pointer-events-none" style={{ background: 'radial-gradient(circle at 100% 0%, rgba(255,255,255,0.35) 0%, transparent 55%)' }} />
-          <div className="relative px-3.5 py-3 sm:px-4 sm:py-3.5 text-center sm:text-left">
-            <span
-              className="text-2xl sm:text-[1.65rem] font-semibold leading-none block text-white"
-              style={{ fontFamily: brandFont }}
-            >
-              {stat.value}
-            </span>
-            {stat.stars && (
-              <div className="flex items-center justify-center sm:justify-start gap-0.5 mt-1">
-                {[...Array(stat.stars)].map((_, si) => (
-                  <Star key={si} className="w-2.5 h-2.5 fill-[#E8D5A3] text-[#E8D5A3]" />
-                ))}
-              </div>
-            )}
-            <p className="text-xs font-medium text-white/90 mt-1" style={{ fontFamily: brandFont }}>
-              {stat.label}
-            </p>
-            {stat.sub ? (
-              <p className="text-[9px] text-white/65 uppercase tracking-[0.1em] mt-0.5 leading-snug">{stat.sub}</p>
-            ) : null}
-          </div>
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-function SuccessStoryCard({ story, index }) {
-  const featured = story.featured;
-
-  return (
-    <motion.article
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: index * 0.12 }}
-      className={`group relative flex flex-col ${featured ? 'lg:-mt-6 lg:mb-6' : ''}`}
-    >
-      <div
-        className={`relative flex flex-col h-full rounded-[1.35rem] overflow-hidden bg-white transition-all duration-500 group-hover:shadow-[0_24px_60px_rgba(107,20,40,0.18)] ${featured ? 'shadow-[0_20px_50px_rgba(107,20,40,0.15)] ring-1 ring-[#C4A052]/40' : 'shadow-[0_12px_40px_rgba(107,20,40,0.1)]'}`}
-      >
-        <div className={`relative overflow-hidden ${featured ? 'h-64 sm:h-72' : 'h-52 sm:h-56'}`}>
-          <img
-            src={story.photo}
-            alt=""
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-            loading="lazy"
-            decoding="async"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#3D0F1A] via-[#3D0F1A]/50 to-transparent opacity-90" />
-          <div className="absolute inset-0 opacity-20 mix-blend-overlay" style={{ background: `linear-gradient(135deg, ${brandGold}40, transparent)` }} />
-          {featured && (
-            <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider text-[#3D0F1A]" style={{ background: `linear-gradient(135deg, ${brandGoldLight}, ${brandGold})` }}>
-              <Sparkles className="w-3 h-3" /> Featured story
-            </div>
-          )}
-          <div className="absolute top-4 right-4 flex items-center gap-1 px-2.5 py-1 rounded-full backdrop-blur-md bg-white/15 border border-white/25">
-            <Heart className="w-3 h-3 text-[#E8D5A3] fill-[#E8D5A3]" />
-            <span className="text-xs font-bold text-white">{story.score}%</span>
-          </div>
-          <div className="absolute bottom-0 left-0 right-0 p-5 pt-12">
-            <h3 className="text-lg sm:text-xl font-semibold text-white mb-0.5" style={{ fontFamily: brandFont }}>
-              {story.names}
-            </h3>
-            <p className="text-xs text-white/70 flex items-center gap-1">
-              <MapPin className="w-3 h-3" />{story.location}
-              <span className="mx-1.5 opacity-40">·</span>
-              <span style={{ color: brandGoldLight }}>{story.matched}</span>
-            </p>
-          </div>
-        </div>
-        <div className="relative flex-1 p-5 sm:p-6" style={{ background: `linear-gradient(180deg, #FFFCF8 0%, ${brandCream} 100%)` }}>
-          <Quote className="absolute top-4 right-5 w-8 h-8 opacity-[0.12]" style={{ color: brandMaroon }} aria-hidden="true" />
-          <p className="text-sm text-[#5C4033] leading-relaxed italic relative z-10" style={{ fontFamily: brandFont }}>
-            &ldquo;{story.quote}&rdquo;
-          </p>
-          <div className="flex items-center justify-between mt-5 pt-4 border-t border-[#E8DDD4]/80">
-            <div className="flex gap-0.5">
-              {[...Array(5)].map((_, si) => (
-                <Star key={si} className="w-3.5 h-3.5 fill-[#C4A052] text-[#C4A052]" />
-              ))}
-            </div>
-            <span className="text-[10px] uppercase tracking-[0.14em] font-medium" style={{ color: brandTaglineMid }}>
-              Verified match
-            </span>
-          </div>
-        </div>
-      </div>
-    </motion.article>
-  );
-}
-
-function BrandDivider() {
-  const shimmerLine = {
-    background: `linear-gradient(90deg, transparent 0%, ${brandGoldLight} 30%, ${brandGold} 50%, ${brandGoldLight} 70%, transparent 100%)`,
-    backgroundSize: '200% 100%',
+function getRemaining(toDate = LAUNCH_OPENS_AT) {
+  const ms = Math.max(0, toDate.getTime() - Date.now());
+  const totalSec = Math.floor(ms / 1000);
+  return {
+    ms,
+    isOpen: ms <= 0,
+    days: Math.floor(totalSec / 86400),
+    hours: Math.floor((totalSec % 86400) / 3600),
+    minutes: Math.floor((totalSec % 3600) / 60),
+    seconds: totalSec % 60,
   };
-
-  return (
-    <div className="flex items-center w-full my-0" aria-hidden="true">
-      <div className="h-0.5 flex-1 overflow-hidden">
-        <motion.div
-          className="h-full w-full"
-          style={shimmerLine}
-          animate={{ backgroundPosition: ['100% 0%', '-100% 0%'] }}
-          transition={{ duration: 2.8, repeat: Infinity, ease: 'linear' }}
-        />
-      </div>
-      <div className="flex items-center gap-[6px] px-2 shrink-0">
-        <motion.span
-          className="w-1 h-1 rounded-full"
-          style={{ backgroundColor: brandGold }}
-          animate={{ opacity: [0.45, 1, 0.45], scale: [0.85, 1.15, 0.85] }}
-          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        <motion.svg
-          width="11"
-          height="11"
-          viewBox="0 0 9 9"
-          fill="none"
-          aria-hidden="true"
-          animate={{
-            scale: [1, 1.18, 1],
-            filter: [
-              'drop-shadow(0 0 0px rgba(196,160,82,0))',
-              'drop-shadow(0 0 4px rgba(232,213,163,0.95))',
-              'drop-shadow(0 0 0px rgba(196,160,82,0))',
-            ],
-          }}
-          transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <path
-            d="M4.5 0.5L5.6 3.1L8.2 4.2L5.6 5.3L4.5 7.9L3.4 5.3L0.8 4.2L3.4 3.1L4.5 0.5Z"
-            fill={brandGold}
-            stroke={brandGoldLight}
-            strokeWidth="0.5"
-            strokeLinejoin="round"
-          />
-        </motion.svg>
-        <motion.span
-          className="w-1 h-1 rounded-full"
-          style={{ backgroundColor: brandGold }}
-          animate={{ opacity: [0.45, 1, 0.45], scale: [0.85, 1.15, 0.85] }}
-          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
-        />
-      </div>
-      <div className="h-0.5 flex-1 overflow-hidden">
-        <motion.div
-          className="h-full w-full"
-          style={shimmerLine}
-          animate={{ backgroundPosition: ['-100% 0%', '100% 0%'] }}
-          transition={{ duration: 2.8, repeat: Infinity, ease: 'linear' }}
-        />
-      </div>
-    </div>
-  );
 }
+
+function useLaunchGate() {
+  const [remaining, setRemaining] = useState(() => getRemaining());
+
+  useEffect(() => {
+    if (remaining.isOpen) return undefined;
+    const id = window.setInterval(() => {
+      setRemaining(getRemaining());
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [remaining.isOpen]);
+
+  return remaining;
+}
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+const NAV_LINKS = [
+  { href: '#why', key: 'why' },
+  { href: '#families', key: 'families' },
+  { href: '#how', key: 'how' },
+  { href: '#trust', key: 'trust' },
+  { href: '#about', key: 'about' },
+];
+
+const PILLARS = [
+  { icon: Scale, key: 'equal' },
+  { icon: Lock, key: 'privacy' },
+  { icon: Heart, key: 'interest' },
+  { icon: Users, key: 'families' },
+];
+
+const CONTRAST_KEYS = ['visibility', 'limits', 'contacts', 'audience'];
+
+const STEPS = [
+  { step: '01', icon: Sparkles, key: 'create' },
+  { step: '02', icon: Eye, key: 'discover' },
+  { step: '03', icon: MessageCircle, key: 'connect' },
+];
+
+const TRUST_POINTS = [
+  { icon: ShieldCheck, titleKey: 'verifiedTitle', bodyKey: 'verifiedBody' },
+  { icon: MessageCircle, titleKey: 'safeTitle', bodyKey: 'safeBody' },
+  { icon: Users, titleKey: 'familyTitle', bodyKey: 'familyBody' },
+  { icon: Scale, titleKey: 'editionTitle', bodyKey: 'editionBody' },
+];
+
+const VALUE_KEYS = [
+  'equalVisibility',
+  'mutualInterestFirst',
+  'familyReady',
+  'waniCommunity',
+  'privacyByDesign',
+  'communityEdition',
+];
 
 function BrandFavicon({ className = 'h-9 w-9' }) {
   return (
@@ -272,809 +132,471 @@ function BrandFavicon({ className = 'h-9 w-9' }) {
   );
 }
 
-function BrandTitleRow({ variant = 'default' }) {
-  const titleColor = variant === 'light' ? brandGoldLight : brandMaroon;
-  const connectColor = variant === 'light' ? '#FFFCF8' : brandMaroon;
-  const containerRef = useRef(null);
-  const textRef = useRef(null);
-
-  const fitTitle = useCallback(() => {
-    const container = containerRef.current;
-    const text = textRef.current;
-    if (!container || !text) return;
-
-    const maxWidth = container.clientWidth;
-    if (maxWidth <= 0) return;
-
-    let lo = 10;
-    let hi = 40;
-    for (let i = 0; i < 14; i += 1) {
-      const mid = (lo + hi) / 2;
-      text.style.fontSize = `${mid}px`;
-      if (text.scrollWidth <= maxWidth) lo = mid;
-      else hi = mid;
-    }
-    const nextSize = `${lo}px`;
-    if (text.style.fontSize !== nextSize) {
-      text.style.fontSize = nextSize;
-    }
-  }, []);
-
-  useEffect(() => {
-    let rafId = 0;
-    const scheduleFit = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(fitTitle);
-    };
-    scheduleFit();
-    const observer = new ResizeObserver(scheduleFit);
-    const container = containerRef.current;
-    if (container) observer.observe(container);
-    return () => {
-      cancelAnimationFrame(rafId);
-      observer.disconnect();
-    };
-  }, [fitTitle]);
-
+function BrandWordmark({ light = false, size = 'md' }) {
+  const titleSize = size === 'lg' ? 'text-3xl sm:text-4xl' : size === 'sm' ? 'text-lg' : 'text-xl sm:text-2xl';
   return (
-    <div ref={containerRef} className="w-full leading-none">
-      <p
-        ref={textRef}
-        className="whitespace-nowrap font-semibold w-max max-w-full"
-        style={{ fontSize: '22px' }}
-      >
-        <span style={{ fontFamily: brandFontDevanagari, color: titleColor }}>वाणी</span>
-        <span className="ml-[0.3em]" style={{ fontFamily: brandFont, color: connectColor }}>Connect</span>
-      </p>
-    </div>
+    <span className={`${titleSize} font-semibold tracking-tight leading-none`}>
+      <span style={{ fontFamily: fontDevanagari, color: light ? '#fff' : brandMaroon }}>वाणी</span>
+      <span className="ml-[0.28em]" style={{ fontFamily: fontBody, color: light ? brandGoldLight : brandInk }}>
+        Connect
+      </span>
+    </span>
   );
 }
 
-function BrandTaglineRow() {
-  const containerRef = useRef(null);
-  const textRef = useRef(null);
-
-  const fitTagline = useCallback(() => {
-    const container = containerRef.current;
-    const text = textRef.current;
-    if (!container || !text) return;
-
-    const maxWidth = container.clientWidth;
-    if (maxWidth <= 0) return;
-
-    let lo = 7;
-    let hi = 14;
-    for (let i = 0; i < 14; i += 1) {
-      const mid = (lo + hi) / 2;
-      text.style.fontSize = `${mid}px`;
-      if (text.scrollWidth <= maxWidth) lo = mid;
-      else hi = mid;
-    }
-    const nextSize = `${lo}px`;
-    if (text.style.fontSize !== nextSize) {
-      text.style.fontSize = nextSize;
-    }
-  }, []);
-
-  useEffect(() => {
-    let rafId = 0;
-    const scheduleFit = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(fitTagline);
-    };
-    scheduleFit();
-    const observer = new ResizeObserver(scheduleFit);
-    const container = containerRef.current;
-    if (container) observer.observe(container);
-    return () => {
-      cancelAnimationFrame(rafId);
-      observer.disconnect();
-    };
-  }, [fitTagline]);
-
+/** Decorative vine flourish flanking “You’re invited”. */
+function InviteFlourish({ mirror = false, large = false }) {
+  const w = large ? 56 : 42;
+  const h = large ? 24 : 18;
   return (
-    <div ref={containerRef} className="w-full leading-none overflow-hidden">
-      <motion.p
-        ref={textRef}
-        className="whitespace-nowrap font-semibold w-max max-w-full mx-auto tracking-[0.02em]"
-        style={{
-          fontFamily: brandFont,
-          fontWeight: 600,
-          fontSize: '12px',
-          color: brandTagline,
-          background: `linear-gradient(90deg, ${brandTagline} 0%, ${brandTaglineMid} 30%, ${brandTaglineBright} 50%, ${brandTaglineMid} 70%, ${brandTagline} 100%)`,
-          backgroundSize: '200% 100%',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-          backgroundClip: 'text',
-        }}
-        animate={{ backgroundPosition: ['0% 50%', '200% 50%'] }}
-        transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
-      >
-        Where Traditions Meet True Connections
-      </motion.p>
-    </div>
-  );
-}
-
-function BrandLockup({ className = '', showTagline = true, variant = 'default' }) {
-  return (
-    <div className={`flex items-center gap-2 sm:gap-2.5 min-w-0 ${className}`}>
-      <img
-        src={brandLogoMark}
-        alt=""
-        role="presentation"
-        className="h-14 w-14 sm:h-16 sm:w-16 md:h-[4.5rem] md:w-[4.5rem] object-contain shrink-0"
-        decoding="async"
-      />
-      <div className="flex flex-col justify-center gap-0 min-w-0 w-[13rem] sm:w-[15.5rem]">
-        <BrandTitleRow variant={variant} />
-        {showTagline && (
-          <>
-            <BrandDivider />
-            <BrandTaglineRow />
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function BrandLogoMark({ className = 'h-full w-full' }) {
-  return (
-    <img
-      src={brandLogoMark}
-      alt=""
-      role="presentation"
-      className={`object-contain ${className}`}
-      decoding="async"
-    />
-  );
-}
-
-const faqs = [
-  {
-    icon: Gift,
-    color: brandGoldDark,
-    accent: brandGold,
-    badge: 'Most Asked',
-    q: 'Is Wani Connect free to use?',
-    a: 'Yes! Creating a profile, browsing matches, sending interests, and messaging are free with no hidden charges.',
-  },
-  {
-    icon: Cpu,
-    color: brandMaroon,
-    accent: brandMaroonLight,
-    badge: null,
-    q: 'How does the smart matching work?',
-    a: 'We help you discover profiles using your partner preferences — age, location, education, family background, and lifestyle — so you can focus on people who already fit what you are looking for.',
-  },
-  {
-    icon: ShieldCheck,
-    color: '#22C55E',
-    accent: '#16A34A',
-    badge: 'Most Asked',
-    q: 'How are profiles verified?',
-    a: "Every profile goes through a multi-step verification process including identity and photo verification. Verified profiles display a green badge so you always know who you're connecting with.",
-  },
-  {
-    icon: Lock,
-    color: brandTaglineMid,
-    accent: brandGoldDark,
-    badge: null,
-    q: 'Is my personal information kept private?',
-    a: "Absolutely. Your contact details are never shared without your consent. You control what's visible on your profile, and all data is encrypted and stored securely.",
-  },
-  {
-    icon: Heart,
-    color: brandMaroonLight,
-    accent: brandMaroon,
-    badge: null,
-    q: 'Is Wani Connect exclusively for the Wani community?',
-    a: 'Yes. Wani Connect is built exclusively for the Wani community — a trusted, community-first platform designed to help Wani families find compatible life partners within their own community.',
-  },
-  {
-    icon: Smartphone,
-    color: brandGoldDark,
-    accent: brandTaglineBright,
-    badge: null,
-    q: 'Can I use Wani Connect on my mobile phone?',
-    a: 'Yes! Wani Connect is available on both Android (Google Play) and iOS (App Store). You can also access the full experience via our web platform on any browser.',
-  },
-];
-
-const faqHighlights = [
-  { icon: Sparkles, text: 'Free to browse & register' },
-  { icon: ShieldCheck, text: 'Verified Wani profiles' },
-  { icon: Lock, text: 'Private & encrypted' },
-];
-
-function FaqAccordionItem({ faq, index, isOpen, onToggle }) {
-  const num = String(index + 1).padStart(2, '0');
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: 16 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.4, delay: index * 0.07 }}
-      className="relative"
+    <svg
+      width={w}
+      height={h}
+      viewBox="0 0 42 18"
+      fill="none"
+      aria-hidden
+      className={`shrink-0 ${mirror ? '-scale-x-100' : ''}`}
     >
-      <div
-        className={`relative rounded-2xl overflow-hidden transition-all duration-300 ${isOpen ? 'shadow-[0_16px_48px_rgba(107,20,40,0.12)]' : 'shadow-[0_4px_20px_rgba(107,20,40,0.06)]'}`}
-        style={{
-          background: isOpen
-            ? `linear-gradient(135deg, #FFFCF8 0%, ${brandCream} 100%)`
-            : '#ffffff',
-          border: isOpen ? `1px solid ${brandGold}50` : '1px solid #E8DDD4',
+      <path
+        d="M1 11c6-1 10-7 14-7 3 0 4 3 6 5s4 3 7 2c4-1 7-5 12-6"
+        stroke={brandMaroon}
+        strokeWidth="1.15"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
+      <path
+        d="M15 9c1.2-2.2 3.2-3.4 4.8-2.2 1.2.9.6 2.8-.8 3.6"
+        stroke={brandGold}
+        strokeWidth="1.1"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.85"
+      />
+      <circle cx="4" cy="11.5" r="1.15" fill={brandGold} opacity="0.75" />
+    </svg>
+  );
+}
+
+/**
+ * Flippable invitation card — front: You’re invited;
+ * back: countdown until launch, then Get started.
+ */
+function InviteCard({ onGetStarted, launch }) {
+  const { t } = useTranslation();
+  const [flipped, setFlipped] = useState(false);
+  const isOpen = launch?.isOpen;
+
+  const faceClass =
+    'absolute inset-0 flex flex-col items-center justify-center px-6 py-9 text-center sm:px-8 sm:py-11';
+  const faceStyle = {
+    backfaceVisibility: 'hidden',
+    WebkitBackfaceVisibility: 'hidden',
+    borderRadius: '1.5rem',
+    boxShadow: '0 28px 64px rgba(61,15,26,0.2), 0 0 0 1px rgba(107,20,40,0.08)',
+  };
+
+  const units = [
+    { key: 'days', value: launch?.days ?? 0 },
+    { key: 'hrs', value: launch?.hours ?? 0 },
+    { key: 'min', value: launch?.minutes ?? 0 },
+    { key: 'sec', value: launch?.seconds ?? 0 },
+  ];
+
+  return (
+    <div className="relative mx-auto w-full max-w-[320px] sm:max-w-[360px]" style={{ perspective: 1200 }}>
+      <motion.div
+        role="button"
+        tabIndex={0}
+        aria-pressed={flipped}
+        aria-label={
+          flipped
+            ? isOpen
+              ? t('welcome.invite.ariaOpen')
+              : t('welcome.invite.ariaCountdown')
+            : t('welcome.invite.ariaFront')
+        }
+        onClick={() => setFlipped((v) => !v)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setFlipped((v) => !v);
+          }
         }}
+        className="relative w-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+        style={{ aspectRatio: '3 / 4' }}
+        whileHover={{ scale: 1.015 }}
+        whileTap={{ scale: 0.985 }}
       >
-        {isOpen && (
-          <div className="absolute left-0 top-0 bottom-0 w-1 rounded-full" style={{ background: `linear-gradient(180deg, ${brandGold}, ${brandMaroon})` }} />
-        )}
-        <span
-          className="absolute top-3 right-5 text-5xl font-black leading-none select-none pointer-events-none opacity-[0.04]"
-          style={{ fontFamily: brandFont, color: brandMaroon }}
-          aria-hidden="true"
+        <motion.div
+          className="relative h-full w-full"
+          animate={{ rotateY: flipped ? 180 : 0 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          style={{ transformStyle: 'preserve-3d' }}
         >
-          {num}
-        </span>
-        <button
-          type="button"
-          onClick={onToggle}
-          className="w-full flex items-start gap-4 px-5 sm:px-6 py-5 text-left relative z-10"
-        >
+          {/* Front */}
           <div
-            className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 shadow-sm"
+            className={faceClass}
             style={{
-              background: isOpen
-                ? `linear-gradient(135deg, ${faq.color}, ${faq.accent})`
-                : `${faq.color}14`,
+              ...faceStyle,
+              background: `linear-gradient(165deg, #FFFCF9 0%, ${brandRose} 48%, ${brandRoseDeep} 100%)`,
             }}
           >
-            <faq.icon className="w-5 h-5 transition-colors duration-300" style={{ color: isOpen ? '#fff' : faq.color }} />
-          </div>
-          <div className="flex-1 min-w-0 pt-0.5">
-            <div className="flex items-start gap-2 flex-wrap pr-8">
-              <span
-                className={`text-base sm:text-[1.05rem] font-semibold leading-snug transition-colors duration-300 ${isOpen ? 'text-[#2D1810]' : 'text-[#3D2820]'}`}
+            <div
+              className="pointer-events-none absolute inset-3 rounded-[1.15rem] border"
+              style={{ borderColor: 'rgba(107,20,40,0.12)' }}
+              aria-hidden
+            />
+            <img
+              src={brandLogoMark}
+              alt=""
+              width={120}
+              height={120}
+              className="relative mb-7 h-28 w-28 object-contain drop-shadow-md sm:mb-8 sm:h-32 sm:w-32"
+              decoding="async"
+            />
+            <div className="relative flex items-center justify-center gap-2.5 sm:gap-3.5">
+              <InviteFlourish large />
+              <p
+                className="text-[1.85rem] font-semibold leading-none tracking-tight sm:text-[2.35rem]"
+                style={{ fontFamily: fontDisplay, color: brandMaroonDark }}
               >
-                {faq.q}
-              </span>
-              {faq.badge && (
-                <span
-                  className="inline-flex items-center gap-1 text-[9px] font-semibold px-2 py-0.5 rounded-full text-white uppercase tracking-wider whitespace-nowrap mt-0.5"
-                  style={{ background: `linear-gradient(135deg, ${brandMaroon}, ${brandMaroonLight})` }}
-                >
-                  <Star className="w-2.5 h-2.5 fill-white" />
-                  {faq.badge}
-                </span>
-              )}
+                {t('welcome.invite.title')}
+              </p>
+              <InviteFlourish large mirror />
             </div>
+            <p className="relative mt-8 text-xs font-medium uppercase tracking-[0.16em]" style={{ color: brandMuted }}>
+              {isOpen ? t('welcome.invite.tapToOpen') : t('welcome.invite.tapToReveal')}
+            </p>
           </div>
+
+          {/* Back */}
           <div
-            className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-300 mt-0.5"
+            className={faceClass}
             style={{
-              backgroundColor: isOpen ? `${brandGold}25` : '#F5EDE4',
-              transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+              ...faceStyle,
+              transform: 'rotateY(180deg)',
+              background: `linear-gradient(155deg, ${brandMaroonDeep} 0%, ${brandMaroon} 55%, ${brandMaroonLight} 100%)`,
             }}
           >
-            <ChevronDown className="w-4 h-4" style={{ color: isOpen ? brandMaroon : '#9A8578' }} />
-          </div>
-        </button>
-        <AnimatePresence initial={false}>
-          {isOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.28, ease: 'easeInOut' }}
-              className="overflow-hidden"
-            >
-              <div className="px-5 sm:px-6 pb-5 sm:pb-6 pl-[4.5rem] sm:pl-[5.25rem] relative">
-                <Quote className="absolute left-14 sm:left-16 top-0 w-5 h-5 opacity-20" style={{ color: brandGold }} aria-hidden="true" />
-                <p className="text-sm sm:text-[0.9375rem] text-[#5C4033] leading-relaxed" style={{ fontFamily: brandFont }}>
-                  {faq.a}
+            <div
+              className="pointer-events-none absolute inset-3 rounded-[1.15rem] border border-white/15"
+              aria-hidden
+            />
+            <img
+              src={brandFavicon}
+              alt=""
+              width={56}
+              height={56}
+              className="relative mb-4 h-12 w-12 object-contain"
+              decoding="async"
+            />
+
+            {isOpen ? (
+              <>
+                <p
+                  className="relative mb-2 text-[1.65rem] font-semibold text-white sm:text-3xl"
+                  style={{ fontFamily: fontDisplay }}
+                >
+                  {t('welcome.invite.beginTitle')}
                 </p>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </motion.div>
+                <p className="relative mb-8 max-w-[14rem] text-sm leading-relaxed text-white/70">
+                  {t('welcome.invite.beginBody')}
+                </p>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onGetStarted?.();
+                  }}
+                  className="relative inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-white px-8 text-base font-semibold shadow-lg transition-opacity hover:opacity-95"
+                  style={{ color: brandMaroon }}
+                >
+                  {t('welcome.invite.getStarted')}
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </>
+            ) : (
+              <>
+                <p
+                  className="relative mb-6 text-[1.35rem] font-semibold text-white sm:text-[1.55rem]"
+                  style={{ fontFamily: fontDisplay }}
+                >
+                  {t('welcome.invite.comingSoon')}
+                </p>
+                <div className="relative grid w-full max-w-[260px] grid-cols-4 gap-2">
+                  {units.map((unit) => (
+                    <div
+                      key={unit.key}
+                      className="rounded-xl px-1.5 py-2.5"
+                      style={{ background: 'rgba(255,255,255,0.1)' }}
+                    >
+                      <p
+                        className="text-xl font-semibold tabular-nums text-white sm:text-2xl"
+                        style={{ fontFamily: fontDisplay }}
+                      >
+                        {pad2(unit.value)}
+                      </p>
+                      <p className="mt-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-white/55">
+                        {t(`welcome.invite.units.${unit.key}`)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </motion.div>
+      </motion.div>
+    </div>
   );
 }
 
-function FaqSidebarPanel() {
+/** Coded family-access preview — atmospheric, not a generic white card. */
+function FamilyAccessCard() {
+  const { t } = useTranslation();
+  const rows = [
+    { roleKey: 'candidateRole', detailKey: 'candidateDetail', tone: brandMaroon },
+    { roleKey: 'parentRole', detailKey: 'parentDetail', tone: brandGold },
+    { roleKey: 'familyRole', detailKey: 'familyDetail', tone: brandMaroonLight },
+  ];
   return (
-    <motion.div
-      initial={{ opacity: 0, x: -20 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
-      className="relative lg:sticky lg:top-28"
+    <div
+      className="relative mx-auto w-full max-w-md overflow-hidden rounded-[1.75rem] p-1"
+      style={{
+        background: `linear-gradient(145deg, ${brandGold}88, ${brandMaroon}55, ${brandRoseDeep})`,
+        boxShadow: '0 28px 64px rgba(61,15,26,0.16)',
+      }}
     >
       <div
-        className="absolute -inset-px rounded-[1.65rem] opacity-50"
-        style={{ background: `linear-gradient(160deg, ${brandGold}, transparent, ${brandGold}60)` }}
-      />
-      <div
-        className="relative rounded-[1.55rem] p-7 sm:p-8 overflow-hidden"
-        style={{ background: `linear-gradient(155deg, ${brandMaroonDeep} 0%, ${brandMaroon} 55%, ${brandMaroonDark} 100%)` }}
+        className="rounded-[1.55rem] px-6 py-7 sm:px-8 sm:py-9"
+        style={{ background: 'linear-gradient(180deg, #FFFCF9 0%, #F7F0F1 100%)' }}
       >
-        <div className="absolute inset-0 pointer-events-none opacity-25" style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(196,160,82,0.5) 0%, transparent 55%)' }} />
-        <div className="relative">
-          <div className="flex items-center gap-2 mb-5">
-            <span className="h-px w-8" style={{ background: brandGold }} />
-            <span className="text-[10px] uppercase tracking-[0.2em] font-medium" style={{ color: brandGoldLight }}>Guidance</span>
-          </div>
-          <h3
-            className="text-2xl sm:text-3xl font-semibold text-white leading-tight mb-3"
-            style={{ fontFamily: brandFont }}
-          >
-            Clarity for your matrimonial journey
-          </h3>
-          <p className="text-sm text-white/55 leading-relaxed mb-7">
-            Thoughtful answers to the questions Wani families ask most — so you can move forward with confidence.
-          </p>
-          <div className="space-y-3">
-            {faqHighlights.map(({ icon: Icon, text }) => (
-              <div key={text} className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 border border-white/10">
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${brandGold}25` }}>
-                  <Icon className="w-4 h-4" style={{ color: brandGoldLight }} />
-                </div>
-                <span className="text-sm text-white/85">{text}</span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-8 pt-6 border-t border-white/10 flex items-center gap-3">
-            <div className="text-3xl font-semibold" style={{ fontFamily: brandFont, color: brandGoldLight }}>
-              {faqs.length}
-            </div>
-            <p className="text-xs text-white/50 leading-snug">
-              curated answers<br />at your fingertips
+        <div className="mb-7 flex items-center gap-3">
+          <BrandFavicon className="h-12 w-12" />
+          <div>
+            <p className="text-base font-semibold" style={{ fontFamily: fontDisplay, color: brandMaroonDark }}>
+              {t('welcome.families.cardTitle')}
+            </p>
+            <p className="text-sm" style={{ color: brandMuted }}>
+              {t('welcome.families.cardSubtitle')}
             </p>
           </div>
         </div>
-      </div>
-    </motion.div>
-  );
-}
-
-const howItWorksSteps = [
-  {
-    icon: Users,
-    num: '01',
-    title: 'Register for Free',
-    desc: 'Create your profile in minutes. Add your details, preferences, and photos to get started.',
-    iconGradient: `linear-gradient(135deg, ${brandMaroon}, ${brandMaroonLight})`,
-    featured: false,
-  },
-  {
-    icon: Sparkles,
-    num: '02',
-    title: 'Connect with Matches',
-    desc: 'Browse AI-curated matches, filter by your preferences, and shortlist profiles you like.',
-    iconGradient: `linear-gradient(135deg, ${brandGoldDark}, ${brandGold})`,
-    featured: true,
-  },
-  {
-    icon: MessageCircle,
-    num: '03',
-    title: 'Start Conversations',
-    desc: 'When you and a match connect, start conversations securely inside Wani Connect and take the next step together.',
-    iconGradient: `linear-gradient(135deg, ${brandMaroonLight}, ${brandGoldDark})`,
-    featured: false,
-  },
-];
-
-function HowItWorksStepCard({ step, index }) {
-  const { featured } = step;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: index * 0.12 }}
-      className={`relative z-10 flex flex-col h-full ${featured ? 'lg:-translate-y-3' : ''}`}
-    >
-      {featured && (
-        <div
-          className="absolute -inset-px rounded-[1.6rem] opacity-70 pointer-events-none"
-          style={{ background: `linear-gradient(160deg, ${brandGold}, transparent 40%, ${brandGold}80)` }}
-        />
-      )}
-      <div
-        className={`relative flex flex-col h-full rounded-[1.5rem] overflow-hidden transition-all duration-500 group-hover:shadow-[0_20px_50px_rgba(0,0,0,0.25)] ${featured ? 'shadow-[0_16px_44px_rgba(0,0,0,0.2)] ring-1 ring-[#C4A052]/50' : 'shadow-[0_10px_36px_rgba(0,0,0,0.15)]'}`}
-        style={{ background: `linear-gradient(180deg, #FFFCF8 0%, ${brandCream} 100%)` }}
-      >
-        <div className="px-6 sm:px-7 pt-6 sm:pt-7 pb-6 sm:pb-7 flex-1 flex flex-col">
-          <div className="flex items-center justify-between mb-5">
-            <span
-              className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] px-2.5 py-1 rounded-full"
-              style={{ color: brandMaroon, background: `${brandGold}22`, border: `1px solid ${brandGold}40` }}
+        <ul className="space-y-3">
+          {rows.map((row, i) => (
+            <motion.li
+              key={row.roleKey}
+              initial={{ opacity: 0, x: 16 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.45, delay: 0.1 + i * 0.12 }}
+              className="flex items-center justify-between gap-3 rounded-2xl px-4 py-3.5"
+              style={{ background: `${row.tone}12`, border: `1px solid ${row.tone}22` }}
             >
-              Step {step.num}
-            </span>
-            <span
-              className="text-4xl font-black leading-none select-none opacity-[0.06]"
-              style={{ fontFamily: brandFont, color: brandMaroon }}
-              aria-hidden="true"
-            >
-              {step.num}
-            </span>
-          </div>
-          <div
-            className="w-14 h-14 rounded-2xl flex items-center justify-center mb-5 shadow-md"
-            style={{ background: step.iconGradient }}
-          >
-            <step.icon className="w-6 h-6 text-white" />
-          </div>
-          <h3
-            className="text-xl sm:text-[1.35rem] font-semibold text-[#2D1810] mb-2.5 leading-snug"
-            style={{ fontFamily: brandFont }}
-          >
-            {step.title}
-          </h3>
-          <p className="text-sm text-[#6B5344] leading-relaxed flex-1">{step.desc}</p>
-          {featured && (
-            <div className="mt-5 pt-4 border-t border-[#E8DDD4]/80 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" style={{ color: brandGoldDark }} />
-              <span className="text-[10px] uppercase tracking-[0.14em] font-medium" style={{ color: brandTaglineMid }}>
-                AI-powered matching
-              </span>
-            </div>
-          )}
-        </div>
-        {featured && (
-          <div className="h-1 w-full" style={{ background: `linear-gradient(90deg, ${brandMaroon}, ${brandGold}, ${brandMaroonLight})` }} />
-        )}
-      </div>
-    </motion.div>
-  );
-}
-
-const platformFeatures = [
-  {
-    icon: Sparkles,
-    tag: 'Intelligence',
-    title: 'Smart Matching',
-    desc: 'Discover profiles that match your partner preferences — age, location, education, values, and lifestyle.',
-    iconGradient: `linear-gradient(135deg, ${brandMaroon}, ${brandMaroonLight})`,
-    featured: true,
-  },
-  {
-    icon: ShieldCheck,
-    tag: 'Trust',
-    title: 'Verified Profiles',
-    desc: 'Every profile goes through a thorough verification process. Browse with confidence — no fake profiles.',
-    iconGradient: 'linear-gradient(135deg, #22C55E, #16A34A)',
-    featured: false,
-  },
-  {
-    icon: Users,
-    tag: 'Community',
-    title: 'Community First',
-    desc: 'Built exclusively for the Wani community. A trusted platform used by thousands of Wani families across India.',
-    iconGradient: `linear-gradient(135deg, ${brandMaroonLight}, ${brandGoldDark})`,
-    featured: false,
-  },
-  {
-    icon: Zap,
-    tag: 'Elegance',
-    title: 'Modern Experience',
-    desc: "A clean, fast, and private platform designed for today's generation. No clutter, just meaningful connections.",
-    iconGradient: `linear-gradient(135deg, ${brandGoldDark}, ${brandGold})`,
-    featured: false,
-  },
-];
-
-const featureStats = [
-  { value: '100%', label: 'Community-focused' },
-  { value: 'Zero', label: 'Fake profiles' },
-];
-
-function FeatureLuxuryCard({ feature, index }) {
-  const { featured } = feature;
-
-  return (
-    <motion.article
-      initial={{ opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.45, delay: index * 0.09 }}
-      className="group relative h-full"
-    >
-      {featured && (
-        <div
-          className="absolute -inset-px rounded-[1.45rem] opacity-60 pointer-events-none transition-opacity group-hover:opacity-90"
-          style={{ background: `linear-gradient(135deg, ${brandGold}, transparent 50%, ${brandMaroon}40)` }}
-        />
-      )}
-      <div
-        className={`relative h-full flex flex-col rounded-[1.35rem] overflow-hidden transition-all duration-500 group-hover:shadow-[0_20px_48px_rgba(107,20,40,0.14)] group-hover:-translate-y-1 ${featured ? 'ring-1 ring-[#C4A052]/45 shadow-[0_12px_40px_rgba(107,20,40,0.1)]' : 'shadow-[0_8px_28px_rgba(107,20,40,0.07)]'}`}
-        style={{ background: `linear-gradient(165deg, #ffffff 0%, ${brandCream} 100%)`, border: `1px solid ${featured ? `${brandGold}55` : '#E8DDD4'}` }}
-      >
-        <div className="p-6 sm:p-7 flex-1 flex flex-col">
-          <div className="flex items-start justify-between gap-3 mb-5">
-            <span
-              className="text-[9px] font-semibold uppercase tracking-[0.2em] px-2 py-0.5 rounded-full"
-              style={{ color: brandTaglineMid, background: `${brandGold}15` }}
-            >
-              {feature.tag}
-            </span>
-            {featured && (
-              <span
-                className="inline-flex items-center gap-1 text-[9px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full text-white"
-                style={{ background: `linear-gradient(135deg, ${brandMaroon}, ${brandMaroonLight})` }}
-              >
-                <Star className="w-2.5 h-2.5 fill-white" />
-                Signature
-              </span>
-            )}
-          </div>
-          <div
-            className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 shadow-sm transition-transform duration-300 group-hover:scale-105"
-            style={{ background: feature.iconGradient }}
-          >
-            <feature.icon className="w-5 h-5 text-white" />
-          </div>
-          <h3
-            className="text-xl font-semibold text-[#2D1810] mb-2.5 leading-snug"
-            style={{ fontFamily: brandFont }}
-          >
-            {feature.title}
-          </h3>
-          <p className="text-sm text-[#6B5344] leading-relaxed flex-1">{feature.desc}</p>
-          <div className="mt-5 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.12em] opacity-0 group-hover:opacity-100 transition-opacity duration-300" style={{ color: brandMaroon }}>
-            <span>Learn more</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </div>
-        </div>
-        <div
-          className="h-0.5 w-0 group-hover:w-full transition-all duration-500 ease-out"
-          style={{ background: `linear-gradient(90deg, ${brandMaroon}, ${brandGold})` }}
-        />
-      </div>
-    </motion.article>
-  );
-}
-
-const avatarColors = [brandMaroon, brandGold, '#22C55E', brandGoldDark, brandMaroonLight];
-const avatarLetters = ['A', 'R', 'P', 'S', 'N'];
-
-function LandingNavLink({ href, label, onClick, light = false }) {
-  return (
-    <a
-      href={href}
-      onClick={onClick}
-      className={`group relative text-sm transition-colors tracking-wide py-1 ${light ? 'text-white/75 hover:text-white' : 'text-[#6B5344] hover:text-[#6B1428]'}`}
-      style={{ fontFamily: brandFont }}
-    >
-      {label}
-      <span
-        className="absolute bottom-0 left-0 h-px w-0 group-hover:w-full transition-all duration-300 ease-out"
-        style={{ background: `linear-gradient(90deg, ${brandMaroon}, ${brandGold})` }}
-      />
-    </a>
-  );
-}
-
-function LandingNavbar({ mobileMenuOpen, setMobileMenuOpen, navigate }) {
-  return (
-    <nav className="sticky top-0 z-50 border-b border-white/10" style={{ backgroundColor: brandMaroonDeep }}>
-      <div
-        className="absolute bottom-0 left-0 right-0 h-px pointer-events-none opacity-50"
-        style={{ background: `linear-gradient(90deg, transparent, ${brandGold}60, transparent)` }}
-      />
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-4">
-        <a href="#" className="flex items-center min-w-0 max-w-[calc(100vw-4rem)] sm:max-w-none shrink">
-          <BrandLockup variant="light" />
-        </a>
-        <div className="hidden md:flex items-center gap-7 lg:gap-8">
-          {landingNavLinks.map((link) => (
-            <LandingNavLink key={link.href} href={link.href} label={link.label} light />
+              <div className="flex items-center gap-3">
+                <span
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-white"
+                  style={{ background: row.tone }}
+                >
+                  <Users className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold" style={{ color: brandMaroonDark }}>
+                    {t(`welcome.families.${row.roleKey}`)}
+                  </p>
+                  <p className="text-xs" style={{ color: brandBody }}>
+                    {t(`welcome.families.${row.detailKey}`)}
+                  </p>
+                </div>
+              </div>
+              <Check className="h-4 w-4 shrink-0" style={{ color: row.tone }} strokeWidth={2.5} />
+            </motion.li>
           ))}
-        </div>
-        <div className="hidden md:flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => navigate('/login')}
-            className="text-sm font-medium px-4 py-2 rounded-xl border border-white/25 text-white/90 hover:text-white hover:border-white/40 transition-colors"
-            style={{ fontFamily: brandFont }}
-          >
-            Sign In
-          </button>
-          <div className="relative">
-            <div className="absolute -inset-px rounded-xl opacity-50" style={{ background: `linear-gradient(135deg, ${brandGold}, transparent)` }} />
-            <button
-              type="button"
-              onClick={() => navigate('/signup')}
-              className="relative text-sm font-semibold text-white px-5 py-2.5 rounded-xl hover:opacity-90 transition-opacity"
-              style={{ background: primaryBtnGradient, boxShadow: '0 2px 14px rgba(107,20,40,0.28)' }}
-            >
-              Get Started
-            </button>
-          </div>
-        </div>
-        <button type="button" onClick={() => setMobileMenuOpen((v) => !v)} className="md:hidden text-white/90 p-1" aria-label="Toggle menu">
-          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        </ul>
       </div>
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="md:hidden border-t border-white/10 px-6 py-4 flex flex-col gap-4 overflow-hidden"
-            style={{ backgroundColor: brandMaroonDeep }}
-          >
-            {landingNavLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-sm text-white/80 hover:text-white"
-                style={{ fontFamily: brandFont }}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {link.label}
-              </a>
-            ))}
-            <div className="flex gap-3 pt-2">
-              <button type="button" onClick={() => { navigate('/login'); setMobileMenuOpen(false); }} className="flex-1 text-sm border border-white/25 rounded-xl py-2.5 text-white/90">
-                Sign In
-              </button>
-              <button type="button" onClick={() => { navigate('/signup'); setMobileMenuOpen(false); }} className="flex-1 text-sm text-white rounded-xl py-2.5" style={{ background: primaryBtnGradient }}>
-                Get Started
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </nav>
+    </div>
   );
 }
 
-function HeroVisualStack() {
+/** Mutual-interest journey — coded visual for privacy section. */
+function MutualInterestFlow({ onDark = false }) {
+  const { t } = useTranslation();
+  const nodes = [
+    { key: 'you', icon: Heart },
+    { key: 'interest', icon: Sparkles },
+    { key: 'mutual', icon: Check },
+    { key: 'chat', icon: MessageCircle },
+  ];
   return (
-    <div className="hidden lg:flex justify-center items-center relative h-[480px] w-full">
-      <div
-        className="absolute inset-4 rounded-[2rem] pointer-events-none opacity-40"
-        style={{ border: `1px solid ${brandGold}35`, background: `radial-gradient(ellipse at 50% 50%, ${brandMaroon}08 0%, transparent 70%)` }}
-      />
-      <motion.div
-        animate={{ y: [0, -6, 0] }}
-        transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute top-16 left-0 w-24 h-24 rounded-full pointer-events-none opacity-20"
-        style={{ background: `radial-gradient(circle, ${brandGold}40 0%, transparent 70%)` }}
-      />
-
-      <motion.div
-        initial={{ opacity: 0, y: 28 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.65, delay: 0.2 }}
-        className="relative z-10 w-72"
-      >
-        <div className="absolute -inset-px rounded-[1.65rem] opacity-55" style={{ background: `linear-gradient(145deg, ${brandGold}, transparent 40%, ${brandMaroon}30)` }} />
-        <div className="relative bg-white rounded-[1.55rem] p-5 shadow-[0_20px_56px_rgba(107,20,40,0.14)] ring-1 ring-[#E8DDD4]/80">
-          <div className="absolute top-4 right-4 z-10 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wider text-white" style={{ background: `linear-gradient(135deg, ${brandMaroon}, ${brandMaroonLight})` }}>
-            <Sparkles className="w-2.5 h-2.5" />
-            Top match
-          </div>
-          <div className="w-full h-44 rounded-2xl mb-4 flex flex-col justify-end p-4 relative overflow-hidden" style={{ background: `linear-gradient(145deg, ${brandMaroonDeep}, ${brandMaroonLight})` }}>
-            <div className="absolute inset-0 opacity-25" style={{ background: 'radial-gradient(circle at 30% 20%, rgba(232,213,163,0.5) 0%, transparent 55%)' }} />
-            <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/25 flex items-center justify-center text-white font-bold text-2xl mb-2" style={{ fontFamily: brandFont }}>
-              A
-            </div>
-            <div className="flex items-center gap-1.5">
-              <div className="w-2 h-2 rounded-full bg-[#22C55E]" style={{ boxShadow: '0 0 6px rgba(34,197,94,0.8)' }} />
-              <span className="text-white/75 text-xs tracking-wide">Active now</span>
-            </div>
-          </div>
-          <div className="flex items-start justify-between mb-4">
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-semibold text-[#2D1810] text-base" style={{ fontFamily: brandFont }}>N Sonje, 24</span>
-                <ShieldCheck className="w-4 h-4 text-[#22C55E]" />
+    <div className="mx-auto w-full max-w-2xl">
+      <div className="flex items-center justify-between gap-2 sm:gap-3">
+        {nodes.map((node, i) => (
+          <div key={node.key} className="flex flex-1 items-center">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.85 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.12, duration: 0.45 }}
+              className="flex w-full flex-col items-center gap-2"
+            >
+              <div
+                className="flex h-14 w-14 items-center justify-center rounded-2xl text-white sm:h-16 sm:w-16"
+                style={{
+                  background: i === nodes.length - 1
+                    ? `linear-gradient(145deg, ${brandGold}, ${brandGoldLight})`
+                    : onDark
+                      ? 'rgba(255,255,255,0.12)'
+                      : `linear-gradient(145deg, ${brandMaroonDeep}, ${brandMaroon})`,
+                  color: i === nodes.length - 1 ? brandMaroonDeep : '#fff',
+                  boxShadow: i === nodes.length - 1 ? '0 12px 28px rgba(196,160,82,0.28)' : undefined,
+                }}
+              >
+                <node.icon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2} style={{ color: i === nodes.length - 1 ? brandMaroonDeep : undefined }} />
               </div>
-              <div className="flex items-center gap-2 text-xs text-[#6B5344] mt-1">
-                <span className="flex items-center gap-1"><GraduationCap className="w-3 h-3" /> PwC, MBA</span>
-                <span className="opacity-40">·</span>
-                <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> Mumbai</span>
-              </div>
-            </div>
-            <button type="button" className="w-10 h-10 rounded-xl flex items-center justify-center border" style={{ backgroundColor: `${brandMaroon}10`, borderColor: `${brandGold}40` }} aria-label="Like profile">
-              <Heart className="w-4 h-4 fill-[#6B1428]/20" style={{ color: brandMaroon }} />
-            </button>
+              <p
+                className="text-xs font-semibold sm:text-sm"
+                style={{ color: onDark ? 'rgba(255,255,255,0.85)' : brandMaroonDark }}
+              >
+                {t(`welcome.privacy.${node.key}`)}
+              </p>
+            </motion.div>
+            {i < nodes.length - 1 ? (
+              <motion.div
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.15 + i * 0.12, duration: 0.4 }}
+                className="mx-1 hidden h-0.5 flex-1 origin-left rounded-full sm:block"
+                style={{ background: `linear-gradient(90deg, ${brandGold}, ${brandMaroonLight})` }}
+                aria-hidden
+              />
+            ) : null}
           </div>
-          <div className="rounded-xl p-3 border" style={{ background: brandCream, borderColor: '#E8DDD4' }}>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] uppercase tracking-[0.12em] text-[#6B5344]">Compatibility</span>
-              <span className="text-sm font-semibold" style={{ fontFamily: brandFont, color: brandMaroon }}>94%</span>
-            </div>
-            <div className="h-2 bg-[#E8DDD4] rounded-full overflow-hidden">
-              <div className="h-full rounded-full" style={{ width: '94%', background: `linear-gradient(90deg, ${brandMaroon}, ${brandGold})` }} />
-            </div>
-          </div>
-        </div>
-      </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
+function ValuesMarquee() {
+  const { t } = useTranslation();
+  const labels = VALUE_KEYS.map((key) => t(`welcome.values.${key}`));
+  const items = [...labels, ...labels];
+  return (
+    <div className="overflow-hidden border-y border-white/5 py-3.5" style={{ background: brandMaroonDeep }}>
       <motion.div
-        initial={{ opacity: 0, x: 24 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.55, delay: 0.45 }}
-        className="absolute top-6 -right-2 z-20 w-52"
-        style={{ transform: 'rotate(2deg)' }}
+        className="flex w-max gap-10 whitespace-nowrap"
+        animate={{ x: ['0%', '-50%'] }}
+        transition={{ duration: 32, repeat: Infinity, ease: 'linear' }}
       >
-        <div className="bg-white rounded-2xl p-4 shadow-[0_12px_36px_rgba(107,20,40,0.12)] border border-[#E8DDD4]/90">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white font-bold text-base shrink-0" style={{ background: `linear-gradient(135deg, ${brandGoldDark}, ${brandMaroonLight})`, fontFamily: brandFont }}>
-              R
-            </div>
-            <div>
-              <div className="font-semibold text-[#2D1810] text-sm" style={{ fontFamily: brandFont }}>Yash Badhan, 27</div>
-              <div className="text-xs text-[#6B5344]">Amdocs · Pune</div>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold whitespace-nowrap" style={{ color: brandMaroon }}>98% Match</span>
-            <div className="flex-1 h-1.5 bg-[#E8DDD4] rounded-full overflow-hidden">
-              <div className="h-full rounded-full" style={{ width: '98%', background: `linear-gradient(90deg, ${brandMaroon}, ${brandGold})` }} />
-            </div>
-          </div>
-        </div>
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.7 }}
-        className="absolute -bottom-2 -left-8 z-20 bg-white rounded-2xl px-4 py-3 flex items-center gap-3 shadow-[0_8px_28px_rgba(107,20,40,0.12)] border border-[#E8DDD4]/80"
-      >
-        <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: `linear-gradient(135deg, ${brandMaroon}, ${brandGoldDark})` }}>
-          <Bell className="w-4 h-4 text-white" />
-        </div>
-        <div>
-          <div className="text-xs font-semibold text-[#2D1810]" style={{ fontFamily: brandFont }}>New Match Found</div>
-          <div className="text-[10px] text-[#6B5344]">3 profiles match your preferences</div>
-        </div>
-      </motion.div>
-
-      <motion.div
-        animate={{ y: [0, -8, 0] }}
-        transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute top-6 left-2 sm:left-4 z-20"
-      >
-        <div className="rounded-xl bg-white/95 border flex items-center justify-center shadow-md p-2 sm:p-2.5" style={{ borderColor: `${brandGold}45` }}>
-          <img
-            src={brandLogoMark}
-            alt=""
-            role="presentation"
-            className="h-14 w-14 sm:h-16 sm:w-16 lg:h-[4.5rem] lg:w-[4.5rem] object-contain"
-            decoding="async"
-          />
-        </div>
-      </motion.div>
-
-      <motion.div
-        animate={{ y: [0, 8, 0] }}
-        transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
-        className="absolute bottom-24 right-0 z-20"
-      >
-        <div className="w-10 h-10 rounded-xl border flex items-center justify-center shadow-sm" style={{ backgroundColor: brandCreamDark, borderColor: `${brandGold}50` }}>
-          <Heart className="w-4 h-4 fill-[#C4A052]/30" style={{ color: brandGoldDark }} />
-        </div>
+        {items.map((label, i) => (
+          <span
+            key={`${label}-${i}`}
+            className="inline-flex items-center gap-10 text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-white/50"
+          >
+            {label}
+            <span className="inline-block h-1 w-1 rounded-full" style={{ background: brandGold }} aria-hidden />
+          </span>
+        ))}
       </motion.div>
     </div>
   );
 }
 
+function LandingNavbar({ open, setOpen, navigate, isLaunchOpen }) {
+  const { t } = useTranslation();
+  return (
+    <header className="absolute inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)]">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6 sm:py-5">
+        <a href="#top" className="flex min-w-0 items-center gap-2.5" aria-label={t('welcome.nav.homeAria')}>
+          <BrandFavicon className="h-9 w-9" />
+          <BrandWordmark light size="sm" />
+        </a>
+
+        <nav className="hidden items-center gap-8 lg:flex" aria-label={t('welcome.nav.primaryAria')}>
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="text-sm font-medium text-white/90 drop-shadow-sm transition-colors hover:text-white"
+              style={{ fontFamily: fontBody }}
+            >
+              {t(`welcome.nav.${link.key}`)}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2 sm:gap-3">
+          <LanguageToggle light />
+          {isLaunchOpen ? (
+            <button
+              type="button"
+              onClick={() => navigate('/login')}
+              className="hidden rounded-xl px-5 py-2.5 text-sm font-semibold text-white/95 drop-shadow-sm transition-colors hover:bg-black/10 lg:inline-flex"
+              style={{ fontFamily: fontBody }}
+            >
+              {t('welcome.nav.signIn')}
+            </button>
+          ) : null}
+
+          <button
+            type="button"
+            className="rounded-lg p-2 text-white lg:hidden"
+            aria-label={open ? t('welcome.nav.closeMenu') : t('welcome.nav.openMenu')}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="border-t border-white/10 px-4 py-4 lg:hidden"
+            style={{ background: 'rgba(61,15,26,0.96)', backdropFilter: 'blur(12px)' }}
+          >
+            <div className="flex flex-col gap-3">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className="rounded-xl px-3 py-2.5 text-sm font-medium text-white/85 hover:bg-white/10"
+                  style={{ fontFamily: fontBody }}
+                >
+                  {t(`welcome.nav.${link.key}`)}
+                </a>
+              ))}
+              {isLaunchOpen ? (
+                <button
+                  type="button"
+                  onClick={() => { navigate('/login'); setOpen(false); }}
+                  className="mt-2 rounded-xl border border-white/25 py-2.5 text-sm font-semibold text-white"
+                >
+                  {t('welcome.nav.signIn')}
+                </button>
+              ) : null}
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </header>
+  );
+}
+
+/**
+ * Public welcome / marketing page (`/welcome`).
+ * Brand-first hero; product story matches Community Edition, family access, and privacy.
+ */
 export function SplashScreen() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
-  const [openFaq, setOpenFaq] = useState(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const launch = useLaunchGate();
 
   useEffect(() => {
     const html = document.documentElement;
@@ -1090,525 +612,535 @@ export function SplashScreen() {
     };
   }, []);
 
+  const familyHighlights = [
+    { titleKey: 'eldersTitle', bodyKey: 'eldersBody' },
+    { titleKey: 'candidatesTitle', bodyKey: 'candidatesBody' },
+    { titleKey: 'accessTitle', bodyKey: 'accessBody' },
+  ];
+
   return (
-    <div className="min-h-screen" style={{ colorScheme: 'light', backgroundColor: brandCream }}>
+    <div id="top" className="min-h-[100dvh] text-[#2D1810]" style={{ colorScheme: 'light', fontFamily: fontBody }}>
+      {/* ── Hero: one merged composition + flippable invite ── */}
+      <section className="relative min-h-[100dvh] overflow-hidden">
+        {/* Unified atmosphere — left maroon blends into soft rose on the right */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `
+              radial-gradient(ellipse 55% 50% at 78% 42%, rgba(232, 180, 188, 0.42) 0%, transparent 58%),
+              radial-gradient(ellipse 70% 55% at 12% 80%, rgba(61,15,26,0.45) 0%, transparent 55%),
+              radial-gradient(ellipse 50% 40% at 55% 15%, rgba(196,160,82,0.2) 0%, transparent 50%),
+              linear-gradient(105deg,
+                ${brandMaroonDeep} 0%,
+                ${brandMaroon} 38%,
+                #7A2A3C 62%,
+                #9E4A5C 82%,
+                #B86B7A 100%
+              )
+            `,
+          }}
+        />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23E8D5A3' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+          }}
+          aria-hidden
+        />
 
-      <LandingNavbar mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} navigate={navigate} />
+        <LandingNavbar
+          open={menuOpen}
+          setOpen={setMenuOpen}
+          navigate={navigate}
+          isLaunchOpen={launch.isOpen}
+        />
 
-      {/* Hero */}
-      <section className="relative overflow-hidden" style={{ background: heroBgGradient }}>
-        <div className="absolute inset-0 opacity-[0.035] pointer-events-none" style={{ backgroundImage: 'linear-gradient(rgba(196,160,82,1) 1px,transparent 1px),linear-gradient(90deg,rgba(196,160,82,1) 1px,transparent 1px)', backgroundSize: '56px 56px' }} />
-        <div className="absolute top-0 left-0 w-[520px] h-[520px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(107,20,40,0.09) 0%, transparent 70%)', transform: 'translate(-35%,-35%)' }} />
-        <div className="absolute bottom-0 right-0 w-[440px] h-[440px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(196,160,82,0.14) 0%, transparent 70%)', transform: 'translate(35%,35%)' }} />
-
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-16 lg:py-20 relative">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-10 items-center">
-            <motion.div initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65 }} className="relative">
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
-                className="inline-flex items-center gap-2 mb-6 sm:mb-7"
-              >
-                <span className="h-px w-6 sm:w-8" style={{ background: `linear-gradient(90deg, transparent, ${brandGold})` }} />
-                <span
-                  className="inline-flex items-center gap-2 bg-white/90 border text-[10px] sm:text-xs font-semibold uppercase tracking-[0.14em] px-3.5 py-1.5 rounded-full shadow-sm"
-                  style={{ color: brandMaroon, borderColor: `${brandGold}45` }}
-                >
-                  <Sparkles className="w-3.5 h-3.5" style={{ color: brandGold }} />
-                  The Modern <span style={{ fontFamily: brandFontDevanagari }}>वाणी</span> Matrimony
-                </span>
-                <span className="h-px w-6 sm:w-8" style={{ background: `linear-gradient(90deg, ${brandGold}, transparent)` }} />
-              </motion.div>
-
-              <h1
-                className="text-[2.6rem] sm:text-5xl lg:text-[3.5rem] font-bold text-[#2D1810] leading-[1.12] mb-5 sm:mb-6"
-                style={{ fontFamily: brandFont }}
-              >
-                Where{' '}
-                <span style={{ fontFamily: brandFontDevanagari, color: brandMaroon }}>वाणी</span>{' '}
-                <span style={{ WebkitTextFillColor: 'transparent', background: accentTextGradient, WebkitBackgroundClip: 'text', backgroundClip: 'text' }}>
-                  Hearts
-                </span>
-                <br />
-                <span className="inline-flex items-baseline gap-3">
-                  Connect
-                </span>
-              </h1>
-
-              <p className="text-[#6B5344] text-base sm:text-lg leading-relaxed mb-7 max-w-lg">
-                Find your perfect life partner within the Wani community — smart matching, verified profiles, and an experience as refined as the traditions you hold dear.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-3 mb-8">
-                <div className="relative inline-flex">
-                  <div className="absolute -inset-px rounded-2xl opacity-55" style={{ background: `linear-gradient(135deg, ${brandGold}, transparent)` }} />
-                  <button
-                    type="button"
-                    onClick={() => navigate('/signup')}
-                    className="relative inline-flex items-center justify-center gap-2 text-white font-semibold px-7 py-3.5 rounded-2xl hover:opacity-90 transition-opacity"
-                    style={{ background: primaryBtnGradient, boxShadow: primaryBtnShadow, fontFamily: brandFont }}
-                  >
-                    Find Your Match
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => navigate('/login')}
-                  className="inline-flex items-center justify-center gap-2 bg-white/90 border font-semibold px-7 py-3.5 rounded-2xl hover:border-[#6B1428]/35 transition-colors shadow-sm"
-                  style={{ borderColor: `${brandGold}50`, color: '#2D1810', fontFamily: brandFont }}
-                >
-                  Sign In
-                </button>
-                <a
-                  href="#success-stories"
-                  className="inline-flex sm:hidden items-center justify-center gap-1.5 text-sm font-medium py-3"
-                  style={{ color: brandMaroon, fontFamily: brandFont }}
-                >
-                  Success Stories <ArrowRight className="w-3.5 h-3.5" />
-                </a>
-              </div>
-
-              <div
-                className="mb-8 max-w-md grid grid-cols-3 rounded-2xl overflow-hidden border border-white/15"
-                style={{ background: primaryBtnGradient, boxShadow: primaryBtnShadow }}
-              >
-                {heroHighlights.map((h, i) => (
-                  <div
-                    key={h.label}
-                    className={`px-3 py-3.5 text-center ${i > 0 ? 'border-l border-white/15' : ''}`}
-                  >
-                    <span
-                      className="text-lg sm:text-xl font-semibold text-white block leading-none"
-                      style={{ fontFamily: brandFont }}
-                    >
-                      {h.value}
-                    </span>
-                    <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.1em] text-white/70 mt-1 block">{h.label}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/80 border border-[#E8DDD4]/90 shadow-[0_6px_24px_rgba(107,20,40,0.06)] max-w-sm">
-                <div className="flex -space-x-2.5 shrink-0">
-                  {avatarColors.map((c, i) => (
-                    <div
-                      key={i}
-                      className="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center text-white text-[10px] font-bold shadow-sm"
-                      style={{ backgroundColor: c, fontFamily: brandFont }}
-                    >
-                      {avatarLetters[i]}
-                    </div>
-                  ))}
-                </div>
-                <div>
-                  <div className="flex gap-0.5 mb-0.5">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-3 h-3 fill-[#C4A052] text-[#C4A052]" />
-                    ))}
-                  </div>
-                  <p className="text-xs text-[#6B5344]">
-                    Trusted by <span className="font-semibold text-[#2D1810]" style={{ fontFamily: brandFont }}>50+</span> Wani families
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-
-            <HeroVisualStack />
-          </div>
-        </div>
-
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-8 hidden sm:block">
-          <BrandDivider />
-        </div>
-      </section>
-
-    
-
-      {/* Features */}
-      <section
-        id="features"
-        className="relative py-20 sm:py-28 overflow-hidden"
-        style={{ background: sectionBgMaroon }}
-      >
-        <div className="absolute inset-0 opacity-[0.04] pointer-events-none" style={{ backgroundImage: 'linear-gradient(rgba(196,160,82,1) 1px,transparent 1px),linear-gradient(90deg,rgba(196,160,82,1) 1px,transparent 1px)', backgroundSize: '48px 48px' }} />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[280px] pointer-events-none opacity-30" style={{ background: `radial-gradient(ellipse, ${brandGold}25 0%, transparent 70%)` }} />
-
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 relative">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-8 lg:gap-12 mb-10 sm:mb-12">
-            <div
-              className="flex flex-row gap-3 justify-center sm:justify-start shrink-0 pointer-events-none"
-              aria-hidden="true"
-            >
-              {featureStats.map((stat, i) => (
-                <SuccessStatBadge
-                  key={stat.label}
-                  stat={stat}
-                  entranceDelay={0.25 + i * 0.15}
-                  floatDelay={0.5 + i * 0.25}
-                  index={i}
-                />
-              ))}
-            </div>
-
-            <div className="text-center sm:text-right flex-1 min-w-0 relative z-10">
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="inline-flex items-center gap-2 mb-5 sm:ml-auto"
-              >
-                <span className="h-px w-8 sm:w-12" style={{ background: `linear-gradient(90deg, transparent, ${brandGold})` }} />
-                <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: brandGoldLight }}>Why वाणी Connect</span>
-                <span className="h-px w-8 sm:w-12" style={{ background: `linear-gradient(90deg, ${brandGold}, transparent)` }} />
-              </motion.div>
-              <motion.h2
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.08 }}
-                className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-white mb-4 leading-tight"
-                style={{ fontFamily: brandFont }}
-              >
-                The platform the{' '}
-                <span style={{ fontFamily: brandFontDevanagari, color: brandGoldLight }}>वाणी</span>{' '}
-                community{' '}
-                <span style={{ WebkitTextFillColor: 'transparent', background: `linear-gradient(90deg, ${brandGoldLight}, ${brandGold})`, WebkitBackgroundClip: 'text', backgroundClip: 'text' }}>
-                  deserves
-                </span>
-              </motion.h2>
-              <motion.p
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.14 }}
-                className="text-white/55 max-w-xl mx-auto sm:ml-auto sm:mr-0 text-sm sm:text-base leading-relaxed"
-              >
-                Modern, private, and community-first — every detail refined for families who expect nothing less than excellence.
-              </motion.p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 lg:gap-6 relative z-10">
-            {platformFeatures.map((feature, i) => (
-              <FeatureLuxuryCard key={feature.title} feature={feature} index={i} />
-            ))}
-          </div>
-
+        <div className="relative mx-auto grid min-h-[100dvh] max-w-6xl items-center gap-10 px-4 pb-14 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:pb-20">
           <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="flex justify-center mt-14 sm:mt-16 max-w-xs mx-auto w-full"
-            aria-hidden="true"
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-xl"
           >
-            <BrandDivider />
-          </motion.div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section
-        id="how-it-works"
-        className="relative py-20 sm:py-28 overflow-hidden"
-        style={{ background: sectionBgLight }}
-      >
-        <div className="absolute top-0 right-0 w-[400px] h-[400px] rounded-full pointer-events-none opacity-30" style={{ background: `radial-gradient(circle, ${brandMaroon}10 0%, transparent 70%)`, transform: 'translate(30%,-40%)' }} />
-        <div className="absolute bottom-1/4 left-0 w-[320px] h-[320px] rounded-full pointer-events-none opacity-25" style={{ background: `radial-gradient(circle, ${brandGold}15 0%, transparent 70%)`, transform: 'translate(-40%,0)' }} />
-
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 relative">
-          <div className="text-center mb-12 sm:mb-16">
-            <motion.div initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="inline-flex items-center gap-2 mb-5">
-              <span className="h-px w-8 sm:w-12" style={{ background: `linear-gradient(90deg, transparent, ${brandGold})` }} />
-              <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: brandTaglineMid }}>How It Works</span>
-              <span className="h-px w-8 sm:w-12" style={{ background: `linear-gradient(90deg, ${brandGold}, transparent)` }} />
-            </motion.div>
-            <motion.h2
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.08 }}
-              className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-[#2D1810] mb-4 leading-tight"
-              style={{ fontFamily: brandFont }}
+            <p
+              className="mb-5 text-[clamp(2.75rem,8vw,4.25rem)] font-semibold leading-[1.05] tracking-tight text-white"
+              style={{ fontFamily: fontDisplay }}
             >
-              Find your match in{' '}
-              <span style={{ WebkitTextFillColor: 'transparent', background: accentTextGradient, WebkitBackgroundClip: 'text', backgroundClip: 'text' }}>
-                three steps
-              </span>
-            </motion.h2>
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.14 }}
-              className="text-[#6B5344] max-w-lg mx-auto text-sm sm:text-base leading-relaxed"
-            >
-              Getting started is easy, completely free, and designed for Wani families seeking meaningful connections.
-            </motion.p>
-          </div>
+              <span style={{ fontFamily: fontDevanagari }}>वाणी</span>
+              <span className="ml-[0.22em]" style={{ color: brandGoldLight }}>Connect</span>
+            </p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-12 sm:mb-14"
-          >
-            {['Free to register', 'Community-first', 'Verified profiles'].map((pill) => (
-              <span
-                key={pill}
-                className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-medium uppercase tracking-[0.12em] px-4 py-2 rounded-full border bg-white/80"
-                style={{ color: brandMaroon, borderColor: `${brandGold}45` }}
-              >
-                <Check className="w-3.5 h-3.5" style={{ color: brandGoldDark }} />
-                {pill}
-              </span>
-            ))}
+            <h1
+              className="mb-4 max-w-lg text-[1.35rem] font-medium leading-snug text-white/95 sm:text-[1.5rem]"
+              style={{ fontFamily: fontBody }}
+            >
+              {t('welcome.hero.headline')}
+            </h1>
+
+            <p className="max-w-md text-base leading-relaxed text-white/70 sm:text-lg">
+              {t('welcome.hero.subhead')}
+            </p>
           </motion.div>
 
-          <div className="relative">
-            <div
-              className="hidden lg:block absolute left-[18%] right-[18%] top-[5.5rem] h-px z-0 pointer-events-none"
-              style={{ background: `linear-gradient(90deg, transparent, ${brandGold}50 15%, ${brandGold}50 85%, transparent)` }}
-              aria-hidden="true"
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="flex justify-center lg:justify-end"
+          >
+            <InviteCard
+              launch={launch}
+              onGetStarted={() => navigate('/signup')}
             />
-            <div className="hidden lg:flex absolute left-[18%] right-[18%] top-[5.35rem] justify-between z-0 pointer-events-none" aria-hidden="true">
-              {[0, 1, 2].map((i) => (
-                <span key={i} className="w-2 h-2 rotate-45 border" style={{ borderColor: brandGold, backgroundColor: i === 1 ? brandGold : brandMaroonDeep }} />
-              ))}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 lg:gap-8 relative">
-              {howItWorksSteps.map((step, i) => (
-                <HowItWorksStepCard key={step.title} step={step} index={i} />
-              ))}
-            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      <ValuesMarquee />
+
+      {/* ── Why us — editorial, one idea at a time ── */}
+      <section id="why" className="relative scroll-mt-8 overflow-hidden" style={{ background: brandCream }}>
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-64 opacity-70"
+          style={{ background: `radial-gradient(ellipse 80% 80% at 50% 0%, ${brandGold}28, transparent 70%)` }}
+          aria-hidden
+        />
+        <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 0.65 }}
+            className="mx-auto mb-16 max-w-3xl text-center sm:mb-20"
+          >
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: brandMaroon }}>
+              {t('welcome.why.eyebrow')}
+            </p>
+            <h2
+              className="mb-5 text-[clamp(1.9rem,4.5vw,3.15rem)] font-semibold leading-[1.12] tracking-tight"
+              style={{ fontFamily: fontDisplay, color: brandMaroonDark }}
+            >
+              {t('welcome.why.title')}
+            </h2>
+            <p className="mx-auto max-w-xl text-base leading-relaxed sm:text-lg" style={{ color: brandBody }}>
+              {t('welcome.why.body')}
+            </p>
+          </motion.div>
+
+          <div className="space-y-6 sm:space-y-8">
+            {PILLARS.map((pillar, index) => {
+              const reverse = index % 2 === 1;
+              return (
+                <motion.div
+                  key={pillar.key}
+                  initial={{ opacity: 0, y: 32 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.35 }}
+                  transition={{ duration: 0.55, delay: 0.05 }}
+                  className={`grid items-center gap-6 rounded-[1.75rem] px-6 py-7 sm:gap-10 sm:px-10 sm:py-10 lg:grid-cols-2 ${
+                    reverse ? 'lg:[&>*:first-child]:order-2' : ''
+                  }`}
+                  style={{
+                    background: index % 2 === 0
+                      ? `linear-gradient(135deg, #fff 0%, ${brandRose}55 100%)`
+                      : `linear-gradient(135deg, ${brandRose}40 0%, #fff 100%)`,
+                    border: '1px solid rgba(107,20,40,0.06)',
+                  }}
+                >
+                  <div>
+                    <p className="mb-3 text-[0.7rem] font-semibold uppercase tracking-[0.18em]" style={{ color: brandGold }}>
+                      {t(`welcome.pillars.${pillar.key}.accent`)}
+                    </p>
+                    <h3
+                      className="mb-3 text-2xl font-semibold sm:text-3xl"
+                      style={{ fontFamily: fontDisplay, color: brandMaroonDark }}
+                    >
+                      {t(`welcome.pillars.${pillar.key}.title`)}
+                    </h3>
+                    <p className="max-w-md text-[1.08rem] leading-relaxed" style={{ color: brandBody }}>
+                      {t(`welcome.pillars.${pillar.key}.body`)}
+                    </p>
+                  </div>
+                  <div className="flex justify-center lg:justify-end">
+                    <div
+                      className="flex h-28 w-28 items-center justify-center rounded-[2rem] sm:h-32 sm:w-32"
+                      style={{
+                        background: `linear-gradient(145deg, ${brandMaroonDeep}, ${brandMaroonLight})`,
+                        boxShadow: '0 20px 40px rgba(61,15,26,0.22)',
+                      }}
+                    >
+                      <pillar.icon className="h-10 w-10 text-white sm:h-12 sm:w-12" strokeWidth={1.75} />
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
           </div>
 
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.6 }}
+            className="mt-16 overflow-hidden rounded-[1.75rem] sm:mt-20"
+            style={{ background: `linear-gradient(125deg, ${brandMaroonDeep} 0%, ${brandMaroon} 55%, #7A2A3C 100%)` }}
+          >
+            <div className="grid md:grid-cols-2">
+              <div className="border-b border-white/10 p-7 sm:p-10 md:border-b-0 md:border-r">
+                <p className="mb-6 text-xs font-semibold uppercase tracking-[0.16em] text-white/40">
+                  {t('welcome.contrast.elsewhere')}
+                </p>
+                <ul className="space-y-4">
+                  {CONTRAST_KEYS.map((key) => (
+                    <li key={key} className="flex items-start gap-3 text-white/50">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-white/25" aria-hidden />
+                      <span className="text-[1.05rem] line-through decoration-white/20">
+                        {t(`welcome.contrast.${key}.bad`)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="p-7 sm:p-10">
+                <p className="mb-6 text-xs font-semibold uppercase tracking-[0.16em]" style={{ color: brandGoldLight }}>
+                  {t('welcome.contrast.onBrand')}
+                </p>
+                <ul className="space-y-4">
+                  {CONTRAST_KEYS.map((key) => (
+                    <li key={key} className="flex items-start gap-3 text-white">
+                      <Check className="mt-0.5 h-5 w-5 shrink-0" style={{ color: brandGoldLight }} strokeWidth={2.5} />
+                      <span className="text-[1.05rem] font-medium">
+                        {t(`welcome.contrast.${key}.good`)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── Families — dark ── */}
+      <section
+        id="families"
+        className="relative scroll-mt-8 overflow-hidden"
+        style={{
+          background: `
+            radial-gradient(ellipse 50% 40% at 20% 10%, rgba(196,160,82,0.18) 0%, transparent 55%),
+            radial-gradient(ellipse 45% 35% at 90% 80%, rgba(139,37,64,0.35) 0%, transparent 50%),
+            ${brandMaroonDeep}
+          `,
+        }}
+      >
+        <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-2 lg:gap-16">
+          <motion.div
+            initial={{ opacity: 0, x: -28 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.65 }}
+          >
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: brandGoldLight }}>
+              {t('welcome.families.eyebrow')}
+            </p>
+            <h2
+              className="mb-5 text-[clamp(1.9rem,4.2vw,3rem)] font-semibold leading-[1.12] tracking-tight text-white"
+              style={{ fontFamily: fontDisplay }}
+            >
+              {t('welcome.families.title')}
+              <span className="block" style={{ color: brandGoldLight }}>{t('welcome.families.titleAccent')}</span>
+            </h2>
+            <p className="mb-10 max-w-lg text-[1.08rem] leading-relaxed text-white/70 sm:text-lg">
+              {t('welcome.families.body')}
+            </p>
+            <div className="space-y-5">
+              {familyHighlights.map((item, i) => (
+                <motion.div
+                  key={item.titleKey}
+                  initial={{ opacity: 0, x: -14 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.08 + i * 0.1 }}
+                  className="flex gap-4 border-l-2 pl-4"
+                  style={{ borderColor: 'rgba(232,213,163,0.35)' }}
+                >
+                  <div>
+                    <p className="text-lg font-semibold text-white" style={{ fontFamily: fontDisplay }}>
+                      {t(`welcome.families.${item.titleKey}`)}
+                    </p>
+                    <p className="text-[1.02rem] text-white/65">{t(`welcome.families.${item.bodyKey}`)}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mt-14 sm:mt-16"
+            transition={{ duration: 0.7 }}
+            className="relative"
           >
-            <div className="inline-block relative">
-              <div className="absolute -inset-px rounded-2xl opacity-60" style={{ background: `linear-gradient(90deg, transparent, ${brandGold}, transparent)` }} />
-              <button
-                type="button"
-                onClick={() => navigate('/signup')}
-                className="relative inline-flex items-center gap-2 font-semibold px-8 sm:px-10 py-3.5 sm:py-4 rounded-2xl hover:opacity-90 transition-opacity text-sm sm:text-base"
+            <motion.div
+              animate={{ y: [0, -10, 0] }}
+              transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+              className="absolute -inset-6 rounded-[2.5rem] opacity-50 blur-3xl"
+              style={{ background: `radial-gradient(circle at 40% 40%, ${brandGold}66, transparent 65%)` }}
+              aria-hidden
+            />
+            <FamilyAccessCard />
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── How it works — light ── */}
+      <section
+        id="how"
+        className="relative scroll-mt-8 overflow-hidden"
+        style={{ background: `linear-gradient(180deg, ${brandCream} 0%, #FFF8F5 100%)` }}
+      >
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-56 opacity-60"
+          style={{ background: `radial-gradient(ellipse 70% 80% at 50% 0%, ${brandGold}22, transparent 70%)` }}
+          aria-hidden
+        />
+        <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mb-16 max-w-2xl sm:mb-20"
+          >
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: brandMaroon }}>
+              {t('welcome.how.eyebrow')}
+            </p>
+            <h2
+              className="text-[clamp(1.9rem,4.2vw,3rem)] font-semibold leading-[1.12]"
+              style={{ fontFamily: fontDisplay, color: brandMaroonDark }}
+            >
+              {t('welcome.how.title')}
+              <span className="mt-1 block" style={{ color: brandMuted }}>{t('welcome.how.titleAccent')}</span>
+            </h2>
+          </motion.div>
+
+          <div className="space-y-6 md:space-y-0 md:grid md:grid-cols-3 md:gap-5">
+            {STEPS.map((item, index) => (
+              <motion.div
+                key={item.step}
+                initial={{ opacity: 0, y: 36 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.55, delay: index * 0.12 }}
+                className="relative overflow-hidden rounded-[1.5rem] border border-[#E8DDD4] bg-white p-7 sm:p-8"
+                style={{ boxShadow: '0 12px 36px rgba(107,20,40,0.06)' }}
+              >
+                <p
+                  className="mb-6 text-5xl font-semibold leading-none tracking-tight sm:text-6xl"
+                  style={{ fontFamily: fontDisplay, color: `${brandMaroon}22` }}
+                >
+                  {item.step}
+                </p>
+                <div
+                  className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl"
+                  style={{ background: `${brandMaroon}12`, color: brandMaroon }}
+                >
+                  <item.icon className="h-5 w-5" />
+                </div>
+                <h3
+                  className="mb-3 text-xl font-semibold sm:text-2xl"
+                  style={{ fontFamily: fontDisplay, color: brandMaroonDark }}
+                >
+                  {t(`welcome.how.${item.key}Title`)}
+                </h3>
+                <p className="text-base leading-relaxed" style={{ color: brandBody }}>
+                  {t(`welcome.how.${item.key}Body`)}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Privacy moment — dark ── */}
+      <section
+        className="relative scroll-mt-8 overflow-hidden"
+        style={{
+          background: `
+            radial-gradient(ellipse 50% 40% at 80% 20%, rgba(196,160,82,0.16) 0%, transparent 55%),
+            ${brandMaroonDeep}
+          `,
+        }}
+      >
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.65 }}
+            className="mx-auto mb-14 max-w-2xl text-center"
+          >
+            <Lock className="mx-auto mb-5 h-8 w-8" style={{ color: brandGoldLight }} />
+            <h2
+              className="mb-4 text-[clamp(1.85rem,4vw,2.85rem)] font-semibold leading-[1.15] text-white"
+              style={{ fontFamily: fontDisplay }}
+            >
+              {t('welcome.privacy.title')}
+            </h2>
+            <p className="text-base leading-relaxed text-white/70 sm:text-lg">
+              {t('welcome.privacy.body')}
+            </p>
+          </motion.div>
+          <MutualInterestFlow onDark />
+        </div>
+      </section>
+
+      {/* ── Trust ── */}
+      <section id="trust" className="relative scroll-mt-8 overflow-hidden" style={{ background: '#FFFCF8' }}>
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mb-14 max-w-2xl sm:mb-16"
+          >
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: brandMaroon }}>
+              {t('welcome.trust.eyebrow')}
+            </p>
+            <h2
+              className="mb-5 text-[clamp(1.9rem,4.2vw,3rem)] font-semibold leading-[1.12]"
+              style={{ fontFamily: fontDisplay, color: brandMaroonDark }}
+            >
+              {t('welcome.trust.title')}
+            </h2>
+            <p className="text-[1.08rem] leading-relaxed sm:text-lg" style={{ color: brandBody }}>
+              {t('welcome.trust.body')}
+            </p>
+          </motion.div>
+
+          <div className="grid gap-5 sm:grid-cols-2">
+            {TRUST_POINTS.map((point, index) => (
+              <motion.div
+                key={point.titleKey}
+                initial={{ opacity: 0, y: 26 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: index * 0.08 }}
+                className="group relative overflow-hidden rounded-[1.5rem] p-6 sm:p-8"
                 style={{
-                  background: `linear-gradient(135deg, ${brandGoldLight}, ${brandGold})`,
-                  color: brandMaroonDeep,
-                  boxShadow: '0 8px 32px rgba(196,160,82,0.4)',
-                  fontFamily: brandFont,
+                  background: index % 2 === 0
+                    ? `linear-gradient(160deg, ${brandMaroonDeep}, ${brandMaroon})`
+                    : `linear-gradient(160deg, #fff, ${brandRose})`,
+                  border: index % 2 === 0 ? 'none' : '1px solid rgba(107,20,40,0.08)',
                 }}
               >
-                Create Free Profile
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-           
-          </motion.div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section id="faq" className="relative py-20 sm:py-28 overflow-hidden" style={{ background: sectionBgMaroon }}>
-        <div className="absolute inset-0 opacity-[0.04] pointer-events-none" style={{ backgroundImage: 'linear-gradient(rgba(196,160,82,1) 1px,transparent 1px),linear-gradient(90deg,rgba(196,160,82,1) 1px,transparent 1px)', backgroundSize: '48px 48px' }} />
-        <div className="absolute top-1/2 right-0 w-[360px] h-[360px] rounded-full pointer-events-none opacity-20" style={{ background: `radial-gradient(circle, ${brandGold}22 0%, transparent 70%)`, transform: 'translate(40%,-50%)' }} />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 relative">
-          <div className="text-center mb-12 sm:mb-16 lg:mb-14">
-            <motion.div initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="inline-flex items-center gap-2 mb-5">
-              <span className="h-px w-8 sm:w-12" style={{ background: `linear-gradient(90deg, transparent, ${brandGold})` }} />
-              <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: brandGoldLight }}>FAQ</span>
-              <span className="h-px w-8 sm:w-12" style={{ background: `linear-gradient(90deg, ${brandGold}, transparent)` }} />
-            </motion.div>
-            <motion.h2
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.08 }}
-              className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-white mb-4 leading-tight"
-              style={{ fontFamily: brandFont }}
-            >
-              Questions answered with{' '}
-              <span style={{ WebkitTextFillColor: 'transparent', background: `linear-gradient(90deg, ${brandGoldLight}, ${brandGold})`, WebkitBackgroundClip: 'text', backgroundClip: 'text' }}>
-                care & clarity
-              </span>
-            </motion.h2>
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.14 }}
-              className="text-white/55 max-w-lg mx-auto text-sm sm:text-base"
-            >
-              Everything you need to know before beginning your search for a life partner.
-            </motion.p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(400px,400px)_1fr] gap-8 lg:gap-10 items-start">
-            <FaqSidebarPanel />
-            <div className="flex flex-col gap-3 sm:gap-4">
-              {faqs.map((faq, i) => (
-                <FaqAccordionItem
-                  key={faq.q}
-                  faq={faq}
-                  index={i}
-                  isOpen={openFaq === i}
-                  onToggle={() => setOpenFaq(openFaq === i ? null : i)}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Success Stories */}
-      <section id="success-stories" className="relative py-20 sm:py-28 overflow-hidden" style={{ background: `linear-gradient(180deg, ${brandCream} 0%, #FFFCF8 40%, ${brandCreamDark} 100%)` }}>
-        <div className="absolute top-0 left-0 w-[420px] h-[420px] rounded-full pointer-events-none opacity-40" style={{ background: `radial-gradient(circle, ${brandGold}25 0%, transparent 70%)`, transform: 'translate(-40%,-40%)' }} />
-        <div className="absolute bottom-0 right-0 w-[380px] h-[380px] rounded-full pointer-events-none opacity-30" style={{ background: `radial-gradient(circle, ${brandMaroon}15 0%, transparent 70%)`, transform: 'translate(35%,35%)' }} />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 relative">
-          <div className="relative lg:min-h-[11rem] mb-8 sm:mb-10">
-            <div className="text-center lg:text-left lg:max-w-2xl relative z-10 mx-auto lg:mx-0">
-              <motion.div initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="inline-flex items-center gap-2 mb-5">
-                <span className="h-px w-8 sm:w-12" style={{ background: `linear-gradient(90deg, transparent, ${brandGold})` }} />
-                <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: brandTaglineMid }}>Success Stories</span>
-                <span className="h-px w-8 sm:w-12" style={{ background: `linear-gradient(90deg, ${brandGold}, transparent)` }} />
+                <div
+                  className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl"
+                  style={{
+                    background: index % 2 === 0 ? 'rgba(255,255,255,0.12)' : `${brandMaroon}12`,
+                    color: index % 2 === 0 ? brandGoldLight : brandMaroon,
+                  }}
+                >
+                  <point.icon className="h-5 w-5" />
+                </div>
+                <h3
+                  className="mb-2 text-xl font-semibold"
+                  style={{ fontFamily: fontDisplay, color: index % 2 === 0 ? '#fff' : brandMaroonDark }}
+                >
+                  {t(`welcome.trust.${point.titleKey}`)}
+                </h3>
+                <p
+                  className="text-[1.05rem] leading-relaxed"
+                  style={{ color: index % 2 === 0 ? 'rgba(255,255,255,0.7)' : brandBody }}
+                >
+                  {t(`welcome.trust.${point.bodyKey}`)}
+                </p>
               </motion.div>
-              <motion.h2
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.08 }}
-                className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-[#2D1810] mb-4 leading-tight"
-                style={{ fontFamily: brandFont }}
-              >
-                Where traditions bloom into{' '}
-                <span style={{ WebkitTextFillColor: 'transparent', background: accentTextGradient, WebkitBackgroundClip: 'text', backgroundClip: 'text' }}>
-                  lifelong love
-                </span>
-              </motion.h2>
-              <motion.p
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.14 }}
-                className="text-[#6B5344] max-w-xl mx-auto lg:mx-0 text-sm sm:text-base leading-relaxed"
-              >
-                Celebrating Wani families who found their perfect match — real stories, real weddings, real happiness.
-              </motion.p>
-            </div>
-
-            <div
-              className="flex flex-row items-stretch justify-center lg:justify-end gap-3 sm:gap-4 mt-7 lg:mt-0 lg:absolute lg:right-0 xl:right-4 lg:top-1/2 lg:-translate-y-1/2 z-20 pointer-events-none"
-              aria-hidden="true"
-            >
-              <SuccessStatBadge stat={successStats[0]} entranceDelay={0.35} floatDelay={0.6} index={0} />
-              <SuccessStatBadge stat={successStats[1]} entranceDelay={0.65} floatDelay={0.9} index={1} />
-            </div>
-          </div>
-
-          <div className="relative lg:pt-2 lg:pb-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-end relative z-10">
-              {successStories.map((story, i) => (
-                <SuccessStoryCard key={story.names} story={story} index={i} />
-              ))}
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      {/* <section className="py-16 sm:py-24 relative overflow-hidden" style={{ background: ctaBgGradient }}>
-        <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 20% 80%, rgba(232,213,163,0.5) 0%, transparent 40%), radial-gradient(circle at 80% 20%, rgba(255,255,255,0.3) 0%, transparent 40%)' }} />
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center relative">
-          <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-            <div className="inline-flex rounded-2xl bg-white/95 items-center justify-center mx-auto mb-6 shadow-lg p-2.5 sm:p-3">
-              <img
-                src={brandLogoMark}
-                alt=""
-                role="presentation"
-                className="h-14 w-14 sm:h-16 sm:w-16 md:h-[4.5rem] md:w-[4.5rem] object-contain"
-                decoding="async"
-              />
-            </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-4">Ready to find your perfect match?</h2>
-            <p className="text-white/80 text-base sm:text-lg mb-10 max-w-xl mx-auto">Join thousands of Wani families who have found their life partners on Wani Connect.</p>
-            <div className="flex flex-col sm:flex-row justify-center gap-4 mb-8">
-              <button onClick={() => navigate('/signup')} className="inline-flex items-center justify-center gap-2 bg-white font-semibold px-8 py-3.5 rounded-xl hover:bg-white/90 transition-opacity" style={{ color: brandMaroon }}>
-                Create Free Profile <ArrowRight className="w-4 h-4" />
-              </button>
-              <button onClick={() => navigate('/login')} className="inline-flex items-center justify-center gap-2 border border-white/40 text-white font-semibold px-8 py-3.5 rounded-xl hover:bg-white/10 transition-colors">
-                Sign In
-              </button>
-            </div>
-            <div className="flex justify-center flex-wrap gap-6">
-              {['Best Matches', 'Verified Profiles', '100% Privacy'].map((item) => (
-                <span key={item} className="flex items-center gap-1.5 text-white/80 text-sm">
-                  <Check className="w-3.5 h-3.5 text-white" />{item}
-                </span>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </section> */}
-
-      {/* Footer */}
-      <footer id="about" style={{ backgroundColor: brandMaroonDeep }} className="text-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-16">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-14">
+      {/* ── Footer / About ── */}
+      <footer id="about" className="scroll-mt-8 text-white" style={{ backgroundColor: brandMaroonDeep }}>
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+          <div className="mb-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             <div className="sm:col-span-2">
-              <div className="flex items-center gap-2.5 mb-4">
+              <div className="mb-4 flex items-center gap-2.5">
                 <BrandFavicon className="h-9 w-9" />
-                <span className="font-bold text-white text-lg">वाणी Connect</span>
+                <BrandWordmark light size="sm" />
               </div>
-              <p className="text-[#9CA3AF] text-sm leading-relaxed mb-6 max-w-xs">Wani Connect is an exclusive Wani matrimonial platform with thousands of verified Wani profiles. Founded with a simple objective — to help people find happiness.</p>
-              <p className="text-xs text-[#6B7280] uppercase tracking-widest mb-3">Download the App</p>
-              <div className="flex gap-3">
-                <button className="flex items-center gap-2 bg-white/10 hover:bg-white/20 transition-colors px-4 py-2.5 rounded-xl text-sm text-white">
-                  <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.4c1.28.06 2.19.72 3.06.73.95-.01 1.98-.76 3.24-.72 1.38.06 2.41.62 3.03 1.63-2.77 1.68-2.32 5.67.53 6.79-.52 1.36-1.11 2.64-1.86 4.45zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" /></svg>
-                  App Store
-                </button>
-                <button className="flex items-center gap-2 bg-white/10 hover:bg-white/20 transition-colors px-4 py-2.5 rounded-xl text-sm text-white">
-                  <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.76c.38.21.8.22 1.22 0l10.76-6.22-2.32-2.32-9.66 8.54zm14.36-8.3L4.4.24C4 .02 3.58.03 3.2.24L14.9 12l2.64 3.46zm2.9-4.33L18.14 9.7 15.74 12l2.4 2.3 2.32-1.33c.66-.38.66-1.15-.02-1.54zM4.4 23.76C4 24 3.58 23.97 3.2 23.76L14.9 12 4.4.24c.38-.21.8-.22 1.22 0l10.76 6.22L13.56 9z" /></svg>
-                  Google Play
-                </button>
-              </div>
+              <p className="mb-4 max-w-sm text-sm leading-relaxed text-white/65">
+                {t('welcome.footer.tagline')}
+              </p>
+              <p className="text-xs uppercase tracking-[0.16em] text-white/40">{t('welcome.footer.motto')}</p>
             </div>
+
             <div>
-              <p className="text-xs text-[#6B7280] uppercase tracking-widest mb-5">Company</p>
-              <div className="flex flex-col gap-3.5">
-                {[{label:'About Us',href:'#about'},{label:'Features',href:'#features'},{label:'How It Works',href:'#how-it-works'},{label:'Pricing',href:'#'}].map((l) => (
-                  <a key={l.label} href={l.href} className="text-sm text-[#9CA3AF] hover:text-white transition-colors">{l.label}</a>
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-white/45">{t('welcome.footer.explore')}</p>
+              <div className="flex flex-col gap-3">
+                {NAV_LINKS.map((l) => (
+                  <a key={l.href} href={l.href} className="text-sm text-white/70 transition-colors hover:text-white">
+                    {t(`welcome.nav.${l.key}`)}
+                  </a>
                 ))}
               </div>
             </div>
+
             <div>
-              <p className="text-xs text-[#6B7280] uppercase tracking-widest mb-5">Support</p>
-              <div className="flex flex-col gap-3.5">
-                {[{label:'Help Center',href:'#'},{label:'Feedback',href:'#'},{label:'Privacy Policy',href:'/privacy'},{label:'Consumer Terms',href:'/terms'},{label:'Usage Policy',href:'/usage'}].map((l) => (
-                  <a key={l.label} href={l.href} className="text-sm text-[#9CA3AF] hover:text-white transition-colors">{l.label}</a>
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-white/45">{t('welcome.footer.legal')}</p>
+              <div className="flex flex-col gap-3">
+                {[
+                  { labelKey: 'privacyPolicy', href: '/privacy' },
+                  { labelKey: 'consumerTerms', href: '/terms' },
+                  { labelKey: 'usagePolicy', href: '/usage' },
+                ].map((l) => (
+                  <a key={l.href} href={l.href} className="text-sm text-white/70 transition-colors hover:text-white">
+                    {t(`welcome.footer.${l.labelKey}`)}
+                  </a>
                 ))}
               </div>
             </div>
           </div>
-          <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-5">
-            <div>
-              <p className="text-xs text-[#6B7280] text-center md:text-left">This website is strictly for matrimonial purpose only and not a dating website.</p>
-              <p className="text-xs text-[#6B7280] mt-1 text-center md:text-left">Copyright © 2026 Wani Connect. All rights reserved.</p>
+
+          <div className="flex flex-col items-center justify-between gap-5 border-t border-white/10 pt-8 md:flex-row">
+            <div className="text-center md:text-left">
+              <p className="text-xs text-white/45">
+                {t('welcome.footer.matrimonialOnly')}
+              </p>
+              <p className="mt-1 text-xs text-white/45">{t('welcome.footer.copyright')}</p>
+              <p className="mt-2 text-xs text-white/45">
+                {t('welcome.footer.logoCredit')}{' '}
+                <a
+                  href="https://logo.dev"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-white/70 underline underline-offset-2 transition-colors hover:text-white"
+                >
+                  {t('welcome.footer.logoDev')}
+                </a>
+              </p>
             </div>
             <div className="flex items-center gap-3">
-              {[{icon:Instagram,label:'Instagram'},{icon:Twitter,label:'Twitter'},{icon:Facebook,label:'Facebook'},{icon:Youtube,label:'YouTube'}].map(({icon:Icon,label}) => (
-                <a key={label} href="#" aria-label={label} className="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center transition-colors hover:bg-[#C4A052]">
-                  <Icon className="w-4 h-4 text-white" />
+              {[
+                { icon: Instagram, label: 'Instagram' },
+                { icon: Twitter, label: 'Twitter' },
+                { icon: Facebook, label: 'Facebook' },
+                { icon: Youtube, label: 'YouTube' },
+              ].map(({ icon: Icon, label }) => (
+                <a
+                  key={label}
+                  href="#"
+                  aria-label={label}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 transition-colors hover:bg-[#C4A052]"
+                >
+                  <Icon className="h-4 w-4 text-white" />
                 </a>
               ))}
             </div>
           </div>
         </div>
       </footer>
-
     </div>
   );
 }

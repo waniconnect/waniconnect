@@ -83,6 +83,8 @@ export const ModelName = {
   ChatAbuseSignal: 'ChatAbuseSignal',
   AdminAuditLog: 'AdminAuditLog',
   ProfileReport: 'ProfileReport',
+  BugReport: 'BugReport',
+  BugReportAttachment: 'BugReportAttachment',
   ProfileBlock: 'ProfileBlock',
   KundaliProfileData: 'KundaliProfileData',
   KundaliMatch: 'KundaliMatch',
@@ -839,6 +841,41 @@ export const ProfileReportScalarFieldEnum = {
 } as const
 
 export type ProfileReportScalarFieldEnum = (typeof ProfileReportScalarFieldEnum)[keyof typeof ProfileReportScalarFieldEnum]
+
+
+export const BugReportScalarFieldEnum = {
+  id: 'id',
+  reporterUserId: 'reporterUserId',
+  reporterEmail: 'reporterEmail',
+  category: 'category',
+  pageArea: 'pageArea',
+  description: 'description',
+  appPath: 'appPath',
+  userAgent: 'userAgent',
+  status: 'status',
+  assignedToUserId: 'assignedToUserId',
+  adminNotes: 'adminNotes',
+  resolvedAt: 'resolvedAt',
+  resolvedByUserId: 'resolvedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BugReportScalarFieldEnum = (typeof BugReportScalarFieldEnum)[keyof typeof BugReportScalarFieldEnum]
+
+
+export const BugReportAttachmentScalarFieldEnum = {
+  id: 'id',
+  bugReportId: 'bugReportId',
+  storageKey: 'storageKey',
+  url: 'url',
+  contentType: 'contentType',
+  fileSizeBytes: 'fileSizeBytes',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt'
+} as const
+
+export type BugReportAttachmentScalarFieldEnum = (typeof BugReportAttachmentScalarFieldEnum)[keyof typeof BugReportAttachmentScalarFieldEnum]
 
 
 export const ProfileBlockScalarFieldEnum = {

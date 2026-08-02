@@ -462,7 +462,7 @@ export function InviteAcceptScreen() {
     if (loading) return 'Checking your invitation.';
     if (success) {
       return isCreatorInvite
-        ? 'Your password is set. Sign in with this email to help manage the shared profile.'
+        ? 'Your password is set. Sign in with the email saved for this invite to help manage the shared profile.'
         : 'Your password is set. Sign in next — Home will guide you if profile essentials or a photo are still needed for matching.';
     }
     if (!inviteValid) {
@@ -514,8 +514,8 @@ export function InviteAcceptScreen() {
   const footnote = (() => {
     if (success) {
       return isCreatorInvite
-        ? 'You can sign in with the email that received this invite.'
-        : 'You can sign in with the email that received this invite.';
+        ? 'You can sign in with the email saved on this invite.'
+        : 'You can sign in with WhatsApp or the email linked to this invite.';
     }
     if (!inviteValid) return 'Need help? Ask them to resend, or contact support.';
     if (maskedPhone) return `Code sent to ${maskedPhone}`;
@@ -712,7 +712,7 @@ export function InviteAcceptScreen() {
             <p className="text-[15px] font-semibold text-[#166534]">You’re all set</p>
             <p className="mt-1 text-[14px] text-[#166534] leading-relaxed">
               {isCreatorInvite
-                ? 'Sign in with your invite email to help manage the shared profile.'
+                ? 'Sign in with the email saved on this invite to help manage the shared profile.'
                 : 'Sign in with your invite email. Finish any matching essentials (including a photo) from Home when you’re ready.'}
             </p>
           </div>

@@ -20,6 +20,7 @@ import {
   Archive,
   Star,
   Mail,
+  AlertTriangle,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
@@ -46,6 +47,7 @@ import {
   deleteChatMessageForEveryone,
   deleteChatMessageForMe,
   getChatConversations,
+  getChatIdentityAccess,
   getChatMessages,
   hideChatConversation,
   markConversationRead,
@@ -62,11 +64,30 @@ import { acquireAppSocket, releaseAppSocket } from '../../config/socket';
 import { MessageBubble } from './MessageBubble';
 import { MessageActionSheet } from './MessageActionSheet';
 import { MessageComposer } from './MessageComposer';
+import { ChatTrustNudge } from './ChatTrustNudge';
 import { useMobileChatViewport } from './useKeyboardOpen';
 import { readMessageCache, persistMessageCache, readConversationCache, persistConversationCache } from './chatMessageCache';
 import { getApiErrorMessage, handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 
 const SOCKET_HOLDER_ID = 'chat-screen';
+const CHAT_NUDGE_DISMISS_KEY = 'wani.chatTrustNudgeDismissed';
+
+function readDismissedNudges(userId) {
+  try {
+    const raw = localStorage.getItem(`${CHAT_NUDGE_DISMISS_KEY}.${userId || 'anon'}`);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeDismissedNudges(userId, value) {
+  try {
+    localStorage.setItem(`${CHAT_NUDGE_DISMISS_KEY}.${userId || 'anon'}`, JSON.stringify(value));
+  } catch {
+    /* ignore */
+  }
+}
 
 const BRAND_MAROON = '#6B1428';
 const BRAND_MAROON_LIGHT = '#8B2540';
@@ -160,6 +181,8 @@ export function ChatScreen() {
   const [chatRestricted, setChatRestricted] = useState(false);
   const [chatBlocked, setChatBlocked] = useState(false);
   const [error, setError] = useState('');
+  const [identityAccess, setIdentityAccess] = useState(null);
+  const [dismissedNudges, setDismissedNudges] = useState(() => readDismissedNudges(user?.id));
   const [searchConvo, setSearchConvo] = useState('');
   const [showChat, setShowChat] = useState(() => Boolean(id));
   const [listFilter, setListFilter] = useState('all');
@@ -209,6 +232,75 @@ export function ChatScreen() {
     setIsMobileShell(mql.matches);
     return () => mql.removeEventListener('change', onChange);
   }, []);
+
+  useEffect(() => {
+    setDismissedNudges(readDismissedNudges(user?.id));
+  }, [user?.id]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const access = await getChatIdentityAccess();
+        if (!cancelled) setIdentityAccess(access);
+      } catch {
+        if (!cancelled) setIdentityAccess(null);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [token, user?.id]);
+
+  const trustNudge = useMemo(() => {
+    if (!identityAccess) return null;
+
+    const contactMessage = identityAccess.contactMessage;
+    // Prefer identity reminders once soft phase starts; otherwise soft contact nudge.
+    const reminder = identityAccess.identityReminder;
+    if (reminder && !identityAccess.identityUnlocked) {
+      const phaseKey = `identity_${reminder.level}`;
+      if (reminder.level === 'blocked' || !dismissedNudges[phaseKey]) {
+        return {
+          key: phaseKey,
+          tone: reminder.level,
+          dismissible: reminder.level !== 'blocked',
+          title: reminder.title,
+          body: reminder.body,
+          ctaLabel: reminder.cta || 'Become a Trusted Member',
+          route: '/profile/verification',
+          benefits: reminder.level === 'blocked' || reminder.level === 'strong'
+            ? (identityAccess.benefits || [])
+            : (identityAccess.benefits || []).slice(0, 3),
+          privacyNote: identityAccess.privacyNote || '',
+        };
+      }
+    }
+
+    if (contactMessage && !dismissedNudges.contact) {
+      const emailOnly = /email/i.test(contactMessage) && !/phone/i.test(contactMessage);
+      const phoneOnly = /phone/i.test(contactMessage) && !/email/i.test(contactMessage);
+      return {
+        key: 'contact',
+        tone: 'soft',
+        dismissible: true,
+        title: emailOnly
+          ? 'Verify your email'
+          : phoneOnly
+            ? 'Verify your phone'
+            : 'Verify your email and phone',
+        body: 'Confirming your contact details helps families trust that conversations are genuine.',
+        ctaLabel: emailOnly ? 'Verify email' : phoneOnly ? 'Verify phone' : 'Verify now',
+        route: '/profile/me/edit',
+        benefits: [],
+        privacyNote: '',
+      };
+    }
+
+    return null;
+  }, [identityAccess, dismissedNudges]);
+
+  const identitySendBlocked = Boolean(
+    identityAccess && !identityAccess.canSendMessages,
+  );
 
   useEffect(() => {
     activeConversationIdRef.current = activeConversationId;
@@ -817,7 +909,17 @@ export function ChatScreen() {
   }
 
   async function onSend() {
-    if (!activeConversation || sending || chatRestricted || chatBlocked) return;
+    if (!activeConversation || sending || chatRestricted || chatBlocked || identitySendBlocked) {
+      if (identitySendBlocked) {
+        toast.error(
+          identityAccess?.identityReminder?.title
+            || identityAccess?.contactMessage
+            || 'Verify your identity to continue chatting',
+          { position: 'top-center' },
+        );
+      }
+      return;
+    }
     const text = messageText.trim();
     if (!text) return;
 
@@ -1259,7 +1361,7 @@ export function ChatScreen() {
   const hasMessages = messages.length > 0;
   const threadFetched = loadedConversationIds.has(activeConversationId);
   const threadMessagesLoading = Boolean(activeConversationId) && !hasMessages && !threadFetched;
-  const chatUnavailable = chatRestricted || chatBlocked;
+  const chatUnavailable = chatRestricted || chatBlocked || identitySendBlocked;
   const chatThreadRoute = Boolean(id) || isChatThreadRoute(location.pathname);
   const threadOpen = Boolean(showChat || chatThreadRoute);
   const mobileChatShell = isMobileShell;
@@ -1439,12 +1541,6 @@ export function ChatScreen() {
           </div>
         </header>
 
-        {error && (
-          <div className="mx-3 sm:mx-4 mt-3 rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] dark:bg-[#2a1d26] dark:border-[#7f1d1d] px-3 py-2.5 text-sm text-[#B91C1C] dark:text-[#FCA5A5]">
-            {error}
-          </div>
-        )}
-
         <div
           className="flex-1 flex min-h-0 h-full overflow-hidden relative"
           data-chat-shell
@@ -1540,6 +1636,29 @@ export function ChatScreen() {
                 </div>
               </div>
 
+              {error && !/verify|email|phone|identity|aadhaar|trusted member/i.test(error) ? (
+                <div className="px-4 pb-3">
+                  <div className="flex items-start gap-3 rounded-2xl border border-[#FCA5A5]/80 bg-[#FEF2F2] dark:bg-[#3A1520] dark:border-[#9F1239]/70 px-3.5 py-3">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FEE2E2] dark:bg-[#7F1D1D]/60">
+                      <AlertTriangle className="h-4 w-4 text-[#B91C1C] dark:text-[#FCA5A5]" strokeWidth={2.25} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-[#991B1B] dark:text-[#FECACA] leading-snug">
+                        {error}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setError('')}
+                      className="shrink-0 rounded-full p-1 text-[#B91C1C]/70 dark:text-[#FCA5A5]/80 hover:bg-black/5 dark:hover:bg-white/10"
+                      aria-label="Dismiss"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
               <div className="px-4 pb-4 sm:p-4">
               <div className="relative">
                 <Search className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${textMuted}`} />
@@ -1606,9 +1725,46 @@ export function ChatScreen() {
                       ? 'Try a different name.'
                       : 'When you accept interest, chats will show up here.'}
                   </p>
+                  {!searchConvo.trim() && trustNudge ? (
+                    <ChatTrustNudge
+                      variant="center"
+                      tone={trustNudge.tone}
+                      title={trustNudge.title}
+                      body={trustNudge.body}
+                      ctaLabel={trustNudge.ctaLabel}
+                      benefits={trustNudge.benefits}
+                      privacyNote={trustNudge.privacyNote}
+                      onCta={() => navigate(trustNudge.route)}
+                      onDismiss={trustNudge.dismissible ? () => {
+                        const next = { ...dismissedNudges, [trustNudge.key]: true };
+                        setDismissedNudges(next);
+                        writeDismissedNudges(user?.id, next);
+                      } : undefined}
+                    />
+                  ) : null}
                 </div>
               ) : (
-                filteredConversations.map((conversation) => {
+                <>
+                  {trustNudge ? (
+                    <div className="px-4 pt-2">
+                      <ChatTrustNudge
+                        variant="list"
+                        tone={trustNudge.tone}
+                        title={trustNudge.title}
+                        body={trustNudge.body}
+                        ctaLabel={trustNudge.ctaLabel}
+                        benefits={trustNudge.benefits}
+                        privacyNote={trustNudge.privacyNote}
+                        onCta={() => navigate(trustNudge.route)}
+                        onDismiss={trustNudge.dismissible ? () => {
+                          const next = { ...dismissedNudges, [trustNudge.key]: true };
+                          setDismissedNudges(next);
+                          writeDismissedNudges(user?.id, next);
+                        } : undefined}
+                      />
+                    </div>
+                  ) : null}
+                {filteredConversations.map((conversation) => {
                   const isActive = activeConversationId === conversation.id;
                   const hasUnread = (conversation.effectiveUnreadCount || 0) > 0;
                   return (
@@ -1681,7 +1837,8 @@ export function ChatScreen() {
                       </div>
                     </button>
                   );
-                })
+                })}
+                </>
               )}
             </div>
           </div>
@@ -1908,7 +2065,10 @@ export function ChatScreen() {
                       ? 'Chat unavailable'
                       : chatRestricted
                         ? 'Chat unavailable'
-                        : 'Type a message...'
+                        : identitySendBlocked
+                          ? (identityAccess?.contactMessage
+                            || 'Verify identity to send messages')
+                          : 'Type a message...'
                   }
                   textHeading={textHeading}
                   replyTo={replyToMessage}

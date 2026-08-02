@@ -178,6 +178,40 @@ enum AdminAuditEntityType {
   USER
   PROFILE_REPORT
   PROFILE_VERIFICATION
+  BUG_REPORT
+}
+
+enum BugReportCategory {
+  CRASH
+  DISPLAY
+  FEATURE_BROKEN
+  ACCOUNT_LOGIN
+  PROFILE_PHOTOS
+  CHAT
+  SEARCH_MATCHING
+  PERFORMANCE
+  OTHER
+}
+
+enum BugReportPageArea {
+  HOME_DISCOVER
+  SEARCH
+  MY_PROFILE
+  VIEW_PROFILE
+  CHAT
+  SETTINGS
+  AUTH
+  FAMILY
+  NOTIFICATIONS
+  KUNDALI
+  OTHER
+}
+
+enum BugReportStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
 }
 
 enum ProfileVerificationStatus {
@@ -261,6 +295,8 @@ model User {
   notifications    Notification[]  @relation("UserNotifications")
   profileReports   ProfileReport[] @relation("ProfileReports")
   assignedProfileReports ProfileReport[] @relation("ProfileReportAssignee")
+  bugReports       BugReport[]     @relation("BugReports")
+  assignedBugReports BugReport[]   @relation("BugReportAssignee")
   profileBlocks    ProfileBlock[]  @relation("ProfileBlocks")
   pushSubscriptions PushSubscription[]
   chatConversationsA ChatConversation[] @relation("ChatParticipantA")
@@ -1177,6 +1213,50 @@ model ProfileReport {
   @@index([isResolved, createdAt])
   @@index([assignedToUserId, isResolved])
   @@map("profile_reports")
+}
+
+/// In-app product bug / problem reports from Settings → Report a problem.
+model BugReport {
+  id               String              @id @default(cuid())
+  reporterUserId   String
+  reporterUser     User                @relation("BugReports", fields: [reporterUserId], references: [id], onDelete: Cascade)
+  reporterEmail    String?
+  category         BugReportCategory
+  pageArea         BugReportPageArea
+  description      String
+  /// Optional browser / app path when the issue was noticed.
+  appPath          String?
+  userAgent        String?
+  status           BugReportStatus     @default(OPEN)
+  assignedToUserId String?
+  assignedToUser   User?               @relation("BugReportAssignee", fields: [assignedToUserId], references: [id], onDelete: SetNull)
+  adminNotes       String?
+  resolvedAt       DateTime?
+  resolvedByUserId String?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  attachments      BugReportAttachment[]
+
+  @@index([status, createdAt])
+  @@index([category, status])
+  @@index([assignedToUserId, status])
+  @@index([reporterUserId, createdAt])
+  @@map("bug_reports")
+}
+
+model BugReportAttachment {
+  id            String    @id @default(cuid())
+  bugReportId   String
+  bugReport     BugReport @relation(fields: [bugReportId], references: [id], onDelete: Cascade)
+  storageKey    String
+  url           String
+  contentType   String?
+  fileSizeBytes Int?
+  sortOrder     Int       @default(0)
+  createdAt     DateTime  @default(now())
+
+  @@index([bugReportId])
+  @@map("bug_report_attachments")
 }
 
 model ProfileBlock {

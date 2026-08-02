@@ -229,6 +229,48 @@ export class AdminController {
     return this.adminService.resolveProfileReport(id, req.user.userId, body);
   }
 
+  // GET /admin/bug-reports
+  @Get('bug-reports')
+  getBugReports(
+    @Query('status') status?: string,
+    @Query('category') category?: string,
+    @Query('assignedTo') assignedTo?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.adminService.getBugReports({ status, category, assignedTo, search });
+  }
+
+  // GET /admin/bug-reports/:id
+  @Get('bug-reports/:id')
+  getBugReport(@Param('id') id: string) {
+    return this.adminService.getBugReport(id);
+  }
+
+  // PATCH /admin/bug-reports/:id
+  @Patch('bug-reports/:id')
+  updateBugReport(
+    @Param('id') id: string,
+    @Request() req: { user: { userId: string } },
+    @Body()
+    body: {
+      assignedToUserId?: string | null;
+      adminNotes?: string;
+      status?: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
+    },
+  ) {
+    return this.adminService.updateBugReport(id, req.user.userId, body);
+  }
+
+  // PATCH /admin/bug-reports/:id/resolve
+  @Patch('bug-reports/:id/resolve')
+  resolveBugReport(
+    @Param('id') id: string,
+    @Request() req: { user: { userId: string } },
+    @Body() body?: { adminNotes?: string; status?: 'RESOLVED' | 'CLOSED' },
+  ) {
+    return this.adminService.resolveBugReport(id, req.user.userId, body);
+  }
+
   @Get('moderation/staff')
   listAssignableStaff() {
     return this.adminService.listAssignableStaff();

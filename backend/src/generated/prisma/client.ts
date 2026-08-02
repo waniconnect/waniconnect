@@ -200,6 +200,16 @@ export type AdminAuditLog = Prisma.AdminAuditLogModel
  */
 export type ProfileReport = Prisma.ProfileReportModel
 /**
+ * Model BugReport
+ * In-app product bug / problem reports from Settings → Report a problem.
+ */
+export type BugReport = Prisma.BugReportModel
+/**
+ * Model BugReportAttachment
+ * 
+ */
+export type BugReportAttachment = Prisma.BugReportAttachmentModel
+/**
  * Model ProfileBlock
  * 
  */

@@ -42,6 +42,7 @@ export function ProfileCompactIdentityHeader({
   companyLogoUrl = null,
   workLocation = null,
   verified = false,
+  showVerificationBadge = true,
   online = false,
   lastSeenAt = null,
   showPresence = false,
@@ -80,6 +81,7 @@ export function ProfileCompactIdentityHeader({
             </>
           ) : null}
         </SingleLineFitText>
+        {showVerificationBadge ? (
         <StatAction
           onClick={onVerificationClick}
           ariaLabel={verified ? 'Verified. View details' : 'Not verified. View details'}
@@ -99,6 +101,7 @@ export function ProfileCompactIdentityHeader({
             />
           )}
         </StatAction>
+        ) : null}
       </div>
 
       {trustMeta || showPresence ? (

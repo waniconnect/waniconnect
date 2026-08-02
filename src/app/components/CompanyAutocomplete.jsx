@@ -311,25 +311,7 @@ export default function CompanyAutocomplete({
               </li>
             ) : null}
           </ul>
-          <div className="border-t border-[#F0E8E0] px-3 py-2 text-[11px] text-[#8C7A6B]">
-            Logos by{' '}
-            <a
-              href="https://logo.dev"
-              target="_blank"
-              rel="noreferrer"
-              className="underline underline-offset-2 hover:text-[#6B1428]"
-            >
-              Logo.dev
-            </a>
-          </div>
         </div>
-      ) : !limited ? (
-        <p className="mt-2 text-[11px] text-[#8C7A6B]">
-          Logos by{' '}
-          <a href="https://logo.dev" target="_blank" rel="noreferrer" className="underline underline-offset-2">
-            Logo.dev
-          </a>
-        </p>
       ) : null}
     </div>
   );

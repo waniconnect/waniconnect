@@ -1,10 +1,12 @@
-import { Body, Controller, Param, Post, Request, UseGuards } from '@nestjs/common';
+import { Body, Controller, Headers, Param, Post, Request, UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
 import { Role } from '../auth/roles.enum';
 import { RolesGuard } from '../auth/roles.guard';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { CreateReportDto } from './dto/create-report.dto';
+import { CreateBugReportDto } from './dto/create-bug-report.dto';
 import { ReportsService } from './reports.service';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -20,5 +22,16 @@ export class ReportsController {
     @Body() dto: CreateReportDto,
   ) {
     return this.reportsService.reportProfile(req.user, profileId, dto);
+  }
+
+  @Post('bug')
+  @Throttle({ default: { limit: 10, ttl: 60 * 60 * 1000 } })
+  @Roles(Role.CREATOR, Role.CANDIDATE)
+  submitBugReport(
+    @Request() req: { user: AuthenticatedUser },
+    @Body() dto: CreateBugReportDto,
+    @Headers('user-agent') userAgent?: string,
+  ) {
+    return this.reportsService.submitBugReport(req.user, dto, userAgent);
   }
 }

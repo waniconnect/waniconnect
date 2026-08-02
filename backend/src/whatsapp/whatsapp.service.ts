@@ -28,6 +28,16 @@ type SendCandidateInviteOptions = {
 	invitePath: string;
 };
 
+type SendCreatorFamilyInviteOptions = {
+	toE164: string;
+	/** Candidate who is inviting the family manager. */
+	candidateName: string;
+	/** Relation label, e.g. Mother / Father / Brother. */
+	relation: string;
+	/** Dynamic URL suffix after `/invite/` — e.g. `slug?t=token&kind=creator`. */
+	invitePath: string;
+};
+
 @Injectable()
 export class WhatsAppService {
 	private readonly logger = new Logger(WhatsAppService.name);
@@ -48,11 +58,19 @@ export class WhatsAppService {
 		);
 	}
 
-	/** Credentials + approved Utility invite template. */
+	/** Credentials + approved Utility candidate-invite template. */
 	isInviteConfigured(): boolean {
 		return Boolean(
 			this.hasCredentials()
 				&& process.env.WHATSAPP_INVITE_TEMPLATE_NAME?.trim(),
+		);
+	}
+
+	/** Credentials + approved Utility family-manager (creator) invite template. */
+	isCreatorInviteConfigured(): boolean {
+		return Boolean(
+			this.hasCredentials()
+				&& process.env.WHATSAPP_CREATOR_INVITE_TEMPLATE_NAME?.trim(),
 		);
 	}
 
@@ -105,8 +123,8 @@ export class WhatsAppService {
 	}
 
 	/**
-	 * Sends the Utility `candidate_profile_invite` template (named body vars + URL button).
-	 * Locally, incomplete config logs the invite path instead of calling Meta.
+	 * Candidate claim invite — Utility template `WHATSAPP_INVITE_TEMPLATE_NAME`
+	 * (named body vars: candidate_name, creator_name + URL button).
 	 */
 	async sendCandidateProfileInvite(
 		options: SendCandidateInviteOptions,
@@ -121,34 +139,101 @@ export class WhatsAppService {
 		if (!this.isInviteConfigured()) {
 			if (this.isProduction()) {
 				throw new InternalServerErrorException(
-					'WhatsApp invite is not configured. Set WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, and WHATSAPP_INVITE_TEMPLATE_NAME.',
+					'WhatsApp candidate invite is not configured. Set WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, and WHATSAPP_INVITE_TEMPLATE_NAME.',
 				);
 			}
 
 			this.logger.warn(
-				`[DEV] WhatsApp invite unavailable — to=+${options.toE164} path=${invitePath} candidate=${candidateName} creator=${creatorName}`,
+				`[DEV] WhatsApp candidate invite unavailable — to=+${options.toE164} path=${invitePath} candidate=${candidateName} creator=${creatorName}`,
 			);
 			return { usedDevBypass: true };
 		}
 
-		const templateName = process.env.WHATSAPP_INVITE_TEMPLATE_NAME!.trim();
-		const language = (
-			process.env.WHATSAPP_INVITE_TEMPLATE_LANGUAGE
-			|| process.env.WHATSAPP_OTP_TEMPLATE_LANGUAGE
-			|| 'en'
-		).trim();
-		const headerImageUrl = process.env.WHATSAPP_INVITE_HEADER_IMAGE_URL?.trim();
+		return this.sendNamedInviteTemplate({
+			toE164: options.toE164,
+			templateName: process.env.WHATSAPP_INVITE_TEMPLATE_NAME!.trim(),
+			language: (
+				process.env.WHATSAPP_INVITE_TEMPLATE_LANGUAGE
+				|| process.env.WHATSAPP_OTP_TEMPLATE_LANGUAGE
+				|| 'en'
+			).trim(),
+			headerImageUrl: process.env.WHATSAPP_INVITE_HEADER_IMAGE_URL?.trim(),
+			invitePath,
+			bodyParameters: [
+				{ parameter_name: 'candidate_name', text: candidateName },
+				{ parameter_name: 'creator_name', text: creatorName },
+			],
+			kindLabel: 'candidate',
+		});
+	}
 
-		// Meta rejects sends when the approved template has an IMAGE header but
-		// the payload omits it (#132012). Include it when configured.
+	/**
+	 * Family-manager (creator) invite — separate Utility template
+	 * `WHATSAPP_CREATOR_INVITE_TEMPLATE_NAME`
+	 * (named body vars: candidate_name, relation + URL button).
+	 */
+	async sendCreatorFamilyInvite(
+		options: SendCreatorFamilyInviteOptions,
+	): Promise<SendInviteResult> {
+		const candidateName = this.sanitizeTemplateText(options.candidateName, 'there');
+		const relation = this.sanitizeTemplateText(options.relation, 'Family');
+		const invitePath = String(options.invitePath || '').trim().replace(/^\//, '');
+		if (!invitePath) {
+			throw new BadRequestException('Invite link path is required.');
+		}
+
+		if (!this.isCreatorInviteConfigured()) {
+			if (this.isProduction()) {
+				throw new InternalServerErrorException(
+					'WhatsApp family invite is not configured. Set WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, and WHATSAPP_CREATOR_INVITE_TEMPLATE_NAME.',
+				);
+			}
+
+			this.logger.warn(
+				`[DEV] WhatsApp creator/family invite unavailable — to=+${options.toE164} path=${invitePath} candidate=${candidateName} relation=${relation}`,
+			);
+			return { usedDevBypass: true };
+		}
+
+		return this.sendNamedInviteTemplate({
+			toE164: options.toE164,
+			templateName: process.env.WHATSAPP_CREATOR_INVITE_TEMPLATE_NAME!.trim(),
+			language: (
+				process.env.WHATSAPP_CREATOR_INVITE_TEMPLATE_LANGUAGE
+				|| process.env.WHATSAPP_INVITE_TEMPLATE_LANGUAGE
+				|| process.env.WHATSAPP_OTP_TEMPLATE_LANGUAGE
+				|| 'en'
+			).trim(),
+			headerImageUrl: (
+				process.env.WHATSAPP_CREATOR_INVITE_HEADER_IMAGE_URL
+				|| process.env.WHATSAPP_INVITE_HEADER_IMAGE_URL
+			)?.trim(),
+			invitePath,
+			bodyParameters: [
+				{ parameter_name: 'candidate_name', text: candidateName },
+				{ parameter_name: 'relation', text: relation },
+			],
+			kindLabel: 'creator/family',
+		});
+	}
+
+	private async sendNamedInviteTemplate(args: {
+		toE164: string;
+		templateName: string;
+		language: string;
+		headerImageUrl?: string;
+		invitePath: string;
+		bodyParameters: Array<{ parameter_name: string; text: string }>;
+		kindLabel: string;
+	}): Promise<SendInviteResult> {
 		const components: Record<string, unknown>[] = [];
-		if (headerImageUrl) {
+		if (args.headerImageUrl) {
 			components.push({
 				type: 'header',
 				parameters: [
 					{
 						type: 'image',
-						image: { link: headerImageUrl },
+						image: { link: args.headerImageUrl },
 					},
 				],
 			});
@@ -156,38 +241,34 @@ export class WhatsAppService {
 		components.push(
 			{
 				type: 'body',
-				parameters: [
-					{
-						type: 'text',
-						parameter_name: 'candidate_name',
-						text: candidateName,
-					},
-					{
-						type: 'text',
-						parameter_name: 'creator_name',
-						text: creatorName,
-					},
-				],
+				parameters: args.bodyParameters.map((param) => ({
+					type: 'text',
+					parameter_name: param.parameter_name,
+					text: param.text,
+				})),
 			},
 			{
 				type: 'button',
 				sub_type: 'url',
 				index: '0',
-				parameters: [{ type: 'text', text: invitePath }],
+				parameters: [{ type: 'text', text: args.invitePath }],
 			},
 		);
 
 		await this.postMessage({
 			messaging_product: 'whatsapp',
-			to: options.toE164,
+			to: args.toE164,
 			type: 'template',
 			template: {
-				name: templateName,
-				language: { code: language },
+				name: args.templateName,
+				language: { code: args.language },
 				components,
 			},
 		});
 
+		this.logger.log(
+			`WhatsApp ${args.kindLabel} invite sent to +${args.toE164} via template=${args.templateName}`,
+		);
 		return { usedDevBypass: false };
 	}
 
@@ -269,8 +350,8 @@ export class WhatsAppService {
 			if (code === 132012 || /format mismatch|expected IMAGE/i.test(details + metaMessage)) {
 				return (
 					'WhatsApp invite template mismatch: Meta expects an IMAGE header. '
-					+ 'Set WHATSAPP_INVITE_HEADER_IMAGE_URL to a public HTTPS image, '
-					+ 'or recreate the template without a media header.'
+					+ 'Set WHATSAPP_INVITE_HEADER_IMAGE_URL or WHATSAPP_CREATOR_INVITE_HEADER_IMAGE_URL '
+					+ 'to a public HTTPS image, or recreate the template without a media header.'
 				);
 			}
 			if (code === 131026 || /not a valid whatsapp user|undeliverable/i.test(details + metaMessage)) {

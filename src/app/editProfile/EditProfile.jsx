@@ -1438,11 +1438,12 @@ function ProfileStrengthAndVerification({
   contactInfo, token, profileId, ctxProfileId, login,
   scrollToContact, scrollToVerification, onSetStep, onStatusChange, onContactUpdated,
   verificationSectionRef, contactSectionRef,
+  showIdentityVerification = true,
 }) {
   const [open, setOpen] = useState(false);
 
-  const hasAlert = needsEmailVerify || needsPhoneVerify || aadhaarNeedsUpload || photos.length === 0;
-  const alertCount = [needsEmailVerify || needsPhoneVerify, aadhaarNeedsUpload, photos.length === 0].filter(Boolean).length;
+  const hasAlert = needsEmailVerify || needsPhoneVerify || (showIdentityVerification && aadhaarNeedsUpload) || photos.length === 0;
+  const alertCount = [needsEmailVerify || needsPhoneVerify, showIdentityVerification && aadhaarNeedsUpload, photos.length === 0].filter(Boolean).length;
 
   return (
     <div className="bg-card rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] border border-transparent dark:border-border overflow-hidden">
@@ -1494,7 +1495,9 @@ function ProfileStrengthAndVerification({
             <div className="h-full rounded-full bg-[#6B1428] transition-all duration-500" style={{ width: `${completionPct}%` }} />
           </div>
           <p className="text-xs text-[#7A5C20] dark:text-muted-foreground mt-2 leading-relaxed">
-            Complete all sections, verify contact details, and finish Aadhaar verification so families trust your profile.
+            {showIdentityVerification
+              ? 'Complete all sections, verify contact details, and finish identity verification so families trust your profile.'
+              : 'Complete all sections and verify contact details so families trust your profile.'}
           </p>
         </div>
 
@@ -1508,16 +1511,16 @@ function ProfileStrengthAndVerification({
                 {needsEmailVerify && needsPhoneVerify ? 'Verify email & phone' : needsEmailVerify ? 'Verify email' : 'Verify phone'}
               </button>
             )}
-            {aadhaarNeedsUpload && (
+            {showIdentityVerification && aadhaarNeedsUpload && (
               <button type="button" onClick={scrollToVerification}
                 className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl text-sm font-semibold border border-[#F59E0B]/50 bg-[#FFFBEB] text-[#B45309] hover:bg-[#FEF3C7] transition-colors">
                 <ShieldCheck className="w-4 h-4" />
-                {verificationStatus === 'REJECTED' ? 'Re-upload Aadhaar' : 'Upload Aadhaar'}
+                {verificationStatus === 'REJECTED' ? 'Re-verify identity' : 'Become a Trusted Member'}
               </button>
             )}
-            {aadhaarUnderReview && (
+            {showIdentityVerification && aadhaarUnderReview && (
               <span className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full text-sm font-medium bg-[#DBEAFE] text-[#1E40AF]">
-                <Clock3 className="w-4 h-4" /> Aadhaar under review
+                <Clock3 className="w-4 h-4" /> Identity under review
               </span>
             )}
             {photos.length === 0 && (
@@ -1529,13 +1532,17 @@ function ProfileStrengthAndVerification({
           </div>
         )}
 
-        {/* Verification card */}
-        <div ref={verificationSectionRef} className="px-4 pb-3">
-          <ProfileVerificationCard
-            className="mb-0"
-            onStatusChange={onStatusChange}
-          />
-        </div>
+        {/* Verification card — candidates only */}
+        {showIdentityVerification ? (
+          <div ref={verificationSectionRef} className="px-4 pb-3">
+            <ProfileVerificationCard
+              className="mb-0"
+              onStatusChange={onStatusChange}
+            />
+          </div>
+        ) : (
+          <div ref={verificationSectionRef} className="hidden" />
+        )}
 
         {/* Contact card — collapsed by default, tap to manage */}
         <CollapsibleContactCard
@@ -2313,7 +2320,9 @@ export function EditProfileScreen() {
   const sectionCounts = sectionDone.counts;
   const partnerDone = partnerPreferencesDone(f);
   const whatsLeftItems = buildWhatsLeftItems({
-    f, photos, hobbies, educations, siblings, sectionDone, contactInfo, verificationStatus, noSiblings,
+    f, photos, hobbies, educations, siblings, sectionDone, contactInfo,
+    verificationStatus: String(user?.role || '').toUpperCase() === 'CANDIDATE' ? verificationStatus : 'APPROVED',
+    noSiblings,
     allowLifestyleInterests,
   });
   const whatsLeftMinutes = estimateWhatsLeftMinutes(whatsLeftItems);
@@ -2324,9 +2333,11 @@ export function EditProfileScreen() {
     .join(', ');
   const needsEmailVerify = Boolean(contactInfo.email) && !contactInfo.emailVerified;
   const needsPhoneVerify = Boolean(contactInfo.phone) && !contactInfo.phoneVerified;
-  const aadhaarNeedsUpload = ['DOCUMENT_PENDING', 'REJECTED', 'ON_HOLD'].includes(verificationStatus);
-  const aadhaarUnderReview = verificationStatus === 'PENDING_REVIEW';
-  const aadhaarApproved = verificationStatus === 'APPROVED';
+  const showIdentityVerification = String(user?.role || '').toUpperCase() === 'CANDIDATE';
+  const aadhaarNeedsUpload = showIdentityVerification
+    && ['DOCUMENT_PENDING', 'REJECTED', 'ON_HOLD'].includes(verificationStatus);
+  const aadhaarUnderReview = showIdentityVerification && verificationStatus === 'PENDING_REVIEW';
+  const aadhaarApproved = !showIdentityVerification || verificationStatus === 'APPROVED';
   const isVerifiedReady = (
     completionPct >= 100
     && contactInfo.emailVerified
@@ -2528,6 +2539,7 @@ export function EditProfileScreen() {
                         aadhaarUnderReview={aadhaarUnderReview}
                         verificationStatus={verificationStatus}
                         photos={photos}
+                        showIdentityVerification={showIdentityVerification}
                         contactInfo={contactInfo}
                         token={token}
                         profileId={profileId}

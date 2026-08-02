@@ -636,12 +636,13 @@ export class InviteService {
 		}
 
 		if (invite.direction === InviteDirection.TO_CREATOR) {
-			if (!invite.emailOtpVerifiedAt && !invite.otpVerifiedAt) {
+			// Family-manager invites are delivered and verified on WhatsApp only.
+			if (!invite.invitePhone) {
 				throw new BadRequestException(
-					'Please verify your email before creating your login',
+					'Invite WhatsApp number is missing. Ask them to resend the invite with a valid WhatsApp number.',
 				);
 			}
-			if (invite.invitePhone && !invite.phoneOtpVerifiedAt && !invite.otpVerifiedAt) {
+			if (!invite.phoneOtpVerifiedAt && !invite.otpVerifiedAt) {
 				throw new BadRequestException(
 					'Please verify your WhatsApp OTP before creating your login',
 				);
@@ -1066,17 +1067,19 @@ export class InviteService {
 			|| profile.candidateUser?.fullName
 			|| 'A candidate';
 		const inviteSlug = this.buildInviteSlug(candidateName, relation);
-		const inviteUrl =
-			`${this.frontendBaseUrl()}/invite/${inviteSlug}`
-			+ `?t=${encodeURIComponent(activeInvite.token)}`
+		const invitePath =
+			`${inviteSlug}?t=${encodeURIComponent(activeInvite.token)}`
 			+ `&kind=creator`;
+		const candidateFirstName = String(candidateName || '')
+			.trim()
+			.split(/\s+/)[0] || 'there';
+		const toE164 = this.whatsAppService.buildE164(phoneCountryCode, invitePhone);
 
-		await this.emailService.sendCreatorInviteEmail({
-			to: inviteEmail,
-			inviteUrl,
-			candidateName,
-			creatorRelation: relation,
-			expiresAt: activeInvite.expiresAt,
+		await this.whatsAppService.sendCreatorFamilyInvite({
+			toE164,
+			candidateName: candidateFirstName,
+			relation,
+			invitePath,
 		});
 
 		return {
@@ -1264,7 +1267,10 @@ export class InviteService {
 		const emailVerified = Boolean(invite.emailOtpVerifiedAt || invite.otpVerifiedAt);
 		const phoneVerified = Boolean(invite.phoneOtpVerifiedAt || invite.otpVerifiedAt);
 		const requiresPhoneVerification = Boolean(invitePhone);
-		const requiresEmailVerification = Boolean(invite.inviteEmail);
+		// Family-manager (TO_CREATOR) invites are WhatsApp-only; email is for login later.
+		const requiresEmailVerification = isCreatorInvite
+			? false
+			: Boolean(invite.inviteEmail);
 
 		return {
 			valid,

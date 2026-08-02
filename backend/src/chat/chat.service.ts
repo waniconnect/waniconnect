@@ -21,6 +21,14 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ChatCryptoService } from './chat-crypto.service';
 import { SendChatMessageDto } from './dto/send-chat-message.dto';
+import { chatContactVerificationMessage } from './chat-access.guard';
+import {
+  CHAT_IDENTITY_SEND_BLOCKED_CODE,
+  buildChatIdentityReminder,
+  getAccountAgeDays,
+  getChatIdentityPhase,
+  isChatIdentityUnlocked,
+} from './chat-identity-gate';
 
 const IMAGE_PREFIX = 'image/';
 const SAFE_ATTACHMENT_TYPES = [
@@ -549,6 +557,7 @@ export class ChatService {
     files: Array<UploadedChatFile> = [],
   ) {
     await this.touchUserLastSeen(fromUserId);
+    await this.assertCanSendChatMessage(fromUserId);
 
     const content = dto.content?.trim() || '';
     if (!content && files.length === 0) {
@@ -1409,6 +1418,68 @@ export class ChatService {
     return conversation.participantAUserId === currentUserId
       ? conversation.participantBUserId
       : conversation.participantAUserId;
+  }
+
+  async getChatIdentityAccess(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        createdAt: true,
+        emailVerified: true,
+        phoneVerified: true,
+        candidateProfile: { select: { verificationStatus: true } },
+      },
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const emailVerified = Boolean(user.emailVerified);
+    const phoneVerified = Boolean(user.phoneVerified);
+    const verificationStatus = user.candidateProfile?.verificationStatus || 'DOCUMENT_PENDING';
+    const identityUnlocked = isChatIdentityUnlocked(verificationStatus);
+    const accountAgeDays = getAccountAgeDays(user.createdAt);
+    const identityPhase = identityUnlocked ? 'none' : getChatIdentityPhase(accountAgeDays);
+    const contactMessage = chatContactVerificationMessage(emailVerified, phoneVerified);
+    const identityReminder = buildChatIdentityReminder(identityPhase);
+    // Day 1–6: chatting works. Day 7+: send blocked until masked Aadhaar is uploaded.
+    // Email/phone are soft reminders only (do not block send).
+    const canSendMessages = identityUnlocked || identityPhase !== 'blocked';
+
+    return {
+      emailVerified,
+      phoneVerified,
+      contactMessage,
+      verificationStatus,
+      identityUnlocked,
+      accountAgeDays,
+      identityPhase,
+      canSendMessages,
+      identityReminder,
+      benefits: [
+        'Other members know you are genuine',
+        'Increased trust in conversations',
+        'Continue chatting without interruption',
+        'A safer community for everyone',
+      ],
+      privacyNote:
+        'We only accept masked Aadhaar. It is securely encrypted, never shown to other members, and used only for identity verification.',
+    };
+  }
+
+  private async assertCanSendChatMessage(userId: string) {
+    const access = await this.getChatIdentityAccess(userId);
+    if (!access.canSendMessages) {
+      throw new ForbiddenException({
+        statusCode: 403,
+        error: 'Forbidden',
+        code: CHAT_IDENTITY_SEND_BLOCKED_CODE,
+        message: access.identityReminder?.title
+          || 'Identity verification is required to continue chatting',
+        identityPhase: access.identityPhase,
+        verificationStatus: access.verificationStatus,
+      });
+    }
   }
 
   private async touchUserLastSeen(userId: string) {

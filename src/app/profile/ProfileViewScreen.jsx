@@ -917,13 +917,16 @@ export function ProfileViewScreen() {
     const ownerUser = profile.candidateUser || profile.createdByUser || null;
     const phoneVerified = Boolean(ownerUser?.phoneVerified || profile.candidatePhoneVerified);
     const emailVerified = Boolean(ownerUser?.emailVerified);
-    const profileCompletionScore = computeProfileCompletion(profile);
+    const profileCompletionScore = Number(profile.profileCompletionScore) || computeProfileCompletion(profile);
     const verification = resolveProfileVerification({
       phoneVerified,
       emailVerified,
       profileCompletionScore,
       verificationStatus: profile.verificationStatus,
     });
+    const verified = profile.isFullyVerified != null
+      ? Boolean(profile.isFullyVerified)
+      : verification.verified;
     const managedByCommunity =
       ownerUser?.referredByManager?.groupName
       || profile.candidateUser?.referredByManager?.groupName
@@ -969,7 +972,7 @@ export function ProfileViewScreen() {
       emailVerified: verification.emailVerified,
       verificationStatus: verification.verificationStatus,
       aadhaarApproved: verification.aadhaarApproved,
-      verified: verification.verified,
+      verified,
       verificationHint: verification.verificationHint,
       unmetVerificationChecks: verification.unmetVerificationChecks,
       verificationHintTitle: verification.hintTitle,
@@ -1758,6 +1761,7 @@ export function ProfileViewScreen() {
                     companyLogoUrl={derived.companyLogoUrl}
                     workLocation={derived.workLocation || null}
                     verified={Boolean(derived?.verified)}
+                    showVerificationBadge={isSelfPreviewRoute || Boolean(derived?.verified)}
                     online={Boolean(resolvedOnlineStatus)}
                     lastSeenAt={derived?.lastSeenAt}
                     showPresence={canRenderPresenceBadge}
@@ -2149,10 +2153,12 @@ export function ProfileViewScreen() {
                       >
                         {derived.fullName}
                       </SingleLineFitText>
+                      {(isSelfPreviewRoute || Boolean(derived?.verified)) ? (
                       <VerificationBadgeButton
                         verified={Boolean(derived?.verified)}
                         onClick={() => setVerificationSheetOpen(true)}
                       />
+                      ) : null}
                       {derived?.profileManagement?.label && (
                         <div
                           className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#6B142812] dark:bg-[#E8D5A325]"

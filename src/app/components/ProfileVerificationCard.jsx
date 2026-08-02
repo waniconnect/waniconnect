@@ -13,6 +13,7 @@ import {
   resolveAadhaarContentType,
   uploadMaskedAadhaar,
 } from '../../services/verificationService';
+import { useAuthContext } from '../../context/AuthContext';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
@@ -70,6 +71,8 @@ const TONES = {
 };
 
 export function ProfileVerificationCard({ onStatusChange, className = '', tone }) {
+  const { user } = useAuthContext();
+  const isCandidate = String(user?.role || '').toUpperCase() === 'CANDIDATE';
   const inputRef = useRef(null);
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -90,8 +93,17 @@ export function ProfileVerificationCard({ onStatusChange, className = '', tone }
   };
 
   useEffect(() => {
+    if (!isCandidate) {
+      setLoading(false);
+      return undefined;
+    }
     loadStatus();
-  }, []);
+    return undefined;
+  }, [isCandidate]);
+
+  if (!isCandidate) {
+    return null;
+  }
 
   const handleFile = async (event) => {
     const file = event.target.files?.[0];

@@ -677,6 +677,57 @@ export type EnumAdminAuditEntityTypeWithAggregatesFilter<$PrismaModel = never> =
   _max?: Prisma.NestedEnumAdminAuditEntityTypeFilter<$PrismaModel>
 }
 
+export type EnumBugReportCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.BugReportCategory | Prisma.EnumBugReportCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.BugReportCategory[] | Prisma.ListEnumBugReportCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BugReportCategory[] | Prisma.ListEnumBugReportCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBugReportCategoryFilter<$PrismaModel> | $Enums.BugReportCategory
+}
+
+export type EnumBugReportPageAreaFilter<$PrismaModel = never> = {
+  equals?: $Enums.BugReportPageArea | Prisma.EnumBugReportPageAreaFieldRefInput<$PrismaModel>
+  in?: $Enums.BugReportPageArea[] | Prisma.ListEnumBugReportPageAreaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BugReportPageArea[] | Prisma.ListEnumBugReportPageAreaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBugReportPageAreaFilter<$PrismaModel> | $Enums.BugReportPageArea
+}
+
+export type EnumBugReportStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.BugReportStatus | Prisma.EnumBugReportStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BugReportStatus[] | Prisma.ListEnumBugReportStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BugReportStatus[] | Prisma.ListEnumBugReportStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBugReportStatusFilter<$PrismaModel> | $Enums.BugReportStatus
+}
+
+export type EnumBugReportCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BugReportCategory | Prisma.EnumBugReportCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.BugReportCategory[] | Prisma.ListEnumBugReportCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BugReportCategory[] | Prisma.ListEnumBugReportCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBugReportCategoryWithAggregatesFilter<$PrismaModel> | $Enums.BugReportCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBugReportCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBugReportCategoryFilter<$PrismaModel>
+}
+
+export type EnumBugReportPageAreaWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BugReportPageArea | Prisma.EnumBugReportPageAreaFieldRefInput<$PrismaModel>
+  in?: $Enums.BugReportPageArea[] | Prisma.ListEnumBugReportPageAreaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BugReportPageArea[] | Prisma.ListEnumBugReportPageAreaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBugReportPageAreaWithAggregatesFilter<$PrismaModel> | $Enums.BugReportPageArea
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBugReportPageAreaFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBugReportPageAreaFilter<$PrismaModel>
+}
+
+export type EnumBugReportStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BugReportStatus | Prisma.EnumBugReportStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BugReportStatus[] | Prisma.ListEnumBugReportStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BugReportStatus[] | Prisma.ListEnumBugReportStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBugReportStatusWithAggregatesFilter<$PrismaModel> | $Enums.BugReportStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBugReportStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBugReportStatusFilter<$PrismaModel>
+}
+
 export type DecimalFilter<$PrismaModel = never> = {
   equals?: runtime.Decimal | runtime.DecimalJsLike | number | string | Prisma.DecimalFieldRefInput<$PrismaModel>
   in?: runtime.Decimal[] | runtime.DecimalJsLike[] | number[] | string[] | Prisma.ListDecimalFieldRefInput<$PrismaModel>
@@ -1476,6 +1527,57 @@ export type NestedEnumAdminAuditEntityTypeWithAggregatesFilter<$PrismaModel = ne
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAdminAuditEntityTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAdminAuditEntityTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumBugReportCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.BugReportCategory | Prisma.EnumBugReportCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.BugReportCategory[] | Prisma.ListEnumBugReportCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BugReportCategory[] | Prisma.ListEnumBugReportCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBugReportCategoryFilter<$PrismaModel> | $Enums.BugReportCategory
+}
+
+export type NestedEnumBugReportPageAreaFilter<$PrismaModel = never> = {
+  equals?: $Enums.BugReportPageArea | Prisma.EnumBugReportPageAreaFieldRefInput<$PrismaModel>
+  in?: $Enums.BugReportPageArea[] | Prisma.ListEnumBugReportPageAreaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BugReportPageArea[] | Prisma.ListEnumBugReportPageAreaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBugReportPageAreaFilter<$PrismaModel> | $Enums.BugReportPageArea
+}
+
+export type NestedEnumBugReportStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.BugReportStatus | Prisma.EnumBugReportStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BugReportStatus[] | Prisma.ListEnumBugReportStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BugReportStatus[] | Prisma.ListEnumBugReportStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBugReportStatusFilter<$PrismaModel> | $Enums.BugReportStatus
+}
+
+export type NestedEnumBugReportCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BugReportCategory | Prisma.EnumBugReportCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.BugReportCategory[] | Prisma.ListEnumBugReportCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BugReportCategory[] | Prisma.ListEnumBugReportCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBugReportCategoryWithAggregatesFilter<$PrismaModel> | $Enums.BugReportCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBugReportCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBugReportCategoryFilter<$PrismaModel>
+}
+
+export type NestedEnumBugReportPageAreaWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BugReportPageArea | Prisma.EnumBugReportPageAreaFieldRefInput<$PrismaModel>
+  in?: $Enums.BugReportPageArea[] | Prisma.ListEnumBugReportPageAreaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BugReportPageArea[] | Prisma.ListEnumBugReportPageAreaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBugReportPageAreaWithAggregatesFilter<$PrismaModel> | $Enums.BugReportPageArea
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBugReportPageAreaFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBugReportPageAreaFilter<$PrismaModel>
+}
+
+export type NestedEnumBugReportStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BugReportStatus | Prisma.EnumBugReportStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BugReportStatus[] | Prisma.ListEnumBugReportStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BugReportStatus[] | Prisma.ListEnumBugReportStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBugReportStatusWithAggregatesFilter<$PrismaModel> | $Enums.BugReportStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBugReportStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBugReportStatusFilter<$PrismaModel>
 }
 
 export type NestedDecimalFilter<$PrismaModel = never> = {

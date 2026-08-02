@@ -887,6 +887,230 @@ export class AdminService {
     return { success: true };
   }
 
+  async getBugReports(params?: {
+    status?: string;
+    category?: string;
+    assignedTo?: string;
+    search?: string;
+  }) {
+    const status = (params?.status || 'OPEN').toUpperCase();
+    const where: Prisma.BugReportWhereInput = {};
+
+    if (status === 'OPEN') {
+      where.status = { in: ['OPEN', 'IN_PROGRESS'] };
+    } else if (status === 'OPEN_ONLY') {
+      where.status = 'OPEN';
+    } else if (status === 'RESOLVED') {
+      where.status = { in: ['RESOLVED', 'CLOSED'] };
+    } else if (status !== 'ALL') {
+      where.status = status as 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
+    }
+
+    if (params?.category && params.category !== 'ALL') {
+      where.category = params.category as
+        | 'CRASH'
+        | 'DISPLAY'
+        | 'FEATURE_BROKEN'
+        | 'ACCOUNT_LOGIN'
+        | 'PROFILE_PHOTOS'
+        | 'CHAT'
+        | 'SEARCH_MATCHING'
+        | 'PERFORMANCE'
+        | 'OTHER';
+    }
+
+    if (params?.assignedTo === 'unassigned') {
+      where.assignedToUserId = null;
+      where.status = { in: ['OPEN', 'IN_PROGRESS'] };
+    } else if (params?.assignedTo && params.assignedTo !== 'ALL') {
+      where.assignedToUserId = params.assignedTo;
+    }
+
+    const search = params?.search?.trim();
+    if (search) {
+      where.OR = [
+        { description: { contains: search, mode: 'insensitive' } },
+        { reporterEmail: { contains: search, mode: 'insensitive' } },
+        { reporterUser: { fullName: { contains: search, mode: 'insensitive' } } },
+        { reporterUser: { email: { contains: search, mode: 'insensitive' } } },
+        { adminNotes: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    const reports = await this.prisma.bugReport.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      take: 150,
+      include: {
+        reporterUser: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            phone: true,
+            role: true,
+          },
+        },
+        assignedToUser: {
+          select: { id: true, fullName: true, email: true, role: true },
+        },
+        attachments: {
+          orderBy: { sortOrder: 'asc' },
+          select: {
+            id: true,
+            url: true,
+            storageKey: true,
+            contentType: true,
+            fileSizeBytes: true,
+            sortOrder: true,
+          },
+        },
+      },
+    });
+
+    return reports;
+  }
+
+  async getBugReport(reportId: string) {
+    const report = await this.prisma.bugReport.findUnique({
+      where: { id: reportId },
+      include: {
+        reporterUser: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            phone: true,
+            role: true,
+            createdAt: true,
+          },
+        },
+        assignedToUser: {
+          select: { id: true, fullName: true, email: true, role: true },
+        },
+        attachments: {
+          orderBy: { sortOrder: 'asc' },
+        },
+      },
+    });
+    if (!report) throw new NotFoundException('Bug report not found');
+    return report;
+  }
+
+  async updateBugReport(
+    reportId: string,
+    actorUserId: string,
+    dto: {
+      assignedToUserId?: string | null;
+      adminNotes?: string;
+      status?: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
+    },
+  ) {
+    const report = await this.prisma.bugReport.findUnique({ where: { id: reportId } });
+    if (!report) throw new NotFoundException('Bug report not found');
+
+    const data: Prisma.BugReportUpdateInput = {};
+
+    if (dto.assignedToUserId !== undefined) {
+      if (dto.assignedToUserId === null || dto.assignedToUserId === '') {
+        data.assignedToUser = { disconnect: true };
+      } else {
+        const assignee = await this.prisma.user.findFirst({
+          where: {
+            id: dto.assignedToUserId,
+            role: { in: ['ADMIN', 'STAFF'] },
+          },
+          select: { id: true },
+        });
+        if (!assignee) throw new BadRequestException('Assignee must be an ADMIN or STAFF user');
+        data.assignedToUser = { connect: { id: assignee.id } };
+      }
+    }
+
+    if (dto.adminNotes !== undefined) {
+      data.adminNotes = dto.adminNotes?.trim() || null;
+    }
+
+    if (dto.status) {
+      data.status = dto.status;
+      if (dto.status === 'RESOLVED' || dto.status === 'CLOSED') {
+        data.resolvedAt = new Date();
+        data.resolvedByUserId = actorUserId;
+      } else if (report.status === 'RESOLVED' || report.status === 'CLOSED') {
+        data.resolvedAt = null;
+        data.resolvedByUserId = null;
+      }
+    }
+
+    const updated = await this.prisma.bugReport.update({
+      where: { id: reportId },
+      data,
+      include: {
+        assignedToUser: { select: { id: true, fullName: true, email: true, role: true } },
+        attachments: { orderBy: { sortOrder: 'asc' } },
+        reporterUser: {
+          select: { id: true, fullName: true, email: true, phone: true, role: true },
+        },
+      },
+    });
+
+    await this.prisma.adminAuditLog.create({
+      data: {
+        actorUserId,
+        entityType: 'BUG_REPORT',
+        entityId: reportId,
+        action: 'bug_report_updated',
+        metadataJson: {
+          assignedToUserId: updated.assignedToUserId,
+          status: updated.status,
+          adminNotes: updated.adminNotes,
+        },
+      },
+    });
+
+    return updated;
+  }
+
+  async resolveBugReport(
+    reportId: string,
+    actorUserId: string,
+    dto?: { adminNotes?: string; status?: 'RESOLVED' | 'CLOSED' },
+  ) {
+    const report = await this.prisma.bugReport.findUnique({ where: { id: reportId } });
+    if (!report) throw new NotFoundException('Bug report not found');
+
+    const notes = dto?.adminNotes?.trim() || report.adminNotes || null;
+    const status = dto?.status || 'RESOLVED';
+
+    await this.prisma.$transaction([
+      this.prisma.bugReport.update({
+        where: { id: reportId },
+        data: {
+          status,
+          resolvedAt: new Date(),
+          resolvedByUserId: actorUserId,
+          ...(notes ? { adminNotes: notes } : {}),
+        },
+      }),
+      this.prisma.adminAuditLog.create({
+        data: {
+          actorUserId,
+          entityType: 'BUG_REPORT',
+          entityId: reportId,
+          action: 'bug_report_resolved',
+          metadataJson: {
+            status,
+            notes,
+            category: report.category,
+            pageArea: report.pageArea,
+          },
+        },
+      }),
+    ]);
+
+    return { success: true };
+  }
+
   async getFlaggedChatMessages() {
     const events = await this.prisma.chatModerationEvent.findMany({
       where: {

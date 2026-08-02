@@ -43,6 +43,26 @@ export class UploadController {
 			req.user.userId,
 			dto.contentType,
 			dto.fileSizeBytes,
+			'profile-photos',
+		);
+	}
+
+	/**
+	 * POST /upload/bug-report/presign
+	 * Screenshots for in-app bug reports.
+	 */
+	@Post('bug-report/presign')
+	@Throttle({ default: { limit: 30, ttl: 60 * 60 * 1000 } })
+	@Roles(Role.CREATOR, Role.CANDIDATE)
+	getBugReportPresignedUploadUrl(
+		@Request() req: { user: AuthenticatedUser },
+		@Body() dto: PresignRequestDto,
+	) {
+		return this.uploadService.getPresignedUploadUrl(
+			req.user.userId,
+			dto.contentType,
+			dto.fileSizeBytes,
+			'bug-reports',
 		);
 	}
 
@@ -60,6 +80,25 @@ export class UploadController {
 		const expectedPrefix = `profile-photos/${req.user.userId}/`;
 		if (!dto.storageKey.startsWith(expectedPrefix)) {
 			throw new BadRequestException('You can only delete your own photos.');
+		}
+		await this.uploadService.deleteObject(dto.storageKey);
+		return { success: true };
+	}
+
+	/**
+	 * DELETE /upload/bug-report
+	 * Removes an unused bug-report screenshot before submit.
+	 */
+	@Delete('bug-report')
+	@Throttle({ default: { limit: 40, ttl: 60 * 60 * 1000 } })
+	@Roles(Role.CREATOR, Role.CANDIDATE)
+	async deleteBugReportPhoto(
+		@Request() req: { user: AuthenticatedUser },
+		@Body() dto: DeletePhotoDto,
+	) {
+		const expectedPrefix = `bug-reports/${req.user.userId}/`;
+		if (!dto.storageKey.startsWith(expectedPrefix)) {
+			throw new BadRequestException('You can only delete your own screenshots.');
 		}
 		await this.uploadService.deleteObject(dto.storageKey);
 		return { success: true };

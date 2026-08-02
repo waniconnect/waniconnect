@@ -127,11 +127,12 @@ export function validateEnv(): void {
 			'WHATSAPP_PHONE_NUMBER_ID',
 			'WHATSAPP_OTP_TEMPLATE_NAME',
 			'WHATSAPP_INVITE_TEMPLATE_NAME',
+			'WHATSAPP_CREATOR_INVITE_TEMPLATE_NAME',
 		];
 		const missingWa = whatsappRequired.filter((key) => !process.env[key]?.trim());
 		if (missingWa.length > 0) {
 			process.stderr.write(
-				'\nSTARTUP FAILED: WhatsApp OTP and invite templates are required in production.\n' +
+				'\nSTARTUP FAILED: WhatsApp OTP, candidate invite, and family-manager invite templates are required in production.\n' +
 				`Missing: ${missingWa.join(', ')}\n\n`,
 			);
 			process.exit(1);

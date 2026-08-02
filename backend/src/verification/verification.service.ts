@@ -332,20 +332,24 @@ export class VerificationService {
     const limit = getAadhaarBrowseLimit();
     const profile = await this.findManagedProfile(actor);
     const verificationStatus = profile?.verificationStatus || 'DOCUMENT_PENDING';
-    const unlocked = !enabled || isAadhaarBrowseUnlocked(verificationStatus);
-    const uniqueViewed = enabled
+    // Parents / creators never need Aadhaar — browse is always open for them.
+    const unlocked =
+      actor.role === Role.CREATOR
+      || !enabled
+      || isAadhaarBrowseUnlocked(verificationStatus);
+    const uniqueViewed = enabled && actor.role === Role.CANDIDATE
       ? await this.countUniqueBrowseViews(actor.userId)
       : 0;
     const remaining = unlocked ? null : Math.max(0, limit - uniqueViewed);
     const copy = aadhaarBrowseCopy({
       profileFor: profile?.profileFor,
       profileForOther: profile?.profileForOther,
-      unlocked: isAadhaarBrowseUnlocked(verificationStatus),
+      unlocked: unlocked || isAadhaarBrowseUnlocked(verificationStatus),
       verificationStatus,
     });
 
     return {
-      enabled,
+      enabled: enabled && actor.role === Role.CANDIDATE,
       unlocked,
       limit,
       uniqueViewed,
@@ -356,6 +360,7 @@ export class VerificationService {
       relationLabel: relationPossessiveLabel(profile?.profileFor, profile?.profileForOther),
       verificationStatus,
       copy,
+      requiresCandidateIdentity: actor.role === Role.CANDIDATE,
     };
   }
 
@@ -441,7 +446,11 @@ export class VerificationService {
     if (!isAadhaarBrowseGateEnabled()) {
       return this.getBrowseAccess(actor);
     }
-    if (![Role.CREATOR, Role.CANDIDATE].includes(actor.role)) {
+    // Parents never need Aadhaar to browse.
+    if (actor.role === Role.CREATOR) {
+      return this.getBrowseAccess(actor);
+    }
+    if (actor.role !== Role.CANDIDATE) {
       return this.getBrowseAccess(actor);
     }
 

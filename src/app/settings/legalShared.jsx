@@ -41,7 +41,7 @@ export function LegalDocShell({ title, children, footer }) {
   const navigate = useNavigate();
   return (
     <div className="min-h-[100dvh] bg-background">
-      <header className="sticky top-0 z-10 border-b border-[#E8DDD4] dark:border-border bg-[#F7F3EE] dark:bg-background pt-[env(safe-area-inset-top)]">
+      <header className="sticky top-0 z-10 bg-[#F7F3EE] dark:bg-background pt-[env(safe-area-inset-top)]">
         <div className="mx-auto w-full max-w-3xl h-14 px-1 flex items-center gap-0.5">
           <button
             type="button"

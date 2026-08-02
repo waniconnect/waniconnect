@@ -118,7 +118,7 @@ export function BrandNavLockup({ onClick, className = '' }) {
 }
 
 /** Compact language control — shows the language you'll switch to. */
-export function LanguageToggle() {
+export function LanguageToggle({ light = false } = {}) {
   const { i18n } = useTranslation();
   const isMarathi = String(i18n.language || 'en').startsWith('mr');
   const nextIsMarathi = !isMarathi;
@@ -130,7 +130,11 @@ export function LanguageToggle() {
       onClick={() => i18n.changeLanguage(isMarathi ? 'en' : 'mr')}
       title={`Switch to ${nextLabel}`}
       aria-label={`Switch to ${nextLabel}`}
-      className="relative w-10 h-10 rounded-full flex items-center justify-center transition-colors text-[#4A0D1C] dark:text-[#E8D5A3] hover:bg-black/[0.06] dark:hover:bg-white/10"
+      className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+        light
+          ? 'text-white hover:bg-white/15'
+          : 'text-[#4A0D1C] hover:bg-black/[0.06] dark:text-[#E8D5A3] dark:hover:bg-white/10'
+      }`}
     >
       <span
         className={`leading-none select-none ${

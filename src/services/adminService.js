@@ -100,6 +100,26 @@ export async function resolveAdminProfileReport(reportId, data = {}) {
   return res.data;
 }
 
+export async function getAdminBugReports(params = {}) {
+  const res = await api.get('/admin/bug-reports', { params });
+  return res.data;
+}
+
+export async function getAdminBugReport(reportId) {
+  const res = await api.get(`/admin/bug-reports/${reportId}`);
+  return res.data;
+}
+
+export async function updateAdminBugReport(reportId, data) {
+  const res = await api.patch(`/admin/bug-reports/${reportId}`, data);
+  return res.data;
+}
+
+export async function resolveAdminBugReport(reportId, data = {}) {
+  const res = await api.patch(`/admin/bug-reports/${reportId}/resolve`, data);
+  return res.data;
+}
+
 export async function listModerationStaff() {
   const res = await api.get('/admin/moderation/staff');
   return res.data;

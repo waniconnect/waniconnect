@@ -11,6 +11,7 @@ export class InviteCreatorDto {
   @MaxLength(80)
   relationOther?: string;
 
+  /** Stored for the family manager login; invite is delivered by WhatsApp only. */
   @IsEmail()
   inviteEmail!: string;
 
