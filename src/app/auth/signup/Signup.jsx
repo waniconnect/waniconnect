@@ -1238,7 +1238,12 @@ export function SignupScreen() {
       toast.success('Account created. Upload your biodata next.');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
-      const message = err?.response?.data?.message || err?.message || 'Could not create your account. Please try again.';
+      const raw = err?.response?.data?.message || err?.message || 'Could not create your account. Please try again.';
+      const status = err?.response?.status;
+      const joined = Array.isArray(raw) ? raw.join(' ') : String(raw);
+      const message = (status === 429 || /throttler|too many requests/i.test(joined))
+        ? 'Too many signup attempts from this device. Please wait a few minutes and try again.'
+        : joined;
       setSubmitError(message);
       showValidationError(message);
     } finally {
