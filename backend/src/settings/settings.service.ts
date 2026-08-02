@@ -966,9 +966,12 @@ export class SettingsService {
     isBanned: boolean;
     createdAt: Date;
     updatedAt: Date;
-    passwordHash: string;
+    passwordHash: string | null;
   }) {
     const { passwordHash, ...safe } = user;
-    return safe;
+    return {
+      ...safe,
+      hasPassword: Boolean(passwordHash),
+    };
   }
 }

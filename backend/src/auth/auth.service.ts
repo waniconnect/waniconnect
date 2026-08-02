@@ -1287,8 +1287,8 @@ export class AuthService {
 					.split(/\s+/)[0] || 'there';
 				const relation = String(dto.creatorRelation || '').trim();
 				const creatorLabel = relation && relation !== 'Other'
-					? `${result.creator.fullName} (${relation})`
-					: result.creator.fullName;
+					? `${result.creator.fullName || 'A family member'} (${relation})`
+					: (result.creator.fullName || 'A family member');
 				const toE164 = this.whatsAppService.buildE164(
 					result.profile.candidatePhoneCountryCode || '91',
 					result.invite.invitePhone,
