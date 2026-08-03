@@ -1,0 +1,17 @@
+# Edge nginx — public :80 → localhost prod/staging stacks
+# Requires prod on 127.0.0.1:8080 and/or staging on 127.0.0.1:8081
+#
+#   cd infra/edge && docker compose up -d
+
+name: waniconnect-edge
+
+services:
+  edge:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

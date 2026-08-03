@@ -1,126 +1,89 @@
-# WaniConnect — Production deployment
+# WaniConnect — Infrastructure
 
-Stack: **PostgreSQL 17** + **NestJS 11** + **Next.js 16** + **Nginx**.
+**PostgreSQL 17** + **NestJS** + **React (CRA) static** + **Nginx**.
 
-## Prerequisites
+For the full Hostinger + Cloudflare + staging/prod checklist, see **[DEPLOY.md](./DEPLOY.md)**.
 
-- Docker Engine 24+ and Docker Compose v2
-- AWS S3 bucket, ZeptoMail Send Mail Token, and WhatsApp Business API credentials (production)
-- Domain pointed at your VPS (optional for local smoke test)
+## Environments
 
-## First-time setup
+| Env | Hostname | Compose file | Env file |
+|-----|----------|--------------|----------|
+| Staging | `staging.waniconnect.com` | `docker-compose.staging.yml` | `.env.staging` |
+| Production | `waniconnect.com` | `docker-compose.prod.yml` | `.env.prod` |
+| Edge | `:80` by `Host` | `edge/docker-compose.yml` | — |
 
-### 1. Configure environment
+Staging and prod use **separate Docker projects, Postgres volumes, and secrets**.
+
+## Quick start (VPS)
 
 ```bash
 cd infra
-cp .env.example .env
-# Edit .env — set POSTGRES_PASSWORD, JWT_SECRET, CHAT_ENCRYPTION_SECRET, AWS, ZeptoMail, WhatsApp, etc.
+cp .env.staging.example .env.staging   # fill secrets
+docker compose -f docker-compose.staging.yml --env-file .env.staging up -d --build
+
+cd edge && docker compose up -d
 ```
 
-`CLIENT_URL` and `ALLOWED_ORIGINS` must match your public URL (e.g. `https://app.waniconnect.com`).
+Then point Cloudflare DNS at the VPS (see DEPLOY.md).
 
-### 2. Build and start
+Production:
 
 ```bash
-docker compose up -d --build
+cp .env.prod.example .env.prod
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 ```
 
-On first boot the backend runs `prisma migrate deploy` automatically.
-
-### 3. Create admin user
-
-After containers are healthy:
+## Smoke tests
 
 ```bash
-# From repo root (uses host Node + backend scripts; DB exposed on localhost:5432)
-cd backend
-# Point at the compose Postgres — adjust password/user to match infra/.env
-set DATABASE_URL=postgresql://wani:YOUR_PASSWORD@localhost:5432/wani_connect?schema=public
-set ADMIN_EMAIL=superadmin@waniconnect.com
-set ADMIN_PASSWORD=your-strong-password
-npm run db:upsert-admin
+# Staging stack directly
+SMOKE_BASE_URL=http://127.0.0.1:8081 ./smoke-test.sh
+
+# Prod stack directly
+SMOKE_BASE_URL=http://127.0.0.1:8080 ./smoke-test.sh
+
+# Via public hostname (after DNS + Cloudflare)
+SMOKE_BASE_URL=https://staging.waniconnect.com ./smoke-test.sh
 ```
 
-Or inside the backend container (requires npx tsx on first run):
+PowerShell: `./smoke-test.ps1 -BaseUrl http://127.0.0.1:8081`
 
-```bash
-docker compose exec backend sh -c "npx tsx scripts/upsert-admin-user.cjs"
-```
+## Service map (per stack)
 
-### 4. Smoke test
+| Service | Role |
+|---------|------|
+| postgres | Isolated DB volume |
+| backend | NestJS + Prisma migrate on boot |
+| web | CRA build served by nginx on `:3000` |
+| nginx | `/api`, `/socket.io`, `/health` → backend; `/` → web |
 
-```bash
-# Linux / macOS / Git Bash
-./smoke-test.sh
+Edge binds public **80** and proxies to `127.0.0.1:8080` (prod) or `:8081` (staging).
 
-# Windows PowerShell
-./smoke-test.ps1
-```
+## TLS
 
-Expected: HTTP 200 on `/health`, `/api` reachable, landing page HTML from `/`.
+Terminate TLS at **Cloudflare** (orange-cloud). Origin nginx speaks HTTP. Rate limits restore real client IPs via `CF-Connecting-IP` + `nginx/cloudflare-ips.conf`.
 
-## Service map
-
-| Service  | Internal port | Public |
-|----------|---------------|--------|
-| nginx    | 80            | `HTTP_PORT` (default 80) |
-| web      | 3000          | via nginx `/` |
-| backend  | 4000          | via nginx `/api`, `/socket.io`, `/health` |
-| postgres | 5432          | `POSTGRES_PORT` (default 5432) |
-
-## Optional biodata OCR import
-
-The biodata importer is disabled by default. To enable it:
-
-1. Enable Vertex AI / Gemini access for the backend service account (or set `GOOGLE_SERVICE_ACCOUNT_JSON_BASE64` on a VPS).
-2. Set `BIODATA_IMPORT_ENABLED=true` and complete the `GOOGLE_*` values in `infra/.env`.
-3. Rebuild the backend. The UI action appears only after `/api/biodata-imports/availability` confirms OCR and private S3 are configured.
-
-Uploaded PDF/JPG/PNG files are encrypted in the private KYC bucket, processed asynchronously, and deleted after extraction. Review drafts expire after 24 hours.
-
-## Fresh database reset (empty VPS)
-
-```bash
-docker compose down -v
-docker compose up -d --build
-# then db:upsert-admin again
-```
-
-## Logs & ops
-
-```bash
-docker compose logs -f backend
-docker compose logs -f web
-docker compose ps
-docker compose restart backend
-```
-
-## TLS (production)
-
-Terminate TLS at Cloudflare (recommended) or your cloud load balancer / certbot.
-
-### Cloudflare (recommended)
-
-Rate limits alone cannot stop a volumetric DDoS. For production:
-
-1. Point the domain at Cloudflare and set the DNS record to **proxied** (orange cloud).
-2. Enable Cloudflare WAF / Bot Fight Mode (or Super Bot Fight Mode on paid plans).
-3. Keep origin IP private (firewall so only Cloudflare can reach the VPS).
-
-Nginx restores the visitor IP from `CF-Connecting-IP` using `infra/nginx/cloudflare-ips.conf`
-so per-IP rate limits stay accurate behind Cloudflare.
-
-Update `CLIENT_URL` / `ALLOWED_ORIGINS` to `https://…`.
-
-## Local development (without Docker)
+## Local development (no Docker)
 
 ```bash
 # Terminal 1
 cd backend && npm run start:dev
 
-# Terminal 2
-npm run dev
+# Terminal 2 (repo root)
+npm start
 ```
 
-Next.js dev server proxies `/api` and `/socket.io` to `http://127.0.0.1:4000`.
+CRA proxies `/api` and `/socket.io` to Nest. Use `npm run start:lan` / `start:https` for phone PWA testing on LAN.
+
+## Optional biodata OCR
+
+Disabled by default. Set `BIODATA_IMPORT_ENABLED=true` and Google credentials in the env file, then rebuild the backend. See comments in `.env.*.example`.
+
+## Fresh database reset (one env)
+
+```bash
+docker compose -f docker-compose.staging.yml --env-file .env.staging down -v
+docker compose -f docker-compose.staging.yml --env-file .env.staging up -d --build
+```
+
+**Warning:** `-v` deletes that env’s Postgres volume only (staging vs prod are separate).

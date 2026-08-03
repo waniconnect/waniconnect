@@ -25,6 +25,16 @@ backend/biodata-qa/reports/**
 .env.development.local
 .env.test.local
 .env.production.local
+.env.dev
+.env.staging
+.env.prod
+backend/.env
+backend/.env.dev
+backend/.env.staging
+backend/.env.prod
+infra/.env
+infra/.env.prod
+infra/.env.staging
 
 # Logs
 npm-debug.log*
