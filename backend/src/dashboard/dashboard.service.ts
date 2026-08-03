@@ -267,7 +267,7 @@ export class DashboardService {
         || m.motherTongue
         || '',
       photo: m.photo,
-      photoVisibility: m.photoVisibility || 'MATCHES',
+      photoVisibility: m.photoVisibility || 'CANDIDATES',
       lifestyle: {
         diet: m.diet || '',
         exercise: m.exercise || '',
@@ -464,11 +464,9 @@ export class DashboardService {
           location: profile.currentCity || profile.nativePlace || '',
           occupation: profile.occupation || '',
           companyName: this.pickCompanyName(profile),
-          photo: presenceUser?.settings?.photoVisibility === 'NONE'
-            ? ''
-            : profile.photos[0]?.url || '',
+          photo: profile.photos[0]?.url || '',
           sentAt: sentAt.toISOString(),
-          photoVisibility: presenceUser?.settings?.photoVisibility || 'MATCHES',
+          photoVisibility: presenceUser?.settings?.photoVisibility || 'CANDIDATES',
           lastSeenAt: presenceUser?.settings?.showOnlineStatus
             ? this.toIsoString(presenceUser?.lastSeenAt)
             : null,
@@ -592,12 +590,10 @@ export class DashboardService {
           occupation: profile.occupation || '',
           companyName: this.pickCompanyName(profile),
           height: profile.height || '',
-          photo: presenceUser?.settings?.photoVisibility === 'NONE'
-            ? ''
-            : profile.photos[0]?.url || '',
+          photo: profile.photos[0]?.url || '',
           shortlistedAt: shortlistedAt.toISOString(),
           interestSent: interestSentIds.has(profile.id),
-          photoVisibility: presenceUser?.settings?.photoVisibility || 'MATCHES',
+          photoVisibility: presenceUser?.settings?.photoVisibility || 'CANDIDATES',
           lastSeenAt: presenceUser?.settings?.showOnlineStatus
             ? this.toIsoString(presenceUser?.lastSeenAt)
             : null,
@@ -758,13 +754,11 @@ export class DashboardService {
             : null,
           location: profile.currentCity || profile.nativePlace || 'Location not set',
           occupation: profile.occupation || 'Not specified',
-          photo: presenceUser?.settings?.photoVisibility === 'NONE'
-            ? ''
-            : profile.photos[0]?.url || '',
+          photo: profile.photos[0]?.url || '',
           acceptedAt: acceptedAt.toISOString(),
           liked: interactionTypes.has(InteractionType.LIKE),
           shortlisted: interactionTypes.has(InteractionType.SHORTLIST),
-          photoVisibility: presenceUser?.settings?.photoVisibility || 'MATCHES',
+          photoVisibility: presenceUser?.settings?.photoVisibility || 'CANDIDATES',
           lastSeenAt: presenceUser?.settings?.showOnlineStatus
             ? this.toIsoString(presenceUser?.lastSeenAt)
             : null,
@@ -921,12 +915,10 @@ export class DashboardService {
           location: requesterProfile.currentCity || requesterProfile.nativePlace || 'Location not set',
           occupation: requesterProfile.occupation || 'Not specified',
           companyName: this.pickCompanyName(requesterProfile),
-          photo: presenceUser?.settings?.photoVisibility === 'ALL'
-            ? requesterProfile.photos[0]?.url || ''
-            : '',
+          photo: requesterProfile.photos[0]?.url || '',
           receivedAt: item.updatedAt.toISOString(),
           interestSentBy: interestSenderKindFromRole(item.actorUser?.role),
-          photoVisibility: presenceUser?.settings?.photoVisibility || 'MATCHES',
+          photoVisibility: presenceUser?.settings?.photoVisibility || 'CANDIDATES',
           lastSeenAt: presenceUser?.settings?.showOnlineStatus
             ? this.toIsoString(presenceUser?.lastSeenAt)
             : null,
@@ -1317,7 +1309,7 @@ export class DashboardService {
           profile.candidateUserId && profile.candidateUser
             ? profile.candidateUser
             : profile.createdByUser;
-        const photoVisibility = presenceUser?.settings?.photoVisibility || 'MATCHES';
+        const photoVisibility = presenceUser?.settings?.photoVisibility || 'CANDIDATES';
         const displayName = this.formatVisitorCandidateName(profile);
         const viewerRole = viewerRoleById.get(item.viewerUserId);
         const viewedByFamily = viewerRole === Role.CREATOR
@@ -1337,7 +1329,7 @@ export class DashboardService {
           location: profile.currentCity || profile.nativePlace || 'Location not set',
           occupation: profile.occupation || '',
           companyName: this.pickCompanyName(profile),
-          photo: photoVisibility === 'NONE' ? '' : profile.photos[0]?.url || '',
+          photo: profile.photos[0]?.url || '',
           viewedAt: viewedAt.toISOString(),
           weeklyViews,
           viewedMultipleTimes: weeklyViews > 1,

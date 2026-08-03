@@ -25,7 +25,7 @@ export function ProfilePhotoHero({
   photoIndex = 0,
   onPhotoIndexChange,
   canShowPhotos = true,
-  photoVisibility = 'MATCHES',
+  photoVisibility = 'CANDIDATES',
   isMatch = false,
   fullName = '',
   age = null,

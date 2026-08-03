@@ -174,6 +174,43 @@ export class ChatService {
     return this.onlineUsers.has(userId);
   }
 
+  private isUserViewingConversation(userId: string, conversationId: string) {
+    return this.activeConversationByUser.get(userId) === conversationId;
+  }
+
+  private async userAllowsReadReceipts(userId: string): Promise<boolean> {
+    const settings = await this.prisma.userSettings.findUnique({
+      where: { userId },
+      select: { readReceipts: true },
+    });
+    return settings?.readReceipts !== false;
+  }
+
+  /** Instant ticks when the recipient is online / already in the thread. */
+  private async resolveLiveReceiptTimes(
+    recipientUserId: string,
+    conversationId: string,
+    hidden: boolean,
+  ): Promise<{ deliveredAt: Date | null; readAt: Date | null }> {
+    if (hidden) {
+      return { deliveredAt: null, readAt: null };
+    }
+    const viewing = this.isUserViewingConversation(recipientUserId, conversationId);
+    const online = this.isUserOnline(recipientUserId);
+    if (!online && !viewing) {
+      return { deliveredAt: null, readAt: null };
+    }
+    const now = new Date();
+    if (!viewing) {
+      return { deliveredAt: now, readAt: null };
+    }
+    const recipientAllows = await this.userAllowsReadReceipts(recipientUserId);
+    return {
+      deliveredAt: now,
+      readAt: recipientAllows ? now : null,
+    };
+  }
+
   async recordDisconnectActivity(userId: string) {
     await this.touchUserLastSeen(userId);
   }
@@ -236,6 +273,12 @@ export class ChatService {
 
   async listConversations(userId: string) {
     await this.touchUserLastSeen(userId);
+
+    const mySettings = await this.prisma.userSettings.findUnique({
+      where: { userId },
+      select: { readReceipts: true },
+    });
+    const myReadReceiptsEnabled = mySettings?.readReceipts !== false;
 
     const conversations = await this.prisma.chatConversation.findMany({
       where: {
@@ -374,9 +417,10 @@ export class ChatService {
       const otherOnline =
         otherUser.settings?.showOnlineStatus !== false &&
         this.onlineUsers.has(otherUser.id);
-      const visibleReadAt = conversation.lastMessage?.senderUserId === userId && !otherReadReceiptsEnabled
-        ? null
-        : conversation.lastMessage?.readAt;
+      const visibleReadAt =
+        conversation.lastMessage?.senderUserId === userId && !myReadReceiptsEnabled
+          ? null
+          : conversation.lastMessage?.readAt;
       const otherProfileId = otherUser.candidateProfile?.id || null;
       const outgoingInterest = Boolean(otherProfileId && outgoingInterestIds.has(otherProfileId));
       const incomingInterest = incomingInterestUserIds.has(otherUser.id);
@@ -432,12 +476,11 @@ export class ChatService {
     const conversation = await this.assertConversationMember(userId, conversationId);
     await this.touchUserLastSeen(userId);
 
-    const otherUserId = this.otherParticipantId(conversation, userId);
-    const otherSettings = await this.prisma.userSettings.findUnique({
-      where: { userId: otherUserId },
+    const mySettings = await this.prisma.userSettings.findUnique({
+      where: { userId },
       select: { readReceipts: true },
     });
-    const otherReadReceiptsEnabled = otherSettings?.readReceipts !== false;
+    const myReadReceiptsEnabled = mySettings?.readReceipts !== false;
 
     const messages = await this.prisma.chatMessage.findMany({
       where: {
@@ -464,9 +507,11 @@ export class ChatService {
     return {
       items: messages.map((message) =>
         this.toPublicMessagePayload(message, userId, {
-          includeReadAt: message.senderUserId !== userId || otherReadReceiptsEnabled,
+          // WhatsApp-style: turning receipts off also hides others' blue ticks from you.
+          includeReadAt: message.senderUserId !== userId || myReadReceiptsEnabled,
         }),
       ),
+      myReadReceiptsEnabled,
     };
   }
 
@@ -490,7 +535,7 @@ export class ChatService {
   }
 
   async markConversationRead(server: Server, userId: string, conversationId: string) {
-    await this.assertConversationMember(userId, conversationId);
+    const conversation = await this.assertConversationMember(userId, conversationId);
     await this.touchUserLastSeen(userId);
 
     const mySettings = await this.prisma.userSettings.findUnique({
@@ -541,11 +586,15 @@ export class ChatService {
     await this.prisma.$transaction(ops);
 
     if (readReceiptsEnabled) {
-      server.to(`conversation:${conversationId}`).emit('chat:read', {
+      const payload = {
         conversationId,
         userId,
         readAt: readAtTime.toISOString(),
-      });
+      };
+      // Clients join `user:` rooms, not conversation rooms — emit to both members.
+      server.to(`conversation:${conversationId}`).emit('chat:read', payload);
+      server.to(`user:${conversation.participantAUserId}`).emit('chat:read', payload);
+      server.to(`user:${conversation.participantBUserId}`).emit('chat:read', payload);
     }
 
     return { success: true };
@@ -569,6 +618,7 @@ export class ChatService {
       select: {
         id: true,
         conversationId: true,
+        senderUserId: true,
       },
     });
     if (!pending.length) return;
@@ -587,6 +637,7 @@ export class ChatService {
         deliveredAt: deliveredAtIso,
       };
       server.to(`conversation:${message.conversationId}`).emit('chat:delivered', payload);
+      server.to(`user:${message.senderUserId}`).emit('chat:delivered', payload);
     }
   }
 
@@ -696,9 +747,12 @@ export class ChatService {
 
     const now = new Date();
     const recipientUserId = this.otherParticipantId(conversation, fromUserId);
-    const deliveredAt = this.isUserOnline(recipientUserId) && moderation.state !== ChatModerationState.HIDDEN
-      ? now
-      : null;
+    const { deliveredAt, readAt } = await this.resolveLiveReceiptTimes(
+      recipientUserId,
+      conversation.id,
+      moderation.state === ChatModerationState.HIDDEN,
+    );
+    const recipientViewing = this.isUserViewingConversation(recipientUserId, conversation.id);
     const result = await this.prisma.$transaction(async (tx) => {
       const message = await tx.chatMessage.create({
         data: {
@@ -715,6 +769,7 @@ export class ChatService {
           flaggedReason: moderation.reason,
           sentAt: now,
           deliveredAt,
+          readAt,
         },
       });
 
@@ -741,7 +796,13 @@ export class ChatService {
       await tx.chatParticipantState.updateMany({
         where: { conversationId: conversation.id, userId: recipientUserId },
         data: {
-          unreadCount: { increment: moderation.state === ChatModerationState.HIDDEN ? 0 : 1 },
+          unreadCount: {
+            increment:
+              moderation.state === ChatModerationState.HIDDEN || recipientViewing ? 0 : 1,
+          },
+          ...(recipientViewing
+            ? { lastReadMessageId: message.id }
+            : {}),
         },
       });
 
@@ -793,7 +854,9 @@ export class ChatService {
       });
     });
 
-    const payload = this.toPublicMessagePayload(result, fromUserId);
+    const payload = this.toPublicMessagePayload(result, fromUserId, {
+      includeReadAt: await this.userAllowsReadReceipts(fromUserId),
+    });
 
     if (moderation.state !== ChatModerationState.HIDDEN) {
       server.to(`conversation:${conversation.id}`).emit('chat:message', payload);
@@ -1021,10 +1084,12 @@ export class ChatService {
     const messageType = ChatMessageType.TEXT;
     const previewText = this.buildSafePreviewText(content, [], messageType);
     const now = new Date();
-    const deliveredAt =
-      this.isUserOnline(recipientUserId) && moderation.state !== ChatModerationState.HIDDEN
-        ? now
-        : null;
+    const { deliveredAt, readAt } = await this.resolveLiveReceiptTimes(
+      recipientUserId,
+      conversation.id,
+      moderation.state === ChatModerationState.HIDDEN,
+    );
+    const recipientViewing = this.isUserViewingConversation(recipientUserId, conversation.id);
 
     const result = await this.prisma.$transaction(async (tx) => {
       const message = await tx.chatMessage.create({
@@ -1041,6 +1106,7 @@ export class ChatService {
           flaggedReason: moderation.reason,
           sentAt: now,
           deliveredAt,
+          readAt,
         },
       });
 
@@ -1063,7 +1129,13 @@ export class ChatService {
       await tx.chatParticipantState.updateMany({
         where: { conversationId: conversation.id, userId: recipientUserId },
         data: {
-          unreadCount: { increment: moderation.state === ChatModerationState.HIDDEN ? 0 : 1 },
+          unreadCount: {
+            increment:
+              moderation.state === ChatModerationState.HIDDEN || recipientViewing ? 0 : 1,
+          },
+          ...(recipientViewing
+            ? { lastReadMessageId: message.id }
+            : {}),
         },
       });
 
@@ -1100,7 +1172,9 @@ export class ChatService {
       });
     });
 
-    const payload = this.toPublicMessagePayload(result, fromUserId);
+    const payload = this.toPublicMessagePayload(result, fromUserId, {
+      includeReadAt: await this.userAllowsReadReceipts(fromUserId),
+    });
 
     if (moderation.state !== ChatModerationState.HIDDEN) {
       server.to(`conversation:${conversation.id}`).emit('chat:message', payload);

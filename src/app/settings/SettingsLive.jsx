@@ -652,7 +652,7 @@ function HiddenUsersPanel({ items, loading, onClose, onUnhide }) {
 const defaultPreferences = {
   profileVisible: true,
   showOnlineStatus: true,
-  photoVisibility: 'MATCHES',
+  photoVisibility: 'CANDIDATES',
   readReceipts: true,
   showDistance: true,
   allowDirectFirstMessage: true,
@@ -1236,11 +1236,6 @@ export function SettingsScreen() {
               <div className={`divide-y ${divideSubtle}`}>
                 {[
                   {
-                    label: 'Show My Profile',
-                    sub: 'Your profile appears in search results and recommendations',
-                    key: 'profileVisible',
-                  },
-                  {
                     label: 'Show Activity Status',
                     sub: "Others can see when you're online and your last seen",
                     key: 'showOnlineStatus',
@@ -1252,7 +1247,7 @@ export function SettingsScreen() {
                   },
                   {
                     label: 'Read Receipts',
-                    sub: "Let others know when you've read their messages",
+                    sub: 'Blue ticks when messages are read. If you turn this off, you also won’t see read receipts from others.',
                     key: 'readReceipts',
                   },
                   {
@@ -1282,11 +1277,12 @@ export function SettingsScreen() {
 
             <SettingsCard title="Photo Visibility" icon={Eye}>
               <div className="px-5 sm:px-6 py-4 flex flex-col gap-2.5">
-                <p className={`text-sm ${textMuted} mb-1`}>Who can see your photos</p>
+                <p className={`text-sm ${textMuted} mb-1`}>
+                  Primary photo is always visible. Who can see your extra photos?
+                </p>
                 {[
-                  { val: 'ALL', label: 'Everyone', sub: 'All users can view your photos' },
-                  { val: 'MATCHES', label: 'Matches Only', sub: 'People you’ve liked, shortlisted, or sent interest to' },
-                  { val: 'NONE', label: 'No One', sub: 'Photos hidden from all users' },
+                  { val: 'ALL', label: 'Everyone', sub: 'Candidates and creators can see all photos' },
+                  { val: 'CANDIDATES', label: 'Candidates only', sub: 'Creators see your primary photo only' },
                 ].map((opt) => {
                   const active = preferences.photoVisibility === opt.val;
                   return (

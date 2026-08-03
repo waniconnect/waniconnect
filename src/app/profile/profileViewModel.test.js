@@ -18,10 +18,12 @@ import {
 
 describe('profileViewModel Phase 1 helpers', () => {
   describe('photo visibility', () => {
-    it('normalizes unknown values to MATCHES', () => {
-      expect(normalizePhotoVisibility(undefined)).toBe(PHOTO_VISIBILITY.MATCHES);
+    it('normalizes to ALL or CANDIDATES', () => {
+      expect(normalizePhotoVisibility(undefined)).toBe(PHOTO_VISIBILITY.CANDIDATES);
       expect(normalizePhotoVisibility('all')).toBe(PHOTO_VISIBILITY.ALL);
-      expect(normalizePhotoVisibility('NONE')).toBe(PHOTO_VISIBILITY.NONE);
+      expect(normalizePhotoVisibility('NONE')).toBe(PHOTO_VISIBILITY.ALL);
+      expect(normalizePhotoVisibility('MATCHES')).toBe(PHOTO_VISIBILITY.CANDIDATES);
+      expect(normalizePhotoVisibility('CANDIDATES')).toBe(PHOTO_VISIBILITY.CANDIDATES);
     });
 
     it('unlocks MATCHES on like, shortlist, or interest sent', () => {
@@ -36,19 +38,21 @@ describe('profileViewModel Phase 1 helpers', () => {
       expect(isPhotoUnlockMatch({})).toBe(false);
     });
 
-    it('canShowProfilePhotos respects ALL / NONE / MATCHES / own', () => {
+    it('canShowProfilePhotos always allows primary for viewers', () => {
       expect(canShowProfilePhotos({ isOwnProfile: true, photoVisibility: 'NONE' })).toBe(true);
       expect(canShowProfilePhotos({ photoVisibility: 'ALL' })).toBe(true);
-      expect(canShowProfilePhotos({ photoVisibility: 'NONE', liked: true })).toBe(false);
-      expect(canShowProfilePhotos({ photoVisibility: 'MATCHES', liked: true })).toBe(true);
-      expect(canShowProfilePhotos({ photoVisibility: 'MATCHES' })).toBe(false);
-      expect(canShowProfilePhotos({ photoVisibility: undefined })).toBe(false);
+      expect(canShowProfilePhotos({ photoVisibility: 'NONE' })).toBe(true);
+      expect(canShowProfilePhotos({ photoVisibility: 'CANDIDATES' })).toBe(true);
+      expect(canShowProfilePhotos({ photoVisibility: undefined })).toBe(true);
     });
 
     it('resolves visibility from nested settings', () => {
       expect(resolveProfilePhotoVisibility({
         candidateUser: { settings: { photoVisibility: 'NONE' } },
-      })).toBe('NONE');
+      })).toBe(PHOTO_VISIBILITY.ALL);
+      expect(resolveProfilePhotoVisibility({
+        candidateUser: { settings: { photoVisibility: 'MATCHES' } },
+      })).toBe(PHOTO_VISIBILITY.CANDIDATES);
       expect(resolveProfilePhotoVisibility({ photoVisibility: 'ALL' })).toBe('ALL');
     });
   });

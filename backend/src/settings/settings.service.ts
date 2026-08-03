@@ -6,6 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { InteractionType, OtpPurpose, PhotoVisibility, Role } from '../prisma/client';
+import { normalizePhotoVisibility } from '../common/photo-visibility.util';
 import * as bcrypt from 'bcryptjs';
 import { randomInt } from 'crypto';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
@@ -779,7 +780,7 @@ export class SettingsService {
         profileVisible: dto.profileVisible ?? true,
         showOnlineStatus: presenceVisibility ?? true,
         showLastSeen: presenceVisibility ?? true,
-        photoVisibility: dto.photoVisibility ?? PhotoVisibility.MATCHES,
+        photoVisibility: dto.photoVisibility ?? PhotoVisibility.CANDIDATES,
         readReceipts: dto.readReceipts ?? true,
         showDistance: dto.showDistance ?? true,
         allowDirectFirstMessage: dto.allowDirectFirstMessage ?? true,
@@ -998,7 +999,7 @@ export class SettingsService {
       profileVisible: settings?.profileVisible ?? true,
       showOnlineStatus: settings?.showOnlineStatus ?? true,
       showLastSeen: settings?.showOnlineStatus ?? settings?.showLastSeen ?? true,
-      photoVisibility: settings?.photoVisibility ?? PhotoVisibility.MATCHES,
+      photoVisibility: normalizePhotoVisibility(settings?.photoVisibility),
       readReceipts: settings?.readReceipts ?? true,
       showDistance: settings?.showDistance ?? true,
       allowDirectFirstMessage: settings?.allowDirectFirstMessage ?? true,

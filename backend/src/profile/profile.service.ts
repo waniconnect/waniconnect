@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { InviteDirection, ProfileFor, RelativeCategory, Role, SiblingType } from '../prisma/client';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
+import { CompaniesService } from '../companies/companies.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { Step1Dto } from './dto/step1.dto';
 import { Step2Dto } from './dto/step2.dto';
@@ -17,6 +18,7 @@ import {
 	estimateProfileCompletionScore,
 	resolveIsFullyVerified,
 } from './profile-verified.util';
+import { filterPhotosForViewer } from '../common/photo-visibility.util';
 
 const PROFILE_FOR_MAP: Record<string, ProfileFor> = {
 	Self: ProfileFor.SELF,
@@ -32,6 +34,7 @@ export class ProfileService {
 	constructor(
 		private readonly prisma: PrismaService,
 		private readonly verificationService: VerificationService,
+		private readonly companiesService: CompaniesService,
 	) {}
 
 	/** Full include used by every GET-profile query */
@@ -143,8 +146,10 @@ export class ProfileService {
 			profileCompletionScore,
 		});
 
+		const withHostedLogos = await this.hydrateOrgLogos(profile, { persist: true });
+
 		return {
-			...profile,
+			...withHostedLogos,
 			profileCompletionScore,
 			isFullyVerified,
 		};
@@ -216,36 +221,16 @@ export class ProfileService {
 		});
 		if (blocked) throw new NotFoundException('Profile not found');
 
-		const photoVisibility = owner.settings?.photoVisibility || 'MATCHES';
-		if (photoVisibility === 'NONE') {
-			profile.photos = [];
-			return;
-		}
-		if (photoVisibility === 'MATCHES') {
-			if (!viewerProfile) {
-				profile.photos = [];
-				return;
-			}
-			const [outgoing, incoming] = await Promise.all([
-				this.prisma.profileInteraction.findFirst({
-					where: {
-						actorUserId: actor.userId,
-						targetProfileId: profile.id,
-						type: 'INTEREST',
-					},
-					select: { id: true },
-				}),
-				this.prisma.profileInteraction.findFirst({
-					where: {
-						actorUserId: targetOwnerUserId,
-						targetProfileId: viewerProfile.id,
-						type: 'INTEREST',
-					},
-					select: { id: true },
-				}),
-			]);
-			if (!outgoing || !incoming) profile.photos = [];
-		}
+		const photoVisibility = owner.settings?.photoVisibility || 'CANDIDATES';
+		const isOwnProfile =
+			profile.createdByUserId === actor.userId
+			|| (profile.candidateUserId != null && profile.candidateUserId === actor.userId);
+		profile.photos = filterPhotosForViewer(
+			profile.photos as Array<{ url?: string | null; isPrimary?: boolean; sortOrder?: number }>,
+			photoVisibility,
+			actor.role,
+			isOwnProfile,
+		);
 	}
 
 	private async logProfileVisit(
@@ -313,7 +298,77 @@ export class ProfileService {
 			throw new NotFoundException('Profile not found');
 		}
 
-		return profile;
+		return this.hydrateOrgLogos(profile, { persist: true });
+	}
+
+	/**
+	 * Profile UI only renders non-logo.dev URLs. Upgrade Logo.dev preview URLs
+	 * to S3-hosted copies (cache hit or one-time mirror) so college/company logos show.
+	 */
+	private async hydrateOrgLogos<
+		T extends {
+			educations?: Array<{
+				id?: string;
+				collegeDomain?: string | null;
+				collegeLogoUrl?: string | null;
+			}>;
+			employments?: Array<{
+				id?: string;
+				companyDomain?: string | null;
+				companyLogoUrl?: string | null;
+			}>;
+		},
+	>(profile: T, options?: { persist?: boolean }): Promise<T> {
+		const educations = Array.isArray(profile.educations) ? profile.educations : [];
+		const employments = Array.isArray(profile.employments) ? profile.employments : [];
+
+		const nextEducations = await Promise.all(
+			educations.map(async (edu) => {
+				const current = String(edu.collegeLogoUrl || '').trim();
+				if (current && !/logo\.dev/i.test(current)) {
+					return edu;
+				}
+				const hosted = await this.companiesService.resolvePersistedLogoUrl(
+					edu.collegeDomain || '',
+					current,
+					'profile-hydrate',
+					{ allowMirror: true },
+				);
+				if (options?.persist && edu.id && hosted && hosted !== current) {
+					void this.prisma.profileEducation
+						.update({ where: { id: edu.id }, data: { collegeLogoUrl: hosted } })
+						.catch(() => undefined);
+				}
+				return { ...edu, collegeLogoUrl: hosted || null };
+			}),
+		);
+
+		const nextEmployments = await Promise.all(
+			employments.map(async (emp) => {
+				const current = String(emp.companyLogoUrl || '').trim();
+				if (current && !/logo\.dev/i.test(current)) {
+					return emp;
+				}
+				const hosted = await this.companiesService.resolvePersistedLogoUrl(
+					emp.companyDomain || '',
+					current,
+					'profile-hydrate',
+					{ allowMirror: true },
+				);
+				if (options?.persist && emp.id && hosted && hosted !== current) {
+					void this.prisma.profileEmployment
+						.update({ where: { id: emp.id }, data: { companyLogoUrl: hosted } })
+						.catch(() => undefined);
+				}
+				return { ...emp, companyLogoUrl: hosted || null };
+			}),
+		);
+
+		return {
+			...profile,
+			educations: nextEducations,
+			employments: nextEmployments,
+		};
 	}
 
 	async updateStep1(id: string, actor: AuthenticatedUser, dto: Step1Dto) {
@@ -589,6 +644,70 @@ export class ProfileService {
 		if (!profile) throw new NotFoundException('Profile not found');
 		this.assertCanEdit(profile, actor);
 
+		const educationRows =
+			dto.educations === undefined
+				? null
+				: await Promise.all(
+						dto.educations.slice(0, 3).map(async (e, i) => ({
+							profileId: id,
+							level: e.level,
+							levelOther: e.levelOther,
+							degreeType: e.degreeType,
+							degreeTypeOther: e.degreeTypeOther,
+							fieldOfStudy: e.fieldOfStudy,
+							collegeName: e.collegeName,
+							universityName: e.universityName,
+							collegeDomain: e.collegeDomain,
+							collegeLogoUrl:
+								(await this.companiesService.resolvePersistedLogoUrl(
+									e.collegeDomain || '',
+									e.collegeLogoUrl || '',
+									actor.userId,
+									{ allowMirror: true },
+								)) || null,
+							collegeCity: e.collegeCity,
+							collegeCityOther: e.collegeCityOther,
+							collegeState: e.collegeState,
+							collegeStateOther: e.collegeStateOther,
+							collegeCountry: e.collegeCountry,
+							collegeCountryOther: e.collegeCountryOther,
+							cgpa: e.cgpa,
+							passingYear: e.passingYear,
+							sortOrder: e.sortOrder ?? i,
+						})),
+					);
+
+		const employmentRows =
+			dto.employments === undefined
+				? null
+				: await Promise.all(
+						dto.employments.map(async (e, i) => ({
+							profileId: id,
+							designation: e.designation,
+							employerType: e.employerType,
+							companyName: e.companyName,
+							companyDomain: e.companyDomain,
+							companyLogoUrl:
+								(await this.companiesService.resolvePersistedLogoUrl(
+									e.companyDomain || '',
+									e.companyLogoUrl || '',
+									actor.userId,
+									{ allowMirror: true },
+								)) || null,
+							companyAddress: e.companyAddress,
+							annualIncome: e.annualIncome,
+							annualIncomeCurrency: e.annualIncomeCurrency,
+							workCity: e.workCity,
+							workCityOther: e.workCityOther,
+							workState: e.workState,
+							workStateOther: e.workStateOther,
+							workCountry: e.workCountry,
+							workCountryOther: e.workCountryOther,
+							isCurrent: e.isCurrent ?? false,
+							sortOrder: e.sortOrder ?? i,
+						})),
+					);
+
 		return this.prisma.$transaction(async (tx) => {
 			const currentCoordinatesProvided =
 				dto.currentLatitude !== undefined && dto.currentLongitude !== undefined;
@@ -639,59 +758,20 @@ export class ProfileService {
 			});
 
 			// Replace nested arrays only when provided
-			if (dto.educations !== undefined) {
-				const educations = dto.educations.slice(0, 3);
+			if (educationRows !== null) {
 				await tx.profileEducation.deleteMany({ where: { profileId: id } });
-				if (educations.length > 0) {
+				if (educationRows.length > 0) {
 					await tx.profileEducation.createMany({
-						data: educations.map((e, i) => ({
-							profileId:      id,
-							level:          e.level,
-							levelOther:     e.levelOther,
-							degreeType:     e.degreeType,
-							degreeTypeOther:e.degreeTypeOther,
-							fieldOfStudy:   e.fieldOfStudy,
-							collegeName:    e.collegeName,
-							universityName: e.universityName,
-							collegeDomain:  e.collegeDomain,
-							collegeLogoUrl: e.collegeLogoUrl,
-							collegeCity:         e.collegeCity,
-							collegeCityOther:    e.collegeCityOther,
-							collegeState:        e.collegeState,
-							collegeStateOther:   e.collegeStateOther,
-							collegeCountry:      e.collegeCountry,
-							collegeCountryOther: e.collegeCountryOther,
-							cgpa:           e.cgpa,
-							passingYear:    e.passingYear,
-							sortOrder:      e.sortOrder ?? i,
-						})),
+						data: educationRows,
 					});
 				}
 			}
 
-			if (dto.employments !== undefined) {
+			if (employmentRows !== null) {
 				await tx.profileEmployment.deleteMany({ where: { profileId: id } });
-				if (dto.employments.length > 0) {
+				if (employmentRows.length > 0) {
 					await tx.profileEmployment.createMany({
-						data: dto.employments.map((e, i) => ({
-							profileId:      id,
-							designation:    e.designation,
-							employerType:   e.employerType,
-							companyName:    e.companyName,
-							companyDomain:  e.companyDomain,
-							companyLogoUrl: e.companyLogoUrl,
-							companyAddress: e.companyAddress,
-							annualIncome:   e.annualIncome,
-							annualIncomeCurrency: e.annualIncomeCurrency,
-							workCity:       e.workCity,
-							workCityOther:  e.workCityOther,
-							workState:      e.workState,
-							workStateOther: e.workStateOther,
-							workCountry:    e.workCountry,
-							workCountryOther: e.workCountryOther,
-							isCurrent:      e.isCurrent ?? false,
-							sortOrder:      e.sortOrder ?? i,
-						})),
+						data: employmentRows,
 					});
 				}
 			}

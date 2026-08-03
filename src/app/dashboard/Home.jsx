@@ -292,7 +292,7 @@ export function HomeScreen() {
     );
   };
 
-  const canShowPhoto = (photoVisibility = 'MATCHES', hasInteraction = false) => (
+  const canShowPhoto = (photoVisibility = 'CANDIDATES', hasInteraction = false) => (
     canShowProfilePhotos({
       photoVisibility,
       isMatch: Boolean(hasInteraction),
@@ -369,7 +369,7 @@ export function HomeScreen() {
       profile?.profile?.photo,
       profile?.profile?.avatarUrl,
     ),
-    photoVisibility: profile?.photoVisibility || 'MATCHES',
+    photoVisibility: profile?.photoVisibility || 'CANDIDATES',
     liked: Boolean(profile?.liked),
     shortlisted: Boolean(profile?.shortlisted),
     interestSent: Boolean(profile?.interestSent),

@@ -343,10 +343,6 @@ export function SignupStep4({
                     <Label>Company Name</Label>
                     <input type="text" value={emp.companyName} onChange={(e) => setEmp(idx, 'companyName', e.target.value)} placeholder="e.g. Amazon" className={inputCls} />
                   </div>
-                  <div>
-                    <Label>Company Address</Label>
-                    <input type="text" value={emp.companyAddress} onChange={(e) => setEmp(idx, 'companyAddress', e.target.value)} placeholder="e.g. Phase 1, Electronic City, Bangalore" className={inputCls} />
-                  </div>
                   <IncomeInput
                     label={emp.isCurrent ? 'Annual Income' : 'Salary / Income (then)'}
                     amount={emp.annualIncome}

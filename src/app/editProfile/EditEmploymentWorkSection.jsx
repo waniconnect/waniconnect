@@ -472,17 +472,6 @@ export function EditEmploymentWorkSection({
                   )}
                 </div>
 
-                <div>
-                  <Label>Company Address</Label>
-                  <input
-                    type="text"
-                    value={emp.companyAddress}
-                    onChange={(e) => setEmp(idx, 'companyAddress', e.target.value)}
-                    placeholder="e.g. Electronic City"
-                    className={inputCls}
-                  />
-                </div>
-
                 <PackageField
                   label="Package"
                   annualIncome={emp.annualIncome}

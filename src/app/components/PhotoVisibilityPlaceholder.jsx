@@ -1,49 +1,29 @@
-import { Lock, Heart } from 'lucide-react';
+import { Users } from 'lucide-react';
 
 /**
- * Placeholder for restricted photos (Settings photo visibility).
- * Premium calm styling — fields/photos are gated, not “broken”.
+ * Placeholder when extra photos are limited (candidates-only setting) for creator viewers.
+ * Primary photo is always shown separately when available.
  */
-export function PhotoVisibilityPlaceholder({ photoVisibility = 'MATCHES', isMatch = false, className = '' }) {
-  const getPlaceholderContent = () => {
-    if (photoVisibility === 'NONE') {
-      return {
-        icon: Lock,
-        title: 'Photos private',
-        subtitle: 'This person chose to keep photos hidden from everyone in Settings.',
-        bgColor: 'bg-gradient-to-b from-[#F3F4F6] to-[#E5E7EB] dark:from-muted dark:to-card',
-        textColor: 'text-[#4B5563] dark:text-muted-foreground',
-      };
-    }
-
-    if (photoVisibility === 'MATCHES' && !isMatch) {
-      return {
-        icon: Heart,
-        title: 'Photos unlock with a match',
-        subtitle: 'Send interest, like, or shortlist — then photos appear when their Settings allow Matches.',
-        bgColor: 'bg-gradient-to-b from-[#FDF8F3] to-[#F5EDE4] dark:from-muted dark:to-card',
-        textColor: 'text-[#6B1428] dark:text-[#E8D5A3]',
-      };
-    }
-
-    return null;
-  };
-
-  const content = getPlaceholderContent();
-
-  if (!content) {
-    return null;
-  }
-
-  const Icon = content.icon;
+export function PhotoVisibilityPlaceholder({ photoVisibility = 'CANDIDATES', isMatch = false, className = '' }) {
+  void isMatch;
+  const mode = String(photoVisibility || '').trim().toUpperCase();
+  if (mode === 'ALL') return null;
+  // Legacy NONE / MATCHES and current CANDIDATES: extras limited for non-candidates.
+  if (mode !== 'CANDIDATES' && mode !== 'MATCHES' && mode !== 'NONE') return null;
 
   return (
-    <div className={`w-full h-full flex flex-col items-center justify-center px-6 ${content.bgColor} ${className}`}>
-      <div className={`w-14 h-14 rounded-full bg-white/70 dark:bg-black/20 flex items-center justify-center mb-3 ${content.textColor}`}>
-        <Icon className="w-7 h-7" />
+    <div
+      className={`w-full h-full flex flex-col items-center justify-center px-6 bg-gradient-to-b from-[#FDF8F3] to-[#F5EDE4] dark:from-muted dark:to-card ${className}`}
+    >
+      <div className="w-14 h-14 rounded-full bg-white/70 dark:bg-black/20 flex items-center justify-center mb-3 text-[#6B1428] dark:text-[#E8D5A3]">
+        <Users className="w-7 h-7" />
       </div>
-      <p className={`text-base font-semibold ${content.textColor} text-center mb-1.5`}>{content.title}</p>
-      <p className={`text-sm ${content.textColor} text-center leading-relaxed opacity-90 max-w-[16rem]`}>{content.subtitle}</p>
+      <p className="text-base font-semibold text-[#6B1428] dark:text-[#E8D5A3] text-center mb-1.5">
+        More photos for candidates
+      </p>
+      <p className="text-sm text-[#6B1428] dark:text-[#E8D5A3] text-center leading-relaxed opacity-90 max-w-[16rem]">
+        Extra photos on this profile are visible to candidates only.
+      </p>
     </div>
   );
 }

@@ -54,8 +54,7 @@ enum OtpPurpose {
 
 enum PhotoVisibility {
   ALL
-  MATCHES
-  NONE
+  CANDIDATES
 }
 
 enum SiblingType {
@@ -353,7 +352,7 @@ model UserSettings {
   profileVisible         Boolean         @default(true)
   showOnlineStatus       Boolean         @default(true)
   showLastSeen           Boolean         @default(false)
-  photoVisibility        PhotoVisibility @default(MATCHES)
+  photoVisibility        PhotoVisibility @default(CANDIDATES)
   readReceipts           Boolean         @default(true)
   showDistance           Boolean         @default(true)
   /// When true, other candidates may send one first message (with interest) before mutual interest.

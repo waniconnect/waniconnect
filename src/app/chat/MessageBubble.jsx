@@ -3,7 +3,7 @@ import { Check, CheckCheck } from 'lucide-react';
 export function MessageBubble({
   item,
   mine,
-  activeOtherUser,
+  myReadReceiptsEnabled = true,
   formatTime,
   textHeading,
   textBrand,
@@ -18,6 +18,7 @@ export function MessageBubble({
 }) {
   const reactions = Array.isArray(item.reactions) ? item.reactions : [];
   const myReaction = reactions.find((reaction) => reaction.reactedByMe);
+  const showBlueTicks = Boolean(myReadReceiptsEnabled && item.readAt);
 
   return (
     <div className={`max-w-[82%] sm:max-w-[62%] ${mine ? 'items-end' : 'items-start'} flex flex-col ${reactions.length ? 'pb-7' : ''}`}>
@@ -77,8 +78,8 @@ export function MessageBubble({
 
           <div className={`mt-1.5 flex items-center justify-end gap-1 ${mine ? 'text-white/80' : 'text-[#6B7280] dark:text-muted-foreground'}`}>
             <span className="text-[11px] leading-none">{formatTime(item.sentAt)}</span>
-            {mine && activeOtherUser?.readReceiptsEnabled !== false &&
-              (item.readAt ? (
+            {mine &&
+              (showBlueTicks ? (
                 <CheckCheck className="w-3.5 h-3.5 text-[#60A5FA]" />
               ) : item.deliveredAt ? (
                 <CheckCheck className="w-3.5 h-3.5 text-white/80" />

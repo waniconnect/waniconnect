@@ -72,6 +72,7 @@ import { ChatTrustNudge } from './ChatTrustNudge';
 import { useMobileChatViewport } from './useKeyboardOpen';
 import { readMessageCache, persistMessageCache, readConversationCache, persistConversationCache } from './chatMessageCache';
 import { getApiErrorMessage, handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
+import { getMySettings } from '../../services/settingsService';
 
 const SOCKET_HOLDER_ID = 'chat-screen';
 const CHAT_NUDGE_DISMISS_KEY = 'wani.chatTrustNudgeDismissed';
@@ -249,6 +250,7 @@ export function ChatScreen() {
   const [threadInterestSent, setThreadInterestSent] = useState(false);
   const [threadInterestReceived, setThreadInterestReceived] = useState(false);
   const [acceptInterestLoading, setAcceptInterestLoading] = useState(false);
+  const [myReadReceiptsEnabled, setMyReadReceiptsEnabled] = useState(true);
   const [error, setError] = useState('');
   const [identityAccess, setIdentityAccess] = useState(null);
   const [dismissedNudges, setDismissedNudges] = useState(() => readDismissedNudges(user?.id));
@@ -286,6 +288,7 @@ export function ChatScreen() {
   const activeConversationIdRef = useRef(activeConversationId);
   const showChatRef = useRef(showChat);
   const userIdRef = useRef(user?.id);
+  const myReadReceiptsEnabledRef = useRef(myReadReceiptsEnabled);
   const messagesScrollRef = useRef(null);
   const messagesCacheRef = useRef(readMessageCache());
   const messagesInflightRef = useRef({});
@@ -383,6 +386,26 @@ export function ChatScreen() {
   useEffect(() => {
     userIdRef.current = user?.id;
   }, [user?.id]);
+
+  useEffect(() => {
+    myReadReceiptsEnabledRef.current = myReadReceiptsEnabled;
+  }, [myReadReceiptsEnabled]);
+
+  useEffect(() => {
+    if (!token || user?.role !== 'CANDIDATE') return undefined;
+    let cancelled = false;
+    void getMySettings()
+      .then((data) => {
+        if (cancelled) return;
+        const enabled = data?.preferences?.readReceipts !== false;
+        setMyReadReceiptsEnabled(enabled);
+        myReadReceiptsEnabledRef.current = enabled;
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [token, user?.role, user?.id]);
 
   const activeConversation = useMemo(
     () => conversations.find((item) => item.id === activeConversationId) || null,
@@ -536,10 +559,21 @@ export function ChatScreen() {
         };
         if (incoming.senderUserId !== currentUserId && incoming.conversationId !== currentConversationId) {
           target.unreadCount = (target.unreadCount || 0) + 1;
+        } else if (incoming.conversationId === currentConversationId) {
+          target.unreadCount = 0;
         }
         updated[idx] = target;
         return updated;
       });
+
+      // Thread already open: mark read so the sender gets blue ticks without reopening.
+      if (
+        incoming.senderUserId
+        && incoming.senderUserId !== currentUserId
+        && incoming.conversationId === currentConversationId
+      ) {
+        void markConversationRead(incoming.conversationId).catch(() => {});
+      }
     };
 
     const onChatPresence = (presence) => {
@@ -568,6 +602,10 @@ export function ChatScreen() {
 
     const onChatRead = (payload) => {
       if (!payload?.conversationId || !payload?.readAt) {
+        return;
+      }
+      // WhatsApp-style: if I turned receipts off, I don't see others' blue ticks.
+      if (!myReadReceiptsEnabledRef.current) {
         return;
       }
 
@@ -988,6 +1026,10 @@ export function ChatScreen() {
 
     const promise = getChatMessages(conversationId)
       .then((data) => {
+        if (typeof data?.myReadReceiptsEnabled === 'boolean') {
+          setMyReadReceiptsEnabled(data.myReadReceiptsEnabled);
+          myReadReceiptsEnabledRef.current = data.myReadReceiptsEnabled;
+        }
         const items = data.items || [];
         loadedConversationsRef.current.add(conversationId);
         setLoadedConversationIds((prev) => {
@@ -2177,7 +2219,7 @@ export function ChatScreen() {
                           })()}
                         </p>
                       ) : null}
-                      {activeOtherUser?.readReceiptsEnabled === false && (
+                      {!myReadReceiptsEnabled && (
                         <p className={`text-[11px] ${textMuted}`}>Read receipts off</p>
                       )}
                     </button>
@@ -2346,7 +2388,7 @@ export function ChatScreen() {
                               <MessageBubble
                                 item={item}
                                 mine={mine}
-                                activeOtherUser={activeOtherUser}
+                                myReadReceiptsEnabled={myReadReceiptsEnabled}
                                 formatTime={formatTime}
                                 textHeading={textHeading}
                                 textBrand={textBrand}

@@ -126,6 +126,40 @@ export class CompaniesService {
 	}
 
 	/**
+	 * Resolve a logo URL safe for profile persistence and public profile views.
+	 * Returns existing hosted (non-logo.dev) URLs as-is; otherwise prefers S3 cache,
+	 * optionally mirroring from Logo.dev once.
+	 */
+	async resolvePersistedLogoUrl(
+		domainRaw: string,
+		currentLogoUrl = '',
+		clientIp = 'unknown',
+		options?: { allowMirror?: boolean },
+	): Promise<string> {
+		const current = String(currentLogoUrl || '').trim();
+		if (current && !/logo\.dev/i.test(current)) {
+			return current;
+		}
+
+		const domain = this.sanitizeDomain(domainRaw);
+		if (!domain) {
+			return '';
+		}
+
+		const existing = await this.findExistingLogoUrl(domain);
+		if (existing) {
+			return existing;
+		}
+
+		if (options?.allowMirror === false) {
+			return '';
+		}
+
+		const mirrored = await this.mirrorLogo(domain, clientIp, current);
+		return mirrored?.logoUrl || '';
+	}
+
+	/**
 	 * Fetch logo once from Logo.dev (or reuse S3 object) and store under company-logos/{domain}.
 	 * Profile views must use the returned S3 URL only.
 	 */

@@ -513,7 +513,7 @@ export function MatchesPage() {
   });
 
   const canShowPhoto = (person) => canShowProfilePhotos({
-    photoVisibility: person.photoVisibility || 'MATCHES',
+    photoVisibility: person.photoVisibility || 'CANDIDATES',
     liked: Boolean(person.liked),
     shortlisted: isShortlisted(person),
     interestSent: hasSentInterest(person),

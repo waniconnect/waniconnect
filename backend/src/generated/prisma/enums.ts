@@ -70,8 +70,7 @@ export type OtpPurpose = (typeof OtpPurpose)[keyof typeof OtpPurpose]
 
 export const PhotoVisibility = {
   ALL: 'ALL',
-  MATCHES: 'MATCHES',
-  NONE: 'NONE'
+  CANDIDATES: 'CANDIDATES'
 } as const
 
 export type PhotoVisibility = (typeof PhotoVisibility)[keyof typeof PhotoVisibility]

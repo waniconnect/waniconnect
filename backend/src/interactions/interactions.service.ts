@@ -12,6 +12,7 @@ import {
   pickLatestInterestForProfile,
   type InterestSenderKind,
 } from './interaction-identity.util';
+import { resolveCardPhotoUrl } from '../common/photo-visibility.util';
 
 const DENY_INTERACTION = 'DENY' as unknown as InteractionType;
 
@@ -589,7 +590,7 @@ export class InteractionsService {
           profile.candidateUserId && profile.candidateUser
             ? profile.candidateUser
             : profile.createdByUser;
-        const photoVisibility = presenceUser?.settings?.photoVisibility || 'MATCHES';
+        const photoVisibility = presenceUser?.settings?.photoVisibility || 'CANDIDATES';
         return {
           matchId: matchIdByOther.get(profileId) || null,
           profileId: profile.id,
@@ -604,7 +605,7 @@ export class InteractionsService {
           location: profile.currentCity || profile.nativePlace || '',
           occupation: profile.occupation || '',
           companyName: this.pickCompanyName(profile),
-          photo: photoVisibility === 'NONE' ? '' : profile.photos[0]?.url || '',
+          photo: resolveCardPhotoUrl(profile.photos, photoVisibility, 'CANDIDATE', false),
           photoVisibility,
           matchedAt: matchedAt.toISOString(),
           liked: flags.has(InteractionType.LIKE),
@@ -852,7 +853,7 @@ export class InteractionsService {
       profile.candidateUserId && profile.candidateUser
         ? profile.candidateUser
         : profile.createdByUser;
-    const photoVisibility = presenceUser?.settings?.photoVisibility || 'MATCHES';
+    const photoVisibility = presenceUser?.settings?.photoVisibility || 'CANDIDATES';
 
     return {
       profileId: profile.id,
@@ -866,7 +867,7 @@ export class InteractionsService {
       location: profile.currentCity || profile.nativePlace || '',
       occupation: profile.occupation || '',
       companyName: this.pickCompanyName(profile),
-      photo: photoVisibility === 'NONE' ? '' : profile.photos[0]?.url || '',
+      photo: resolveCardPhotoUrl(profile.photos, photoVisibility, 'CANDIDATE', false),
       photoVisibility,
       lastSeenAt: presenceUser?.settings?.showOnlineStatus
         ? presenceUser.lastSeenAt?.toISOString() || null

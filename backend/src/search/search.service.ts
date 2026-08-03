@@ -26,6 +26,7 @@ import {
 } from './search.constants';
 import { normalizeCandidateFullName, interestSenderKindFromRole, pickLatestInterestForProfile, type InterestSenderKind } from '../interactions/interaction-identity.util';
 import { discoverableProfileWhere } from './discoverability.util';
+import { resolveCardPhotoUrl } from '../common/photo-visibility.util';
 
 const EDUCATION_RANK: Record<string, number> = {
 	'10th (ssc)': 1,
@@ -146,13 +147,10 @@ export class SearchService {
 				interestReceivedFrom: null,
 				denied: false,
 			};
-			const primaryPhotoUrl = p.photos.find((x) => x.isPrimary && x.url?.trim())?.url;
-			const fallbackPhotoUrl = p.photos.find((x) => x.url?.trim())?.url;
 			const ownerUser =
 				p.candidateUserId && p.candidateUser ? p.candidateUser : p.createdByUser;
-			const photoVisibility = ownerUser?.settings?.photoVisibility || 'MATCHES';
-			const canViewPhoto = photoVisibility === 'ALL'
-				|| (photoVisibility === 'MATCHES' && mutualAcceptedIds.has(p.id));
+			const photoVisibility = ownerUser?.settings?.photoVisibility || 'CANDIDATES';
+			const photo = resolveCardPhotoUrl(p.photos, photoVisibility, actor.role, false);
 			const lastSeenAt = ownerUser?.lastSeenAt || null;
 			const showLastSeen = ownerUser?.settings?.showOnlineStatus ?? false;
 			const verified = Boolean(
@@ -187,7 +185,7 @@ export class SearchService {
 					p.employments[0]?.companyName ||
 					p.businesses[0]?.businessName ||
 					'',
-				photo: canViewPhoto ? primaryPhotoUrl || fallbackPhotoUrl || '' : '',
+				photo,
 				photoCount: p.photos.filter((x) => x.url?.trim()).length,
 				height: p.height || '',
 				gotra: p.gotra || '',

@@ -219,12 +219,11 @@ export class ShareProfileService {
 					.join(' - ')
 			: null;
 
+		// Primary photo is always visible on shared profiles.
 		const primaryPhoto =
-			(owner.settings?.photoVisibility === 'ALL'
-				? profile.photos.find((photo) => photo.isPrimary && cleanText(photo.url))?.url
-					|| profile.photos.find((photo) => cleanText(photo.url))?.url
-				: null) ||
-			null;
+			profile.photos.find((photo) => photo.isPrimary && cleanText(photo.url))?.url
+			|| profile.photos.find((photo) => cleanText(photo.url))?.url
+			|| null;
 
 		return {
 			id: profile.id,

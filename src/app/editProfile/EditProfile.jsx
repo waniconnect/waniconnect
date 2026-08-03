@@ -2058,7 +2058,23 @@ export function EditProfileScreen() {
             step4Payload.expectedYear = undefined;
           }
         } else if (employmentStatus === 'Employed') {
-          const filledEmp = employments.filter((e) => e.designation || e.companyName);
+          const filledEmp = employments.filter((e) => e.designation || e.companyName).map((e) => {
+            // Current job: if work city empty, reuse living city from personal section.
+            if (e.isCurrent === false || hasLocationCity(e, 'work') || !hasLocationCity(f, 'current')) {
+              return e;
+            }
+            return {
+              ...e,
+              workCity: f.currentCity || '',
+              workCityOther: f.currentCityOther || '',
+              workState: f.currentState || '',
+              workStateOther: f.currentStateOther || '',
+              workCountry: f.currentCountry || '',
+              workCountryOther: f.currentCountryOther || '',
+              workLatitude: Number.isFinite(f.currentLatitude) ? f.currentLatitude : null,
+              workLongitude: Number.isFinite(f.currentLongitude) ? f.currentLongitude : null,
+            };
+          });
           step4Payload.employments = filledEmp.map((e, i) => ({
             designation: e.designation || '',
             employerType: e.employerType || '',
@@ -2084,6 +2100,13 @@ export function EditProfileScreen() {
             const currentEmp = filledEmp.find((e) => e.isCurrent) || filledEmp[0];
             if (currentEmp && hasLocationCity(currentEmp, 'work')) {
               assignLocationPayload(step4Payload, 'work', currentEmp);
+            } else if (hasLocationCity(f, 'current')) {
+              step4Payload.workCity = f.currentCity || '';
+              step4Payload.workCityOther = f.currentCityOther || '';
+              step4Payload.workState = f.currentState || '';
+              step4Payload.workStateOther = f.currentStateOther || '';
+              step4Payload.workCountry = f.currentCountry || '';
+              step4Payload.workCountryOther = f.currentCountryOther || '';
             }
             if (currentEmp?.annualIncome) {
               step4Payload.annualIncome = currentEmp.annualIncome;

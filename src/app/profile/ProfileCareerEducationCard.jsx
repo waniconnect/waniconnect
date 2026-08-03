@@ -72,7 +72,29 @@ function shortAddress(raw) {
   return `${t.slice(0, 42)}…`;
 }
 
-function workLocationLine(emp) {
+function profileLivingLocation(profile) {
+  return formatFullLocation({
+    city: profile?.currentCity,
+    cityOther: profile?.currentCityOther,
+    state: profile?.currentState,
+    stateOther: profile?.currentStateOther,
+    country: profile?.currentCountry,
+    countryOther: profile?.currentCountryOther,
+  });
+}
+
+function profileWorkLocation(profile) {
+  return formatFullLocation({
+    city: profile?.workCity,
+    cityOther: profile?.workCityOther,
+    state: profile?.workState,
+    stateOther: profile?.workStateOther,
+    country: profile?.workCountry,
+    countryOther: profile?.workCountryOther,
+  });
+}
+
+function workLocationLine(emp, profile) {
   const cityLine = formatFullLocation({
     city: emp?.workCity,
     cityOther: emp?.workCityOther,
@@ -80,7 +102,9 @@ function workLocationLine(emp) {
     stateOther: emp?.workStateOther,
     country: emp?.workCountry,
     countryOther: emp?.workCountryOther,
-  });
+  })
+    || (emp?.isCurrent !== false ? profileWorkLocation(profile) : null)
+    || (emp?.isCurrent !== false ? profileLivingLocation(profile) : null);
   if (cityLine) return cityLine;
   return shortAddress(emp?.companyAddress);
 }
@@ -101,7 +125,7 @@ function buildCareerItems(employments, businesses, profile) {
     title: cleanText(emp?.designation) || 'Employee',
     company: cleanText(emp?.companyName) || 'Company not specified',
     sector: cleanText(emp?.employerType),
-    address: workLocationLine(emp),
+    address: workLocationLine(emp, profile),
     packageParts: incomeToPackageParts(
       emp?.annualIncome || fallbackIncome,
       emp?.annualIncomeCurrency || fallbackCurrency,

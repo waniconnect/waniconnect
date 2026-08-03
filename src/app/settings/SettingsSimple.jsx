@@ -20,6 +20,7 @@ import {
   Trash2,
   User,
   Users,
+  X,
 } from 'lucide-react';
 import { navigateBack } from '../common/navigateAppTab';
 import { AppSidebar } from '../common/sidebar';
@@ -96,7 +97,7 @@ function SettingsSectionSkeleton({ rows = 5 }) {
 const defaultPreferences = {
   profileVisible: true,
   showOnlineStatus: true,
-  photoVisibility: 'MATCHES',
+  photoVisibility: 'CANDIDATES',
   readReceipts: true,
   allowDirectFirstMessage: true,
   notifMatches: true,
@@ -195,6 +196,59 @@ function ModalShell({ title, onClose, children }) {
           </button>
         </div>
         <div className="px-5 py-5">{children}</div>
+      </motion.div>
+    </div>
+  );
+}
+
+function LogoutModal({ onConfirm, onClose }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 dark:bg-black/60 p-4">
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-logout-title"
+        initial={{ opacity: 0, scale: 0.96, y: 8 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.96, y: 8 }}
+        transition={{ duration: 0.18 }}
+        className={`${surfaceCard} rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-sm`}
+      >
+        <div className="flex items-center justify-between mb-4">
+          <div className="w-12 h-12 bg-[#FEF2F2] dark:bg-[#3a1f1f] rounded-xl flex items-center justify-center">
+            <LogOut className="w-5 h-5 text-[#EF4444]" />
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className={`min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl ${textMuted} ${hoverRow} transition-colors`}
+            aria-label="Close"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        <h3 id="settings-logout-title" className={`${textHeading} font-semibold text-lg mb-1`}>
+          Log out of Wani Connect?
+        </h3>
+        <p className={`text-sm ${textMuted} mb-6 leading-relaxed`}>
+          Are you sure you want to log out? You&apos;ll return to the login screen. Your data and matches stay saved.
+        </p>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={onClose}
+            className={`flex-1 min-h-[44px] py-2.5 border ${shellBorder} rounded-xl text-sm font-medium ${textBody} ${hoverRow} transition-colors`}
+          >
+            Stay
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="flex-1 min-h-[44px] py-2.5 bg-[#EF4444] text-white rounded-xl text-sm font-medium hover:bg-[#DC2626] transition-colors"
+          >
+            Log out
+          </button>
+        </div>
       </motion.div>
     </div>
   );
@@ -501,6 +555,12 @@ export function SettingsScreen() {
     }
   };
 
+  const handleLogout = () => {
+    setModal(null);
+    logout();
+    navigate('/login');
+  };
+
   const handleDeleteAccount = async (payload = {}) => {
     setDeleting(true);
     try {
@@ -602,7 +662,7 @@ export function SettingsScreen() {
             </h1>
             <button
               type="button"
-              onClick={() => { logout(); navigate('/login'); }}
+              onClick={() => setModal('logout')}
               className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 mr-1 rounded-xl text-[#EF4444] active:opacity-70"
               aria-label="Log out"
             >
@@ -820,11 +880,6 @@ export function SettingsScreen() {
                       <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
                         {[
                           {
-                            key: 'profileVisible',
-                            label: 'Show my profile',
-                            sublabel: 'Your profile appears in search results and recommendations',
-                          },
-                          {
                             key: 'showOnlineStatus',
                             label: 'Show activity status',
                             sublabel: "Others can see when you're online and your last seen",
@@ -837,7 +892,8 @@ export function SettingsScreen() {
                           {
                             key: 'readReceipts',
                             label: 'Read receipts',
-                            sublabel: "Let others know when you've read their messages",
+                            sublabel:
+                              'Blue ticks when messages are read. If you turn this off, you also won’t see read receipts from others.',
                           },
                           {
                             key: 'allowDirectFirstMessage',
@@ -865,13 +921,22 @@ export function SettingsScreen() {
                       <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>Photos</p>
                       <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
                         <div className="px-5 pt-4 pb-1">
-                          <p className={`text-sm font-medium ${textHeading}`}>Photo visibility</p>
-                          <p className={`text-xs sm:text-sm ${textMuted} mt-0.5 mb-4 leading-snug`}>Choose who can see your profile photos</p>
+                          <p className={`text-sm font-medium ${textHeading}`}>Extra photos</p>
+                          <p className={`text-xs sm:text-sm ${textMuted} mt-0.5 mb-4 leading-snug`}>
+                            Your primary photo is always visible. Choose who can see your other photos.
+                          </p>
                           <div className="space-y-2 pb-4">
                             {[
-                              { value: 'ALL', label: 'Everyone', sublabel: 'All users can view your photos' },
-                              { value: 'MATCHES', label: 'Matches only', sublabel: 'People you have interacted with' },
-                              { value: 'NONE', label: 'No one', sublabel: 'Photos hidden from all users' },
+                              {
+                                value: 'ALL',
+                                label: 'Everyone',
+                                sublabel: 'Candidates and creators can see all photos',
+                              },
+                              {
+                                value: 'CANDIDATES',
+                                label: 'Candidates only',
+                                sublabel: 'Creators see your primary photo only',
+                              },
                             ].map((option) => {
                               const active = preferences.photoVisibility === option.value;
                               return (
@@ -1099,6 +1164,12 @@ export function SettingsScreen() {
       <AppNavbar />
 
       <AnimatePresence>
+        {modal === 'logout' ? (
+          <LogoutModal
+            onConfirm={handleLogout}
+            onClose={() => setModal(null)}
+          />
+        ) : null}
         {modal === 'password' ? (
           <ChangePasswordModal
             onClose={() => setModal(null)}

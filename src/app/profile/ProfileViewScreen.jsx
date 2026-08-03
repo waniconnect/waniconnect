@@ -919,11 +919,16 @@ export function ProfileViewScreen() {
       return url;
     })();
 
+    const livingLocation = formatFullLocation({
+      city: profile.currentCity, cityOther: profile.currentCityOther,
+      state: profile.currentState, stateOther: profile.currentStateOther,
+      country: profile.currentCountry, countryOther: profile.currentCountryOther,
+    }) || '';
     const workLocation = formatFullLocation({
       city: profile.workCity, cityOther: profile.workCityOther,
       state: profile.workState, stateOther: profile.workStateOther,
       country: profile.workCountry, countryOther: profile.workCountryOther,
-    }) || '';
+    }) || livingLocation;
 
     const occupationPrimary = [occupationTitle, workLocation].filter(Boolean).join(', ');
 
@@ -969,11 +974,7 @@ export function ProfileViewScreen() {
       title,
       profileManagement,
       managedByCommunity,
-      location: formatFullLocation({
-        city: profile.currentCity, cityOther: profile.currentCityOther,
-        state: profile.currentState, stateOther: profile.currentStateOther,
-        country: profile.currentCountry, countryOther: profile.currentCountryOther,
-      }) || '',
+      location: livingLocation || workLocation || '',
       expectations: arrWithOther(profile.expectations, profile.expectationsOther),
       hobbies: profile.hobbies || [],
       favCuisine: arrWithOther(profile.favCuisine, profile.favCuisineOther),

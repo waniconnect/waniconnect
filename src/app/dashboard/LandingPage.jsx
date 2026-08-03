@@ -20,7 +20,6 @@ import {
   Facebook,
   Youtube,
 } from 'lucide-react';
-import { LanguageToggle } from '../common/navbar';
 
 const brandFavicon = `${process.env.PUBLIC_URL || ''}/brand-favicon.png`;
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
@@ -527,7 +526,6 @@ function LandingNavbar({ open, setOpen, navigate, isLaunchOpen }) {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <LanguageToggle light />
           {isLaunchOpen ? (
             <button
               type="button"

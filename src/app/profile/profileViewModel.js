@@ -2,19 +2,21 @@
  * Phase 1 — shared Profile View trust / privacy / interaction helpers.
  *
  * Single source of truth for:
- * - photo visibility (Settings: ALL | MATCHES | NONE)
+ * - photo visibility (Settings: ALL | CANDIDATES)
  * - presence / last-seen gating
  * - contact-verification badge semantics
  * - interaction API status → UI flags
  *
- * Product rule for MATCHES photo unlock (aligned Search + Profile + Home):
- * liked OR shortlisted OR interestSent OR mutual interest.
- * Settings copy "Matches Only" means engaged matches in this matrimony sense.
+ * Primary photo is always visible to anyone who can see the profile.
+ * Extra photos: ALL = candidates + creators; CANDIDATES = candidates only.
  */
 
 export const PHOTO_VISIBILITY = Object.freeze({
   ALL: 'ALL',
+  CANDIDATES: 'CANDIDATES',
+  /** @deprecated legacy — normalized to CANDIDATES */
   MATCHES: 'MATCHES',
+  /** @deprecated legacy — normalized to ALL */
   NONE: 'NONE',
 });
 
@@ -120,13 +122,16 @@ export function formatProfileViewedActivity(visitor = {}) {
 
 export function normalizePhotoVisibility(value) {
   const raw = String(value || '').trim().toUpperCase();
-  if (raw === PHOTO_VISIBILITY.ALL) return PHOTO_VISIBILITY.ALL;
-  if (raw === PHOTO_VISIBILITY.NONE) return PHOTO_VISIBILITY.NONE;
-  return PHOTO_VISIBILITY.MATCHES;
+  if (raw === PHOTO_VISIBILITY.ALL || raw === 'ALL') return PHOTO_VISIBILITY.ALL;
+  // Legacy values from older clients / cached payloads.
+  if (raw === 'NONE') return PHOTO_VISIBILITY.ALL;
+  if (raw === 'MATCHES' || raw === 'CANDIDATES') return PHOTO_VISIBILITY.CANDIDATES;
+  return PHOTO_VISIBILITY.CANDIDATES;
 }
 
 /**
- * Whether the viewer has unlocked MATCHES-gated photos for this profile.
+ * Whether the viewer has an interaction-based match (liked / shortlisted / interest).
+ * Kept for interest UI; photo visibility no longer depends on this.
  * @param {{
  *   liked?: boolean,
  *   shortlisted?: boolean,
@@ -144,28 +149,32 @@ export function isPhotoUnlockMatch(interactions = {}) {
 }
 
 /**
+ * Primary photo is always visible to anyone who can see the profile.
+ * Backend still strips extra photos for creators when visibility is CANDIDATES.
  * @param {{
  *   photoVisibility?: string,
  *   isOwnProfile?: boolean,
- *   isMatch?: boolean,
- *   liked?: boolean,
- *   shortlisted?: boolean,
- *   interestSent?: boolean,
- *   interestReceived?: boolean,
+ *   viewerRole?: string,
  * }} opts
  */
 export function canShowProfilePhotos(opts = {}) {
   if (opts.isOwnProfile) return true;
+  return true;
+}
 
+/**
+ * Extra (non-primary) photos: everyone vs candidates only.
+ * @param {{
+ *   photoVisibility?: string,
+ *   isOwnProfile?: boolean,
+ *   viewerRole?: string,
+ * }} opts
+ */
+export function canShowExtraPhotos(opts = {}) {
+  if (opts.isOwnProfile) return true;
   const visibility = normalizePhotoVisibility(opts.photoVisibility);
   if (visibility === PHOTO_VISIBILITY.ALL) return true;
-  if (visibility === PHOTO_VISIBILITY.NONE) return false;
-
-  const isMatch = opts.isMatch != null
-    ? Boolean(opts.isMatch)
-    : isPhotoUnlockMatch(opts);
-  return isMatch;
-}
+  return String(opts.viewerRole || '').toUpperCase() === 'CANDIDATE';}
 
 /** Resolve photoVisibility from a full profile (candidate or creator settings). */
 export function resolveProfilePhotoVisibility(profile) {
