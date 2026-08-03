@@ -766,7 +766,7 @@ function MultiPicker({
   );
 }
 
-function countBasic(filters) {
+function countActiveFilters(filters) {
   return (
     (filters.ageMin || filters.ageMax ? 1 : 0) +
     (filters.heightMin || filters.heightMax ? 1 : 0) +
@@ -774,25 +774,11 @@ function countBasic(filters) {
     (filters.education?.length || 0) +
     (filters.empStatus?.length || 0) +
     (filters.locations?.length || 0) +
-    (filters.invitationCities?.length || 0) +
     (filters.countries?.length || 0) +
     (filters.marital?.length || 0) +
-    (filters.workType?.length || 0)
-  );
-}
-
-function countAdvanced(filters) {
-  return (
+    (filters.workType?.length || 0) +
     (filters.gotra?.length || 0) +
-    (filters.kuldevi?.length || 0) +
-    (filters.complexion?.length || 0) +
-    (filters.bloodGroup?.length || 0) +
-    (filters.diet?.length || 0) +
-    (filters.smoking ? 1 : 0) +
-    (filters.drinking ? 1 : 0) +
-    (filters.exercise ? 1 : 0) +
-    (filters.hobbies?.length || 0) +
-    (filters.familyType?.length || 0)
+    (filters.kuldevi?.length || 0)
   );
 }
 
@@ -821,17 +807,8 @@ export function FilterModal({
     incomeRanges = [],
     gotraOptions = [],
     kuldeviOptions = [],
-    complexionOptions = [],
-    bloodGroupOptions = [],
-    dietOptions = [],
-    smokingOptions = [],
-    drinkingOptions = [],
-    exerciseOptions = [],
-    hobbiesOptions = [],
-    familyTypeOptions = [],
   } = options || {};
 
-  const [tab, setTab] = useState('basic');
   const [remember, setRemember] = useState(rememberDefault);
   const [busy, setBusy] = useState(false);
   const [picker, setPicker] = useState(null);
@@ -843,7 +820,7 @@ export function FilterModal({
   }, [rememberDefault]);
 
   useEffect(() => {
-    if (picker !== 'locations' && picker !== 'invitationCities') return undefined;
+    if (picker !== 'locations') return undefined;
     if (lazyIndiaCities.length || indiaCityNames.length) return undefined;
     let cancelled = false;
     const load = () => {
@@ -869,8 +846,7 @@ export function FilterModal({
     ? indiaCityNames
     : (lazyIndiaCities.length ? lazyIndiaCities : indianCities);
 
-  const basicCount = countBasic(filters);
-  const advancedCount = countAdvanced(filters);
+  const activeCount = countActiveFilters(filters);
 
   const ageNums = useMemo(
     () => (ageOptions.length ? ageOptions.map(Number) : Array.from({ length: 30 }, (_, i) => 21 + i)),
@@ -911,6 +887,11 @@ export function FilterModal({
               <div className="min-w-0">
                 <h2 className={`text-[1.35rem] sm:text-[1.55rem] font-bold leading-tight ${textHeading}`}>
                   Filter for what matters
+                  {activeCount > 0 ? (
+                    <span className="ml-2 inline-flex min-w-[1.25rem] h-6 px-1.5 align-middle items-center justify-center rounded-full bg-[#6B1428] text-white text-[12px] font-semibold">
+                      {activeCount}
+                    </span>
+                  ) : null}
                 </h2>
                 <p className={`text-sm mt-1 ${
                   typeof totalCount === 'number' && totalCount === 0
@@ -942,45 +923,11 @@ export function FilterModal({
           </div>
         </SheetHandle>
 
-        <div className={`shrink-0 px-5 pb-3 border-b ${shellBorder}`}>
-          <div className="flex p-1 rounded-full bg-[#EFE6DC] dark:bg-muted">
-            {[
-              { id: 'basic', label: 'Basic filters' },
-              { id: 'advanced', label: 'Advanced' },
-            ].map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`flex-1 min-h-[40px] sm:min-h-[42px] px-3 rounded-full text-sm font-semibold transition-colors ${
-                  tab === t.id
-                    ? 'bg-[#1A1A1A] text-white dark:bg-foreground dark:text-background shadow-sm'
-                    : textMuted
-                }`}
-              >
-                {t.label}
-                {t.id === 'basic' && basicCount > 0 ? (
-                  <span className="ml-1.5 inline-flex min-w-[1.25rem] h-5 px-1 items-center justify-center rounded-full bg-[#6B1428] text-white text-[11px]">
-                    {basicCount}
-                  </span>
-                ) : null}
-                {t.id === 'advanced' && advancedCount > 0 ? (
-                  <span className="ml-1.5 inline-flex min-w-[1.25rem] h-5 px-1 items-center justify-center rounded-full bg-[#6B1428] text-white text-[11px]">
-                    {advancedCount}
-                  </span>
-                ) : null}
-              </button>
-            ))}
-          </div>
-        </div>
-
         <div
           data-sheet-scroll
           className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-3 sm:py-4 space-y-4 sm:space-y-5"
           style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
         >
-            {tab === 'basic' ? (
-              <>
                 <div>
                   <SectionLabel>Age & height</SectionLabel>
                   <div className="space-y-3">
@@ -1054,18 +1001,10 @@ export function FilterModal({
                       onClick={() => setPicker('locations')}
                     />
                     <PrefField
-                      label="Invitation"
-                      value={formatListSummary(filters.invitationCities)}
-                      active={filters.invitationCities?.length}
-                      compact
-                      onClick={() => setPicker('invitationCities')}
-                    />
-                  </div>
-                  <div className="mt-2">
-                    <PrefField
                       label="Country"
                       value={formatListSummary(filters.countries)}
                       active={filters.countries?.length}
+                      compact
                       onClick={() => setPicker('countries')}
                     />
                   </div>
@@ -1095,120 +1034,25 @@ export function FilterModal({
                   />
                 </div>
 
-                {advancedCount === 0 ? (
-                  <button
-                    type="button"
-                    onClick={() => setTab('advanced')}
-                    className={`w-full min-h-[52px] rounded-[18px] border border-dashed ${shellBorder} flex items-center justify-center gap-2 text-sm font-semibold ${textBrand} bg-white/60 dark:bg-card/60`}
-                  >
-                    <Plus className="w-4 h-4" />
-                    Add advanced filters
-                  </button>
-                ) : null}
-              </>
-            ) : (
-              <div className="space-y-5">
                 <div>
                   <SectionLabel>Family</SectionLabel>
-                  <div className="space-y-3">
-                    <div>
-                      <p className={`text-xs font-semibold mb-2 ${textMuted}`}>Family type</p>
-                      <ChipMulti
-                        options={familyTypeOptions}
-                        selected={filters.familyType || []}
-                        onToggle={(c) => onToggleChip?.('familyType', c)}
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <PrefField
-                        label="Gotra"
-                        value={formatListSummary(filters.gotra)}
-                        active={filters.gotra?.length}
-                        compact
-                        onClick={() => setPicker('gotra')}
-                      />
-                      <PrefField
-                        label="Kuldevi"
-                        value={formatListSummary(filters.kuldevi)}
-                        active={filters.kuldevi?.length}
-                        compact
-                        onClick={() => setPicker('kuldevi')}
-                      />
-                    </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <PrefField
+                      label="Gotra"
+                      value={formatListSummary(filters.gotra)}
+                      active={filters.gotra?.length}
+                      compact
+                      onClick={() => setPicker('gotra')}
+                    />
+                    <PrefField
+                      label="Kuldevi"
+                      value={formatListSummary(filters.kuldevi)}
+                      active={filters.kuldevi?.length}
+                      compact
+                      onClick={() => setPicker('kuldevi')}
+                    />
                   </div>
                 </div>
-
-                <div>
-                  <SectionLabel>Looks & health</SectionLabel>
-                  <div className="space-y-3">
-                    <div>
-                      <p className={`text-xs font-semibold mb-2 ${textMuted}`}>Complexion</p>
-                      <ChipMulti
-                        options={complexionOptions}
-                        selected={filters.complexion || []}
-                        onToggle={(c) => onToggleChip?.('complexion', c)}
-                      />
-                    </div>
-                    <div>
-                      <p className={`text-xs font-semibold mb-2 ${textMuted}`}>Blood group</p>
-                      <ChipMulti
-                        options={bloodGroupOptions}
-                        selected={filters.bloodGroup || []}
-                        onToggle={(c) => onToggleChip?.('bloodGroup', c)}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <SectionLabel>Lifestyle</SectionLabel>
-                  <div className="space-y-3">
-                    <div>
-                      <p className={`text-xs font-semibold mb-2 ${textMuted}`}>Diet</p>
-                      <ChipMulti
-                        options={dietOptions}
-                        selected={filters.diet || []}
-                        onToggle={(c) => onToggleChip?.('diet', c)}
-                      />
-                    </div>
-                    <div>
-                      <p className={`text-xs font-semibold mb-2 ${textMuted}`}>Smoking</p>
-                      <ChipSingle
-                        options={smokingOptions}
-                        value={filters.smoking || ''}
-                        onChange={(v) => onSingleSelect?.('smoking', v)}
-                      />
-                    </div>
-                    <div>
-                      <p className={`text-xs font-semibold mb-2 ${textMuted}`}>Drinking</p>
-                      <ChipSingle
-                        options={drinkingOptions}
-                        value={filters.drinking || ''}
-                        onChange={(v) => onSingleSelect?.('drinking', v)}
-                      />
-                    </div>
-                    <div>
-                      <p className={`text-xs font-semibold mb-2 ${textMuted}`}>Exercise</p>
-                      <ChipSingle
-                        options={exerciseOptions}
-                        value={filters.exercise || ''}
-                        onChange={(v) => onSingleSelect?.('exercise', v)}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <SectionLabel>Interests</SectionLabel>
-                  <PrefField
-                    label="Hobbies"
-                    value={formatListSummary(filters.hobbies)}
-                    active={filters.hobbies?.length}
-                    onClick={() => setPicker('hobbies')}
-                  />
-                </div>
-              </div>
-            )}
           </div>
 
           <div className={`shrink-0 px-5 py-3 sm:py-4 border-t ${shellBorder} bg-[#FBF7F2] dark:bg-card space-y-3`}>
@@ -1281,17 +1125,6 @@ export function FilterModal({
           allowCustomText
         />
       ) : null}
-      {picker === 'invitationCities' ? (
-        <MultiPicker
-          title="Invitation address"
-          options={[...new Set([...(filters.invitationCities || []), ...indianCities])]}
-          selected={filters.invitationCities || []}
-          onToggle={(c) => onToggleChip?.('invitationCities', c)}
-          onDone={() => setPicker(null)}
-          allowSearchAdd={citySearchAdd}
-          allowCustomText
-        />
-      ) : null}
       {picker === 'countries' ? (
         <MultiPicker
           title="Country"
@@ -1334,9 +1167,6 @@ export function FilterModal({
       ) : null}
       {picker === 'kuldevi' ? (
         <MultiPicker title="Kuldevi" options={kuldeviOptions} selected={filters.kuldevi || []} onToggle={(c) => onToggleChip?.('kuldevi', c)} onDone={() => setPicker(null)} searchable />
-      ) : null}
-      {picker === 'hobbies' ? (
-        <MultiPicker title="Hobbies" options={hobbiesOptions} selected={filters.hobbies || []} onToggle={(c) => onToggleChip?.('hobbies', c)} onDone={() => setPicker(null)} searchable />
       ) : null}
     </>
   );

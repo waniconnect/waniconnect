@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { ChevronLeft } from 'lucide-react';
 
 export const LEGAL_APP_NAME = 'Wani Connect';
@@ -72,6 +73,7 @@ export function LegalDocShell({ title, children, footer }) {
 /** Compact two-line consent footer (Claude-style). Links are inline so each row stays one line. */
 export function LegalConsentNote({ className = '' }) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const link = (path, label) => (
     <a
       href={path}
@@ -79,7 +81,7 @@ export function LegalConsentNote({ className = '' }) {
         event.preventDefault();
         navigate(path);
       }}
-      className="underline underline-offset-[2.5px] decoration-current text-inherit"
+      className="underline underline-offset-[2.5px] decoration-current text-inherit font-medium"
     >
       {label}
     </a>
@@ -87,13 +89,18 @@ export function LegalConsentNote({ className = '' }) {
 
   return (
     <p
-      className={`w-full px-0.5 text-center text-[clamp(9px,2.65vw,11px)] leading-[1.35] tracking-[0.005em] text-[#8C7A6B] ${className}`.trim()}
+      className={`w-full px-0.5 text-center text-[11px] sm:text-[12px] leading-[1.45] tracking-[0.005em] text-[#8C7A6B] ${className}`.trim()}
     >
-      <span className="block whitespace-nowrap">
-        By continuing, you agree to Wani&nbsp;Connect&apos;s {link('/terms', 'Consumer Terms')}
+      <span className="block sm:whitespace-nowrap">
+        {t('login.legal.agreePrefix')}{' '}
+        {link('/terms', t('login.legal.consumerTerms'))}
       </span>
-      <span className="block whitespace-nowrap">
-        and {link('/usage', 'Usage Policy')}, and acknowledge their {link('/privacy', 'Privacy Policy')}.
+      <span className="block sm:whitespace-nowrap">
+        {t('login.legal.and')}{' '}
+        {link('/usage', t('login.legal.usagePolicy'))}
+        {t('login.legal.acknowledge')}{' '}
+        {link('/privacy', t('login.legal.privacyPolicy'))}
+        {t('login.legal.period')}
       </span>
     </p>
   );

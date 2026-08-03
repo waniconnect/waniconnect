@@ -23,6 +23,7 @@ import { ChatGateway } from './chat.gateway';
 import { ChatService, UploadedChatFile } from './chat.service';
 import { FlagChatMessageDto } from './dto/flag-chat-message.dto';
 import { SendChatMessageDto } from './dto/send-chat-message.dto';
+import { SendFirstMessageDto } from './dto/send-first-message.dto';
 
 @UseGuards(JwtAuthGuard, RolesGuard, ChatAccessGuard)
 @Roles(Role.CANDIDATE)
@@ -76,6 +77,20 @@ export class ChatController {
     return this.chatService.setConversationPinned(req.user.userId, conversationId, body?.pinned !== false);
   }
 
+  @Patch('conversations/:conversationId/mute')
+  muteConversation(
+    @Request() req: { user: AuthenticatedUser },
+    @Param('conversationId') conversationId: string,
+    @Body() body: { muted?: boolean; mutedUntil?: string | null },
+  ) {
+    return this.chatService.setConversationMuted(
+      req.user.userId,
+      conversationId,
+      body?.muted !== false,
+      body?.mutedUntil,
+    );
+  }
+
   @Patch('conversations/:conversationId/hide')
   hideConversation(
     @Request() req: { user: AuthenticatedUser },
@@ -83,6 +98,18 @@ export class ChatController {
     @Body() body: { hidden?: boolean },
   ) {
     return this.chatService.setConversationHidden(req.user.userId, conversationId, body?.hidden !== false);
+  }
+
+  @Post('messages/first')
+  sendFirstMessage(
+    @Request() req: { user: AuthenticatedUser },
+    @Body() dto: SendFirstMessageDto,
+  ) {
+    return this.chatService.sendFirstMessageWithInterest(
+      this.chatGateway.server,
+      req.user.userId,
+      dto,
+    );
   }
 
   @Post('messages')

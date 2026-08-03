@@ -4,20 +4,14 @@ export const MAX_FILTER_PRESETS = 8;
 
 const ARRAY_KEYS = [
   'locations',
-  'invitationCities',
   'countries',
   'marital',
   'gotra',
   'kuldevi',
-  'complexion',
-  'bloodGroup',
   'education',
   'occupation',
   'empStatus',
   'workType',
-  'diet',
-  'hobbies',
-  'familyType',
 ] as const;
 
 const STRING_KEYS = [
@@ -27,9 +21,6 @@ const STRING_KEYS = [
   'heightMax',
   'manglik',
   'income',
-  'smoking',
-  'drinking',
-  'exercise',
 ] as const;
 
 export type SanitizedSearchFilters = {
@@ -38,25 +29,16 @@ export type SanitizedSearchFilters = {
   heightMin: string;
   heightMax: string;
   locations: string[];
-  invitationCities: string[];
   countries: string[];
   marital: string[];
   gotra: string[];
   kuldevi: string[];
   manglik: string;
-  complexion: string[];
-  bloodGroup: string[];
   education: string[];
   occupation: string[];
   empStatus: string[];
   workType: string[];
   income: string;
-  diet: string[];
-  smoking: string;
-  drinking: string;
-  exercise: string;
-  hobbies: string[];
-  familyType: string[];
 };
 
 export function emptySearchFilters(): SanitizedSearchFilters {
@@ -66,25 +48,16 @@ export function emptySearchFilters(): SanitizedSearchFilters {
     heightMin: '',
     heightMax: '',
     locations: [],
-    invitationCities: [],
     countries: [],
     marital: [],
     gotra: [],
     kuldevi: [],
     manglik: '',
-    complexion: [],
-    bloodGroup: [],
     education: [],
     occupation: [],
     empStatus: [],
     workType: [],
     income: '',
-    diet: [],
-    smoking: '',
-    drinking: '',
-    exercise: '',
-    hobbies: [],
-    familyType: [],
   };
 }
 
@@ -112,11 +85,6 @@ export function sanitizeSearchFilters(input: unknown): SanitizedSearchFilters {
     out[key] = asStringArray(src[key]);
   }
 
-  // Older presets stored work city under workLocations — map to invitation cities.
-  if (!out.invitationCities.length) {
-    out.invitationCities = asStringArray(src.workLocations);
-  }
-
   return out;
 }
 
@@ -128,9 +96,6 @@ export function isSearchFiltersEmpty(filters: SanitizedSearchFilters): boolean {
     !filters.heightMax &&
     !filters.manglik &&
     !filters.income &&
-    !filters.smoking &&
-    !filters.drinking &&
-    !filters.exercise &&
     ARRAY_KEYS.every((key) => filters[key].length === 0)
   );
 }

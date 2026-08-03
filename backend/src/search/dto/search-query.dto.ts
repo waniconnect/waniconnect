@@ -12,10 +12,6 @@ export class SearchQueryDto {
 
   /** Lives or works in (CSV free text). Matches current + work city. */
   @IsOptional() @IsString() locations?: string;
-  /** Invitation / contact address city (CSV free text). Matches profile addresses. */
-  @IsOptional() @IsString() invitationCities?: string;
-  /** @deprecated Prefer invitationCities. Kept for older clients/presets. */
-  @IsOptional() @IsString() workLocations?: string;
   /** Work from Office / Hybrid / WFH (CSV). */
   @IsOptional() @IsString() workType?: string;
   @IsOptional() @IsString() countries?: string;
@@ -35,7 +31,6 @@ export class SearchQueryDto {
   @IsOptional() @IsString() drinking?: string;
   @IsOptional() @IsString() exercise?: string;
   @IsOptional() @IsString() hobbies?: string;
-  @IsOptional() @IsString() familyType?: string;
 
   @IsOptional() @IsInt() @Min(18) @Max(80) @Type(() => Number)
   ageMin?: number;

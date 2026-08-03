@@ -356,6 +356,8 @@ model UserSettings {
   photoVisibility        PhotoVisibility @default(MATCHES)
   readReceipts           Boolean         @default(true)
   showDistance           Boolean         @default(true)
+  /// When true, other candidates may send one first message (with interest) before mutual interest.
+  allowDirectFirstMessage Boolean        @default(true)
 
   notifMatches           Boolean         @default(true)
   notifMessages          Boolean         @default(true)

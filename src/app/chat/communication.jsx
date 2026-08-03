@@ -10,7 +10,7 @@ import {
   User,
   Check,
   CheckCheck,
-  ArrowLeft,
+  ChevronLeft,
   X,
   MessageCircle,
   Pin,
@@ -21,6 +21,9 @@ import {
   Star,
   Mail,
   AlertTriangle,
+  Handshake,
+  BellOff,
+  Bell,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
@@ -52,6 +55,7 @@ import {
   hideChatConversation,
   markConversationRead,
   pinChatConversation,
+  muteChatConversation,
   sendChatMessage,
   toggleChatMessageReaction,
   openChatAttachment,
@@ -162,6 +166,68 @@ function formatLastSeen(value) {
   return `Last seen ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
 }
 
+const GENERIC_LIST_PREVIEWS = new Set([
+  'Message',
+  'Photo',
+  'Document',
+  'Attachment',
+  'This message was deleted',
+]);
+
+function previewFromMessage(message) {
+  if (!message) return '';
+  if (message.deletedAt) return 'This message was deleted';
+  const text = String(message.content || message.previewText || message.preview || '').trim();
+  if (text) return text;
+  if (message.attachments?.length) {
+    return message.attachments.length > 1
+      ? `${message.attachments.length} attachments`
+      : 'Attachment';
+  }
+  return '';
+}
+
+/** WhatsApp-style list subtitle: real last text, with "You:" when I sent it. */
+function formatConversationListPreview(conversation, userId, cachedMessages) {
+  if (!conversation?.chatUnlocked && conversation?.incomingInterest && !conversation?.outgoingInterest) {
+    return 'Interest received · Accept to unlock chat';
+  }
+  if (!conversation?.chatUnlocked && conversation?.outgoingInterest && !conversation?.incomingInterest) {
+    return 'Waiting for interest acceptance';
+  }
+
+  const cached = Array.isArray(cachedMessages) ? cachedMessages : [];
+  const lastCached = cached.length ? cached[cached.length - 1] : null;
+  const listMessage = conversation?.lastMessage || null;
+  const useCached = Boolean(
+    lastCached
+    && (
+      !listMessage?.sentAt
+      || !listMessage?.id
+      || lastCached.id === listMessage.id
+      || new Date(lastCached.sentAt).getTime() >= new Date(listMessage.sentAt).getTime()
+    ),
+  );
+
+  const source = useCached ? lastCached : listMessage;
+  const preview = previewFromMessage(source)
+    || (listMessage?.preview && listMessage.preview !== 'Message' ? listMessage.preview : '')
+    || '';
+  if (!preview) return 'Start the conversation';
+
+  const senderId = source?.senderUserId || listMessage?.senderUserId;
+  if (
+    senderId
+    && senderId === userId
+    && !GENERIC_LIST_PREVIEWS.has(preview)
+    && !preview.endsWith(' photos')
+    && !preview.endsWith(' attachments')
+  ) {
+    return `You: ${preview}`;
+  }
+  return preview;
+}
+
 export function ChatScreen() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -180,6 +246,9 @@ export function ChatScreen() {
   const [chatActionLoading, setChatActionLoading] = useState(false);
   const [chatRestricted, setChatRestricted] = useState(false);
   const [chatBlocked, setChatBlocked] = useState(false);
+  const [threadInterestSent, setThreadInterestSent] = useState(false);
+  const [threadInterestReceived, setThreadInterestReceived] = useState(false);
+  const [acceptInterestLoading, setAcceptInterestLoading] = useState(false);
   const [error, setError] = useState('');
   const [identityAccess, setIdentityAccess] = useState(null);
   const [dismissedNudges, setDismissedNudges] = useState(() => readDismissedNudges(user?.id));
@@ -200,6 +269,7 @@ export function ChatScreen() {
   const [chatMenuOpen, setChatMenuOpen] = useState(false);
   const [hideConfirmOpen, setHideConfirmOpen] = useState(false);
   const [blockConfirmOpen, setBlockConfirmOpen] = useState(false);
+  const [mutePickerConversationId, setMutePickerConversationId] = useState(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState('');
   const [reporterEmail, setReporterEmail] = useState(user?.email || '');
@@ -456,7 +526,10 @@ export function ChatScreen() {
         target.lastMessage = {
           id: incoming.id,
           senderUserId: incoming.senderUserId,
-          preview: incoming.previewText || (incoming.attachments?.length ? 'Attachment' : ''),
+          preview:
+            String(incoming.content || '').trim()
+            || incoming.previewText
+            || (incoming.attachments?.length ? 'Attachment' : ''),
           sentAt: incoming.sentAt,
           deliveredAt: incoming.deliveredAt || null,
           readAt: incoming.readAt || null,
@@ -605,12 +678,22 @@ export function ChatScreen() {
       void refreshConversations();
     };
 
+    const onSocketReconnect = () => {
+      const conversationId = activeConversationIdRef.current;
+      if (conversationId) {
+        socket.emit('chat:activate', { conversationId });
+        void loadMessages(conversationId);
+      }
+      void refreshConversations();
+    };
+
     socket.on('chat:message', onChatMessage);
     socket.on('chat:presence', onChatPresence);
     socket.on('chat:read', onChatRead);
     socket.on('chat:delivered', onChatDelivered);
     socket.on('chat:message-reaction', onChatReaction);
     socket.on('chat:message-deleted', onChatMessageDeleted);
+    socket.io?.on?.('reconnect', onSocketReconnect);
     socketRef.current = socket;
 
     return () => {
@@ -620,6 +703,7 @@ export function ChatScreen() {
       socket.off('chat:delivered', onChatDelivered);
       socket.off('chat:message-reaction', onChatReaction);
       socket.off('chat:message-deleted', onChatMessageDeleted);
+      socket.io?.off?.('reconnect', onSocketReconnect);
       socket.emit('chat:activate', { conversationId: null });
       socketRef.current = null;
       releaseAppSocket(SOCKET_HOLDER_ID);
@@ -734,6 +818,8 @@ export function ChatScreen() {
       if (!activeConversation?.otherUser?.profileId) {
         setChatRestricted(false);
         setChatBlocked(false);
+        setThreadInterestSent(false);
+        setThreadInterestReceived(false);
         return;
       }
 
@@ -745,20 +831,45 @@ export function ChatScreen() {
         if (!cancelled) {
           setChatRestricted(Boolean(interactionStatus?.skipped));
           setChatBlocked(Boolean(blockStatus?.blocked));
+          setThreadInterestSent(Boolean(interactionStatus?.interestSent));
+          setThreadInterestReceived(Boolean(interactionStatus?.interestReceived));
         }
       } catch {
         if (!cancelled) {
           setChatRestricted(false);
           setChatBlocked(false);
+          // Fall back to list payload when interaction status fails.
+          setThreadInterestSent(Boolean(activeConversation?.outgoingInterest));
+          setThreadInterestReceived(Boolean(activeConversation?.incomingInterest));
         }
       }
     }
 
     void refreshChatStatuses();
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshChatStatuses();
+        const conversationId = activeConversationIdRef.current;
+        if (conversationId) {
+          void loadMessages(conversationId);
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+
     return () => {
       cancelled = true;
+      document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [activeConversation?.otherUser?.profileId]);
+  }, [activeConversation?.otherUser?.profileId, activeConversation?.outgoingInterest, activeConversation?.incomingInterest]);
+
+  // Seed interest flags from conversation list while status loads.
+  useEffect(() => {
+    if (!activeConversation) return;
+    setThreadInterestSent(Boolean(activeConversation.outgoingInterest));
+    setThreadInterestReceived(Boolean(activeConversation.incomingInterest));
+  }, [activeConversation?.id, activeConversation?.outgoingInterest, activeConversation?.incomingInterest]);
 
   async function refreshConversations() {
     try {
@@ -850,11 +961,25 @@ export function ChatScreen() {
     });
   }
 
-  async function fetchMessages(conversationId) {
+  function mergeConversationMessages(serverItems, localItems = []) {
+    const byId = new Map();
+    for (const item of serverItems || []) {
+      if (item?.id) byId.set(item.id, item);
+    }
+    // Keep socket/optimistic rows that arrived while the request was in flight.
+    for (const item of localItems || []) {
+      if (item?.id && !byId.has(item.id)) byId.set(item.id, item);
+    }
+    return Array.from(byId.values()).sort(
+      (a, b) => new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime(),
+    );
+  }
+
+  async function fetchMessages(conversationId, { force = false } = {}) {
     if (!conversationId) {
       return [];
     }
-    if (messagesCacheRef.current[conversationId]) {
+    if (!force && messagesCacheRef.current[conversationId]) {
       return messagesCacheRef.current[conversationId];
     }
     if (messagesInflightRef.current[conversationId]) {
@@ -871,13 +996,15 @@ export function ChatScreen() {
           next.add(conversationId);
           return next;
         });
+        let merged = items;
         setMessagesByConversation((prev) => {
-          const updated = { ...prev, [conversationId]: items };
+          merged = mergeConversationMessages(items, prev[conversationId] || []);
+          const updated = { ...prev, [conversationId]: merged };
           messagesCacheRef.current = updated;
           persistMessageCache(updated);
           return updated;
         });
-        return items;
+        return merged;
       })
       .finally(() => {
         delete messagesInflightRef.current[conversationId];
@@ -900,7 +1027,9 @@ export function ChatScreen() {
 
   async function loadMessages(conversationId) {
     try {
-      await fetchMessages(conversationId);
+      // Always revalidate: session cache is for instant paint only. Skipping the
+      // network left recipients stuck on stale threads (notif arrives, chat empty).
+      await fetchMessages(conversationId, { force: true });
     } catch (err) {
       if (activeConversationIdRef.current === conversationId) {
         setError(getApiErrorMessage(err, 'Failed to load messages'));
@@ -909,12 +1038,19 @@ export function ChatScreen() {
   }
 
   async function onSend() {
-    if (!activeConversation || sending || chatRestricted || chatBlocked || identitySendBlocked) {
+    if (!activeConversation || sending || chatRestricted || chatBlocked || identitySendBlocked || !chatUnlocked) {
       if (identitySendBlocked) {
         toast.error(
           identityAccess?.identityReminder?.title
             || identityAccess?.contactMessage
             || 'Verify your identity to continue chatting',
+          { position: 'top-center' },
+        );
+      } else if (!chatUnlocked && !chatRestricted && !chatBlocked) {
+        toast.error(
+          threadInterestReceived && !threadInterestSent
+            ? 'Accept their interest to unlock chat'
+            : 'Chat unlocks after mutual interest',
           { position: 'top-center' },
         );
       }
@@ -931,17 +1067,71 @@ export function ChatScreen() {
         replyToMessageId: replyToMessage?.id,
       });
       if (response?.message) {
-        patchMessages(activeConversationId, (prev) => [...prev, response.message]);
+        patchMessages(activeConversationId, (prev) => {
+          if (prev.some((item) => item.id === response.message.id)) return prev;
+          return [...prev, response.message];
+        });
+        setConversations((prev) => prev.map((item) => (
+          item.id === activeConversationId
+            ? {
+                ...item,
+                lastMessage: {
+                  id: response.message.id,
+                  senderUserId: response.message.senderUserId,
+                  preview:
+                    String(response.message.content || '').trim()
+                    || response.message.previewText
+                    || text,
+                  sentAt: response.message.sentAt,
+                  deliveredAt: response.message.deliveredAt || null,
+                  readAt: response.message.readAt || null,
+                },
+              }
+            : item
+        )));
       }
       setMessageText('');
       setReplyToMessage(null);
       await refreshConversations();
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Unable to send message'));
+      const apiMessage = getApiErrorMessage(err, 'Unable to send message');
+      if (/mutual interest/i.test(apiMessage)) {
+        setError(apiMessage);
+        toast.error(apiMessage, { position: 'top-center' });
+      } else {
+        setError(apiMessage);
+      }
     } finally {
       setSending(false);
     }
   }
+
+  const handleAcceptThreadInterest = async () => {
+    const profileId = activeConversation?.otherUser?.profileId;
+    if (!profileId || acceptInterestLoading || threadInterestSent) return;
+    try {
+      setAcceptInterestLoading(true);
+      await setProfileInteraction(profileId, 'INTEREST', true);
+      setThreadInterestSent(true);
+      setConversations((prev) => prev.map((item) => (
+        item.id === activeConversationId
+          ? {
+              ...item,
+              outgoingInterest: true,
+              chatUnlocked: Boolean(item.incomingInterest),
+            }
+          : item
+      )));
+      toast.success('Interest accepted. You can message each other now.', { position: 'top-center' });
+      await refreshConversations();
+    } catch (err) {
+      const apiMessage = getApiErrorMessage(err, 'Unable to accept interest');
+      setError(apiMessage);
+      toast.error(apiMessage, { position: 'top-center' });
+    } finally {
+      setAcceptInterestLoading(false);
+    }
+  };
 
   const selectConversation = (conversationId) => {
     if (selectionMode) {
@@ -1026,6 +1216,62 @@ export function ChatScreen() {
         if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
         return new Date(b.lastMessage?.sentAt || 0).getTime() - new Date(a.lastMessage?.sentAt || 0).getTime();
       }));
+  };
+
+  const handleToggleMute = async (conversationId, muted, mutedUntil = null, successLabel = null) => {
+    try {
+      const result = await muteChatConversation(conversationId, muted, mutedUntil);
+      const nextMuted = result?.muted ?? muted;
+      const nextUntil = result?.mutedUntil ?? null;
+      setConversations((prev) => prev.map((item) => (
+        item.id === conversationId
+          ? { ...item, muted: nextMuted, mutedUntil: nextUntil }
+          : item
+      )));
+      toast.success(
+        successLabel
+          || (nextMuted ? 'Chat muted — you won’t get notifications' : 'Chat unmuted'),
+        { position: 'top-center' },
+      );
+    } catch (err) {
+      const apiMessage = getApiErrorMessage(err, 'Unable to update mute');
+      setError(apiMessage);
+      toast.error(apiMessage, { position: 'top-center' });
+    }
+  };
+
+  const openMutePicker = (conversationId) => {
+    if (!conversationId) return;
+    setMutePickerConversationId(conversationId);
+  };
+
+  const applyMuteDuration = async (durationKey) => {
+    const conversationId = mutePickerConversationId;
+    if (!conversationId) return;
+    setMutePickerConversationId(null);
+
+    const now = Date.now();
+    let mutedUntil = null;
+    let successLabel = 'Chat muted until you unmute';
+    if (durationKey === '24h') {
+      mutedUntil = new Date(now + 24 * 60 * 60 * 1000).toISOString();
+      successLabel = 'Muted for 24 hours';
+    } else if (durationKey === '1w') {
+      mutedUntil = new Date(now + 7 * 24 * 60 * 60 * 1000).toISOString();
+      successLabel = 'Muted for 1 week';
+    }
+    // durationKey === 'forever' → mutedUntil null → backend indefinite mute
+
+    await handleToggleMute(conversationId, true, mutedUntil, successLabel);
+  };
+
+  const requestMuteOrUnmute = (conversation) => {
+    if (!conversation?.id) return;
+    if (conversation.muted) {
+      void handleToggleMute(conversation.id, false, null, 'Chat unmuted');
+      return;
+    }
+    openMutePicker(conversation.id);
   };
 
   const handleDeleteConversation = async (conversationId) => {
@@ -1361,7 +1607,10 @@ export function ChatScreen() {
   const hasMessages = messages.length > 0;
   const threadFetched = loadedConversationIds.has(activeConversationId);
   const threadMessagesLoading = Boolean(activeConversationId) && !hasMessages && !threadFetched;
-  const chatUnavailable = chatRestricted || chatBlocked || identitySendBlocked;
+  const chatUnlocked = threadInterestSent && threadInterestReceived;
+  const awaitingMutualInterest = Boolean(activeConversation) && !chatUnlocked && !chatBlocked && !chatRestricted;
+  const canAcceptThreadInterest = awaitingMutualInterest && threadInterestReceived && !threadInterestSent;
+  const chatUnavailable = chatRestricted || chatBlocked || identitySendBlocked || !chatUnlocked;
   const chatThreadRoute = Boolean(id) || isChatThreadRoute(location.pathname);
   const threadOpen = Boolean(showChat || chatThreadRoute);
   const mobileChatShell = isMobileShell;
@@ -1809,6 +2058,7 @@ export function ChatScreen() {
                         <div className="flex items-center justify-between gap-2 mb-0.5">
                           <div className="min-w-0 flex items-center gap-1.5">
                             {conversation.favorite ? <Star className="w-3.5 h-3.5 flex-shrink-0 text-[#F59E0B] fill-[#FCD34D]" /> : null}
+                            {conversation.muted ? <BellOff className={`w-3.5 h-3.5 flex-shrink-0 ${textMuted}`} /> : null}
                             <p className={`text-[16px] truncate ${hasUnread ? `font-semibold ${textHeading}` : `font-medium ${textHeading}`}`}>
                               {conversation.otherUser?.name || 'Candidate'}
                             </p>
@@ -1820,7 +2070,11 @@ export function ChatScreen() {
 
                         <div className="flex items-center justify-between gap-2 pb-3">
                           <p className={`text-[14px] truncate ${hasUnread ? `${textHeading} font-medium` : textMuted}`}>
-                            {conversation.lastMessage?.preview || 'Start the conversation'}
+                            {formatConversationListPreview(
+                              conversation,
+                              user?.id,
+                              messagesByConversation[conversation.id],
+                            )}
                           </p>
                           <div className="ml-1 flex-shrink-0 min-w-[20px] flex flex-col items-end justify-center">
                             {hasUnread ? (
@@ -1883,10 +2137,10 @@ export function ChatScreen() {
                     <button
                       type="button"
                       onClick={closeThread}
-                      className={`sm:hidden w-10 h-10 rounded-full flex items-center justify-center ${textMuted} ${hoverRow} transition-colors`}
+                      className="sm:hidden shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] -ml-1.5 text-foreground active:opacity-70"
                       aria-label="Back to conversations"
                     >
-                      <ArrowLeft className="w-5 h-5" />
+                      <ChevronLeft className="w-7 h-7" strokeWidth={2.25} />
                     </button>
 
                     <button type="button" onClick={openActiveProfile} className="relative flex-shrink-0">
@@ -1905,6 +2159,24 @@ export function ChatScreen() {
                           ? 'Online'
                           : formatLastSeen(activeOtherUser?.showLastSeen ? activeOtherUser?.lastSeenAt : null)}
                       </p>
+                      {activeConversation?.muted ? (
+                        <p className={`text-[11px] ${textMuted}`}>
+                          {(() => {
+                            const until = activeConversation?.mutedUntil
+                              ? new Date(activeConversation.mutedUntil)
+                              : null;
+                            if (!until || Number.isNaN(until.getTime()) || until.getFullYear() >= 9999) {
+                              return 'Muted until you unmute';
+                            }
+                            return `Muted until ${until.toLocaleString([], {
+                              month: 'short',
+                              day: 'numeric',
+                              hour: 'numeric',
+                              minute: '2-digit',
+                            })}`;
+                          })()}
+                        </p>
+                      ) : null}
                       {activeOtherUser?.readReceiptsEnabled === false && (
                         <p className={`text-[11px] ${textMuted}`}>Read receipts off</p>
                       )}
@@ -1932,8 +2204,19 @@ export function ChatScreen() {
                           animate={{ opacity: 1, scale: 1, y: 0 }}
                           exit={{ opacity: 0, scale: 0.96, y: -4 }}
                           transition={{ duration: 0.12 }}
-                          className={`absolute right-0 top-full mt-1.5 w-48 ${surfaceCard} rounded-xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] overflow-hidden z-30`}
+                          className={`absolute right-0 top-full mt-1.5 w-52 ${surfaceCard} rounded-xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] overflow-hidden z-30`}
                         >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setChatMenuOpen(false);
+                              requestMuteOrUnmute(activeConversation);
+                            }}
+                            disabled={chatActionLoading || !activeConversationId}
+                            className={`w-full text-left px-3.5 py-2.5 text-sm ${textHeading} ${hoverRow} disabled:opacity-60`}
+                          >
+                            {activeConversation?.muted ? 'Unmute notifications' : 'Mute notifications'}
+                          </button>
                           <button
                             type="button"
                             onClick={requestChatBlockToggle}
@@ -1980,12 +2263,49 @@ export function ChatScreen() {
                   </div>
                 )}
 
+                {awaitingMutualInterest && (
+                  <div className={`mx-3 sm:mx-5 mt-3 shrink-0 rounded-xl border border-[#E8D5A3]/80 dark:border-[#C4A052]/35 bg-[#FDF8F3] dark:bg-muted px-3 py-3`}>
+                    <div className="flex items-start gap-2.5">
+                      <div className="mt-0.5 w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-[#F9EFE9] dark:bg-white/[0.06]">
+                        <Handshake className={`w-4 h-4 ${textBrand}`} strokeWidth={2.25} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className={`text-sm font-medium ${textHeading}`}>
+                          {canAcceptThreadInterest
+                            ? 'Interest received'
+                            : threadInterestSent
+                              ? 'Waiting for mutual interest'
+                              : 'Chat locked'}
+                        </p>
+                        <p className={`text-xs sm:text-[13px] mt-0.5 leading-relaxed ${textBody}`}>
+                          {canAcceptThreadInterest
+                            ? 'They messaged you with interest. Accept to unlock full chat.'
+                            : threadInterestSent
+                              ? 'Your first message and interest were sent. Further messages unlock when they accept.'
+                              : 'Chat unlocks after both of you share interest.'}
+                        </p>
+                        {canAcceptThreadInterest ? (
+                          <button
+                            type="button"
+                            onClick={() => void handleAcceptThreadInterest()}
+                            disabled={acceptInterestLoading}
+                            className="mt-2.5 inline-flex items-center justify-center min-h-[36px] px-3.5 rounded-full text-white text-xs sm:text-sm font-semibold disabled:opacity-60"
+                            style={{ background: PRIMARY_BTN_GRADIENT }}
+                          >
+                            {acceptInterestLoading ? 'Accepting…' : 'Accept interest'}
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <div
                   ref={messagesScrollRef}
-                  className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-5 py-3 sm:py-5 space-y-3"
+                  className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-5 py-3 sm:py-5"
                 >
                   {!hasMessages && threadFetched ? (
-                    <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
+                    <div className="flex flex-col items-center justify-center py-12 px-4 text-center h-full">
                       <div className="w-12 h-12 rounded-full mb-3 flex items-center justify-center bg-card border border-[#E8D5A340] shadow-sm">
                         <MessageCircle className={`w-5 h-5 ${textBrand}`} />
                       </div>
@@ -1997,7 +2317,7 @@ export function ChatScreen() {
                   ) : threadMessagesLoading ? (
                     <ChatThreadMessagesSkeleton />
                   ) : hasMessages ? (
-                    <>
+                    <div className="flex flex-col justify-end gap-3 min-h-full">
                       {messages.map((item, index) => {
                         const mine = item.senderUserId === user?.id;
                         const dayLabel = formatChatDayLabel(item.sentAt);
@@ -2021,7 +2341,7 @@ export function ChatScreen() {
                               className={`flex items-end gap-2 ${mine ? 'justify-end' : 'justify-start'}`}
                             >
                               {!mine && (
-                                renderAvatar(activePhoto, activeName, 'w-7 h-7 rounded-full object-cover flex-shrink-0 mb-1 ring-1 ring-[#E8D5A3]/40')
+                                renderAvatar(activePhoto, activeName, 'w-7 h-7 shrink-0 rounded-full object-cover mb-1 ring-1 ring-[#E8D5A3]/40')
                               )}
                               <MessageBubble
                                 item={item}
@@ -2047,9 +2367,10 @@ export function ChatScreen() {
                           </Fragment>
                         );
                       })}
-                    </>
+                      <div ref={messagesEndRef} />
+                    </div>
                   ) : null}
-                  <div ref={messagesEndRef} />
+                  {!hasMessages ? <div ref={messagesEndRef} /> : null}
                 </div>
 
                 <MessageComposer
@@ -2068,7 +2389,13 @@ export function ChatScreen() {
                         : identitySendBlocked
                           ? (identityAccess?.contactMessage
                             || 'Verify identity to send messages')
-                          : 'Type a message...'
+                          : !chatUnlocked
+                            ? (canAcceptThreadInterest
+                              ? 'Accept interest to reply'
+                              : threadInterestSent
+                                ? 'Waiting for them to accept'
+                                : 'Mutual interest required')
+                            : 'Type a message...'
                   }
                   textHeading={textHeading}
                   replyTo={replyToMessage}
@@ -2168,6 +2495,15 @@ export function ChatScreen() {
                     onClick: async () => { await handleTogglePin(contextConversation.id, !contextConversation.pinned); setContextConversation(null); },
                   },
                   {
+                    icon: contextConversation.muted ? Bell : BellOff,
+                    label: contextConversation.muted ? 'Unmute notifications' : 'Mute notifications',
+                    onClick: () => {
+                      const target = contextConversation;
+                      setContextConversation(null);
+                      requestMuteOrUnmute(target);
+                    },
+                  },
+                  {
                     icon: contextConversation.favorite ? Star : Star,
                     label: contextConversation.favorite ? 'Remove from favourites' : 'Add to favourites',
                     onClick: () => { toggleFavoriteConversation(contextConversation.id); setContextConversation(null); },
@@ -2207,6 +2543,59 @@ export function ChatScreen() {
                     </button>
                   );
                 })}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {mutePickerConversationId && (
+          <div
+            className="fixed inset-0 z-[60] bg-black/35 flex items-end sm:items-center justify-center"
+            onClick={() => setMutePickerConversationId(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 24 }}
+              transition={{ duration: 0.16 }}
+              className={`${surfaceCard} w-full max-w-md rounded-t-[28px] sm:rounded-3xl p-4 sm:p-5`}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="w-12 h-1.5 rounded-full bg-[#E8DDD4] dark:bg-elevated mx-auto mb-4 sm:hidden" />
+              <div className="flex items-center gap-3 mb-1">
+                <span className={`w-10 h-10 rounded-xl flex items-center justify-center ${innerWell} ${textBrand}`}>
+                  <BellOff className="w-5 h-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className={`text-base font-semibold ${textHeading}`}>Mute notifications</p>
+                  <p className={`text-xs ${textBody}`}>How long should this chat stay quiet?</p>
+                </div>
+              </div>
+              <div className="mt-4 space-y-2">
+                {[
+                  { key: '24h', label: '24 hours', hint: 'Notifications pause until tomorrow' },
+                  { key: '1w', label: '1 week', hint: 'Quiet for the next 7 days' },
+                  { key: 'forever', label: 'Until I unmute', hint: 'Stay muted until you turn notifications back on' },
+                ].map((option) => (
+                  <button
+                    key={option.key}
+                    type="button"
+                    onClick={() => void applyMuteDuration(option.key)}
+                    className={`w-full min-h-[54px] rounded-2xl border ${shellBorder} ${hoverRow} px-4 py-3 text-left transition-colors`}
+                  >
+                    <span className={`block text-sm font-medium ${textHeading}`}>{option.label}</span>
+                    <span className={`block text-xs mt-0.5 ${textBody}`}>{option.hint}</span>
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setMutePickerConversationId(null)}
+                  className={`w-full min-h-[48px] rounded-2xl text-sm font-semibold ${textMuted} ${hoverRow}`}
+                >
+                  Cancel
+                </button>
               </div>
             </motion.div>
           </div>

@@ -13,7 +13,7 @@ import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 const SWIPE_THRESHOLD_PX = 48;
 
 const frostBtn =
-  'min-h-[44px] min-w-[44px] rounded-full bg-white/90 dark:bg-black/55 backdrop-blur-md text-[#1A1A1A] dark:text-white shadow-[0_4px_16px_rgba(0,0,0,0.16)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.45)] inline-flex items-center justify-center disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] dark:focus-visible:ring-[#E8D5A3]';
+  'min-h-[44px] min-w-[44px] rounded-full bg-black/45 backdrop-blur-md text-white shadow-[0_4px_16px_rgba(0,0,0,0.28)] inline-flex items-center justify-center disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70';
 
 /**
  * Photo-first hero for Profile View.

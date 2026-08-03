@@ -337,7 +337,7 @@ function TabButton({ item, active, onClick }) {
           />
         )}
         {item.badge ? (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold leading-none flex items-center justify-center ring-2 ring-[#FBF7F2] dark:ring-[#0F0F0F]">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold leading-none flex items-center justify-center ring-2 ring-[#FBF7F2] dark:ring-black">
             {item.badge}
           </span>
         ) : null}
@@ -372,7 +372,7 @@ export function AppNavbar() {
 
   return (
     <nav
-      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FBF7F2] dark:bg-[#0F0F0F]"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FBF7F2] dark:bg-black"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       aria-label="Primary"
       data-wani-pwa-tabbar

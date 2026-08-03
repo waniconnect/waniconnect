@@ -315,12 +315,10 @@ export class AuthService {
 			},
 		});
 
-		// Keep this response generic so the endpoint cannot be used to enumerate accounts.
 		if (!user) {
-			return {
-				success: true,
-				message: GENERIC_LOGIN_OTP_MESSAGE,
-			};
+			throw new BadRequestException(
+				'No account found with this WhatsApp number. Create an account to continue.',
+			);
 		}
 
 		const healedPhone = this.normalizePhone(user.phone || phone);
@@ -332,17 +330,10 @@ export class AuthService {
 			user.phone = healedPhone;
 		}
 
-		try {
-			await this.assertOtpSendRateLimit({
-				userId: user.id,
-				purpose: OtpPurpose.LOGIN,
-			});
-		} catch {
-			return {
-				success: true,
-				message: GENERIC_LOGIN_OTP_MESSAGE,
-			};
-		}
+		await this.assertOtpSendRateLimit({
+			userId: user.id,
+			purpose: OtpPurpose.LOGIN,
+		});
 
 		const code = this.generateOtpCode();
 		const otpRecord = await this.prisma.otpCode.create({
@@ -360,7 +351,7 @@ export class AuthService {
 			const sendResult = await this.whatsAppService.sendOtp({ toE164, code });
 			return {
 				success: true,
-				message: GENERIC_LOGIN_OTP_MESSAGE,
+				message: 'WhatsApp OTP sent successfully.',
 				...(sendResult.usedDevBypass ? { devOtp: code } : {}),
 			};
 		} catch (error) {

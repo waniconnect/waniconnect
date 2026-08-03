@@ -2,19 +2,13 @@ import { EMPTY_FILTERS } from './filterConstants';
 
 const ARRAY_KEYS = [
   'locations',
-  'invitationCities',
   'workType',
   'countries',
   'marital',
   'gotra',
   'kuldevi',
-  'complexion',
-  'bloodGroup',
   'education',
   'empStatus',
-  'diet',
-  'hobbies',
-  'familyType',
 ];
 
 const STRING_KEYS = [
@@ -23,9 +17,6 @@ const STRING_KEYS = [
   'heightMin',
   'heightMax',
   'income',
-  'smoking',
-  'drinking',
-  'exercise',
 ];
 
 export function sanitizeFilters(input) {
@@ -39,12 +30,6 @@ export function sanitizeFilters(input) {
       ? src[key].map((v) => String(v ?? '').trim()).filter(Boolean).slice(0, 50)
       : [];
   }
-  if (!out.invitationCities.length && Array.isArray(src.workLocations)) {
-    out.invitationCities = src.workLocations
-      .map((v) => String(v ?? '').trim())
-      .filter(Boolean)
-      .slice(0, 50);
-  }
   return out;
 }
 
@@ -56,9 +41,6 @@ export function isFiltersEmpty(filters) {
     !f.heightMin &&
     !f.heightMax &&
     !f.income &&
-    !f.smoking &&
-    !f.drinking &&
-    !f.exercise &&
     ARRAY_KEYS.every((key) => f[key].length === 0)
   );
 }
@@ -68,7 +50,6 @@ export function summarizeFilters(filters) {
   const parts = [];
   if (f.ageMin || f.ageMax) parts.push(`Age ${f.ageMin || 'Any'}-${f.ageMax || 'Any'}`);
   if (f.locations.length) parts.push(`Lives/works: ${f.locations.slice(0, 2).join(', ')}`);
-  if (f.invitationCities.length) parts.push(`Invitation: ${f.invitationCities.slice(0, 2).join(', ')}`);
   if (f.workType.length) parts.push(f.workType[0]);
   if (f.income) parts.push(f.income);
   if (f.marital.length) parts.push(f.marital[0]);

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AlertCircle, Check, ChevronLeft, Eye, Heart, Info, Languages, MessageCircle, UserRound, Users,
 } from 'lucide-react';
@@ -11,6 +12,7 @@ import {
   normalizeCreatorSignupLang,
 } from './signupCreatorI18n';
 import { HEIGHTS } from '../../../config/constants';
+import { LanguageToggle } from '../../common/navbar';
 
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
 const brandMaroon = '#6B1428';
@@ -1010,12 +1012,15 @@ export function FlowScreen({
   brandHighlights,
   /** Small label above the form title (e.g. "Account"). */
   titleEyebrow,
+  /** When false, hides the primary footer CTA (caller renders it in the form). */
+  showNext = true,
 }) {
+  const { t } = useTranslation();
   const isSignIn = variant === 'signin';
-  const panelEyebrow = brandEyebrow ?? (isSignIn ? 'Welcome back' : 'How it works');
-  const panelHeadline = brandHeadline ?? (isSignIn ? 'Your journey continues here.' : 'Find a match that feels like home.');
+  const panelEyebrow = brandEyebrow ?? (isSignIn ? t('login.brand.eyebrow') : 'How it works');
+  const panelHeadline = brandHeadline ?? (isSignIn ? t('login.brand.headline') : 'Find a match that feels like home.');
   const panelSubhead = brandSubhead ?? (isSignIn
-    ? 'Sign in with the email or WhatsApp number linked to your creator or candidate account.'
+    ? t('login.brand.subhead')
     : 'A few clear questions, one screen at a time. Here is how it works.');
   const highlights = Array.isArray(brandHighlights)
     ? brandHighlights
@@ -1029,11 +1034,14 @@ export function FlowScreen({
       className="w-full min-h-14 rounded-2xl flex items-center justify-center gap-2 text-[16px] font-bold text-white transition-all disabled:opacity-40 active:scale-[0.99] hover:opacity-95"
       style={{
         background: `linear-gradient(135deg, ${brandMaroon}, ${brandMaroonLight})`,
-        boxShadow: '0 6px 20px rgba(107,20,40,0.28)',
+        boxShadow: '0 3px 12px rgba(107,20,40,0.16)',
       }}
     >
       {nextLoading ? (
-        <span className="w-5 h-5 rounded-full border-2 border-white/35 border-t-white animate-spin" />
+        <>
+          <span className="w-5 h-5 rounded-full border-2 border-white/35 border-t-white animate-spin" />
+          {typeof nextLabel === 'string' && /sending/i.test(nextLabel) ? nextLabel : null}
+        </>
       ) : (
         nextLabel || (isSignIn ? 'Sign in' : 'Continue')
       )}
@@ -1115,7 +1123,7 @@ export function FlowScreen({
           </div>
           {isSignIn && (
             <p className="relative z-10 mt-9 text-[13px] leading-relaxed text-white/55">
-              Your password is encrypted and never shared with anyone.
+              {t('login.brand.passwordNote')}
             </p>
           )}
         </div>
@@ -1131,7 +1139,7 @@ export function FlowScreen({
                 <button
                   type="button"
                   onClick={onBack}
-                  aria-label="Go back"
+                  aria-label={t('login.goBack')}
                   className="-ml-1 h-11 w-11 rounded-full border border-[#DACDC1] bg-white flex items-center justify-center text-[#1A1A1A] shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:border-[#6B1428]/35 hover:bg-[#FFF9F5] active:scale-95 transition-all flex-shrink-0"
                 >
                   <ChevronLeft className="w-7 h-7" strokeWidth={2.5} aria-hidden />
@@ -1141,9 +1149,21 @@ export function FlowScreen({
               )}
 
               <FlowBrandMark size="md" />
+              {isSignIn ? (
+                <div className="ml-auto flex-shrink-0">
+                  <LanguageToggle />
+                </div>
+              ) : null}
             </div>
             {!isSignIn && <FlowProgressRail value={progress} />}
           </div>
+
+          {/* Desktop sign-in language toggle */}
+          {isSignIn ? (
+            <div className="hidden lg:flex flex-shrink-0 items-center justify-end px-10 xl:px-12 pt-6 pb-0">
+              <LanguageToggle />
+            </div>
+          ) : null}
 
           {/* Desktop content chrome — signup only */}
           {!isSignIn && (
@@ -1196,10 +1216,10 @@ export function FlowScreen({
               isSignIn ? 'lg:pt-14 xl:pt-16' : ''
             }`}
           >
-            <div>
+            <div className={isSignIn ? 'flex min-h-full flex-col' : undefined}>
               {titleEyebrow ? (
                 <p
-                  className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.16em]"
+                  className={`${isSignIn ? 'mb-1' : 'mb-2.5'} text-[11px] font-bold uppercase tracking-[0.16em]`}
                   style={{ color: brandMaroon }}
                 >
                   {titleEyebrow}
@@ -1243,23 +1263,37 @@ export function FlowScreen({
               <div className={`mt-5 space-y-3 ${contentClassName}`.trim()}>{children}</div>
 
               {isSignIn && (
-                <div className="mt-8 flex flex-col gap-3 pb-2">
-                  {nextButton}
-                  {onSkip ? (
-                    <p className="text-center text-[14px]" style={{ color: brandMuted }}>
-                      New here?{' '}
-                      <button
-                        type="button"
-                        onClick={onSkip}
-                        className="font-semibold underline underline-offset-4"
-                        style={{ color: brandMaroon }}
-                      >
-                        {skipLabel}
-                      </button>
-                    </p>
-                  ) : footerLeft}
-                  {footerNote ? <div className="pt-2">{footerNote}</div> : null}
-                </div>
+                <>
+                  <div className="mt-5 flex flex-col gap-3">
+                    {showNext ? nextButton : null}
+                    {onSkip ? (
+                      <div className="text-center">
+                        <p className="text-[14px] leading-snug" style={{ color: brandMuted }}>
+                          {t('login.actions.newHere')}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={onSkip}
+                          className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center rounded-2xl border-2 px-4 text-[15px] sm:text-[16px] font-bold tracking-tight transition-all active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] focus-visible:ring-offset-2"
+                          style={{
+                            color: brandMaroon,
+                            borderColor: brandMaroon,
+                            backgroundColor: '#fff',
+                          }}
+                        >
+                          {skipLabel || t('login.actions.createAccount')}
+                        </button>
+                      </div>
+                    ) : footerLeft}
+                  </div>
+                  {footerNote ? (
+                    <div className="mt-auto pt-6 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                      {footerNote}
+                    </div>
+                  ) : (
+                    <div className="pb-[max(0.75rem,env(safe-area-inset-bottom))]" aria-hidden />
+                  )}
+                </>
               )}
             </div>
           </div>

@@ -20,7 +20,7 @@ import { toggleBlock, getBlockStatus } from '../../services/blocksService';
 import { getKundaliMatchForProfile } from '../../services/kundaliService';
 import { getMyProfile } from '../../services/profileService';
 import { createSharedProfileLink } from '../../services/shareProfileService';
-import { getChatConversations, ensureConversationForProfile } from '../../services/chatService';
+import { getChatConversations, ensureConversationForProfile, sendFirstMessageWithInterest } from '../../services/chatService';
 import { isAadhaarBrowseLimitError, getAadhaarBrowseLimitPayload } from '../../services/verificationService';
 import { AadhaarBrowseLockCard } from '../components/AadhaarBrowseLockCard';
 import { SingleLineFitText } from '../components/SingleLineFitText';
@@ -46,6 +46,7 @@ import {
 } from './profileViewModel';
 import { ProfilePhotoHero } from './ProfilePhotoHero';
 import { ProfileBottomSheet } from './ProfileBottomSheet';
+import { FirstMessageDrawer } from './FirstMessageDrawer';
 import { ProfileViewSkeleton } from './ProfileViewSkeleton';
 import { ProfileChip, ProfileChipRow } from './ProfileChip';
 import { ProfileTrustCallout } from './ProfileTrustCallout';
@@ -93,9 +94,9 @@ import {
 const BRAND_MAROON = '#6B1428';
 const BRAND_MAROON_LIGHT = '#8B2540';
 const PRIMARY_BTN_GRADIENT = `linear-gradient(135deg, ${BRAND_MAROON}, ${BRAND_MAROON_LIGHT})`;
-const THEME_COLOR_LIGHT = '#721C2E';
+const THEME_COLOR_LIGHT = '#FBF7F2';
 const THEME_COLOR_DARK = '#000000';
-const THEME_COLOR_DEFAULT = '#721C2E';
+const THEME_COLOR_DEFAULT = '#FBF7F2';
 
 const shellBorder = 'border-[#E8DDD4] dark:border-border';
 const pageBg = 'bg-[#F7F3EE] dark:bg-background';
@@ -452,6 +453,8 @@ export function ProfileViewScreen() {
   const [interestDenied, setInterestDenied] = useState(false);
   const [hideConfirmOpen, setHideConfirmOpen] = useState(false);
   const [blockConfirmOpen, setBlockConfirmOpen] = useState(false);
+  const [firstMessageOpen, setFirstMessageOpen] = useState(false);
+  const [firstMessageSending, setFirstMessageSending] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -571,7 +574,8 @@ export function ProfileViewScreen() {
     || blockConfirmOpen
     || verificationSheetOpen
     || compatibilityHubOpen
-    || photoGalleryOpen,
+    || photoGalleryOpen
+    || firstMessageOpen,
   );
   const fabBarHidden = (fabHidden || actionOverlayOpen || nearNextMatchBar) && !interestArm;
 
@@ -603,19 +607,41 @@ export function ProfileViewScreen() {
 
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (!meta) return undefined;
-    const previous = meta.getAttribute('content') || THEME_COLOR_DEFAULT;
+    const previousNodes = Array.from(document.querySelectorAll('meta[name="theme-color"]')).map(
+      (node) => ({
+        content: node.getAttribute('content'),
+        media: node.getAttribute('media'),
+      }),
+    );
     const apply = () => {
       const dark = document.documentElement.classList.contains('dark');
-      meta.setAttribute('content', dark ? THEME_COLOR_DARK : THEME_COLOR_LIGHT);
+      const content = dark ? THEME_COLOR_DARK : THEME_COLOR_LIGHT;
+      document.querySelectorAll('meta[name="theme-color"]').forEach((node) => node.remove());
+      const meta = document.createElement('meta');
+      meta.setAttribute('name', 'theme-color');
+      meta.setAttribute('content', content);
+      document.head.appendChild(meta);
     };
     apply();
     const observer = new MutationObserver(apply);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     return () => {
       observer.disconnect();
-      meta.setAttribute('content', previous);
+      document.querySelectorAll('meta[name="theme-color"]').forEach((node) => node.remove());
+      if (previousNodes.length === 0) {
+        const meta = document.createElement('meta');
+        meta.setAttribute('name', 'theme-color');
+        meta.setAttribute('content', THEME_COLOR_DEFAULT);
+        document.head.appendChild(meta);
+        return;
+      }
+      previousNodes.forEach(({ content, media }) => {
+        const meta = document.createElement('meta');
+        meta.setAttribute('name', 'theme-color');
+        if (content) meta.setAttribute('content', content);
+        if (media) meta.setAttribute('media', media);
+        document.head.appendChild(meta);
+      });
     };
   }, []);
 
@@ -1504,9 +1530,23 @@ export function ProfileViewScreen() {
   const goToPreviousMatch = () => goToQueuedProfile(previousMatch);
   const canRewindProfile = Boolean(previousMatch) && Boolean(location.state?.queueAdvanced);
   const chatUnlocked = interestSent && interestReceived;
+  // Default ON when settings missing (matches backend schema default).
+  const recipientAllowsFirstMessage = (() => {
+    const settings = profile?.candidateUser?.settings;
+    if (!settings || settings.allowDirectFirstMessage === undefined || settings.allowDirectFirstMessage === null) {
+      return true;
+    }
+    return settings.allowDirectFirstMessage !== false;
+  })();
+  const messageActionDisabled = blocked || hidden || (!chatUnlocked && !recipientAllowsFirstMessage);
 
   const openChatWithProfile = async () => {
-    if (!profile?.id || !chatUnlocked || user?.role === 'CREATOR') return;
+    if (!profile?.id || user?.role === 'CREATOR' || blocked || hidden) return;
+    if (!chatUnlocked) {
+      if (!recipientAllowsFirstMessage) return;
+      setFirstMessageOpen(true);
+      return;
+    }
     try {
       const ensured = await ensureConversationForProfile(profile.id);
       if (ensured?.id) {
@@ -1519,6 +1559,28 @@ export function ProfileViewScreen() {
       return;
     }
     navigate(`/chat/${profile.id}`);
+  };
+
+  const handleSendFirstMessage = async (content) => {
+    if (!profile?.id || firstMessageSending) return;
+    setFirstMessageSending(true);
+    try {
+      const result = await sendFirstMessageWithInterest({
+        toProfileId: profile.id,
+        content,
+      });
+      setInterestSent(true);
+      setFirstMessageOpen(false);
+      toast.success('Message and interest sent.', { position: 'top-center' });
+      if (result?.conversationId) {
+        navigate(`/chat/${result.conversationId}`);
+        return;
+      }
+    } catch (err) {
+      notifyActionError(err, 'profileView.actionFailed');
+    } finally {
+      setFirstMessageSending(false);
+    }
   };
   const handleBackFromProfile = () => {
     navigateBack(navigate, {
@@ -1543,7 +1605,7 @@ export function ProfileViewScreen() {
             avatarUrl={null}
             verified={Boolean(derived?.verified)}
             isOwnProfile={isOwnProfile}
-            visible
+            visible={stickyHeaderVisible}
             onBack={isOwnProfile ? null : handleBackFromProfile}
             onEdit={() => navigateDrillIn(navigate, '/profile/me/edit', { fromPath: location.pathname })}
             onSettings={() => navigateDrillIn(navigate, '/settings', { fromPath: location.pathname })}
@@ -1674,8 +1736,8 @@ export function ProfileViewScreen() {
           className={`flex-1 overflow-y-auto overscroll-y-contain lg:pb-6 ${
             isCompact
               ? (isPreviewMode
-                ? `px-0 pt-[calc(3.25rem+env(safe-area-inset-top))] pb-[calc(${PROFILE_PWA_TAB_NAV_HEIGHT}+env(safe-area-inset-bottom)+0.75rem)] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden`
-                : 'px-0 pt-[calc(3.25rem+env(safe-area-inset-top))] pb-[max(8.5rem,calc(6.5rem+env(safe-area-inset-bottom)))] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden')
+                ? `px-0 pt-0 pb-[calc(${PROFILE_PWA_TAB_NAV_HEIGHT}+env(safe-area-inset-bottom)+0.75rem)] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden`
+                : 'px-0 pt-0 pb-[max(8.5rem,calc(6.5rem+env(safe-area-inset-bottom)))] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden')
               : 'p-3 sm:p-6 pb-[max(8rem,calc(6.5rem+env(safe-area-inset-bottom)))]'
           }`}
           initial={reducedMotion ? false : { opacity: 0, y: 8 }}
@@ -1724,16 +1786,20 @@ export function ProfileViewScreen() {
                 datingCard={isCompact}
                 canRewind={canRewindProfile}
                 onRewind={canRewindProfile ? goToPreviousMatch : null}
-                onBack={null}
+                onBack={isOwnProfile ? null : handleBackFromProfile}
                 onPhotoOpen={isCompact && canShowPhotos && derived.photos?.length ? () => setPhotoGalleryOpen(true) : null}
-                onOpenMore={null}
-                onShortlist={null}
+                onOpenMore={isOwnProfile ? null : () => setMoreOpen(true)}
+                onShortlist={isOwnProfile ? null : handleShortlist}
                 shortlisted={shortlisted}
                 moreDisabled={blocked}
                 shortlistDisabled={interactionLoading || hidden || blocked}
                 isOwnProfile={isOwnProfile}
-                onEdit={null}
-                onSettings={null}
+                onEdit={isOwnProfile
+                  ? () => navigateDrillIn(navigate, '/profile/me/edit', { fromPath: location.pathname })
+                  : null}
+                onSettings={isOwnProfile
+                  ? () => navigateDrillIn(navigate, '/settings', { fromPath: location.pathname })
+                  : null}
                 goBackLabel={t('profileView.goBack')}
                 editLabel={t('profileView.editProfile')}
                 settingsLabel='Settings'
@@ -2068,11 +2134,15 @@ export function ProfileViewScreen() {
                 {user?.role !== 'CREATOR' && (
                   <button
                     onClick={() => { void openChatWithProfile(); }}
-                    disabled={blocked || hidden || (!isOwnProfile && !(interestSent && interestReceived))}
+                    disabled={messageActionDisabled}
                     className='w-full min-h-[48px] py-3 rounded-xl font-semibold text-base flex items-center justify-center gap-2 border border-[#6B1428] dark:border-[#E8D5A3] text-[#6B1428] dark:text-[#E8D5A3] hover:bg-[#6B142812] dark:hover:bg-[#E8D5A325] transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
                   >
                     <MessageCircle className='w-4 h-4' />
-                    {blocked ? 'Blocked' : hidden || (!isOwnProfile && !(interestSent && interestReceived)) ? 'Chat Locked' : 'Send Message'}
+                    {blocked
+                      ? 'Blocked'
+                      : hidden || (!chatUnlocked && !recipientAllowsFirstMessage)
+                        ? 'Chat Locked'
+                        : 'Send Message'}
                   </button>
                 )}
                 <div className='grid grid-cols-2 gap-2'>
@@ -2312,7 +2382,7 @@ export function ProfileViewScreen() {
             hideProfileDisabled={interactionLoading || blocked}
             showMessage={user?.role !== 'CREATOR'}
             onMessage={() => { void openChatWithProfile(); }}
-            messageDisabled={blocked || hidden || !chatUnlocked}
+            messageDisabled={messageActionDisabled}
             interestReceived={interestReceived}
             interestSent={interestSent}
             interestAccepted={interestAccepted}
@@ -2446,9 +2516,9 @@ export function ProfileViewScreen() {
                   <button
                     type='button'
                     onClick={() => { void openChatWithProfile(); }}
-                    disabled={blocked || hidden || !chatUnlocked}
+                    disabled={messageActionDisabled}
                     className='w-16 h-16 rounded-full bg-[#FDF8F3] dark:bg-[#121212] border border-[#6B1428]/35 dark:border-[#E8D5A3]/50 shadow-md inline-flex items-center justify-center text-[#6B1428] dark:text-[#E8D5A3] disabled:opacity-40 active:scale-90 transition-transform'
-                    aria-label='Send Message'
+                    aria-label={chatUnlocked || recipientAllowsFirstMessage ? 'Send Message' : 'Chat Locked'}
                   >
                     <MessageCircle className='w-8 h-8' />
                   </button>
@@ -2468,6 +2538,23 @@ export function ProfileViewScreen() {
           onPhotoIndexChange={setPhotoIndex}
           onClose={() => setPhotoGalleryOpen(false)}
           fullName={derived.fullName}
+        />
+      ) : null}
+
+      {!isOwnProfile && user?.role !== 'CREATOR' ? (
+        <FirstMessageDrawer
+          open={firstMessageOpen}
+          onClose={() => {
+            if (!firstMessageSending) setFirstMessageOpen(false);
+          }}
+          recipientFirstName={
+            cleanText(profile?.candidateFirstName)
+            || cleanText(String(profile?.candidateFullName || '').split(/\s+/)[0])
+            || derived?.fullName?.split(/\s+/)?.[0]
+          }
+          recipientPhotoUrl={canShowPhotos ? (derived.photos?.[0] || null) : null}
+          onSend={handleSendFirstMessage}
+          sending={firstMessageSending}
         />
       ) : null}
 

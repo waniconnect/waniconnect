@@ -397,7 +397,7 @@ export class InteractionsService {
         ? this.prisma.profile.findMany({
             where: {
               id: { in: outgoingIds },
-              verificationStatus: 'APPROVED',
+              verificationStatus: { not: 'REJECTED' },
             },
             select: this.pendingProfileSelect(),
           })
@@ -405,7 +405,7 @@ export class InteractionsService {
       incomingUserIds.length
         ? this.prisma.profile.findMany({
             where: {
-              verificationStatus: 'APPROVED',
+              verificationStatus: { not: 'REJECTED' },
               OR: [
                 { candidateUserId: { in: incomingUserIds } },
                 { createdByUserId: { in: incomingUserIds } },
@@ -531,7 +531,7 @@ export class InteractionsService {
       this.prisma.profile.findMany({
         where: {
           id: { in: otherIds },
-          verificationStatus: 'APPROVED',
+          verificationStatus: { not: 'REJECTED' },
         },
         select: {
           ...this.pendingProfileSelect(),
@@ -656,7 +656,7 @@ export class InteractionsService {
     const profiles = await this.prisma.profile.findMany({
       where: {
         id: { in: outgoingIds },
-        verificationStatus: 'APPROVED',
+        verificationStatus: { not: 'REJECTED' },
       },
       select: { id: true, candidateUserId: true, createdByUserId: true },
     });

@@ -35,6 +35,7 @@ export type UserSettingsMinAggregateOutputType = {
   photoVisibility: $Enums.PhotoVisibility | null
   readReceipts: boolean | null
   showDistance: boolean | null
+  allowDirectFirstMessage: boolean | null
   notifMatches: boolean | null
   notifMessages: boolean | null
   notifProfileViews: boolean | null
@@ -58,6 +59,7 @@ export type UserSettingsMaxAggregateOutputType = {
   photoVisibility: $Enums.PhotoVisibility | null
   readReceipts: boolean | null
   showDistance: boolean | null
+  allowDirectFirstMessage: boolean | null
   notifMatches: boolean | null
   notifMessages: boolean | null
   notifProfileViews: boolean | null
@@ -81,6 +83,7 @@ export type UserSettingsCountAggregateOutputType = {
   photoVisibility: number
   readReceipts: number
   showDistance: number
+  allowDirectFirstMessage: number
   notifMatches: number
   notifMessages: number
   notifProfileViews: number
@@ -106,6 +109,7 @@ export type UserSettingsMinAggregateInputType = {
   photoVisibility?: true
   readReceipts?: true
   showDistance?: true
+  allowDirectFirstMessage?: true
   notifMatches?: true
   notifMessages?: true
   notifProfileViews?: true
@@ -129,6 +133,7 @@ export type UserSettingsMaxAggregateInputType = {
   photoVisibility?: true
   readReceipts?: true
   showDistance?: true
+  allowDirectFirstMessage?: true
   notifMatches?: true
   notifMessages?: true
   notifProfileViews?: true
@@ -152,6 +157,7 @@ export type UserSettingsCountAggregateInputType = {
   photoVisibility?: true
   readReceipts?: true
   showDistance?: true
+  allowDirectFirstMessage?: true
   notifMatches?: true
   notifMessages?: true
   notifProfileViews?: true
@@ -248,6 +254,7 @@ export type UserSettingsGroupByOutputType = {
   photoVisibility: $Enums.PhotoVisibility
   readReceipts: boolean
   showDistance: boolean
+  allowDirectFirstMessage: boolean
   notifMatches: boolean
   notifMessages: boolean
   notifProfileViews: boolean
@@ -292,6 +299,7 @@ export type UserSettingsWhereInput = {
   photoVisibility?: Prisma.EnumPhotoVisibilityFilter<"UserSettings"> | $Enums.PhotoVisibility
   readReceipts?: Prisma.BoolFilter<"UserSettings"> | boolean
   showDistance?: Prisma.BoolFilter<"UserSettings"> | boolean
+  allowDirectFirstMessage?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifMatches?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifMessages?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifProfileViews?: Prisma.BoolFilter<"UserSettings"> | boolean
@@ -316,6 +324,7 @@ export type UserSettingsOrderByWithRelationInput = {
   photoVisibility?: Prisma.SortOrder
   readReceipts?: Prisma.SortOrder
   showDistance?: Prisma.SortOrder
+  allowDirectFirstMessage?: Prisma.SortOrder
   notifMatches?: Prisma.SortOrder
   notifMessages?: Prisma.SortOrder
   notifProfileViews?: Prisma.SortOrder
@@ -343,6 +352,7 @@ export type UserSettingsWhereUniqueInput = Prisma.AtLeast<{
   photoVisibility?: Prisma.EnumPhotoVisibilityFilter<"UserSettings"> | $Enums.PhotoVisibility
   readReceipts?: Prisma.BoolFilter<"UserSettings"> | boolean
   showDistance?: Prisma.BoolFilter<"UserSettings"> | boolean
+  allowDirectFirstMessage?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifMatches?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifMessages?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifProfileViews?: Prisma.BoolFilter<"UserSettings"> | boolean
@@ -367,6 +377,7 @@ export type UserSettingsOrderByWithAggregationInput = {
   photoVisibility?: Prisma.SortOrder
   readReceipts?: Prisma.SortOrder
   showDistance?: Prisma.SortOrder
+  allowDirectFirstMessage?: Prisma.SortOrder
   notifMatches?: Prisma.SortOrder
   notifMessages?: Prisma.SortOrder
   notifProfileViews?: Prisma.SortOrder
@@ -396,6 +407,7 @@ export type UserSettingsScalarWhereWithAggregatesInput = {
   photoVisibility?: Prisma.EnumPhotoVisibilityWithAggregatesFilter<"UserSettings"> | $Enums.PhotoVisibility
   readReceipts?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   showDistance?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
+  allowDirectFirstMessage?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   notifMatches?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   notifMessages?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   notifProfileViews?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
@@ -418,6 +430,7 @@ export type UserSettingsCreateInput = {
   photoVisibility?: $Enums.PhotoVisibility
   readReceipts?: boolean
   showDistance?: boolean
+  allowDirectFirstMessage?: boolean
   notifMatches?: boolean
   notifMessages?: boolean
   notifProfileViews?: boolean
@@ -442,6 +455,7 @@ export type UserSettingsUncheckedCreateInput = {
   photoVisibility?: $Enums.PhotoVisibility
   readReceipts?: boolean
   showDistance?: boolean
+  allowDirectFirstMessage?: boolean
   notifMatches?: boolean
   notifMessages?: boolean
   notifProfileViews?: boolean
@@ -464,6 +478,7 @@ export type UserSettingsUpdateInput = {
   photoVisibility?: Prisma.EnumPhotoVisibilityFieldUpdateOperationsInput | $Enums.PhotoVisibility
   readReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showDistance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDirectFirstMessage?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMatches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifProfileViews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -488,6 +503,7 @@ export type UserSettingsUncheckedUpdateInput = {
   photoVisibility?: Prisma.EnumPhotoVisibilityFieldUpdateOperationsInput | $Enums.PhotoVisibility
   readReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showDistance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDirectFirstMessage?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMatches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifProfileViews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -511,6 +527,7 @@ export type UserSettingsCreateManyInput = {
   photoVisibility?: $Enums.PhotoVisibility
   readReceipts?: boolean
   showDistance?: boolean
+  allowDirectFirstMessage?: boolean
   notifMatches?: boolean
   notifMessages?: boolean
   notifProfileViews?: boolean
@@ -533,6 +550,7 @@ export type UserSettingsUpdateManyMutationInput = {
   photoVisibility?: Prisma.EnumPhotoVisibilityFieldUpdateOperationsInput | $Enums.PhotoVisibility
   readReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showDistance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDirectFirstMessage?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMatches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifProfileViews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -556,6 +574,7 @@ export type UserSettingsUncheckedUpdateManyInput = {
   photoVisibility?: Prisma.EnumPhotoVisibilityFieldUpdateOperationsInput | $Enums.PhotoVisibility
   readReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showDistance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDirectFirstMessage?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMatches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifProfileViews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -584,6 +603,7 @@ export type UserSettingsCountOrderByAggregateInput = {
   photoVisibility?: Prisma.SortOrder
   readReceipts?: Prisma.SortOrder
   showDistance?: Prisma.SortOrder
+  allowDirectFirstMessage?: Prisma.SortOrder
   notifMatches?: Prisma.SortOrder
   notifMessages?: Prisma.SortOrder
   notifProfileViews?: Prisma.SortOrder
@@ -607,6 +627,7 @@ export type UserSettingsMaxOrderByAggregateInput = {
   photoVisibility?: Prisma.SortOrder
   readReceipts?: Prisma.SortOrder
   showDistance?: Prisma.SortOrder
+  allowDirectFirstMessage?: Prisma.SortOrder
   notifMatches?: Prisma.SortOrder
   notifMessages?: Prisma.SortOrder
   notifProfileViews?: Prisma.SortOrder
@@ -630,6 +651,7 @@ export type UserSettingsMinOrderByAggregateInput = {
   photoVisibility?: Prisma.SortOrder
   readReceipts?: Prisma.SortOrder
   showDistance?: Prisma.SortOrder
+  allowDirectFirstMessage?: Prisma.SortOrder
   notifMatches?: Prisma.SortOrder
   notifMessages?: Prisma.SortOrder
   notifProfileViews?: Prisma.SortOrder
@@ -688,6 +710,7 @@ export type UserSettingsCreateWithoutUserInput = {
   photoVisibility?: $Enums.PhotoVisibility
   readReceipts?: boolean
   showDistance?: boolean
+  allowDirectFirstMessage?: boolean
   notifMatches?: boolean
   notifMessages?: boolean
   notifProfileViews?: boolean
@@ -710,6 +733,7 @@ export type UserSettingsUncheckedCreateWithoutUserInput = {
   photoVisibility?: $Enums.PhotoVisibility
   readReceipts?: boolean
   showDistance?: boolean
+  allowDirectFirstMessage?: boolean
   notifMatches?: boolean
   notifMessages?: boolean
   notifProfileViews?: boolean
@@ -748,6 +772,7 @@ export type UserSettingsUpdateWithoutUserInput = {
   photoVisibility?: Prisma.EnumPhotoVisibilityFieldUpdateOperationsInput | $Enums.PhotoVisibility
   readReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showDistance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDirectFirstMessage?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMatches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifProfileViews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -770,6 +795,7 @@ export type UserSettingsUncheckedUpdateWithoutUserInput = {
   photoVisibility?: Prisma.EnumPhotoVisibilityFieldUpdateOperationsInput | $Enums.PhotoVisibility
   readReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showDistance?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowDirectFirstMessage?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMatches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifProfileViews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -795,6 +821,7 @@ export type UserSettingsSelect<ExtArgs extends runtime.Types.Extensions.Internal
   photoVisibility?: boolean
   readReceipts?: boolean
   showDistance?: boolean
+  allowDirectFirstMessage?: boolean
   notifMatches?: boolean
   notifMessages?: boolean
   notifProfileViews?: boolean
@@ -819,6 +846,7 @@ export type UserSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   photoVisibility?: boolean
   readReceipts?: boolean
   showDistance?: boolean
+  allowDirectFirstMessage?: boolean
   notifMatches?: boolean
   notifMessages?: boolean
   notifProfileViews?: boolean
@@ -843,6 +871,7 @@ export type UserSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   photoVisibility?: boolean
   readReceipts?: boolean
   showDistance?: boolean
+  allowDirectFirstMessage?: boolean
   notifMatches?: boolean
   notifMessages?: boolean
   notifProfileViews?: boolean
@@ -867,6 +896,7 @@ export type UserSettingsSelectScalar = {
   photoVisibility?: boolean
   readReceipts?: boolean
   showDistance?: boolean
+  allowDirectFirstMessage?: boolean
   notifMatches?: boolean
   notifMessages?: boolean
   notifProfileViews?: boolean
@@ -879,7 +909,7 @@ export type UserSettingsSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "twoFactorEnabled" | "loginAlertsEnabled" | "profileVisible" | "showOnlineStatus" | "showLastSeen" | "photoVisibility" | "readReceipts" | "showDistance" | "notifMatches" | "notifMessages" | "notifProfileViews" | "notifInterests" | "notifEmailDigest" | "notifSounds" | "accountPaused" | "accountPausedUntil" | "createdAt" | "updatedAt", ExtArgs["result"]["userSettings"]>
+export type UserSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "twoFactorEnabled" | "loginAlertsEnabled" | "profileVisible" | "showOnlineStatus" | "showLastSeen" | "photoVisibility" | "readReceipts" | "showDistance" | "allowDirectFirstMessage" | "notifMatches" | "notifMessages" | "notifProfileViews" | "notifInterests" | "notifEmailDigest" | "notifSounds" | "accountPaused" | "accountPausedUntil" | "createdAt" | "updatedAt", ExtArgs["result"]["userSettings"]>
 export type UserSettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -906,6 +936,10 @@ export type $UserSettingsPayload<ExtArgs extends runtime.Types.Extensions.Intern
     photoVisibility: $Enums.PhotoVisibility
     readReceipts: boolean
     showDistance: boolean
+    /**
+     * When true, other candidates may send one first message (with interest) before mutual interest.
+     */
+    allowDirectFirstMessage: boolean
     notifMatches: boolean
     notifMessages: boolean
     notifProfileViews: boolean
@@ -1350,6 +1384,7 @@ export interface UserSettingsFieldRefs {
   readonly photoVisibility: Prisma.FieldRef<"UserSettings", 'PhotoVisibility'>
   readonly readReceipts: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly showDistance: Prisma.FieldRef<"UserSettings", 'Boolean'>
+  readonly allowDirectFirstMessage: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly notifMatches: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly notifMessages: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly notifProfileViews: Prisma.FieldRef<"UserSettings", 'Boolean'>

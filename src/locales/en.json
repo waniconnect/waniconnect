@@ -424,5 +424,114 @@
       "logoCredit": "Company logos provided by",
       "logoDev": "Logo.dev"
     }
+  },
+  "login": {
+    "brand": {
+      "eyebrow": "Welcome back",
+      "headline": "Sign in with WhatsApp.",
+      "subhead": "A one-time code on WhatsApp is the fastest way in. Password and email stay available if you need them.",
+      "passwordNote": "Your password is encrypted and never shared with anyone.",
+      "highlightWhatsappTitle": "WhatsApp OTP first",
+      "highlightWhatsappBody": "Get a one-time code on WhatsApp — no password needed to get in.",
+      "highlightSecureTitle": "Your secure account",
+      "highlightSecureBody": "Creators and candidates each sign in with their own WhatsApp number.",
+      "highlightOtherTitle": "Other options when you need them",
+      "highlightOtherBody": "Password or email OTP stay available as backups."
+    },
+    "eyebrow": {
+      "welcome": "Welcome back",
+      "password": "Password",
+      "email": "Email",
+      "whatsappVerify": "WhatsApp verification",
+      "emailVerify": "Email verification"
+    },
+    "title": {
+      "whatsapp": "Sign in with WhatsApp",
+      "password": "Sign in with password",
+      "email": "Sign in with email",
+      "whatsappCode": "Enter WhatsApp code",
+      "emailCode": "Enter email code"
+    },
+    "subtitle": {
+      "whatsapp": "Enter your WhatsApp number to continue.",
+      "passwordWhatsapp": "Enter your WhatsApp number and password.",
+      "passwordEmail": "Enter your email and password.",
+      "email": "We'll email you a one-time code.",
+      "whatsappCodeSent": "We sent a 6-digit code to {{destination}}.",
+      "emailCodeSent": "We sent a 6-digit code to {{destination}}."
+    },
+    "fields": {
+      "whatsappNumber": "WhatsApp number",
+      "whatsappPlaceholder": "WhatsApp number",
+      "email": "Email address",
+      "emailPlaceholder": "yourname@example.com",
+      "password": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "whatsappCode": "WhatsApp code",
+      "emailCode": "Email code",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
+    },
+    "actions": {
+      "continueWhatsapp": "Continue with WhatsApp",
+      "sendingCode": "Sending code…",
+      "sendEmailCode": "Send email code",
+      "verifySignIn": "Verify and sign in",
+      "signIn": "Sign in",
+      "or": "OR",
+      "moreOptions": "More sign-in options",
+      "passwordOption": "Password",
+      "passwordOptionHint": "Sign in with your number and password",
+      "emailOtpOption": "Email OTP",
+      "emailOtpOptionHint": "Get a one-time code in your inbox",
+      "backWhatsapp": "Back to WhatsApp",
+      "useEmailPassword": "Use email + password",
+      "useWhatsappPassword": "Use WhatsApp + password",
+      "forgotPassword": "Forgot password?",
+      "resendCode": "Resend code",
+      "resendIn": "Resend code in {{seconds}}s",
+      "changeNumber": "Change number",
+      "changeEmail": "Change email",
+      "newHere": "New here?",
+      "createAccount": "Create account"
+    },
+    "errors": {
+      "phoneRequired": "Please enter your WhatsApp number.",
+      "phoneInvalid": "Enter a valid WhatsApp number for the selected country.",
+      "accountNotFound": "No account found with this WhatsApp number. Create an account to continue.",
+      "emailRequired": "Please enter your email address.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Please enter your password.",
+      "otpWhatsapp": "Enter the 6-digit OTP sent to WhatsApp.",
+      "otpEmail": "Enter the 6-digit OTP sent to your email.",
+      "otpInvalid": "Invalid or expired OTP. Please try again.",
+      "credentials": "Invalid credentials. Please try again.",
+      "serverUnreachable": "Unable to reach server. Please ensure backend is running and try again.",
+      "whatsappSendFailed": "Could not send WhatsApp OTP. Please try again.",
+      "emailSendFailed": "Could not send email OTP. Please try again."
+    },
+    "status": {
+      "signingIn": "Signing in securely.",
+      "sendingWhatsapp": "Sending a one-time code to WhatsApp.",
+      "whatsappSent": "WhatsApp OTP sent successfully.",
+      "verifyingWhatsapp": "Verifying your WhatsApp OTP.",
+      "sendingEmail": "Sending a one-time code to your email.",
+      "emailSent": "Email OTP sent successfully.",
+      "verifyingEmail": "Verifying your email OTP."
+    },
+    "toast": {
+      "welcomeFinish": "Welcome — finish your profile to unlock matching.",
+      "welcome": "Welcome to WaniConnect."
+    },
+    "legal": {
+      "agreePrefix": "By continuing, you agree to Wani Connect's",
+      "consumerTerms": "Consumer Terms",
+      "and": "and",
+      "usagePolicy": "Usage Policy",
+      "acknowledge": ", and acknowledge their",
+      "privacyPolicy": "Privacy Policy",
+      "period": "."
+    },
+    "goBack": "Go back"
   }
 }

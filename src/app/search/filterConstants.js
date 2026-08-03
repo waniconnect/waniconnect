@@ -6,25 +6,15 @@ export const EMPTY_FILTERS = {
   heightMax: '',
   /** Lives or works in (merged current + work city) */
   locations: [],
-  /** Invitation / contact / residency address city */
-  invitationCities: [],
   /** Work from Office / Hybrid / WFH */
   workType: [],
   countries: [],
   marital: [],
   gotra: [],
   kuldevi: [],
-  complexion: [],
-  bloodGroup: [],
   education: [],
   empStatus: [],
   income: '',
-  diet: [],
-  smoking: '',
-  drinking: '',
-  exercise: '',
-  hobbies: [],
-  familyType: [],
 };
 
 export const DEFAULT_FILTER_DRAFT = {

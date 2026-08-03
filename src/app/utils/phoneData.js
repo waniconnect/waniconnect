@@ -125,9 +125,13 @@ export function getWhatsAppFormatHint(countryCode) {
       return 'Enter a valid WhatsApp number for this country.';
     }
     const digits = String(example.nationalNumber || '').length;
+    // National format often includes a trunk "0" (e.g. India) — omit it in the hint.
+    const sample = String(example.formatNational() || '')
+      .replace(/^0[\s-]*/, '')
+      .trim();
     return digits
-      ? `WhatsApp · usually ${digits} digits (e.g. ${example.formatNational()})`
-      : `WhatsApp · e.g. ${example.formatNational()}`;
+      ? `WhatsApp · usually ${digits} digits (e.g. ${sample})`
+      : `WhatsApp · e.g. ${sample}`;
   } catch {
     return 'Enter a valid WhatsApp number for this country.';
   }

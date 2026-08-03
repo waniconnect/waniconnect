@@ -66,6 +66,7 @@ export class ProfileService {
 							photoVisibility: true,
 							showOnlineStatus: true,
 							readReceipts: true,
+							allowDirectFirstMessage: true,
 							accountPaused: true,
 							accountPausedUntil: true,
 						},
@@ -93,6 +94,7 @@ export class ProfileService {
 							photoVisibility: true,
 							showOnlineStatus: true,
 							readReceipts: true,
+							allowDirectFirstMessage: true,
 							accountPaused: true,
 							accountPausedUntil: true,
 						},
@@ -120,7 +122,8 @@ export class ProfileService {
 				profile.createdByUserId === actor.userId
 				|| profile.candidateUserId === actor.userId;
 			if (!isOwnProfile) {
-				if (profile.verificationStatus !== 'APPROVED') {
+				// Align with Discover: pending profiles are viewable; rejected stay hidden.
+				if (profile.verificationStatus === 'REJECTED') {
 					throw new NotFoundException('Profile not found');
 				}
 				await this.assertProfileVisibleToActor(profile, actor);

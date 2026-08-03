@@ -1,8 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 import {
-  Eye, EyeOff, Heart, Lock, Mail, MessageCircle, Phone, ShieldCheck,
+  ArrowLeft,
+  ChevronDown,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  MessageCircle,
+  Phone,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAuthContext } from '../../context/AuthContext';
 import {
@@ -16,7 +26,7 @@ import {
   isValidNationalPhone,
   PhoneCodeSelect,
 } from '../components/PhoneInput';
-import { getPhoneCountryCodes, normalizePhoneDigits, getWhatsAppFormatHint } from '../utils/phoneData';
+import { getPhoneCountryCodes, normalizePhoneDigits } from '../utils/phoneData';
 import {
   FlowField, FlowFormAlert, FlowScreen, OtpBoxes,
   flowInputCls, flowInputErrorCls, flowPhoneCodeTriggerCls, flowPhoneCodeWrapperCls, flowPhoneCodeErrorCls,
@@ -29,24 +39,6 @@ import { LegalConsentNote } from '../settings/legalShared';
 
 const FORCED_LOGOUT_MESSAGE_KEY = 'forcedLogoutMessage';
 const phoneCountryCodes = getPhoneCountryCodes();
-
-const SIGN_IN_HIGHLIGHTS = [
-  {
-    icon: ShieldCheck,
-    title: 'Separate secure accounts',
-    description: 'Creators and candidates each use their own login.',
-  },
-  {
-    icon: Lock,
-    title: 'Password or one-time code',
-    description: 'Sign in with password, WhatsApp OTP, or email OTP.',
-  },
-  {
-    icon: Heart,
-    title: 'Pick up where you left off',
-    description: 'Your matches and profile stay exactly as you left them.',
-  },
-];
 
 function inputClass(hasError, extra = '') {
   return `${flowInputCls} ${hasError ? flowInputErrorCls : ''} ${extra}`.trim();
@@ -77,54 +69,11 @@ function maxNationalDigits(countryCode) {
   return Math.max(4, 15 - String(countryCode || '91').length);
 }
 
-/** WhatsApp-first / Email switch — not a combined identifier field. */
-function IdChannelToggle({ channel, onChange, disabled = false }) {
-  return (
-    <div
-      className="flex rounded-2xl border border-[#E8DDD4] bg-[#FDF8F3] p-1"
-      role="tablist"
-      aria-label="Sign in with"
-    >
-      <button
-        type="button"
-        role="tab"
-        aria-selected={channel === 'whatsapp'}
-        disabled={disabled}
-        onClick={() => onChange('whatsapp')}
-        className={`flex-1 min-h-11 rounded-xl px-3 text-[14px] font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-50 ${
-          channel === 'whatsapp'
-            ? 'bg-[#6B1428] text-white shadow-sm'
-            : 'text-[#6B5344] hover:text-[#1A1A1A]'
-        }`}
-      >
-        <MessageCircle className="w-4 h-4 flex-shrink-0" aria-hidden />
-        WhatsApp
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={channel === 'email'}
-        disabled={disabled}
-        onClick={() => onChange('email')}
-        className={`flex-1 min-h-11 rounded-xl px-3 text-[14px] font-semibold transition-all flex items-center justify-center gap-2 disabled:opacity-50 ${
-          channel === 'email'
-            ? 'bg-[#6B1428] text-white shadow-sm'
-            : 'text-[#6B5344] hover:text-[#1A1A1A]'
-        }`}
-      >
-        <Mail className="w-4 h-4 flex-shrink-0" aria-hidden />
-        Email
-      </button>
-    </div>
-  );
-}
-
 export function LoginScreen() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { login: authLogin, isAuthenticated } = useAuthContext();
 
-  /** Default: WhatsApp phone. Email is an explicit alternate channel. */
-  const [idChannel, setIdChannel] = useState('whatsapp');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -133,16 +82,37 @@ export function LoginScreen() {
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [resendSeconds, setResendSeconds] = useState(0);
-  /** password | whatsapp | emailOtp */
-  const [loginMethod, setLoginMethod] = useState('password');
+  /** whatsapp (default) | password | emailOtp */
+  const [loginMethod, setLoginMethod] = useState('whatsapp');
+  /** For password mode: sign in with phone or email identifier */
+  const [passwordVia, setPasswordVia] = useState('whatsapp');
+  /** Password / email OTP stay collapsed until tapped */
+  const [moreOptionsOpen, setMoreOptionsOpen] = useState(false);
   const [phoneCountryCode, setPhoneCountryCode] = useState('91');
   const [statusMessage, setStatusMessage] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
 
-  const loginMode = loginMethod;
-  const isWhatsAppChannel = idChannel === 'whatsapp';
   const phoneMaxDigits = maxNationalDigits(phoneCountryCode);
+  const isWhatsAppPassword = loginMethod === 'password' && passwordVia === 'whatsapp';
+
+  const signInHighlights = useMemo(() => ([
+    {
+      icon: MessageCircle,
+      title: t('login.brand.highlightWhatsappTitle'),
+      description: t('login.brand.highlightWhatsappBody'),
+    },
+    {
+      icon: ShieldCheck,
+      title: t('login.brand.highlightSecureTitle'),
+      description: t('login.brand.highlightSecureBody'),
+    },
+    {
+      icon: Lock,
+      title: t('login.brand.highlightOtherTitle'),
+      description: t('login.brand.highlightOtherBody'),
+    },
+  ]), [t]);
 
   const clearFieldError = (key) => {
     setFieldErrors((prev) => {
@@ -171,13 +141,31 @@ export function LoginScreen() {
     setResendSeconds(0);
   };
 
-  const switchIdChannel = (next) => {
-    if (next === idChannel) return;
-    setIdChannel(next);
-    setLoginMethod('password');
+  const goWhatsAppOtp = () => {
+    setLoginMethod('whatsapp');
+    setMoreOptionsOpen(false);
     resetOtpState();
     setFieldErrors({});
     setFormError('');
+    setPassword('');
+  };
+
+  const goPassword = (via = 'whatsapp') => {
+    setLoginMethod('password');
+    setPasswordVia(via);
+    setMoreOptionsOpen(false);
+    resetOtpState();
+    setFieldErrors({});
+    setFormError('');
+  };
+
+  const goEmailOtp = () => {
+    setLoginMethod('emailOtp');
+    setMoreOptionsOpen(false);
+    resetOtpState();
+    setFieldErrors({});
+    setFormError('');
+    setPassword('');
   };
 
   useEffect(() => {
@@ -229,12 +217,12 @@ export function LoginScreen() {
         sessionStorage.removeItem('waniconnect.postInviteRoute');
         if (postInvite === 'finish-profile') {
           next = '/profile/me/edit?step=1';
-          toast.success('Welcome — finish your profile to unlock matching.', {
+          toast.success(t('login.toast.welcomeFinish'), {
             position: 'top-center',
             duration: 5000,
           });
         } else {
-          toast.success('Welcome to WaniConnect.', { position: 'top-center' });
+          toast.success(t('login.toast.welcome'), { position: 'top-center' });
         }
       }
     } catch {
@@ -245,62 +233,62 @@ export function LoginScreen() {
 
   const validatePhoneBlur = () => {
     if (!phone.trim()) {
-      setFieldErrors((prev) => ({ ...prev, phone: 'Please enter your WhatsApp number.' }));
+      setFieldErrors((prev) => ({ ...prev, phone: t('login.errors.phoneRequired') }));
       return;
     }
     if (!isValidNationalPhone(phone, phoneCountryCode)) {
-      setFieldErrors((prev) => ({ ...prev, phone: 'Enter a valid WhatsApp number for the selected country.' }));
+      setFieldErrors((prev) => ({ ...prev, phone: t('login.errors.phoneInvalid') }));
     }
   };
 
   const validateEmailBlur = () => {
     if (!email.trim()) {
-      setFieldErrors((prev) => ({ ...prev, email: 'Please enter your email address.' }));
+      setFieldErrors((prev) => ({ ...prev, email: t('login.errors.emailRequired') }));
       return;
     }
     if (!isValidEmailAddress(email)) {
-      setFieldErrors((prev) => ({ ...prev, email: 'Enter a valid email address.' }));
+      setFieldErrors((prev) => ({ ...prev, email: t('login.errors.emailInvalid') }));
     }
   };
 
   const validatePasswordBlur = () => {
     if (!password) {
-      setFieldErrors((prev) => ({ ...prev, password: 'Please enter your password.' }));
+      setFieldErrors((prev) => ({ ...prev, password: t('login.errors.passwordRequired') }));
     }
   };
 
   const handlePasswordLogin = async () => {
     const errors = {};
-    if (isWhatsAppChannel) {
-      if (!phone.trim()) errors.phone = 'Please enter your WhatsApp number.';
+    if (isWhatsAppPassword) {
+      if (!phone.trim()) errors.phone = t('login.errors.phoneRequired');
       else if (!isValidNationalPhone(phone, phoneCountryCode)) {
-        errors.phone = 'Enter a valid WhatsApp number for the selected country.';
+        errors.phone = t('login.errors.phoneInvalid');
       }
     } else if (!email.trim()) {
-      errors.email = 'Please enter your email address.';
+      errors.email = t('login.errors.emailRequired');
     } else if (!isValidEmailAddress(email)) {
-      errors.email = 'Enter a valid email address.';
+      errors.email = t('login.errors.emailInvalid');
     }
-    if (!password) errors.password = 'Please enter your password.';
+    if (!password) errors.password = t('login.errors.passwordRequired');
     if (Object.keys(errors).length) {
       showFieldErrors(errors);
       return;
     }
-    setStatusMessage('Signing in securely.');
+    setStatusMessage(t('login.status.signingIn'));
     setFormError('');
     setLoading(true);
     try {
       const result = await loginUser({
-        identifier: isWhatsAppChannel ? phone.trim() : email.trim(),
+        identifier: isWhatsAppPassword ? phone.trim() : email.trim(),
         password,
-        ...(isWhatsAppChannel ? { phoneCountryCode } : {}),
+        ...(isWhatsAppPassword ? { phoneCountryCode } : {}),
       });
       completeLogin(result);
     } catch (err) {
       if (!err?.response) {
-        showFormError('Unable to reach server. Please ensure backend is running and try again.');
+        showFormError(t('login.errors.serverUnreachable'));
       } else {
-        showFormError(err?.response?.data?.message || 'Invalid credentials. Please try again.');
+        showFormError(err?.response?.data?.message || t('login.errors.credentials'));
       }
     } finally {
       setLoading(false);
@@ -310,10 +298,10 @@ export function LoginScreen() {
   const handleSendWhatsAppOtp = async () => {
     const national = normalizePhoneDigits(phone);
     if (!isValidNationalPhone(national, phoneCountryCode)) {
-      showFieldErrors({ phone: 'Enter a valid WhatsApp number for the selected country.' });
+      showFieldErrors({ phone: t('login.errors.phoneInvalid') });
       return;
     }
-    setStatusMessage('Sending a one-time code to WhatsApp.');
+    setStatusMessage(t('login.status.sendingWhatsapp'));
     setFormError('');
     setLoading(true);
     try {
@@ -324,9 +312,18 @@ export function LoginScreen() {
       if (result?.devOtp) {
         toast(`Dev OTP: ${result.devOtp}`, { position: 'top-center', icon: '📱', duration: 12000 });
       }
-      setStatusMessage('WhatsApp OTP sent successfully.');
+      setStatusMessage(t('login.status.whatsappSent'));
     } catch (err) {
-      showFormError(formatWhatsAppOtpError(err, 'Could not send WhatsApp OTP. Please try again.'));
+      const raw = err?.response?.data?.message;
+      const apiMessage = Array.isArray(raw) ? raw[0] : raw;
+      if (
+        typeof apiMessage === 'string'
+        && /no account found/i.test(apiMessage)
+      ) {
+        showFieldErrors({ phone: t('login.errors.accountNotFound') });
+      } else {
+        showFormError(formatWhatsAppOtpError(err, t('login.errors.whatsappSendFailed')));
+      }
     } finally {
       setLoading(false);
     }
@@ -338,18 +335,18 @@ export function LoginScreen() {
       return;
     }
     if (String(completedOtp).length !== 6) {
-      showFieldErrors({ otp: 'Enter the 6-digit OTP sent to WhatsApp.' });
+      showFieldErrors({ otp: t('login.errors.otpWhatsapp') });
       return;
     }
     const national = normalizePhoneDigits(phone);
-    setStatusMessage('Verifying your WhatsApp OTP.');
+    setStatusMessage(t('login.status.verifyingWhatsapp'));
     setFormError('');
     setLoading(true);
     try {
       const result = await verifyWhatsAppLoginOtp(national, phoneCountryCode, completedOtp);
       completeLogin(result);
     } catch (err) {
-      showFieldErrors({ otp: err?.response?.data?.message || 'Invalid or expired OTP. Please try again.' });
+      showFieldErrors({ otp: err?.response?.data?.message || t('login.errors.otpInvalid') });
     } finally {
       setLoading(false);
     }
@@ -358,10 +355,10 @@ export function LoginScreen() {
   const handleSendEmailOtp = async () => {
     const value = email.trim().toLowerCase();
     if (!isValidEmailAddress(value)) {
-      showFieldErrors({ email: 'Enter a valid email address.' });
+      showFieldErrors({ email: t('login.errors.emailInvalid') });
       return;
     }
-    setStatusMessage('Sending a one-time code to your email.');
+    setStatusMessage(t('login.status.sendingEmail'));
     setFormError('');
     setLoading(true);
     try {
@@ -369,9 +366,9 @@ export function LoginScreen() {
       setOtpSent(true);
       setOtp('');
       setResendSeconds(30);
-      setStatusMessage('Email OTP sent successfully.');
+      setStatusMessage(t('login.status.emailSent'));
     } catch (err) {
-      showFormError(err?.response?.data?.message || 'Could not send email OTP. Please try again.');
+      showFormError(err?.response?.data?.message || t('login.errors.emailSendFailed'));
     } finally {
       setLoading(false);
     }
@@ -383,59 +380,80 @@ export function LoginScreen() {
       return;
     }
     if (String(completedOtp).length !== 6) {
-      showFieldErrors({ otp: 'Enter the 6-digit OTP sent to your email.' });
+      showFieldErrors({ otp: t('login.errors.otpEmail') });
       return;
     }
-    setStatusMessage('Verifying your email OTP.');
+    setStatusMessage(t('login.status.verifyingEmail'));
     setFormError('');
     setLoading(true);
     try {
       const result = await verifyEmailLoginOtp(email.trim().toLowerCase(), completedOtp);
       completeLogin(result);
     } catch (err) {
-      showFieldErrors({ otp: err?.response?.data?.message || 'Invalid or expired OTP. Please try again.' });
+      showFieldErrors({ otp: err?.response?.data?.message || t('login.errors.otpInvalid') });
     } finally {
       setLoading(false);
     }
   };
 
   const handlePrimary = () => {
-    if (loginMode === 'password') {
+    if (loginMethod === 'password') {
       handlePasswordLogin();
       return;
     }
-    if (loginMode === 'whatsapp') {
+    if (loginMethod === 'whatsapp') {
       handleWhatsAppLogin();
       return;
     }
-    if (loginMode === 'emailOtp') {
+    if (loginMethod === 'emailOtp') {
       handleEmailOtpLogin();
     }
   };
 
-  const nextDisabled = loading;
+  const title = loginMethod === 'whatsapp' && otpSent
+    ? t('login.title.whatsappCode')
+    : loginMethod === 'emailOtp' && otpSent
+      ? t('login.title.emailCode')
+      : loginMethod === 'password'
+        ? t('login.title.password')
+        : loginMethod === 'emailOtp'
+          ? t('login.title.email')
+          : t('login.title.whatsapp');
 
-  const title = loginMode === 'whatsapp' && otpSent
-    ? 'Enter WhatsApp code'
-    : loginMode === 'emailOtp' && otpSent
-      ? 'Enter email code'
-      : 'Sign in';
+  const subtitle = loginMethod === 'whatsapp' && otpSent
+    ? t('login.subtitle.whatsappCodeSent', { destination: maskPhoneNumber(phoneCountryCode, phone) })
+    : loginMethod === 'emailOtp' && otpSent
+      ? t('login.subtitle.emailCodeSent', { destination: maskEmailAddress(email) })
+      : loginMethod === 'password'
+        ? isWhatsAppPassword
+          ? t('login.subtitle.passwordWhatsapp')
+          : t('login.subtitle.passwordEmail')
+        : loginMethod === 'emailOtp'
+          ? t('login.subtitle.email')
+          : t('login.subtitle.whatsapp');
 
-  const subtitle = loginMode === 'whatsapp' && otpSent
-    ? `We sent a 6-digit code to ${maskPhoneNumber(phoneCountryCode, phone)}.`
-    : loginMode === 'emailOtp' && otpSent
-      ? `We sent a 6-digit code to ${maskEmailAddress(email)}.`
-      : isWhatsAppChannel
-        ? 'Sign in with the WhatsApp number on your account.'
-        : 'Sign in with the email on your account.';
+  const titleEyebrow = loginMethod === 'whatsapp' && otpSent
+    ? t('login.eyebrow.whatsappVerify')
+    : loginMethod === 'emailOtp' && otpSent
+      ? t('login.eyebrow.emailVerify')
+      : loginMethod === 'password'
+        ? t('login.eyebrow.password')
+        : loginMethod === 'emailOtp'
+          ? t('login.eyebrow.email')
+          : t('login.eyebrow.welcome');
 
-  const titleEyebrow = loginMode === 'whatsapp' && otpSent
-    ? 'WhatsApp verification'
-    : loginMode === 'emailOtp' && otpSent
-      ? 'Email verification'
-      : 'Welcome back';
+  const nextLabel = loginMethod === 'whatsapp' && !otpSent
+    ? (loading ? t('login.actions.sendingCode') : t('login.actions.continueWhatsapp'))
+    : loginMethod === 'emailOtp' && !otpSent
+      ? (loading ? t('login.actions.sendingCode') : t('login.actions.sendEmailCode'))
+      : loginMethod === 'whatsapp' || loginMethod === 'emailOtp'
+        ? t('login.actions.verifySignIn')
+        : t('login.actions.signIn');
 
-  const showIdentityForm = loginMode === 'password' || !otpSent;
+  const showPhoneField = (loginMethod === 'whatsapp' && !otpSent)
+    || (loginMethod === 'password' && passwordVia === 'whatsapp');
+  const showEmailField = (loginMethod === 'emailOtp' && !otpSent)
+    || (loginMethod === 'password' && passwordVia === 'email');
 
   if (isAuthenticated) {
     return <Navigate to="/home" replace />;
@@ -454,122 +472,102 @@ export function LoginScreen() {
         titleEyebrow={titleEyebrow}
         title={title}
         subtitle={subtitle}
-        brandEyebrow="Welcome back"
-        brandHeadline="Your journey continues here."
-        brandSubhead="Sign in with the WhatsApp number linked to your creator or candidate account. Email is available if you prefer."
-        brandHighlights={SIGN_IN_HIGHLIGHTS}
+        brandEyebrow={t('login.brand.eyebrow')}
+        brandHeadline={t('login.brand.headline')}
+        brandSubhead={t('login.brand.subhead')}
+        brandHighlights={signInHighlights}
         onNext={handlePrimary}
-        nextDisabled={nextDisabled}
+        nextDisabled={loading}
         nextLoading={loading}
-        nextLabel={
-          loginMode === 'whatsapp' && !otpSent
-            ? 'Send WhatsApp code'
-            : loginMode === 'emailOtp' && !otpSent
-              ? 'Send email code'
-              : loginMode === 'whatsapp' || loginMode === 'emailOtp'
-                ? 'Verify and sign in'
-                : 'Sign in'
-        }
+        nextLabel={nextLabel}
+        showNext={!(loginMethod === 'whatsapp' && !otpSent)}
         showBack={false}
         onSkip={() => navigate('/signup')}
-        skipLabel="Create account"
-        bodyKey={`${idChannel}-${loginMode || 'idle'}-${otpSent ? 'otp' : 'form'}`}
+        skipLabel={t('login.actions.createAccount')}
+        bodyKey={`${loginMethod}-${passwordVia}-${otpSent ? 'otp' : 'form'}`}
         footerNote={<LegalConsentNote />}
       >
         {formError ? <FlowFormAlert message={formError} /> : null}
 
-        {showIdentityForm ? (
-          <>
-            <IdChannelToggle
-              channel={idChannel}
-              disabled={otpSent}
-              onChange={switchIdChannel}
-            />
-
-            {isWhatsAppChannel ? (
-              <FlowField
-                label="WhatsApp number"
-                fieldKey="phone"
-                error={fieldErrors.phone}
-                hint={!fieldErrors.phone ? getWhatsAppFormatHint(phoneCountryCode) : undefined}
-              >
-                <div className="flex items-stretch gap-2.5" data-phone-row>
-                  <PhoneCodeSelect
-                    value={phoneCountryCode}
-                    options={phoneCountryCodes}
-                    onChange={(code) => {
-                      setPhoneCountryCode(code);
-                      setPhone((current) => normalizePhoneDigits(current).slice(0, maxNationalDigits(code)));
-                      resetOtpState();
-                      setLoginMethod('password');
-                      clearFieldError('phone');
-                      setFormError('');
-                    }}
-                    wrapperClassName={flowPhoneCodeWrapperCls}
-                    triggerClassName={`${flowPhoneCodeTriggerCls} ${fieldErrors.phone ? flowPhoneCodeErrorCls : ''}`.trim()}
-                  />
-                  <div className="relative flex-1 min-w-0">
-                    <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
-                    <input
-                      type="tel"
-                      inputMode="numeric"
-                      autoComplete="tel-national"
-                      placeholder="WhatsApp number"
-                      maxLength={phoneMaxDigits}
-                      value={phone}
-                      onChange={(event) => {
-                        setPhone(normalizePhoneDigits(event.target.value).slice(0, phoneMaxDigits));
-                        clearFieldError('phone');
-                        setFormError('');
-                        resetOtpState();
-                        if (loginMethod !== 'password') setLoginMethod('password');
-                      }}
-                      onBlur={validatePhoneBlur}
-                      aria-invalid={fieldErrors.phone ? 'true' : undefined}
-                      className={inputClass(Boolean(fieldErrors.phone), 'pl-11')}
-                    />
-                  </div>
-                </div>
-              </FlowField>
-            ) : (
-              <FlowField
-                label="Email address"
-                fieldKey="email"
-                error={fieldErrors.email}
-              >
-                <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
-                  <input
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    placeholder="yourname@example.com"
-                    value={email}
-                    onChange={(event) => {
-                      setEmail(event.target.value);
-                      clearFieldError('email');
-                      setFormError('');
-                      resetOtpState();
-                      if (loginMethod !== 'password') setLoginMethod('password');
-                    }}
-                    onBlur={validateEmailBlur}
-                    aria-invalid={fieldErrors.email ? 'true' : undefined}
-                    className={inputClass(Boolean(fieldErrors.email), 'pl-11')}
-                  />
-                </div>
-              </FlowField>
-            )}
-          </>
+        {showPhoneField ? (
+          <FlowField
+            label={t('login.fields.whatsappNumber')}
+            fieldKey="phone"
+            error={fieldErrors.phone}
+          >
+            <div className="flex items-stretch gap-2.5" data-phone-row>
+              <PhoneCodeSelect
+                value={phoneCountryCode}
+                options={phoneCountryCodes}
+                onChange={(code) => {
+                  setPhoneCountryCode(code);
+                  setPhone((current) => normalizePhoneDigits(current).slice(0, maxNationalDigits(code)));
+                  resetOtpState();
+                  clearFieldError('phone');
+                  setFormError('');
+                }}
+                wrapperClassName={flowPhoneCodeWrapperCls}
+                triggerClassName={`${flowPhoneCodeTriggerCls} ${fieldErrors.phone ? flowPhoneCodeErrorCls : ''}`.trim()}
+              />
+              <div className="relative flex-1 min-w-0">
+                <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  placeholder={t('login.fields.whatsappPlaceholder')}
+                  maxLength={phoneMaxDigits}
+                  value={phone}
+                  onChange={(event) => {
+                    setPhone(normalizePhoneDigits(event.target.value).slice(0, phoneMaxDigits));
+                    clearFieldError('phone');
+                    setFormError('');
+                    resetOtpState();
+                  }}
+                  onBlur={validatePhoneBlur}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' && loginMethod === 'whatsapp') handleWhatsAppLogin();
+                  }}
+                  aria-invalid={fieldErrors.phone ? 'true' : undefined}
+                  className={inputClass(Boolean(fieldErrors.phone), 'pl-11')}
+                />
+              </div>
+            </div>
+          </FlowField>
         ) : null}
 
-        {loginMode === 'password' && (
-          <FlowField label="Password" fieldKey="password" error={fieldErrors.password}>
+        {showEmailField ? (
+          <FlowField label={t('login.fields.email')} fieldKey="email" error={fieldErrors.email}>
+            <div className="relative">
+              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
+              <input
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                placeholder={t('login.fields.emailPlaceholder')}
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  clearFieldError('email');
+                  setFormError('');
+                  resetOtpState();
+                }}
+                onBlur={validateEmailBlur}
+                aria-invalid={fieldErrors.email ? 'true' : undefined}
+                className={inputClass(Boolean(fieldErrors.email), 'pl-11')}
+              />
+            </div>
+          </FlowField>
+        ) : null}
+
+        {loginMethod === 'password' ? (
+          <FlowField label={t('login.fields.password')} fieldKey="password" error={fieldErrors.password}>
             <div className="relative">
               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A69384] pointer-events-none" />
               <input
                 type={showPwd ? 'text' : 'password'}
                 autoComplete="current-password"
-                placeholder="Enter your password"
+                placeholder={t('login.fields.passwordPlaceholder')}
                 value={password}
                 onChange={(event) => {
                   setPassword(event.target.value);
@@ -584,7 +582,7 @@ export function LoginScreen() {
               <button
                 type="button"
                 onClick={() => setShowPwd((visible) => !visible)}
-                aria-label={showPwd ? 'Hide password' : 'Show password'}
+                aria-label={showPwd ? t('login.fields.hidePassword') : t('login.fields.showPassword')}
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-[#A69384]"
               >
                 {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -596,64 +594,15 @@ export function LoginScreen() {
                 onClick={() => navigate('/forgot-password')}
                 className="text-[13px] font-semibold underline underline-offset-4 text-[#6B1428]"
               >
-                Forgot password?
+                {t('login.actions.forgotPassword')}
               </button>
             </div>
           </FlowField>
-        )}
+        ) : null}
 
-        {loginMode === 'password' && (
-          <div className="space-y-3">
-            <div className="flex items-center gap-3" aria-hidden="true">
-              <span className="h-px flex-1 bg-[#E8DDD4]" />
-              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A69384]">or</span>
-              <span className="h-px flex-1 bg-[#E8DDD4]" />
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                if (isWhatsAppChannel) {
-                  if (!isValidNationalPhone(phone, phoneCountryCode)) {
-                    showFieldErrors({
-                      phone: phone.trim()
-                        ? 'Enter a valid WhatsApp number for the selected country.'
-                        : 'Enter your WhatsApp number first.',
-                    });
-                    return;
-                  }
-                  setLoginMethod('whatsapp');
-                } else {
-                  if (!isValidEmailAddress(email)) {
-                    showFieldErrors({
-                      email: email.trim()
-                        ? 'Enter a valid email address.'
-                        : 'Enter your email address first.',
-                    });
-                    return;
-                  }
-                  setLoginMethod('emailOtp');
-                }
-                resetOtpState();
-                setFormError('');
-                setFieldErrors({});
-              }}
-              className="w-full min-h-14 rounded-2xl border border-[#E8DDD4] bg-white px-4 text-[15px] font-semibold text-[#6B5344] transition-all hover:border-[#C4A89A] active:scale-[0.99] flex items-center justify-center gap-2.5"
-            >
-              {isWhatsAppChannel ? (
-                <MessageCircle className="w-4 h-4 text-[#128C7E] flex-shrink-0" />
-              ) : (
-                <Mail className="w-4 h-4 text-[#6B1428] flex-shrink-0" />
-              )}
-              {isWhatsAppChannel
-                ? 'Send a one-time code on WhatsApp'
-                : 'Email me a one-time code'}
-            </button>
-          </div>
-        )}
-
-        {loginMode === 'whatsapp' && otpSent && (
+        {loginMethod === 'whatsapp' && otpSent ? (
           <>
-            <FlowField label="WhatsApp code" fieldKey="otp" error={fieldErrors.otp}>
+            <FlowField label={t('login.fields.whatsappCode')} fieldKey="otp" error={fieldErrors.otp}>
               <OtpBoxes
                 value={otp}
                 onChange={(next) => {
@@ -662,7 +611,7 @@ export function LoginScreen() {
                   setFormError('');
                   if (next.length === 6) handleWhatsAppLogin(next);
                 }}
-                label="WhatsApp code"
+                label={t('login.fields.whatsappCode')}
               />
             </FlowField>
             <div className="flex flex-col items-start gap-2.5 -mt-2">
@@ -672,34 +621,29 @@ export function LoginScreen() {
                 disabled={loading || resendSeconds > 0}
                 className="block text-[13px] font-semibold text-[#6B1428] disabled:text-[#A69384] disabled:no-underline underline underline-offset-4"
               >
-                {resendSeconds > 0 ? `Resend code in ${resendSeconds}s` : 'Resend code'}
+                {resendSeconds > 0
+                  ? t('login.actions.resendIn', { seconds: resendSeconds })
+                  : t('login.actions.resendCode')}
               </button>
               <button
                 type="button"
                 onClick={() => {
-                  setLoginMethod('password');
                   resetOtpState();
                   setFieldErrors({});
                   setFormError('');
                 }}
-                className="block text-[13px] font-semibold text-[#6B1428] underline underline-offset-4"
+                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#6B5344]"
               >
-                Use password instead
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+                {t('login.actions.changeNumber')}
               </button>
             </div>
           </>
-        )}
+        ) : null}
 
-        {loginMode === 'whatsapp' && !otpSent && (
-          <p className="flex items-center gap-2 text-[14px] text-[#6B5344]">
-            <MessageCircle className="w-4 h-4 text-[#128C7E]" />
-            Get a one-time code on WhatsApp
-          </p>
-        )}
-
-        {loginMode === 'emailOtp' && otpSent && (
+        {loginMethod === 'emailOtp' && otpSent ? (
           <>
-            <FlowField label="Email code" fieldKey="otp" error={fieldErrors.otp}>
+            <FlowField label={t('login.fields.emailCode')} fieldKey="otp" error={fieldErrors.otp}>
               <OtpBoxes
                 value={otp}
                 onChange={(next) => {
@@ -708,7 +652,7 @@ export function LoginScreen() {
                   setFormError('');
                   if (next.length === 6) handleEmailOtpLogin(next);
                 }}
-                label="Email code"
+                label={t('login.fields.emailCode')}
               />
             </FlowField>
             <div className="flex flex-col items-start gap-2.5 -mt-2">
@@ -718,45 +662,175 @@ export function LoginScreen() {
                 disabled={loading || resendSeconds > 0}
                 className="block text-[13px] font-semibold text-[#6B1428] disabled:text-[#A69384] disabled:no-underline underline underline-offset-4"
               >
-                {resendSeconds > 0 ? `Resend code in ${resendSeconds}s` : 'Resend code'}
+                {resendSeconds > 0
+                  ? t('login.actions.resendIn', { seconds: resendSeconds })
+                  : t('login.actions.resendCode')}
               </button>
               <button
                 type="button"
                 onClick={() => {
-                  setLoginMethod('password');
                   resetOtpState();
                   setFieldErrors({});
                   setFormError('');
                 }}
-                className="block text-[13px] font-semibold text-[#6B1428] underline underline-offset-4"
+                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#6B5344]"
               >
-                Use password instead
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+                {t('login.actions.changeEmail')}
               </button>
             </div>
           </>
-        )}
+        ) : null}
 
-        {loginMode === 'emailOtp' && !otpSent && (
-          <p className="flex items-center gap-2 text-[14px] text-[#6B5344]">
-            <Mail className="w-4 h-4 text-[#6B1428]" />
-            Get a one-time code in your inbox
-          </p>
-        )}
+        {/* WhatsApp-first: alternate methods stay behind “More sign-in options” */}
+        {!otpSent ? (
+          <div className="space-y-3 pt-0.5">
+            {loginMethod === 'whatsapp' ? (
+              <>
+                <button
+                  type="button"
+                  onClick={handlePrimary}
+                  disabled={loading}
+                  className="w-full min-h-14 rounded-2xl flex items-center justify-center gap-2 text-[16px] font-bold text-white transition-all disabled:opacity-40 active:scale-[0.99] hover:opacity-95"
+                  style={{
+                    background: 'linear-gradient(135deg, #6B1428, #8B2540)',
+                    boxShadow: '0 3px 12px rgba(107,20,40,0.16)',
+                  }}
+                >
+                  {loading ? (
+                    <>
+                      <span className="w-5 h-5 rounded-full border-2 border-white/35 border-t-white animate-spin" />
+                      {t('login.actions.sendingCode')}
+                    </>
+                  ) : (
+                    <>
+                      <MessageCircle className="w-4 h-4 flex-shrink-0" aria-hidden />
+                      {t('login.actions.continueWhatsapp')}
+                    </>
+                  )}
+                </button>
+                <div className="flex items-center gap-3 pt-0.5" aria-hidden="true">
+                  <span className="h-px flex-1 bg-[#E8DDD4]" />
+                  <span className="text-[12px] font-medium tracking-wide text-[#A69384]">
+                    {t('login.actions.or')}
+                  </span>
+                  <span className="h-px flex-1 bg-[#E8DDD4]" />
+                </div>
+                <div className="space-y-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setMoreOptionsOpen((open) => !open)}
+                    aria-expanded={moreOptionsOpen}
+                    className="mx-auto flex items-center gap-1.5 py-1 text-[13px] font-medium text-[#8A7568] transition-colors hover:text-[#6B1428]"
+                  >
+                    {t('login.actions.moreOptions')}
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform duration-200 ${moreOptionsOpen ? 'rotate-180' : ''}`}
+                      aria-hidden
+                    />
+                  </button>
+                  {moreOptionsOpen ? (
+                    <div className="grid gap-2 pt-0.5" role="list">
+                      <button
+                        type="button"
+                        role="listitem"
+                        onClick={() => goPassword('whatsapp')}
+                        className="group flex w-full items-center gap-3 rounded-2xl bg-[#F7F1EA] px-3.5 py-3 text-left transition-colors hover:bg-[#F0E6DC] active:scale-[0.99]"
+                      >
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#6B1428] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                          <Lock className="h-4 w-4" aria-hidden />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[14px] font-semibold text-[#1A1A1A]">{t('login.actions.passwordOption')}</span>
+                          <span className="block text-[12px] leading-snug text-[#8A7568]">
+                            {t('login.actions.passwordOptionHint')}
+                          </span>
+                        </span>
+                        <ChevronRight className="h-4 w-4 shrink-0 text-[#C4A89A] group-hover:text-[#6B1428]" aria-hidden />
+                      </button>
+                      <button
+                        type="button"
+                        role="listitem"
+                        onClick={goEmailOtp}
+                        className="group flex w-full items-center gap-3 rounded-2xl bg-[#F7F1EA] px-3.5 py-3 text-left transition-colors hover:bg-[#F0E6DC] active:scale-[0.99]"
+                      >
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#6B1428] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                          <Mail className="h-4 w-4" aria-hidden />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[14px] font-semibold text-[#1A1A1A]">{t('login.actions.emailOtpOption')}</span>
+                          <span className="block text-[12px] leading-snug text-[#8A7568]">
+                            {t('login.actions.emailOtpOptionHint')}
+                          </span>
+                        </span>
+                        <ChevronRight className="h-4 w-4 shrink-0 text-[#C4A89A] group-hover:text-[#6B1428]" aria-hidden />
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              </>
+            ) : null}
 
-        {(loginMode === 'whatsapp' || loginMode === 'emailOtp') && !otpSent && (
+            {loginMethod === 'password' ? (
+              <div className="flex flex-col items-start gap-2.5">
+                <button
+                  type="button"
+                  onClick={goWhatsAppOtp}
+                  className="inline-flex items-center gap-2 text-[13px] font-medium text-[#8A7568]"
+                >
+                  <MessageCircle className="h-4 w-4 text-[#128C7E]" aria-hidden />
+                  {t('login.actions.backWhatsapp')}
+                </button>
+                {passwordVia === 'whatsapp' ? (
+                  <button
+                    type="button"
+                    onClick={() => goPassword('email')}
+                    className="text-[13px] font-medium text-[#8A7568] underline underline-offset-4"
+                  >
+                    {t('login.actions.useEmailPassword')}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => goPassword('whatsapp')}
+                    className="text-[13px] font-medium text-[#8A7568] underline underline-offset-4"
+                  >
+                    {t('login.actions.useWhatsappPassword')}
+                  </button>
+                )}
+              </div>
+            ) : null}
+
+            {loginMethod === 'emailOtp' ? (
+              <div className="flex flex-col items-start gap-2.5">
+                <button
+                  type="button"
+                  onClick={goWhatsAppOtp}
+                  className="inline-flex items-center gap-2 text-[13px] font-medium text-[#8A7568]"
+                >
+                  <MessageCircle className="h-4 w-4 text-[#128C7E]" aria-hidden />
+                  {t('login.actions.backWhatsapp')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => goPassword('email')}
+                  className="text-[13px] font-medium text-[#8A7568] underline underline-offset-4"
+                >
+                  {t('login.actions.useEmailPassword')}
+                </button>
+              </div>
+            ) : null}
+          </div>
+        ) : loginMethod !== 'whatsapp' ? (
           <button
             type="button"
-            onClick={() => {
-              setLoginMethod('password');
-              resetOtpState();
-              setFieldErrors({});
-              setFormError('');
-            }}
-            className="block text-[13px] font-semibold text-[#6B1428] underline underline-offset-4 self-start"
+            onClick={goWhatsAppOtp}
+            className="inline-flex items-center gap-2 self-start text-[13px] font-medium text-[#8A7568]"
           >
-            Use password instead
+            <MessageCircle className="h-4 w-4 text-[#128C7E]" aria-hidden />
+            {t('login.actions.backWhatsapp')}
           </button>
-        )}
+        ) : null}
       </FlowScreen>
     </>
   );

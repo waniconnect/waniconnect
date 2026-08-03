@@ -35,16 +35,8 @@ import {
   KuldeviOptions,
   MARITAL_STATUS_OPTIONS,
   GOTRA_OPTIONS,
-  COMPLEXION_OPTIONS,
-  BLOOD_GROUP_OPTIONS,
   EDUCATION_LEVEL_OPTIONS,
   EMPLOYMENT_STATUS_OPTIONS,
-  DIET_OPTIONS,
-  EXERCISE_OPTIONS,
-  SMOKING_OPTIONS,
-  DRINKING_OPTIONS,
-  PRESET_HOBBIES,
-  FAMILY_TYPE_OPTIONS,
   SEARCH_AGE_OPTIONS,
   SEARCH_HEIGHT_OPTIONS,
   SEARCH_CITY_OPTIONS,
@@ -73,18 +65,10 @@ const maritalOptions          = MARITAL_STATUS_OPTIONS;
 const indianCities            = SEARCH_CITY_OPTIONS;
 const gotraOptions            = GOTRA_OPTIONS.filter((option) => option !== 'Other');
 const kuldeviOptions          = KuldeviOptions;
-const complexionOptions       = COMPLEXION_OPTIONS;
-const bloodGroupOptions       = BLOOD_GROUP_OPTIONS;
 const educationLevels         = EDUCATION_LEVEL_OPTIONS;
 const employmentStatusOptions = EMPLOYMENT_STATUS_OPTIONS;
 const workTypeOptions         = WORK_TYPE_OPTIONS;
 const incomeRanges            = SEARCH_INCOME_RANGE_OPTIONS;
-const dietOptions             = DIET_OPTIONS;
-const exerciseOptions         = EXERCISE_OPTIONS;
-const smokingOptions          = SMOKING_OPTIONS;
-const drinkingOptions         = DRINKING_OPTIONS;
-const hobbiesOptions          = PRESET_HOBBIES;
-const familyTypeOptions       = FAMILY_TYPE_OPTIONS;
 
 const LOAD_MORE_STEP = 12;
 /** Collapsed: show this many chips, then “+N more” (flex-wrap, content-sized). */
@@ -143,19 +127,13 @@ function buildActiveFilterChips(appliedFilters) {
 
   const arrayFields = [
     ['locations', 'City'],
-    ['invitationCities', 'Invitation'],
     ['workType', 'Work'],
     ['countries', 'Country'],
     ['marital', 'Marital'],
     ['gotra', 'Gotra'],
     ['kuldevi', 'Kuldevi'],
-    ['complexion', 'Look'],
-    ['bloodGroup', 'Blood'],
     ['education', 'Education'],
     ['empStatus', 'Job'],
-    ['diet', 'Diet'],
-    ['hobbies', 'Hobby'],
-    ['familyType', 'Family'],
   ];
 
   for (const [key, prefix] of arrayFields) {
@@ -170,22 +148,14 @@ function buildActiveFilterChips(appliedFilters) {
     });
   }
 
-  const singles = [
-    ['income', 'Income'],
-    ['smoking', 'Smoking'],
-    ['drinking', 'Drinking'],
-    ['exercise', 'Exercise'],
-  ];
-  for (const [key, prefix] of singles) {
-    if (appliedFilters[key]) {
-      chips.push({
-        id: key,
-        title: prefix,
-        label: `${prefix}: ${appliedFilters[key]}`,
-        values: [String(appliedFilters[key])],
-        clear: { type: 'fields', fields: { [key]: '' } },
-      });
-    }
+  if (appliedFilters.income) {
+    chips.push({
+      id: 'income',
+      title: 'Income',
+      label: `Income: ${appliedFilters.income}`,
+      values: [String(appliedFilters.income)],
+      clear: { type: 'fields', fields: { income: '' } },
+    });
   }
 
   return chips;
@@ -353,18 +323,10 @@ export function SearchScreen() {
     maritalOptions,
     gotraOptions,
     kuldeviOptions,
-    complexionOptions,
-    bloodGroupOptions,
     educationLevels,
     employmentStatusOptions,
     workTypeOptions,
     incomeRanges,
-    dietOptions,
-    smokingOptions,
-    drinkingOptions,
-    exerciseOptions,
-    hobbiesOptions,
-    familyTypeOptions,
   }), [allCountries]);
 
   /* filters ready */
@@ -425,23 +387,14 @@ export function SearchScreen() {
               heightMin: appliedFilters.heightMin ? Number(appliedFilters.heightMin) : undefined,
               heightMax: appliedFilters.heightMax ? Number(appliedFilters.heightMax) : undefined,
               locations: appliedFilters.locations,
-              invitationCities: appliedFilters.invitationCities,
               workType: appliedFilters.workType,
               countries: appliedFilters.countries,
               marital: appliedFilters.marital,
               gotra: appliedFilters.gotra,
               kuldevi: appliedFilters.kuldevi,
-              complexion: appliedFilters.complexion,
-              bloodGroup: appliedFilters.bloodGroup,
               education: appliedFilters.education,
               empStatus: appliedFilters.empStatus,
               income: appliedFilters.income || undefined,
-              diet: appliedFilters.diet,
-              smoking: appliedFilters.smoking || undefined,
-              drinking: appliedFilters.drinking || undefined,
-              exercise: appliedFilters.exercise || undefined,
-              hobbies: appliedFilters.hobbies,
-              familyType: appliedFilters.familyType,
               page: 1,
               limit: 100,
             };

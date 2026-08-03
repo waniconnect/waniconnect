@@ -4402,6 +4402,7 @@ export const UserSettingsScalarFieldEnum = {
   photoVisibility: 'photoVisibility',
   readReceipts: 'readReceipts',
   showDistance: 'showDistance',
+  allowDirectFirstMessage: 'allowDirectFirstMessage',
   notifMatches: 'notifMatches',
   notifMessages: 'notifMessages',
   notifProfileViews: 'notifProfileViews',

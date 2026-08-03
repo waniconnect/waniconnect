@@ -12,7 +12,6 @@ import {
 	EDUCATION_LEVEL_VALUES,
 	EMPLOYMENT_STATUS_VALUES,
 	EXERCISE_VALUES,
-	FAMILY_TYPE_VALUES,
 	GOTRA_VALUES,
 	KULDEVI_VALUES,
 	MARITAL_STATUS_VALUES,
@@ -702,7 +701,8 @@ export class SearchService {
 		blockedProfileIds: string[],
 	): Prisma.ProfileWhereInput {
 		const where: Prisma.ProfileWhereInput = {
-			verificationStatus: 'APPROVED',
+			// Discover includes pending review / document-pending; only rejected stay hidden.
+			verificationStatus: { not: 'REJECTED' },
 		};
 		const andFilters: Prisma.ProfileWhereInput[] = [];
 
@@ -754,21 +754,6 @@ export class SearchService {
 									{ workCity: { contains: loc, mode: 'insensitive' as const } },
 									{ workCityOther: { contains: loc, mode: 'insensitive' as const } },
 								],
-							},
-						},
-					},
-				]),
-			});
-		}
-
-		const invitationCities = this.parseFreeTextCsv(query.invitationCities || query.workLocations);
-		if (invitationCities.length > 0) {
-			andFilters.push({
-				OR: invitationCities.flatMap((loc) => [
-					{
-						addresses: {
-							some: {
-								city: { contains: loc, mode: 'insensitive' as const },
 							},
 						},
 					},
@@ -862,9 +847,6 @@ export class SearchService {
 		const hobbies = parseCsvAllowed(query.hobbies, PRESET_HOBBY_VALUES);
 		if (hobbies.length > 0) where.hobbies = { hasSome: hobbies };
 
-		const familyType = parseCsvAllowed(query.familyType, FAMILY_TYPE_VALUES);
-		if (familyType.length > 0) where.familyType = { in: familyType };
-
 		if (query.ageMin || query.ageMax) {
 			const now = new Date();
 			const minAge = query.ageMin ?? 18;
@@ -920,7 +902,7 @@ export class SearchService {
 		const claimed = await this.prisma.profile.findMany({
 			where: {
 				candidateUserId: { not: null },
-				verificationStatus: 'APPROVED',
+				verificationStatus: { not: 'REJECTED' },
 				OR: unclaimedNames.map((name) => ({
 					candidateFullName: { equals: name, mode: 'insensitive' as const },
 				})),

@@ -36,6 +36,10 @@ export class UpdateSettingsPreferencesDto {
 
   @IsOptional()
   @IsBoolean()
+  allowDirectFirstMessage?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
   notifMatches?: boolean;
 
   @IsOptional()

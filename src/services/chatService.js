@@ -30,6 +30,14 @@ export async function pinChatConversation(conversationId, pinned = true) {
   return res.data;
 }
 
+export async function muteChatConversation(conversationId, muted = true, mutedUntil = null) {
+  const res = await api.patch(`/chat/conversations/${conversationId}/mute`, {
+    muted,
+    mutedUntil,
+  });
+  return res.data;
+}
+
 export async function hideChatConversation(conversationId, hidden = true) {
   const res = await api.patch(`/chat/conversations/${conversationId}/hide`, { hidden });
   return res.data;
@@ -48,6 +56,15 @@ export async function sendChatMessage({ toProfileId, content, files = [], replyT
 
   const res = await api.post('/chat/messages', form, {
     headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return res.data;
+}
+
+/** Pre-mutual: one text message (max 300 chars) that also sends INTEREST. */
+export async function sendFirstMessageWithInterest({ toProfileId, content }) {
+  const res = await api.post('/chat/messages/first', {
+    toProfileId,
+    content,
   });
   return res.data;
 }

@@ -51,7 +51,11 @@ export function MessageBubble({
             </p>
           ) : item.content ? (
             <p className="whitespace-pre-wrap">{item.content}</p>
-          ) : null}
+          ) : item.attachments?.length ? null : (
+            <p className={`${mine ? 'text-white/70' : 'text-[#9CA3AF] dark:text-muted-foreground'} italic`}>
+              Message unavailable
+            </p>
+          )}
 
           {item.attachments?.length > 0 && !item.deletedAt ? (
             <div className="mt-2 space-y-1">

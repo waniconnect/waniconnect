@@ -51,7 +51,26 @@
         });
       })();
     </script>
-    <meta name="theme-color" content="#721C2E" />
+    <meta name="theme-color" content="#FBF7F2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FBF7F2" />
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('wani-dark-mode') !== 'true') return;
+          document.documentElement.classList.add('dark');
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (node) {
+            node.remove();
+          });
+          var meta = document.createElement('meta');
+          meta.setAttribute('name', 'theme-color');
+          meta.setAttribute('content', '#000000');
+          document.head.appendChild(meta);
+          document.documentElement.style.backgroundColor = '#000000';
+          if (document.body) document.body.style.backgroundColor = '#000000';
+        } catch (e) {}
+      })();
+    </script>
     <meta name="description" content="वाणी Connect — Where Traditions Meet True Connections. Find your perfect life partner within the Wani community." />
 
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
@@ -82,12 +101,22 @@
         min-height: 100%;
         min-height: 100dvh;
         margin: 0;
-        background-color: #F7F3EE;
+        background-color: #FBF7F2;
+      }
+      html.dark,
+      html.dark body,
+      html.dark #root {
+        background-color: #000000;
       }
       html.boot-pwa-splash,
       html.boot-pwa-splash body,
       html.boot-pwa-splash #root {
-        background-color: #3D0F1A;
+        background-color: #FBF7F2;
+      }
+      html.dark.boot-pwa-splash,
+      html.dark.boot-pwa-splash body,
+      html.dark.boot-pwa-splash #root {
+        background-color: #000000;
       }
       #root {
         min-height: 100%;

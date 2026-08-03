@@ -12,6 +12,7 @@ import {
   ChatModerationState,
   InteractionType,
   NotificationType,
+  Role,
 } from '../prisma/client';
 import { createHash, randomUUID } from 'crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
@@ -21,6 +22,10 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ChatCryptoService } from './chat-crypto.service';
 import { SendChatMessageDto } from './dto/send-chat-message.dto';
+import {
+  DIRECT_FIRST_MESSAGE_MAX_LENGTH,
+  SendFirstMessageDto,
+} from './dto/send-first-message.dto';
 import { chatContactVerificationMessage } from './chat-access.guard';
 import {
   CHAT_IDENTITY_SEND_BLOCKED_CODE,
@@ -42,7 +47,7 @@ const SAFE_ATTACHMENT_TYPES = [
 const DELETE_FOR_EVERYONE_WINDOW_MS = 15 * 60 * 1000;
 /** Max upload size per chat attachment (bytes). */
 const MAX_CHAT_ATTACHMENT_BYTES = 10 * 1024 * 1024;
-/** Non-body labels only — never store or return message plaintext in previewText. */
+/** Opaque labels stored in DB only — member APIs decrypt plaintext for list/thread previews. */
 const SAFE_PREVIEW_MESSAGE = 'Message';
 const SAFE_PREVIEW_PHOTO = 'Photo';
 const SAFE_PREVIEW_DOCUMENT = 'Document';
@@ -299,10 +304,15 @@ export class ChatService {
         lastMessage: {
           select: {
             id: true,
+            conversationId: true,
             senderUserId: true,
             messageType: true,
             deletedAt: true,
             previewText: true,
+            ciphertext: true,
+            iv: true,
+            authTag: true,
+            keyVersion: true,
             sentAt: true,
             deliveredAt: true,
             readAt: true,
@@ -311,6 +321,49 @@ export class ChatService {
         },
       },
     });
+
+    const myProfile = await this.prisma.profile.findFirst({
+      where: { candidateUserId: userId },
+      select: { id: true },
+    });
+    const otherProfileIds = conversations
+      .map((conversation) => {
+        const otherUser = conversation.participantAUserId === userId
+          ? conversation.participantBUser
+          : conversation.participantAUser;
+        return otherUser.candidateProfile?.id || null;
+      })
+      .filter(Boolean) as string[];
+    const otherUserIds = conversations.map((conversation) => (
+      conversation.participantAUserId === userId
+        ? conversation.participantBUserId
+        : conversation.participantAUserId
+    ));
+
+    const [outgoingInterestRows, incomingInterestRows] = await Promise.all([
+      otherProfileIds.length
+        ? this.prisma.profileInteraction.findMany({
+            where: {
+              actorUserId: userId,
+              targetProfileId: { in: otherProfileIds },
+              type: InteractionType.INTEREST,
+            },
+            select: { targetProfileId: true },
+          })
+        : Promise.resolve([]),
+      myProfile && otherUserIds.length
+        ? this.prisma.profileInteraction.findMany({
+            where: {
+              actorUserId: { in: otherUserIds },
+              targetProfileId: myProfile.id,
+              type: InteractionType.INTEREST,
+            },
+            select: { actorUserId: true },
+          })
+        : Promise.resolve([]),
+    ]);
+    const outgoingInterestIds = new Set(outgoingInterestRows.map((row) => row.targetProfileId));
+    const incomingInterestUserIds = new Set(incomingInterestRows.map((row) => row.actorUserId));
 
     return conversations.map((conversation) => {
       const otherUser = conversation.participantAUserId === userId
@@ -324,14 +377,22 @@ export class ChatService {
       const visibleReadAt = conversation.lastMessage?.senderUserId === userId && !otherReadReceiptsEnabled
         ? null
         : conversation.lastMessage?.readAt;
+      const otherProfileId = otherUser.candidateProfile?.id || null;
+      const outgoingInterest = Boolean(otherProfileId && outgoingInterestIds.has(otherProfileId));
+      const incomingInterest = incomingInterestUserIds.has(otherUser.id);
 
       return {
         id: conversation.id,
         status: conversation.status,
         pinned: Boolean(myState?.archivedAt),
+        muted: Boolean(myState?.mutedUntil && new Date(myState.mutedUntil).getTime() > Date.now()),
+        mutedUntil: myState?.mutedUntil || null,
+        chatUnlocked: outgoingInterest && incomingInterest,
+        outgoingInterest,
+        incomingInterest,
         otherUser: {
           userId: otherUser.id,
-          profileId: otherUser.candidateProfile?.id || null,
+          profileId: otherProfileId,
           name:
             otherUser.candidateProfile?.candidateFullName ||
             otherUser.fullName ||
@@ -352,7 +413,7 @@ export class ChatService {
           ? {
               id: conversation.lastMessage.id,
               senderUserId: conversation.lastMessage.senderUserId,
-              preview: this.toSafePreviewText(conversation.lastMessage),
+              preview: this.toMemberPreviewText(conversation.lastMessage),
               sentAt: conversation.lastMessage.sentAt,
               deliveredAt: conversation.lastMessage.deliveredAt,
               readAt: visibleReadAt,
@@ -538,6 +599,44 @@ export class ChatService {
     return { success: true, pinned };
   }
 
+  /**
+   * Mute chat notifications for this participant.
+   * muted=true with no until → indefinite; muted=false clears mute.
+   */
+  async setConversationMuted(
+    userId: string,
+    conversationId: string,
+    muted: boolean,
+    mutedUntilIso?: string | null,
+  ) {
+    await this.assertConversationMember(userId, conversationId);
+
+    let mutedUntil: Date | null = null;
+    if (muted) {
+      if (mutedUntilIso) {
+        const parsed = new Date(mutedUntilIso);
+        if (Number.isNaN(parsed.getTime()) || parsed.getTime() <= Date.now()) {
+          throw new BadRequestException('mutedUntil must be a future timestamp');
+        }
+        mutedUntil = parsed;
+      } else {
+        // Indefinite mute (far future sentinel).
+        mutedUntil = new Date('9999-12-31T23:59:59.000Z');
+      }
+    }
+
+    await this.prisma.chatParticipantState.updateMany({
+      where: { conversationId, userId },
+      data: { mutedUntil },
+    });
+
+    return {
+      success: true,
+      muted: Boolean(mutedUntil),
+      mutedUntil,
+    };
+  }
+
   async setConversationHidden(userId: string, conversationId: string, hidden: boolean) {
     await this.assertConversationMember(userId, conversationId);
     await this.prisma.chatParticipantState.updateMany({
@@ -702,17 +801,19 @@ export class ChatService {
 
       if (this.activeConversationByUser.get(recipientUserId) !== conversation.id) {
         try {
-          await this.notificationsService.createChatMessageNotification({
-            recipientUserId,
-            senderProfileId: senderProfile.id,
-            senderProfileName: senderProfile.candidateFullName,
-            conversationId: conversation.id,
-            messageId: result.id,
-            previewText:
-              previewText === SAFE_PREVIEW_MESSAGE
-                ? 'Sent you a message'
-                : previewText,
-          });
+          if (!(await this.isConversationMutedForUser(recipientUserId, conversation.id))) {
+            await this.notificationsService.createChatMessageNotification({
+              recipientUserId,
+              senderProfileId: senderProfile.id,
+              senderProfileName: senderProfile.candidateFullName,
+              conversationId: conversation.id,
+              messageId: result.id,
+              previewText:
+                payload.previewText === SAFE_PREVIEW_MESSAGE
+                  ? 'Sent you a message'
+                  : payload.previewText,
+            });
+          }
         } catch (err) {
           // Notification failure must not break message delivery
         }
@@ -722,6 +823,315 @@ export class ChatService {
     return {
       message: payload,
       conversationId: conversation.id,
+      blockedByModeration: moderation.state === ChatModerationState.HIDDEN,
+      recipientProfileId: otherProfile.id,
+    };
+  }
+
+  /**
+   * Pre-mutual exception: one text message + INTEREST to a candidate who allows
+   * direct first messages. Further sends still require mutual interest.
+   */
+  async sendFirstMessageWithInterest(
+    server: Server,
+    fromUserId: string,
+    dto: SendFirstMessageDto,
+  ) {
+    await this.touchUserLastSeen(fromUserId);
+    await this.assertCanSendChatMessage(fromUserId);
+
+    const content = String(dto.content || '').trim();
+    if (!content) {
+      throw new BadRequestException('Message content is required');
+    }
+    if (content.length > DIRECT_FIRST_MESSAGE_MAX_LENGTH) {
+      throw new BadRequestException(
+        `First message must be ${DIRECT_FIRST_MESSAGE_MAX_LENGTH} characters or fewer`,
+      );
+    }
+
+    await this.assertMessagingRateLimit(fromUserId, dto.toProfileId);
+
+    const senderProfile = await this.prisma.profile.findFirst({
+      where: { candidateUserId: fromUserId },
+      include: {
+        photos: {
+          orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
+          take: 1,
+          select: { url: true },
+        },
+      },
+    });
+    if (!senderProfile) {
+      throw new ForbiddenException('Only claimed candidate accounts can send a first message');
+    }
+
+    const otherProfile = await this.prisma.profile.findUnique({
+      where: { id: dto.toProfileId },
+      include: {
+        photos: {
+          orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
+          take: 1,
+          select: { url: true },
+        },
+      },
+    });
+    if (!otherProfile || !otherProfile.candidateUserId) {
+      throw new NotFoundException('Candidate profile not available for chat');
+    }
+    if (otherProfile.candidateUserId === fromUserId) {
+      throw new BadRequestException('You cannot message your own profile');
+    }
+
+    const recipientUserId = otherProfile.candidateUserId;
+
+    const isBlocked = await this.hasBlockRelationship(
+      fromUserId,
+      senderProfile.id,
+      otherProfile.id,
+      recipientUserId,
+    );
+    if (isBlocked) {
+      throw new ForbiddenException('Chat is unavailable because one of the profiles is blocked');
+    }
+
+    const hasMutual = await this.hasMutualInterestAccepted(
+      fromUserId,
+      senderProfile.id,
+      otherProfile.id,
+      recipientUserId,
+    );
+    if (hasMutual) {
+      throw new BadRequestException(
+        'Chat is already unlocked. Send messages from the conversation instead.',
+      );
+    }
+
+    const recipientSettings = await this.prisma.userSettings.findUnique({
+      where: { userId: recipientUserId },
+      select: { allowDirectFirstMessage: true },
+    });
+    // Missing settings row → default true (same as schema / mapPreferences).
+    if (recipientSettings?.allowDirectFirstMessage === false) {
+      throw new ForbiddenException(
+        'This member does not accept first messages. Chat unlocks after mutual interest.',
+      );
+    }
+
+    // Deny either direction closes this path (same spirit as interest UI).
+    const denyType = 'DENY' as unknown as InteractionType;
+    const denyEither = await this.prisma.profileInteraction.count({
+      where: {
+        OR: [
+          {
+            actorUserId: fromUserId,
+            targetProfileId: otherProfile.id,
+            type: denyType,
+          },
+          {
+            actorUserId: recipientUserId,
+            targetProfileId: senderProfile.id,
+            type: denyType,
+          },
+        ],
+      },
+    });
+    if (denyEither > 0) {
+      throw new ForbiddenException('Chat is unavailable for this profile');
+    }
+
+    const [participantAUserId, participantBUserId] = [fromUserId, recipientUserId].sort();
+    const conversation = await this.prisma.chatConversation.upsert({
+      where: {
+        participantAUserId_participantBUserId: {
+          participantAUserId,
+          participantBUserId,
+        },
+      },
+      create: {
+        participantAUserId,
+        participantBUserId,
+        participantStates: {
+          create: [
+            { userId: participantAUserId },
+            { userId: participantBUserId },
+          ],
+        },
+      },
+      update: {},
+    });
+
+    const priorSenderMessages = await this.prisma.chatMessage.count({
+      where: {
+        conversationId: conversation.id,
+        senderUserId: fromUserId,
+        deletedAt: null,
+      },
+    });
+    if (priorSenderMessages > 0) {
+      throw new ForbiddenException(
+        'You already sent a first message. Further chat unlocks after mutual interest.',
+      );
+    }
+
+    // Upsert INTEREST (and clear own DENY on this target, matching interactions flow).
+    await this.prisma.profileInteraction.deleteMany({
+      where: {
+        actorUserId: fromUserId,
+        targetProfileId: otherProfile.id,
+        type: denyType,
+      },
+    });
+    await this.prisma.profileInteraction.upsert({
+      where: {
+        actorUserId_targetProfileId_type: {
+          actorUserId: fromUserId,
+          targetProfileId: otherProfile.id,
+          type: InteractionType.INTEREST,
+        },
+      },
+      create: {
+        actorUserId: fromUserId,
+        targetProfileId: otherProfile.id,
+        type: InteractionType.INTEREST,
+      },
+      update: {},
+    });
+
+    try {
+      const actor = { userId: fromUserId, role: Role.CANDIDATE } as any;
+      await this.notificationsService.removeInterestDeniedNotification({
+        actor,
+        recipientUserId,
+        targetProfileId: otherProfile.id,
+      });
+      await this.notificationsService.syncInteractionNotification({
+        actor,
+        recipientUserId,
+        targetProfileId: otherProfile.id,
+        type: InteractionType.INTEREST,
+      });
+    } catch {
+      // Interest notification failure must not block the message.
+    }
+
+    const moderation = await this.evaluateModeration(fromUserId, content, []);
+    const aad = this.messageAad(conversation.id);
+    const encrypted = this.chatCryptoService.encrypt(content, aad);
+    const messageType = ChatMessageType.TEXT;
+    const previewText = this.buildSafePreviewText(content, [], messageType);
+    const now = new Date();
+    const deliveredAt =
+      this.isUserOnline(recipientUserId) && moderation.state !== ChatModerationState.HIDDEN
+        ? now
+        : null;
+
+    const result = await this.prisma.$transaction(async (tx) => {
+      const message = await tx.chatMessage.create({
+        data: {
+          conversationId: conversation.id,
+          senderUserId: fromUserId,
+          messageType,
+          ciphertext: encrypted.ciphertext,
+          iv: encrypted.iv,
+          authTag: encrypted.authTag,
+          keyVersion: encrypted.keyVersion,
+          previewText,
+          moderationState: moderation.state,
+          flaggedReason: moderation.reason,
+          sentAt: now,
+          deliveredAt,
+        },
+      });
+
+      await tx.chatConversation.update({
+        where: { id: conversation.id },
+        data: {
+          lastMessageAt: now,
+          lastMessageId: message.id,
+        },
+      });
+
+      await tx.chatParticipantState.updateMany({
+        where: { conversationId: conversation.id, userId: fromUserId },
+        data: {
+          lastReadMessageId: message.id,
+          unreadCount: 0,
+        },
+      });
+
+      await tx.chatParticipantState.updateMany({
+        where: { conversationId: conversation.id, userId: recipientUserId },
+        data: {
+          unreadCount: { increment: moderation.state === ChatModerationState.HIDDEN ? 0 : 1 },
+        },
+      });
+
+      if (moderation.state !== ChatModerationState.CLEAN) {
+        await tx.chatModerationEvent.create({
+          data: {
+            conversationId: conversation.id,
+            messageId: message.id,
+            actorUserId: fromUserId,
+            eventType: ChatModerationEventType.AUTO_FLAGGED,
+            reasonCode: moderation.reason,
+            metadataJson: {
+              firstMessageWithInterest: true,
+              contentFingerprint: createHash('sha256')
+                .update(content.slice(0, 200))
+                .digest('hex')
+                .slice(0, 16),
+            },
+          },
+        });
+      }
+
+      return tx.chatMessage.findUniqueOrThrow({
+        where: { id: message.id },
+        include: {
+          attachments: true,
+          replyToMessage: {
+            include: {
+              attachments: true,
+            },
+          },
+          reactions: true,
+        },
+      });
+    });
+
+    const payload = this.toPublicMessagePayload(result, fromUserId);
+
+    if (moderation.state !== ChatModerationState.HIDDEN) {
+      server.to(`conversation:${conversation.id}`).emit('chat:message', payload);
+      server.to(`user:${recipientUserId}`).emit('chat:message', payload);
+
+      if (this.activeConversationByUser.get(recipientUserId) !== conversation.id) {
+        try {
+          if (!(await this.isConversationMutedForUser(recipientUserId, conversation.id))) {
+            await this.notificationsService.createChatMessageNotification({
+              recipientUserId,
+              senderProfileId: senderProfile.id,
+              senderProfileName: senderProfile.candidateFullName,
+              conversationId: conversation.id,
+              messageId: result.id,
+              previewText:
+                payload.previewText === SAFE_PREVIEW_MESSAGE
+                  ? 'Sent you a message'
+                  : payload.previewText,
+            });
+          }
+        } catch {
+          // Notification failure must not break message delivery
+        }
+      }
+    }
+
+    return {
+      message: payload,
+      conversationId: conversation.id,
+      interestSent: true,
+      firstMessage: true,
       blockedByModeration: moderation.state === ChatModerationState.HIDDEN,
       recipientProfileId: otherProfile.id,
     };
@@ -1236,6 +1646,82 @@ export class ChatService {
     });
   }
 
+  private truncatePreviewText(text: string, max = 120): string {
+    const normalized = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!normalized) return '';
+    if (normalized.length <= max) return normalized;
+    return `${normalized.slice(0, Math.max(1, max - 1))}…`;
+  }
+
+  private previewFromContentOrMeta(
+    content: string,
+    message: {
+      messageType?: ChatMessageType | string | null;
+      previewText?: string | null;
+      attachments?: Array<{ mimeType?: string | null }>;
+      moderationState?: ChatModerationState | string | null;
+    },
+  ): string {
+    if (message.moderationState === ChatModerationState.HIDDEN) {
+      return SAFE_PREVIEW_MESSAGE;
+    }
+
+    const attachments = message.attachments || [];
+    const type = message.messageType;
+    if (
+      type === ChatMessageType.IMAGE
+      || (attachments.length > 0 && attachments.every((item) => item.mimeType?.startsWith(IMAGE_PREFIX)))
+    ) {
+      return attachments.length > 1 ? `${attachments.length} photos` : SAFE_PREVIEW_PHOTO;
+    }
+    if (type === ChatMessageType.DOCUMENT || attachments.length > 0) {
+      return attachments.length > 1 ? `${attachments.length} attachments` : SAFE_PREVIEW_DOCUMENT;
+    }
+
+    const plain = String(content || '').trim();
+    if (plain && plain !== '[attachment]') {
+      return this.truncatePreviewText(plain);
+    }
+
+    return this.toSafePreviewText(message);
+  }
+
+  /**
+   * Conversation-list preview for authenticated members.
+   * DB still stores opaque labels only; plaintext is decrypted at read time.
+   */
+  private toMemberPreviewText(message: {
+    id?: string;
+    conversationId?: string;
+    deletedAt?: Date | string | null;
+    messageType?: ChatMessageType | string | null;
+    previewText?: string | null;
+    ciphertext?: string;
+    iv?: string;
+    authTag?: string;
+    keyVersion?: string | null;
+    attachments?: Array<{ mimeType?: string | null }>;
+    moderationState?: ChatModerationState | string | null;
+  }): string {
+    if (message.deletedAt) {
+      return SAFE_PREVIEW_DELETED;
+    }
+
+    let content = '';
+    if (message.ciphertext && message.iv && message.authTag) {
+      content = this.safeDecryptMessage({
+        id: message.id,
+        conversationId: message.conversationId,
+        ciphertext: message.ciphertext,
+        iv: message.iv,
+        authTag: message.authTag,
+        keyVersion: message.keyVersion,
+      });
+    }
+
+    return this.previewFromContentOrMeta(content, message);
+  }
+
   private buildSafePreviewText(
     content: string,
     files: Array<UploadedChatFile>,
@@ -1497,17 +1983,19 @@ export class ChatService {
     },
   ) {
     const deleted = Boolean(message.deletedAt);
-    const safePreview = this.toSafePreviewText(message);
+    const content =
+      deleted || message.moderationState === ChatModerationState.HIDDEN
+        ? ''
+        : this.safeDecryptMessage(message);
     return {
       id: message.id,
       conversationId: message.conversationId,
       senderUserId: message.senderUserId,
       messageType: message.messageType,
-      content:
-        deleted || message.moderationState === ChatModerationState.HIDDEN
-          ? ''
-          : this.safeDecryptMessage(message),
-      previewText: safePreview,
+      content,
+      previewText: deleted
+        ? SAFE_PREVIEW_DELETED
+        : this.previewFromContentOrMeta(content, message),
       deletedAt: message.deletedAt,
       replyToMessageId: message.replyToMessageId ?? null,
       replyTo:
@@ -1575,6 +2063,18 @@ export class ChatService {
 
   private messageAad(conversationId: string): string {
     return `chat:${conversationId}`;
+  }
+
+  private async isConversationMutedForUser(
+    userId: string,
+    conversationId: string,
+  ): Promise<boolean> {
+    const state = await this.prisma.chatParticipantState.findFirst({
+      where: { userId, conversationId },
+      select: { mutedUntil: true },
+    });
+    if (!state?.mutedUntil) return false;
+    return new Date(state.mutedUntil).getTime() > Date.now();
   }
 
   private safeDecryptMessage(message: {

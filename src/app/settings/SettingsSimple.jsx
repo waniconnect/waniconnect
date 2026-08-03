@@ -98,6 +98,7 @@ const defaultPreferences = {
   showOnlineStatus: true,
   photoVisibility: 'MATCHES',
   readReceipts: true,
+  allowDirectFirstMessage: true,
   notifMatches: true,
   notifMessages: true,
   notifProfileViews: false,
@@ -353,7 +354,7 @@ export function SettingsScreen() {
     memberSince: null,
   };
 
-  const preferences = settingsData?.preferences || defaultPreferences;
+  const preferences = { ...defaultPreferences, ...(settingsData?.preferences || {}) };
 
   const avatarInitials = useMemo(() => (
     (account.fullName || 'User')
@@ -837,6 +838,12 @@ export function SettingsScreen() {
                             key: 'readReceipts',
                             label: 'Read receipts',
                             sublabel: "Let others know when you've read their messages",
+                          },
+                          {
+                            key: 'allowDirectFirstMessage',
+                            label: 'Allow first message',
+                            sublabel:
+                              'Others can send you one short message with interest before you accept. Off = chat stays locked until mutual interest.',
                           },
                         ].map((item) => (
                           <div key={item.key} className="flex items-center gap-4 px-5 py-4 min-h-[72px]">

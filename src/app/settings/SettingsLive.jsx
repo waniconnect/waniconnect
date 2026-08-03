@@ -655,6 +655,7 @@ const defaultPreferences = {
   photoVisibility: 'MATCHES',
   readReceipts: true,
   showDistance: true,
+  allowDirectFirstMessage: true,
   notifMatches: true,
   notifMessages: true,
   notifProfileViews: false,
@@ -798,7 +799,7 @@ export function SettingsScreen() {
     memberSince: null,
   };
 
-  const preferences = settingsData?.preferences || defaultPreferences;
+  const preferences = { ...defaultPreferences, ...(settingsData?.preferences || {}) };
   const blockedUsersCount = settingsData?.metadata?.blockedUsersCount ?? blockedProfiles.length;
   const reportedUsersCount = settingsData?.metadata?.reportedUsersCount ?? 0;
   const hiddenUsersCount = settingsData?.metadata?.hiddenUsersCount ?? 0;
@@ -1258,6 +1259,11 @@ export function SettingsScreen() {
                     label: 'Show Distance',
                     sub: 'Display approximate distance on your profile card',
                     key: 'showDistance',
+                  },
+                  {
+                    label: 'Allow first message',
+                    sub: 'Others can send you one short message with interest before you accept. Off = chat stays locked until mutual interest.',
+                    key: 'allowDirectFirstMessage',
                   },
                 ].map((item) => (
                   <div key={item.key} className="flex items-center gap-4 px-5 sm:px-6 py-4 min-h-[72px]">

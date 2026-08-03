@@ -424,5 +424,114 @@
       "logoCredit": "कंपनी लोगो प्रदानकर्ता",
       "logoDev": "Logo.dev"
     }
+  },
+  "login": {
+    "brand": {
+      "eyebrow": "पुन्हा स्वागत",
+      "headline": "WhatsApp ने साइन इन करा.",
+      "subhead": "WhatsApp वर येणारा one-time code हा सर्वात सोपा मार्ग आहे. गरज पडल्यास Password किंवा email OTPही वापरता येईल.",
+      "passwordNote": "तुमचा password सुरक्षित आहे — तो कुणाशीही शेअर होत नाही.",
+      "highlightWhatsappTitle": "आधी WhatsApp OTP",
+      "highlightWhatsappBody": "WhatsApp वर code येतो — sign in साठी passwordची गरज नाही.",
+      "highlightSecureTitle": "तुमचे सुरक्षित अकाउंट",
+      "highlightSecureBody": "Creator आणि candidate दोघेही स्वतःच्या WhatsApp नंबरने साइन इन करतात.",
+      "highlightOtherTitle": "गरज पडली तर इतर पर्याय",
+      "highlightOtherBody": "Password किंवा email OTP backup म्हणून उपलब्ध राहतात."
+    },
+    "eyebrow": {
+      "welcome": "पुन्हा स्वागत",
+      "password": "Password",
+      "email": "Email",
+      "whatsappVerify": "WhatsApp पडताळणी",
+      "emailVerify": "Email पडताळणी"
+    },
+    "title": {
+      "whatsapp": "WhatsApp ने साइन इन",
+      "password": "Password ने साइन इन",
+      "email": "Email ने साइन इन",
+      "whatsappCode": "WhatsApp code टाका",
+      "emailCode": "Email code टाका"
+    },
+    "subtitle": {
+      "whatsapp": "पुढे जाण्यासाठी तुमचा WhatsApp नंबर टाका.",
+      "passwordWhatsapp": "तुमचा WhatsApp नंबर आणि password टाका.",
+      "passwordEmail": "तुमचा email आणि password टाका.",
+      "email": "आम्ही तुम्हाला email वर one-time code पाठवू.",
+      "whatsappCodeSent": "आम्ही {{destination}} वर ६ अंकी code पाठवला आहे.",
+      "emailCodeSent": "आम्ही {{destination}} वर ६ अंकी code पाठवला आहे."
+    },
+    "fields": {
+      "whatsappNumber": "WhatsApp नंबर",
+      "whatsappPlaceholder": "WhatsApp नंबर",
+      "email": "Email address",
+      "emailPlaceholder": "yourname@example.com",
+      "password": "Password",
+      "passwordPlaceholder": "तुमचा password टाका",
+      "whatsappCode": "WhatsApp code",
+      "emailCode": "Email code",
+      "showPassword": "Password दाखवा",
+      "hidePassword": "Password लपवा"
+    },
+    "actions": {
+      "continueWhatsapp": "WhatsApp ने पुढे जा",
+      "sendingCode": "Code पाठवत आहोत…",
+      "sendEmailCode": "Email code पाठवा",
+      "verifySignIn": "पडताळा आणि साइन इन करा",
+      "signIn": "साइन इन",
+      "or": "किंवा",
+      "moreOptions": "इतर साइन-इन पर्याय",
+      "passwordOption": "Password",
+      "passwordOptionHint": "नंबर आणि password ने साइन इन",
+      "emailOtpOption": "Email OTP",
+      "emailOtpOptionHint": "Inbox मध्ये one-time code मिळवा",
+      "backWhatsapp": "WhatsApp कडे परत",
+      "useEmailPassword": "Email + password वापरा",
+      "useWhatsappPassword": "WhatsApp + password वापरा",
+      "forgotPassword": "Password विसरलात?",
+      "resendCode": "Code पुन्हा पाठवा",
+      "resendIn": "{{seconds}} सेकंदात पुन्हा पाठवा",
+      "changeNumber": "नंबर बदला",
+      "changeEmail": "Email बदला",
+      "newHere": "नवीन आहात?",
+      "createAccount": "अकाउंट तयार करा"
+    },
+    "errors": {
+      "phoneRequired": "कृपया तुमचा WhatsApp नंबर टाका.",
+      "phoneInvalid": "निवडलेल्या देशासाठी वैध WhatsApp नंबर टाका.",
+      "accountNotFound": "या WhatsApp नंबरवर अकाउंट सापडले नाही. सुरू ठेवण्यासाठी अकाउंट तयार करा.",
+      "emailRequired": "कृपया तुमचा email टाका.",
+      "emailInvalid": "वैध email address टाका.",
+      "passwordRequired": "कृपया तुमचा password टाका.",
+      "otpWhatsapp": "WhatsApp वर आलेला ६ अंकी OTP टाका.",
+      "otpEmail": "Email वर आलेला ६ अंकी OTP टाका.",
+      "otpInvalid": "OTP चुकीचा किंवा कालबाह्य आहे. पुन्हा प्रयत्न करा.",
+      "credentials": "तपशील जुळले नाहीत. पुन्हा प्रयत्न करा.",
+      "serverUnreachable": "सर्व्हरशी संपर्क होत नाही. Backend चालू आहे का ते तपासा.",
+      "whatsappSendFailed": "WhatsApp OTP पाठवता आला नाही. पुन्हा प्रयत्न करा.",
+      "emailSendFailed": "Email OTP पाठवता आला नाही. पुन्हा प्रयत्न करा."
+    },
+    "status": {
+      "signingIn": "सुरक्षितरीत्या साइन इन होत आहे.",
+      "sendingWhatsapp": "WhatsApp वर one-time code पाठवत आहोत.",
+      "whatsappSent": "WhatsApp OTP यशस्वीरीत्या पाठवला.",
+      "verifyingWhatsapp": "WhatsApp OTP पडताळत आहोत.",
+      "sendingEmail": "Email वर one-time code पाठवत आहोत.",
+      "emailSent": "Email OTP यशस्वीरीत्या पाठवला.",
+      "verifyingEmail": "Email OTP पडताळत आहोत."
+    },
+    "toast": {
+      "welcomeFinish": "स्वागत — matching सुरू करण्यासाठी प्रोफाइल पूर्ण करा.",
+      "welcome": "WaniConnect मध्ये स्वागत."
+    },
+    "legal": {
+      "agreePrefix": "पुढे जाऊन तुम्ही Wani Connect च्या",
+      "consumerTerms": "Consumer Terms",
+      "and": "आणि",
+      "usagePolicy": "Usage Policy",
+      "acknowledge": " शी सहमत आहात, आणि त्यांचे",
+      "privacyPolicy": "Privacy Policy",
+      "period": " मान्य करता."
+    },
+    "goBack": "मागे जा"
   }
 }
