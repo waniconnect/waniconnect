@@ -95,6 +95,8 @@ function profileWorkLocation(profile) {
 }
 
 function workLocationLine(emp, profile) {
+  const office = shortAddress(emp?.companyAddress);
+  if (office) return office;
   const cityLine = formatFullLocation({
     city: emp?.workCity,
     cityOther: emp?.workCityOther,
@@ -105,8 +107,7 @@ function workLocationLine(emp, profile) {
   })
     || (emp?.isCurrent !== false ? profileWorkLocation(profile) : null)
     || (emp?.isCurrent !== false ? profileLivingLocation(profile) : null);
-  if (cityLine) return cityLine;
-  return shortAddress(emp?.companyAddress);
+  return cityLine || null;
 }
 
 /** Package display for career pill (₹ LPA or $ absolute). */

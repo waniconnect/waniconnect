@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import {
   SIGNUP_EMPLOYMENT_TYPE,
   SIGNUP_EMPLOYMENT_WORKING_TYPES,
@@ -11,7 +11,10 @@ import { currencyUsesLpa, parseAmountNumber } from '../../../config/currencyOpti
 import CompanyAutocomplete from '../../components/CompanyAutocomplete';
 import { PackageIncomeField } from '../../components/PackageIncomeField';
 import { FlowField, flowInputCls, flowInputErrorCls } from './SignupFlowShell';
+import { ProfessionSearchList } from './ProfessionSearchList';
 import { childPlain, childWhose, normalizeCreatorSignupLang } from './signupCreatorI18n';
+
+export { ProfessionSearchList };
 
 export const EMP_STAGE = {
   TYPE: 'type',
@@ -211,102 +214,6 @@ function EmploymentPill({ label, selected, onSelect }) {
   );
 }
 
-export function ProfessionSearchList({ groups, value, onChange, error, inputClassName }) {
-  const [q, setQ] = useState('');
-  const [open, setOpen] = useState(false);
-  const query = q.trim().toLowerCase();
-
-  const filteredGroups = useMemo(() => {
-    if (!query) return groups;
-    return groups
-      .map((group) => ({
-        ...group,
-        options: group.options.filter((opt) => opt.toLowerCase().includes(query)),
-      }))
-      .filter((group) => group.options.length > 0);
-  }, [groups, query]);
-
-  const showList = open || query.length > 0;
-
-  return (
-    <div className="space-y-3">
-      {value && !showList ? (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="w-full flex items-center justify-between gap-2 min-h-[48px] px-0 border-b border-[#D1D5DB] dark:border-border text-left"
-        >
-          <span className="text-[15px] font-medium text-foreground truncate">{value}</span>
-          <span className="text-[13px] font-semibold text-[#6B1428] dark:text-[#E8D5A3] flex-shrink-0">Change</span>
-        </button>
-      ) : (
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => { setQ(e.target.value); setOpen(true); }}
-          onFocus={() => setOpen(true)}
-          placeholder={value || 'Type to search'}
-          className={`${inputClassName || flowInputCls} ${error ? flowInputErrorCls : ''}`}
-          aria-label="Search profession"
-          autoFocus={open && !value}
-        />
-      )}
-      {error ? <p className="text-[13px] text-[#DC2626]" role="alert">{error}</p> : null}
-      {showList ? (
-        <div className="max-h-[min(40vh,280px)] overflow-y-auto -mx-1 px-1 space-y-4 border border-[#E8DDD4] dark:border-border rounded-xl p-2">
-          {filteredGroups.map((group) => (
-            <div key={group.category}>
-              <p className="text-[12px] font-bold text-muted-foreground mb-1 px-1">{group.category}</p>
-              {group.options.map((opt) => {
-                const selected = value === opt;
-                return (
-                  <button
-                    key={opt}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() => {
-                      onChange(opt);
-                      setQ('');
-                      setOpen(false);
-                    }}
-                    className="w-full flex items-center gap-3 py-2.5 px-1 text-left border-b border-[#F0E8E0] dark:border-border last:border-0"
-                  >
-                    <span
-                      className={`flex-shrink-0 w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                        selected ? 'border-[#6B1428]' : 'border-[#DACDC1] dark:border-border'
-                      }`}
-                      aria-hidden
-                    >
-                      {selected ? <span className="w-2 h-2 rounded-full bg-[#6B1428]" /> : null}
-                    </span>
-                    <span className="text-[15px] text-foreground leading-snug">{opt}</span>
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-          {filteredGroups.length === 0 ? (
-            <p className="py-4 text-center text-[14px] text-muted-foreground">No matches</p>
-          ) : null}
-          {value ? (
-            <button
-              type="button"
-              onClick={() => { setOpen(false); setQ(''); }}
-              className="w-full text-center text-[13px] font-semibold text-[#6B1428] dark:text-[#E8D5A3] py-2"
-            >
-              Done
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-/**
- * Self-signup employment sub-flow (stages driven by parent).
- */
 export default function SignupEmploymentFlow({
   stage,
   draft,
@@ -338,9 +245,6 @@ export default function SignupEmploymentFlow({
                 })}
               />
             ))}
-          </div>
-          <div className="border-t border-[#E8DDD4]" />
-          <div className="flex flex-wrap gap-2.5">
             {SIGNUP_EMPLOYMENT_NON_WORKING_TYPES.map((opt) => (
               <EmploymentPill
                 key={opt}

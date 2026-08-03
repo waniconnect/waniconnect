@@ -192,7 +192,7 @@ export function EditProfileOverview({
               />
               <FactRow label="Blood group" value={f.bloodGroup} onClick={() => openSection(1, 'community')} />
               <FactRow label="Height" value={[f.height, f.complexion].filter(Boolean).join(' · ')} onClick={() => openSection(1, 'community')} />
-              <FactRow label="Location" value={location} onClick={() => openSection(1, 'basic')} />
+              <FactRow label="Location" value={location} onClick={() => openSection(1, 'community')} />
             </div>
           </SheetSection>
 

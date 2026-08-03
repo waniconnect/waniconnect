@@ -13,7 +13,7 @@ export const SIGNUP_EMPLOYMENT_TYPE = {
   NOT_WORKING: 'Not Working',
 };
 
-/** Primary chips (working types first; Student / Not Working sit below a divider in UI). */
+/** Primary chips (working + student / not working together — no UI divider). */
 export const SIGNUP_EMPLOYMENT_TYPE_OPTIONS = [
   SIGNUP_EMPLOYMENT_TYPE.PRIVATE,
   SIGNUP_EMPLOYMENT_TYPE.BUSINESS,

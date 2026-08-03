@@ -4,11 +4,6 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '../components/ui/select';
 import CompanyAutocomplete from '../components/CompanyAutocomplete';
-import { LocationSelect } from '../components/LocationSelect';
-import {
-  WorkLocationWithSameResidence,
-  isRemoteWorkType,
-} from '../components/RemoteWorkResidenceFields';
 import { ProfessionSearchList } from '../auth/signup/SignupEmploymentFlow';
 import {
   SIGNUP_EMPLOYMENT_TYPE,
@@ -304,28 +299,23 @@ export function EditEmploymentWorkSection({
       <div className="mb-6">
         <Label>Sector</Label>
         <FieldHint>Same choices as signup — which sector do you work in?</FieldHint>
-        <div className="space-y-3 mt-2" role="radiogroup" aria-label="Employment sector">
-          <div className="flex flex-wrap gap-2">
-            {SIGNUP_EMPLOYMENT_WORKING_TYPES.map((opt) => (
-              <SectorPill
-                key={opt}
-                label={opt}
-                selected={sector === opt}
-                onSelect={() => applySector(opt)}
-              />
-            ))}
-          </div>
-          <div className="border-t border-[#E8DDD4] dark:border-border" />
-          <div className="flex flex-wrap gap-2">
-            {SIGNUP_EMPLOYMENT_NON_WORKING_TYPES.map((opt) => (
-              <SectorPill
-                key={opt}
-                label={opt === SIGNUP_EMPLOYMENT_TYPE.NOT_WORKING ? 'Not working currently' : opt}
-                selected={sector === opt}
-                onSelect={() => applySector(opt)}
-              />
-            ))}
-          </div>
+        <div className="flex flex-wrap gap-2 mt-2" role="radiogroup" aria-label="Employment sector">
+          {SIGNUP_EMPLOYMENT_WORKING_TYPES.map((opt) => (
+            <SectorPill
+              key={opt}
+              label={opt}
+              selected={sector === opt}
+              onSelect={() => applySector(opt)}
+            />
+          ))}
+          {SIGNUP_EMPLOYMENT_NON_WORKING_TYPES.map((opt) => (
+            <SectorPill
+              key={opt}
+              label={opt === SIGNUP_EMPLOYMENT_TYPE.NOT_WORKING ? 'Not working currently' : opt}
+              selected={sector === opt}
+              onSelect={() => applySector(opt)}
+            />
+          ))}
         </div>
       </div>
 
@@ -353,15 +343,6 @@ export function EditEmploymentWorkSection({
               className={inputCls}
             />
           </div>
-          <div>
-            <Label>Current residence</Label>
-            <LocationSelect
-              prefix="current"
-              values={f}
-              onChange={(field, value) => set(field, value)}
-              placeholder="Where you live / study from"
-            />
-          </div>
         </div>
       )}
 
@@ -383,144 +364,146 @@ export function EditEmploymentWorkSection({
               </SelectContent>
             </Select>
           </div>
-          <div>
-            <Label>Current residence</Label>
-            <LocationSelect
-              prefix="current"
-              values={f}
-              onChange={(field, value) => set(field, value)}
-              placeholder="Where you live"
-            />
-          </div>
         </div>
       )}
 
       {(f.employmentStatus === 'Employed') && (
-        <div className="space-y-2">
-          {employments.map((emp, idx) => (
-            <CollapsibleFormSection
-              key={idx}
-              title={emp.isCurrent !== false ? 'Current job' : `Previous job ${idx}`}
-              summary={employmentSummary(emp)}
-              defaultOpen={idx === 0 && !emp.designation && !emp.companyName}
-              done={Boolean(emp.designation || emp.companyName)}
-            >
-              <div className="pt-3 space-y-4">
-                <div className="flex items-center justify-between mb-1">
-                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${emp.isCurrent !== false ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#F3F4F6] dark:bg-muted text-[#9CA3AF]'}`}>
-                    {emp.isCurrent !== false ? 'Current' : 'Previous'}
-                  </span>
-                  {employments.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => setEmployments((p) => p.filter((_, j) => j !== idx))}
-                      className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
+        <div className="space-y-3">
+          {employments.map((emp, idx) => {
+            const previousIndex = employments
+              .slice(0, idx)
+              .filter((row) => row.isCurrent === false).length;
+            const isCurrent = emp.isCurrent !== false;
+            const isEmpty = !emp.designation && !emp.companyName;
+            return (
+              <CollapsibleFormSection
+                key={`emp-${idx}-${isCurrent ? 'current' : 'prev'}`}
+                title={isCurrent ? 'Current job' : `Previous job ${previousIndex + 1}`}
+                summary={employmentSummary(emp)}
+                defaultOpen={isEmpty}
+                done={Boolean(emp.designation || emp.companyName)}
+              >
+                <div className="pt-3 space-y-4">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${isCurrent ? 'bg-[#DCFCE7] text-[#16A34A]' : 'bg-[#F3F4F6] dark:bg-muted text-[#9CA3AF]'}`}>
+                      {isCurrent ? 'Current' : 'Previous'}
+                    </span>
+                    {!isCurrent || employments.length > 1 ? (
+                      <button
+                        type="button"
+                        onClick={() => setEmployments((p) => {
+                          const next = p.filter((_, j) => j !== idx);
+                          return next.length ? next : [{ ...EMPTY_EMPLOYMENT, isCurrent: true }];
+                        })}
+                        className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"
+                        aria-label={isCurrent ? 'Remove job' : 'Remove previous job'}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    ) : null}
+                  </div>
 
-                <div>
-                  <Label>
-                    {sector === SIGNUP_EMPLOYMENT_TYPE.GOVERNMENT
-                      ? 'Profession / designation'
-                      : 'Profession / occupation'}
-                  </Label>
-                  <ProfessionSearchList
-                    groups={professionGroups}
-                    value={emp.designation || ''}
-                    onChange={(profession) => {
-                      setEmp(idx, 'designation', profession);
-                      if (emp.isCurrent !== false) set('occupation', profession);
-                    }}
-                    inputClassName={inputCls}
-                  />
-                </div>
-
-                <div>
-                  <Label>
-                    {usesCompanyLogoSearch(sector) ? 'Company' : 'Organisation / department'}
-                  </Label>
-                  {usesCompanyLogoSearch(sector) ? (
-                    <CompanyAutocomplete
-                      value={emp.companyName || ''}
-                      domain={emp.companyDomain || ''}
-                      logoUrl={emp.companyLogoUrl || ''}
-                      placeholder="Type to search your company"
-                      onChange={(name, meta) => {
-                        setEmployments((p) => p.map((x, j) => (j === idx ? {
-                          ...x,
-                          companyName: name,
-                          companyDomain: meta?.domain || '',
-                          companyLogoUrl: meta?.logoUrl || '',
-                          employerType: mapSignupEmploymentToProfile(sector).employerType || x.employerType,
-                        } : x)));
+                  <div>
+                    <Label>
+                      {sector === SIGNUP_EMPLOYMENT_TYPE.GOVERNMENT
+                        ? 'Profession / designation'
+                        : 'Profession / occupation'}
+                    </Label>
+                    <ProfessionSearchList
+                      groups={professionGroups}
+                      value={emp.designation || ''}
+                      onChange={(profession) => {
+                        setEmp(idx, 'designation', profession);
+                        if (isCurrent) set('occupation', profession);
                       }}
+                      inputClassName={inputCls}
                     />
-                  ) : (
+                  </div>
+
+                  <div>
+                    <Label>
+                      {usesCompanyLogoSearch(sector) ? 'Company' : 'Organisation / department'}
+                    </Label>
+                    {usesCompanyLogoSearch(sector) ? (
+                      <CompanyAutocomplete
+                        value={emp.companyName || ''}
+                        domain={emp.companyDomain || ''}
+                        logoUrl={emp.companyLogoUrl || ''}
+                        placeholder="Type to search your company"
+                        onChange={(name, meta) => {
+                          setEmployments((p) => p.map((x, j) => (j === idx ? {
+                            ...x,
+                            companyName: name,
+                            companyDomain: meta?.domain || '',
+                            companyLogoUrl: meta?.logoUrl || '',
+                            employerType: mapSignupEmploymentToProfile(sector).employerType || x.employerType,
+                          } : x)));
+                        }}
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        value={emp.companyName}
+                        onChange={(e) => {
+                          setEmp(idx, 'companyName', e.target.value);
+                          setEmp(idx, 'employerType', mapSignupEmploymentToProfile(sector).employerType || emp.employerType);
+                        }}
+                        placeholder="e.g. Municipal Corporation"
+                        className={inputCls}
+                      />
+                    )}
+                  </div>
+
+                  <div>
+                    <Label>Company Address</Label>
                     <input
                       type="text"
-                      value={emp.companyName}
-                      onChange={(e) => {
-                        setEmp(idx, 'companyName', e.target.value);
-                        setEmp(idx, 'employerType', mapSignupEmploymentToProfile(sector).employerType || emp.employerType);
-                      }}
-                      placeholder="e.g. Municipal Corporation"
+                      value={emp.companyAddress}
+                      onChange={(e) => setEmp(idx, 'companyAddress', e.target.value)}
+                      placeholder="e.g. Electronic City"
                       className={inputCls}
                     />
-                  )}
-                </div>
+                    <FieldHint>Optional office area or landmark — city comes from Personal.</FieldHint>
+                  </div>
 
-                <PackageField
-                  label="Package"
-                  annualIncome={emp.annualIncome}
-                  currency={emp.annualIncomeCurrency || f.annualIncomeCurrency || 'INR'}
-                  onCurrencyChange={(code) => {
-                    setEmp(idx, 'annualIncomeCurrency', code);
-                    if (emp.isCurrent !== false) set('annualIncomeCurrency', code);
-                  }}
-                  onAnnualIncomeChange={(v, code) => {
-                    setEmp(idx, 'annualIncome', v);
-                    if (code) setEmp(idx, 'annualIncomeCurrency', code);
-                    if (emp.isCurrent !== false) {
-                      set('annualIncome', v);
-                      set('annualIncomeCurrency', code || emp.annualIncomeCurrency || 'INR');
-                      set('occupation', emp.designation || f.occupation);
-                    }
-                  }}
-                />
-
-                <div className="col-span-2">
-                  {emp.isCurrent !== false ? (
-                    <WorkLocationWithSameResidence
-                      workType={f.workType}
-                      workSource={emp}
-                      workPrefix="work"
-                      currentSource={f}
-                      onWorkChange={(field, value) => setEmp(idx, field, value)}
-                      onCurrentChange={(field, value) => set(field, value)}
-                    />
-                  ) : (
-                    <>
-                      <Label>Work Location</Label>
-                      <LocationSelect
-                        prefix="work"
-                        values={emp}
-                        onChange={(field, value) => setEmp(idx, field, value)}
-                      />
-                    </>
-                  )}
+                  <PackageField
+                    label="Package"
+                    annualIncome={emp.annualIncome}
+                    currency={emp.annualIncomeCurrency || f.annualIncomeCurrency || 'INR'}
+                    onCurrencyChange={(code) => {
+                      setEmp(idx, 'annualIncomeCurrency', code);
+                      if (isCurrent) set('annualIncomeCurrency', code);
+                    }}
+                    onAnnualIncomeChange={(v, code) => {
+                      setEmp(idx, 'annualIncome', v);
+                      if (code) setEmp(idx, 'annualIncomeCurrency', code);
+                      if (isCurrent) {
+                        set('annualIncome', v);
+                        set('annualIncomeCurrency', code || emp.annualIncomeCurrency || 'INR');
+                        set('occupation', emp.designation || f.occupation);
+                      }
+                    }}
+                  />
                 </div>
-              </div>
-            </CollapsibleFormSection>
-          ))}
+              </CollapsibleFormSection>
+            );
+          })}
           <button
             type="button"
-            onClick={() => setEmployments((p) => [...p, { ...EMPTY_EMPLOYMENT, isCurrent: false }])}
-            className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-dashed border-[#E8D5A3] hover:bg-[#F5E6D3] min-h-[52px] rounded-2xl transition-colors"
+            onClick={() => {
+              const mapped = mapSignupEmploymentToProfile(sector);
+              setEmployments((p) => [
+                ...p,
+                {
+                  ...EMPTY_EMPLOYMENT,
+                  isCurrent: false,
+                  employerType: mapped.employerType || '',
+                },
+              ]);
+            }}
+            className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] bg-[#FDF8F3] dark:bg-muted border border-dashed border-[#E8D5A3] dark:border-border hover:bg-[#F5E6D3] dark:hover:bg-elevated min-h-[52px] rounded-2xl transition-colors"
           >
-            <Plus className="w-4 h-4" /> Add Previous Organisation
+            <Plus className="w-4 h-4" /> Add previous job
           </button>
         </div>
       )}
@@ -608,18 +591,6 @@ export function EditEmploymentWorkSection({
           >
             <Plus className="w-4 h-4" /> Add Another Business
           </button>
-          <div className="rounded-xl border border-[#E5E7EB] dark:border-border p-4 bg-[#FAFAFA] dark:bg-card">
-            <WorkLocationWithSameResidence
-              workType={f.workType}
-              workSource={f}
-              workPrefix="work"
-              currentSource={f}
-              onWorkChange={(field, value) => set(field, value)}
-              onCurrentChange={(field, value) => set(field, value)}
-              label={isRemoteWorkType(f.workType) ? 'Works from (city)' : 'Business / Work Location'}
-              remoteHint="City you operate from when remote — not only the registered office."
-            />
-          </div>
         </div>
       )}
     </div>

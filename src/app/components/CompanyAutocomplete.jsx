@@ -18,7 +18,8 @@ export function isHostedCompanyLogo(url) {
 
 /**
  * Logo.dev-backed company combobox via /api/companies/search.
- * Dropdown shows Logo.dev preview logos; on pick, mirrors to S3 when available.
+ * Results expand inline under the input (no fixed portal) so mobile keyboards
+ * and Edit Profile sheets do not clip or mis-position the list.
  */
 export default function CompanyAutocomplete({
   value = '',
@@ -47,6 +48,7 @@ export default function CompanyAutocomplete({
   const debounceRef = useRef(null);
 
   const displayLogo = isDisplayableCompanyLogo(logoUrl) ? logoUrl : '';
+  const showList = !limited && open && (loading || results.length > 0 || String(query).trim().length >= 3);
 
   useEffect(() => {
     if (!focused) setQuery(value || '');
@@ -54,20 +56,31 @@ export default function CompanyAutocomplete({
 
   useEffect(() => {
     const close = (event) => {
-      if (rootRef.current && !rootRef.current.contains(event.target)) {
-        setOpen(false);
-        setFocused(false);
-        setHighlight(-1);
-      }
+      if (rootRef.current?.contains(event.target)) return;
+      setOpen(false);
+      setFocused(false);
+      setHighlight(-1);
     };
     document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
+    document.addEventListener('touchstart', close, { passive: true });
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('touchstart', close);
+    };
   }, []);
 
   useEffect(() => () => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     abortRef.current?.abort();
   }, []);
+
+  useEffect(() => {
+    if (!showList || !rootRef.current) return;
+    const id = window.requestAnimationFrame(() => {
+      rootRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [showList]);
 
   function runSearch(nextQuery) {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -114,7 +127,6 @@ export default function CompanyAutocomplete({
     setOpen(false);
     setFocused(false);
     setHighlight(-1);
-    // Show Logo.dev preview immediately; replace with S3 URL after mirror when available.
     onChange?.(name, { domain: nextDomain, logoUrl: previewLogo });
 
     if (!nextDomain) return;
@@ -163,10 +175,8 @@ export default function CompanyAutocomplete({
     });
   }
 
-  const showList = !limited && open && (loading || results.length > 0 || String(query).trim().length >= 3);
-
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className="relative space-y-2">
       <div className="relative">
         {displayLogo && !brokenLogos.has(displayLogo) ? (
           <img
@@ -243,29 +253,29 @@ export default function CompanyAutocomplete({
         ) : null}
       </div>
 
-      {error ? <p className="mt-1.5 text-[13px] text-[#DC2626]" role="alert">{error}</p> : null}
+      {error ? <p className="text-[13px] text-[#DC2626]" role="alert">{error}</p> : null}
 
       {limited ? (
-        <p className="mt-1.5 text-[12px] text-[#6B5344]" role="status">
+        <p className="text-[12px] text-[#6B5344]" role="status">
           {limitMessage || 'Company search paused — enter the name manually.'}
         </p>
       ) : null}
 
       {domain && !showList && !limited ? (
-        <p className="mt-1.5 text-[12px] text-[#6B5344]">{domain}{mirroring ? ' · saving logo…' : ''}</p>
+        <p className="text-[12px] text-[#6B5344]">{domain}{mirroring ? ' · saving logo…' : ''}</p>
       ) : null}
 
       {showList ? (
         <div
           id={listId}
           role="listbox"
-          className="absolute z-[100] mt-1 w-full overflow-hidden rounded-2xl border border-[#E8DDD4] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+          className="rounded-2xl border border-[#E8DDD4] dark:border-border bg-white dark:bg-[#1C1618] shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:shadow-none overflow-hidden"
         >
-          <div className="flex items-center gap-2 border-b border-[#F0E8E0] px-3 py-2 text-[12px] text-[#6B5344]">
+          <div className="flex items-center gap-2 border-b border-[#F0E8E0] dark:border-border px-3 py-2 text-[12px] text-[#6B5344] dark:text-muted-foreground bg-[#FDF8F3] dark:bg-[#241C20]">
             <Search className="size-3.5" />
             {loading ? 'Searching…' : resultsLabel}
           </div>
-          <ul className="max-h-64 overflow-y-auto py-1">
+          <ul className="overflow-y-auto overscroll-contain max-h-[min(40dvh,260px)] py-1">
             {results.map((row, index) => {
               const active = index === highlight;
               const rowLogo = String(row.logoUrl || '').trim();
@@ -280,7 +290,7 @@ export default function CompanyAutocomplete({
                     onMouseEnter={() => setHighlight(index)}
                     onClick={() => applySelection(row)}
                     className={`w-full flex items-center gap-3 px-3 py-2.5 text-left ${
-                      active ? 'bg-[#6B1428]/8' : 'hover:bg-[#FFF9F5]'
+                      active ? 'bg-[#6B1428]/8 dark:bg-[#E8D5A325]' : 'active:bg-[#FFF9F5] dark:active:bg-muted'
                     }`}
                   >
                     {showRowLogo ? (
@@ -289,24 +299,24 @@ export default function CompanyAutocomplete({
                         alt=""
                         width={48}
                         height={48}
-                        className="h-12 w-12 flex-shrink-0 rounded-lg object-contain bg-white border border-[#F0E8E0] p-1"
+                        className="h-12 w-12 flex-shrink-0 rounded-lg object-contain bg-white border border-[#F0E8E0] dark:border-border p-1"
                         onError={() => markBroken(rowLogo)}
                       />
                     ) : (
-                      <span className="h-12 w-12 flex-shrink-0 rounded-lg bg-[#F7EFE6] border border-[#F0E8E0] flex items-center justify-center">
+                      <span className="h-12 w-12 flex-shrink-0 rounded-lg bg-[#F7EFE6] dark:bg-muted border border-[#F0E8E0] dark:border-border flex items-center justify-center">
                         <Building2 className="size-5 text-[#9CA3AF]" aria-hidden />
                       </span>
                     )}
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[15px] font-medium text-[#1A1A1A] truncate">{row.name}</span>
-                      <span className="block text-[12px] text-[#6B5344] truncate">{row.domain}</span>
+                      <span className="block text-[15px] font-medium text-foreground truncate">{row.name}</span>
+                      <span className="block text-[12px] text-[#6B5344] dark:text-muted-foreground truncate">{row.domain}</span>
                     </span>
                   </button>
                 </li>
               );
             })}
             {!loading && results.length === 0 && String(query).trim().length >= 3 ? (
-              <li className="px-3 py-3 text-[13px] text-[#6B5344]">
+              <li className="px-3 py-3 text-[13px] text-[#6B5344] dark:text-muted-foreground">
                 No matches. Press Enter to use “{String(query).trim()}”.
               </li>
             ) : null}

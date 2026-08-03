@@ -40,8 +40,6 @@ import { DeceasedToggle } from '../components/DeceasedToggle';
 import { assignLocationPayload, emptyLocationFields } from '../utils/locationData';
 import {
   hasLocationCity,
-  isRemoteWorkType,
-  WorkLocationWithSameResidence,
 } from '../components/RemoteWorkResidenceFields';
 import { ContactUpdateCard } from './ContactUpdateCard';
 import { ProfileVerificationCard } from '../components/ProfileVerificationCard';
@@ -71,7 +69,6 @@ import {
   partnerPreferencesDone,
   canAccessLifestyleInterests,
   usePersistedTab,
-  incomeSourceSummary,
   parseEditProfileSearch,
 } from './editProfileHelpers';
 import {
@@ -542,6 +539,16 @@ function Step1Form({ f, set, pendingTab, onConsumePendingTab, lockTab = false, o
                 </Select>
               </div>
 
+              <div>
+                <Label>Current residence</Label>
+                <LocationSelect
+                  prefix="current"
+                  values={f}
+                  onChange={(field, value) => set(field, value)}
+                  placeholder="Type to search your city"
+                />
+              </div>
+
               {/* Complexion — hidden for denser Personal sheet
               <div>
                 <Label>Complexion</Label>
@@ -791,43 +798,152 @@ function Step2Form({ f, set, photos, setPhotos, photoError, onPhotoAdd, onPhotoR
 /* ─────────────────────────────────────────────────────────────────────────────
    Step 3 — Career & Education
 ───────────────────────────────────────────────────────────────────────────── */
-function Step3Form({ f, set, educations, setEducations, employments, setEmployments, businesses, setBusinesses, incomeSources, setIncomeSources, pendingTab, onConsumePendingTab, lockTab = false }) {
+function Step3Form({ f, set, educations, setEducations, employments, setEmployments, businesses, setBusinesses, incomeSources, setIncomeSources, pendingTab, onConsumePendingTab, lockTab = false, onActiveTabChange = null }) {
   const [activeTab, setActiveTab] = usePersistedTab('wc-edit-step3-tab', 'education');
+  const [careerSubTab, setCareerSubTab] = usePersistedTab('wc-edit-step3-career-sub', 'career');
+
   useEffect(() => {
     if (pendingTab) {
-      setActiveTab(pendingTab);
+      if (pendingTab === 'income') {
+        setActiveTab('work');
+        setCareerSubTab('income');
+      } else if (pendingTab === 'work') {
+        setActiveTab('work');
+        setCareerSubTab('career');
+      } else {
+        setActiveTab(pendingTab);
+      }
       onConsumePendingTab?.();
     }
-  }, [pendingTab, onConsumePendingTab, setActiveTab]);
-  const setSrc = (i, k, v) => setIncomeSources((p) => p.map((x, j) => j === i ? { ...x, [k]: v } : x));
+  }, [pendingTab, onConsumePendingTab, setActiveTab, setCareerSubTab]);
+
+  useEffect(() => {
+    if (!lockTab || !onActiveTabChange) return;
+    if (activeTab === 'education') onActiveTabChange('education');
+    else onActiveTabChange(careerSubTab === 'income' ? 'income' : 'work');
+  }, [activeTab, careerSubTab, lockTab, onActiveTabChange]);
+
+  useEffect(() => {
+    if (incomeSources.length > 1) {
+      setIncomeSources((prev) => prev.slice(0, 1));
+    }
+  }, [incomeSources.length, setIncomeSources]);
+
+  const setSrc = (i, k, v) => setIncomeSources((p) => p.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
+
+  const ensureOneIncome = () => {
+    setIncomeSources((prev) => (prev.length ? prev.slice(0, 1) : [{ ...EMPTY_INCOME_SRC }]));
+  };
+
+  const clearIncome = () => setIncomeSources([]);
 
   const sectionTabs = [
     {
       id: 'education',
       label: 'Education',
       done: educations.some((e) => e.level || e.degreeType || e.collegeName),
-      hint: 'Qualification, degree, college and location',
     },
     {
       id: 'work',
-      label: 'Work',
+      label: 'Career',
       done: Boolean(f.employmentStatus),
-      hint: 'Job, business, student or current status',
-    },
-    {
-      id: 'income',
-      label: 'Income',
-      done: Boolean(f.annualIncome) || incomeSources.some((src) => src.source || src.amount),
-      hint: 'Annual income and additional sources',
     },
   ];
 
-  const nextTab = lockTab ? null : sectionTabs[sectionTabs.findIndex((tab) => tab.id === activeTab) + 1];
+  const careerPairTabs = [
+    {
+      id: 'career',
+      label: 'Career',
+      done: Boolean(f.employmentStatus),
+    },
+    {
+      id: 'income',
+      label: 'Additional income',
+      done: incomeSources.some((src) => src.source || src.amount),
+    },
+  ];
+
+  const onCareerSurface = activeTab === 'work' || activeTab === 'income';
+  /** Same pattern as Personal | Birth/Kundali — switch Career ↔ Additional income */
+  const showCareerPair = onCareerSurface;
+  const incomeSrc = incomeSources[0] || null;
+
+  const renderAdditionalIncome = () => (
+    <div className="space-y-4">
+      <div>
+        <p className="text-sm text-[#6B7280] dark:text-muted-foreground leading-relaxed">
+          Optional — one extra source such as rental, investment, or farming.
+        </p>
+      </div>
+      {!incomeSrc ? (
+        <button
+          type="button"
+          onClick={ensureOneIncome}
+          className="w-full flex items-center justify-center gap-1.5 min-h-[48px] text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] bg-[#FDF8F3] dark:bg-muted border border-dashed border-[#E8C9A9] dark:border-border rounded-2xl"
+        >
+          <Plus className="w-4 h-4" /> Add income source
+        </button>
+      ) : (
+        <div className="space-y-4 rounded-2xl border border-[#E8DDD4] dark:border-border bg-[#FAFAFA] dark:bg-card p-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-foreground">Income source</p>
+            <button
+              type="button"
+              onClick={clearIncome}
+              className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"
+              aria-label="Remove income source"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
+          <div>
+            <Label>Source type</Label>
+            <Select
+              value={incomeSrc.source || ''}
+              onValueChange={(v) => {
+                setSrc(0, 'source', v);
+                if (v !== 'Other') setSrc(0, 'sourceOther', '');
+              }}
+            >
+              <SelectTrigger className="h-[54px] rounded-2xl text-base">
+                <SelectValue placeholder="Select source" />
+              </SelectTrigger>
+              <SelectContent>
+                {INCOME_SOURCE_OPTIONS.map((o) => (
+                  <SelectItem key={o} value={o}>{o}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          {incomeSrc.source === 'Other' ? (
+            <div>
+              <Label>Describe this income</Label>
+              <input
+                type="text"
+                value={incomeSrc.sourceOther || ''}
+                onChange={(e) => setSrc(0, 'sourceOther', e.target.value)}
+                placeholder="e.g. Consulting side income"
+                maxLength={80}
+                className={inputCls}
+              />
+            </div>
+          ) : null}
+          <IncomeInput
+            mode="package"
+            label="Annual package"
+            amount={incomeSrc.amount}
+            currency={incomeSrc.amountCurrency || 'INR'}
+            onAmountChange={(v) => setSrc(0, 'amount', v)}
+            onCurrencyChange={(v) => setSrc(0, 'amountCurrency', v)}
+          />
+        </div>
+      )}
+    </div>
+  );
 
   return (
-    <div className="space-y-7">
-      <div className="space-y-4">
-        {!lockTab ? (
+    <div className="space-y-4">
+      {!lockTab ? (
         <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-[#F7F3EE]/95 dark:bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-[#F7F3EE]/85">
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
             {sectionTabs.map((tab) => (
@@ -848,166 +964,37 @@ function Step3Form({ f, set, educations, setEducations, employments, setEmployme
             ))}
           </div>
         </div>
-        ) : null}
+      ) : null}
 
-        <div className={lockTab ? '' : 'rounded-[28px] border border-[#E8DDD4] dark:border-border bg-card px-4 py-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none'}>
-          {!lockTab ? (
-          <div className="mb-5">
-            <p className="text-[17px] font-bold text-foreground">
-              {sectionTabs.find((tab) => tab.id === activeTab)?.label}
-            </p>
-          </div>
-          ) : null}
-
-      {activeTab === 'education' && (
-        <EditEducationSection educations={educations} setEducations={setEducations} />
-      )}
-      {activeTab === 'work' && (
-      <div>
-        {!lockTab ? <SectionHeader icon={Briefcase} title="Employment" /> : null}
-        <EditEmploymentWorkSection
-          f={f}
-          set={set}
-          employments={employments}
-          setEmployments={setEmployments}
-          businesses={businesses}
-          setBusinesses={setBusinesses}
-        />
-        {/* Career sheet includes additional income (was a separate tab). */}
-        {lockTab ? (
-          <div className="mt-8 pt-6 border-t border-[#E8DDD4] dark:border-border">
-            <div className="flex items-center justify-between mb-3 gap-3">
-              <div className="min-w-0">
-                <Label>Additional Income Sources</Label>
-                <p className="text-xs text-[#9CA3AF] dark:text-muted-foreground -mt-1">Rental, investment, farming, etc.</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIncomeSources((p) => [...p, { ...EMPTY_INCOME_SRC }])}
-                className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] bg-[#FDF8F3] dark:bg-muted border border-[#F5E6D3] dark:border-border hover:bg-[#F5E6D3] dark:hover:bg-elevated px-3 py-2.5 rounded-xl transition-colors flex-shrink-0"
-              >
-                <Plus className="w-4 h-4" /> Add
-              </button>
-            </div>
-            {incomeSources.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#E5E7EB] dark:border-border bg-[#F8F9FB] dark:bg-card py-5 text-center">
-                <p className="text-sm text-[#9CA3AF]">No additional income sources added</p>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {incomeSources.map((src, idx) => (
-                  <CollapsibleFormSection
-                    key={idx}
-                    title={`Income source ${idx + 1}`}
-                    summary={incomeSourceSummary(src)}
-                    defaultOpen={idx === incomeSources.length - 1}
-                    done={Boolean(src.source)}
-                  >
-                    <div className="pt-3 space-y-4">
-                      <div className="flex justify-end -mt-1 mb-1">
-                        <button type="button" onClick={() => setIncomeSources((p) => p.filter((_, j) => j !== idx))} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>
-                      </div>
-                      <div className="space-y-4">
-                        <div>
-                          <Label>Source Type</Label>
-                          <Select value={src.source} onValueChange={(v) => setSrc(idx, 'source', v)}>
-                            <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select source" /></SelectTrigger>
-                            <SelectContent>{INCOME_SOURCE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-                          </Select>
-                        </div>
-                        <div>
-                          <Label>Short description</Label>
-                          <input
-                            type="text"
-                            value={src.sourceOther || ''}
-                            onChange={(e) => setSrc(idx, 'sourceOther', e.target.value)}
-                            placeholder="e.g. 2BHK in Pune · SIP returns"
-                            maxLength={80}
-                            className={inputCls}
-                          />
-                        </div>
-                        <IncomeInput
-                          mode="package"
-                          label="Annual package"
-                          amount={src.amount}
-                          currency={src.amountCurrency || 'INR'}
-                          onAmountChange={(v) => setSrc(idx, 'amount', v)}
-                          onCurrencyChange={(v) => setSrc(idx, 'amountCurrency', v)}
-                        />
-                      </div>
-                    </div>
-                  </CollapsibleFormSection>
-                ))}
-              </div>
-            )}
-          </div>
-        ) : null}
-      </div>
-      )}
-      {activeTab === 'income' && (
-      <div>
-        <div className="mt-2">
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <Label>Additional Income Sources</Label>
-                <p className="text-xs text-[#9CA3AF] dark:text-muted-foreground -mt-1">Rental, investment, farming, etc.</p>
-              </div>
-              <button type="button" onClick={() => setIncomeSources((p) => [...p, { ...EMPTY_INCOME_SRC }])} className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-4 py-2.5 rounded-xl transition-colors flex-shrink-0"><Plus className="w-4 h-4" /> Add</button>
-            </div>
-            {incomeSources.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#E5E7EB] dark:border-border bg-[#F8F9FB] dark:bg-card py-5 text-center"><p className="text-sm text-[#9CA3AF]">No additional income sources added</p></div>
-            ) : (
-              <div className="space-y-2">
-                {incomeSources.map((src, idx) => (
-                  <CollapsibleFormSection
-                    key={idx}
-                    title={`Income source ${idx + 1}`}
-                    summary={incomeSourceSummary(src)}
-                    defaultOpen={idx === incomeSources.length - 1}
-                    done={Boolean(src.source)}
-                  >
-                  <div className="pt-3 space-y-4">
-                    <div className="flex justify-end -mt-1 mb-1">
-                      <button type="button" onClick={() => setIncomeSources((p) => p.filter((_, j) => j !== idx))} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>
-                    </div>
-                    <div className="space-y-4">
-                      <div>
-                        <Label>Source Type</Label>
-                        <Select value={src.source} onValueChange={(v) => setSrc(idx, 'source', v)}>
-                          <SelectTrigger className="h-[54px] rounded-2xl text-base"><SelectValue placeholder="Select source" /></SelectTrigger>
-                          <SelectContent>{INCOME_SOURCE_OPTIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <Label>Short description</Label>
-                        <input
-                          type="text"
-                          value={src.sourceOther || ''}
-                          onChange={(e) => setSrc(idx, 'sourceOther', e.target.value)}
-                          placeholder="e.g. 2BHK in Pune · SIP returns"
-                          maxLength={80}
-                          className={inputCls}
-                        />
-                        <p className="text-xs text-[#9CA3AF] dark:text-muted-foreground mt-1.5">Optional — helps families understand this income</p>
-                      </div>
-                      <IncomeInput
-                        mode="package"
-                        label="Annual package"
-                        amount={src.amount}
-                        currency={src.amountCurrency || 'INR'}
-                        onAmountChange={(v) => setSrc(idx, 'amount', v)}
-                        onCurrencyChange={(v) => setSrc(idx, 'amountCurrency', v)}
-                      />
-                    </div>
-                  </div>
-                  </CollapsibleFormSection>
-                ))}
-              </div>
-            )}
-          </div>
-      </div>
-      )}
+      {showCareerPair ? (
+        <div className="shrink-0 -mx-1 px-1 pt-1 pb-3 mb-1 border-b border-[#E8DDD4]/80 dark:border-border bg-card dark:bg-background">
+          <SegmentedTabBar
+            tabs={careerPairTabs}
+            activeId={careerSubTab}
+            onChange={setCareerSubTab}
+          />
         </div>
+      ) : null}
+
+      <div className={lockTab ? '' : 'rounded-[28px] border border-[#E8DDD4] dark:border-border bg-card px-4 py-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-none'}>
+        {activeTab === 'education' ? (
+          <EditEducationSection educations={educations} setEducations={setEducations} />
+        ) : null}
+
+        {onCareerSurface ? (
+          careerSubTab === 'career' ? (
+            <EditEmploymentWorkSection
+              f={f}
+              set={set}
+              employments={employments}
+              setEmployments={setEmployments}
+              businesses={businesses}
+              setBusinesses={setBusinesses}
+            />
+          ) : (
+            renderAdditionalIncome()
+          )
+        ) : null}
       </div>
     </div>
   );
@@ -1886,7 +1873,7 @@ export function EditProfileScreen() {
         setEducations(collections.educations);
         setEmployments(collections.employments);
         setBusinesses(collections.businesses);
-        setIncomeSources(collections.incomeSources);
+        setIncomeSources((collections.incomeSources || []).slice(0, 1));
         setPhotos((p.photos || []).filter((photo) => photo.url).map((photo) => ({
           id: photo.id,
           url: photo.url,
@@ -2144,7 +2131,7 @@ export function EditProfileScreen() {
           }
         }
 
-        const filledSrc = incomeSources.filter((s) => s.source);
+        const filledSrc = incomeSources.filter((s) => s.source).slice(0, 1);
         // Always send the array (including []) so deletes persist on the server.
         step4Payload.incomeSources = filledSrc.map((s, i) => ({ ...s, sortOrder: i }));
         await updateStep4(profileId, step4Payload);
@@ -2653,10 +2640,10 @@ export function EditProfileScreen() {
                         setSheetFocus(null);
                       }}
                     />
-                    <div className="flex-1 overflow-y-auto px-5 py-3">
+                    <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8">
                       {step === 1 && <Step1Form f={f} set={set} pendingTab={pendingTab} onConsumePendingTab={consumePendingTab} lockTab onActiveTabChange={setSheetFocus} />}
                       {step === 2 && <Step2Form f={f} set={set} photos={photos} setPhotos={setPhotos} photoError={photoError} onPhotoAdd={handlePhotoAdd} onPhotoRemove={handlePhotoRemove} pendingTab={pendingTab} onConsumePendingTab={consumePendingTab} lockTab />}
-                      {step === 3 && <Step3Form f={f} set={set} educations={educations} setEducations={setEducations} employments={employments} setEmployments={setEmployments} businesses={businesses} setBusinesses={setBusinesses} incomeSources={incomeSources} setIncomeSources={setIncomeSources} pendingTab={pendingTab} onConsumePendingTab={consumePendingTab} lockTab />}
+                      {step === 3 && <Step3Form f={f} set={set} educations={educations} setEducations={setEducations} employments={employments} setEmployments={setEmployments} businesses={businesses} setBusinesses={setBusinesses} incomeSources={incomeSources} setIncomeSources={setIncomeSources} pendingTab={pendingTab} onConsumePendingTab={consumePendingTab} lockTab onActiveTabChange={setSheetFocus} />}
                       {step === 4 && <Step4Form f={f} set={set} siblings={siblings} setSiblings={setSiblings} kakas={kakas} setKakas={setKakas} mamas={mamas} setMamas={setMamas} fuvas={fuvas} setFuvas={setFuvas} mavsas={mavsas} setMavsas={setMavsas} customRelatives={customRelatives} setCustomRelatives={setCustomRelatives} addresses={addresses} setAddresses={setAddresses} noSiblings={noSiblings} setNoSiblings={setNoSiblings} pendingTab={pendingTab} pendingSubTab={pendingSubTab} onConsumePendingTab={consumePendingTab} />}
                     </div>
                     <FixedSaveBar

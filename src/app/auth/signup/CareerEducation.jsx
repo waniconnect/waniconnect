@@ -6,10 +6,6 @@ import { LocationSelect } from '../../components/LocationSelect';
 import CompanyAutocomplete from '../../components/CompanyAutocomplete';
 import { IncomeInput } from '../../components/IncomeInput';
 import {
-  isRemoteWorkType,
-  WorkLocationWithSameResidence,
-} from '../../components/RemoteWorkResidenceFields';
-import {
   BASIC_EDUCATION_LEVEL_OPTIONS,
   EDUCATION_LEVEL_OPTIONS,
   DEGREE_TYPE_OPTIONS,
@@ -343,6 +339,10 @@ export function SignupStep4({
                     <Label>Company Name</Label>
                     <input type="text" value={emp.companyName} onChange={(e) => setEmp(idx, 'companyName', e.target.value)} placeholder="e.g. Amazon" className={inputCls} />
                   </div>
+                  <div>
+                    <Label>Company Address</Label>
+                    <input type="text" value={emp.companyAddress} onChange={(e) => setEmp(idx, 'companyAddress', e.target.value)} placeholder="e.g. Electronic City" className={inputCls} />
+                  </div>
                   <IncomeInput
                     label={emp.isCurrent ? 'Annual Income' : 'Salary / Income (then)'}
                     amount={emp.annualIncome}
@@ -350,27 +350,6 @@ export function SignupStep4({
                     onAmountChange={(v) => setEmp(idx, 'annualIncome', v)}
                     onCurrencyChange={(v) => setEmp(idx, 'annualIncomeCurrency', v)}
                   />
-                  <div className="col-span-2">
-                    {emp.isCurrent !== false ? (
-                      <WorkLocationWithSameResidence
-                        workType={f.workType}
-                        workSource={emp}
-                        workPrefix="work"
-                        currentSource={f}
-                        onWorkChange={(field, value) => setEmp(idx, field, value)}
-                        onCurrentChange={(field, value) => set(field, value)}
-                      />
-                    ) : (
-                      <>
-                        <Label>Work Location</Label>
-                        <LocationSelect
-                          prefix="work"
-                          values={emp}
-                          onChange={(field, value) => setEmp(idx, field, value)}
-                        />
-                      </>
-                    )}
-                  </div>
                 </div>
               </div>
             ))}
@@ -469,18 +448,6 @@ export function SignupStep4({
             >
               <Plus className="w-3.5 h-3.5" /> Add Previous Business
             </button>
-            <div className="rounded-xl border border-[#E5E7EB] p-4 bg-white">
-              <WorkLocationWithSameResidence
-                workType={f.workType}
-                workSource={f}
-                workPrefix="work"
-                currentSource={f}
-                onWorkChange={(field, value) => set(field, value)}
-                onCurrentChange={(field, value) => set(field, value)}
-                label={isRemoteWorkType(f.workType) ? 'Works from (city)' : 'Business / Work Location'}
-                remoteHint="City you operate from when remote — not only the registered office."
-              />
-            </div>
           </div>
         )}
 
@@ -499,17 +466,6 @@ export function SignupStep4({
               onCurrencyChange={(v) => set('annualIncomeCurrency', v)}
               placeholder="e.g. 600000"
             />
-            <div className="col-span-2">
-              <WorkLocationWithSameResidence
-                workType={f.workType}
-                workSource={f}
-                workPrefix="work"
-                currentSource={f}
-                onWorkChange={(field, value) => set(field, value)}
-                onCurrentChange={(field, value) => set(field, value)}
-                remoteHint="Your city while remote — not a client HQ abroad."
-              />
-            </div>
           </div>
         )}
 
