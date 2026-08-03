@@ -6,57 +6,49 @@
 # ---------------------------------------------------------------------------
 
 # ── Stage 1: builder ───────────────────────────────────────────────────────
-FROM cgr.dev/chainguard/node:24-dev AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
-# Install build deps and apply OS security updates
 RUN apk upgrade --no-cache && apk add --no-cache python3 make g++
 
-# Install all dependencies (including devDeps for the build)
 COPY package*.json ./
-RUN npm ci
+COPY prisma ./prisma
+COPY prisma.config.ts ./prisma.config.ts
+RUN npm ci --ignore-scripts
 
-# Copy source and compile
 COPY . .
+ENV DATABASE_URL="postgresql://build:build@127.0.0.1:5432/build?schema=public"
 RUN npx prisma generate
 RUN npm run build
 RUN npm prune --omit=dev
 
 
 # ── Stage 2: runner ────────────────────────────────────────────────────────
-FROM cgr.dev/chainguard/node:24-dev AS runner
+FROM node:22-alpine AS runner
 
 WORKDIR /app
 
 ENV NODE_ENV=production
 
-# Apply OS security updates for runtime image
 RUN apk upgrade --no-cache
 
-# Bring in production dependencies from the builder stage
 COPY --from=builder /app/node_modules ./node_modules
 
-# Prisma schema + config (needed for migrate deploy + client)
 COPY prisma ./prisma
 COPY prisma.config.ts ./prisma.config.ts
 
-# Compiled NestJS output
 COPY --from=builder /app/dist ./dist
 
-# Ops scripts (admin upsert, seeds) + generated Prisma client for tsx scripts
 COPY --from=builder /app/scripts ./scripts
 COPY --from=builder /app/src/generated ./src/generated
 
-# Chat attachment storage directory
 RUN mkdir -p storage/chat
 
-# Non-root user for security
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 RUN chown -R appuser:appgroup /app
 USER appuser
 
 EXPOSE 4000
 
-# Run Prisma migrations then start the server
 CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node dist/main"]
