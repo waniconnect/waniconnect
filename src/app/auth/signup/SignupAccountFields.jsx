@@ -678,8 +678,22 @@ export function AccountScreenFields({
           value={f.currentCity || ''}
           placeholder={locationPlaceholder}
           ariaLabel={locationAria}
-          error={fieldErrors.currentCity || ''}
           popularOnly
+          minChars={2}
+          allowManualOther
+          onManualOther={() => {
+            clearError('currentCity');
+            applyPatch({
+              currentCity: 'Other',
+              currentCityOther: '',
+              currentState: 'Other',
+              currentStateOther: '',
+              currentCountry: 'Other',
+              currentCountryOther: 'India',
+              currentLatitude: null,
+              currentLongitude: null,
+            });
+          }}
           onClear={() => {
             clearError('currentCity');
             applyPatch({
@@ -707,6 +721,37 @@ export function AccountScreenFields({
             });
           }}
         />
+        {f.currentCity === 'Other' ? (
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <input
+              type="text"
+              value={f.currentCityOther || ''}
+              onChange={(e) => {
+                clearError('currentCity');
+                applyPatch({ currentCityOther: e.target.value });
+              }}
+              placeholder={resolvedLang === 'mr' ? 'शहर / गाव' : 'City / town'}
+              className={flowInputCls}
+              aria-label="Other city"
+            />
+            <input
+              type="text"
+              value={f.currentStateOther || ''}
+              onChange={(e) => applyPatch({ currentStateOther: e.target.value })}
+              placeholder={resolvedLang === 'mr' ? 'राज्य' : 'State'}
+              className={flowInputCls}
+              aria-label="Other state"
+            />
+            <input
+              type="text"
+              value={f.currentCountryOther || ''}
+              onChange={(e) => applyPatch({ currentCountryOther: e.target.value })}
+              placeholder={resolvedLang === 'mr' ? 'देश' : 'Country'}
+              className={flowInputCls}
+              aria-label="Other country"
+            />
+          </div>
+        ) : null}
       </FlowField>
     );
   }

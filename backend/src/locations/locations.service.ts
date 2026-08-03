@@ -1,5 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+	fallbackCatalogSize,
+	searchFallbackCities,
+} from './india-major-cities.fallback';
 
 export type LocationCityResult = {
 	id: string;
@@ -18,6 +22,7 @@ export type LocationCityResult = {
 @Injectable()
 export class LocationsService {
 	private readonly logger = new Logger(LocationsService.name);
+	private catalogCountCache: { at: number; cities: number } | null = null;
 
 	constructor(private readonly prisma: PrismaService) {}
 
@@ -60,6 +65,21 @@ export class LocationsService {
 		};
 	}
 
+	private async dbCityCount(): Promise<number> {
+		const now = Date.now();
+		if (this.catalogCountCache && now - this.catalogCountCache.at < 60_000) {
+			return this.catalogCountCache.cities;
+		}
+		try {
+			const cities = await this.prisma.geoCity.count();
+			this.catalogCountCache = { at: now, cities };
+			return cities;
+		} catch (err) {
+			this.logger.warn(`geoCity.count failed: ${(err as Error)?.message || err}`);
+			return 0;
+		}
+	}
+
 	async searchCities(
 		query: string,
 		opts: { limit?: number; countryIso?: string; popularOnly?: boolean } = {},
@@ -72,6 +92,14 @@ export class LocationsService {
 			.trim()
 			.toUpperCase()
 			.slice(0, 2);
+
+		const dbCount = await this.dbCityCount();
+		if (dbCount <= 0) {
+			this.logger.warn(
+				`geo_cities is empty — using bundled major-city fallback (${fallbackCatalogSize()} rows). Run: npm run locations:import`,
+			);
+			return searchFallbackCities(query, { limit, countryIso });
+		}
 
 		const popularFilter = opts.popularOnly
 			? {
@@ -100,57 +128,66 @@ export class LocationsService {
 			country: { select: { name: true, isoCode: true } },
 		} as const;
 
-		const [exact, prefix, contains] = await Promise.all([
-			this.prisma.geoCity.findMany({
-				where: { searchName: q, ...baseWhere },
-				include,
-				orderBy: [{ population: 'desc' }, { name: 'asc' }],
-				take: limit,
-			}),
-			this.prisma.geoCity.findMany({
-				where: {
-					searchName: { startsWith: q },
-					NOT: { searchName: q },
-					...baseWhere,
-				},
-				include,
-				orderBy: [{ population: 'desc' }, { name: 'asc' }],
-				take: limit,
-			}),
-			this.prisma.geoCity.findMany({
-				where: {
-					searchName: { contains: q },
-					NOT: [
-						{ searchName: q },
-						{ searchName: { startsWith: q } },
-					],
-					...baseWhere,
-				},
-				include,
-				orderBy: [{ population: 'desc' }, { name: 'asc' }],
-				take: limit,
-			}),
-		]);
+		try {
+			const [exact, prefix, contains] = await Promise.all([
+				this.prisma.geoCity.findMany({
+					where: { searchName: q, ...baseWhere },
+					include,
+					orderBy: [{ population: 'desc' }, { name: 'asc' }],
+					take: limit,
+				}),
+				this.prisma.geoCity.findMany({
+					where: {
+						searchName: { startsWith: q },
+						NOT: { searchName: q },
+						...baseWhere,
+					},
+					include,
+					orderBy: [{ population: 'desc' }, { name: 'asc' }],
+					take: limit,
+				}),
+				this.prisma.geoCity.findMany({
+					where: {
+						searchName: { contains: q },
+						NOT: [
+							{ searchName: q },
+							{ searchName: { startsWith: q } },
+						],
+						...baseWhere,
+					},
+					include,
+					orderBy: [{ population: 'desc' }, { name: 'asc' }],
+					take: limit,
+				}),
+			]);
 
-		const seen = new Set<string>();
-		const merged: LocationCityResult[] = [];
+			const seen = new Set<string>();
+			const merged: LocationCityResult[] = [];
 
-		const pushRanked = (rows: typeof exact) => {
-			const india = rows.filter((r) => r.country.isoCode === 'IN');
-			const rest = rows.filter((r) => r.country.isoCode !== 'IN');
-			for (const row of [...india, ...rest]) {
-				if (seen.has(row.id)) continue;
-				seen.add(row.id);
-				merged.push(this.toResult(row));
-				if (merged.length >= limit) return true;
+			const pushRanked = (rows: typeof exact) => {
+				const india = rows.filter((r) => r.country.isoCode === 'IN');
+				const rest = rows.filter((r) => r.country.isoCode !== 'IN');
+				for (const row of [...india, ...rest]) {
+					if (seen.has(row.id)) continue;
+					seen.add(row.id);
+					merged.push(this.toResult(row));
+					if (merged.length >= limit) return true;
+				}
+				return false;
+			};
+
+			if (pushRanked(exact)) return merged;
+			if (pushRanked(prefix)) return merged;
+			pushRanked(contains);
+
+			if (merged.length === 0) {
+				return searchFallbackCities(query, { limit, countryIso });
 			}
-			return false;
-		};
-
-		if (pushRanked(exact)) return merged;
-		if (pushRanked(prefix)) return merged;
-		pushRanked(contains);
-		return merged;
+			return merged;
+		} catch (err) {
+			this.logger.warn(`searchCities DB error: ${(err as Error)?.message || err}`);
+			return searchFallbackCities(query, { limit, countryIso });
+		}
 	}
 
 	async listCountries(): Promise<Array<{ name: string; isoCode: string }>> {
@@ -158,7 +195,14 @@ export class LocationsService {
 			select: { name: true, isoCode: true },
 			orderBy: { name: 'asc' },
 		});
-		return rows;
+		if (rows.length) return rows;
+		return [
+			{ name: 'India', isoCode: 'IN' },
+			{ name: 'United Arab Emirates', isoCode: 'AE' },
+			{ name: 'Singapore', isoCode: 'SG' },
+			{ name: 'United Kingdom', isoCode: 'GB' },
+			{ name: 'United States', isoCode: 'US' },
+		];
 	}
 
 	async indiaCityNames(limit = 8000): Promise<string[]> {
@@ -170,7 +214,9 @@ export class LocationsService {
 			orderBy: [{ population: 'desc' }, { name: 'asc' }],
 			take,
 		});
-		return rows.map((r) => r.name);
+		if (rows.length) return rows.map((r) => r.name);
+		const names = searchFallbackCities('a', { limit: take, countryIso: 'IN' }).map((r) => r.city);
+		return names.filter((name, i, arr) => arr.indexOf(name) === i);
 	}
 
 	/**
@@ -228,13 +274,17 @@ export class LocationsService {
 		return { confidence: 'none', match: null, candidates: [] };
 	}
 
-	async catalogReady(): Promise<{ ready: boolean; cities: number }> {
+	async catalogReady(): Promise<{ ready: boolean; cities: number; fallback: boolean }> {
 		try {
-			const cities = await this.prisma.geoCity.count();
-			return { ready: cities > 0, cities };
+			const cities = await this.dbCityCount();
+			return {
+				ready: cities > 0,
+				cities: cities > 0 ? cities : fallbackCatalogSize(),
+				fallback: cities <= 0,
+			};
 		} catch (err) {
 			this.logger.warn(`catalogReady failed: ${(err as Error)?.message || err}`);
-			return { ready: false, cities: 0 };
+			return { ready: false, cities: fallbackCatalogSize(), fallback: true };
 		}
 	}
 }

@@ -58,6 +58,14 @@ docker compose -f docker-compose.staging.yml --env-file .env.staging up -d --bui
 
 First boot runs `prisma migrate deploy`.
 
+**City search (required):** GeoNames tables start empty. Import once per environment or signup city search only has the bundled major-city fallback:
+
+```bash
+docker compose -f docker-compose.staging.yml --env-file .env.staging exec backend npm run locations:import
+```
+
+(Same for prod compose file.) Verify: `curl https://staging.waniconnect.com/api/locations/status` → `"ready":true`.
+
 Admin user (from VPS, after healthy):
 
 ```bash

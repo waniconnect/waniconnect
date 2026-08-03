@@ -174,6 +174,7 @@ export function validateEnv(): void {
 
 	process.stderr.write(
 		'\nNOTE: City autocomplete uses PostgreSQL GeoNames tables (geo_cities).\n' +
-		'After migrate, run: cd backend && npm run locations:import\n\n',
+		'After migrate, run: cd backend && npm run locations:import\n' +
+		'Until then, a bundled major-city fallback (Pune, Mumbai, …) is used.\n\n',
 	);
 }

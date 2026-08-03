@@ -18,9 +18,11 @@ export function CityAutocomplete({
   popularOnly = false,
   cityNameOnly = false,
   countryIso = '',
-  minChars = 3,
+  minChars = 2,
   error = '',
   disabled = false,
+  allowManualOther = false,
+  onManualOther,
 }) {
   const listId = useId();
   const [query, setQuery] = useState(value);
@@ -36,7 +38,10 @@ export function CityAutocomplete({
   const showList = open && (loading || suggestions.length > 0 || String(query).trim().length >= minChars);
 
   useEffect(() => {
-    if (!focused) setQuery(value || '');
+    if (!focused) {
+      if (String(value || '').trim().toLowerCase() === 'other') setQuery('');
+      else setQuery(value || '');
+    }
   }, [value, focused]);
 
   useEffect(() => {
@@ -182,6 +187,20 @@ export function CityAutocomplete({
       </div>
 
       {error ? <p className="text-[13px] text-[#DC2626]" role="alert">{error}</p> : null}
+
+      {allowManualOther ? (
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(false);
+            setFocused(false);
+            onManualOther?.();
+          }}
+          className="text-xs font-semibold text-[#6B1428] hover:underline text-left"
+        >
+          Others — enter city manually
+        </button>
+      ) : null}
 
       {showList ? (
         <div

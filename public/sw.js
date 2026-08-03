@@ -24,8 +24,6 @@ if (isLocalDevHost) {
 } else {
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.3.0/workbox-sw.js');
 
-// ─── Workbox Configuration ─────────────────────────────────────────────────────
-
 workbox.setConfig({ debug: false });
 
 const { precacheAndRoute, matchPrecache } = workbox.precaching;
@@ -34,13 +32,11 @@ const { StaleWhileRevalidate, CacheFirst, NetworkFirst } = workbox.strategies;
 const { ExpirationPlugin } = workbox.expiration;
 const { CacheableResponsePlugin } = workbox.cacheableResponse;
 
-// ─── Precache the offline fallback page ─────────────────────────────────────────
-
+// Precache offline page + SPA shell so deep links never become a false "You're Offline".
 precacheAndRoute([
-  { url: '/offline.html', revision: '1' },
+  { url: '/offline.html', revision: '2' },
+  { url: '/index.html', revision: '2' },
 ]);
-
-// ─── App Shell: cache static assets (JS, CSS) ──────────────────────────────────
 
 registerRoute(
   ({ request }) =>
@@ -54,8 +50,6 @@ registerRoute(
   })
 );
 
-// ─── Fonts: cache with CacheFirst (rarely change) ──────────────────────────────
-
 registerRoute(
   ({ request }) => request.destination === 'font',
   new CacheFirst({
@@ -67,8 +61,6 @@ registerRoute(
   })
 );
 
-// ─── Images: CacheFirst with size limit ─────────────────────────────────────────
-
 registerRoute(
   ({ request }) => request.destination === 'image',
   new CacheFirst({
@@ -79,8 +71,6 @@ registerRoute(
     ],
   })
 );
-
-// ─── API: NetworkFirst for profile data, search results ─────────────────────────
 
 registerRoute(
   ({ url }) =>
@@ -97,8 +87,6 @@ registerRoute(
   })
 );
 
-// ─── API: StaleWhileRevalidate for less critical data (constants, config) ───────
-
 registerRoute(
   ({ url }) =>
     url.pathname.startsWith('/api/') &&
@@ -113,31 +101,54 @@ registerRoute(
   })
 );
 
-// ─── Navigation: serve app shell, fall back to offline page ─────────────────────
-
+/**
+ * SPA navigations: prefer network, then app shell (index.html).
+ * Never treat admin/staff/community consoles as PWA offline routes.
+ */
 const navigationHandler = new NetworkFirst({
   cacheName: 'navigation',
-  networkTimeoutSeconds: 4,
+  networkTimeoutSeconds: 8,
   plugins: [
     new CacheableResponsePlugin({ statuses: [0, 200] }),
   ],
 });
 
 const navigationRoute = new NavigationRoute(navigationHandler, {
-  denylist: [/\/api\//, /\/sw\.js$/],
+  denylist: [
+    /\/api\//,
+    /\/sw\.js$/,
+    /\/offline\.html$/,
+    /\/admin(?:\/|$)/,
+    /\/staff(?:\/|$)/,
+    /\/community(?:\/|$)/,
+  ],
 });
 registerRoute(navigationRoute);
 
-// ─── Fallback: show offline page when both network and cache fail ────────────────
-
 setCatchHandler(async ({ event }) => {
   if (event.request.destination === 'document') {
+    const url = new URL(event.request.url);
+    // Desktop consoles must never be replaced by the offline marketing page.
+    if (
+      url.pathname.startsWith('/admin')
+      || url.pathname.startsWith('/staff')
+      || url.pathname.startsWith('/community')
+    ) {
+      try {
+        return await fetch(event.request);
+      } catch {
+        const shell = await matchPrecache('/index.html');
+        if (shell) return shell;
+      }
+    }
+    const shell = (await matchPrecache('/index.html'))
+      || (await caches.match('/index.html'))
+      || (await caches.match('/'));
+    if (shell) return shell;
     return matchPrecache('/offline.html');
   }
   return Response.error();
 });
-
-// ─── Push Notifications (existing functionality) ────────────────────────────────
 
 self.addEventListener('push', (event) => {
   if (!event.data) return;
@@ -189,8 +200,6 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
-// ─── Lifecycle: activate immediately so Chrome recognizes the PWA ────────────────
-
 self.addEventListener('install', () => {
   self.skipWaiting();
 });
@@ -210,8 +219,6 @@ self.addEventListener('activate', (event) => {
     ])
   );
 });
-
-// ─── App Update: allow manual skip-waiting from UpdateNotification ──────────────
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
