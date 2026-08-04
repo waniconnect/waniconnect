@@ -31,7 +31,7 @@ export function assertMobileCandidateTransport(input: {
   }
 
   const secret = getDeviceGateSecret();
-  if (secret && !verifyDeviceProof(input.deviceProof, input.userAgent, secret)) {
+  if (secret && input.deviceProof && !verifyDeviceProof(input.deviceProof, input.userAgent, secret)) {
     return 'device_proof_invalid';
   }
 

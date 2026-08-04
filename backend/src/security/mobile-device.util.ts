@@ -14,6 +14,18 @@ export function isMobilePhoneUserAgent(userAgent: string | undefined | null): bo
   return isIPhone || isAndroidPhone;
 }
 
+/**
+ * Bind device proofs to a stable class (iphone / android-mobile), not the full
+ * User-Agent string. Safari / proxies often tweak UA minutiae between the
+ * browser HMAC and what Nest receives, which falsely trip the mobile guard.
+ */
+export function normalizeUaForDeviceProof(userAgent: string | undefined | null): string {
+  const ua = String(userAgent || '');
+  if (/iPhone/i.test(ua) && !/iPad/i.test(ua)) return 'iphone';
+  if (/Android/i.test(ua) && /Mobile/i.test(ua)) return 'android-mobile';
+  return ua;
+}
+
 export function isDesktopConsoleRole(role: string | undefined | null): boolean {
   return Boolean(role && DESKTOP_CONSOLE_ROLES.has(role));
 }
@@ -80,12 +92,27 @@ export function isAlwaysDesktopAllowedPath(path: string): boolean {
   return false;
 }
 
+function hmacProof(tsPart: string, uaKey: string, secret: string): string {
+  return createHmac('sha256', secret)
+    .update(`${tsPart}.${uaKey}`)
+    .digest('hex');
+}
+
+function signaturesMatch(sigPart: string, expected: string): boolean {
+  try {
+    const a = Buffer.from(sigPart.toLowerCase(), 'utf8');
+    const b = Buffer.from(expected.toLowerCase(), 'utf8');
+    if (a.length !== b.length) return false;
+    return timingSafeEqual(a, b);
+  } catch {
+    return false;
+  }
+}
+
 export function createDeviceProof(userAgent: string, secret: string, nowMs = Date.now()): string {
   const ts = String(nowMs);
-  const sig = createHmac('sha256', secret)
-    .update(`${ts}.${userAgent}`)
-    .digest('hex');
-  return `${ts}.${sig}`;
+  const uaKey = normalizeUaForDeviceProof(userAgent);
+  return `${ts}.${hmacProof(ts, uaKey, secret)}`;
 }
 
 export function verifyDeviceProof(
@@ -107,18 +134,11 @@ export function verifyDeviceProof(
   const ts = Number(tsPart);
   if (!Number.isFinite(ts) || Math.abs(nowMs - ts) > DEVICE_PROOF_MAX_AGE_MS) return false;
 
-  const expected = createHmac('sha256', secret)
-    .update(`${tsPart}.${ua}`)
-    .digest('hex');
-
-  try {
-    const a = Buffer.from(sigPart.toLowerCase(), 'utf8');
-    const b = Buffer.from(expected.toLowerCase(), 'utf8');
-    if (a.length !== b.length) return false;
-    return timingSafeEqual(a, b);
-  } catch {
-    return false;
-  }
+  const normalized = normalizeUaForDeviceProof(ua);
+  if (signaturesMatch(sigPart, hmacProof(tsPart, normalized, secret))) return true;
+  // Accept legacy proofs bound to the raw UA (pre-normalization clients).
+  if (normalized !== ua && signaturesMatch(sigPart, hmacProof(tsPart, ua, secret))) return true;
+  return false;
 }
 
 export function isValidWaniClientHeader(value: string | undefined | null): boolean {

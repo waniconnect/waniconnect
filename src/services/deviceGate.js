@@ -8,6 +8,14 @@ function getDeviceGateSecret() {
   return String(process.env.REACT_APP_WANI_DEVICE_GATE_SECRET || '').trim();
 }
 
+/** Keep in sync with backend normalizeUaForDeviceProof(). */
+function normalizeUaForDeviceProof(userAgent) {
+  const ua = String(userAgent || '');
+  if (/iPhone/i.test(ua) && !/iPad/i.test(ua)) return 'iphone';
+  if (/Android/i.test(ua) && /Mobile/i.test(ua)) return 'android-mobile';
+  return ua;
+}
+
 function toHex(buffer) {
   return Array.from(new Uint8Array(buffer))
     .map((b) => b.toString(16).padStart(2, '0'))
@@ -30,7 +38,7 @@ async function hmacSha256Hex(secret, message) {
 
 /**
  * Short-lived proof that this request came from the official web client
- * after local mobile-device checks passed. Bound to the current User-Agent.
+ * after local mobile-device checks passed. Bound to a stable UA class.
  */
 export async function buildDeviceProofHeaders() {
   if (!isAllowedMobileAppDevice()) {
@@ -48,7 +56,8 @@ export async function buildDeviceProofHeaders() {
   }
 
   const ts = String(Date.now());
-  const sig = await hmacSha256Hex(secret, `${ts}.${userAgent}`);
+  const uaKey = normalizeUaForDeviceProof(userAgent);
+  const sig = await hmacSha256Hex(secret, `${ts}.${uaKey}`);
   if (!sig) return headers;
 
   headers[WANI_DEVICE_PROOF_HEADER] = `${ts}.${sig}`;

@@ -54,11 +54,14 @@ export class MobileDeviceGuard implements CanActivate {
       throw this.deny();
     }
 
+    // Real iPhone/Android browsers sometimes omit or mismatch the HMAC proof
+    // (UA rewriting, missing WebCrypto). Mobile UA + official client header is
+    // enough to pass; proof is optional hardening when present.
     const secret = getDeviceGateSecret();
     if (secret) {
       const proofHeader = req.headers[WANI_DEVICE_PROOF_HEADER];
       const proof = Array.isArray(proofHeader) ? proofHeader[0] : proofHeader;
-      if (!verifyDeviceProof(proof, userAgent, secret)) {
+      if (proof && !verifyDeviceProof(proof, userAgent, secret)) {
         throw this.deny();
       }
     }

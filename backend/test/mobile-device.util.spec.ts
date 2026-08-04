@@ -34,12 +34,29 @@ describe('mobile-device.util', () => {
     expect(isAlwaysDesktopAllowedPath('/api/invite/accept')).toBe(true);
   });
 
-  it('creates and verifies device proofs bound to UA', () => {
+  it('creates and verifies device proofs bound to UA class', () => {
     const ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)';
     const proof = createDeviceProof(ua, secret, 1_700_000_000_000);
     expect(verifyDeviceProof(proof, ua, secret, 1_700_000_000_000)).toBe(true);
+    // Same class, different full UA still verifies.
+    expect(
+      verifyDeviceProof(
+        proof,
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15',
+        secret,
+        1_700_000_000_000,
+      ),
+    ).toBe(true);
     expect(verifyDeviceProof(proof, 'different-ua', secret, 1_700_000_000_000)).toBe(false);
     expect(verifyDeviceProof(proof, ua, secret, 1_700_000_000_000 + 6 * 60 * 1000)).toBe(false);
+  });
+
+  it('still accepts legacy raw-UA proofs', () => {
+    const ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)';
+    const { createHmac } = require('crypto');
+    const ts = '1700000000000';
+    const sig = createHmac('sha256', secret).update(`${ts}.${ua}`).digest('hex');
+    expect(verifyDeviceProof(`${ts}.${sig}`, ua, secret, 1_700_000_000_000)).toBe(true);
   });
 
   it('peeks JWT role without verifying signature', () => {
