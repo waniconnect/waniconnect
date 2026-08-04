@@ -5,17 +5,6 @@ export class RequestEmailChangeDto {
   email!: string;
 }
 
-export class ConfirmEmailChangeDto {
-  @IsEmail()
-  email!: string;
-
-  @IsString()
-  @MinLength(4)
-  @MaxLength(8)
-  @Matches(/^\d+$/)
-  code!: string;
-}
-
 export class RequestPhoneChangeDto {
   @IsString()
   @MinLength(6)
@@ -48,7 +37,7 @@ export class ConfirmPhoneChangeDto {
   code!: string;
 }
 
-/** Confirm OTP for verifying the account's current email or phone (no contact change). */
+/** Confirm OTP for verifying the account's current phone (no contact change). */
 export class ConfirmContactVerifyDto {
   @IsString()
   @MinLength(4)

@@ -61,6 +61,7 @@ import { ProfileNextMatchBar } from './ProfileNextMatchBar';
 // import { ProfileDossierTabBar } from './ProfileDossierTabBar';
 import { ProfileCareerEducationCard } from './ProfileCareerEducationCard';
 import { ProfileFamilyCard } from './ProfileFamilyCard';
+import { OwnProfileFillCue, profileEditPath } from './OwnProfileFillCue';
 import { InterestSenderBadge } from '../matches/InterestSenderBadge';
 import { ProfileCompatibilityHub } from './ProfileCompatibilityHub';
 import { ProfilePreferenceMatchSection } from './ProfilePreferenceMatchSection';
@@ -819,7 +820,10 @@ export function ProfileViewScreen() {
     null
   );
   const globalOnlineStatus = getOnlineStatus(profileUserId);
-  const resolvedOnlineStatus = globalOnlineStatus ?? snapshotOnline;
+  const profileAllowsActivityStatus = resolveOwnerShowOnlineStatus(profile);
+  const resolvedOnlineStatus = profileAllowsActivityStatus
+    ? (globalOnlineStatus ?? snapshotOnline)
+    : null;
 
   useEffect(() => {
     if (!token || user?.role !== 'CANDIDATE' || !profile?.id) {
@@ -1019,6 +1023,11 @@ export function ProfileViewScreen() {
   );
 
   const isOwnProfile = Boolean(profile?.id && ctxProfileId && profile.id === ctxProfileId);
+
+  const goEditSection = (opts) => {
+    navigateDrillIn(navigate, profileEditPath(opts), { fromPath: location.pathname });
+  };
+
   const interestAccepted = Boolean(interestSent && interestReceived);
   const hasMatch = isPhotoUnlockMatch({
     liked,
@@ -1922,6 +1931,8 @@ export function ProfileViewScreen() {
                   flush
                   aboutText={cleanText(profile.about)}
                   emptyBio={t('profileView.emptyBio')}
+                  isOwnProfile={isOwnProfile}
+                  onEditAbout={isOwnProfile ? () => goEditSection({ step: 1, tab: 'basic' }) : null}
                 />
               ) : null}
 
@@ -1932,7 +1943,10 @@ export function ProfileViewScreen() {
                   isOwnProfile={isOwnProfile}
                   showAstroLink={!isOwnProfile}
                   onOpenAstro={() => jumpToSection('kundaliMilan')}
-                  onAddEducation={() => navigateDrillIn(navigate, '/profile/me/edit?step=3&tab=education', { fromPath: location.pathname })}
+                  onAddEducation={isOwnProfile ? () => goEditSection({ step: 3, tab: 'education' }) : null}
+                  onAddCareer={isOwnProfile ? () => goEditSection({ step: 3, tab: 'work' }) : null}
+                  onEditBirth={isOwnProfile ? () => goEditSection({ step: 1, tab: 'kundali' }) : null}
+                  onEditPersonal={isOwnProfile ? () => goEditSection({ step: 1, tab: 'community' }) : null}
                 />
               ) : null}
 
@@ -1941,6 +1955,8 @@ export function ProfileViewScreen() {
                   flush
                   profile={profile}
                   siblings={derived?.siblings}
+                  isOwnProfile={isOwnProfile}
+                  onEditFamily={isOwnProfile ? () => goEditSection({ step: 4, tab: 'overview' }) : null}
                 />
               ) : null}
 
@@ -1951,6 +1967,10 @@ export function ProfileViewScreen() {
                   profile={profile}
                   isOwnProfile={isOwnProfile}
                   showLifestyleInterests={showLifestyleInterests}
+                  onEditPartner={isOwnProfile ? () => goEditSection({ view: 'partner' }) : null}
+                  onEditLifestyle={isOwnProfile && showLifestyleInterests
+                    ? () => goEditSection({ view: 'lifestyle', tab: 'lifestyle' })
+                    : null}
                   firstName={
                     cleanText(profile?.candidateFirstName)
                     || cleanText(String(profile?.candidateFullName || '').split(/\s+/)[0])
@@ -2308,9 +2328,20 @@ export function ProfileViewScreen() {
                 <div className='space-y-5'>
                   <div>
                     <SectionHeading>About Me</SectionHeading>
-                    <p className='text-[#4A0D1C]/80 dark:text-foreground/90 leading-relaxed text-base'>
-                      {cleanText(profile.about) || t('profileView.emptyBio')}
-                    </p>
+                    {cleanText(profile.about) ? (
+                      <p className='text-[#4A0D1C]/80 dark:text-foreground/90 leading-relaxed text-base'>
+                        {cleanText(profile.about)}
+                      </p>
+                    ) : isOwnProfile ? (
+                      <OwnProfileFillCue
+                        hint="A short intro helps others know you"
+                        onEdit={() => goEditSection({ step: 1, tab: 'basic' })}
+                      />
+                    ) : (
+                      <p className='text-[#4A0D1C]/80 dark:text-foreground/90 leading-relaxed text-base'>
+                        {t('profileView.emptyBio')}
+                      </p>
+                    )}
                   </div>
 
                   {showLifestyleInterests && derived.hobbies.length > 0 && (
@@ -2335,7 +2366,10 @@ export function ProfileViewScreen() {
                   isOwnProfile={isOwnProfile}
                   showAstroLink={!isOwnProfile}
                   onOpenAstro={() => jumpToSection('kundaliMilan')}
-                  onAddEducation={() => navigateDrillIn(navigate, '/profile/me/edit?step=3&tab=education', { fromPath: location.pathname })}
+                  onAddEducation={isOwnProfile ? () => goEditSection({ step: 3, tab: 'education' }) : null}
+                  onAddCareer={isOwnProfile ? () => goEditSection({ step: 3, tab: 'work' }) : null}
+                  onEditBirth={isOwnProfile ? () => goEditSection({ step: 1, tab: 'kundali' }) : null}
+                  onEditPersonal={isOwnProfile ? () => goEditSection({ step: 1, tab: 'community' }) : null}
                 />
               ) : null}
 
@@ -2343,6 +2377,8 @@ export function ProfileViewScreen() {
                 <ProfileFamilyCard
                   profile={profile}
                   siblings={derived?.siblings}
+                  isOwnProfile={isOwnProfile}
+                  onEditFamily={isOwnProfile ? () => goEditSection({ step: 4, tab: 'overview' }) : null}
                 />
               ) : null}
 
@@ -2352,6 +2388,10 @@ export function ProfileViewScreen() {
                   profile={profile}
                   isOwnProfile={isOwnProfile}
                   showLifestyleInterests={showLifestyleInterests}
+                  onEditPartner={isOwnProfile ? () => goEditSection({ view: 'partner' }) : null}
+                  onEditLifestyle={isOwnProfile && showLifestyleInterests
+                    ? () => goEditSection({ view: 'lifestyle', tab: 'lifestyle' })
+                    : null}
                   firstName={
                     cleanText(profile?.candidateFirstName)
                     || cleanText(String(profile?.candidateFullName || '').split(/\s+/)[0])
@@ -2691,7 +2731,7 @@ export function ProfileViewScreen() {
               </h4>
               {!derived?.verified ? (
                 <p className='mt-1.5 text-sm text-muted-foreground leading-relaxed'>
-                  Verification on WaniConnect requires profile completion, phone OTP, email OTP, and masked Aadhaar approval.
+                  Verification on WaniConnect requires profile completion, phone OTP, verified email, and masked Aadhaar approval.
                 </p>
               ) : null}
             </div>

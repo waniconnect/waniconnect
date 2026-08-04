@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Briefcase, Building2, CalendarDays, ChevronUp, CircleDollarSign, GraduationCap, House, Monitor } from 'lucide-react';
+import { Briefcase, Building2, CalendarDays, ChevronUp, GraduationCap, House, Monitor } from 'lucide-react';
 import { formatFullLocation } from '../../config/constants';
 import { SIGNUP_EMPLOYMENT_TYPE } from '../../config/employmentOptions';
 import { formatPackageDisplay } from '../../config/currencyOptions';
 import { SingleLineFitText } from '../components/SingleLineFitText';
+import { OwnProfileFillCue } from './OwnProfileFillCue';
 import { PROFILE_SECTION_TITLE_CLASS, PROFILE_SECTION_CARD_CLASS, PROFILE_SHEET_SECTION_CLASS } from './profileTypography';
 import { sectionDomId } from './profileViewLayout';
 import { CandidateDetailsBody, hasCandidateDetails } from './ProfileCandidateDetailsCard';
@@ -525,7 +526,9 @@ export function ProfileCareerEducationCard({
   className = '',
   isOwnProfile = false,
   onAddEducation = null,
-  onAddIncome = null,
+  onAddCareer = null,
+  onEditBirth = null,
+  onEditPersonal = null,
   onOpenAstro = null,
   showAstroLink = false,
   flush = false,
@@ -564,27 +567,29 @@ export function ProfileCareerEducationCard({
 
   const [educationExpanded, setEducationExpanded] = useState(false);
 
-  const showCandidate = hasCandidateDetails(profile);
+  const showCandidate = hasCandidateDetails(profile) || Boolean(isOwnProfile);
 
+  // One education is enough — only nudge when none exist
   const showAddEducation = Boolean(
     isOwnProfile
     && typeof onAddEducation === 'function'
-    && educationItems.length === 0
-    && (primaryCareer.length > 0 || showStatusBlock || showCandidate),
+    && educationItems.length === 0,
   );
 
-  const showAddIncome = Boolean(
+  // One career/status is enough — nudge when neither job/business nor student/not-working
+  const showAddCareer = Boolean(
     isOwnProfile
-    && typeof onAddIncome === 'function'
-    && incomeItems.length === 0
-    && primaryCareer.length > 0,
+    && typeof onAddCareer === 'function'
+    && primaryCareer.length === 0
+    && !showStatusBlock,
   );
 
   const hasCareerBlock = primaryCareer.length > 0 || showStatusBlock;
   const hasIncomeBlock = incomeItems.length > 0;
-  const showCareerWork = Boolean(hasCareerBlock || hasIncomeBlock || showAddIncome);
+  // Never nudge "other income" — optional only when already present
+  const showCareerWork = Boolean(hasCareerBlock || hasIncomeBlock || showAddCareer);
   const showEducationBlock = Boolean(educationItems.length > 0 || showAddEducation);
-  const showCareerEducationSection = showCareerWork || showEducationBlock;
+  const showCareerEducationSection = showCareerWork || showEducationBlock || Boolean(isOwnProfile);
 
   if (!showCandidate && !showCareerEducationSection) {
     return null;
@@ -626,6 +631,9 @@ export function ProfileCareerEducationCard({
             firstSection
             showAstroLink={showAstroLink}
             onOpenAstro={onOpenAstro}
+            isOwnProfile={isOwnProfile}
+            onEditBirth={onEditBirth}
+            onEditPersonal={onEditPersonal}
           />
         </section>
       ) : null}
@@ -667,9 +675,19 @@ export function ProfileCareerEducationCard({
             </div>
           ) : null}
 
+          {showAddCareer ? (
+            <div className={showStatusBlock ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-1'}>
+              <OwnProfileFillCue
+                label="Career"
+                hint="Add your work or study status"
+                onEdit={onAddCareer}
+              />
+            </div>
+          ) : null}
+
           {hasIncomeBlock ? (
             <div
-              className={hasCareerBlock ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-1'}
+              className={(hasCareerBlock || showAddCareer) ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-1'}
               data-other-income-block=""
             >
               <SectorEyebrow label="Other income" />
@@ -686,31 +704,9 @@ export function ProfileCareerEducationCard({
             </div>
           ) : null}
 
-          {showAddIncome ? (
-            <div className={(hasCareerBlock || hasIncomeBlock) ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-1'}>
-              <button
-                type="button"
-                onClick={onAddIncome}
-                className="w-full flex items-center gap-3 rounded-2xl border border-dashed border-[#E8DDD4] dark:border-border bg-[#FDF8F3]/60 dark:bg-muted/40 px-3 py-3 text-left hover:border-[#6B1428]/40 dark:hover:border-[#E8D5A3]/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
-              >
-                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3] border border-[#E8DDD4] dark:border-border">
-                  <CircleDollarSign className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[15px] font-semibold text-[#6B1428] dark:text-[#E8D5A3]">
-                    Add other income
-                  </span>
-                  <span className="block text-[13px] text-[#6B5344] dark:text-muted-foreground mt-0.5">
-                    Rental, investments, farming, etc.
-                  </span>
-                </span>
-              </button>
-            </div>
-          ) : null}
-
           {educationItems.length > 0 ? (
             <div
-              className={showCareerWork ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-1'}
+              className={(showCareerWork || hasIncomeBlock) ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-1'}
               data-education-block=""
             >
               <ul className="list-none m-0 p-0">
@@ -733,24 +729,12 @@ export function ProfileCareerEducationCard({
           ) : null}
 
           {showAddEducation ? (
-            <div className={(showCareerWork || educationItems.length > 0) ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-1'}>
-              <button
-                type="button"
-                onClick={onAddEducation}
-                className="w-full flex items-center gap-3 rounded-2xl border border-dashed border-[#E8DDD4] dark:border-border bg-[#FDF8F3]/60 dark:bg-muted/40 px-3 py-3 text-left hover:border-[#6B1428]/40 dark:hover:border-[#E8D5A3]/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]"
-              >
-                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3] border border-[#E8DDD4] dark:border-border">
-                  <GraduationCap className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[15px] font-semibold text-[#6B1428] dark:text-[#E8D5A3]">
-                    Add education
-                  </span>
-                  <span className="block text-[13px] text-[#6B5344] dark:text-muted-foreground mt-0.5">
-                    Degree, college and location
-                  </span>
-                </span>
-              </button>
+            <div className={(showCareerWork || educationItems.length > 0 || hasIncomeBlock) ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-1'}>
+              <OwnProfileFillCue
+                label="Education"
+                hint="Add your qualification"
+                onEdit={onAddEducation}
+              />
             </div>
           ) : null}
         </section>

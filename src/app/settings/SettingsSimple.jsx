@@ -893,7 +893,7 @@ export function SettingsScreen() {
                             key: 'readReceipts',
                             label: 'Read receipts',
                             sublabel:
-                              'Blue ticks when messages are read. If you turn this off, you also won’t see read receipts from others.',
+                              'Blue ticks when messages are read. Off for you also hides others’ ticks. If they turn receipts off, you won’t see blue ticks from them either.',
                           },
                           {
                             key: 'allowDirectFirstMessage',

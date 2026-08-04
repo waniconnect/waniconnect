@@ -77,7 +77,20 @@ CRA proxies `/api` and `/socket.io` to Nest. Use `npm run start:lan` / `start:ht
 
 ## Optional biodata OCR
 
-Disabled by default. Set `BIODATA_IMPORT_ENABLED=true` and Google credentials in the env file, then rebuild the backend. See comments in `.env.*.example`.
+Disabled by default in staging/dev examples. **Production signup expects this on.**
+
+In `infra/.env.prod` set:
+
+```bash
+BIODATA_IMPORT_ENABLED=true
+S3_KYC_BUCKET_NAME=your-kyc-bucket
+GOOGLE_CLOUD_PROJECT=your-gcp-project
+GOOGLE_VERTEX_LOCATION=global
+GOOGLE_GEMINI_MODEL=gemini-2.5-flash
+GOOGLE_SERVICE_ACCOUNT_JSON_BASE64=<base64 of service-account JSON>
+```
+
+Then rebuild/restart the backend. If any of these are missing, signup shows “Biodata import is not available right now.” Check backend logs for `Biodata import unavailable. Missing/invalid: …`.
 
 ## Fresh database reset (one env)
 

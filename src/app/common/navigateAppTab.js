@@ -1,6 +1,7 @@
 /**
  * Navigation model (tabbed PWA):
- * - Bottom-bar tabs: replace onto the tab root; record active tab.
+ * - Bottom-bar tabs: push between shell tabs so Android/TWA Back returns to the
+ *   previous tab; replace when leaving a chat thread so `/chat/:id` is not stacked.
  * - Chat threads: replace onto /chat/:id (never push on top of /chat).
  * - Drill-ins (Settings, notifications, profiles, …): push with returnTo so
  *   header / system back returns to the page you came from.
@@ -209,7 +210,7 @@ async function leaveDrillInForTab(navigate, to) {
   }
 }
 
-/** Bottom bar / sidebar — replace onto tab root and remember it. */
+/** Bottom bar / sidebar — move onto tab root and remember it. */
 export function navigateAppTab(navigate, path, opts = {}) {
   const to = normalizeAppPath(path);
   const from = normalizeAppPath(opts.pathname || (typeof window !== 'undefined' ? window.location.pathname : ''));
@@ -219,6 +220,20 @@ export function navigateAppTab(navigate, path, opts = {}) {
 
   if (isDrillInPath(from)) {
     void leaveDrillInForTab(navigate, to);
+    return;
+  }
+
+  // Leaving an open chat thread must REPLACE so `/chat/:id` is not left under
+  // the next tab (Safari/Android edge-swipe would otherwise resurface Messages).
+  if (isChatThreadPath(from)) {
+    navigate(to, { replace: true, state: TAB_LOCATION_STATE });
+    return;
+  }
+
+  // Shell tab → shell tab: PUSH so Android/TWA system Back returns to the
+  // previous tab (e.g. Home → Messages → Back → Home) instead of exiting.
+  if (isAppShellTab(from) && isAppShellTab(to)) {
+    navigate(to, { replace: false, state: TAB_LOCATION_STATE });
     return;
   }
 

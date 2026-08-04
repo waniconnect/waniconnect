@@ -1645,6 +1645,10 @@ export function EditProfileScreen() {
     if (parsed.view === 'partner') {
       setLandingView('partner');
       setSectionMenuOpen(false);
+    } else if (parsed.view === 'lifestyle') {
+      setLandingView('lifestyle');
+      setSectionMenuOpen(false);
+      if (parsed.tab) setPendingTab(parsed.tab);
     } else if (parsed.step) {
       setStep(parsed.step);
       setLandingView('section');

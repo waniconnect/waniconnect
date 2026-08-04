@@ -66,10 +66,11 @@ export function DiscoverGlanceCard({
   const location = String(match.location || '').trim();
   const firstName = String(match.name || '').split(' ')[0] || 'them';
   const displayName = String(match.name || '').trim() || 'Unnamed Profile';
-  const showPresence = Boolean(match.showLastSeen) || online === true;
+  const showPresence = Boolean(match.showLastSeen);
+  const visibleOnline = showPresence && online === true;
   const presenceText = formatCompactPresenceLabel({
-    online: online === true,
-    lastSeenAt: match.showLastSeen ? match.lastSeenAt : null,
+    online: visibleOnline,
+    lastSeenAt: showPresence ? match.lastSeenAt : null,
   });
   const photoCount = Number(match.photoCount) > 0
     ? Number(match.photoCount)
@@ -160,17 +161,17 @@ export function DiscoverGlanceCard({
           aria-hidden="true"
         />
 
-        {showPresence ? (
+        {showPresence && presenceText ? (
           <span
             className={`absolute bottom-3 left-3 z-10 inline-flex items-center gap-1.5 h-7 max-w-[70%] rounded-full px-2.5 text-xs font-medium whitespace-nowrap backdrop-blur-sm ${
-              online === true
+              visibleOnline
                 ? 'bg-[#166534]/85 text-[#ECFDF3] border border-white/15'
                 : 'bg-black/45 text-white/95 border border-white/10'
             }`}
-            aria-label={online === true ? 'Active now' : `Last active ${presenceText}`}
+            aria-label={visibleOnline ? 'Active now' : `Last active ${presenceText}`}
           >
             <span
-              className={`w-2 h-2 rounded-full flex-shrink-0 ${online === true ? 'bg-[#86EFAC]' : 'bg-[#D1D5DB]'}`}
+              className={`w-2 h-2 rounded-full flex-shrink-0 ${visibleOnline ? 'bg-[#86EFAC]' : 'bg-[#D1D5DB]'}`}
               aria-hidden="true"
             />
             <span className="truncate">{presenceText}</span>

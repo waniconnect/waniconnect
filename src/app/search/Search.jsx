@@ -1200,7 +1200,9 @@ export function SearchScreen() {
                 const shortlistPending = Boolean(pendingInteractions[`${match.id}:SHORTLIST`]);
                 const skipPending = Boolean(pendingInteractions[`${match.id}:SKIP`]);
                 const matchUserId = match?.candidateUserId || match?.createdByUserId || match?.userId || null;
-                const profileOnline = matchUserId ? getOnlineStatus(matchUserId) : null;
+                const profileOnline = match?.showLastSeen && matchUserId
+                  ? getOnlineStatus(matchUserId)
+                  : null;
 
                 return (
                   <div

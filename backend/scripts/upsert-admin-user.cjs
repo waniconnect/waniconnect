@@ -14,7 +14,7 @@
  * does not, that row is renamed to the new email (password updated).
  */
 const bcrypt = require('bcryptjs');
-const { createPrismaClient } = require('./lib/create-prisma-client');
+const { createPrismaClient } = require('./lib/create-prisma-client.cjs');
 
 const DEFAULT_EMAIL = 'superadmin@waniconnect.com';
 const LEGACY_EMAIL = 'admin@waniconnect.com';

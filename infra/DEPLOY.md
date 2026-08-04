@@ -108,19 +108,33 @@ Public smoke:
 SMOKE_BASE_URL=https://staging.waniconnect.com ./smoke-test.sh
 ```
 
-## 5. Production (after staging looks good)
+## 5. Production (separate stack + DB)
 
 ```bash
 cd /opt/waniconnect/infra
-cp .env.prod.example .env.prod
-nano .env.prod   # CLIENT_URL=https://waniconnect.com — new secrets
+# First time only — copies service keys from staging, generates new JWT/chat/device/db secrets:
+bash _bootstrap-prod-env.sh
 
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+
+# Edge must join both compose networks (see edge/docker-compose.yml)
+cd edge && docker compose up -d --force-recreate
+
 SMOKE_BASE_URL=http://127.0.0.1:8080 ./smoke-test.sh
-# then https://waniconnect.com after DNS
+curl -fsS https://waniconnect.com/health
+curl -fsS https://staging.waniconnect.com/health
+
+# Admin (fresh empty prod DB)
+bash ../_create-prod-admin.sh   # writes infra/.prod-admin.tmp on the VPS
 ```
 
-Create prod admin the same way against `127.0.0.1:5432` / `wani_connect`.
+Routing after cutover:
+
+| Host | Stack |
+|------|--------|
+| `https://waniconnect.com` | **prod** (`:8080`) |
+| `https://www.waniconnect.com` | 301 → apex |
+| `https://staging.waniconnect.com` | staging (`:8081`) |
 
 ## 6. Day-2 commands
 

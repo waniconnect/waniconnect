@@ -237,9 +237,9 @@ export function canRenderPresenceBadge(opts = {}) {
 }
 
 export function formatLastSeenLabel(value) {
-  if (!value) return 'Last seen recently';
+  if (!value) return '';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Last seen recently';
+  if (Number.isNaN(date.getTime())) return '';
 
   const diffMs = Date.now() - date.getTime();
   const mins = Math.floor(diffMs / (1000 * 60));
@@ -263,9 +263,9 @@ export function formatPresenceLabel({ online, lastSeenAt } = {}) {
 /** Compact PWA chip: `10m ago` / `Active` (no "Last seen" prefix). */
 export function formatCompactPresenceLabel({ online, lastSeenAt } = {}) {
   if (online) return 'Active';
-  if (!lastSeenAt) return 'Recently';
+  if (!lastSeenAt) return '';
   const date = new Date(lastSeenAt);
-  if (Number.isNaN(date.getTime())) return 'Recently';
+  if (Number.isNaN(date.getTime())) return '';
 
   const diffMs = Date.now() - date.getTime();
   const mins = Math.floor(diffMs / (1000 * 60));
@@ -312,7 +312,7 @@ export function buildCompactTrustMetaLine({ profileManagement, managedByCommunit
  * Full profile verification:
  * - 100% profile completion
  * - phone OTP verified
- * - email OTP verified
+ * - email verified (inbox link)
  * - masked Aadhaar approved by admin
  * @param {{
  *   phoneVerified?: boolean,
@@ -335,7 +335,7 @@ export function resolveProfileVerification(input = {}) {
     unmetVerificationChecks.push('Profile completion is not 100%');
   }
   if (!phoneVerified) unmetVerificationChecks.push('Phone is not OTP verified');
-  if (!emailVerified) unmetVerificationChecks.push('Email is not OTP verified');
+  if (!emailVerified) unmetVerificationChecks.push('Email is not verified');
   if (!aadhaarApproved) {
     if (verificationStatus === 'PENDING_REVIEW') {
       unmetVerificationChecks.push('Masked Aadhaar is under admin review');
@@ -357,8 +357,8 @@ export function resolveProfileVerification(input = {}) {
     : 'Still needed for full verification';
 
   const verificationHint = verified
-    ? 'Fully verified: profile is 100% complete, phone and email are OTP verified, and masked Aadhaar has been approved.'
-    : `Verification pending: ${unmetVerificationChecks.join('; ')}. Full verification checks completion, contact OTPs, and masked Aadhaar approval.`;
+    ? 'Fully verified: profile is 100% complete, phone is OTP verified, email is verified, and masked Aadhaar has been approved.'
+    : `Verification pending: ${unmetVerificationChecks.join('; ')}. Full verification checks completion, phone OTP, email link, and masked Aadhaar approval.`;
 
   return {
     verified,
@@ -372,7 +372,7 @@ export function resolveProfileVerification(input = {}) {
     hintTitle,
     verificationHint,
     meaning:
-      'Verified profile = 100% profile completion + phone OTP + email OTP + masked Aadhaar approved by admin.',
+      'Verified profile = 100% profile completion + phone OTP + verified email + masked Aadhaar approved by admin.',
   };
 }
 

@@ -10,8 +10,6 @@ import {
 } from '../utils/phoneData';
 import { formatWhatsAppOtpError } from '../utils/whatsappOtpErrors';
 import {
-  confirmEmailChange,
-  confirmEmailVerify,
   confirmPhoneChange,
   confirmPhoneVerify,
   requestEmailChange,
@@ -33,6 +31,7 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
   const [phoneCountryCode, setPhoneCountryCode] = useState(initialCountryCode || '91');
   const [phoneNational, setPhoneNational] = useState('');
   const [otpSent, setOtpSent] = useState(false);
+  const [emailLinkSent, setEmailLinkSent] = useState(false);
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [devOtp, setDevOtp] = useState('');
@@ -43,6 +42,7 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
     setPhoneCountryCode(initialCountryCode || '91');
     setPhoneNational('');
     setOtpSent(false);
+    setEmailLinkSent(false);
     setCode('');
     setDevOtp('');
     setLoading(false);
@@ -53,73 +53,69 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
   const title = channel === 'email' ? 'Update email' : 'Update phone number';
   const subtitle =
     channel === 'email'
-      ? 'We will send an OTP to the new email. Your email updates only after verification.'
+      ? 'We will email a verification link to the new address. Your email updates only after you open that link.'
       : 'We will send a WhatsApp OTP to the new number. Your phone updates only after verification.';
 
-  const handleSendOtp = async () => {
+  const handleSendEmailLink = async () => {
     setLoading(true);
     try {
-      if (channel === 'email') {
-        const next = String(email || '').trim().toLowerCase();
-        if (!next || !next.includes('@')) {
-          toast.error('Enter a valid email address');
-          return;
-        }
-        const res = await requestEmailChange(next);
-        setOtpSent(true);
-        toast.success(res?.message || 'OTP sent to your new email');
-      } else {
-        const national = normalizePhoneDigits(phoneNational);
-        const cc = normalizeCountryCodeDigits(phoneCountryCode);
-        if (!isValidNationalPhone(national, cc)) {
-          toast.error('Enter a valid WhatsApp number for the selected country');
-          return;
-        }
-        const res = await requestPhoneChange(national, cc);
-        setOtpSent(true);
-        if (res?.devOtp) {
-          setDevOtp(res.devOtp);
-          toast(`Dev OTP (WhatsApp not enabled): ${res.devOtp}`, {
-            position: 'top-center',
-            icon: '📱',
-            duration: 12000,
-          });
-        } else {
-          toast.success(res?.message || 'OTP sent via WhatsApp');
-        }
+      const next = String(email || '').trim().toLowerCase();
+      if (!next || !next.includes('@')) {
+        toast.error('Enter a valid email address');
+        return;
       }
+      const res = await requestEmailChange(next);
+      setEmailLinkSent(true);
+      toast.success(res?.message || 'Verification link sent to your new email');
+      onUpdated?.(res);
     } catch (err) {
-      toast.error(
-        channel === 'email'
-          ? (err?.response?.data?.message || err?.message || 'Could not send OTP')
-          : formatWhatsAppOtpError(err, 'Could not send WhatsApp OTP'),
-      );
+      toast.error(err?.response?.data?.message || err?.message || 'Could not send verification email');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleConfirm = async () => {
+  const handleSendPhoneOtp = async () => {
+    setLoading(true);
+    try {
+      const national = normalizePhoneDigits(phoneNational);
+      const cc = normalizeCountryCodeDigits(phoneCountryCode);
+      if (!isValidNationalPhone(national, cc)) {
+        toast.error('Enter a valid WhatsApp number for the selected country');
+        return;
+      }
+      const res = await requestPhoneChange(national, cc);
+      setOtpSent(true);
+      if (res?.devOtp) {
+        setDevOtp(res.devOtp);
+        toast(`Dev OTP (WhatsApp not enabled): ${res.devOtp}`, {
+          position: 'top-center',
+          icon: '📱',
+          duration: 12000,
+        });
+      } else {
+        toast.success(res?.message || 'OTP sent via WhatsApp');
+      }
+    } catch (err) {
+      toast.error(formatWhatsAppOtpError(err, 'Could not send WhatsApp OTP'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleConfirmPhone = async () => {
     setLoading(true);
     try {
       if (!code.trim()) {
         toast.error('Enter the OTP');
         return;
       }
-      if (channel === 'email') {
-        const next = String(email || '').trim().toLowerCase();
-        const res = await confirmEmailChange(next, code.trim());
-        toast.success(res?.message || 'Email updated');
-        onUpdated?.(res);
-        onClose?.();
-      } else {
-        const national = normalizePhoneDigits(phoneNational);
-        const cc = normalizeCountryCodeDigits(phoneCountryCode);
-        const res = await confirmPhoneChange(national, code.trim(), cc);
-        toast.success(res?.message || 'Phone updated');
-        onUpdated?.(res);
-        onClose?.();
-      }
+      const national = normalizePhoneDigits(phoneNational);
+      const cc = normalizeCountryCodeDigits(phoneCountryCode);
+      const res = await confirmPhoneChange(national, code.trim(), cc);
+      toast.success(res?.message || 'Phone updated');
+      onUpdated?.(res);
+      onClose?.();
     } catch (err) {
       toast.error(err?.response?.data?.message || err?.message || 'Could not verify OTP');
     } finally {
@@ -142,19 +138,53 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
 
         <div className="space-y-4">
           {channel === 'email' ? (
-            <div>
-              <label className="block text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1.5">New email</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className={inputCls}
-                placeholder="you@example.com"
-                disabled={otpSent}
-              />
-            </div>
+            <>
+              <div>
+                <label className="block text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1.5">New email</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className={inputCls}
+                  placeholder="you@example.com"
+                  disabled={emailLinkSent}
+                />
+              </div>
+              {emailLinkSent ? (
+                <div className="rounded-xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted px-3.5 py-3 text-sm text-[#7A5C20] dark:text-muted-foreground leading-relaxed">
+                  Check <span className="font-semibold text-foreground break-all">{String(email || '').trim().toLowerCase()}</span> for
+                  {' '}
+                  <span className="font-semibold text-foreground">Verify your email</span>
+                  {' '}
+                  and open the link. You can close this dialog.
+                </div>
+              ) : null}
+              <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                {!emailLinkSent ? (
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleSendEmailLink}
+                    className={`${btnPrimary} flex-1 inline-flex items-center justify-center gap-1.5`}
+                    style={{ background: BRAND }}
+                  >
+                    <Mail className="w-4 h-4" />
+                    {loading ? 'Sending…' : 'Send verification link'}
+                  </button>
+                ) : (
+                  <>
+                    <button type="button" disabled={loading} onClick={handleSendEmailLink} className={btnGhost}>
+                      Resend link
+                    </button>
+                    <button type="button" onClick={onClose} className={`${btnPrimary} flex-1`} style={{ background: BRAND }}>
+                      Done
+                    </button>
+                  </>
+                )}
+              </div>
+            </>
           ) : (
-            <div>
+            <>
               <div className={otpSent ? 'pointer-events-none opacity-60' : ''}>
                 <PhoneInput
                   label="New phone number"
@@ -164,62 +194,60 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
                   onNationalNumberChange={setPhoneNational}
                 />
               </div>
-            </div>
+              {otpSent ? (
+                <div>
+                  <label className="block text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1.5">Enter OTP</label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    className={inputCls}
+                    placeholder="6-digit code"
+                  />
+                  {devOtp ? (
+                    <p className="mt-1.5 text-xs text-[#B45309]">Dev OTP: {devOtp}</p>
+                  ) : null}
+                </div>
+              ) : null}
+              <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                {!otpSent ? (
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleSendPhoneOtp}
+                    className={`${btnPrimary} flex-1`}
+                    style={{ background: BRAND }}
+                  >
+                    {loading ? 'Sending…' : 'Send WhatsApp OTP'}
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={handleConfirmPhone}
+                      className={`${btnPrimary} flex-1 inline-flex items-center justify-center gap-1.5`}
+                      style={{ background: BRAND }}
+                    >
+                      <ShieldCheck className="w-4 h-4" />
+                      {loading ? 'Verifying…' : 'Verify & update'}
+                    </button>
+                    <button type="button" disabled={loading} onClick={handleSendPhoneOtp} className={btnGhost}>
+                      Resend OTP
+                    </button>
+                  </>
+                )}
+              </div>
+            </>
           )}
-
-          {otpSent && (
-            <div>
-              <label className="block text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1.5">Enter OTP</label>
-              <input
-                type="text"
-                inputMode="numeric"
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                className={inputCls}
-                placeholder="6-digit code"
-              />
-              {devOtp && (
-                <p className="mt-1.5 text-xs text-[#B45309]">Dev OTP: {devOtp}</p>
-              )}
-            </div>
-          )}
-
-          <div className="flex flex-col sm:flex-row gap-2 pt-1">
-            {!otpSent ? (
-              <button
-                type="button"
-                disabled={loading}
-                onClick={handleSendOtp}
-                className={`${btnPrimary} flex-1`}
-                style={{ background: BRAND }}
-              >
-                {loading ? 'Sending…' : channel === 'email' ? 'Send email OTP' : 'Send WhatsApp OTP'}
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={handleConfirm}
-                  className={`${btnPrimary} flex-1 inline-flex items-center justify-center gap-1.5`}
-                  style={{ background: BRAND }}
-                >
-                  <ShieldCheck className="w-4 h-4" />
-                  {loading ? 'Verifying…' : 'Verify & update'}
-                </button>
-                <button type="button" disabled={loading} onClick={handleSendOtp} className={btnGhost}>
-                  Resend OTP
-                </button>
-              </>
-            )}
-          </div>
         </div>
       </div>
     </div>
   );
 }
 
-/** OTP flow to verify the account's current email or phone (no contact change). */
+/** Verify current email (link) or phone (WhatsApp OTP). */
 function ContactVerifyModal({
   open,
   channel,
@@ -229,6 +257,7 @@ function ContactVerifyModal({
   onUpdated,
 }) {
   const [otpSent, setOtpSent] = useState(false);
+  const [emailLinkSent, setEmailLinkSent] = useState(false);
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [devOtp, setDevOtp] = useState('');
@@ -236,6 +265,7 @@ function ContactVerifyModal({
   useEffect(() => {
     if (!open) return;
     setOtpSent(false);
+    setEmailLinkSent(false);
     setCode('');
     setDevOtp('');
     setLoading(false);
@@ -246,52 +276,54 @@ function ContactVerifyModal({
   const isEmail = channel === 'email';
   const title = isEmail ? 'Verify email' : 'Verify phone number';
   const subtitle = isEmail
-    ? `We will send an OTP to ${currentEmail || 'your email'}.`
+    ? `We will send a verification link to ${currentEmail || 'your email'}.`
     : `We will send a WhatsApp OTP to ${currentPhoneDisplay || 'your phone'}.`;
 
-  const handleSendOtp = async () => {
+  const handleSendEmailLink = async () => {
     setLoading(true);
     try {
-      if (isEmail) {
-        const res = await requestEmailVerify();
-        setOtpSent(true);
-        toast.success(res?.message || 'OTP sent to your email');
-      } else {
-        const res = await requestPhoneVerify();
-        setOtpSent(true);
-        if (res?.devOtp) {
-          setDevOtp(res.devOtp);
-          toast(`Dev OTP (WhatsApp not enabled): ${res.devOtp}`, {
-            position: 'top-center',
-            icon: '📱',
-            duration: 12000,
-          });
-        } else {
-          toast.success(res?.message || 'OTP sent via WhatsApp');
-        }
-      }
+      const res = await requestEmailVerify();
+      setEmailLinkSent(true);
+      toast.success(res?.message || 'Verification link sent to your email');
+      onUpdated?.(res);
     } catch (err) {
-      toast.error(
-        channel === 'email'
-          ? (err?.response?.data?.message || err?.message || 'Could not send OTP')
-          : formatWhatsAppOtpError(err, 'Could not send WhatsApp OTP'),
-      );
+      toast.error(err?.response?.data?.message || err?.message || 'Could not send verification email');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleConfirm = async () => {
+  const handleSendPhoneOtp = async () => {
+    setLoading(true);
+    try {
+      const res = await requestPhoneVerify();
+      setOtpSent(true);
+      if (res?.devOtp) {
+        setDevOtp(res.devOtp);
+        toast(`Dev OTP (WhatsApp not enabled): ${res.devOtp}`, {
+          position: 'top-center',
+          icon: '📱',
+          duration: 12000,
+        });
+      } else {
+        toast.success(res?.message || 'OTP sent via WhatsApp');
+      }
+    } catch (err) {
+      toast.error(formatWhatsAppOtpError(err, 'Could not send WhatsApp OTP'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleConfirmPhone = async () => {
     setLoading(true);
     try {
       if (!code.trim()) {
         toast.error('Enter the OTP');
         return;
       }
-      const res = isEmail
-        ? await confirmEmailVerify(code.trim())
-        : await confirmPhoneVerify(code.trim());
-      toast.success(res?.message || (isEmail ? 'Email verified' : 'Phone verified'));
+      const res = await confirmPhoneVerify(code.trim());
+      toast.success(res?.message || 'Phone verified');
       onUpdated?.(res);
       onClose?.();
     } catch (err) {
@@ -319,54 +351,92 @@ function ContactVerifyModal({
             {isEmail ? (currentEmail || 'No email set') : (currentPhoneDisplay || 'No phone set')}
           </div>
 
-          {otpSent && (
-            <div>
-              <label className="block text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1.5">Enter OTP</label>
-              <input
-                type="text"
-                inputMode="numeric"
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                className={inputCls}
-                placeholder="6-digit code"
-                autoFocus
-              />
-              {devOtp && (
-                <p className="mt-1.5 text-xs text-[#B45309]">Dev OTP: {devOtp}</p>
-              )}
-            </div>
+          {isEmail ? (
+            <>
+              {emailLinkSent ? (
+                <div className="rounded-xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted px-3.5 py-3 text-sm text-[#7A5C20] dark:text-muted-foreground leading-relaxed">
+                  Open the
+                  {' '}
+                  <span className="font-semibold text-foreground">Verify your email</span>
+                  {' '}
+                  message in your inbox, then return here. Status updates after you open the link.
+                </div>
+              ) : null}
+              <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                {!emailLinkSent ? (
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleSendEmailLink}
+                    className={`${btnPrimary} flex-1 inline-flex items-center justify-center gap-1.5`}
+                    style={{ background: BRAND }}
+                  >
+                    <Mail className="w-4 h-4" />
+                    {loading ? 'Sending…' : 'Send verification link'}
+                  </button>
+                ) : (
+                  <>
+                    <button type="button" disabled={loading} onClick={handleSendEmailLink} className={btnGhost}>
+                      Resend link
+                    </button>
+                    <button type="button" onClick={onClose} className={`${btnPrimary} flex-1`} style={{ background: BRAND }}>
+                      Done
+                    </button>
+                  </>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              {otpSent ? (
+                <div>
+                  <label className="block text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1.5">Enter OTP</label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    className={inputCls}
+                    placeholder="6-digit code"
+                    autoFocus
+                  />
+                  {devOtp ? (
+                    <p className="mt-1.5 text-xs text-[#B45309]">Dev OTP: {devOtp}</p>
+                  ) : null}
+                </div>
+              ) : null}
+              <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                {!otpSent ? (
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleSendPhoneOtp}
+                    className={`${btnPrimary} flex-1 inline-flex items-center justify-center gap-1.5`}
+                    style={{ background: BRAND }}
+                  >
+                    <ShieldCheck className="w-4 h-4" />
+                    {loading ? 'Sending…' : 'Send WhatsApp OTP'}
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={handleConfirmPhone}
+                      className={`${btnPrimary} flex-1 inline-flex items-center justify-center gap-1.5`}
+                      style={{ background: BRAND }}
+                    >
+                      <ShieldCheck className="w-4 h-4" />
+                      {loading ? 'Verifying…' : 'Confirm verification'}
+                    </button>
+                    <button type="button" disabled={loading} onClick={handleSendPhoneOtp} className={btnGhost}>
+                      Resend OTP
+                    </button>
+                  </>
+                )}
+              </div>
+            </>
           )}
-
-          <div className="flex flex-col sm:flex-row gap-2 pt-1">
-            {!otpSent ? (
-              <button
-                type="button"
-                disabled={loading}
-                onClick={handleSendOtp}
-                className={`${btnPrimary} flex-1 inline-flex items-center justify-center gap-1.5`}
-                style={{ background: BRAND }}
-              >
-                <ShieldCheck className="w-4 h-4" />
-                {loading ? 'Sending…' : isEmail ? 'Send email OTP' : 'Send WhatsApp OTP'}
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={handleConfirm}
-                  className={`${btnPrimary} flex-1 inline-flex items-center justify-center gap-1.5`}
-                  style={{ background: BRAND }}
-                >
-                  <ShieldCheck className="w-4 h-4" />
-                  {loading ? 'Verifying…' : 'Confirm verification'}
-                </button>
-                <button type="button" disabled={loading} onClick={handleSendOtp} className={btnGhost}>
-                  Resend OTP
-                </button>
-              </>
-            )}
-          </div>
         </div>
       </div>
     </div>
@@ -374,8 +444,8 @@ function ContactVerifyModal({
 }
 
 /**
- * Shared contact card for Preview Profile / Edit Profile.
- * Email & phone can be verified in place, or changed via OTP re-verification.
+ * Shared contact card for Preview Profile / Edit Profile / Account settings.
+ * Email uses verify-link; phone uses WhatsApp OTP.
  */
 export function ContactUpdateCard({
   email,
@@ -412,7 +482,7 @@ export function ContactUpdateCard({
               Contact details
             </h3>
             <p className="text-xs sm:text-sm text-[#7A5C20] dark:text-muted-foreground mt-0.5">
-              Verify your current email or phone with OTP, or change them anytime
+              Verify email via inbox link, verify phone via WhatsApp OTP, or change them anytime
             </p>
           </div>
         </div>

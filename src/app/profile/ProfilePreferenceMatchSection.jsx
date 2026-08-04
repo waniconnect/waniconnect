@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, Minus, User, X } from 'lucide-react';
+import { OwnProfileFillCue } from './OwnProfileFillCue';
 import { sectionDomId } from './profileViewLayout';
 import { PROFILE_SECTION_TITLE_CLASS, PROFILE_SECTION_CARD_CLASS, PROFILE_SHEET_SECTION_CLASS } from './profileTypography';
 import { buildLifestyleFactRows } from './ProfileCandidateDetailsCard';
@@ -86,8 +87,15 @@ function PreferenceRow({ label, value, status, showStatus = true }) {
   );
 }
 
-function PreferenceList({ rows, emptyHint, showStatus = true }) {
+function PreferenceList({ rows, emptyHint, emptyAction = null, showStatus = true }) {
   if (!rows?.length) {
+    if (emptyAction) {
+      return (
+        <div className="py-2">
+          <OwnProfileFillCue hint={emptyHint || 'Not filled yet'} onEdit={emptyAction} />
+        </div>
+      );
+    }
     return <p className="text-sm text-muted-foreground py-3">{emptyHint}</p>;
   }
   return (
@@ -161,6 +169,8 @@ export function ProfilePreferenceMatchSection({
   profilePhotoUrl = null,
   viewerPhotoUrl = null,
   showLifestyleInterests = true,
+  onEditPartner = null,
+  onEditLifestyle = null,
   className = '',
   flush = false,
 }) {
@@ -232,9 +242,10 @@ export function ProfilePreferenceMatchSection({
       showStatus={showMatchColumn}
       emptyHint={
         isOwnProfile
-          ? 'Set Profile Fit criteria in Partner Preferences.'
+          ? 'Set what you’re looking for'
           : 'No partner preference criteria set yet.'
       }
+      emptyAction={isOwnProfile ? onEditPartner : null}
     />
   );
 
@@ -243,7 +254,8 @@ export function ProfilePreferenceMatchSection({
       <PreferenceList
         rows={expRows}
         showStatus={showMatchColumn}
-        emptyHint="No stated preferences yet."
+        emptyHint={isOwnProfile ? 'Add what you’re looking for' : 'No stated preferences yet.'}
+        emptyAction={isOwnProfile ? onEditPartner : null}
       />
       {expectationCompare?.notesTheirs ? (
         <p className="mt-2 text-xs text-muted-foreground whitespace-pre-wrap">
@@ -259,9 +271,10 @@ export function ProfilePreferenceMatchSection({
       showStatus={false}
       emptyHint={
         isOwnProfile
-          ? 'Add diet and lifestyle habits in Lifestyle & Interests.'
+          ? 'Add diet and lifestyle habits'
           : 'No lifestyle details shared yet.'
       }
+      emptyAction={isOwnProfile ? onEditLifestyle : null}
     />
   );
 
@@ -276,11 +289,13 @@ export function ProfilePreferenceMatchSection({
         </span>
       ))}
     </div>
+  ) : isOwnProfile && onEditLifestyle ? (
+    <div className="py-2">
+      <OwnProfileFillCue hint="Add a few hobbies" onEdit={onEditLifestyle} />
+    </div>
   ) : (
     <p className="py-4 text-sm text-muted-foreground">
-      {isOwnProfile
-        ? 'Add hobbies in Lifestyle & Interests.'
-        : 'No hobbies shared yet.'}
+      No hobbies shared yet.
     </p>
   );
 

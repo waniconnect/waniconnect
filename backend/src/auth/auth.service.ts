@@ -1777,18 +1777,29 @@ export class AuthService {
 
 	/**
 	 * Issues a new 7-day email verification link, invalidating any previous token.
+	 * @param toEmail Optional override destination (e.g. pending email change).
 	 */
-	async issueAndSendEmailVerification(userId: string): Promise<{
+	async issueAndSendEmailVerification(
+		userId: string,
+		options?: { toEmail?: string; forPendingChange?: boolean },
+	): Promise<{
 		success: true;
 		message: string;
 		sentAt: Date;
 		expiresAt: Date;
+		email: string;
 	}> {
 		const user = await this.prisma.user.findUnique({ where: { id: userId } });
-		if (!user || !user.email) {
+		if (!user) {
+			throw new BadRequestException('Account not found.');
+		}
+
+		const destination = this.normalizeEmail(options?.toEmail || user.email || '');
+		if (!destination) {
 			throw new BadRequestException('No email address on this account.');
 		}
-		if (user.emailVerified) {
+
+		if (!options?.forPendingChange && user.emailVerified && !user.pendingEmail) {
 			throw new BadRequestException('This email is already verified.');
 		}
 
@@ -1818,7 +1829,7 @@ export class AuthService {
 
 		const verifyUrl = `${this.frontendBaseUrl()}/verify-email?token=${encodeURIComponent(rawToken)}`;
 		await this.emailService.sendEmailVerificationLink({
-			to: user.email,
+			to: destination,
 			verifyUrl,
 			name: user.fullName || user.firstName,
 			expiresAt,
@@ -1826,18 +1837,27 @@ export class AuthService {
 
 		return {
 			success: true,
-			message: 'Verification email sent.',
+			message: 'Verification email sent. Open the link in your inbox to continue.',
 			sentAt,
 			expiresAt,
+			email: destination,
 		};
 	}
 
 	async resendEmailVerification(userId: string) {
-		return this.issueAndSendEmailVerification(userId);
+		const user = await this.prisma.user.findUnique({
+			where: { id: userId },
+			select: { pendingEmail: true },
+		});
+		return this.issueAndSendEmailVerification(userId, {
+			toEmail: user?.pendingEmail || undefined,
+			forPendingChange: Boolean(user?.pendingEmail),
+		});
 	}
 
 	/**
 	 * Confirms email ownership from a verification link token (works logged out).
+	 * If the account has a pendingEmail, the link confirms that address and applies the change.
 	 */
 	async verifyEmailByToken(token: string): Promise<{
 		success: boolean;
@@ -1866,7 +1886,12 @@ export class AuthService {
 			};
 		}
 
-		if (user.emailVerified) {
+		const pendingEmail = user.pendingEmail
+			? this.normalizeEmail(user.pendingEmail)
+			: null;
+		const applyingPendingChange = Boolean(pendingEmail);
+
+		if (user.emailVerified && !applyingPendingChange) {
 			await this.prisma.user.update({
 				where: { id: user.id },
 				data: {
@@ -1892,15 +1917,39 @@ export class AuthService {
 			};
 		}
 
+		if (applyingPendingChange && pendingEmail) {
+			const conflict = await this.prisma.user.findFirst({
+				where: { email: pendingEmail, NOT: { id: user.id } },
+				select: { id: true },
+			});
+			if (conflict) {
+				return {
+					success: false,
+					status: 'invalid',
+					message: 'That email is already in use by another account.',
+				};
+			}
+		}
+
 		const verifiedAt = new Date();
+		const nextEmail = applyingPendingChange ? pendingEmail! : user.email;
 		await this.prisma.$transaction(async (tx) => {
 			await tx.user.update({
 				where: { id: user.id },
 				data: {
+					...(applyingPendingChange
+						? {
+								email: nextEmail,
+								pendingEmail: null,
+							}
+						: {}),
 					emailVerified: true,
 					emailVerifiedAt: verifiedAt,
 					emailVerificationTokenHash: null,
 					emailVerificationExpiresAt: null,
+					...(user.phoneVerified
+						? { contactVerificationDeadline: null, verificationHeldAt: null }
+						: {}),
 				},
 			});
 			await tx.profile.updateMany({
@@ -1908,16 +1957,38 @@ export class AuthService {
 					OR: [
 						{ candidateUserId: user.id },
 						{ createdByUserId: user.id, candidateEmail: user.email },
+						...(applyingPendingChange && nextEmail
+							? [{ createdByUserId: user.id, candidateEmail: nextEmail }]
+							: []),
 					],
 				},
-				data: { candidateEmailVerified: true },
+				data: {
+					candidateEmailVerified: true,
+					...(applyingPendingChange && nextEmail
+						? { candidateEmail: nextEmail }
+						: {}),
+				},
 			});
+			if (user.phoneVerified) {
+				await tx.profile.updateMany({
+					where: {
+						OR: [
+							{ candidateUserId: user.id },
+							{ createdByUserId: user.id },
+						],
+						verificationStatus: 'ON_HOLD',
+					},
+					data: { verificationStatus: 'DOCUMENT_PENDING' },
+				});
+			}
 		});
 
 		return {
 			success: true,
 			status: 'verified',
-			message: 'Your email has been verified.',
+			message: applyingPendingChange
+				? 'Your email has been updated and verified.'
+				: 'Your email has been verified.',
 		};
 	}
 

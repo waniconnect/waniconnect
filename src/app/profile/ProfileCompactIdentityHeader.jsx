@@ -104,7 +104,7 @@ export function ProfileCompactIdentityHeader({
         ) : null}
       </div>
 
-      {trustMeta || showPresence ? (
+      {trustMeta || (showPresence && presenceText) ? (
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2 min-h-[36px]">
             {trustMeta ? (
@@ -128,7 +128,7 @@ export function ProfileCompactIdentityHeader({
                 ) : null}
               </span>
             ) : null}
-            {showPresence ? (
+            {showPresence && presenceText ? (
               <PresenceChip
                 className={
                   online

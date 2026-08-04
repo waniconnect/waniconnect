@@ -99,20 +99,8 @@ function AttentionCardSkeleton() {
   );
 }
 
-function ActivityRowSkeleton() {
-  return (
-    <div className="flex items-start gap-3 py-3">
-      <Bone className="w-9 h-9 rounded-full shrink-0" />
-      <div className="min-w-0 flex-1 space-y-1.5 pt-0.5">
-        <Bone className="h-4 w-[88%] max-w-[280px] rounded-md" />
-        <Bone className="h-3 w-16 rounded-md" />
-      </div>
-    </div>
-  );
-}
-
 /**
- * Overview tab — hero, attention cards, recent activity.
+ * Overview tab — hero and attention cards.
  */
 export function MatchesOverviewSkeleton() {
   return (
@@ -148,15 +136,6 @@ export function MatchesOverviewSkeleton() {
         <div className="space-y-2.5">
           <AttentionCardSkeleton />
           <AttentionCardSkeleton />
-        </div>
-      </section>
-
-      <section>
-        <SectionTitleSkeleton />
-        <div className={`rounded-2xl border ${shellBorder} ${surface} px-3.5 py-1 divide-y divide-[#F0E7DE] dark:divide-border`}>
-          <ActivityRowSkeleton />
-          <ActivityRowSkeleton />
-          <ActivityRowSkeleton />
         </div>
       </section>
     </div>

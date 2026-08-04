@@ -93,7 +93,8 @@ describe('profileViewModel Phase 1 helpers', () => {
 
     it('formats presence labels', () => {
       expect(formatPresenceLabel({ online: true })).toBe('Active now');
-      expect(formatLastSeenLabel(null)).toMatch(/Last seen/);
+      expect(formatLastSeenLabel(null)).toBe('');
+      expect(formatPresenceLabel({ online: false, lastSeenAt: null })).toBe('');
       expect(resolveOwnerShowOnlineStatus({
         candidateUser: { settings: { showOnlineStatus: true } },
       })).toBe(true);
@@ -107,6 +108,8 @@ describe('profileViewModel Phase 1 helpers', () => {
         buildCompactTrustMetaLine,
       } = require('./profileViewModel');
       expect(formatCompactPresenceLabel({ online: true })).toBe('Active');
+      expect(formatCompactPresenceLabel({})).toBe('');
+      expect(formatCompactPresenceLabel({ lastSeenAt: null })).toBe('');
       expect(formatCompactPresenceLabel({
         lastSeenAt: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
       })).toBe('10m ago');
@@ -198,7 +201,7 @@ describe('profileViewModel Phase 1 helpers', () => {
   });
 
   describe('verification', () => {
-    it('requires completion + phone + email OTP + Aadhaar approval', () => {
+    it('requires completion + phone + verified email + Aadhaar approval', () => {
       const pending = resolveProfileVerification({
         profileCompletionScore: 80,
         phoneVerified: true,

@@ -6,7 +6,7 @@ import {
   resolveBiodataField,
 } from './biodata-field-catalog';
 import { normalizeBiodataDraft } from './biodata-normalization';
-import { getGoogleCredentials } from './google-credentials';
+import { getGoogleCredentials, hasGoogleCredentials } from './google-credentials';
 import {
   GeminiBiodataDocument,
   documentToOcrText,
@@ -27,7 +27,8 @@ export class GeminiBiodataService {
   isConfigured(): boolean {
     return Boolean(
       process.env.GOOGLE_CLOUD_PROJECT?.trim()
-      && process.env.GOOGLE_VERTEX_LOCATION?.trim(),
+      && process.env.GOOGLE_VERTEX_LOCATION?.trim()
+      && hasGoogleCredentials(),
     );
   }
 

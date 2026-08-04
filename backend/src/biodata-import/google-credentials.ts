@@ -14,3 +14,12 @@ export function getGoogleCredentials(): Record<string, string> | undefined {
     throw new Error('GOOGLE_SERVICE_ACCOUNT_JSON_BASE64 is not valid service-account JSON');
   }
 }
+
+/** True when Vertex credentials are present and parseable (does not throw). */
+export function hasGoogleCredentials(): boolean {
+  try {
+    return Boolean(getGoogleCredentials());
+  } catch {
+    return false;
+  }
+}

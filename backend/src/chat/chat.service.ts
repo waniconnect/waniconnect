@@ -227,7 +227,10 @@ export class ChatService {
     });
 
     const visibleOnline = settings?.showOnlineStatus !== false && online;
-    const lastSeenAt = visibleOnline ? null : new Date().toISOString();
+    // When activity status is private, never broadcast online or last-seen timestamps.
+    const lastSeenAt = settings?.showOnlineStatus === false
+      ? null
+      : (visibleOnline ? null : new Date().toISOString());
     for (const peerUserId of peerUserIds) {
       server.to(`user:${peerUserId}`).emit('chat:presence', {
         userId,
@@ -360,6 +363,11 @@ export class ChatService {
             deliveredAt: true,
             readAt: true,
             attachments: { select: { id: true, mimeType: true } },
+            userStates: {
+              where: { userId },
+              select: { deletedForMeAt: true },
+              take: 1,
+            },
           },
         },
       },
@@ -417,10 +425,16 @@ export class ChatService {
       const otherOnline =
         otherUser.settings?.showOnlineStatus !== false &&
         this.onlineUsers.has(otherUser.id);
+      const lastMessageVisible =
+        conversation.lastMessage
+        && !conversation.lastMessage.userStates?.[0]?.deletedForMeAt
+          ? conversation.lastMessage
+          : null;
       const visibleReadAt =
-        conversation.lastMessage?.senderUserId === userId && !myReadReceiptsEnabled
+        lastMessageVisible?.senderUserId === userId
+        && (!myReadReceiptsEnabled || !otherReadReceiptsEnabled)
           ? null
-          : conversation.lastMessage?.readAt;
+          : lastMessageVisible?.readAt;
       const otherProfileId = otherUser.candidateProfile?.id || null;
       const outgoingInterest = Boolean(otherProfileId && outgoingInterestIds.has(otherProfileId));
       const incomingInterest = incomingInterestUserIds.has(otherUser.id);
@@ -453,13 +467,13 @@ export class ChatService {
           readReceiptsEnabled: otherReadReceiptsEnabled,
         },
         unreadCount: myState?.unreadCount || 0,
-        lastMessage: conversation.lastMessage
+        lastMessage: lastMessageVisible
           ? {
-              id: conversation.lastMessage.id,
-              senderUserId: conversation.lastMessage.senderUserId,
-              preview: this.toMemberPreviewText(conversation.lastMessage),
-              sentAt: conversation.lastMessage.sentAt,
-              deliveredAt: conversation.lastMessage.deliveredAt,
+              id: lastMessageVisible.id,
+              senderUserId: lastMessageVisible.senderUserId,
+              preview: this.toMemberPreviewText(lastMessageVisible),
+              sentAt: lastMessageVisible.sentAt,
+              deliveredAt: lastMessageVisible.deliveredAt,
               readAt: visibleReadAt,
             }
           : null,
@@ -476,11 +490,21 @@ export class ChatService {
     const conversation = await this.assertConversationMember(userId, conversationId);
     await this.touchUserLastSeen(userId);
 
-    const mySettings = await this.prisma.userSettings.findUnique({
-      where: { userId },
-      select: { readReceipts: true },
-    });
+    const otherUserId =
+      conversation.participantAUserId === userId
+        ? conversation.participantBUserId
+        : conversation.participantAUserId;
+
+    const [mySettings, peerAllowsReadReceipts] = await Promise.all([
+      this.prisma.userSettings.findUnique({
+        where: { userId },
+        select: { readReceipts: true },
+      }),
+      this.userAllowsReadReceipts(otherUserId),
+    ]);
     const myReadReceiptsEnabled = mySettings?.readReceipts !== false;
+    // WhatsApp-style reciprocity: blue ticks only when BOTH sides have receipts on.
+    const canSeeOwnMessageReadAt = myReadReceiptsEnabled && peerAllowsReadReceipts;
 
     const messages = await this.prisma.chatMessage.findMany({
       where: {
@@ -507,11 +531,11 @@ export class ChatService {
     return {
       items: messages.map((message) =>
         this.toPublicMessagePayload(message, userId, {
-          // WhatsApp-style: turning receipts off also hides others' blue ticks from you.
-          includeReadAt: message.senderUserId !== userId || myReadReceiptsEnabled,
+          includeReadAt: message.senderUserId !== userId || canSeeOwnMessageReadAt,
         }),
       ),
       myReadReceiptsEnabled,
+      peerReadReceiptsEnabled: peerAllowsReadReceipts,
     };
   }
 
@@ -698,6 +722,52 @@ export class ChatService {
       await this.setActiveConversation(userId, null);
     }
     return { success: true, hidden };
+  }
+
+  /**
+   * Delete chat for the current user only: hide the conversation and mark all
+   * existing messages as deleted-for-me so they do not reappear if the chat is
+   * opened again from a profile.
+   */
+  async deleteConversationForMe(userId: string, conversationId: string) {
+    await this.assertConversationMember(userId, conversationId);
+    const now = new Date();
+
+    const messages = await this.prisma.chatMessage.findMany({
+      where: { conversationId },
+      select: { id: true },
+    });
+    const messageIds = messages.map((item) => item.id);
+
+    if (messageIds.length > 0) {
+      await this.prisma.chatMessageUserState.createMany({
+        data: messageIds.map((messageId) => ({
+          messageId,
+          userId,
+          deletedForMeAt: now,
+        })),
+        skipDuplicates: true,
+      });
+      await this.prisma.chatMessageUserState.updateMany({
+        where: {
+          userId,
+          messageId: { in: messageIds },
+        },
+        data: { deletedForMeAt: now },
+      });
+    }
+
+    await this.prisma.chatParticipantState.updateMany({
+      where: { conversationId, userId },
+      data: {
+        hiddenAt: now,
+        unreadCount: 0,
+        lastReadMessageId: null,
+      },
+    });
+    await this.setActiveConversation(userId, null);
+
+    return { success: true, deleted: true };
   }
 
   async sendMessageToProfile(
@@ -1644,7 +1714,7 @@ export class ChatService {
   ) {
     const normalized = content.toLowerCase();
     const suspiciousPatterns = [
-      /https?:\/\//i,
+      // Allow regular URLs in chat messages; only keep contact-sharing keywords risky.
       /wa\.me/i,
       /whatsapp/i,
       /telegram/i,

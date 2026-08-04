@@ -5,15 +5,29 @@ $ErrorActionPreference = "Stop"
 
 # ─── Detect LAN IP ──────────────────────────────────────────────────────────────
 
-$lanIp = (Get-NetIPAddress -AddressFamily IPv4 |
-  Where-Object { $_.InterfaceAlias -notmatch 'Loopback' -and $_.IPAddress -ne '127.0.0.1' -and $_.PrefixOrigin -eq 'Dhcp' } |
-  Select-Object -First 1).IPAddress
+# Prefer real Wi-Fi/Ethernet DHCP. Skip Mobile Hotspot / ICS (often 192.168.137.1
+# on "Local Area Connection*") — that IP is unreachable from phones on home Wi-Fi.
+function Get-PreferredLanIp {
+  $candidates = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+    Where-Object {
+      $_.IPAddress -ne '127.0.0.1' -and
+      $_.IPAddress -notmatch '^169\.254\.' -and
+      $_.IPAddress -notmatch '^192\.168\.137\.' -and
+      $_.InterfaceAlias -notmatch 'Loopback|Local Area Connection\*'
+    }
 
-if (-not $lanIp) {
-  $lanIp = (Get-NetIPAddress -AddressFamily IPv4 |
-    Where-Object { $_.InterfaceAlias -notmatch 'Loopback' -and $_.IPAddress -ne '127.0.0.1' } |
-    Select-Object -First 1).IPAddress
+  $dhcp = $candidates | Where-Object {
+    $_.PrefixOrigin -eq 'Dhcp' -and $_.InterfaceAlias -match 'Wi-?Fi|Wireless|Ethernet'
+  } | Select-Object -First 1
+  if ($dhcp) { return $dhcp.IPAddress }
+
+  $anyDhcp = $candidates | Where-Object { $_.PrefixOrigin -eq 'Dhcp' } | Select-Object -First 1
+  if ($anyDhcp) { return $anyDhcp.IPAddress }
+
+  return ($candidates | Select-Object -First 1).IPAddress
 }
+
+$lanIp = Get-PreferredLanIp
 
 if (-not $lanIp) { $lanIp = "localhost" }
 

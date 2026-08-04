@@ -10,14 +10,13 @@ import { normalizePhotoVisibility } from '../common/photo-visibility.util';
 import * as bcrypt from 'bcryptjs';
 import { randomInt } from 'crypto';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
+import { AuthService } from '../auth/auth.service';
 import { hashOtpCode, otpCodesMatch, OTP_MAX_ATTEMPTS } from '../auth/otp-security';
-import { EmailService } from '../email/email.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { WhatsAppService } from '../whatsapp/whatsapp.service';
 import { ChangeSettingsPasswordDto } from './dto/change-settings-password.dto';
 import {
   ConfirmContactVerifyDto,
-  ConfirmEmailChangeDto,
   ConfirmPhoneChangeDto,
   RequestEmailChangeDto,
   RequestPhoneChangeDto,
@@ -30,7 +29,7 @@ import { DeleteAccountDto } from './dto/delete-account.dto';
 export class SettingsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly emailService: EmailService,
+    private readonly authService: AuthService,
     private readonly whatsAppService: WhatsAppService,
   ) {}
 
@@ -213,93 +212,21 @@ export class SettingsService {
       throw new BadRequestException('Email already in use');
     }
 
-    await this.assertOtpSendRateLimit({ email });
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { pendingEmail: email },
+    });
 
-    const code = this.generateOtpCode();
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-
-    await this.prisma.$transaction([
-      this.prisma.user.update({
-        where: { id: user.id },
-        data: { pendingEmail: email },
-      }),
-      this.prisma.otpCode.create({
-        data: {
-          userId: user.id,
-          email,
-          purpose: OtpPurpose.EMAIL_VERIFY,
-          code: hashOtpCode(code),
-          expiresAt,
-        },
-      }),
-    ]);
-
-    await this.emailService.sendOtpEmail(email, code);
+    const sent = await this.authService.issueAndSendEmailVerification(user.id, {
+      toEmail: email,
+      forPendingChange: true,
+    });
 
     return {
       success: true,
-      message: 'OTP sent to the new email address',
+      message: `We sent a verification link to ${email}. Open it to finish updating your email.`,
       pendingEmail: email,
-    };
-  }
-
-  async confirmEmailChange(actor: AuthenticatedUser, dto: ConfirmEmailChangeDto) {
-    const { user, profile } = await this.getContext(actor);
-    const email = dto.email.trim().toLowerCase();
-
-    if (!user.pendingEmail || user.pendingEmail.toLowerCase() !== email) {
-      throw new BadRequestException('No pending email change for this address. Request a new OTP.');
-    }
-
-    const otp = await this.consumeHashedOtp({
-      userId: user.id,
-      email,
-      purpose: OtpPurpose.EMAIL_VERIFY,
-      code: dto.code.trim(),
-    });
-
-    const conflict = await this.prisma.user.findFirst({
-      where: { email, NOT: { id: user.id } },
-      select: { id: true },
-    });
-    if (conflict) {
-      throw new BadRequestException('Email already in use');
-    }
-
-    const updatedUser = await this.prisma.$transaction(async (tx) => {
-      const next = await tx.user.update({
-        where: { id: user.id },
-        data: {
-          email,
-          emailVerified: true,
-          pendingEmail: null,
-          ...(user.phoneVerified
-            ? { contactVerificationDeadline: null, verificationHeldAt: null }
-            : {}),
-        },
-      });
-
-      if (profile) {
-        await tx.profile.update({
-          where: { id: profile.id },
-          data: {
-            candidateEmail: email,
-            candidateEmailVerified: true,
-            ...(user.phoneVerified && profile.verificationStatus === 'ON_HOLD'
-              ? { verificationStatus: 'DOCUMENT_PENDING' }
-              : {}),
-          },
-        });
-      }
-
-      return next;
-    });
-
-    return {
-      success: true,
-      message: 'Email updated and verified',
-      user: this.safeUser(updatedUser),
-      profileId: profile?.id || null,
+      expiresAt: sent.expiresAt,
     };
   }
 
@@ -468,89 +395,28 @@ export class SettingsService {
     };
   }
 
-  /** Send OTP to the account's current email so it can be marked verified. */
+  /** Send a verify-email link to the account's current email (or pending change). */
   async requestEmailVerify(actor: AuthenticatedUser) {
     const { user } = await this.getContext(actor);
-    const email = (user.email || '').trim().toLowerCase();
+    const email = (user.pendingEmail || user.email || '').trim().toLowerCase();
 
     if (!email) {
       throw new BadRequestException('No email on your account. Add one via Change email first.');
     }
-    if (user.emailVerified) {
+    if (user.emailVerified && !user.pendingEmail) {
       throw new BadRequestException('Email is already verified');
     }
 
-    await this.assertOtpSendRateLimit({ email });
-
-    const code = this.generateOtpCode();
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-
-    await this.prisma.otpCode.create({
-      data: {
-        userId: user.id,
-        email,
-        purpose: OtpPurpose.EMAIL_VERIFY,
-        code: hashOtpCode(code),
-        expiresAt,
-      },
-    });
-
-    await this.emailService.sendOtpEmail(email, code);
-
-    return {
-      success: true,
-      message: 'OTP sent to your email',
-      email,
-    };
-  }
-
-  async confirmEmailVerify(actor: AuthenticatedUser, dto: ConfirmContactVerifyDto) {
-    const { user, profile } = await this.getContext(actor);
-    const email = (user.email || '').trim().toLowerCase();
-
-    if (!email) {
-      throw new BadRequestException('No email on your account');
-    }
-    if (user.emailVerified) {
-      throw new BadRequestException('Email is already verified');
-    }
-
-    await this.consumeHashedOtp({
-      userId: user.id,
-      email,
-      purpose: OtpPurpose.EMAIL_VERIFY,
-      code: dto.code.trim(),
-    });
-
-    const updatedUser = await this.prisma.$transaction(async (tx) => {
-      const next = await tx.user.update({
-        where: { id: user.id },
-        data: {
-          emailVerified: true,
-          ...(user.phoneVerified
-            ? { contactVerificationDeadline: null, verificationHeldAt: null }
-            : {}),
-        },
-      });
-      if (profile) {
-        await tx.profile.update({
-          where: { id: profile.id },
-          data: {
-            candidateEmailVerified: true,
-            ...(user.phoneVerified && profile.verificationStatus === 'ON_HOLD'
-              ? { verificationStatus: 'DOCUMENT_PENDING' }
-              : {}),
-          },
-        });
-      }
-      return next;
+    const sent = await this.authService.issueAndSendEmailVerification(user.id, {
+      toEmail: email,
+      forPendingChange: Boolean(user.pendingEmail),
     });
 
     return {
       success: true,
-      message: 'Email verified',
-      user: this.safeUser(updatedUser),
-      profileId: profile?.id || null,
+      message: `Verification link sent to ${email}. Open it from your inbox to verify.`,
+      email,
+      expiresAt: sent.expiresAt,
     };
   }
 

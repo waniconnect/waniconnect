@@ -135,22 +135,28 @@ function createdBoost(createdAt) {
 
 /** Personalized recommendation score (higher = earlier in For You). */
 export function scoreForYou(match, { online = null } = {}) {
+  const allowPresence = Boolean(match?.showLastSeen);
   let score = 0;
   if (match.verified) score += 45;
-  if (online === true) score += 28;
+  if (allowPresence && online === true) score += 28;
   if (match.interestReceived && !match.interestSent) score += 90;
   if (!match.interestSent) score += 18;
   if (match.shortlisted) score += 8;
-  score += lastSeenBoost(match.lastSeenAt, [[1, 22], [7, 12], [21, 5]]);
+  if (allowPresence) {
+    score += lastSeenBoost(match.lastSeenAt, [[1, 22], [7, 12], [21, 5]]);
+  }
   return score;
 }
 
 /** Exploratory browse score (higher = earlier in Discover). */
 export function scoreDiscover(match, { online = null } = {}) {
+  const allowPresence = Boolean(match?.showLastSeen);
   let score = 0;
   score += createdBoost(match.createdAt);
-  score += lastSeenBoost(match.lastSeenAt, [[1, 55], [3, 35], [14, 15]]);
-  if (online === true) score += 42;
+  if (allowPresence) {
+    score += lastSeenBoost(match.lastSeenAt, [[1, 55], [3, 35], [14, 15]]);
+  }
+  if (allowPresence && online === true) score += 42;
   if (match.verified) score += 28;
   if (!match.interestSent) score += 22;
   return score;
@@ -168,8 +174,8 @@ export function rankDiscoverFeed(feed, matches, getOnlineStatus) {
   list.sort((a, b) => {
     const aUser = a?.candidateUserId || a?.createdByUserId || a?.userId || null;
     const bUser = b?.candidateUserId || b?.createdByUserId || b?.userId || null;
-    const aOnline = aUser && getOnlineStatus ? getOnlineStatus(aUser) : null;
-    const bOnline = bUser && getOnlineStatus ? getOnlineStatus(bUser) : null;
+    const aOnline = a?.showLastSeen && aUser && getOnlineStatus ? getOnlineStatus(aUser) : null;
+    const bOnline = b?.showLastSeen && bUser && getOnlineStatus ? getOnlineStatus(bUser) : null;
     const diff = scorer(b, { online: bOnline }) - scorer(a, { online: aOnline });
     if (diff !== 0) return diff;
     return String(a?.name || '').localeCompare(String(b?.name || ''));

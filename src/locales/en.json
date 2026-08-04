@@ -261,7 +261,7 @@
     "interestRequestRemoved": "Interest request removed.",
     "interestRequestAccepted": "Interest accepted. You can message each other now.",
     "ownPreview": "This is your profile preview",
-    "ownPreviewHint": "This is how others see your biodata. Use Edit Profile to make changes.",
+    "ownPreviewHint": "This is how others see your biodata. Soft Edit hints mark anything still empty — tap one to fill that section.",
     "actionFailed": "Something went wrong. Please try again.",
     "retry": "Retry",
     "notFound": "Profile not found",

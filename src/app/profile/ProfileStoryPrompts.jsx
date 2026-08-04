@@ -5,6 +5,7 @@
 
 import { useState } from 'react';
 import { ProfilePreferenceMatchTeaser } from './ProfilePreferenceMatchSection';
+import { OwnProfileFillCue } from './OwnProfileFillCue';
 import { sectionDomId } from './profileViewLayout';
 import { PROFILE_SECTION_TITLE_CLASS, PROFILE_SECTION_CARD_CLASS, PROFILE_SHEET_SECTION_CLASS } from './profileTypography';
 
@@ -54,11 +55,15 @@ function PromptCard({
  * @param {{
  *   aboutText?: string | null,
  *   emptyBio?: string,
+ *   isOwnProfile?: boolean,
+ *   onEditAbout?: () => void,
  * }} props
  */
 export function ProfileAboutStoryPrompt({
   aboutText,
   emptyBio = 'No introduction has been added yet.',
+  isOwnProfile = false,
+  onEditAbout = null,
   id,
   flush = false,
 }) {
@@ -76,7 +81,7 @@ export function ProfileAboutStoryPrompt({
       flush={flush}
       data-story-prompt="about"
       eyebrow="About Me"
-      lead={hasBio ? null : 'About me'}
+      lead={null}
     >
       {hasBio ? (
         <>
@@ -107,6 +112,11 @@ export function ProfileAboutStoryPrompt({
             </button>
           ) : null}
         </>
+      ) : isOwnProfile && onEditAbout ? (
+        <OwnProfileFillCue
+          hint="A short intro helps others know you"
+          onEdit={onEditAbout}
+        />
       ) : (
         <p className="text-base font-medium text-muted-foreground">{emptyBio}</p>
       )}
@@ -167,6 +177,8 @@ export function ProfileLookingForStoryPrompt({
 export function ProfileStoryPromptStack({
   aboutText,
   emptyBio,
+  isOwnProfile = false,
+  onEditAbout = null,
   flush = false,
 }) {
   return (
@@ -178,6 +190,8 @@ export function ProfileStoryPromptStack({
         id={sectionDomId('about')}
         aboutText={aboutText}
         emptyBio={emptyBio}
+        isOwnProfile={isOwnProfile}
+        onEditAbout={onEditAbout}
         flush={flush}
       />
     </div>

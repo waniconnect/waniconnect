@@ -1,9 +1,92 @@
+import { memo } from 'react';
 import { Check, CheckCheck } from 'lucide-react';
 
-export function MessageBubble({
+const URL_PATTERN = /((?:https?:\/\/|www\.)[^\s<>"']+)/gi;
+
+export function normalizeLinkForOpen(rawLink) {
+  const text = String(rawLink || '').trim();
+  if (!text) return null;
+  if (/^https?:\/\//i.test(text)) return text;
+  if (/^www\./i.test(text)) return `https://${text}`;
+  return null;
+}
+
+function renderMessageContentWithLinks(content, linkClassName, onLinkClick) {
+  const raw = String(content || '');
+  if (!raw.trim()) return null;
+
+  const lines = raw.split('\n');
+  return lines.map((line, lineIndex) => {
+    const segments = line.split(URL_PATTERN);
+    return (
+      <span key={`line-${lineIndex}`}>
+        {segments.map((segment, segmentIndex) => {
+          if (!segment) return null;
+          const isUrl = /^(?:https?:\/\/|www\.)[^\s<>"']+$/i.test(segment);
+          if (!isUrl) {
+            return <span key={`text-${lineIndex}-${segmentIndex}`}>{segment}</span>;
+          }
+          const href = normalizeLinkForOpen(segment);
+          if (!href) {
+            return <span key={`text-${lineIndex}-${segmentIndex}`}>{segment}</span>;
+          }
+          return (
+            <a
+              key={`link-${lineIndex}-${segmentIndex}`}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-chat-link="true"
+              className={`underline break-all ${linkClassName}`}
+              onPointerDown={(event) => {
+                event.stopPropagation();
+              }}
+              onPointerUp={(event) => {
+                event.stopPropagation();
+              }}
+              onMouseDown={(event) => {
+                event.stopPropagation();
+              }}
+              onMouseUp={(event) => {
+                event.stopPropagation();
+              }}
+              onTouchStart={(event) => {
+                event.stopPropagation();
+              }}
+              onTouchEnd={(event) => {
+                event.stopPropagation();
+              }}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+              }}
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                onLinkClick?.(href, segment);
+              }}
+            >
+              {segment}
+            </a>
+          );
+        })}
+        {lineIndex < lines.length - 1 ? <br /> : null}
+      </span>
+    );
+  });
+}
+
+function normalizeReplyPreviewText(raw) {
+  return String(raw || '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function MessageBubbleComponent({
   item,
   mine,
   myReadReceiptsEnabled = true,
+  peerReadReceiptsEnabled = true,
   formatTime,
   textHeading,
   textBrand,
@@ -15,35 +98,79 @@ export function MessageBubble({
   onPointerUp,
   onPointerCancel,
   onToggleReaction,
+  onJumpToReply,
+  onLinkClick,
 }) {
   const reactions = Array.isArray(item.reactions) ? item.reactions : [];
   const myReaction = reactions.find((reaction) => reaction.reactedByMe);
-  const showBlueTicks = Boolean(myReadReceiptsEnabled && item.readAt);
+  const showBlueTicks = Boolean(
+    myReadReceiptsEnabled
+    && peerReadReceiptsEnabled
+    && item.readAt,
+  );
+  const linkClassName = 'text-blue-600 dark:text-blue-400';
+  const replyPreview = normalizeReplyPreviewText(
+    item.replyTo?.content || item.replyTo?.previewText || '',
+  ) || 'Attachment';
 
   return (
-    <div className={`max-w-[82%] sm:max-w-[62%] ${mine ? 'items-end' : 'items-start'} flex flex-col ${reactions.length ? 'pb-7' : ''}`}>
-      <div className="relative">
+    <div className={`min-w-0 max-w-[82%] sm:max-w-[62%] w-fit ${mine ? 'items-end ml-auto' : 'items-start mr-auto'} flex flex-col ${reactions.length ? 'pb-7' : ''}`}>
+      <div className="relative w-full min-w-0 max-w-full overflow-hidden">
         <div
-          className={`relative min-w-[86px] px-3.5 sm:px-4 pt-2.5 pb-2.5 rounded-[22px] text-sm leading-relaxed touch-manipulation ${
+          className={`relative w-full min-w-[86px] max-w-full overflow-hidden px-3.5 sm:px-4 pt-2.5 pb-2.5 rounded-[22px] text-sm leading-relaxed touch-manipulation ${
             mine
               ? 'text-white rounded-br-md'
               : `bg-white dark:bg-card ${textHeading} rounded-bl-md border border-[#EEE2D7] dark:border-elevated`
           }`}
           style={mine ? { ...protectedBubbleStyle, background: primaryGradient } : protectedBubbleStyle}
-          onPointerDown={(event) => onPointerDown(item, event)}
+          onPointerDown={(event) => {
+            if (event.target?.closest?.('[data-chat-link="true"], [data-chat-reply-quote="true"]')) return;
+            onPointerDown(item, event);
+          }}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerCancel}
           onContextMenu={(event) => {
+            if (event.target?.closest?.('[data-chat-link="true"], [data-chat-reply-quote="true"]')) return;
             event.preventDefault();
             onPointerDown(item, event, { immediate: true });
           }}
         >
           {item.replyTo ? (
-            <div className={`mb-2 rounded-2xl px-3 py-2 text-xs ${mine ? 'bg-white/15 text-white/85' : 'bg-[#F8F1E8] dark:bg-muted text-[#6B7280] dark:text-muted-foreground'}`}>
-              <p className="font-semibold mb-0.5">Reply</p>
-              <p className="truncate">{item.replyTo.content || item.replyTo.previewText || 'Attachment'}</p>
-            </div>
+            <button
+              type="button"
+              data-chat-reply-quote="true"
+              onClick={(event) => {
+                event.stopPropagation();
+                const targetId = item.replyTo?.id || item.replyToMessageId;
+                if (targetId) onJumpToReply?.(targetId);
+              }}
+              onPointerDown={(event) => {
+                event.stopPropagation();
+              }}
+              className={`mb-2 w-full min-w-0 max-w-full overflow-hidden rounded-xl px-2.5 py-1.5 border-l-[3px] text-left ${
+                mine
+                  ? 'bg-white/15 text-white/90 border-l-[#E8D5A3]'
+                  : 'bg-[#F8F1E8] dark:bg-muted text-[#6B7280] dark:text-muted-foreground border-l-[#6B1428] dark:border-l-[#C4A052]'
+              }`}
+            >
+              <p className={`text-[11px] font-semibold mb-0.5 ${mine ? 'text-[#E8D5A3]' : textBrand}`}>
+                Reply
+              </p>
+              <p
+                className="text-[12px] leading-snug break-words"
+                style={{
+                  display: '-webkit-box',
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: 'vertical',
+                  overflow: 'hidden',
+                  overflowWrap: 'anywhere',
+                  wordBreak: 'break-word',
+                }}
+              >
+                {replyPreview}
+              </p>
+            </button>
           ) : null}
 
           {item.deletedAt ? (
@@ -51,7 +178,12 @@ export function MessageBubble({
               This message was deleted
             </p>
           ) : item.content ? (
-            <p className="whitespace-pre-wrap">{item.content}</p>
+            <p
+              className="whitespace-pre-wrap break-words"
+              style={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}
+            >
+              {renderMessageContentWithLinks(item.content, linkClassName, onLinkClick)}
+            </p>
           ) : item.attachments?.length ? null : (
             <p className={`${mine ? 'text-white/70' : 'text-[#9CA3AF] dark:text-muted-foreground'} italic`}>
               Message unavailable
@@ -59,7 +191,7 @@ export function MessageBubble({
           )}
 
           {item.attachments?.length > 0 && !item.deletedAt ? (
-            <div className="mt-2 space-y-1">
+            <div className="mt-2 space-y-1 min-w-0">
               {item.attachments.map((attachment) => (
                 <button
                   key={attachment.id}
@@ -68,7 +200,7 @@ export function MessageBubble({
                     event.stopPropagation();
                     onOpenAttachment?.(attachment);
                   }}
-                  className={`block w-full text-left text-xs underline ${mine ? 'text-[#E8D5A3]' : textBrand}`}
+                  className={`block w-full max-w-full text-left text-xs underline truncate ${mine ? 'text-[#E8D5A3]' : textBrand}`}
                 >
                   {attachment.fileName}
                 </button>
@@ -108,3 +240,20 @@ export function MessageBubble({
     </div>
   );
 }
+
+function areMessageBubblePropsEqual(prev, next) {
+  return (
+    prev.item === next.item
+    && prev.mine === next.mine
+    && prev.myReadReceiptsEnabled === next.myReadReceiptsEnabled
+    && prev.peerReadReceiptsEnabled === next.peerReadReceiptsEnabled
+    && prev.formatTime === next.formatTime
+    && prev.textHeading === next.textHeading
+    && prev.textBrand === next.textBrand
+    && prev.protectedBubbleStyle === next.protectedBubbleStyle
+    && prev.primaryGradient === next.primaryGradient
+    && prev.onLinkClick === next.onLinkClick
+  );
+}
+
+export const MessageBubble = memo(MessageBubbleComponent, areMessageBubblePropsEqual);

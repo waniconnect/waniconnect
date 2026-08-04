@@ -1,16 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import {
-  BadgeCheck,
   BookmarkPlus,
-  Check,
   ChevronRight,
   Eye,
   EyeOff,
   Heart,
   HeartHandshake,
   LayoutGrid,
-  MessageCircle,
   MoreVertical,
   Send,
   ShieldAlert,
@@ -61,14 +58,15 @@ const innerWell = 'bg-[#FDF8F3] dark:bg-muted';
 
 const MATCH_TABS = [
   { id: 'overview', label: 'Overview', Icon: LayoutGrid, ariaLabel: 'Overview' },
-  { id: 'shortlisted', label: 'Shortlist', Icon: BookmarkPlus, ariaLabel: 'Shortlist', countKey: 'shortlisted' },
-  { id: 'pending', label: 'Pending', Icon: HeartHandshake, ariaLabel: 'Pending', countKey: 'pending' },
-  { id: 'sent', label: 'Sent', Icon: Send, ariaLabel: 'Sent', countKey: 'sent' },
-  { id: 'matches', label: 'Matches', Icon: Users, ariaLabel: 'My Matches', countKey: 'matches' },
-  { id: 'viewed', label: 'Viewed', Icon: Eye, ariaLabel: 'Viewed', countKey: 'viewed' },
+  { id: 'shortlisted', label: 'Shortlist', Icon: BookmarkPlus, ariaLabel: 'Shortlist', activityKey: 'shortlisted' },
+  { id: 'pending', label: 'Pending', Icon: HeartHandshake, ariaLabel: 'Pending', activityKey: 'pending' },
+  { id: 'sent', label: 'Sent', Icon: Send, ariaLabel: 'Sent', activityKey: 'sent' },
+  { id: 'matches', label: 'Matches', Icon: Users, ariaLabel: 'My Matches', activityKey: 'matches' },
+  { id: 'viewed', label: 'Viewed', Icon: Eye, ariaLabel: 'Viewed', activityKey: 'viewed' },
 ];
 
 const MATCH_TAB_IDS = new Set(MATCH_TABS.map((item) => item.id));
+const MATCH_SECTION_SEEN_KEY = 'waniconnect.matches.sectionSeen.v1';
 
 function matchesSectionFromSearch(search = '') {
   const section = new URLSearchParams(search).get('section');
@@ -78,6 +76,42 @@ function matchesSectionFromSearch(search = '') {
 function matchesPathForSection(section = 'overview') {
   if (!section || section === 'overview') return '/matches';
   return `/matches?section=${encodeURIComponent(section)}`;
+}
+
+function readSectionSeenMap() {
+  try {
+    const raw = localStorage.getItem(MATCH_SECTION_SEEN_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeSectionSeenFingerprint(sectionId, fingerprint) {
+  if (!sectionId) return;
+  const next = { ...readSectionSeenMap(), [sectionId]: fingerprint || '' };
+  try {
+    localStorage.setItem(MATCH_SECTION_SEEN_KEY, JSON.stringify(next));
+  } catch {
+    // ignore quota / private mode
+  }
+}
+
+/** Stable signature of section contents — changes when something new appears. */
+function fingerprintSectionItems(items, timeKeys = []) {
+  if (!Array.isArray(items) || items.length === 0) return '';
+  return items
+    .map((item) => {
+      const id = item?.profileId || item?.id || '';
+      if (!id) return '';
+      const time = timeKeys.map((key) => item?.[key]).find(Boolean) || '';
+      return `${id}:${time}`;
+    })
+    .filter(Boolean)
+    .sort()
+    .join('|');
 }
 
 /** Teams-style chip: icon above label, equal-width row — shared height with Home mode chips. */
@@ -108,35 +142,6 @@ function formatRelativeTime(value) {
   const days = Math.floor(hours / 24);
   if (days < 7) return `${days}d ago`;
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-}
-
-function activityIconMeta(kind) {
-  switch (kind) {
-    case 'viewed':
-      return { Icon: Eye, tone: 'bg-[#EDE9FE] text-[#6D28D9] dark:bg-elevated dark:text-[#C4B5FD]' };
-    case 'interest':
-      return { Icon: Heart, tone: 'bg-[#FCE7F3] text-[#BE185D] dark:bg-[#3a1f2e] dark:text-[#F9A8D4]' };
-    case 'accepted':
-      return { Icon: MessageCircle, tone: 'bg-[#DCFCE7] text-[#15803D] dark:bg-[#1e2f28] dark:text-[#86EFAC]' };
-    case 'shortlisted':
-      return { Icon: BookmarkPlus, tone: 'bg-[#FEF3C7] text-[#B45309] dark:bg-[#3a2f1a] dark:text-[#FCD34D]' };
-    case 'verified':
-      return { Icon: BadgeCheck, tone: 'bg-[#DCFCE7] text-[#15803D] dark:bg-[#1e2f28] dark:text-[#86EFAC]' };
-    case 'updated':
-      return { Icon: Check, tone: 'bg-[#E0F2FE] text-[#0369A1] dark:bg-[#1a2a38] dark:text-[#7DD3FC]' };
-    default:
-      return { Icon: Sparkles, tone: 'bg-[#FDF8F3] text-[#6B1428] dark:bg-muted dark:text-[#E8D5A3]' };
-  }
-}
-
-function inferActivityKind(text = '') {
-  const value = String(text).toLowerCase();
-  if (value.includes('viewed')) return 'viewed';
-  if (value.includes('shortlist')) return 'shortlisted';
-  if (value.includes('interest') || value.includes('invite')) return 'interest';
-  if (value.includes('verified')) return 'verified';
-  if (value.includes('updated') || value.includes('liked')) return 'updated';
-  return 'default';
 }
 
 function EmptyState({ title, body, compact = false }) {
@@ -180,6 +185,7 @@ export function MatchesPage() {
   const [busyId, setBusyId] = useState('');
   const [interestOverrides, setInterestOverrides] = useState({});
   const [shortlistOverrides, setShortlistOverrides] = useState({});
+  const [sectionSeenMap, setSectionSeenMap] = useState(() => readSectionSeenMap());
   const { interestArm, clearInterestArm, armAction } = useMatchInterestArm();
   const { getOnlineStatus } = usePresence();
 
@@ -188,6 +194,14 @@ export function MatchesPage() {
     const fromUrl = matchesSectionFromSearch(location.search);
     setTabState((prev) => (prev === fromUrl ? prev : fromUrl));
   }, [location.search]);
+
+  const markSectionSeen = useCallback((sectionId, fingerprint) => {
+    if (!sectionId) return;
+    writeSectionSeenFingerprint(sectionId, fingerprint);
+    setSectionSeenMap((prev) => (
+      prev?.[sectionId] === fingerprint ? prev : { ...prev, [sectionId]: fingerprint }
+    ));
+  }, []);
 
   const setTab = useCallback((next) => {
     const section = MATCH_TAB_IDS.has(next) ? next : 'overview';
@@ -292,78 +306,22 @@ export function MatchesPage() {
     return Boolean(person?.shortlisted) || shortlistedIdSet.has(id);
   };
 
-  const counts = {
-    pending: received.length,
-    sent: sent.length,
-    viewed: visitors.length,
-    shortlisted: shortlisted.length,
-    matches: myMatches.length,
-    hidden: hiddenItems.length,
-  };
+  const sectionFingerprints = useMemo(() => ({
+    shortlisted: fingerprintSectionItems(shortlisted, ['shortlistedAt']),
+    pending: fingerprintSectionItems(received, ['receivedAt']),
+    sent: fingerprintSectionItems(sent, ['sentAt', 'receivedAt']),
+    matches: fingerprintSectionItems(myMatches, ['matchedAt', 'acceptedAt']),
+    viewed: fingerprintSectionItems(visitors, ['viewedAt', 'lastViewedAt']),
+  }), [shortlisted, received, sent, myMatches, visitors]);
 
-  const acceptedRequests = useMemo(
-    () => (myMatches.length
-      ? myMatches
-      : (Array.isArray(dashboard?.acceptedRequests) ? dashboard.acceptedRequests : [])),
-    [myMatches, dashboard],
-  );
-
-  const recentActivities = useMemo(() => {
-    const items = [];
-    if (received[0]) {
-      items.push({
-        key: `interest-${received[0].profileId}`,
-        kind: 'interest',
-        text: `New interest received from ${received[0].name}`,
-        time: formatRelativeTime(received[0].receivedAt) || 'Recently',
-        onClick: () => setTab('pending'),
-      });
-    }
-    if (acceptedRequests[0]) {
-      const accepted = acceptedRequests[0];
-      items.push({
-        key: `accepted-${accepted.profileId}`,
-        kind: 'accepted',
-        text: `Interest accepted — you can chat with ${accepted.name}`,
-        time: formatRelativeTime(accepted.matchedAt || accepted.acceptedAt) || 'Recently',
-        onClick: () => setTab('matches'),
-      });
-    }
-    if (visitors[0]) {
-      items.push({
-        key: `visitor-${visitors[0].profileId}`,
-        kind: 'viewed',
-        text: formatProfileViewedActivity(visitors[0]),
-        time: formatRelativeTime(visitors[0].viewedAt || visitors[0].lastViewedAt) || 'Recently',
-        onClick: () => openProfile(visitors[0].profileId, visitors[0].name, visitors, 'matches-viewed'),
-      });
-    }
-    if (shortlisted[0]) {
-      items.push({
-        key: `shortlist-${shortlisted[0].profileId}`,
-        kind: 'shortlisted',
-        text: `You shortlisted ${shortlisted[0].name}`,
-        time: formatRelativeTime(shortlisted[0].shortlistedAt) || 'Recently',
-        onClick: () => setTab('shortlisted'),
-      });
-    }
-    const apiActivities = (Array.isArray(dashboard?.activities) ? dashboard.activities : [])
-      .filter((item) => item?.text && !/start liking or shortlisting/i.test(String(item.text)))
-      .slice(0, 5)
-      .map((item, index) => ({
-        key: `api-${index}-${item.text}`,
-        kind: inferActivityKind(item.text),
-        text: item.text,
-        time: item.time || 'Recently',
-        onClick: null,
-      }));
-    for (const item of apiActivities) {
-      if (items.length >= 5) break;
-      if (items.some((existing) => existing.text === item.text)) continue;
-      items.push(item);
-    }
-    return items.slice(0, 5);
-  }, [dashboard, received, acceptedRequests, visitors, shortlisted, navigate]);
+  // While a section is open, keep its fingerprint marked seen (YouTube-style: no dot on the open tab).
+  useEffect(() => {
+    if (loading) return;
+    const activityKey = MATCH_TABS.find((item) => item.id === tab)?.activityKey;
+    if (!activityKey) return;
+    const fingerprint = sectionFingerprints[activityKey] || '';
+    markSectionSeen(activityKey, fingerprint);
+  }, [tab, sectionFingerprints, loading, markSectionSeen]);
 
   const openProfile = (profileId, name, queue = null, source = 'matches') => {
     if (!profileId) return;
@@ -962,54 +920,6 @@ export function MatchesPage() {
         </section>
       ) : null}
 
-      <section>
-        <SectionTitle>Recent activity</SectionTitle>
-        {recentActivities.length === 0 ? (
-          <EmptyState
-            title="No activity yet"
-            body="Interests, profile views, and matches will show up here as your journey grows."
-          />
-        ) : (
-          <div className={`rounded-2xl border ${shellBorder} ${surface} px-3.5 py-2`}>
-            {recentActivities.map((item, index) => {
-              const { Icon, tone } = activityIconMeta(item.kind);
-              const row = (
-                <>
-                  <span className="relative shrink-0 flex flex-col items-center">
-                    <span className={`w-8 h-8 rounded-full inline-flex items-center justify-center ${tone}`}>
-                      <Icon className="w-3.5 h-3.5" />
-                    </span>
-                    {index < recentActivities.length - 1 ? (
-                      <span className="w-px flex-1 min-h-[12px] mt-1 bg-[#E8DDD4] dark:bg-elevated" aria-hidden />
-                    ) : null}
-                  </span>
-                  <div className="min-w-0 flex-1 pb-3.5 pt-1">
-                    <p className={`text-sm leading-snug ${textHeading}`}>{item.text}</p>
-                    <p className={`text-[11px] mt-0.5 ${textBody}`}>{item.time}</p>
-                  </div>
-                </>
-              );
-              if (item.onClick) {
-                return (
-                  <button
-                    key={item.key}
-                    type="button"
-                    onClick={item.onClick}
-                    className={`w-full flex items-stretch gap-3 text-left rounded-xl ${hoverRow}`}
-                  >
-                    {row}
-                  </button>
-                );
-              }
-              return (
-                <div key={item.key} className="flex items-stretch gap-3">
-                  {row}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
     </div>
   );
 
@@ -1221,8 +1131,15 @@ export function MatchesPage() {
                 >
                   {MATCH_TABS.map((item) => {
                     const active = tab === item.id;
-                    const badge = item.countKey ? (counts[item.countKey] || 0) : 0;
-                    const countSuffix = badge > 0 ? ` (${badge > 99 ? '99+' : badge})` : '';
+                    const fingerprint = item.activityKey
+                      ? (sectionFingerprints[item.activityKey] || '')
+                      : '';
+                    const hasUnseenActivity = Boolean(
+                      item.activityKey
+                      && !active
+                      && fingerprint
+                      && fingerprint !== (sectionSeenMap[item.activityKey] || ''),
+                    );
                     return (
                       <button
                         key={item.id}
@@ -1230,16 +1147,17 @@ export function MatchesPage() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setTab(item.id)}
-                        aria-label={`${item.ariaLabel}${countSuffix}`}
+                        aria-label={hasUnseenActivity ? `${item.ariaLabel}, new activity` : item.ariaLabel}
                         className={teamsTabClass(active)}
                         style={active ? { background: PRIMARY_BTN } : undefined}
                       >
                         <span className="relative inline-flex items-center justify-center">
                           <item.Icon className={SECTION_CHIP_ICON_CLASS} strokeWidth={active ? 2.25 : 2} />
-                          {badge > 0 ? (
-                            <span className="absolute -top-1.5 -right-2.5 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full text-[10px] font-bold text-white bg-[#EF4444] inline-flex items-center justify-center leading-none ring-2 ring-[#F7F3EE] dark:ring-background">
-                              {badge > 99 ? '99+' : badge}
-                            </span>
+                          {hasUnseenActivity ? (
+                            <span
+                              className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#C45C5C] ring-2 ring-[#F7F3EE] dark:ring-background"
+                              aria-hidden="true"
+                            />
                           ) : null}
                         </span>
                         <span

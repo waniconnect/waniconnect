@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { formatPersonName } from '../../config/constants';
 import { SingleLineFitText } from '../components/SingleLineFitText';
+import { OwnProfileFillCue } from './OwnProfileFillCue';
 import { sectionDomId } from './profileViewLayout';
 import { PROFILE_SECTION_TITLE_CLASS, PROFILE_SECTION_CARD_CLASS, PROFILE_SHEET_SECTION_CLASS } from './profileTypography';
 
@@ -381,6 +382,8 @@ function SectionTitle({ children }) {
  *   profile: object,
  *   siblings?: array,
  *   className?: string,
+ *   isOwnProfile?: boolean,
+ *   onEditFamily?: () => void,
  * }} props
  */
 export function ProfileFamilyCard({
@@ -388,6 +391,8 @@ export function ProfileFamilyCard({
   siblings: siblingsProp = null,
   className = '',
   flush = false,
+  isOwnProfile = false,
+  onEditFamily = null,
 }) {
   const siblings = useMemo(() => {
     if (Array.isArray(siblingsProp)) return siblingsProp;
@@ -483,7 +488,7 @@ export function ProfileFamilyCard({
     || addresses.length,
   );
 
-  if (!hasAny) return null;
+  if (!hasAny && !(isOwnProfile && onEditFamily)) return null;
 
   const marriedBlocks = siblingBlocks.filter((b) => b.isMarried);
   const unmarriedBlocks = siblingBlocks.filter((b) => !b.isMarried);
@@ -552,6 +557,14 @@ export function ProfileFamilyCard({
                   />
                 ))}
               </div>
+            </div>
+          ) : isOwnProfile && onEditFamily ? (
+            <div className="pt-3 border-t border-[#E8DDD4]/80 dark:border-border">
+              <OwnProfileFillCue
+                label="Parents"
+                hint="Add father and mother details"
+                onEdit={onEditFamily}
+              />
             </div>
           ) : null}
 
@@ -640,6 +653,14 @@ export function ProfileFamilyCard({
               </div>
             </DisclosurePanel>
           ) : null}
+        </div>
+      ) : isOwnProfile && onEditFamily ? (
+        <div className="mt-3 pt-3 border-t border-[#E8DDD4]/80 dark:border-border">
+          <OwnProfileFillCue
+            label="Family"
+            hint="Add parents and family background"
+            onEdit={onEditFamily}
+          />
         </div>
       ) : null}
     </section>

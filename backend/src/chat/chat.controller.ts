@@ -100,6 +100,14 @@ export class ChatController {
     return this.chatService.setConversationHidden(req.user.userId, conversationId, body?.hidden !== false);
   }
 
+  @Patch('conversations/:conversationId/delete')
+  deleteConversation(
+    @Request() req: { user: AuthenticatedUser },
+    @Param('conversationId') conversationId: string,
+  ) {
+    return this.chatService.deleteConversationForMe(req.user.userId, conversationId);
+  }
+
   @Post('messages/first')
   sendFirstMessage(
     @Request() req: { user: AuthenticatedUser },

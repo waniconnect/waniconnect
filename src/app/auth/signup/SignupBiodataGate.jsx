@@ -60,6 +60,7 @@ export function SignupBiodataGate({
   const [pendingBiodataFile, setPendingBiodataFile] = useState(null);
   const [biodataDone, setBiodataDone] = useState(false);
   const [importAvailable, setImportAvailable] = useState(true);
+  const [importCheckError, setImportCheckError] = useState('');
   const [checkingImport, setCheckingImport] = useState(true);
   const [aadhaarFile, setAadhaarFile] = useState(null);
   const [aadhaarUploading, setAadhaarUploading] = useState(false);
@@ -104,21 +105,41 @@ export function SignupBiodataGate({
   useEffect(() => {
     if (!profileId) return undefined;
     let cancelled = false;
-    (async () => {
+
+    const checkAvailability = async (attempt = 1) => {
       try {
         const [availability, latest] = await Promise.all([
-          getBiodataImportAvailability().catch(() => ({ available: false })),
+          getBiodataImportAvailability(),
           getLatestBiodataImport(profileId).catch(() => null),
         ]);
         if (cancelled) return;
         setImportAvailable(Boolean(availability?.available));
+        setImportCheckError('');
         if (latest?.status === 'APPLIED') {
           setBiodataDone(true);
         }
+      } catch (error) {
+        if (cancelled) return;
+        // Transient API failures must not permanently look like "feature off".
+        if (attempt < 3) {
+          await new Promise((resolve) => setTimeout(resolve, 400 * attempt));
+          if (!cancelled) return checkAvailability(attempt + 1);
+          return;
+        }
+        setImportCheckError(
+          error?.response?.data?.message
+          || error?.message
+          || 'Could not verify biodata import right now.',
+        );
+        // Keep upload UI available; the upload call itself will fail clearly if misconfigured.
+        setImportAvailable(true);
       } finally {
         if (!cancelled) setCheckingImport(false);
       }
-    })();
+    };
+
+    setCheckingImport(true);
+    void checkAvailability();
     return () => { cancelled = true; };
   }, [profileId]);
 
@@ -315,14 +336,23 @@ export function SignupBiodataGate({
                 type="button"
                 onClick={async () => {
                   setCheckingImport(true);
+                  setImportCheckError('');
                   try {
-                    const availability = await getBiodataImportAvailability().catch(() => ({ available: false }));
+                    const availability = await getBiodataImportAvailability();
                     setImportAvailable(Boolean(availability?.available));
                     if (availability?.available) {
                       toast.success('Biodata import is available again.');
                     } else {
                       toast.error('Still unavailable. Continue manually or try again later.');
                     }
+                  } catch (error) {
+                    setImportAvailable(true);
+                    setImportCheckError(
+                      error?.response?.data?.message
+                      || error?.message
+                      || 'Could not verify biodata import right now.',
+                    );
+                    toast.error('Could not verify import status. You can still try uploading.');
                   } finally {
                     setCheckingImport(false);
                   }
@@ -353,6 +383,11 @@ export function SignupBiodataGate({
             </div>
           ) : (
             <>
+              {importCheckError ? (
+                <div className="mb-4 rounded-2xl border border-[#F5D0C8] bg-[#FFF7F5] px-4 py-3 text-[13px] text-[#9A3412]">
+                  {Array.isArray(importCheckError) ? importCheckError.join(', ') : importCheckError}
+                </div>
+              ) : null}
               <button
                 type="button"
                 onClick={() => biodataInputRef.current?.click()}
@@ -444,7 +479,7 @@ export function SignupBiodataGate({
           </div>
         ) : (
           <>
-            {/* <button
+            <button
               type="button"
               onClick={() => aadhaarInputRef.current?.click()}
               className="flex min-h-44 w-full flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#D7C6BA] bg-white px-6 text-center transition-colors hover:border-[#6B1428]"
@@ -456,7 +491,7 @@ export function SignupBiodataGate({
                 {aadhaarFile ? aadhaarFile.name : 'Upload masked Aadhaar'}
               </span>
               <span className="mt-1 text-[13px] text-[#6B5344]">PDF, JPG or PNG · under 10 MB</span>
-            </button> */}
+            </button>
             <input
               ref={aadhaarInputRef}
               type="file"

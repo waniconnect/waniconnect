@@ -82,7 +82,7 @@ function DeckCardFace({ match, online, onOpen }) {
         </div>
       )}
 
-      {online ? (
+      {online && match?.showLastSeen ? (
         <div className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#22C55E] text-white shadow">
           <span className="w-1.5 h-1.5 rounded-full bg-white" />
           Active now

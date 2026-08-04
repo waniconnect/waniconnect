@@ -25,11 +25,6 @@ export async function requestEmailChange(email) {
   return res.data;
 }
 
-export async function confirmEmailChange(email, code) {
-  const res = await api.post('/settings/contact/email/confirm', { email, code });
-  return res.data;
-}
-
 export async function requestPhoneChange(phone, phoneCountryCode = '91') {
   const res = await api.post('/settings/contact/phone/request', { phone, phoneCountryCode });
   return res.data;
@@ -44,13 +39,9 @@ export async function confirmPhoneChange(phone, code, phoneCountryCode = '91') {
   return res.data;
 }
 
+/** Sends a verify-email inbox link (no OTP). */
 export async function requestEmailVerify() {
   const res = await api.post('/settings/contact/email/verify/request');
-  return res.data;
-}
-
-export async function confirmEmailVerify(code) {
-  const res = await api.post('/settings/contact/email/verify/confirm', { code });
   return res.data;
 }
 

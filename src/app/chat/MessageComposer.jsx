@@ -1,6 +1,7 @@
+import { memo } from 'react';
 import { SendHorizontal, X } from 'lucide-react';
 
-export function MessageComposer({
+function MessageComposerComponent({
   value,
   onChange,
   onSend,
@@ -19,17 +20,26 @@ export function MessageComposer({
       className="flex-shrink-0 bg-[#F7F3EE] dark:bg-background px-3 pt-2 sm:px-5 sm:pt-3"
     >
       {replyTo ? (
-        <div className="mb-2 flex items-start justify-between gap-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] px-3 py-2">
-          <div className="min-w-0">
+        <div className="mb-2 flex items-start justify-between gap-3 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] px-3 py-2 min-w-0">
+          <div className="min-w-0 flex-1 overflow-hidden border-l-[3px] border-l-[#6B1428] dark:border-l-[#C4A052] pl-2.5">
             <p className={`text-[11px] font-semibold ${textHeading}`}>Replying to</p>
-            <p className="text-xs text-[#6B7280] dark:text-muted-foreground truncate">
-              {replyTo.content || replyTo.previewText || 'Attachment'}
+            <p
+              className="text-xs text-[#6B7280] dark:text-muted-foreground break-words"
+              style={{
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden',
+                overflowWrap: 'anywhere',
+              }}
+            >
+              {String(replyTo.content || replyTo.previewText || 'Attachment').replace(/\s+/g, ' ').trim()}
             </p>
           </div>
           <button
             type="button"
             onClick={onClearReply}
-            className="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center text-[#6B7280] dark:text-muted-foreground"
+            className="w-8 h-8 flex-shrink-0 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center text-[#6B7280] dark:text-muted-foreground"
             aria-label="Clear reply"
           >
             <X className="w-4 h-4" />
@@ -77,3 +87,17 @@ export function MessageComposer({
     </footer>
   );
 }
+
+function areComposerPropsEqual(prev, next) {
+  return (
+    prev.value === next.value
+    && prev.disabled === next.disabled
+    && prev.sending === next.sending
+    && prev.placeholder === next.placeholder
+    && prev.textHeading === next.textHeading
+    && prev.replyTo === next.replyTo
+    && prev.inputRef === next.inputRef
+  );
+}
+
+export const MessageComposer = memo(MessageComposerComponent, areComposerPropsEqual);

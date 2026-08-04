@@ -56,10 +56,11 @@ export function MatchProfileIdentity({
   const occupation = String(person?.occupation || '').trim();
   const companyName = String(person?.companyName || '').trim();
   const workLine = [occupation, companyName].filter(Boolean).join(' · ');
-  const showPresence = Boolean(person?.showLastSeen) || online === true;
+  const showPresence = Boolean(person?.showLastSeen);
+  const visibleOnline = showPresence && online === true;
   const presenceText = formatCompactPresenceLabel({
-    online: online === true,
-    lastSeenAt: person?.showLastSeen ? person?.lastSeenAt : null,
+    online: visibleOnline,
+    lastSeenAt: showPresence ? person?.lastSeenAt : null,
   });
   const senderKind = interestSentBy || person?.interestSentBy || person?.interestReceivedFrom || null;
 
@@ -128,13 +129,13 @@ export function MatchProfileIdentity({
         </p>
       ) : null}
 
-      {showPresence ? (
+      {showPresence && presenceText ? (
         <p
           className={`text-sm sm:text-[15px] mt-1 leading-snug flex items-center gap-1.5 min-w-0 ${textMuted}`}
-          aria-label={online === true ? 'Active now' : `Last active ${presenceText}`}
+          aria-label={visibleOnline ? 'Active now' : `Last active ${presenceText}`}
         >
           <span
-            className={`w-2 h-2 rounded-full shrink-0 ${online === true ? 'bg-[#22C55E]' : 'bg-[#9CA3AF]'}`}
+            className={`w-2 h-2 rounded-full shrink-0 ${visibleOnline ? 'bg-[#22C55E]' : 'bg-[#9CA3AF]'}`}
             aria-hidden="true"
           />
           <span>{presenceText}</span>

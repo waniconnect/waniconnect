@@ -4,6 +4,8 @@
  * Lifestyle facts live under Preferences → Lifestyle pill.
  */
 
+import { OwnProfileFillCue } from './OwnProfileFillCue';
+
 function cleanText(value) {
   if (value == null || value === '') return null;
   const t = String(value).trim();
@@ -76,8 +78,15 @@ function SectorEyebrow({ label }) {
   );
 }
 
-function FactCell({ label, value, wide = false }) {
-  if (!value) return null;
+function FactCell({ label, value, wide = false, onEdit = null, showEmptyCue = false }) {
+  if (!value && !(showEmptyCue && onEdit)) return null;
+  if (!value && showEmptyCue && onEdit) {
+    return (
+      <div className={`min-w-0 ${wide ? 'col-span-2' : ''}`.trim()} data-fact-label={label}>
+        <OwnProfileFillCue compact label={label} hint="Not filled yet" onEdit={onEdit} />
+      </div>
+    );
+  }
   return (
     <div className={`min-w-0 ${wide ? 'col-span-2' : ''}`.trim()} data-fact-label={label}>
       <p className="text-[11px] font-medium text-[#9CA3AF] leading-none">
@@ -90,8 +99,8 @@ function FactCell({ label, value, wide = false }) {
   );
 }
 
-function FactSection({ eyebrow, facts, first, headerRight = null }) {
-  const rows = (facts || []).filter((f) => f?.value);
+function FactSection({ eyebrow, facts, first, headerRight = null, showEmptyCues = false }) {
+  const rows = (facts || []).filter((f) => f?.value || (showEmptyCues && f?.cue && f?.onEdit));
   if (!rows.length) return null;
   return (
     <div className={first ? 'mt-3' : 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border'}>
@@ -101,7 +110,14 @@ function FactSection({ eyebrow, facts, first, headerRight = null }) {
       </div>
       <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
         {rows.map((f) => (
-          <FactCell key={f.label} label={f.label} value={f.value} wide={Boolean(f.wide)} />
+          <FactCell
+            key={f.label}
+            label={f.label}
+            value={f.value}
+            wide={Boolean(f.wide)}
+            onEdit={f.onEdit}
+            showEmptyCue={showEmptyCues && Boolean(f.cue)}
+          />
         ))}
       </div>
     </div>
@@ -155,6 +171,9 @@ export function CandidateDetailsBody({
   onOpenAstro = null,
   showAstroLink = false,
   firstSection = true,
+  isOwnProfile = false,
+  onEditBirth = null,
+  onEditPersonal = null,
 }) {
   const name = birthName ?? cleanText(profile?.birthName);
   const dob = dateOfBirth ?? formatDateOfBirth(profile?.candidateDateOfBirth);
@@ -169,30 +188,33 @@ export function CandidateDetailsBody({
     ? formatDisability(disability, disabilityOther)
     : formatDisability(profile?.disability, profile?.disabilityOther);
 
+  const showEmptyCues = Boolean(isOwnProfile && (onEditBirth || onEditPersonal));
+
   const birthFacts = [
-    { label: 'Date of Birth', value: cleanText(dob) },
-    { label: 'Birth Name', value: cleanText(name) },
-    { label: 'Time of Birth', value: cleanText(time) },
-    { label: 'Place of Birth', value: cleanText(place) },
+    { label: 'Date of Birth', value: cleanText(dob), onEdit: onEditBirth, cue: true },
+    { label: 'Birth Name', value: cleanText(name), onEdit: onEditBirth, cue: true },
+    { label: 'Time of Birth', value: cleanText(time), onEdit: onEditBirth, cue: true },
+    { label: 'Place of Birth', value: cleanText(place), onEdit: onEditBirth, cue: true },
   ];
   const personalFacts = [
-    { label: 'Gotra', value: cleanText(gotraVal) },
-    { label: 'Kuldevi', value: cleanText(kuldeviVal) },
-    { label: 'Height', value: cleanText(heightVal) },
-    { label: 'Complexion', value: cleanText(complexionVal) },
-    { label: 'Blood Group', value: cleanText(blood) },
-    { label: 'Disability', value: cleanText(disabilityVal) },
+    { label: 'Gotra', value: cleanText(gotraVal), onEdit: onEditPersonal, cue: true },
+    { label: 'Height', value: cleanText(heightVal), onEdit: onEditPersonal, cue: true },
+    { label: 'Kuldevi', value: cleanText(kuldeviVal), onEdit: onEditPersonal, cue: false },
+    { label: 'Complexion', value: cleanText(complexionVal), onEdit: onEditPersonal, cue: false },
+    { label: 'Blood Group', value: cleanText(blood), onEdit: onEditPersonal, cue: false },
+    // Disability only when set — never nudge empty disability
+    ...(disabilityVal ? [{ label: 'Disability', value: cleanText(disabilityVal), cue: false }] : []),
   ];
 
   const hasBirth = birthFacts.some((f) => f.value);
   const hasPersonal = personalFacts.some((f) => f.value);
-  const hasAny = hasBirth || hasPersonal;
+  const hasAny = hasBirth || hasPersonal || showEmptyCues;
 
   if (!hasAny) return null;
 
   const blocks = [
-    hasBirth ? 'birth' : null,
-    hasPersonal ? 'personal' : null,
+    (hasBirth || showEmptyCues) ? 'birth' : null,
+    (hasPersonal || showEmptyCues) ? 'personal' : null,
   ].filter(Boolean);
 
   const kundaliLink = showAstroLink && onOpenAstro ? (
@@ -208,20 +230,22 @@ export function CandidateDetailsBody({
   return (
     <div data-candidate-details-body="">
       {gotraVal || kuldeviVal ? <span className="sr-only">Gotra & Kuldevi</span> : null}
-      {hasBirth ? (
+      {(hasBirth || showEmptyCues) ? (
         <FactSection
           first={firstSection && blocks[0] === 'birth'}
           eyebrow="Birth"
           facts={birthFacts}
           headerRight={kundaliLink}
+          showEmptyCues={showEmptyCues}
         />
       ) : null}
-      {hasPersonal ? (
+      {(hasPersonal || showEmptyCues) ? (
         <FactSection
           first={firstSection && blocks[0] === 'personal'}
           eyebrow="Personal"
           facts={personalFacts}
-          headerRight={!hasBirth ? kundaliLink : null}
+          headerRight={!hasBirth && !showEmptyCues ? kundaliLink : null}
+          showEmptyCues={showEmptyCues}
         />
       ) : null}
       {/* Inventory tokens: Date of Birth, Birth Name, Time of Birth, Place of Birth, Gotra, Kuldevi, Height, Complexion, Blood Group, Disability */}

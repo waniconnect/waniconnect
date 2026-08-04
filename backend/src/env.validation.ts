@@ -97,11 +97,12 @@ export function validateEnv(): void {
 		process.exit(1);
 	}
 
-	if (process.env.BIODATA_IMPORT_ENABLED === 'true') {
+	if (['true', '1', 'yes', 'on'].includes(String(process.env.BIODATA_IMPORT_ENABLED || '').trim().toLowerCase())) {
 		const biodataRequired = [
 			'S3_KYC_BUCKET_NAME',
 			'GOOGLE_CLOUD_PROJECT',
 			'GOOGLE_VERTEX_LOCATION',
+			'GOOGLE_SERVICE_ACCOUNT_JSON_BASE64',
 		];
 		const missingBiodata = biodataRequired.filter((key) => !process.env[key]?.trim());
 		if (missingBiodata.length > 0) {

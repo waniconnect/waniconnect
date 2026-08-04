@@ -3,7 +3,7 @@
 #   cp .env.prod.example .env.prod   # fill secrets
 #   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 #
-# On the VPS, publish only on localhost; edge nginx routes waniconnect.com → :8080
+# On the VPS, publish only on localhost; edge nginx routes waniconnect.com → this stack
 
 name: waniconnect-prod
 
@@ -19,6 +19,12 @@ services:
       - postgres_data_prod:/var/lib/postgresql/data
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - max_connections=100
     healthcheck:
       test:
         [
@@ -43,6 +49,13 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-wani}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-wani_connect}?schema=public
       # Cloudflare → edge nginx → stack nginx
       TRUST_PROXY_HOPS: "2"
+    # Fresh prod DB: schema via db push until chat migration baseline is fixed
+    command:
+      [
+        "sh",
+        "-c",
+        "./node_modules/.bin/prisma db push --accept-data-loss && node dist/main",
+      ]
     expose:
       - "4000"
     depends_on:
@@ -57,7 +70,7 @@ services:
       interval: 15s
       timeout: 5s
       retries: 8
-      start_period: 60s
+      start_period: 90s
 
   web:
     build:
@@ -71,6 +84,16 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://127.0.0.1:3000/ >/dev/null || exit 1",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
 
   nginx:
     image: nginx:1.27-alpine

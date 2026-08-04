@@ -4,7 +4,6 @@ import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { ChangeSettingsPasswordDto } from './dto/change-settings-password.dto';
 import {
   ConfirmContactVerifyDto,
-  ConfirmEmailChangeDto,
   ConfirmPhoneChangeDto,
   RequestEmailChangeDto,
   RequestPhoneChangeDto,
@@ -51,14 +50,6 @@ export class SettingsController {
     return this.settingsService.requestEmailChange(req.user, dto);
   }
 
-  @Post('contact/email/confirm')
-  confirmEmailChange(
-    @Request() req: { user: AuthenticatedUser },
-    @Body() dto: ConfirmEmailChangeDto,
-  ) {
-    return this.settingsService.confirmEmailChange(req.user, dto);
-  }
-
   @Post('contact/phone/request')
   requestPhoneChange(
     @Request() req: { user: AuthenticatedUser },
@@ -78,14 +69,6 @@ export class SettingsController {
   @Post('contact/email/verify/request')
   requestEmailVerify(@Request() req: { user: AuthenticatedUser }) {
     return this.settingsService.requestEmailVerify(req.user);
-  }
-
-  @Post('contact/email/verify/confirm')
-  confirmEmailVerify(
-    @Request() req: { user: AuthenticatedUser },
-    @Body() dto: ConfirmContactVerifyDto,
-  ) {
-    return this.settingsService.confirmEmailVerify(req.user, dto);
   }
 
   @Post('contact/phone/verify/request')

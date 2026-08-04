@@ -43,6 +43,12 @@ export async function hideChatConversation(conversationId, hidden = true) {
   return res.data;
 }
 
+/** Delete chat for the current user (messages stay for the other person). */
+export async function deleteChatConversation(conversationId) {
+  const res = await api.patch(`/chat/conversations/${conversationId}/delete`);
+  return res.data;
+}
+
 export async function sendChatMessage({ toProfileId, content, files = [], replyToMessageId }) {
   const form = new FormData();
   form.append('toProfileId', toProfileId);

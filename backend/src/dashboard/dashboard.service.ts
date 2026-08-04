@@ -113,12 +113,6 @@ type MatchQuality = {
   summary: string;
 };
 
-type ActivityItem = {
-  text: string;
-  time: string;
-  dot: string;
-};
-
 type CompletenessItem = {
   key: 'about' | 'photos' | 'personal' | 'career' | 'family';
   step: number;
@@ -225,7 +219,6 @@ export class DashboardService {
       profileCount,
       profileViewsProxy,
       sentInterests,
-      recentInteractions,
       interestRequests,
       acceptedRequests,
       shortlistedProfiles,
@@ -240,7 +233,6 @@ export class DashboardService {
       }),
       this.getProfileViewsProxy(actor, viewerProfileId),
       this.getSentInterestsCount(actor, viewerProfileId),
-      this.getRecentInteractions(actor.userId),
       this.getIncomingInterestRequests(actor, viewerProfile, blockedProfileIds),
       this.getAcceptedInterestRequests(actor, viewerProfile, blockedProfileIds),
       this.getShortlistedProfiles(actor, blockedProfileIds),
@@ -284,7 +276,7 @@ export class DashboardService {
       creatorRelation: m.creatorRelation || '',
       profileForOther: m.profileForOther || '',
       managedByCommunity: m.managedByCommunity || null,
-      activeMinutes: m.lastSeenAt ? this.getMinutesSince(m.lastSeenAt) : null,
+      activeMinutes: m.showLastSeen && m.lastSeenAt ? this.getMinutesSince(m.lastSeenAt) : null,
       liked: Boolean(m.liked),
       shortlisted: Boolean(m.shortlisted),
       interestSent: Boolean(m.interestSent),
@@ -349,7 +341,6 @@ export class DashboardService {
       sentInterestProfiles: sentInterestProfiles.filter(
         (item) => !acceptedRequests.some((accepted) => accepted.profileId === item.profileId),
       ),
-      activities: this.buildActivities(actor.role, sentInterests, viewerProfile, recentInteractions),
       completeness,
     };
   }
@@ -948,21 +939,6 @@ export class DashboardService {
     });
 
     return blocks.map((item) => item.blockedProfileId);
-  }
-
-  private async getRecentInteractions(actorUserId: string) {
-    return this.prisma.profileInteraction.findMany({
-      where: { actorUserId },
-      orderBy: { updatedAt: 'desc' },
-      take: 4,
-      include: {
-        targetProfile: {
-          select: {
-            candidateFullName: true,
-          },
-        },
-      },
-    });
   }
 
   private async findViewerProfile(actor: AuthenticatedUser): Promise<ViewerProfile | null> {
@@ -1678,72 +1654,5 @@ export class DashboardService {
       interestsSent: interestsTrend,
       profileScore: scoreTrend,
     };
-  }
-
-  private buildActivities(
-    role: Role,
-    sentInterests: number,
-    viewerProfile: ViewerProfile | null,
-    recentInteractions: Array<{
-      type: InteractionType;
-      updatedAt: Date;
-      targetProfile: { candidateFullName: string | null };
-    }>,
-  ): ActivityItem[] {
-    const activities: ActivityItem[] = [];
-
-    for (const interaction of recentInteractions) {
-      activities.push({
-        text:
-          interaction.type === InteractionType.SHORTLIST
-            ? `You shortlisted ${interaction.targetProfile.candidateFullName || 'a profile'}`
-            : `You liked ${interaction.targetProfile.candidateFullName || 'a profile'}`,
-        time: this.relativeTime(interaction.updatedAt),
-        dot: interaction.type === InteractionType.SHORTLIST ? '#F59E0B' : '#E84393',
-      });
-    }
-
-    if (sentInterests > 0) {
-      activities.push({
-        text:
-          role === Role.CREATOR
-            ? `${sentInterests} invite(s) are pending acceptance`
-            : `${sentInterests} invite(s) awaiting your response`,
-        time: 'Recently',
-        dot: '#E84393',
-      });
-    }
-
-    if (viewerProfile?.updatedAt) {
-      activities.push({
-        text: 'Your profile was updated successfully',
-        time: this.relativeTime(viewerProfile.updatedAt),
-        dot: '#22C55E',
-      });
-    }
-
-    if (activities.length === 0) {
-      activities.push({
-        text: 'Start liking or shortlisting profiles to see your recent activity here',
-        time: 'Now',
-        dot: '#F59E0B',
-      });
-    }
-
-    return activities.slice(0, 4);
-  }
-
-  private relativeTime(value: Date): string {
-    const diffMs = Date.now() - value.getTime();
-    const mins = Math.floor(diffMs / (1000 * 60));
-
-    if (mins < 1) return 'Just now';
-    if (mins < 60) return `${mins} min ago`;
-
-    const hours = Math.floor(mins / 60);
-    if (hours < 24) return `${hours} hr ago`;
-
-    const days = Math.floor(hours / 24);
-    return days === 1 ? 'Yesterday' : `${days} days ago`;
   }
 }

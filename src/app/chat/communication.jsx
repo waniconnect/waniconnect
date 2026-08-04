@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import toast from 'react-hot-toast';
@@ -24,6 +24,10 @@ import {
   Handshake,
   BellOff,
   Bell,
+  EyeOff,
+  ShieldOff,
+  Flag,
+  ExternalLink,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
@@ -52,7 +56,7 @@ import {
   getChatConversations,
   getChatIdentityAccess,
   getChatMessages,
-  hideChatConversation,
+  deleteChatConversation,
   markConversationRead,
   pinChatConversation,
   muteChatConversation,
@@ -115,6 +119,8 @@ const textMuted = 'text-muted-foreground';
 const CHAT_UI_PREFS_KEY = 'wani-chat-ui-prefs-v1';
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 const DELETE_FOR_EVERYONE_WINDOW_MS = 15 * 60 * 1000;
+/** Mobile thread uses z-210 — overlays opened from the thread must sit above it. */
+const CHAT_OVERLAY_Z = 'z-[220]';
 
 function formatTime(value) {
   if (!value) return '';
@@ -149,9 +155,9 @@ function formatChatDayLabel(value) {
 }
 
 function formatLastSeen(value) {
-  if (!value) return 'Last seen recently';
+  if (!value) return '';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Last seen recently';
+  if (Number.isNaN(date.getTime())) return '';
 
   const diffMs = Date.now() - date.getTime();
   const mins = Math.floor(diffMs / (1000 * 60));
@@ -165,6 +171,12 @@ function formatLastSeen(value) {
   if (days < 7) return `Last seen ${days}d ago`;
 
   return `Last seen ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+}
+
+function conversationActivityLabel(otherUser) {
+  if (!otherUser?.showLastSeen) return '';
+  if (otherUser.online) return 'Online';
+  return formatLastSeen(otherUser.lastSeenAt);
 }
 
 const GENERIC_LIST_PREVIEWS = new Set([
@@ -251,6 +263,7 @@ export function ChatScreen() {
   const [threadInterestReceived, setThreadInterestReceived] = useState(false);
   const [acceptInterestLoading, setAcceptInterestLoading] = useState(false);
   const [myReadReceiptsEnabled, setMyReadReceiptsEnabled] = useState(true);
+  const [peerReadReceiptsEnabled, setPeerReadReceiptsEnabled] = useState(true);
   const [error, setError] = useState('');
   const [identityAccess, setIdentityAccess] = useState(null);
   const [dismissedNudges, setDismissedNudges] = useState(() => readDismissedNudges(user?.id));
@@ -266,6 +279,7 @@ export function ChatScreen() {
   const [contextConversation, setContextConversation] = useState(null);
   const [activeMessageAction, setActiveMessageAction] = useState(null);
   const [replyToMessage, setReplyToMessage] = useState(null);
+  const [highlightedMessageId, setHighlightedMessageId] = useState(null);
   const [showLogout, setShowLogout] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [chatMenuOpen, setChatMenuOpen] = useState(false);
@@ -275,6 +289,8 @@ export function ChatScreen() {
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState('');
   const [reporterEmail, setReporterEmail] = useState(user?.email || '');
+  const [pendingExternalLink, setPendingExternalLink] = useState(null);
+  const [deleteConfirmIds, setDeleteConfirmIds] = useState(null);
   const socketRef = useRef(null);
   const longPressTimerRef = useRef(null);
   const messageLongPressTimerRef = useRef(null);
@@ -289,11 +305,15 @@ export function ChatScreen() {
   const showChatRef = useRef(showChat);
   const userIdRef = useRef(user?.id);
   const myReadReceiptsEnabledRef = useRef(myReadReceiptsEnabled);
+  const peerReadReceiptsEnabledRef = useRef(peerReadReceiptsEnabled);
   const messagesScrollRef = useRef(null);
   const messagesCacheRef = useRef(readMessageCache());
   const messagesInflightRef = useRef({});
   const loadedConversationsRef = useRef(new Set(Object.keys(readMessageCache())));
   const conversationsLoadedRef = useRef(readConversationCache().length > 0);
+  const threadBackClosingRef = useRef(false);
+  const closeThreadRef = useRef(() => {});
+  const highlightClearTimerRef = useRef(null);
   const [isMobileShell, setIsMobileShell] = useState(() => (
     typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches
   ));
@@ -390,6 +410,10 @@ export function ChatScreen() {
   useEffect(() => {
     myReadReceiptsEnabledRef.current = myReadReceiptsEnabled;
   }, [myReadReceiptsEnabled]);
+
+  useEffect(() => {
+    peerReadReceiptsEnabledRef.current = peerReadReceiptsEnabled;
+  }, [peerReadReceiptsEnabled]);
 
   useEffect(() => {
     if (!token || user?.role !== 'CANDIDATE') return undefined;
@@ -557,9 +581,16 @@ export function ChatScreen() {
           deliveredAt: incoming.deliveredAt || null,
           readAt: incoming.readAt || null,
         };
-        if (incoming.senderUserId !== currentUserId && incoming.conversationId !== currentConversationId) {
+        // Only treat as "read/viewing" when the thread panel is actually open.
+        // Closing to the Messages list keeps activeConversationId for desktop highlight,
+        // which previously zeroed unread and skipped badges.
+        const threadOpenForIncoming = Boolean(
+          showChatRef.current
+          && incoming.conversationId === currentConversationId,
+        );
+        if (incoming.senderUserId !== currentUserId && !threadOpenForIncoming) {
           target.unreadCount = (target.unreadCount || 0) + 1;
-        } else if (incoming.conversationId === currentConversationId) {
+        } else if (threadOpenForIncoming) {
           target.unreadCount = 0;
         }
         updated[idx] = target;
@@ -570,6 +601,7 @@ export function ChatScreen() {
       if (
         incoming.senderUserId
         && incoming.senderUserId !== currentUserId
+        && showChatRef.current
         && incoming.conversationId === currentConversationId
       ) {
         void markConversationRead(incoming.conversationId).catch(() => {});
@@ -585,6 +617,18 @@ export function ChatScreen() {
       setConversations((prev) => prev.map((item) => {
         if (item.otherUser?.userId !== presenceUserId) {
           return item;
+        }
+
+        // Respect the peer's activity privacy setting — never surface online/last-seen when off.
+        if (!item.otherUser?.showLastSeen) {
+          return {
+            ...item,
+            otherUser: {
+              ...item.otherUser,
+              online: false,
+              lastSeenAt: null,
+            },
+          };
         }
 
         return {
@@ -604,8 +648,8 @@ export function ChatScreen() {
       if (!payload?.conversationId || !payload?.readAt) {
         return;
       }
-      // WhatsApp-style: if I turned receipts off, I don't see others' blue ticks.
-      if (!myReadReceiptsEnabledRef.current) {
+      // WhatsApp-style reciprocity: hide blue ticks unless BOTH sides allow receipts.
+      if (!myReadReceiptsEnabledRef.current || !peerReadReceiptsEnabledRef.current) {
         return;
       }
 
@@ -839,7 +883,16 @@ export function ChatScreen() {
   }, [id, navigate]);
 
   useEffect(() => {
-    if (!activeConversationId) return;
+    if (!activeConversationId) return undefined;
+
+    // Desktop can keep a selected row highlighted on the list; only activate /
+    // mark-read while the immersive thread is open (URL /chat/:id or showChat).
+    const threadOpen = Boolean(showChat || id);
+    if (!threadOpen) {
+      socketRef.current?.emit('chat:activate', { conversationId: null });
+      return undefined;
+    }
+
     setReplyToMessage(null);
     setActiveMessageAction(null);
     void loadMessages(activeConversationId);
@@ -847,7 +900,8 @@ export function ChatScreen() {
     void markConversationRead(activeConversationId).catch(() => {
       // Read receipts are best-effort; never surface as an uncaught overlay.
     });
-  }, [activeConversationId]);
+    return undefined;
+  }, [activeConversationId, showChat, id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -908,6 +962,13 @@ export function ChatScreen() {
     setThreadInterestSent(Boolean(activeConversation.outgoingInterest));
     setThreadInterestReceived(Boolean(activeConversation.incomingInterest));
   }, [activeConversation?.id, activeConversation?.outgoingInterest, activeConversation?.incomingInterest]);
+
+  useEffect(() => {
+    if (!activeConversation?.otherUser) return;
+    const peerEnabled = activeConversation.otherUser.readReceiptsEnabled !== false;
+    setPeerReadReceiptsEnabled(peerEnabled);
+    peerReadReceiptsEnabledRef.current = peerEnabled;
+  }, [activeConversation?.id, activeConversation?.otherUser?.readReceiptsEnabled]);
 
   async function refreshConversations() {
     try {
@@ -1004,9 +1065,14 @@ export function ChatScreen() {
     for (const item of serverItems || []) {
       if (item?.id) byId.set(item.id, item);
     }
-    // Keep socket/optimistic rows that arrived while the request was in flight.
+    // Server is source of truth. Only keep optimistic/temp local rows not echoed yet —
+    // otherwise deleted-for-me messages resurrect from the session cache.
     for (const item of localItems || []) {
-      if (item?.id && !byId.has(item.id)) byId.set(item.id, item);
+      if (!item?.id || byId.has(item.id)) continue;
+      const id = String(item.id);
+      if (id.startsWith('temp_') || id.startsWith('optimistic-') || item._optimistic) {
+        byId.set(item.id, item);
+      }
     }
     return Array.from(byId.values()).sort(
       (a, b) => new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime(),
@@ -1029,6 +1095,10 @@ export function ChatScreen() {
         if (typeof data?.myReadReceiptsEnabled === 'boolean') {
           setMyReadReceiptsEnabled(data.myReadReceiptsEnabled);
           myReadReceiptsEnabledRef.current = data.myReadReceiptsEnabled;
+        }
+        if (typeof data?.peerReadReceiptsEnabled === 'boolean') {
+          setPeerReadReceiptsEnabled(data.peerReadReceiptsEnabled);
+          peerReadReceiptsEnabledRef.current = data.peerReadReceiptsEnabled;
         }
         const items = data.items || [];
         loadedConversationsRef.current.add(conversationId);
@@ -1190,6 +1260,9 @@ export function ChatScreen() {
     setShowChat(true);
     showChatRef.current = true;
     activeConversationIdRef.current = conversationId;
+    setConversations((prev) => prev.map((item) => (
+      item.id === conversationId ? { ...item, unreadCount: 0 } : item
+    )));
     void prefetchMessages(conversationId);
     // Always replace. Pushing /chat/:id onto /chat leaves the Messages list under
     // every later tab replace (Candidate/Settings/…), so edge-swipe keeps
@@ -1202,9 +1275,72 @@ export function ChatScreen() {
   const closeThread = () => {
     setShowChat(false);
     showChatRef.current = false;
+    // Leave "viewing" so new messages increment unreadCount + show list badges.
+    socketRef.current?.emit('chat:activate', { conversationId: null });
     if (!id) return;
-    navigate('/chat', { replace: true, state: { __waniTab: true, __waniTabRoot: true } });
+
+    const goToList = () => {
+      navigate('/chat', { replace: true, state: { __waniTab: true, __waniTabRoot: true } });
+    };
+
+    // If we pushed an Android back-guard entry, pop it first so `/chat/:id`
+    // is not left under the Messages list in history.
+    if (typeof window !== 'undefined' && window.history.state?.__waniThreadBack === id) {
+      threadBackClosingRef.current = true;
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        window.removeEventListener('popstate', onPop);
+        window.clearTimeout(timer);
+        goToList();
+        queueMicrotask(() => {
+          threadBackClosingRef.current = false;
+        });
+      };
+      const onPop = () => {
+        window.queueMicrotask(finish);
+      };
+      window.addEventListener('popstate', onPop);
+      const timer = window.setTimeout(finish, 400);
+      window.history.back();
+      return;
+    }
+
+    goToList();
   };
+  closeThreadRef.current = closeThread;
+
+  // Android / TWA system Back: open chat threads use REPLACE URLs, so without a
+  // history guard the Activity exits. Push a same-URL sentinel and map the first
+  // Back to closeThread (Messages list) instead of leaving the app.
+  useEffect(() => {
+    if (!id || typeof window === 'undefined') return undefined;
+
+    const alreadyGuarded = window.history.state?.__waniThreadBack === id;
+    if (!alreadyGuarded) {
+      const prevState = (
+        window.history.state
+        && typeof window.history.state === 'object'
+      ) ? window.history.state : {};
+      window.history.pushState(
+        { ...prevState, __waniThreadBack: id },
+        '',
+        window.location.href,
+      );
+    }
+
+    const onPopState = () => {
+      if (threadBackClosingRef.current) return;
+      // System Back consumed the guard (or navigated). Close to Messages list.
+      closeThreadRef.current();
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+    };
+  }, [id]);
 
   const activeOtherUser = activeConversation?.otherUser;
   const activeName = activeOtherUser?.name || 'Candidate';
@@ -1316,28 +1452,94 @@ export function ChatScreen() {
     openMutePicker(conversation.id);
   };
 
-  const handleDeleteConversation = async (conversationId) => {
-    await hideChatConversation(conversationId, true);
-    setConversations((prev) => prev.filter((item) => item.id !== conversationId));
-    if (activeConversationId === conversationId) {
+  const clearConversationLocalState = useCallback((conversationIds) => {
+    const idSet = new Set((conversationIds || []).filter(Boolean));
+    if (!idSet.size) return;
+
+    setConversations((prev) => {
+      const next = prev.filter((item) => !idSet.has(item.id));
+      persistConversationCache(next);
+      return next;
+    });
+    setArchivedIds((prev) => prev.filter((idValue) => !idSet.has(idValue)));
+    setFavoriteIds((prev) => prev.filter((idValue) => !idSet.has(idValue)));
+    setManualUnreadIds((prev) => prev.filter((idValue) => !idSet.has(idValue)));
+
+    setMessagesByConversation((prev) => {
+      const updated = { ...prev };
+      for (const conversationId of idSet) {
+        delete updated[conversationId];
+        loadedConversationsRef.current.delete(conversationId);
+      }
+      messagesCacheRef.current = updated;
+      persistMessageCache(updated);
+      return updated;
+    });
+    setLoadedConversationIds((prev) => {
+      const next = new Set(prev);
+      for (const conversationId of idSet) next.delete(conversationId);
+      return next;
+    });
+
+    if (idSet.has(activeConversationIdRef.current)) {
       setActiveConversationId('');
       setShowChat(false);
-      patchMessages(conversationId, () => []);
+      showChatRef.current = false;
+      activeConversationIdRef.current = '';
+      if (id || isChatThreadRoute(location.pathname)) {
+        navigate('/chat', { replace: true });
+      }
+    }
+  }, [id, location.pathname, navigate]);
+
+  const handleDeleteConversation = async (conversationId) => {
+    if (!conversationId) return;
+    await deleteChatConversation(conversationId);
+    clearConversationLocalState([conversationId]);
+  };
+
+  const requestDeleteConversations = (conversationIds) => {
+    const ids = (Array.isArray(conversationIds) ? conversationIds : [conversationIds])
+      .filter(Boolean);
+    if (!ids.length) return;
+    setDeleteConfirmIds(ids);
+  };
+
+  const confirmDeleteConversations = async () => {
+    const ids = (deleteConfirmIds || []).filter(Boolean);
+    if (!ids.length) {
+      setDeleteConfirmIds(null);
+      return;
+    }
+    try {
+      setChatActionLoading(true);
+      await Promise.all(ids.map((conversationId) => deleteChatConversation(conversationId)));
+      clearConversationLocalState(ids);
+      closeSelectionMode();
+      setListMenuOpen(false);
+      setContextConversation(null);
+      setDeleteConfirmIds(null);
+      toast.success(ids.length === 1 ? 'Chat deleted' : `${ids.length} chats deleted`, {
+        position: 'top-center',
+      });
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to delete chat'));
+      toast.error(getApiErrorMessage(err, 'Unable to delete chat'), { position: 'top-center' });
+    } finally {
+      setChatActionLoading(false);
     }
   };
 
   const handleBulkAction = async (action) => {
     const ids = selectedConversationIds.filter(Boolean);
     if (!ids.length) return;
+    if (action === 'delete') {
+      requestDeleteConversations(ids);
+      return;
+    }
     try {
       setChatActionLoading(true);
-      if (action === 'delete') {
-        await Promise.all(ids.map((conversationId) => hideChatConversation(conversationId, true)));
-        setConversations((prev) => prev.filter((item) => !selectedConversationSet.has(item.id)));
-        setArchivedIds((prev) => prev.filter((idValue) => !selectedConversationSet.has(idValue)));
-        setFavoriteIds((prev) => prev.filter((idValue) => !selectedConversationSet.has(idValue)));
-        setManualUnreadIds((prev) => prev.filter((idValue) => !selectedConversationSet.has(idValue)));
-      } else if (action === 'pin') {
+      if (action === 'pin') {
         await Promise.all(ids.map((conversationId) => pinChatConversation(conversationId, true)));
         setConversations((prev) => prev
           .map((item) => (selectedConversationSet.has(item.id) ? { ...item, pinned: true } : item))
@@ -1497,6 +1699,54 @@ export function ChatScreen() {
     setActiveMessageAction(null);
     window.requestAnimationFrame(() => composerInputRef.current?.focus());
   };
+
+  const jumpToRepliedMessage = (messageId) => {
+    if (!messageId) return;
+    const container = messagesScrollRef.current;
+    const target = container?.querySelector?.(`[data-message-id="${messageId}"]`);
+    if (!target) {
+      toast.error('Original message is not available in this chat.', {
+        position: 'top-center',
+      });
+      return;
+    }
+
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setHighlightedMessageId(messageId);
+    if (highlightClearTimerRef.current) {
+      window.clearTimeout(highlightClearTimerRef.current);
+    }
+    highlightClearTimerRef.current = window.setTimeout(() => {
+      setHighlightedMessageId((current) => (current === messageId ? null : current));
+      highlightClearTimerRef.current = null;
+    }, 1600);
+  };
+
+  const handleChatLinkClick = useCallback((href, displayText) => {
+    const url = String(href || '').trim();
+    if (!url) return;
+    setPendingExternalLink({
+      href: url,
+      label: String(displayText || url).trim() || url,
+    });
+  }, []);
+
+  const closeExternalLinkWarning = useCallback(() => {
+    setPendingExternalLink(null);
+  }, []);
+
+  const confirmExternalLinkOpen = useCallback(() => {
+    const url = pendingExternalLink?.href;
+    setPendingExternalLink(null);
+    if (!url) return;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }, [pendingExternalLink]);
+
+  useEffect(() => () => {
+    if (highlightClearTimerRef.current) {
+      window.clearTimeout(highlightClearTimerRef.current);
+    }
+  }, []);
 
   const handleCopyMessage = async () => {
     if (!activeMessageAction?.content) {
@@ -2091,7 +2341,7 @@ export function ChatScreen() {
                           conversation.otherUser?.name || 'Candidate',
                           'w-[52px] h-[52px] rounded-full object-cover',
                         )}
-                        {conversation.otherUser?.online && (
+                        {conversation.otherUser?.showLastSeen && conversation.otherUser?.online && (
                           <span className="absolute bottom-0.5 right-0.5 w-3 h-3 bg-[#22C55E] rounded-full border-2 border-[#FBF7F2] dark:border-background" />
                         )}
                       </div>
@@ -2118,16 +2368,19 @@ export function ChatScreen() {
                               messagesByConversation[conversation.id],
                             )}
                           </p>
-                          <div className="ml-1 flex-shrink-0 min-w-[20px] flex flex-col items-end justify-center">
+                          <div className="ml-1 flex-shrink-0 min-w-[22px] flex flex-col items-end justify-center gap-1">
                             {hasUnread ? (
                               <span
-                                className="min-w-[20px] h-5 px-1.5 text-white text-[11px] font-semibold rounded-full flex items-center justify-center"
-                                style={{ background: PRIMARY_BTN_GRADIENT }}
+                                className="min-w-[22px] h-[22px] px-1.5 text-white text-[11px] font-bold leading-none rounded-full flex items-center justify-center shadow-sm"
+                                style={{ background: BRAND_MAROON }}
+                                aria-label={`${conversation.effectiveUnreadCount} unread`}
                               >
-                                {conversation.effectiveUnreadCount > 9 ? '9+' : conversation.effectiveUnreadCount}
+                                {conversation.effectiveUnreadCount > 99
+                                  ? '99+'
+                                  : conversation.effectiveUnreadCount}
                               </span>
                             ) : null}
-                            {conversation.pinned ? <Pin className={`w-3.5 h-3.5 mt-1 ${textMuted}`} /> : null}
+                            {conversation.pinned ? <Pin className={`w-3.5 h-3.5 ${textMuted}`} /> : null}
                           </div>
                         </div>
                       </div>
@@ -2187,7 +2440,7 @@ export function ChatScreen() {
 
                     <button type="button" onClick={openActiveProfile} className="relative flex-shrink-0">
                       {renderAvatar(activePhoto, activeName, 'w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover ring-2 ring-[#E8D5A3]/60 dark:ring-[#C4A052]/35')}
-                      {activeOtherUser?.online && (
+                      {activeOtherUser?.showLastSeen && activeOtherUser?.online && (
                         <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-[#22C55E] rounded-full border-2 border-white dark:border-card" />
                       )}
                     </button>
@@ -2196,11 +2449,15 @@ export function ChatScreen() {
                       <p className={`font-semibold ${textHeading} text-[15px] sm:text-sm truncate hover:text-[#6B1428] dark:hover:text-[#E8D5A3] transition-colors`}>
                         {activeName}
                       </p>
-                      <p className={`text-[11px] sm:text-xs ${activeOtherUser?.online ? 'text-[#22C55E]' : textBody}`}>
-                        {activeOtherUser?.online
-                          ? 'Online'
-                          : formatLastSeen(activeOtherUser?.showLastSeen ? activeOtherUser?.lastSeenAt : null)}
-                      </p>
+                      {(() => {
+                        const activityLabel = conversationActivityLabel(activeOtherUser);
+                        if (!activityLabel) return null;
+                        return (
+                          <p className={`text-[11px] sm:text-xs ${activeOtherUser?.online ? 'text-[#22C55E]' : textBody}`}>
+                            {activityLabel}
+                          </p>
+                        );
+                      })()}
                       {activeConversation?.muted ? (
                         <p className={`text-[11px] ${textMuted}`}>
                           {(() => {
@@ -2219,9 +2476,6 @@ export function ChatScreen() {
                           })()}
                         </p>
                       ) : null}
-                      {!myReadReceiptsEnabled && (
-                        <p className={`text-[11px] ${textMuted}`}>Read receipts off</p>
-                      )}
                     </button>
                   </div>
 
@@ -2235,58 +2489,75 @@ export function ChatScreen() {
                           : 'text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10'
                       }`}
                       aria-label="Chat options"
+                      aria-expanded={chatMenuOpen}
                     >
                       <MoreVertical className="w-7 h-7" strokeWidth={1.7} />
                     </button>
 
                     <AnimatePresence>
                       {chatMenuOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, scale: 0.96, y: -4 }}
-                          animate={{ opacity: 1, scale: 1, y: 0 }}
-                          exit={{ opacity: 0, scale: 0.96, y: -4 }}
-                          transition={{ duration: 0.12 }}
-                          className={`absolute right-0 top-full mt-1.5 w-52 ${surfaceCard} rounded-xl shadow-[0px_8px_24px_rgba(0,0,0,0.12)] overflow-hidden z-30`}
-                        >
+                        <>
                           <button
                             type="button"
-                            onClick={() => {
-                              setChatMenuOpen(false);
-                              requestMuteOrUnmute(activeConversation);
-                            }}
-                            disabled={chatActionLoading || !activeConversationId}
-                            className={`w-full text-left px-3.5 py-2.5 text-sm ${textHeading} ${hoverRow} disabled:opacity-60`}
+                            className="fixed inset-0 z-40"
+                            aria-label="Close menu"
+                            onClick={() => setChatMenuOpen(false)}
+                          />
+                          <motion.div
+                            initial={{ opacity: 0, scale: 0.96, y: -4 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.96, y: -4 }}
+                            transition={{ duration: 0.12 }}
+                            className={`absolute right-0 top-11 z-50 w-56 rounded-2xl border ${shellBorder} bg-card shadow-[0px_12px_30px_rgba(0,0,0,0.14)] overflow-hidden py-1`}
                           >
-                            {activeConversation?.muted ? 'Unmute notifications' : 'Mute notifications'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={requestChatBlockToggle}
-                            disabled={chatActionLoading}
-                            className={`w-full text-left px-3.5 py-2.5 text-sm ${textHeading} ${hoverRow} disabled:opacity-60`}
-                          >
-                            {chatBlocked ? 'Unblock Profile' : 'Block Profile'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setChatMenuOpen(false);
-                              setReportOpen(true);
-                            }}
-                            disabled={chatActionLoading}
-                            className="w-full text-left px-3.5 py-2.5 text-sm text-[#EF4444] hover:bg-[#FEF2F2] dark:hover:bg-[#2a1d26] disabled:opacity-60"
-                          >
-                            Report Profile
-                          </button>
-                          <button
-                            type="button"
-                            onClick={requestChatHideProfile}
-                            disabled={chatActionLoading}
-                            className={`w-full text-left px-3.5 py-2.5 text-sm ${textHeading} ${hoverRow} disabled:opacity-60`}
-                          >
-                            {chatRestricted ? 'Unhide Profile' : 'Hide Profile'}
-                          </button>
-                        </motion.div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setChatMenuOpen(false);
+                                requestMuteOrUnmute(activeConversation);
+                              }}
+                              disabled={chatActionLoading || !activeConversationId}
+                              className={`w-full flex items-center gap-2.5 px-3.5 py-3.5 text-left text-[15px] font-medium ${textHeading} ${hoverRow} disabled:opacity-60`}
+                            >
+                              {activeConversation?.muted ? (
+                                <Bell className={`w-4 h-4 ${textMuted}`} />
+                              ) : (
+                                <BellOff className={`w-4 h-4 ${textMuted}`} />
+                              )}
+                              {activeConversation?.muted ? 'Unmute notifications' : 'Mute notifications'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={requestChatBlockToggle}
+                              disabled={chatActionLoading}
+                              className={`w-full flex items-center gap-2.5 px-3.5 py-3.5 text-left text-[15px] font-medium ${textHeading} ${hoverRow} disabled:opacity-60`}
+                            >
+                              <ShieldOff className={`w-4 h-4 ${textMuted}`} />
+                              {chatBlocked ? 'Unblock profile' : 'Block profile'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={requestChatHideProfile}
+                              disabled={chatActionLoading}
+                              className={`w-full flex items-center gap-2.5 px-3.5 py-3.5 text-left text-[15px] font-medium ${textHeading} ${hoverRow} disabled:opacity-60`}
+                            >
+                              <EyeOff className={`w-4 h-4 ${textMuted}`} />
+                              {chatRestricted ? 'Unhide profile' : 'Hide profile'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setChatMenuOpen(false);
+                                setReportOpen(true);
+                              }}
+                              disabled={chatActionLoading}
+                              className="w-full flex items-center gap-2.5 px-3.5 py-3.5 text-left text-[15px] font-medium text-[#B91C1C] dark:text-[#FCA5A5] hover:bg-[#FEF2F2] dark:hover:bg-[#2a1d26] disabled:opacity-60"
+                            >
+                              <Flag className="w-4 h-4" />
+                              Report profile
+                            </button>
+                          </motion.div>
+                        </>
                       )}
                     </AnimatePresence>
                   </div>
@@ -2380,7 +2651,14 @@ export function ChatScreen() {
                               </div>
                             ) : null}
                             <div
-                              className={`flex items-end gap-2 ${mine ? 'justify-end' : 'justify-start'}`}
+                              data-message-id={item.id}
+                              className={`flex items-end gap-2 min-w-0 max-w-full rounded-2xl transition-[box-shadow,background-color] duration-300 ${
+                                mine ? 'justify-end' : 'justify-start'
+                              } ${
+                                highlightedMessageId === item.id
+                                  ? 'bg-[#E8D5A3]/35 dark:bg-[#C4A052]/20 ring-2 ring-[#E8D5A3]/70 dark:ring-[#C4A052]/50'
+                                  : ''
+                              }`}
                             >
                               {!mine && (
                                 renderAvatar(activePhoto, activeName, 'w-7 h-7 shrink-0 rounded-full object-cover mb-1 ring-1 ring-[#E8D5A3]/40')
@@ -2389,6 +2667,7 @@ export function ChatScreen() {
                                 item={item}
                                 mine={mine}
                                 myReadReceiptsEnabled={myReadReceiptsEnabled}
+                                peerReadReceiptsEnabled={peerReadReceiptsEnabled}
                                 formatTime={formatTime}
                                 textHeading={textHeading}
                                 textBrand={textBrand}
@@ -2404,6 +2683,8 @@ export function ChatScreen() {
                                 onPointerUp={cancelMessageLongPress}
                                 onPointerCancel={cancelMessageLongPress}
                                 onToggleReaction={reactToMessage}
+                                onJumpToReply={jumpToRepliedMessage}
+                                onLinkClick={handleChatLinkClick}
                               />
                             </div>
                           </Fragment>
@@ -2506,7 +2787,7 @@ export function ChatScreen() {
 
       <AnimatePresence>
         {contextConversation && (
-          <div className="fixed inset-0 z-50 bg-black/35 flex items-end sm:items-center justify-center" onClick={() => setContextConversation(null)}>
+          <div className={`fixed inset-0 ${CHAT_OVERLAY_Z} bg-black/35 flex items-end sm:items-center justify-center`} onClick={() => setContextConversation(null)}>
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
@@ -2569,6 +2850,16 @@ export function ChatScreen() {
                       setContextConversation(null);
                     },
                   },
+                  {
+                    icon: Trash2,
+                    label: 'Delete chat',
+                    danger: true,
+                    onClick: () => {
+                      const targetId = contextConversation.id;
+                      setContextConversation(null);
+                      requestDeleteConversations([targetId]);
+                    },
+                  },
                 ].map((action) => {
                   const Icon = action.icon;
                   return (
@@ -2576,12 +2867,24 @@ export function ChatScreen() {
                       key={action.label}
                       type="button"
                       onClick={() => void action.onClick()}
-                      className={`w-full min-h-[54px] rounded-2xl border ${shellBorder} ${hoverRow} px-4 flex items-center gap-3 text-left transition-colors`}
+                      className={`w-full min-h-[54px] rounded-2xl border ${shellBorder} ${hoverRow} px-4 flex items-center gap-3 text-left transition-colors ${
+                        action.danger ? 'border-[#FECACA] dark:border-[#7f1d1d]' : ''
+                      }`}
                     >
-                      <span className={`w-10 h-10 rounded-xl flex items-center justify-center ${innerWell} ${textBrand}`}>
+                      <span className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                        action.danger
+                          ? 'bg-[#FEF2F2] dark:bg-[#2a1d26] text-[#B91C1C] dark:text-[#FCA5A5]'
+                          : `${innerWell} ${textBrand}`
+                      }`}
+                      >
                         <Icon className="w-5 h-5" />
                       </span>
-                      <span className={`text-sm font-medium ${textHeading}`}>{action.label}</span>
+                      <span className={`text-sm font-medium ${
+                        action.danger ? 'text-[#B91C1C] dark:text-[#FCA5A5]' : textHeading
+                      }`}
+                      >
+                        {action.label}
+                      </span>
                     </button>
                   );
                 })}
@@ -2594,7 +2897,7 @@ export function ChatScreen() {
       <AnimatePresence>
         {mutePickerConversationId && (
           <div
-            className="fixed inset-0 z-[60] bg-black/35 flex items-end sm:items-center justify-center"
+            className={`fixed inset-0 ${CHAT_OVERLAY_Z} bg-black/35 flex items-end sm:items-center justify-center`}
             onClick={() => setMutePickerConversationId(null)}
           >
             <motion.div
@@ -2646,7 +2949,7 @@ export function ChatScreen() {
 
       <AnimatePresence>
         {blockConfirmOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div className={`fixed inset-0 ${CHAT_OVERLAY_Z} flex items-center justify-center bg-black/40 px-4`}>
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -2695,7 +2998,7 @@ export function ChatScreen() {
 
       <AnimatePresence>
         {hideConfirmOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div className={`fixed inset-0 ${CHAT_OVERLAY_Z} flex items-center justify-center bg-black/40 px-4`}>
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -2743,7 +3046,7 @@ export function ChatScreen() {
 
       <AnimatePresence>
         {reportOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div className={`fixed inset-0 ${CHAT_OVERLAY_Z} flex items-center justify-center bg-black/40 px-4`}>
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -2809,8 +3112,131 @@ export function ChatScreen() {
       </AnimatePresence>
 
       <AnimatePresence>
+        {deleteConfirmIds?.length ? (
+          <div
+            className={`fixed inset-0 ${CHAT_OVERLAY_Z} flex items-center justify-center bg-black/40 px-4`}
+            onClick={() => !chatActionLoading && setDeleteConfirmIds(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.15 }}
+              className={`${surfaceCard} rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-md`}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-[#FEF2F2] dark:bg-[#2a1d26]">
+                    <Trash2 className="w-5 h-5 text-[#B91C1C] dark:text-[#FCA5A5]" />
+                  </span>
+                  <h3 className={`${textHeading} font-semibold text-base`}>
+                    {deleteConfirmIds.length === 1 ? 'Delete this chat?' : `Delete ${deleteConfirmIds.length} chats?`}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDeleteConfirmIds(null)}
+                  disabled={chatActionLoading}
+                  className={`${textMuted} hover:text-[#4A0D1C] dark:hover:text-foreground transition-colors disabled:opacity-50`}
+                  aria-label="Close"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <p className={`text-sm ${textBody} leading-relaxed`}>
+                This removes the chat from your Messages. The other person will still have their copy.
+                If you open chat from their profile again, previous messages will not come back for you.
+              </p>
+              <div className="mt-5 flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setDeleteConfirmIds(null)}
+                  disabled={chatActionLoading}
+                  className={`flex-1 min-h-[44px] py-2.5 border ${shellBorder} rounded-xl text-sm font-semibold ${textMuted} ${hoverRow} transition-colors disabled:opacity-50`}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void confirmDeleteConversations()}
+                  disabled={chatActionLoading}
+                  className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-[#EF4444] text-white font-semibold text-sm hover:bg-[#DC2626] transition-colors disabled:opacity-50"
+                >
+                  {chatActionLoading ? 'Deleting...' : 'Delete'}
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        ) : null}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {pendingExternalLink && (
+          <div
+            className={`fixed inset-0 ${CHAT_OVERLAY_Z} flex items-center justify-center bg-black/40 px-4`}
+            onClick={closeExternalLinkWarning}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.15 }}
+              className={`${surfaceCard} rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-md`}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${innerWell} ${textBrand}`}>
+                    <ExternalLink className="w-5 h-5" />
+                  </span>
+                  <h3 className={`${textHeading} font-semibold text-base`}>Open this link?</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeExternalLinkWarning}
+                  className={`${textMuted} hover:text-[#4A0D1C] dark:hover:text-foreground transition-colors`}
+                  aria-label="Close"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <p className={`text-sm ${textBody} leading-relaxed`}>
+                You’re leaving WaniConnect. Only continue if you trust this link.
+              </p>
+              <div className={`mt-3 rounded-xl border ${shellBorder} ${innerWell} px-3 py-2.5`}>
+                <p
+                  className={`text-xs font-medium break-all ${textHeading}`}
+                  style={{ overflowWrap: 'anywhere' }}
+                >
+                  {pendingExternalLink.label}
+                </p>
+              </div>
+              <div className="mt-5 flex gap-3">
+                <button
+                  type="button"
+                  onClick={closeExternalLinkWarning}
+                  className={`flex-1 min-h-[44px] py-2.5 border ${shellBorder} rounded-xl text-sm font-semibold ${textMuted} ${hoverRow} transition-colors`}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={confirmExternalLinkOpen}
+                  className="flex-1 min-h-[44px] py-2.5 rounded-xl text-white font-semibold text-sm hover:opacity-90 transition-opacity"
+                  style={{ background: PRIMARY_BTN_GRADIENT }}
+                >
+                  Open link
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
         {showLogout && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className={`fixed inset-0 ${CHAT_OVERLAY_Z} flex items-center justify-center bg-black/40`}>
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}

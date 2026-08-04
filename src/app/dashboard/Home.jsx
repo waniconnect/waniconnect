@@ -383,7 +383,7 @@ export function HomeScreen() {
     denied: Boolean(profile?.denied),
     skipped: Boolean(profile?.skipped),
     verified: Boolean(profile?.verified),
-    lastSeenAt: profile?.lastSeenAt || null,
+    lastSeenAt: profile?.showLastSeen ? (profile?.lastSeenAt || null) : null,
     showLastSeen: Boolean(profile?.showLastSeen),
     candidateUserId: profile?.candidateUserId || null,
     createdByUserId: profile?.createdByUserId || null,

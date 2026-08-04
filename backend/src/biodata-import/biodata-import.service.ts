@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -31,6 +32,7 @@ import {
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { GeminiBiodataService, BiodataVisionMimeType } from './gemini-biodata.service';
 import { fillMissingSiblingOccupations } from './biodata-normalization';
+import { hasGoogleCredentials } from './google-credentials';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_PDF_PAGES = 5;
@@ -54,8 +56,14 @@ const EXTENSIONS: Record<string, string> = {
   'application/pdf': 'pdf',
 };
 
+function isTruthyEnv(value: string | undefined): boolean {
+  const normalized = String(value || '').trim().toLowerCase();
+  return normalized === 'true' || normalized === '1' || normalized === 'yes' || normalized === 'on';
+}
+
 @Injectable()
 export class BiodataImportService {
+  private readonly logger = new Logger(BiodataImportService.name);
   private readonly s3: S3Client;
   private readonly bucket: string;
 
@@ -72,12 +80,28 @@ export class BiodataImportService {
   }
 
   getAvailability() {
+    const enabled = isTruthyEnv(process.env.BIODATA_IMPORT_ENABLED);
+    const hasBucket = Boolean(this.bucket);
+    const geminiConfigured = this.gemini.isConfigured();
+    const reasons: string[] = [];
+    if (!enabled) reasons.push('BIODATA_IMPORT_ENABLED');
+    if (!hasBucket) reasons.push('S3_KYC_BUCKET_NAME');
+    if (!geminiConfigured) {
+      if (!process.env.GOOGLE_CLOUD_PROJECT?.trim()) reasons.push('GOOGLE_CLOUD_PROJECT');
+      if (!process.env.GOOGLE_VERTEX_LOCATION?.trim()) reasons.push('GOOGLE_VERTEX_LOCATION');
+      if (!hasGoogleCredentials()) reasons.push('GOOGLE_SERVICE_ACCOUNT_JSON_BASE64');
+    }
+
+    const available = enabled && hasBucket && geminiConfigured;
+    if (!available) {
+      this.logger.warn(
+        `Biodata import unavailable. Missing/invalid: ${reasons.join(', ') || 'unknown'}`,
+      );
+    }
+
     return {
-      available: Boolean(
-        process.env.BIODATA_IMPORT_ENABLED === 'true'
-        && this.bucket
-        && this.gemini.isConfigured(),
-      ),
+      available,
+      reasons,
       acceptedTypes: Object.keys(EXTENSIONS),
       maxBytes: MAX_BYTES,
       maxPdfPages: MAX_PDF_PAGES,
