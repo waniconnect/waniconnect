@@ -241,6 +241,21 @@ async function main() {
     }
     console.log(`  +${cityByGeoname.size - beforeIn} India places (total ${cityByGeoname.size})`);
 
+    // Re-read committed state ids so we never insert orphan FKs
+    // (defensive: in-memory map can drift if a unique conflict skipped a row).
+    const dbStates = await client.query(`SELECT id FROM "geo_states"`);
+    const validStateIds = new Set(dbStates.rows.map((r) => r.id));
+    let nulledState = 0;
+    for (const c of cityByGeoname.values()) {
+      if (c.stateId && !validStateIds.has(c.stateId)) {
+        c.stateId = null;
+        nulledState += 1;
+      }
+    }
+    if (nulledState) {
+      console.log(`  nulled ${nulledState} city stateId(s) missing from geo_states`);
+    }
+
     console.log('Inserting cities (batched)…');
     const cities = [...cityByGeoname.values()];
     const BATCH = 500;
@@ -268,13 +283,45 @@ async function main() {
           c.searchName,
         );
       }
-      await client.query(
-        `INSERT INTO "geo_cities"
-          (id, "geonameId", name, "asciiName", district, "stateId", "countryId",
-           latitude, longitude, population, "featureCode", "searchName")
-         VALUES ${values.join(',')}`,
-        params,
-      );
+      try {
+        await client.query(
+          `INSERT INTO "geo_cities"
+            (id, "geonameId", name, "asciiName", district, "stateId", "countryId",
+             latitude, longitude, population, "featureCode", "searchName")
+           VALUES ${values.join(',')}`,
+          params,
+        );
+      } catch (err) {
+        // Fallback: insert row-by-row so one bad FK cannot abort the catalog.
+        console.warn(`  batch ${i} failed (${err.message}); retrying row-by-row`);
+        for (const c of chunk) {
+          try {
+            await client.query(
+              `INSERT INTO "geo_cities"
+                (id, "geonameId", name, "asciiName", district, "stateId", "countryId",
+                 latitude, longitude, population, "featureCode", "searchName")
+               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+               ON CONFLICT ("geonameId") DO NOTHING`,
+              [
+                c.id,
+                c.geonameId,
+                c.name,
+                c.asciiName,
+                c.district,
+                c.stateId && validStateIds.has(c.stateId) ? c.stateId : null,
+                c.countryId,
+                c.latitude,
+                c.longitude,
+                c.population,
+                c.featureCode,
+                c.searchName,
+              ],
+            );
+          } catch (rowErr) {
+            console.warn(`  skip geonameId=${c.geonameId}: ${rowErr.message}`);
+          }
+        }
+      }
       if ((i / BATCH) % 20 === 0) {
         console.log(`  … ${Math.min(i + BATCH, cities.length)} / ${cities.length}`);
       }
