@@ -40,9 +40,7 @@ const MAX_IMAGE_PIXELS = 40_000_000;
 const UPLOAD_TTL_MS = 15 * 60 * 1000;
 const REVIEW_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_RETRIES = 3;
-/** Max OCR/upload attempts per profile (each presign counts). */
-const MAX_IMPORT_UPLOADS_PER_PROFILE = 2;
-/** After one successful Apply, further imports are blocked. */
+const MAX_IMPORT_UPLOADS_PER_PROFILE = 3;
 const MAX_IMPORT_APPLIES_PER_PROFILE = 1;
 const COLLECTION_ROOTS = new Set([
   'educations',
@@ -576,7 +574,7 @@ export class BiodataImportService {
         throw new BadRequestException({
           message: `Choose a qualification level for Education ${index + 1}.`,
           field: `educations[${index}].level`,
-          section: 3,
+          section: 2,
         });
       }
     }
