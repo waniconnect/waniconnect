@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MessageCircle } from 'lucide-react';
 import { ProfileBottomSheet } from './ProfileBottomSheet';
 
@@ -19,6 +20,7 @@ export function FirstMessageDrawer({
   onSend,
   sending = false,
 }) {
+  const { t } = useTranslation();
   const [text, setText] = useState('');
   const [localError, setLocalError] = useState('');
   const textareaRef = useRef(null);
@@ -40,13 +42,13 @@ export function FirstMessageDrawer({
     }
   }, [open]);
 
-  const displayName = String(recipientFirstName || '').trim() || 'them';
+  const displayName = String(recipientFirstName || '').trim() || t('profileView.firstMessage.themFallback');
   const remaining = FIRST_MESSAGE_MAX_CHARS - text.length;
   const canSend = text.trim().length > 0 && text.length <= FIRST_MESSAGE_MAX_CHARS && !sending;
 
   const title = useMemo(
-    () => `Message ${displayName}`,
-    [displayName],
+    () => t('profileView.firstMessage.title', { name: displayName }),
+    [displayName, t],
   );
 
   const handleClose = useCallback(() => {
@@ -56,16 +58,16 @@ export function FirstMessageDrawer({
   const handleSend = useCallback(async () => {
     const content = text.trim();
     if (!content) {
-      setLocalError('Write a short message to continue.');
+      setLocalError(t('profileView.firstMessage.emptyError'));
       return;
     }
     if (content.length > FIRST_MESSAGE_MAX_CHARS) {
-      setLocalError(`Keep it under ${FIRST_MESSAGE_MAX_CHARS} characters.`);
+      setLocalError(t('profileView.firstMessage.tooLongError', { max: FIRST_MESSAGE_MAX_CHARS }));
       return;
     }
     setLocalError('');
     await onSendRef.current?.(content);
-  }, [text]);
+  }, [text, t]);
 
   return (
     <ProfileBottomSheet
@@ -92,7 +94,7 @@ export function FirstMessageDrawer({
             )}
           </div>
           <p className="text-[13px] leading-snug text-[#6B5344] dark:text-muted-foreground">
-            Sending this message will also send {displayName} your interest.
+            {t('profileView.firstMessage.interestNote', { name: displayName })}
           </p>
         </div>
 
@@ -102,7 +104,7 @@ export function FirstMessageDrawer({
               htmlFor="first-message-input"
               className="text-[13px] font-semibold text-[#1A1A1A] dark:text-foreground"
             >
-              Write a message
+              {t('profileView.firstMessage.writeMessage')}
             </label>
             <span
               className={`text-[12px] tabular-nums ${
@@ -123,7 +125,7 @@ export function FirstMessageDrawer({
             rows={5}
             maxLength={FIRST_MESSAGE_MAX_CHARS}
             enterKeyHint="send"
-            placeholder={`Message ${displayName}`}
+            placeholder={t('profileView.firstMessage.placeholder', { name: displayName })}
             disabled={sending}
             className="w-full resize-none rounded-2xl border border-[#E8DDD4] bg-white px-4 py-3 text-[15px] leading-relaxed text-[#1A1A1A] placeholder:text-[#A69384] focus:outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/12 disabled:opacity-60 dark:border-border dark:bg-background dark:text-foreground"
           />
@@ -146,7 +148,7 @@ export function FirstMessageDrawer({
           ) : (
             <>
               <MessageCircle className="w-4 h-4" aria-hidden />
-              Send message
+              {t('profileView.firstMessage.sendMessage')}
             </>
           )}
         </button>

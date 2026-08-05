@@ -1,4 +1,4 @@
-﻿import { RouterProvider } from 'react-router';
+import { RouterProvider } from 'react-router';
 import { router } from './routes';
 import { ThemeProvider } from '../context/ThemeContext';
 import { AuthProvider } from '../context/AuthContext';

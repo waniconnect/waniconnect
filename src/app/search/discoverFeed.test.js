@@ -46,7 +46,7 @@ describe('discoverFeed partner prefs', () => {
     ];
     const fitted = filterMatchesByPartnerPrefs(prefs, matches);
     expect(fitted.map((m) => m.id)).toEqual(['a', 'c']);
-    const ranked = rankDiscoverFeed('For You', fitted, () => null);
+    const ranked = rankDiscoverFeed('forYou', fitted, () => null);
     expect(ranked[0].id).toBe('c');
   });
 });

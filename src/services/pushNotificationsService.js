@@ -223,19 +223,23 @@ export async function unsubscribeFromPush() {
   return { subscribed: false };
 }
 
-export function pushStatusLabel(status) {
-  switch (status) {
-    case 'subscribed':
-      return 'Enabled for this device';
-    case 'denied':
-      return 'Blocked in browser settings — allow notifications for this site to enable alerts';
-    case 'server_disabled':
-      return 'Push is not available on the server yet';
-    case 'unsupported':
-      return 'Not supported on this browser';
-    case 'prompt':
-      return 'Permission granted — tap Enable to finish setup';
-    default:
-      return 'Not enabled yet — get alerts when the app is closed';
-  }
+export function pushStatusLabel(status, t) {
+  const keyByStatus = {
+    subscribed: 'settings.pushStatus.subscribed',
+    denied: 'settings.pushStatus.denied',
+    server_disabled: 'settings.pushStatus.server_disabled',
+    unsupported: 'settings.pushStatus.unsupported',
+    prompt: 'settings.pushStatus.prompt',
+  };
+  const key = keyByStatus[status] || 'settings.pushStatus.default';
+  if (typeof t === 'function') return t(key);
+  const fallback = {
+    'settings.pushStatus.subscribed': 'Enabled for this device',
+    'settings.pushStatus.denied': 'Blocked in browser settings — allow notifications for this site to enable alerts',
+    'settings.pushStatus.server_disabled': 'Push is not available on the server yet',
+    'settings.pushStatus.unsupported': 'Not supported on this browser',
+    'settings.pushStatus.prompt': 'Permission granted — tap Enable to finish setup',
+    'settings.pushStatus.default': 'Not enabled yet — get alerts when the app is closed',
+  };
+  return fallback[key];
 }

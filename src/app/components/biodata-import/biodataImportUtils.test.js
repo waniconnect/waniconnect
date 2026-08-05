@@ -16,11 +16,12 @@ describe('biodata import review helpers', () => {
     expect(groupBiodataProposals(proposals).map(([section]) => section)).toEqual([1, 2, 3]);
   });
 
-  test('selects only provider-approved defaults', () => {
-    expect([...getDefaultBiodataSelections(proposals)]).toEqual([
-      'height',
-      'occupation',
-    ]);
+  test('selects only family-section provider-approved defaults', () => {
+    expect([...getDefaultBiodataSelections(proposals)]).toEqual([]);
+    expect([...getDefaultBiodataSelections([
+      { path: 'fatherName', section: 3, selectedByDefault: true },
+      { path: 'height', section: 1, selectedByDefault: true },
+    ])]).toEqual(['fatherName']);
   });
 
   test('toggles a selection without mutating the prior set', () => {

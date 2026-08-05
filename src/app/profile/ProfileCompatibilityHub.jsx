@@ -1,10 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import { KundaliMilanSection } from '../kundali/KundaliMilanSection';
 import { ProfileTrustCallout } from './ProfileTrustCallout';
-import {
-  TRUST_KUNDALI_MILAN_PLAIN,
-  TRUST_KUNDALI_DETAILS_PLAIN,
-} from './profileTrustCopy';
+import { trustKundaliDetailsPlain, trustKundaliMilanPlain } from './profileTrustCopy';
 import { formatBirthPlaceDisplay } from './ProfileCandidateDetailsCard';
+import { profileValueLabel } from './profileValueLabel';
 
 /**
  * Profile insights hub — Kundali Milan (and own-profile birth details).
@@ -20,12 +19,20 @@ export function ProfileCompatibilityHub({
   fmt,
   cleanText,
 }) {
+  const { t } = useTranslation();
+
+  const formatGotra = (value, other) => {
+    if (fmt) return fmt(value, other);
+    const raw = value === 'Other' ? other : value;
+    return profileValueLabel(t, 'gotra', raw) || cleanText?.(raw);
+  };
+
   return (
     <div className="flex flex-col gap-4">
       {!isOwnProfile ? (
         <>
           <ProfileTrustCallout variant="cultural">
-            {TRUST_KUNDALI_MILAN_PLAIN}
+            {trustKundaliMilanPlain(t)}
           </ProfileTrustCallout>
           <KundaliMilanSection
             kundali={kundali}
@@ -39,19 +46,19 @@ export function ProfileCompatibilityHub({
       ) : (
         <>
           <ProfileTrustCallout variant="cultural">
-            {TRUST_KUNDALI_DETAILS_PLAIN}
+            {trustKundaliDetailsPlain(t)}
           </ProfileTrustCallout>
           {InfoRow && fmt && cleanText ? (
             <div className="grid grid-cols-2 gap-x-5 gap-y-4">
               <InfoRow
-                label="Date of Birth"
+                label={t('profileView.compatibility.dateOfBirth')}
                 value={profile?.candidateDateOfBirth ? new Date(profile.candidateDateOfBirth).toLocaleDateString() : null}
               />
-              <InfoRow label="Birth Time" value={cleanText(profile?.birthTime)} />
-              <InfoRow label="Birth Place" value={formatBirthPlaceDisplay(profile?.birthPlace)} />
-              <InfoRow label="Birth Name" value={cleanText(profile?.birthName)} />
-              <InfoRow label="Gotra" value={fmt(profile?.gotra, profile?.gotraOther)} />
-              <InfoRow label="Kuldevi" value={fmt(profile?.kuldevi, null)} />
+              <InfoRow label={t('profileView.compatibility.birthTime')} value={cleanText(profile?.birthTime)} />
+              <InfoRow label={t('profileView.compatibility.birthPlace')} value={formatBirthPlaceDisplay(profile?.birthPlace)} />
+              <InfoRow label={t('profileView.compatibility.birthName')} value={cleanText(profile?.birthName)} />
+              <InfoRow label={t('profileView.compatibility.gotra')} value={formatGotra(profile?.gotra, profile?.gotraOther)} />
+              <InfoRow label={t('profileView.compatibility.kuldevi')} value={cleanText(profile?.kuldevi)} />
             </div>
           ) : null}
           {onOpenBirthChart ? (
@@ -60,7 +67,7 @@ export function ProfileCompatibilityHub({
               onClick={onOpenBirthChart}
               className="w-full min-h-[44px] rounded-xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted px-4 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3]"
             >
-              Open full birth chart section →
+              {t('profileView.compatibility.openBirthChart')}
             </button>
           ) : null}
         </>

@@ -110,6 +110,24 @@ export function sectionDomId(sectionId) {
   return `section-${sectionId}`;
 }
 
+/** Localized section titles/hints for profile dossier UI. */
+export function getProfileSectionMeta(t) {
+  const fromKeys = (id) => ({
+    title: t(`profileView.sections.${id}.title`),
+    hint: t(`profileView.sections.${id}.hint`),
+    group: PROFILE_SECTION_META[id]?.group ?? 'details',
+  });
+  return {
+    compatibility: fromKeys('compatibility'),
+    kundaliMilan: fromKeys('kundaliMilan'),
+    about: fromKeys('about'),
+    career: fromKeys('career'),
+    preferences: fromKeys('preferences'),
+    kundali: fromKeys('kundali'),
+    family: fromKeys('family'),
+  };
+}
+
 export function displayOrPending(value, emptyLabel = 'Not added yet') {
   const clean = value == null ? '' : String(value).trim();
   if (!clean || clean === '--') return emptyLabel;

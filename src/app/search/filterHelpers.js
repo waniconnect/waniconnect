@@ -45,18 +45,23 @@ export function isFiltersEmpty(filters) {
   );
 }
 
-export function summarizeFilters(filters) {
+export function summarizeFilters(filters, labels = {}) {
+  const any = labels.any || 'Any';
+  const age = labels.age || 'Age';
+  const livesWorks = labels.livesWorks || 'Lives/works';
+  const custom = labels.custom || 'Custom filters';
+  const filtersWord = labels.filters || 'Filters';
   const f = sanitizeFilters(filters);
   const parts = [];
-  if (f.ageMin || f.ageMax) parts.push(`Age ${f.ageMin || 'Any'}-${f.ageMax || 'Any'}`);
-  if (f.locations.length) parts.push(`Lives/works: ${f.locations.slice(0, 2).join(', ')}`);
+  if (f.ageMin || f.ageMax) parts.push(`${age} ${f.ageMin || any}-${f.ageMax || any}`);
+  if (f.locations.length) parts.push(`${livesWorks}: ${f.locations.slice(0, 2).join(', ')}`);
   if (f.workType.length) parts.push(f.workType[0]);
   if (f.income) parts.push(f.income);
   if (f.marital.length) parts.push(f.marital[0]);
   if (f.education.length) parts.push(f.education[0]);
   if (f.countries.length) parts.push(f.countries.slice(0, 2).join(', '));
-  if (!parts.length && !isFiltersEmpty(f)) parts.push('Custom filters');
-  return parts.slice(0, 3).join(' · ') || 'Filters';
+  if (!parts.length && !isFiltersEmpty(f)) parts.push(custom);
+  return parts.slice(0, 3).join(' · ') || filtersWord;
 }
 
 export function defaultPresetName(filters) {
@@ -134,7 +139,8 @@ export function filtersAreEqual(a, b) {
   return JSON.stringify(sanitizeFilters(a)) === JSON.stringify(sanitizeFilters(b));
 }
 
-export function formatRangeSummary(minVal, maxVal, options, unitSuffix = '') {
+export function formatRangeSummary(minVal, maxVal, options, unitSuffix = '', labels = {}) {
+  const any = labels.any || 'Any';
   const labelFor = (v) => {
     if (!v) return null;
     const hit = (options || []).find((o) => String(typeof o === 'object' ? o.value : o) === String(v));
@@ -143,10 +149,10 @@ export function formatRangeSummary(minVal, maxVal, options, unitSuffix = '') {
   };
   const a = labelFor(minVal);
   const b = labelFor(maxVal);
-  if (!a && !b) return 'Any';
+  if (!a && !b) return any;
   if (a && b) return `${a} – ${b}`;
   if (a) return `${a}+`;
-  return `Up to ${b}`;
+  return labels.upTo ? labels.upTo(b) : `Up to ${b}`;
 }
 
 export function formatListSummary(values, emptyLabel = 'Any') {

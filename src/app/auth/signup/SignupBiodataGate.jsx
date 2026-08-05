@@ -109,7 +109,7 @@ export function SignupBiodataGate({
     const checkAvailability = async (attempt = 1) => {
       try {
         const [availability, latest] = await Promise.all([
-          getBiodataImportAvailability(),
+          getBiodataImportAvailability(profileId),
           getLatestBiodataImport(profileId).catch(() => null),
         ]);
         if (cancelled) return;
@@ -336,12 +336,16 @@ export function SignupBiodataGate({
                   setCheckingImport(true);
                   setImportCheckError('');
                   try {
-                    const availability = await getBiodataImportAvailability();
+                    const availability = await getBiodataImportAvailability(profileId);
                     setImportAvailable(Boolean(availability?.available));
                     if (availability?.available) {
                       toast.success('Biodata import is available again.');
                     } else {
-                      toast.error('Still unavailable. Continue manually or try again later.');
+                      toast.error(
+                        availability?.policy?.message
+                        || availability?.message
+                        || 'Still unavailable. Continue manually or try again later.',
+                      );
                     }
                   } catch (error) {
                     setImportAvailable(true);

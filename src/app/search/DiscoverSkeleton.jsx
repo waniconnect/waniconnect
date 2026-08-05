@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 const bone = 'animate-pulse bg-[#E8DDD4] dark:bg-elevated';
 const boneSoft = 'animate-pulse bg-[#F0E7DE] dark:bg-muted';
 
@@ -56,6 +58,7 @@ export function DiscoverGlanceSkeleton() {
  * Full Discover feed loading state for Search.jsx snap pane.
  */
 export function DiscoverFeedSkeleton({ isCompact = false, snapPaneHeight = 0 }) {
+  const { t } = useTranslation();
   return (
     <div
       className={`mx-auto w-full shrink-0 snap-start snap-always ${isCompact ? '' : 'max-w-[520px]'}`}
@@ -63,7 +66,7 @@ export function DiscoverFeedSkeleton({ isCompact = false, snapPaneHeight = 0 }) 
       role="status"
       aria-live="polite"
       aria-busy="true"
-      aria-label="Loading profiles"
+      aria-label={t('discover.loadingProfiles')}
     >
       <DiscoverGlanceSkeleton />
     </div>

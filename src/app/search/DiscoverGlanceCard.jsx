@@ -10,6 +10,7 @@ import {
   MapPin,
   X,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
 import { InterestSenderBadge } from '../matches/InterestSenderBadge';
@@ -19,7 +20,6 @@ import {
 } from '../profile/ProfilePwaStoryChrome';
 import {
   canShowProfilePhotos,
-  formatCompactPresenceLabel,
   INTEREST_ARM_MS,
 } from '../profile/profileViewModel';
 
@@ -52,6 +52,7 @@ export function DiscoverGlanceCard({
   onToggleShortlist,
   onHide,
 }) {
+  const { t } = useTranslation();
   const isHome = variant === 'home';
   const canShowPhoto = canShowProfilePhotos({
     photoVisibility: match.photoVisibility,
@@ -66,14 +67,32 @@ export function DiscoverGlanceCard({
   const companyName = String(match.companyName || '').trim();
   const workLine = [occupation, companyName].filter(Boolean).join(' · ');
   const location = String(match.location || '').trim();
-  const firstName = String(match.name || '').split(' ')[0] || 'them';
-  const displayName = String(match.name || '').trim() || 'Unnamed Profile';
+  const firstName = String(match.name || '').split(' ')[0] || t('discover.card.them');
+  const displayName = String(match.name || '').trim() || t('discover.card.unnamed');
   const showPresence = Boolean(match.showLastSeen);
   const visibleOnline = showPresence && online === true;
-  const presenceText = formatCompactPresenceLabel({
-    online: visibleOnline,
-    lastSeenAt: showPresence ? match.lastSeenAt : null,
-  });
+  let presenceText = '';
+  if (showPresence) {
+    if (visibleOnline) {
+      presenceText = t('discover.card.activeNow');
+    } else if (match.lastSeenAt) {
+      const date = new Date(match.lastSeenAt);
+      if (!Number.isNaN(date.getTime())) {
+        const mins = Math.floor((Date.now() - date.getTime()) / 60000);
+        if (mins < 1) presenceText = t('matches.time.justNow');
+        else if (mins < 60) presenceText = t('matches.time.minutesAgo', { count: mins });
+        else {
+          const hours = Math.floor(mins / 60);
+          if (hours < 24) presenceText = t('matches.time.hoursAgo', { count: hours });
+          else {
+            const days = Math.floor(hours / 24);
+            if (days < 7) presenceText = t('matches.time.daysAgo', { count: days });
+            else presenceText = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+          }
+        }
+      }
+    }
+  }
   const photoCount = Number(match.photoCount) > 0
     ? Number(match.photoCount)
     : (match.photo ? 1 : 0);
@@ -87,12 +106,12 @@ export function DiscoverGlanceCard({
   const armHint = !armed
     ? null
     : armAction === 'deny'
-      ? 'Denying interest… tap Deny again to cancel'
+      ? t('discover.card.denyingHint')
       : armAction === 'accept'
-        ? 'Accepting interest… tap again to cancel'
+        ? t('discover.card.acceptingHint')
         : armAction === 'revoke'
-          ? 'Removing interest… tap again to cancel'
-          : 'Sending interest request… tap again to cancel';
+          ? t('discover.card.revokingHint')
+          : t('discover.card.sendingHint');
 
   const handleInterestClick = () => {
     if (interestPending) return;
@@ -119,17 +138,17 @@ export function DiscoverGlanceCard({
 
   const interestLabel = interestArming
     ? (armAction === 'accept'
-      ? 'Accepting interest… tap to cancel'
+      ? t('discover.card.acceptingArm')
       : armAction === 'revoke'
-        ? 'Removing interest… tap to cancel'
-        : 'Sending interest… tap to cancel')
+        ? t('discover.card.revokingArm')
+        : t('discover.card.sendingArm'))
     : pendingIncoming
-      ? 'Accept interest'
+      ? t('discover.card.accept')
       : interestAccepted
-        ? 'Matched'
+        ? t('discover.card.matched')
         : match.interestSent
-          ? 'Interest sent'
-          : 'Send interest';
+          ? t('discover.card.sent')
+          : t('discover.card.send');
 
   return (
     <article
@@ -148,7 +167,7 @@ export function DiscoverGlanceCard({
             ? 'relative w-full aspect-[4/5] max-h-[340px] overflow-hidden rounded-[20px] bg-[#E8DDD4] dark:bg-card shadow-[0_8px_24px_rgba(74,13,28,0.10)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.35)] text-left'
             : 'relative w-full flex-1 min-h-[160px] overflow-hidden rounded-[22px] bg-[#E8DDD4] dark:bg-card shadow-[0_10px_32px_rgba(74,13,28,0.10)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.35)] text-left'
         }
-        aria-label={`Open ${displayName}'s profile`}
+        aria-label={t('discover.card.openProfileAria', { name: displayName })}
       >
         {canShowPhoto ? (
           match.photo ? (
@@ -164,10 +183,10 @@ export function DiscoverGlanceCard({
           <div className="absolute inset-0 flex flex-col items-center justify-center px-6 bg-[#F3E7D3] dark:bg-[#2a2418]">
             <Handshake className="w-7 h-7 text-[#9A6B2F] dark:text-[#E8D5A3] mb-2" />
             <p className="text-sm font-semibold text-[#6B5344] dark:text-[#E8D5A3] text-center">
-              Photos unlock on mutual interest
+              {t('discover.card.photosUnlock')}
             </p>
             <p className="text-xs text-[#7A5C20] dark:text-muted-foreground text-center mt-1">
-              Send interest to see more of {firstName}.
+              {t('discover.card.sendToSeeMore', { name: firstName })}
             </p>
           </div>
         )}
@@ -212,7 +231,7 @@ export function DiscoverGlanceCard({
               ) : null}
             </h2>
             {match.verified ? (
-              <span className="flex-shrink-0 self-center" aria-label="Verified">
+              <span className="flex-shrink-0 self-center" aria-label={t('discover.card.verified')}>
                 <BadgeCheck
                   className="w-[1.05em] h-[1.05em] text-white fill-[#22C55E]"
                   strokeWidth={2}
@@ -258,7 +277,7 @@ export function DiscoverGlanceCard({
           <FabCircleButton
             onClick={onHide}
             disabled={skipPending}
-            ariaLabel="Unhide profile"
+            ariaLabel={t('discover.card.unhide')}
             className="text-[#374151] dark:text-muted-foreground"
           >
             <Eye className={FAB_ICON} />
@@ -268,7 +287,7 @@ export function DiscoverGlanceCard({
             <FabCircleButton
               onClick={onHide}
               disabled={skipPending || armed}
-              ariaLabel="Hide profile"
+              ariaLabel={t('discover.card.hide')}
               className="text-[#374151] dark:text-muted-foreground"
             >
               <X className={FAB_ICON} strokeWidth={2.25} />
@@ -278,7 +297,7 @@ export function DiscoverGlanceCard({
               <FabCircleButton
                 onClick={onToggleShortlist}
                 disabled={shortlistPending || armed}
-                ariaLabel={match.shortlisted ? 'Remove shortlist' : 'Shortlist'}
+                ariaLabel={match.shortlisted ? t('discover.card.removeShortlist') : t('discover.card.shortlist')}
                 className={
                   match.shortlisted
                     ? 'text-[#F59E0B] border-[#F59E0B]/45'
@@ -297,7 +316,7 @@ export function DiscoverGlanceCard({
                   <InterestCircleButton
                     onClick={handleDenyClick}
                     disabled={interestPending}
-                    ariaLabel={denyArming ? 'Denying interest… tap to cancel' : 'Deny interest'}
+                    ariaLabel={denyArming ? t('discover.card.denyingArm') : t('discover.card.deny')}
                     arming={denyArming}
                     armKey={interestArm?.armKey || 0}
                     armDurationMs={INTEREST_ARM_MS}
@@ -310,8 +329,8 @@ export function DiscoverGlanceCard({
                     disabled={interestPending}
                     ariaLabel={
                       armAction === 'accept'
-                        ? 'Accepting interest… tap to cancel'
-                        : 'Accept interest'
+                        ? t('discover.card.acceptingArm')
+                        : t('discover.card.accept')
                     }
                     arming={interestArming && armAction === 'accept'}
                     armKey={interestArm?.armKey || 0}
@@ -350,11 +369,11 @@ export function DiscoverGlanceCard({
 
       {isHome ? null : total > 1 && index < total - 1 ? (
         <p className="shrink-0 mt-1.5 mb-0.5 text-center text-[11px] font-medium text-[#9CA3AF] dark:text-muted-foreground">
-          Scroll for next person
+          {t('discover.card.scrollNext')}
         </p>
       ) : !isHome && total > 1 ? (
         <p className="shrink-0 mt-1.5 mb-0.5 text-center text-[11px] font-medium text-[#9CA3AF] dark:text-muted-foreground">
-          You’ve seen everyone · scroll up anytime
+          {t('discover.card.seenEveryone')}
         </p>
       ) : !isHome ? (
         <div className="shrink-0 h-1.5" />

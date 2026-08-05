@@ -1,7 +1,7 @@
 import { BadgeCheck, Briefcase, MapPin } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
-import { formatCompactPresenceLabel } from '../profile/profileViewModel';
 import { InterestSenderBadge } from './InterestSenderBadge';
 
 const textHeading = 'text-[#4A0D1C] dark:text-foreground';
@@ -50,7 +50,9 @@ export function MatchProfileIdentity({
   online = null,
   interestSentBy = null,
 }) {
-  const displayName = String(person?.name || person?.fullName || 'Unnamed').trim() || 'Unnamed';
+  const { t } = useTranslation();
+  const displayName = String(person?.name || person?.fullName || t('matches.identity.unnamed')).trim()
+    || t('matches.identity.unnamed');
   const age = person?.age != null ? person.age : null;
   const city = cityFromLocation(person?.location);
   const occupation = String(person?.occupation || '').trim();
@@ -58,10 +60,28 @@ export function MatchProfileIdentity({
   const workLine = [occupation, companyName].filter(Boolean).join(' · ');
   const showPresence = Boolean(person?.showLastSeen);
   const visibleOnline = showPresence && online === true;
-  const presenceText = formatCompactPresenceLabel({
-    online: visibleOnline,
-    lastSeenAt: showPresence ? person?.lastSeenAt : null,
-  });
+  let presenceText = '';
+  if (showPresence) {
+    if (visibleOnline) {
+      presenceText = t('matches.identity.activeNow');
+    } else if (person?.lastSeenAt) {
+      const date = new Date(person.lastSeenAt);
+      if (!Number.isNaN(date.getTime())) {
+        const mins = Math.floor((Date.now() - date.getTime()) / 60000);
+        if (mins < 1) presenceText = t('matches.time.justNow');
+        else if (mins < 60) presenceText = t('matches.time.minutesAgo', { count: mins });
+        else {
+          const hours = Math.floor(mins / 60);
+          if (hours < 24) presenceText = t('matches.time.hoursAgo', { count: hours });
+          else {
+            const days = Math.floor(hours / 24);
+            if (days < 7) presenceText = t('matches.time.daysAgo', { count: days });
+            else presenceText = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+          }
+        }
+      }
+    }
+  }
   const senderKind = interestSentBy || person?.interestSentBy || person?.interestReceivedFrom || null;
 
   return (
@@ -79,7 +99,7 @@ export function MatchProfileIdentity({
           ) : null}
         </h3>
         {person?.verified ? (
-          <span className="shrink-0" aria-label="Verified">
+          <span className="shrink-0" aria-label={t('matches.identity.verified')}>
             <BadgeCheck
               className="w-6 h-6 sm:w-7 sm:h-7 text-white fill-[#22C55E]"
               strokeWidth={2}
@@ -123,7 +143,7 @@ export function MatchProfileIdentity({
       {showPresence && presenceText ? (
         <p
           className={`text-sm sm:text-[15px] mt-1 leading-snug flex items-center gap-1.5 min-w-0 ${textMuted}`}
-          aria-label={visibleOnline ? 'Active now' : `Last active ${presenceText}`}
+          aria-label={visibleOnline ? t('matches.identity.activeNow') : t('matches.identity.lastActive', { value: presenceText })}
         >
           <span
             className={`w-2 h-2 rounded-full shrink-0 ${visibleOnline ? 'bg-[#22C55E]' : 'bg-[#9CA3AF]'}`}

@@ -4,6 +4,7 @@
  */
 
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ProfilePreferenceMatchTeaser } from './ProfilePreferenceMatchSection';
 import { OwnProfileFillCue } from './OwnProfileFillCue';
 import { sectionDomId } from './profileViewLayout';
@@ -61,16 +62,18 @@ function PromptCard({
  */
 export function ProfileAboutStoryPrompt({
   aboutText,
-  emptyBio = 'No introduction has been added yet.',
+  emptyBio,
   isOwnProfile = false,
   onEditAbout = null,
   id,
   flush = false,
 }) {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const text = String(aboutText || '').trim();
   const hasBio = Boolean(text);
   const needsClamp = hasBio && (text.length > 140 || text.split(/\n/).length > 3);
+  const resolvedEmptyBio = emptyBio ?? t('profileView.story.emptyBio');
   const fadeFrom = flush
     ? 'from-white via-white/85 dark:from-card dark:via-card/85'
     : 'from-[#FDF8F3] via-[#FDF8F3]/85 dark:from-[#1A1A1A] dark:via-[#1A1A1A]/85';
@@ -80,7 +83,7 @@ export function ProfileAboutStoryPrompt({
       id={id}
       flush={flush}
       data-story-prompt="about"
-      eyebrow="About Me"
+      eyebrow={t('profileView.story.aboutMe')}
       lead={null}
     >
       {hasBio ? (
@@ -108,17 +111,17 @@ export function ProfileAboutStoryPrompt({
                 !expanded ? '-mt-1' : 'mt-3'
               }`}
             >
-              {expanded ? 'Show less' : 'Read more'}
+              {expanded ? t('profileView.story.showLess') : t('profileView.story.readMore')}
             </button>
           ) : null}
         </>
       ) : isOwnProfile && onEditAbout ? (
         <OwnProfileFillCue
-          hint="A short intro helps others know you"
+          hint={t('profileView.story.addBioHint')}
           onEdit={onEditAbout}
         />
       ) : (
-        <p className="text-base font-medium text-muted-foreground">{emptyBio}</p>
+        <p className="text-base font-medium text-muted-foreground">{resolvedEmptyBio}</p>
       )}
     </PromptCard>
   );
@@ -134,15 +137,16 @@ export function ProfileLookingForStoryPrompt({
   items = [],
   onJumpToPreferences,
 }) {
+  const { t } = useTranslation();
   const hasItems = Array.isArray(items) && items.length > 0;
 
   return (
     <PromptCard
       data-story-prompt="looking-for"
-      eyebrow="Partner preferences"
-      lead="I'm looking for…"
+      eyebrow={t('profileView.story.partnerPreferences')}
+      lead={t('profileView.story.lookingForLead')}
       onJump={onJumpToPreferences}
-      jumpLabel="See all preferences"
+      jumpLabel={t('profileView.story.seeAllPreferences')}
     >
       {hasItems ? (
         <ul className="flex flex-col gap-3 list-none p-0 m-0">
@@ -164,7 +168,7 @@ export function ProfileLookingForStoryPrompt({
         </ul>
       ) : (
         <p className="text-base font-medium text-muted-foreground">
-          No partner preferences specified yet.
+          {t('profileView.story.noPartnerPrefs')}
         </p>
       )}
     </PromptCard>

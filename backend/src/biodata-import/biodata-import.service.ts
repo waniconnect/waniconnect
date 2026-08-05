@@ -40,7 +40,9 @@ const MAX_IMAGE_PIXELS = 40_000_000;
 const UPLOAD_TTL_MS = 15 * 60 * 1000;
 const REVIEW_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_RETRIES = 3;
-const MAX_IMPORT_UPLOADS_PER_PROFILE = 3;
+/** Max OCR/upload attempts per profile (each presign counts). */
+const MAX_IMPORT_UPLOADS_PER_PROFILE = 2;
+/** After one successful Apply, further imports are blocked. */
 const MAX_IMPORT_APPLIES_PER_PROFILE = 1;
 const COLLECTION_ROOTS = new Set([
   'educations',
@@ -385,8 +387,9 @@ export class BiodataImportService {
         : null,
       proposals,
       // UI product rule: biodata import review is family-only for users.
+      // Catalog sections: 1 = Personal, 2 = Career & Education, 3 = Family.
       reviewSections: [
-        { id: 4, key: 'family', label: 'Family' },
+        { id: 3, key: 'family', label: 'Family' },
       ].map((section) => ({
         ...section,
         groups: Object.entries(
@@ -1196,14 +1199,14 @@ export class BiodataImportService {
         throw new BadRequestException({
           message: `Confirm the name for Sibling ${index + 1} before importing that row.`,
           field: `siblings[${index}].name`,
-          section: 4,
+          section: 3,
         });
       }
       if (!['BROTHER', 'SISTER'].includes(String(sibling.type || '').toUpperCase())) {
         throw new BadRequestException({
           message: `Choose Brother or Sister for Sibling ${index + 1}.`,
           field: `siblings[${index}].type`,
-          section: 4,
+          section: 3,
         });
       }
       const hasMarriageDetails = Object.entries(sibling).some(([field, value]) => (
@@ -1214,7 +1217,7 @@ export class BiodataImportService {
         throw new BadRequestException({
           message: `Confirm that Sibling ${index + 1} is married before importing spouse or in-law details.`,
           field: `siblings[${index}].isMarried`,
-          section: 4,
+          section: 3,
         });
       }
     }
@@ -1224,7 +1227,7 @@ export class BiodataImportService {
         throw new BadRequestException({
           message: `Confirm the name for Relative ${index + 1} before importing that row.`,
           field: `relatives[${index}].name`,
-          section: 4,
+          section: 3,
         });
       }
       const category = String(relative.category || '').toUpperCase();
@@ -1232,14 +1235,14 @@ export class BiodataImportService {
         throw new BadRequestException({
           message: `Choose Kaka, Mama, Fuva, Mavsa, or Other for Relative ${index + 1}.`,
           field: `relatives[${index}].category`,
-          section: 4,
+          section: 3,
         });
       }
       if (category === 'CUSTOM' && !String(relative.customRelation || '').trim()) {
         throw new BadRequestException({
           message: `Describe the relationship for Other Relative ${index + 1}.`,
           field: `relatives[${index}].customRelation`,
-          section: 4,
+          section: 3,
         });
       }
     }
@@ -1273,7 +1276,7 @@ export class BiodataImportService {
         throw new BadRequestException({
           message: 'The candidate mobile number cannot be imported as a family member’s mobile.',
           field: phone.path,
-          section: 4,
+          section: 3,
         });
       }
       const prior = seen.get(normalized);
@@ -1281,7 +1284,7 @@ export class BiodataImportService {
         throw new BadRequestException({
           message: 'The same mobile number was assigned to more than one family member. Confirm the correct owner.',
           field: phone.path,
-          section: 4,
+          section: 3,
         });
       }
       seen.set(normalized, phone.path);

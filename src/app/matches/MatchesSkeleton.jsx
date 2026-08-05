@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { MATCH_LIST_PHOTO_CLASS } from './matchProfileDisplay';
 
 const shellBorder = 'border-[#E8DDD4] dark:border-border';
@@ -59,13 +60,14 @@ export function MatchListRowSkeleton() {
 }
 
 export function MatchesListSkeleton({ count = 3 }) {
+  const { t } = useTranslation();
   return (
     <div
       className="space-y-4"
       role="status"
       aria-live="polite"
       aria-busy="true"
-      aria-label="Loading matches"
+      aria-label={t('matches.loading.list')}
     >
       {Array.from({ length: count }, (_, index) => (
         <MatchListRowSkeleton key={index} />
@@ -103,13 +105,14 @@ function AttentionCardSkeleton() {
  * Overview tab — hero and attention cards.
  */
 export function MatchesOverviewSkeleton() {
+  const { t } = useTranslation();
   return (
     <div
       className="space-y-5"
       role="status"
       aria-live="polite"
       aria-busy="true"
-      aria-label="Loading matches overview"
+      aria-label={t('matches.loading.overview')}
     >
       <section className={`rounded-2xl border ${shellBorder} overflow-hidden ${innerWell}`}>
         <div className="flex items-stretch min-h-[132px]">

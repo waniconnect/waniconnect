@@ -7,8 +7,8 @@ import { locationCompanions } from './biodataImportUtils';
 import { hydrateProfileCollections } from '../../editProfile/profileFormMappers';
 
 export const BIODATA_REVIEW_STEPS = [
-  // Product rule: users should review/import family details only.
-  { id: 1, label: 'Family', short: 'Family' },
+  // Catalog section 3 = Family (1=Personal, 2=Career). Family-only import UX.
+  { id: 3, label: 'Family', short: 'Family' },
 ];
 
 const inputCls = 'min-h-11 w-full rounded-xl border border-[#DCCFC5] bg-white px-3 py-2.5 text-[15px] text-[#1A1A1A] outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 dark:border-border dark:bg-card dark:text-foreground';
@@ -71,7 +71,7 @@ function blankProposal({ path, label, group, control = 'text', valueType = 'stri
   return {
     path,
     label,
-    section: 4,
+    section: 3,
     group,
     control,
     valueType,
@@ -1039,9 +1039,10 @@ export function BiodataReviewWizard({
   onChange,
   onLocationChange,
 }) {
-  // Show family-only paths in review (hide personal/career from import modal).
+  // Family-only review: catalog section 3 (1=Personal, 2=Career). Keep path
+  // fallback for any legacy proposals missing section metadata.
   const active = proposals.filter((proposal) => (
-    proposal.section === 4
+    proposal.section === 3
     || /^(father|mother|paternalGrand|maternalGrand|siblings\[|relatives\[|addresses\[|familyType$)/.test(proposal.path)
   ));
   const familySections = useMemo(
@@ -1054,11 +1055,13 @@ export function BiodataReviewWizard({
     () => hydrateProfileCollections(existingRows),
     [existingRows],
   );
+  const stepIndex = Math.max(0, BIODATA_REVIEW_STEPS.findIndex((item) => item.id === step));
+  const currentStep = BIODATA_REVIEW_STEPS[stepIndex] || BIODATA_REVIEW_STEPS[0];
 
   return (
     <div>
       <nav className="mb-4 grid grid-cols-1 gap-1 rounded-2xl bg-[#F8F1ED] p-1 dark:bg-muted" aria-label="Biodata review steps">
-        {BIODATA_REVIEW_STEPS.map((item) => (
+        {BIODATA_REVIEW_STEPS.map((item, index) => (
           <button
             key={item.id}
             type="button"
@@ -1067,15 +1070,15 @@ export function BiodataReviewWizard({
               step === item.id ? 'bg-white text-[#6B1428] shadow-sm dark:bg-card dark:text-[#E8D5A3]' : 'text-[#6B7280]'
             }`}
           >
-            <span className="mr-1 hidden sm:inline">{item.id}.</span>{item.short}
+            <span className="mr-1 hidden sm:inline">{index + 1}.</span>{item.short}
           </button>
         ))}
       </nav>
 
       <div className="mb-3 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#8B2540] dark:text-[#E8D5A3]">Step {step} of {BIODATA_REVIEW_STEPS.length}</p>
-          <h3 className="mt-0.5 text-lg font-bold text-foreground">{BIODATA_REVIEW_STEPS[step - 1].label}</h3>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#8B2540] dark:text-[#E8D5A3]">Step {stepIndex + 1} of {BIODATA_REVIEW_STEPS.length}</p>
+          <h3 className="mt-0.5 text-lg font-bold text-foreground">{currentStep.label}</h3>
         </div>
         <span className="shrink-0 rounded-full bg-green-50 px-2.5 py-1 text-[11px] font-bold text-green-700 dark:bg-green-950/30 dark:text-green-300">{selectedInStep} kept</span>
       </div>

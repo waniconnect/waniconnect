@@ -1,8 +1,6 @@
 import { Users, UserRound } from 'lucide-react';
-import {
-  interestSentByLabel,
-  normalizeInterestSenderKind,
-} from './interestAttribution';
+import { useTranslation } from 'react-i18next';
+import { normalizeInterestSenderKind } from './interestAttribution';
 
 /**
  * Compact badge: "Interest sent by family" | "Interest sent by candidate".
@@ -12,11 +10,17 @@ export function InterestSenderBadge({
   className = '',
   compact = false,
 }) {
+  const { t } = useTranslation();
   const normalized = normalizeInterestSenderKind(kind);
-  const label = interestSentByLabel(normalized);
-  if (!label) return null;
+  if (!normalized) return null;
 
   const isFamily = normalized === 'family';
+  const label = isFamily
+    ? t('interestBadge.sentByFamily')
+    : t('interestBadge.sentByCandidate');
+  const shortLabel = isFamily
+    ? t('interestBadge.fromFamily')
+    : t('interestBadge.fromCandidate');
   const Icon = isFamily ? Users : UserRound;
 
   return (
@@ -29,7 +33,7 @@ export function InterestSenderBadge({
       title={label}
     >
       <Icon className="w-3 h-3 shrink-0" strokeWidth={2.25} aria-hidden />
-      <span className="truncate">{compact ? (isFamily ? 'From family' : 'From candidate') : label}</span>
+      <span className="truncate">{compact ? shortLabel : label}</span>
     </span>
   );
 }

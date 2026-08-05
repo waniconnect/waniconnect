@@ -1,4 +1,4 @@
-﻿import { Home, Users, User, Plus, Trash2 } from 'lucide-react';
+import { Home, Users, User, Plus, Trash2 } from 'lucide-react';
 import { GrandparentBlock } from '../../components/GrandparentBlock';
 import { StoredPhoneInput } from '../../components/PhoneInput';
 import { DeceasedToggle } from '../../components/DeceasedToggle';

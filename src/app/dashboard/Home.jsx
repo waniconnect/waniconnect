@@ -1,4 +1,4 @@
-﻿import { useState, useRef, useEffect, useMemo, useId } from 'react';
+import { useState, useRef, useEffect, useMemo, useId } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -30,9 +30,9 @@ import {
 } from '../common/sectionChipChrome';
 import { useAuthContext } from '../../context/AuthContext';
 import { getHomeDashboard } from '../../services/dashboardService';
+import { getBiodataImportAvailability } from '../../services/profileService';
 import { setProfileInteraction } from '../../services/interactionsService';
 import { InterestSenderBadge } from '../matches/InterestSenderBadge';
-import { formatProfileViewerWho } from '../profile/profileViewModel';
 import { BiodataImportButton } from '../components/biodata-import/BiodataImportDialog';
 import { canShowProfilePhotos } from '../profile/profileViewModel';
 import { buildProfilePath } from '../profile/profileNavPath';
@@ -56,7 +56,7 @@ const innerWell = 'bg-[#FDF8F3] dark:bg-muted';
 const pageBg = 'bg-[#FBF7F2] dark:bg-background';
 const LIST_LIMIT = 8;
 
-function formatViewedAt(value, t) {
+function formatViewedAt(value, t, locale = 'en') {
   if (!value) return t('home.profileVisitors.viewedRecently');
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return t('home.profileVisitors.viewedRecently');
@@ -68,8 +68,9 @@ function formatViewedAt(value, t) {
   if (hours < 24) return t('home.profileVisitors.viewedHoursAgo', { count: hours });
   const days = Math.floor(hours / 24);
   if (days < 7) return t('home.profileVisitors.viewedDaysAgo', { count: days });
+  const dateLocale = String(locale).toLowerCase().startsWith('mr') ? 'mr-IN' : 'en-IN';
   return t('home.profileVisitors.viewedOnDate', {
-    date: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+    date: date.toLocaleDateString(dateLocale, { month: 'short', day: 'numeric' }),
   });
 }
 
@@ -77,19 +78,19 @@ function resolveProfileId(profile) {
   return profile?.profileId || profile?.id || '';
 }
 
-function firstName(fullName) {
+function firstName(fullName, fallback = 'there') {
   const part = String(fullName || '').trim().split(/\s+/)[0];
-  return part || 'there';
+  return part || fallback;
 }
 
-const PROFILE_FOR_RELATION_FALLBACK = {
-  SON: 'Parent',
-  DAUGHTER: 'Parent',
-  BROTHER: 'Sibling',
-  SISTER: 'Sibling',
-  RELATIVE: 'Relative',
-  FRIEND: 'Friend',
-  OTHER: 'Family',
+const PROFILE_FOR_RELATION_KEYS = {
+  SON: 'parent',
+  DAUGHTER: 'parent',
+  BROTHER: 'sibling',
+  SISTER: 'sibling',
+  RELATIVE: 'relative',
+  FRIEND: 'friend',
+  OTHER: 'family',
 };
 
 function formatHeightLabel(height) {
@@ -100,18 +101,21 @@ function formatHeightLabel(height) {
   return value;
 }
 
-function formatManagedByLabel(profile) {
+function formatManagedByLabel(profile, t) {
   const profileForKey = String(profile?.profileFor || '').trim().toUpperCase();
   const community = String(profile?.managedByCommunity || '').trim();
   if (!profileForKey || profileForKey === 'SELF') {
-    return community ? `Self-managed · Via ${community}` : 'Self-managed';
+    return community
+      ? t('home.managedBy.selfVia', { community })
+      : t('home.managedBy.self');
   }
+  const relationKey = PROFILE_FOR_RELATION_KEYS[profileForKey];
   const relation =
     String(profile?.creatorRelation || '').trim()
     || (profileForKey === 'OTHER' ? String(profile?.profileForOther || '').trim() : '')
-    || PROFILE_FOR_RELATION_FALLBACK[profileForKey]
-    || 'Family';
-  return `Managed by ${relation}`;
+    || (relationKey ? t(`home.managedBy.relation.${relationKey}`) : '')
+    || t('home.managedBy.relation.family');
+  return t('home.managedBy.byRelation', { relation });
 }
 
 function formatCityLabel(location) {
@@ -120,14 +124,20 @@ function formatCityLabel(location) {
   return value.split(',')[0].trim() || value;
 }
 
+function formatVisitorWhoLabel(visitor, t) {
+  if (visitor?.viewedBy === 'family' || visitor?.viewedByKind === 'family') {
+    const custom = String(visitor?.viewedByLabel || '').trim();
+    if (custom) return custom;
+    const name = String(visitor?.name || '').trim() || t('home.profileVisitors.someone');
+    return t('home.profileVisitors.someonesFamily', { name });
+  }
+  return String(visitor?.name || '').trim() || t('home.profileVisitors.someone');
+}
+
 function greetingForHour(hour, name, t) {
-  if (hour < 12) {
-    return t('home.greeting.morning', { name, defaultValue: `Good morning, ${name}` });
-  }
-  if (hour < 17) {
-    return t('home.greeting.afternoon', { name, defaultValue: `Good afternoon, ${name}` });
-  }
-  return t('home.greeting.evening', { name, defaultValue: `Good evening, ${name}` });
+  if (hour < 12) return t('home.greeting.morning', { name });
+  if (hour < 17) return t('home.greeting.afternoon', { name });
+  return t('home.greeting.evening', { name });
 }
 
 function formatPersonMeta(person) {
@@ -137,36 +147,7 @@ function formatPersonMeta(person) {
   return [person?.age, person?.location, heightLabel].filter(Boolean).join(' · ');
 }
 
-const DAILY_TIPS = [
-  {
-    title: 'Daily tip',
-    body: 'Reply to new interests within a day — faster replies usually lead to better conversations.',
-  },
-  {
-    title: 'Daily tip',
-    body: 'A clear primary photo helps families decide quickly. Keep your first photo well-lit and recent.',
-  },
-  {
-    title: 'Daily tip',
-    body: 'Complete education and family details — profiles with both get more serious shortlists.',
-  },
-  {
-    title: 'Daily tip',
-    body: 'Shortlist thoughtfully. Saving a few strong matches beats browsing without action.',
-  },
-  {
-    title: 'Daily tip',
-    body: 'Verified profiles tend to get more trust. Finish verification when you can.',
-  },
-  {
-    title: 'Daily tip',
-    body: 'Update your city and occupation if they changed — stale details lower match quality.',
-  },
-  {
-    title: 'Daily tip',
-    body: 'Send a short, respectful interest note when you open a conversation.',
-  },
-];
+const DAILY_TIP_KEYS = ['tip0', 'tip1', 'tip2', 'tip3', 'tip4', 'tip5', 'tip6'];
 
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
 
@@ -259,7 +240,7 @@ function DiamondRingMark({ className = 'w-6 h-6', animate = true, size = 24 }) {
 export function HomeScreen() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, logout, profileId } = useAuthContext();
   const [showLogout, setShowLogout] = useState(false);
   const [sheet, setSheet] = useState(''); // pending | viewed | shortlisted
@@ -272,6 +253,8 @@ export function HomeScreen() {
   const [pendingRequestId, setPendingRequestId] = useState('');
   const [interestArm, setInterestArm] = useState(null);
   const [showWeddingSoon, setShowWeddingSoon] = useState(false);
+  /** null = unknown/loading; false = hide biodata tip (applied or upload quota used). */
+  const [biodataImportAllowed, setBiodataImportAllowed] = useState(null);
   const interestArmTimerRef = useRef(null);
   const commitInterestRef = useRef(null);
   const interestCommitInFlightRef = useRef(new Set());
@@ -321,7 +304,7 @@ export function HomeScreen() {
       profile?.candidateFullName,
       profile?.profile?.candidateFullName,
       profile?.profile?.name,
-      t('home.profileFallbackName', { defaultValue: 'Profile' }),
+      t('home.profileFallbackName'),
     ),
     age: profile?.age ?? profile?.profileAge ?? null,
     location: cleanMetaValue(pickFirst(
@@ -395,8 +378,8 @@ export function HomeScreen() {
   });
 
   const role = user?.role || dashboard?.role || 'CANDIDATE';
-  const displayName = user?.fullName || user?.name || 'User';
-  const greetName = firstName(displayName);
+  const displayName = user?.fullName || user?.name || t('home.userFallbackName');
+  const greetName = firstName(displayName, t('home.greeting.fallbackName'));
 
   useEffect(() => {
     let mounted = true;
@@ -407,14 +390,33 @@ export function HomeScreen() {
         if (mounted) setDashboard(data);
       } catch (e) {
         if (!mounted) return;
-        const msg = e?.response?.data?.message || e?.message || 'Unable to load dashboard';
-        setError(typeof msg === 'string' ? msg : 'Unable to load dashboard');
+        const msg = e?.response?.data?.message || e?.message || t('home.errors.loadFailed');
+        setError(typeof msg === 'string' ? msg : t('home.errors.loadFailed'));
       } finally {
         if (mounted) setLoading(false);
       }
     })();
     return () => { mounted = false; };
-  }, []);
+  }, [t]);
+
+  useEffect(() => {
+    if (!profileId) {
+      setBiodataImportAllowed(false);
+      return undefined;
+    }
+    let cancelled = false;
+    getBiodataImportAvailability(profileId)
+      .then((result) => {
+        if (cancelled) return;
+        // available === false when apply/upload limits hit (or feature off).
+        setBiodataImportAllowed(result?.available !== false);
+      })
+      .catch(() => {
+        // Keep tip visible on transient errors; upload itself will fail clearly.
+        if (!cancelled) setBiodataImportAllowed(true);
+      });
+    return () => { cancelled = true; };
+  }, [profileId]);
 
   useEffect(() => {
     try {
@@ -427,8 +429,7 @@ export function HomeScreen() {
       toast.success(
         t('home.creatorInvite.justSent', {
           phone,
-          name: payload?.name || 'the candidate',
-          defaultValue: `Invitation sent on WhatsApp to ${phone}. After they join, both of you can access the same profile.`,
+          name: payload?.name || t('home.creatorInvite.theCandidate'),
         }),
         { duration: 6000 },
       );
@@ -491,29 +492,35 @@ export function HomeScreen() {
   const showCreatorInviteBanner = role === 'CREATOR' && creatorInvite && !creatorInvite.isClaimed;
 
   const aiTip = useMemo(() => {
-    if (biodataIncomplete) {
+    // Hide Upload biodata after Apply, or after OCR upload quota is exhausted.
+    if (biodataIncomplete && biodataImportAllowed !== false) {
       return {
         kind: 'biodata',
-        line1: t('home.tip.biodataLine1', { defaultValue: 'Upload your biodata' }),
-        line2: t('home.tip.biodataLine2', {
-          defaultValue: "We'll map your details into the profile for you to review.",
-        }),
-        cta: t('home.tip.upload', { defaultValue: 'Upload' }),
+        line1: t('home.tip.biodataLine1'),
+        line2: t('home.tip.biodataLine2'),
+        cta: t('home.tip.upload'),
       };
     }
     if (photosIncomplete) {
       return {
         kind: 'photos',
-        line1: t('home.tip.photosLine1', { defaultValue: 'Add 2 more photos to get' }),
-        line2: t('home.tip.photosLine2', { defaultValue: '3x more response' }),
-        cta: t('home.tip.improve', { defaultValue: 'Improve' }),
+        line1: t('home.tip.photosLine1'),
+        line2: t('home.tip.photosLine2'),
+        cta: t('home.tip.improve'),
         onClick: () => navigate('/profile/me/edit'),
       };
     }
     return null;
-  }, [biodataIncomplete, photosIncomplete, navigate, t]);
+  }, [biodataIncomplete, biodataImportAllowed, photosIncomplete, navigate, t]);
 
-  const dailyTip = DAILY_TIPS[new Date().getDay() % DAILY_TIPS.length];
+  const dailyTip = useMemo(() => {
+    const tipKey = DAILY_TIP_KEYS[new Date().getDay() % DAILY_TIP_KEYS.length];
+    return {
+      title: t('home.dailyTips.title'),
+      body: t(`home.dailyTips.${tipKey}`),
+    };
+  }, [t, i18n.language]);
+
   const weeklyInsight = useMemo(() => {
     const analytics = dashboard?.profileAnalytics;
     const quality = dashboard?.matchQuality;
@@ -523,35 +530,30 @@ export function HomeScreen() {
       : null;
     if (qualitySummary) {
       return {
-        title: t('home.insights.weeklyTitle', { defaultValue: 'Weekly matchmaking insight' }),
+        title: t('home.insights.weeklyTitle'),
         body: qualitySummary,
         meta: null,
       };
     }
     if (signal?.insight) {
       return {
-        title: t('home.insights.weeklyTitle', { defaultValue: 'Weekly matchmaking insight' }),
+        title: t('home.insights.weeklyTitle'),
         body: signal.insight,
         meta: signal.deltaLabel || null,
       };
     }
     if (analytics?.summary) {
       return {
-        title: t('home.insights.weeklyTitle', { defaultValue: 'Weekly matchmaking insight' }),
+        title: t('home.insights.weeklyTitle'),
         body: analytics.summary,
         meta: analytics.weeklyViews > 0
-          ? t('home.insights.weeklyViews', {
-            count: analytics.weeklyViews,
-            defaultValue: `${analytics.weeklyViews} profile views this week`,
-          })
+          ? t('home.insights.weeklyViews', { count: analytics.weeklyViews })
           : null,
       };
     }
     return {
-      title: t('home.insights.weeklyTitle', { defaultValue: 'Weekly matchmaking insight' }),
-      body: t('home.insights.weeklyFallback', {
-        defaultValue: 'Stay active this week — profiles that engage daily tend to get better introductions.',
-      }),
+      title: t('home.insights.weeklyTitle'),
+      body: t('home.insights.weeklyFallback'),
       meta: null,
     };
   }, [dashboard, t]);
@@ -566,35 +568,35 @@ export function HomeScreen() {
   const journeySteps = [
     {
       key: 'about',
-      label: t('home.journey.about', { defaultValue: 'About' }),
+      label: t('home.journey.about'),
       done: aboutDone,
       icon: UserRound,
       href: '/profile/me/edit?step=1&tab=basic',
     },
     {
       key: 'photos',
-      label: t('home.journey.photos', { defaultValue: 'Photos' }),
+      label: t('home.journey.photos'),
       done: photosDone,
       icon: Camera,
       href: '/profile/me/edit?step=2&tab=photos',
     },
     {
       key: 'career',
-      label: t('home.journey.career', { defaultValue: 'Career' }),
+      label: t('home.journey.career'),
       done: careerDone,
       icon: Briefcase,
       href: '/profile/me/edit?step=3&tab=work',
     },
     {
       key: 'family',
-      label: t('home.journey.family', { defaultValue: 'Family' }),
+      label: t('home.journey.family'),
       done: familyDone,
       icon: Users,
       href: '/profile/me/edit?step=4&tab=overview',
     },
     {
       key: 'verified',
-      label: t('home.journey.verified', { defaultValue: 'Verified' }),
+      label: t('home.journey.verified'),
       done: contactsVerified,
       icon: ShieldCheck,
       href: '/settings',
@@ -621,6 +623,26 @@ export function HomeScreen() {
   const refreshDashboard = async () => {
     const data = await getHomeDashboard();
     setDashboard(data);
+  };
+
+  const refreshBiodataImportAllowed = async () => {
+    if (!profileId) {
+      setBiodataImportAllowed(false);
+      return;
+    }
+    try {
+      const result = await getBiodataImportAvailability(profileId);
+      setBiodataImportAllowed(result?.available !== false);
+    } catch {
+      /* leave previous value */
+    }
+  };
+
+  const handleBiodataApplied = async () => {
+    // Apply succeeds → policy blocks further imports; hide the tip immediately.
+    setBiodataImportAllowed(false);
+    await refreshDashboard();
+    await refreshBiodataImportAllowed();
   };
 
   const handleResendInvite = async () => {
@@ -775,7 +797,7 @@ export function HomeScreen() {
             className="px-2.5 h-9 text-[11px] font-semibold text-white"
             style={{ background: primaryBtnGradient }}
           >
-            {t('home.confirmInterest', { defaultValue: 'Confirm' })}
+            {t('home.confirmInterest')}
                       </button>
                       <button
             type="button"
@@ -784,7 +806,7 @@ export function HomeScreen() {
               clearInterestArm();
             }}
             className={`px-2 h-9 ${innerWell}`}
-            aria-label="Cancel"
+            aria-label={t('home.modals.cancel')}
           >
             <X className="w-3.5 h-3.5" />
                       </button>
@@ -807,9 +829,9 @@ export function HomeScreen() {
   );
 
   const sheetTitle = {
-    pending: t('home.status.pendingTitle', { defaultValue: 'Pending interests' }),
-    viewed: t('home.profileVisitors.title', { defaultValue: 'Who viewed you' }),
-    shortlisted: t('home.status.shortlistedTitle', { defaultValue: 'Shortlisted' }),
+    pending: t('home.status.pendingTitle'),
+    viewed: t('home.profileVisitors.title'),
+    shortlisted: t('home.status.shortlistedTitle'),
   }[sheet];
 
   const renderAiSuggestionCard = (tip) => {
@@ -828,7 +850,7 @@ export function HomeScreen() {
             <Sparkles className="absolute right-0 bottom-0 w-2.5 h-2.5 text-[#8B6BB5] dark:text-[#C4A052]" />
           </span>
           <p className={titleClass}>
-            {t('home.aiSuggestions.title', { defaultValue: 'AI Suggestion' })}
+            {t('home.aiSuggestions.title')}
                 </p>
               </div>
         <ChevronRight className="w-4 h-4 text-[#9CA3AF] dark:text-muted-foreground shrink-0" />
@@ -847,12 +869,12 @@ export function HomeScreen() {
                 <BiodataImportButton
                   profileId={profileId}
                   label={tip.cta}
-                  onApplied={refreshDashboard}
+                  onApplied={handleBiodataApplied}
                   className={`${ctaClass} !rounded-full !min-h-[34px] h-[34px] gap-1.5 [&_span]:!inline`}
-                  fallback={(
+                  fallback={profileId ? null : (
                     <button
                       type="button"
-                      onClick={() => toast.error('Sign in again, then try Upload biodata from Home.')}
+                      onClick={() => toast.error(t('home.tip.biodataSignInRequired'))}
                       className={ctaClass}
                     >
                       {tip.cta}
@@ -900,7 +922,7 @@ export function HomeScreen() {
               <div
                 className={SECTION_CHIP_ROW_CLASS}
                 role="tablist"
-                aria-label={t('home.modeSwitcher.label', { defaultValue: 'App mode' })}
+                aria-label={t('home.modeSwitcher.label')}
               >
                 <button
                   type="button"
@@ -921,7 +943,7 @@ export function HomeScreen() {
                     className="w-full text-center font-bold whitespace-nowrap tracking-tight leading-none text-white"
                     style={SECTION_CHIP_LABEL_STYLE}
                   >
-                    {t('home.modeSwitcher.matrimony', { defaultValue: 'Matrimony' })}
+                    {t('home.modeSwitcher.matrimony')}
                   </span>
                 </button>
                 <motion.button
@@ -947,7 +969,7 @@ export function HomeScreen() {
                     className="relative z-[1] w-full text-center font-bold whitespace-nowrap tracking-tight leading-none"
                     style={SECTION_CHIP_LABEL_STYLE}
                   >
-                    {t('home.modeSwitcher.wedding', { defaultValue: 'Wedding' })}
+                    {t('home.modeSwitcher.wedding')}
                   </span>
                 </motion.button>
               </div>
@@ -977,12 +999,11 @@ export function HomeScreen() {
 
             {showCreatorInviteBanner ? (
               <div className={`rounded-2xl border ${shellBorder} bg-card p-4`}>
-                <p className={`text-sm font-semibold ${textHeading}`}>{t('home.creatorInvite.title', { defaultValue: 'Invite pending' })}</p>
+                <p className={`text-sm font-semibold ${textHeading}`}>{t('home.creatorInvite.title')}</p>
                 <p className={`text-sm mt-1 ${textBody}`}>
                   {t('home.creatorInvite.body', {
-                    phone: creatorInvite?.invitePhone || creatorInvite?.phone || t('home.creatorInvite.theirPhone', { defaultValue: 'their WhatsApp' }),
-                    name: creatorInvite?.candidateName || 'the candidate',
-                    defaultValue: `Waiting for ${creatorInvite?.invitePhone || 'your invitee'} to join.`,
+                    phone: creatorInvite?.invitePhone || creatorInvite?.phone || t('home.creatorInvite.theirPhone'),
+                    name: creatorInvite?.candidateName || t('home.creatorInvite.theCandidate'),
                   })}
                 </p>
                             <button
@@ -992,8 +1013,8 @@ export function HomeScreen() {
                   className={`mt-3 text-sm font-semibold ${textBrand} disabled:opacity-60`}
                 >
                   {resendingInvite
-                    ? t('home.creatorInvite.resending', { defaultValue: 'Resending…' })
-                    : t('home.creatorInvite.resend', { defaultValue: 'Resend invite' })}
+                    ? t('home.creatorInvite.resending')
+                    : t('home.creatorInvite.resend')}
                             </button>
                         </div>
             ) : null}
@@ -1004,14 +1025,14 @@ export function HomeScreen() {
             <section className="space-y-2">
               <div className="flex items-center justify-between px-0.5">
                 <h2 className={`text-sm font-semibold ${textHeading}`}>
-                  {t('home.journey.title', { defaultValue: 'Continue your journey' })}
+                  {t('home.journey.title')}
                 </h2>
                       <button
                         type="button"
                         onClick={() => navigate(journeyNextHref)}
                   className={`text-xs font-semibold inline-flex items-center gap-0.5 ${textBrand}`}
                       >
-                  {t('home.journey.view', { defaultValue: 'Continue' })}
+                  {t('home.journey.view')}
                   <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1026,7 +1047,13 @@ export function HomeScreen() {
                         type="button"
                         onClick={() => navigate(step.href)}
                         className="flex-1 min-w-0 flex flex-col items-center text-center relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-lg"
-                        aria-label={`${step.label}${step.done ? ' completed' : isNext ? ' next' : ''}`}
+                        aria-label={
+                          step.done
+                            ? t('home.journey.stepCompleted', { label: step.label })
+                            : isNext
+                              ? t('home.journey.stepNext', { label: step.label })
+                              : step.label
+                        }
                       >
                         {index < journeySteps.length - 1 ? (
                           <span
@@ -1065,14 +1092,14 @@ export function HomeScreen() {
               <div className="flex items-center justify-between gap-2 px-0.5">
                 <h2 className={`text-base font-semibold ${textHeading} inline-flex items-center gap-1.5`}>
                   <Sparkles className="w-4 h-4 text-[#B8860B]" />
-                  {t('home.todayChoice.title', { defaultValue: "Today's pick for you" })}
+                  {t('home.todayChoice.title')}
                 </h2>
                                 <button
                                   type="button"
                   onClick={() => navigateAppTab(navigate, '/search', { pathname: location.pathname })}
                   className={`text-sm font-semibold inline-flex items-center gap-0.5 ${textBrand}`}
                 >
-                  {t('home.discoverMore', { defaultValue: 'Discover' })}
+                  {t('home.discoverMore')}
                   <ChevronRight className="w-4 h-4" />
                                 </button>
               </div>
@@ -1088,7 +1115,7 @@ export function HomeScreen() {
                     onClick={() => navigateAppTab(navigate, '/search', { pathname: location.pathname })}
                     className={`mt-3 text-sm font-semibold ${textBrand}`}
                   >
-                    {t('home.discoverMore', { defaultValue: 'Discover people' })}
+                    {t('home.discoverPeople')}
                   </button>
                 </div>
               ) : (
@@ -1119,7 +1146,7 @@ export function HomeScreen() {
 
                     <div className="min-w-0 flex-1 flex flex-col self-stretch">
                       {(() => {
-                        const managedBy = formatManagedByLabel(todayChoice);
+                        const managedBy = formatManagedByLabel(todayChoice, t);
                         const city = formatCityLabel(todayChoice.location);
                         const heightLabel = formatHeightLabel(todayChoice.height);
                         const occupationLine = [todayChoice.occupation, todayChoice.companyName]
@@ -1139,7 +1166,7 @@ export function HomeScreen() {
                                 {todayChoice.verified ? (
                                   <span
                                     className="shrink-0 inline-flex items-center justify-center"
-                                    aria-label="Verified"
+                                    aria-label={t('home.suggestionMeta.verified')}
                                   >
                                     <BadgeCheck className="w-5 h-5 text-white fill-[#22C55E]" strokeWidth={2} aria-hidden="true" />
                                   </span>
@@ -1188,7 +1215,7 @@ export function HomeScreen() {
                                     disabled={pendingRequestId === todayChoice.profileId}
                                     className={`flex-1 h-9 rounded-full text-[12px] font-semibold border border-[#E8DDD4] dark:border-border ${textBody} disabled:opacity-60`}
                                   >
-                                    {t('home.interestRequests.deny', { defaultValue: 'Deny' })}
+                                    {t('home.interestRequests.deny')}
                                   </button>
                                   <button
                                     type="button"
@@ -1199,8 +1226,8 @@ export function HomeScreen() {
                                   >
                                     <Handshake className="w-3.5 h-3.5" strokeWidth={2} />
                                     {pendingRequestId === todayChoice.profileId
-                                      ? t('home.updating', { defaultValue: 'Updating…' })
-                                      : t('home.interestRequests.accept', { defaultValue: 'Accept Interest' })}
+                                      ? t('home.updating')
+                                      : t('home.interestRequests.acceptInterest')}
                                   </button>
                                 </div>
                                 </div>
@@ -1213,7 +1240,7 @@ export function HomeScreen() {
                                       clearInterestArm();
                                     }}
                                     className={`w-10 shrink-0 inline-flex items-center justify-center ${innerWell}`}
-                                    aria-label="Cancel"
+                                    aria-label={t('home.modals.cancel')}
                                   >
                                     <X className="w-3.5 h-3.5" />
                                   </button>
@@ -1226,8 +1253,8 @@ export function HomeScreen() {
                                   >
                                     <Handshake className="w-3.5 h-3.5" strokeWidth={2} />
                                     {pendingInterestId === todayChoice.profileId
-                                      ? t('home.updating', { defaultValue: 'Updating…' })
-                                      : t('home.confirmInterest', { defaultValue: 'Confirm' })}
+                                      ? t('home.updating')
+                                      : t('home.confirmInterest')}
                                   </button>
                                 </div>
                               ) : (
@@ -1244,10 +1271,10 @@ export function HomeScreen() {
                                 >
                                   <Handshake className="w-3.5 h-3.5" strokeWidth={2} />
                                   {pendingInterestId === todayChoice.profileId
-                                    ? t('home.updating', { defaultValue: 'Updating…' })
+                                    ? t('home.updating')
                                     : todayChoice.interestSent
-                                      ? t('home.interestSent', { defaultValue: 'Interest sent' })
-                                      : t('home.sendInterest', { defaultValue: 'Send interest' })}
+                                      ? t('home.interestSent')
+                                      : t('home.sendInterest')}
                                 </button>
                               )}
                             </div>
@@ -1301,7 +1328,7 @@ export function HomeScreen() {
           <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
             <motion.button
               type="button"
-              aria-label="Close"
+              aria-label={t('common.close')}
               className="absolute inset-0 bg-[#1A0A10]/55 backdrop-blur-[2px]"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1338,7 +1365,7 @@ export function HomeScreen() {
                           type="button"
                   onClick={() => setShowWeddingSoon(false)}
                   className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/10 text-white/90 inline-flex items-center justify-center hover:bg-white/20"
-                  aria-label={t('common.close', { defaultValue: 'Close' })}
+                  aria-label={t('common.close')}
                         >
                   <X className="w-4 h-4" />
                         </button>
@@ -1384,19 +1411,17 @@ export function HomeScreen() {
 
                 <p className="relative inline-flex items-center gap-1.5 rounded-full border border-[#E8D5A3]/45 bg-black/20 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#E8D5A3]">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#E8D5A3] animate-pulse" />
-                  {t('home.weddingSoon.badge', { defaultValue: 'Coming soon' })}
+                  {t('home.weddingSoon.badge')}
                 </p>
 
                 <h2
                   id="wedding-soon-title"
                   className="relative mt-3 text-[1.55rem] font-semibold text-white leading-tight"
                 >
-                  {t('home.weddingSoon.title', { defaultValue: 'Wedding' })}
+                  {t('home.weddingSoon.title')}
                 </h2>
                 <p className="relative mt-2 text-sm text-white/80 max-w-[18rem] mx-auto leading-relaxed">
-                  {t('home.weddingSoon.body', {
-                    defaultValue: 'Vendors, venues, and planning tools are on the way. Stay in Matrimony for now — we’ll open the door soon.',
-                  })}
+                  {t('home.weddingSoon.body')}
                 </p>
 
                     <button
@@ -1404,7 +1429,7 @@ export function HomeScreen() {
                   onClick={() => setShowWeddingSoon(false)}
                   className="relative mt-6 min-h-[44px] px-6 rounded-full text-sm font-semibold text-[#3D0F1A] bg-[#E8D5A3] hover:bg-[#F0E3C0] transition-colors"
                     >
-                  {t('home.weddingSoon.cta', { defaultValue: 'Back to Matrimony' })}
+                  {t('home.weddingSoon.cta')}
                     </button>
                 </div>
               </motion.div>
@@ -1433,7 +1458,7 @@ export function HomeScreen() {
                 {sheet === 'pending' ? (
                   interestRequests.length === 0 ? (
                     <div className={`px-6 py-10 text-sm text-center ${textBody}`}>
-                      {t('home.yourTurn.empty', { defaultValue: 'No interests waiting.' })}
+                      {t('home.yourTurn.empty')}
                     </div>
                   ) : (
                     interestRequests.map((request) => (
@@ -1459,7 +1484,7 @@ export function HomeScreen() {
                       )}
                     <div className="flex-1 min-w-0">
                           <p className={`text-sm font-semibold truncate ${textHeading}`}>{request.name}</p>
-                          <p className={`text-xs truncate ${textBody}`}>{formatPersonMeta(request) || t('home.yourTurn.sentInterest', { defaultValue: 'Sent you an interest' })}</p>
+                          <p className={`text-xs truncate ${textBody}`}>{formatPersonMeta(request) || t('home.yourTurn.sentInterest')}</p>
                           {request.interestSentBy ? (
                             <div className="mt-1">
                               <InterestSenderBadge kind={request.interestSentBy} compact />
@@ -1476,7 +1501,7 @@ export function HomeScreen() {
                   <>
                     {modalVisitors.length === 0 ? (
                       <div className={`px-6 py-10 text-sm text-center ${textBody}`}>
-                        {t('home.profileVisitors.empty', { defaultValue: 'No views yet.' })}
+                        {t('home.profileVisitors.empty')}
                       </div>
                     ) : (
                       modalVisitors.map((visitor, i) => (
@@ -1497,12 +1522,12 @@ export function HomeScreen() {
                             <p className={`text-sm font-semibold truncate ${textHeading}`}>{visitor.name}</p>
                             <p className={`text-xs truncate ${textBody}`}>
                               {visitor.viewedBy === 'family'
-                                ? `Viewed by ${formatProfileViewerWho(visitor)}`
-                                : formatViewedAt(visitor.viewedAt || visitor.lastViewedAt, t)}
+                                ? t('home.profileVisitors.viewedBy', { who: formatVisitorWhoLabel(visitor, t) })
+                                : formatViewedAt(visitor.viewedAt || visitor.lastViewedAt, t, i18n.language)}
                             </p>
                             {visitor.viewedBy === 'family' ? (
                               <p className={`text-[11px] truncate mt-0.5 ${textBody}`}>
-                                {formatViewedAt(visitor.viewedAt || visitor.lastViewedAt, t)}
+                                {formatViewedAt(visitor.viewedAt || visitor.lastViewedAt, t, i18n.language)}
                                 {visitor.badgeText ? ` · ${visitor.badgeText}` : ''}
                               </p>
                             ) : visitor.badgeText ? (
@@ -1520,7 +1545,7 @@ export function HomeScreen() {
                           onClick={() => setVisitorsPage((p) => Math.max(1, p - 1))}
                           className={`text-sm font-medium ${visitorsPage <= 1 ? 'text-[#9CA3AF]' : textBrand}`}
                         >
-                          Previous
+                          {t('home.pagination.previous')}
                         </button>
                         <span className={`text-xs ${textBody}`}>{visitorsPage} / {totalVisitorsPages}</span>
                         <button
@@ -1529,7 +1554,7 @@ export function HomeScreen() {
                           onClick={() => setVisitorsPage((p) => Math.min(totalVisitorsPages, p + 1))}
                           className={`text-sm font-medium ${visitorsPage >= totalVisitorsPages ? 'text-[#9CA3AF]' : textBrand}`}
                         >
-                          Next
+                          {t('home.pagination.next')}
                         </button>
                       </div>
                     ) : null}
@@ -1539,7 +1564,7 @@ export function HomeScreen() {
                 {sheet === 'shortlisted' ? (
                   shortlistedProfiles.length === 0 ? (
                     <div className={`px-6 py-10 text-sm text-center ${textBody}`}>
-                      {t('home.shortlisted.emptyTitle', { defaultValue: 'No saved profiles yet.' })}
+                      {t('home.shortlisted.emptyTitle')}
                     </div>
                   ) : (
                     shortlistedProfiles.map((person) => (

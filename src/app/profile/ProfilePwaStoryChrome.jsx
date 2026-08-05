@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
 import { BookmarkPlus, Bookmark, ChevronLeft, EllipsisVertical, Eye, Handshake, MessageCircle, BadgeCheck, Check, Settings, UserPen, AlertTriangle, Ban, X } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
@@ -169,12 +170,18 @@ export function ProfilePwaStickyHeader({
   shortlisted = false,
   shortlistDisabled = false,
   moreDisabled = false,
-  goBackLabel = 'Go back',
-  editLabel = 'Edit',
-  settingsLabel = 'Settings',
-  previewLabel = 'Preview',
-  moreLabel = 'More options',
+  goBackLabel,
+  editLabel,
+  settingsLabel = null,
+  previewLabel,
+  moreLabel,
 }) {
+  const { t } = useTranslation();
+  const resolvedGoBack = goBackLabel ?? t('profileView.goBack');
+  const resolvedEdit = editLabel ?? t('profileView.editProfile');
+  const resolvedSettings = settingsLabel ?? t('profileView.photo.settings');
+  const resolvedPreview = previewLabel ?? t('profileView.pwa.preview');
+  const resolvedMore = moreLabel ?? t('profileView.pwa.moreOptions');
   const initials = initialsFromName(fullName);
 
   return (
@@ -194,7 +201,7 @@ export function ProfilePwaStickyHeader({
               type="button"
               onClick={onBack}
               className="w-12 h-12 rounded-full flex items-center justify-center text-foreground hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors flex-shrink-0"
-              aria-label={goBackLabel}
+              aria-label={resolvedGoBack}
               tabIndex={visible ? 0 : -1}
             >
               <ChevronLeft className="w-6 h-6" strokeWidth={2.25} />
@@ -230,7 +237,7 @@ export function ProfilePwaStickyHeader({
                 {fullName}
               </h1>
               {verified ? (
-                <span className="shrink-0 inline-flex items-center self-center" aria-label="Verified">
+                <span className="shrink-0 inline-flex items-center self-center" aria-label={t('profileView.pwa.verified')}>
                   <BadgeCheck
                     className="w-[1.15em] h-[1.15em] text-white fill-[#22C55E]"
                     strokeWidth={2}
@@ -255,7 +262,7 @@ export function ProfilePwaStickyHeader({
                   type="button"
                   onClick={onEdit}
                   tabIndex={visible ? 0 : -1}
-                  aria-label={editLabel}
+                  aria-label={resolvedEdit}
                   className="w-12 h-12 rounded-full flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors"
                 >
                   <UserPen className="w-6 h-6" strokeWidth={2} aria-hidden="true" />
@@ -266,7 +273,7 @@ export function ProfilePwaStickyHeader({
                   type="button"
                   onClick={onPreview}
                   tabIndex={visible ? 0 : -1}
-                  aria-label={previewLabel}
+                  aria-label={resolvedPreview}
                   className="w-12 h-12 rounded-full flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors"
                 >
                   <Eye className="w-6 h-6" strokeWidth={2} aria-hidden="true" />
@@ -277,7 +284,7 @@ export function ProfilePwaStickyHeader({
                   type="button"
                   onClick={onSettings}
                   tabIndex={visible ? 0 : -1}
-                  aria-label={settingsLabel}
+                  aria-label={resolvedSettings}
                   className="w-12 h-12 rounded-full flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors"
                 >
                   <Settings className="w-6 h-6" strokeWidth={2} aria-hidden="true" />
@@ -292,7 +299,7 @@ export function ProfilePwaStickyHeader({
                   onClick={onShortlist}
                   disabled={shortlistDisabled}
                   tabIndex={visible ? 0 : -1}
-                  aria-label={shortlisted ? 'Shortlisted' : 'Shortlist'}
+                  aria-label={shortlisted ? t('profileView.photo.shortlisted') : t('profileView.photo.shortlist')}
                   aria-pressed={shortlisted}
                   className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors disabled:opacity-50 ${
                     shortlisted
@@ -313,7 +320,7 @@ export function ProfilePwaStickyHeader({
                   onClick={onOpenMore}
                   disabled={moreDisabled}
                   tabIndex={visible ? 0 : -1}
-                  aria-label={moreLabel}
+                  aria-label={resolvedMore}
                   className="w-12 h-12 rounded-full flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors disabled:opacity-50"
                 >
                   <EllipsisVertical className="w-6 h-6" strokeWidth={2} />
@@ -365,8 +372,9 @@ export function ProfilePwaFabBar({
   sendWarningBody = 'Your request will be sent when the coloured circle finishes. Tap Cancel if you change your mind.',
   acceptWarningTitle = 'Accepting this interest',
   acceptWarningBody = 'You will match when the coloured circle finishes. Tap Cancel if you change your mind.',
-  armCancelLabel = 'Cancel',
+  armCancelLabel,
 }) {
+  const { t } = useTranslation();
   const arming = Boolean(interestArm);
   const isDenying = arming && interestArm.action === 'deny';
   const isAccepting = arming && interestArm.action === 'accept';
@@ -376,16 +384,16 @@ export function ProfilePwaFabBar({
   const pendingIncoming = Boolean(interestReceived && !interestSent);
   const interestLabel = interestArming
     ? (isAccepting
-      ? 'Accepting interest… tap to cancel'
+      ? t('profileView.pwa.acceptingInterest')
       : isRevoking
-        ? 'Removing interest… tap to cancel'
-        : 'Sending interest request… tap to cancel')
+        ? t('profileView.pwa.removingInterest')
+        : t('profileView.pwa.sendingInterest'))
     : pendingIncoming
-      ? 'Accept interest'
+      ? t('profileView.pwa.acceptInterest')
       : interestSent
-        ? (interestAccepted ? 'Matched' : 'Interest sent')
-        : (interestDenied || denied ? 'Send interest again' : 'Send interest');
-  const denyAriaLabel = isDenying ? 'Denying interest… tap to cancel' : denyLabel;
+        ? (interestAccepted ? t('profileView.pwa.matched') : t('profileView.pwa.interestSent'))
+        : (interestDenied || denied ? t('profileView.pwa.sendInterestAgain') : t('profileView.pwa.sendInterest'));
+  const denyAriaLabel = isDenying ? t('profileView.pwa.denyingInterestCancel') : denyLabel;
 
   const bannerTone = isDenying
     ? 'deny'
@@ -536,7 +544,7 @@ export function ProfilePwaFabBar({
             <FabCircleButton
               onClick={onUnhideProfile}
               disabled={hideProfileDisabled}
-              ariaLabel="Unhide profile"
+              ariaLabel={t('profileView.pwa.unhideProfile')}
               className="text-[#374151] dark:text-muted-foreground"
             >
               <Eye className={FAB_ACTION_ICON} />
@@ -545,7 +553,7 @@ export function ProfilePwaFabBar({
             <FabCircleButton
               onClick={onHideProfile}
               disabled={hideProfileDisabled || arming || !onHideProfile}
-              ariaLabel="Hide profile"
+              ariaLabel={t('profileView.pwa.hideProfile')}
               className="text-[#374151] dark:text-muted-foreground"
             >
               <X className={FAB_ACTION_ICON} strokeWidth={2.25} />
@@ -557,7 +565,7 @@ export function ProfilePwaFabBar({
               <FabCircleButton
                 onClick={onMessage}
                 disabled={messageDisabled}
-                ariaLabel="Send message"
+                ariaLabel={t('profileView.pwa.sendMessage')}
                 className="text-[#6B1428] dark:text-[#E8D5A3] border-[#6B1428]/35 dark:border-[#E8D5A3]/40"
               >
                 <MessageCircle className={FAB_ACTION_ICON} />

@@ -1,12 +1,30 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronDown, Sparkles } from 'lucide-react';
 import { ProfileKundaliCompactGrid } from '../profile/ProfileKundaliCompactGrid';
+import { profileValueLabel } from '../profile/profileValueLabel';
 
-const SCORE_COLOR = (obtained, maximum) => {
+const SCORE_COLOR = (obtained, maximum, t) => {
   const pct = maximum > 0 ? (obtained / maximum) * 100 : 0;
-  if (pct >= 72) return { text: 'text-[#16A34A]', bg: 'bg-[#DCFCE7]', label: 'Excellent' };
-  if (pct >= 50) return { text: 'text-[#CA8A04]', bg: 'bg-[#FEF9C3]', label: 'Good' };
-  return { text: 'text-[#DC2626]', bg: 'bg-[#FEE2E2]', label: 'Low' };
+  if (pct >= 72) {
+    return {
+      text: 'text-[#16A34A]',
+      bg: 'bg-[#DCFCE7]',
+      label: profileValueLabel(t, 'scoreBand', 'Excellent') || 'Excellent',
+    };
+  }
+  if (pct >= 50) {
+    return {
+      text: 'text-[#CA8A04]',
+      bg: 'bg-[#FEF9C3]',
+      label: profileValueLabel(t, 'scoreBand', 'Good') || 'Good',
+    };
+  }
+  return {
+    text: 'text-[#DC2626]',
+    bg: 'bg-[#FEE2E2]',
+    label: profileValueLabel(t, 'scoreBand', 'Low') || 'Low',
+  };
 };
 
 function PersonCard({ label, data }) {
@@ -98,7 +116,8 @@ export function KundaliMilanSection({
   compactTableDefault = false,
   onOpenBirthChart,
 }) {
-  const scoreColor = kundali?.total ? SCORE_COLOR(kundali.total.obtained, kundali.total.maximum) : null;
+  const { t } = useTranslation();
+  const scoreColor = kundali?.total ? SCORE_COLOR(kundali.total.obtained, kundali.total.maximum, t) : null;
   const [tableOpen, setTableOpen] = useState(!compactTableDefault);
 
   const body = (

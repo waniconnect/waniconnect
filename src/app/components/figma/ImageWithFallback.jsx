@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { User } from 'lucide-react'
 
 const ERROR_IMG_SRC =

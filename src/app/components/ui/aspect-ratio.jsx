@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * from "@radix-ui/react-aspect-ratio";
 

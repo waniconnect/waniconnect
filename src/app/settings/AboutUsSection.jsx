@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   Compass,
   Globe2,
@@ -19,89 +20,20 @@ const brandTint = 'bg-[#6B142812] dark:bg-[#E8D5A325]';
 const bodyClass = `text-[1.125rem] sm:text-[1.1875rem] ${textBody} leading-[1.75]`;
 const titleClass = `text-[1.25rem] sm:text-[1.375rem] font-bold ${textHeading} leading-snug tracking-tight`;
 
-const SECTIONS = [
-  {
-    id: 'vision',
-    icon: Compass,
-    title: 'Our vision',
-    paragraphs: [
-      'Our goal is not simply to build another matrimonial application. Our vision is to create a trusted digital platform that brings together tradition and technology while preserving the values that matter most to our community.',
-      'We believe every individual deserves an equal opportunity to find the right life partner. No one\'s visibility, opportunities, or experience should depend on how much they spend. Every member deserves to be treated with equal respect.',
-      'That\'s why Wani Connect is designed around fairness, where every profile receives equal importance and every member has the same opportunity to be discovered.',
-    ],
-  },
-  {
-    id: 'privacy',
-    icon: Lock,
-    title: 'Your privacy. Your choice.',
-    paragraphs: [
-      'Finding a life partner begins with trust. We believe your personal information should always remain under your control.',
-      'Your contact details are never something that others should gain access to simply because they paid more. You decide when to connect, who to connect with, and when you\'re comfortable sharing your personal information.',
-      'Because meaningful relationships should begin with trust—not transactions.',
-    ],
-  },
-  {
-    id: 'whatsapp',
-    icon: MessageCircle,
-    title: 'Familiar simplicity. Built for matrimony.',
-    paragraphs: [
-      'Today, many families rely on WhatsApp to share biodatas because it is familiar, simple, and accessible. But WhatsApp was never designed for matrimonial journeys.',
-      'Repeated biodatas, outdated information, endless message threads, limited search, privacy concerns, and difficulty managing profiles are challenges almost every family experiences.',
-      'Wani Connect is not here to replace WhatsApp. It is here to solve the problems WhatsApp was never built to solve—with the same comfort people already know, plus the privacy, organization, search, communication, and trust a matrimonial platform truly needs.',
-    ],
-  },
-  {
-    id: 'families',
-    icon: Users,
-    title: 'Built for individuals. Designed for families.',
-    paragraphs: [
-      'Marriage is not just the union of two individuals—it is also the coming together of two families. That\'s why Wani Connect has been thoughtfully designed for both generations.',
-      'Young individuals can safely discover profiles, express interest, communicate within the platform, and make informed decisions at their own pace.',
-      'Parents can comfortably use the platform in a simple and familiar way, create and manage their son or daughter\'s profile, browse suitable matches, and continue playing an important role in the journey.',
-    ],
-  },
-  {
-    id: 'community',
-    icon: Globe2,
-    title: 'A need for our community today',
-    paragraphs: [
-      'As our community continues to grow across different cities, states, and countries, finding the right life partner has become increasingly challenging. Information is scattered. Profiles become outdated. Communication becomes difficult.',
-      'Families often spend months navigating multiple groups and different sources of information. Wani Connect brings everything together in one trusted place—simpler, more organized, and accessible wherever you are in the world.',
-    ],
-  },
-  {
-    id: 'together',
-    icon: Heart,
-    title: 'Built with the community. Built for the community.',
-    paragraphs: [
-      'Wani Connect is more than an application. It is a long-term effort to strengthen our community through technology.',
-      'Every suggestion, every piece of feedback, and every experience shared by our members helps shape the future of Wani Connect.',
-      'Our commitment is simple: keep improving the platform, protect your privacy, treat every member equally, and keep Wani Connect as accessible and affordable as possible—so technology becomes a bridge, not a barrier.',
-    ],
-  },
+const SECTION_DEFS = [
+  { id: 'vision', icon: Compass, paragraphKeys: ['p1', 'p2', 'p3'] },
+  { id: 'privacy', icon: Lock, paragraphKeys: ['p1', 'p2', 'p3'] },
+  { id: 'whatsapp', icon: MessageCircle, paragraphKeys: ['p1', 'p2', 'p3'] },
+  { id: 'families', icon: Users, paragraphKeys: ['p1', 'p2', 'p3'] },
+  { id: 'community', icon: Globe2, paragraphKeys: ['p1', 'p2'] },
+  { id: 'together', icon: Heart, paragraphKeys: ['p1', 'p2', 'p3'] },
 ];
 
-const HIGHLIGHTS = [
-  {
-    icon: Scale,
-    title: 'Equal discovery',
-    body: 'No pay-to-boost visibility. Every profile gets a fair chance to be found.',
-  },
-  {
-    icon: Lock,
-    title: 'Private by design',
-    body: 'Interests, chat, and contact sharing stay under your control—not behind a paywall.',
-  },
-  {
-    icon: Users,
-    title: 'Family-ready access',
-    body: 'Parents and candidates can collaborate, with clear roles and shared care for the journey.',
-  },
-  {
-    icon: Sparkles,
-    title: 'Made for real matching',
-    body: 'Search, filters, Kundali insights, and in-app chat—organized for matrimony, not group chats.',
-  },
+const HIGHLIGHT_DEFS = [
+  { id: 'equal', icon: Scale },
+  { id: 'private', icon: Lock },
+  { id: 'family', icon: Users },
+  { id: 'matching', icon: Sparkles },
 ];
 
 function SectionCard({ icon: Icon, title, paragraphs }) {
@@ -127,6 +59,8 @@ function SectionCard({ icon: Icon, title, paragraphs }) {
 }
 
 export function AboutUsSection() {
+  const { t } = useTranslation();
+
   return (
     <div className="space-y-6">
       <section className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
@@ -134,17 +68,19 @@ export function AboutUsSection() {
           <div className="mx-auto w-20 h-20 rounded-full overflow-hidden ring-4 ring-[#6B142820] dark:ring-[#E8D5A320] bg-[#FDF8F3] dark:bg-muted flex items-center justify-center">
             <img
               src="/brand-logo-mark.png"
-              alt="Wani Connect"
+              alt={t('settings.about.logoAlt')}
               className="w-14 h-14 object-contain"
             />
           </div>
           <div className="space-y-3">
-            <p className={`text-sm font-semibold uppercase tracking-wider ${textBrand}`}>About us</p>
+            <p className={`text-sm font-semibold uppercase tracking-wider ${textBrand}`}>
+              {t('settings.about.eyebrow')}
+            </p>
             <h2 className={`text-[1.75rem] sm:text-[2rem] font-bold ${textHeading} tracking-tight leading-tight`}>
-              Wani Connect
+              {t('settings.about.brand')}
             </h2>
             <p className={`${bodyClass} max-w-lg mx-auto`}>
-              A modern, secure, and community-focused matrimonial platform built exclusively for our community.
+              {t('settings.about.tagline')}
             </p>
           </div>
         </div>
@@ -152,39 +88,37 @@ export function AboutUsSection() {
 
       <section className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
         <div className="px-5 py-6 sm:px-6 sm:py-7 space-y-4">
-          <p className={bodyClass}>
-            We are not a large corporation, nor are we backed by investors. We are a small team of developers from the community who experienced the challenges families face while searching for the right life partner.
-          </p>
-          <p className={bodyClass}>
-            Like many others, we&apos;ve seen biodatas shared across WhatsApp groups, printed folders, family networks, and personal referrals. These traditional methods have helped build countless beautiful relationships, and we deeply respect the role they have played in our community.
-          </p>
-          <p className={bodyClass}>
-            However, times are changing. Almost every aspect of our lives has embraced technology, yet one of life&apos;s most important journeys still depends on scattered information, repeated efforts, and manual communication.
-          </p>
+          <p className={bodyClass}>{t('settings.about.introP1')}</p>
+          <p className={bodyClass}>{t('settings.about.introP2')}</p>
+          <p className={bodyClass}>{t('settings.about.introP3')}</p>
           <p className={`${bodyClass} font-semibold ${textHeading}`}>
-            We believed there could be a better way. That belief became Wani Connect.
+            {t('settings.about.introP4')}
           </p>
         </div>
       </section>
 
       <div>
         <p className={`text-base font-semibold ${textHeading} px-1 mb-3`}>
-          What makes us different
+          {t('settings.about.differentTitle')}
         </p>
         <div className="space-y-3">
-          {HIGHLIGHTS.map((item) => {
+          {HIGHLIGHT_DEFS.map((item) => {
             const Icon = item.icon;
             return (
               <div
-                key={item.title}
+                key={item.id}
                 className={`${surfaceCard} rounded-[20px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none px-5 py-5 flex items-start gap-4`}
               >
                 <div className={`w-12 h-12 rounded-2xl ${brandTint} inline-flex items-center justify-center shrink-0`}>
                   <Icon className={`w-6 h-6 ${textBrand}`} strokeWidth={2.25} />
                 </div>
                 <div className="min-w-0 space-y-1.5 pt-0.5">
-                  <p className={`text-[1.125rem] font-bold ${textHeading}`}>{item.title}</p>
-                  <p className={bodyClass}>{item.body}</p>
+                  <p className={`text-[1.125rem] font-bold ${textHeading}`}>
+                    {t(`settings.about.highlights.${item.id}.title`)}
+                  </p>
+                  <p className={bodyClass}>
+                    {t(`settings.about.highlights.${item.id}.body`)}
+                  </p>
                 </div>
               </div>
             );
@@ -192,12 +126,14 @@ export function AboutUsSection() {
         </div>
       </div>
 
-      {SECTIONS.map((section) => (
+      {SECTION_DEFS.map((section) => (
         <SectionCard
           key={section.id}
           icon={section.icon}
-          title={section.title}
-          paragraphs={section.paragraphs}
+          title={t(`settings.about.sections.${section.id}.title`)}
+          paragraphs={section.paragraphKeys.map((key) =>
+            t(`settings.about.sections.${section.id}.${key}`),
+          )}
         />
       ))}
 
@@ -207,13 +143,11 @@ export function AboutUsSection() {
             <div className={`w-12 h-12 rounded-2xl ${brandTint} flex items-center justify-center shrink-0`}>
               <Heart className={`w-6 h-6 ${textBrand}`} strokeWidth={2.25} />
             </div>
-            <h2 className={`${titleClass} pt-1.5`}>A message from us</h2>
+            <h2 className={`${titleClass} pt-1.5`}>{t('settings.about.messageTitle')}</h2>
           </div>
-          <p className={bodyClass}>
-            If Wani Connect helps even one person find the right life partner… if it helps bring two families together… if it plays even a small role in creating a happy marriage… then that will always be our greatest achievement.
-          </p>
+          <p className={bodyClass}>{t('settings.about.messageP1')}</p>
           <p className={`${bodyClass} font-semibold ${textHeading}`}>
-            We&apos;re not just building software. We&apos;re building something we hope our entire community can proudly call their own.
+            {t('settings.about.messageP2')}
           </p>
         </div>
       </section>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, ChevronRight, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
 import { SearchableSelect } from '../components/LocationSelect';
 import { getIndiaCityNames } from '../utils/locationResolve';
@@ -174,13 +175,15 @@ function useSwipeDownToClose(onClose) {
   return { panelRef, panelStyle, dragY };
 }
 
-function SheetHandle({ children = null, label = 'Drag down to close' }) {
+function SheetHandle({ children = null, label }) {
+  const { t } = useTranslation();
+  const handleLabel = label || t('discover.filter.dragClose');
   return (
     <div
       data-sheet-handle
       className="shrink-0 select-none"
       style={{ touchAction: 'none' }}
-      aria-label={label}
+      aria-label={handleLabel}
     >
       <div className="flex justify-center pt-3 pb-1 sm:hidden">
         <span className="w-12 h-1.5 rounded-full bg-[#C4B5A5] dark:bg-elevated" />
@@ -269,6 +272,7 @@ function DualRangeCard({
   tickMinLabel,
   tickMaxLabel,
 }) {
+  const { t } = useTranslation();
   const lo = Number(valueMin ?? boundMin);
   const hi = Number(valueMax ?? boundMax);
   const span = Math.max(boundMax - boundMin, 1);
@@ -306,7 +310,7 @@ function DualRangeCard({
           max={boundMax}
           step={step}
           value={lo}
-          aria-label={`${title} minimum`}
+          aria-label={t('discover.filter.minAria', { title })}
           onChange={(e) => commit(Number(e.target.value), hi)}
           className={`absolute inset-0 w-full appearance-none bg-transparent pointer-events-none ${rangeThumb}`}
           style={{ zIndex: lo > hi - step * 2 ? 30 : 20 }}
@@ -317,7 +321,7 @@ function DualRangeCard({
           max={boundMax}
           step={step}
           value={hi}
-          aria-label={`${title} maximum`}
+          aria-label={t('discover.filter.maxAria', { title })}
           onChange={(e) => commit(lo, Number(e.target.value))}
           className={`absolute inset-0 w-full appearance-none bg-transparent pointer-events-none ${rangeThumb}`}
           style={{ zIndex: 25 }}
@@ -424,12 +428,16 @@ const INCOME_DIAL_LABELS = {
   'No preference': 'Any',
 };
 
-function incomeDisplay(value) {
-  if (!value) return 'Any';
-  return INCOME_DIAL_LABELS[value] || value;
+function incomeDisplay(value, anyLabel = 'Any') {
+  if (!value) return anyLabel;
+  const mapped = INCOME_DIAL_LABELS[value];
+  if (mapped === 'Any') return anyLabel;
+  return mapped || value;
 }
 
 function IncomeDialPicker({ options = [], value, onChange, onDone }) {
+  const { t } = useTranslation();
+  const anyLabel = t('discover.filter.any');
   const steps = useMemo(
     () => ['', ...options.filter((o) => o && o !== 'No preference'), 'No preference'],
     [options],
@@ -491,10 +499,10 @@ function IncomeDialPicker({ options = [], value, onChange, onDone }) {
 
   return (
     <SheetChrome
-      title="Select income"
-      subtitle="Drag the dial to set a band"
+      title={t('discover.filter.selectIncome')}
+      subtitle={t('discover.filter.incomeSubtitle')}
       onClose={onDone}
-      footer={<DoneFooter onDone={onDone} label="Confirm income" />}
+      footer={<DoneFooter onDone={onDone} label={t('discover.filter.confirmIncome')} />}
     >
       <div className="flex flex-col items-center py-2">
         <svg
@@ -527,7 +535,7 @@ function IncomeDialPicker({ options = [], value, onChange, onDone }) {
             fill="#1A1A1A"
             style={{ fontSize: 26, fontWeight: 700 }}
           >
-            {incomeDisplay(steps[resolvedIndex] || '')}
+            {incomeDisplay(steps[resolvedIndex] || '', anyLabel)}
           </text>
           <text
             x={cx}
@@ -536,7 +544,7 @@ function IncomeDialPicker({ options = [], value, onChange, onDone }) {
             fill="#7A5C20"
             style={{ fontSize: 12, fontWeight: 600 }}
           >
-            Annual income
+            {t('discover.filter.annualIncome')}
           </text>
         </svg>
 
@@ -552,7 +560,7 @@ function IncomeDialPicker({ options = [], value, onChange, onDone }) {
                   active ? 'bg-[#6B1428] border-[#6B1428] text-white' : `bg-[#F7F1EA] ${shellBorder} ${textHeading}`
                 }`}
               >
-                {incomeDisplay(step)}
+                {incomeDisplay(step, anyLabel)}
               </button>
             );
           })}
@@ -572,6 +580,7 @@ function SectionLabel({ children, aside }) {
 }
 
 function SheetChrome({ title, subtitle, onClose, children, footer }) {
+  const { t } = useTranslation();
   return (
     <BottomSheetFrame
       onClose={onClose}
@@ -588,7 +597,7 @@ function SheetChrome({ title, subtitle, onClose, children, footer }) {
             type="button"
             onClick={onClose}
             className="w-10 h-10 rounded-full bg-[#F7F1EA] dark:bg-card flex items-center justify-center flex-shrink-0"
-            aria-label="Close"
+            aria-label={t('common.close')}
             data-sheet-no-drag
           >
             <X className="w-5 h-5" />
@@ -611,7 +620,8 @@ function SheetChrome({ title, subtitle, onClose, children, footer }) {
   );
 }
 
-function DoneFooter({ onDone, label = 'Save' }) {
+function DoneFooter({ onDone, label }) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
@@ -619,7 +629,7 @@ function DoneFooter({ onDone, label = 'Save' }) {
       className="w-full min-h-[54px] rounded-full text-white text-base font-semibold"
       style={{ background: PRIMARY_BTN }}
     >
-      {label}
+      {label || t('discover.filter.save')}
     </button>
   );
 }
@@ -631,10 +641,12 @@ function MultiPicker({
   onToggle,
   onDone,
   searchable = false,
-  searchPlaceholder = 'Search',
+  searchPlaceholder,
   allowSearchAdd = null,
   allowCustomText = false,
 }) {
+  const { t } = useTranslation();
+  const resolvedSearchPlaceholder = searchPlaceholder || t('discover.filter.search');
   const [q, setQ] = useState('');
   const [customText, setCustomText] = useState('');
   const selectedSet = useMemo(() => new Set(selected), [selected]);
@@ -659,7 +671,9 @@ function MultiPicker({
   return (
     <SheetChrome
       title={title}
-      subtitle={selected.length ? `${selected.length} selected` : 'Tap to select one or more'}
+      subtitle={selected.length
+        ? t('discover.filter.selectedCount', { count: selected.length })
+        : t('discover.filter.tapToSelect')}
       onClose={onDone}
       footer={<DoneFooter onDone={onDone} />}
     >
@@ -669,7 +683,7 @@ function MultiPicker({
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder={searchPlaceholder}
+            placeholder={resolvedSearchPlaceholder}
             className={`w-full min-h-[48px] pl-10 pr-3 rounded-2xl bg-[#F7F1EA] dark:bg-card border ${shellBorder} text-sm ${textHeading}`}
           />
           </div>
@@ -683,7 +697,7 @@ function MultiPicker({
               if (c && !selectedSet.has(c)) onToggle(c);
             }}
             options={allowSearchAdd}
-            placeholder="Search and add"
+            placeholder={t('discover.filter.searchAndAdd')}
           />
           {allowCustomText ? (
             <div className="flex gap-2">
@@ -696,7 +710,7 @@ function MultiPicker({
                     addCustom();
                   }
                 }}
-                placeholder="Or type a city name"
+                placeholder={t('discover.filter.typeCity')}
                 className={`flex-1 min-h-[44px] px-3 rounded-2xl bg-[#F7F1EA] dark:bg-card border ${shellBorder} text-sm ${textHeading}`}
               />
               <button
@@ -754,11 +768,11 @@ function MultiPicker({
           );
         })}
         {!visible.length ? (
-          <p className={`px-4 py-6 text-sm ${textMuted}`}>No matches</p>
+          <p className={`px-4 py-6 text-sm ${textMuted}`}>{t('discover.filter.noMatches')}</p>
             ) : null}
         {truncated ? (
           <p className={`px-4 py-3 text-xs ${textMuted}`}>
-            Showing top {LIST_PREVIEW_LIMIT}. Type to narrow the list.
+            {t('discover.filter.showingTop', { count: LIST_PREVIEW_LIMIT })}
           </p>
         ) : null}
           </div>
@@ -794,6 +808,7 @@ export function FilterModal({
   options,
   rememberDefault = false,
 }) {
+  const { t } = useTranslation();
   const {
     ageOptions = [],
     heightOptions = [],
@@ -875,6 +890,12 @@ export function FilterModal({
     }
   };
 
+  const anyLabel = t('discover.filter.any');
+  const rangeLabels = {
+    any: anyLabel,
+    upTo: (value) => t('discover.filter.upTo', { value }),
+  };
+
   return (
     <>
       <BottomSheetFrame
@@ -886,7 +907,7 @@ export function FilterModal({
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className={`text-[1.35rem] sm:text-[1.55rem] font-bold leading-tight ${textHeading}`}>
-                  Filter for what matters
+                  {t('discover.filter.title')}
                   {activeCount > 0 ? (
                     <span className="ml-2 inline-flex min-w-[1.25rem] h-6 px-1.5 align-middle items-center justify-center rounded-full bg-[#6B1428] text-white text-[12px] font-semibold">
                       {activeCount}
@@ -901,19 +922,21 @@ export function FilterModal({
                       : textMuted
                 }`}>
                   {typeof totalCount !== 'number'
-                    ? 'Narrow your search'
+                    ? t('discover.filter.narrowTitle')
                     : totalCount === 0
-                      ? 'No profiles match right now — loosen something'
+                      ? t('discover.filter.noProfilesTitle')
                       : totalCount <= 3
-                        ? `Only ${totalCount} profile${totalCount === 1 ? '' : 's'} match — try loosening a filter`
-                        : `${totalCount} profiles match right now`}
+                        ? (totalCount === 1
+                          ? t('discover.filter.onlyFewMatchOne', { count: totalCount })
+                          : t('discover.filter.onlyFewMatch', { count: totalCount }))
+                        : t('discover.filter.profilesMatch', { count: totalCount })}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 className="w-10 h-10 rounded-full bg-card border border-[#E5E7EB] dark:border-border flex items-center justify-center flex-shrink-0"
-                aria-label="Close filters"
+                aria-label={t('discover.filter.closeFilters')}
                 data-sheet-no-drag
                 style={{ touchAction: 'manipulation' }}
               >
@@ -929,11 +952,11 @@ export function FilterModal({
           style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
         >
                 <div>
-                  <SectionLabel>Age & height</SectionLabel>
+                  <SectionLabel>{t('discover.filter.ageHeight')}</SectionLabel>
                   <div className="space-y-3">
                     <DualRangeCard
-                      title="How old are they?"
-                      valueLabel={formatRangeSummary(filters.ageMin, filters.ageMax, ageOptions)}
+                      title={t('discover.filter.howOld')}
+                      valueLabel={formatRangeSummary(filters.ageMin, filters.ageMax, ageOptions, '', rangeLabels)}
                       boundMin={ageBoundMin}
                       boundMax={ageBoundMax}
                       step={1}
@@ -942,12 +965,12 @@ export function FilterModal({
                       valueMax={filters.ageMax || ageBoundMax}
                       onChangeMin={(v) => onRangeChange?.('ageMin', v)}
                       onChangeMax={(v) => onRangeChange?.('ageMax', v)}
-                      tickMinLabel={`${ageBoundMin} yrs`}
-                      tickMaxLabel={`${ageBoundMax} yrs`}
+                      tickMinLabel={t('discover.filter.yrs', { count: ageBoundMin })}
+                      tickMaxLabel={t('discover.filter.yrs', { count: ageBoundMax })}
                     />
                     <DualRangeCard
-                      title="How tall are they?"
-                      valueLabel={formatRangeSummary(filters.heightMin, filters.heightMax, heightOptions)}
+                      title={t('discover.filter.howTall')}
+                      valueLabel={formatRangeSummary(filters.heightMin, filters.heightMax, heightOptions, '', rangeLabels)}
                       boundMin={heightBoundMin}
                       boundMax={heightBoundMax}
                       step={1}
@@ -963,25 +986,25 @@ export function FilterModal({
                 </div>
 
                 <div>
-                  <SectionLabel>Career</SectionLabel>
+                  <SectionLabel>{t('discover.filter.career')}</SectionLabel>
                   <div className="space-y-2">
                     <PrefField
-                      label="Income"
-                      value={incomeDisplay(filters.income || '')}
+                      label={t('discover.filter.income')}
+                      value={incomeDisplay(filters.income || '', anyLabel)}
                       active={Boolean(filters.income)}
                       onClick={() => setPicker('income')}
                     />
                     <div className="grid grid-cols-2 gap-2">
                       <PrefField
-                        label="Education"
-                        value={formatListSummary(filters.education)}
+                        label={t('discover.filter.education')}
+                        value={formatListSummary(filters.education, anyLabel)}
                         active={filters.education?.length}
                         compact
                         onClick={() => setPicker('education')}
                       />
                       <PrefField
-                        label="Employment"
-                        value={formatListSummary(filters.empStatus)}
+                        label={t('discover.filter.employment')}
+                        value={formatListSummary(filters.empStatus, anyLabel)}
                         active={filters.empStatus?.length}
                         compact
                         onClick={() => setPicker('empStatus')}
@@ -991,18 +1014,18 @@ export function FilterModal({
                 </div>
 
                 <div>
-                  <SectionLabel>Where they are</SectionLabel>
+                  <SectionLabel>{t('discover.filter.whereTheyAre')}</SectionLabel>
                   <div className="grid grid-cols-2 gap-2">
                     <PrefField
-                      label="Lives / works"
-                      value={formatListSummary(filters.locations)}
+                      label={t('discover.filter.livesWorks')}
+                      value={formatListSummary(filters.locations, anyLabel)}
                       active={filters.locations?.length}
                       compact
                       onClick={() => setPicker('locations')}
                     />
                     <PrefField
-                      label="Country"
-                      value={formatListSummary(filters.countries)}
+                      label={t('discover.filter.country')}
+                      value={formatListSummary(filters.countries, anyLabel)}
                       active={filters.countries?.length}
                       compact
                       onClick={() => setPicker('countries')}
@@ -1011,7 +1034,7 @@ export function FilterModal({
                 </div>
 
                 <div>
-                  <SectionLabel>Marital status</SectionLabel>
+                  <SectionLabel>{t('discover.filter.maritalStatus')}</SectionLabel>
                   <ChipMulti
                     options={maritalOptions}
                     selected={filters.marital || []}
@@ -1020,33 +1043,33 @@ export function FilterModal({
                 </div>
 
                 <div>
-                  <SectionLabel>Work from</SectionLabel>
+                  <SectionLabel>{t('discover.filter.workFrom')}</SectionLabel>
                   <ChipMulti
                     options={workTypeOptions}
                     selected={filters.workType || []}
                     onToggle={(c) => onToggleChip?.('workType', c)}
                     equalRow
                     labels={{
-                      'Work from Office': 'Office',
-                      Hybrid: 'Hybrid',
-                      'Work from Home / Remote': 'WFH',
+                      'Work from Office': t('discover.filter.office'),
+                      Hybrid: t('discover.filter.hybrid'),
+                      'Work from Home / Remote': t('discover.filter.wfh'),
                     }}
                   />
                 </div>
 
                 <div>
-                  <SectionLabel>Family</SectionLabel>
+                  <SectionLabel>{t('discover.filter.family')}</SectionLabel>
                   <div className="grid grid-cols-2 gap-2">
                     <PrefField
-                      label="Gotra"
-                      value={formatListSummary(filters.gotra)}
+                      label={t('discover.filter.gotra')}
+                      value={formatListSummary(filters.gotra, anyLabel)}
                       active={filters.gotra?.length}
                       compact
                       onClick={() => setPicker('gotra')}
                     />
                     <PrefField
-                      label="Kuldevi"
-                      value={formatListSummary(filters.kuldevi)}
+                      label={t('discover.filter.kuldevi')}
+                      value={formatListSummary(filters.kuldevi, anyLabel)}
                       active={filters.kuldevi?.length}
                       compact
                       onClick={() => setPicker('kuldevi')}
@@ -1060,8 +1083,8 @@ export function FilterModal({
             <div className="rounded-2xl border border-[#E8C9A0] bg-[#FFF8EE] dark:bg-[#2a2418] dark:border-[#5a4a30] px-3.5 py-2.5">
               <p className={`text-xs leading-snug ${textHeading}`}>
                 {totalCount === 0
-                  ? 'Very tight filters — clear a few fields so people can show up.'
-                  : 'Few matches left in this pool. Loosen age, city, or gotra if the list feels empty.'}
+                  ? t('discover.filter.tightHint')
+                  : t('discover.filter.fewHint')}
               </p>
             </div>
           ) : null}
@@ -1082,8 +1105,8 @@ export function FilterModal({
               onChange={(e) => setRemember(e.target.checked)}
             />
             <span>
-                <span className={`block text-sm font-semibold ${textHeading}`}>Remember these filters</span>
-                <span className={`block text-xs mt-0.5 ${textMuted}`}>Save for next time under My filters</span>
+                <span className={`block text-sm font-semibold ${textHeading}`}>{t('discover.filter.rememberTitle')}</span>
+                <span className={`block text-xs mt-0.5 ${textMuted}`}>{t('discover.filter.rememberHint')}</span>
             </span>
           </label>
 
@@ -1093,7 +1116,7 @@ export function FilterModal({
                 onClick={onClear}
                 className="min-h-[48px] sm:min-h-[54px] px-4 text-sm font-semibold text-[#EF4444]"
               >
-              Clear
+              {t('discover.filter.clear')}
               </button>
               <button
                 type="button"
@@ -1103,12 +1126,12 @@ export function FilterModal({
                 style={{ background: PRIMARY_BTN }}
               >
                 {busy
-                  ? 'Updating…'
+                  ? t('discover.filter.updating')
                   : typeof totalCount === 'number'
                     ? totalCount === 0
-                      ? 'Show anyway'
-                      : `Show ${totalCount} matches`
-                    : 'Show matches'}
+                      ? t('discover.filter.showAnyway')
+                      : t('discover.filter.showCountMatches', { count: totalCount })
+                    : t('discover.filter.showMatches')}
               </button>
             </div>
           </div>
@@ -1116,7 +1139,7 @@ export function FilterModal({
 
       {picker === 'locations' ? (
         <MultiPicker
-          title="Lives / works in"
+          title={t('discover.filter.livesWorksIn')}
           options={[...new Set([...(filters.locations || []), ...indianCities])]}
           selected={filters.locations || []}
           onToggle={(c) => onToggleChip?.('locations', c)}
@@ -1127,7 +1150,7 @@ export function FilterModal({
       ) : null}
       {picker === 'countries' ? (
         <MultiPicker
-          title="Country"
+          title={t('discover.filter.country')}
           options={filters.countries || []}
           selected={filters.countries || []}
           onToggle={(c) => onToggleChip?.('countries', c)}
@@ -1137,7 +1160,7 @@ export function FilterModal({
       ) : null}
       {picker === 'education' ? (
         <MultiPicker
-          title="Education"
+          title={t('discover.filter.education')}
           options={educationLevels}
           selected={filters.education || []}
           onToggle={(c) => onToggleChip?.('education', c)}
@@ -1147,7 +1170,7 @@ export function FilterModal({
       ) : null}
       {picker === 'empStatus' ? (
         <MultiPicker
-          title="Employment status"
+          title={t('discover.filter.employmentStatus')}
           options={employmentStatusOptions}
           selected={filters.empStatus || []}
           onToggle={(c) => onToggleChip?.('empStatus', c)}
@@ -1163,10 +1186,10 @@ export function FilterModal({
         />
       ) : null}
       {picker === 'gotra' ? (
-        <MultiPicker title="Gotra" options={gotraOptions} selected={filters.gotra || []} onToggle={(c) => onToggleChip?.('gotra', c)} onDone={() => setPicker(null)} searchable />
+        <MultiPicker title={t('discover.filter.gotra')} options={gotraOptions} selected={filters.gotra || []} onToggle={(c) => onToggleChip?.('gotra', c)} onDone={() => setPicker(null)} searchable />
       ) : null}
       {picker === 'kuldevi' ? (
-        <MultiPicker title="Kuldevi" options={kuldeviOptions} selected={filters.kuldevi || []} onToggle={(c) => onToggleChip?.('kuldevi', c)} onDone={() => setPicker(null)} searchable />
+        <MultiPicker title={t('discover.filter.kuldevi')} options={kuldeviOptions} selected={filters.kuldevi || []} onToggle={(c) => onToggleChip?.('kuldevi', c)} onDone={() => setPicker(null)} searchable />
       ) : null}
     </>
   );
@@ -1180,8 +1203,15 @@ export function MyFiltersPanel({
   onShowAll,
   onForget,
 }) {
+  const { t } = useTranslation();
   const empty = isFiltersEmpty(filters);
-  const summary = summarizeFilters(filters);
+  const summary = summarizeFilters(filters, {
+    any: t('discover.filter.any'),
+    age: t('discover.chip.age'),
+    livesWorks: t('discover.filter.livesWorksShort'),
+    custom: t('discover.filter.customFilters'),
+    filters: t('discover.filter.filtersWord'),
+  });
 
   return (
     <BottomSheetFrame
@@ -1193,10 +1223,10 @@ export function MyFiltersPanel({
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className={`w-5 h-5 flex-shrink-0 ${textBrand}`} />
-              <h3 className={`text-xl font-bold ${textHeading}`}>Saved filters</h3>
+              <h3 className={`text-xl font-bold ${textHeading}`}>{t('discover.filter.savedFilters')}</h3>
             </div>
             <p className={`text-sm ${textMuted} mt-1`}>
-              {empty ? 'Nothing remembered yet' : summary}
+              {empty ? t('discover.filter.nothingRemembered') : summary}
             </p>
           </div>
           <button type="button" onClick={onClose} className="w-10 h-10 rounded-full bg-card border border-[#E5E7EB] flex items-center justify-center flex-shrink-0" data-sheet-no-drag>
@@ -1213,21 +1243,21 @@ export function MyFiltersPanel({
           className="w-full min-h-[52px] rounded-full text-white text-base font-semibold disabled:opacity-40"
           style={{ background: PRIMARY_BTN }}
         >
-          Apply saved filters
+          {t('discover.filter.applySaved')}
         </button>
               <button
                 type="button"
           onClick={onChangeFilters}
           className={`w-full min-h-[48px] rounded-full border ${shellBorder} text-sm font-semibold ${textHeading} bg-card`}
               >
-          Edit filters
+          {t('discover.filter.editFilters')}
               </button>
               <button
                 type="button"
                 onClick={onShowAll}
           className={`w-full min-h-[48px] rounded-full text-sm font-semibold ${textMuted}`}
               >
-                Show all profiles
+                {t('discover.filter.showAllProfiles')}
               </button>
         {!empty ? (
                 <button
@@ -1235,7 +1265,7 @@ export function MyFiltersPanel({
             onClick={onForget}
             className="w-full min-h-[44px] text-sm font-semibold text-[#EF4444]"
                 >
-            Forget saved filters
+            {t('discover.filter.forgetSaved')}
                 </button>
         ) : null}
             </div>

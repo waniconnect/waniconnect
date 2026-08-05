@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Check,
@@ -38,29 +39,31 @@ const stepTransition = {
 };
 
 export const PAUSE_DURATIONS = [
-  { days: 7, label: '1 week' },
-  { days: 14, label: '2 weeks' },
-  { days: 30, label: '1 month' },
-  { days: null, label: 'Until I resume' },
+  { days: 7, labelKey: 'week1' },
+  { days: 14, labelKey: 'weeks2' },
+  { days: 30, labelKey: 'month1' },
+  { days: null, labelKey: 'untilResume' },
 ];
 
 export const DELETE_REASONS = [
-  { code: 'got_married', label: 'Got married / Found my match' },
-  { code: 'taking_break', label: 'Taking a break' },
-  { code: 'unhappy_matches', label: 'Unhappy with matches' },
-  { code: 'misuse_profiles', label: 'Misuse or non-serious profiles' },
-  { code: 'unsatisfactory', label: 'Unsatisfactory experience' },
-  { code: 'other', label: 'Reason not mentioned here' },
+  { code: 'got_married' },
+  { code: 'taking_break' },
+  { code: 'unhappy_matches' },
+  { code: 'misuse_profiles' },
+  { code: 'unsatisfactory' },
+  { code: 'other' },
 ];
 
 export const BOTHER_OPTIONS = [
-  { code: 'poor_matches', label: 'Matches were not relevant' },
-  { code: 'fake_profiles', label: 'Saw fake or misuse profiles' },
-  { code: 'too_many_messages', label: 'Too many messages / spam' },
-  { code: 'hard_to_use', label: 'App was hard to use' },
-  { code: 'privacy', label: 'Privacy concerns' },
-  { code: 'other', label: 'Something else' },
+  { code: 'poor_matches' },
+  { code: 'fake_profiles' },
+  { code: 'too_many_messages' },
+  { code: 'hard_to_use' },
+  { code: 'privacy' },
+  { code: 'other' },
 ];
+
+const DELETE_STEPS = ['reason', 'congrats', 'marriedVia', 'story', 'bother', 'feedback', 'final'];
 
 function Bone({ className = '' }) {
   return <div className={`${bone} ${className}`} aria-hidden="true" />;
@@ -72,13 +75,14 @@ function SoftBone({ className = '' }) {
 
 /** Layout-shaped skeleton for pause / delete sheets (light + dark). */
 export function AccountLifecycleSkeleton({ rows = 4 }) {
+  const { t } = useTranslation();
   return (
     <div
       className="pt-6 pb-8 max-w-md mx-auto space-y-6"
       role="status"
       aria-live="polite"
       aria-busy="true"
-      aria-label="Loading"
+      aria-label={t('settings.lifecycle.loading')}
     >
       <div className="flex flex-col items-center gap-3">
         <Bone className="w-16 h-16 rounded-full" />
@@ -105,6 +109,7 @@ const FlowShell = forwardRef(function FlowShell(
   { title, onBack, children, rightSlot = null },
   ref,
 ) {
+  const { t } = useTranslation();
   return (
     <motion.div
       ref={ref}
@@ -123,7 +128,7 @@ const FlowShell = forwardRef(function FlowShell(
             type="button"
             onClick={onBack}
             className="shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-foreground active:opacity-70"
-            aria-label="Back"
+            aria-label={t('settings.back')}
           >
             <ChevronLeft className="w-7 h-7" strokeWidth={2.25} />
           </button>
@@ -195,24 +200,15 @@ function PrimaryButton({ children, onClick, disabled = false, danger = false }) 
   );
 }
 
-const DELETE_TITLES = {
-  reason: 'Delete account',
-  congrats: 'Congratulations',
-  marriedVia: 'Your match',
-  story: 'Your story',
-  bother: 'Before you go',
-  feedback: 'Feedback',
-  final: 'Confirm delete',
-};
-
 export const PauseAccountFlow = forwardRef(function PauseAccountFlow(
   { onClose, onConfirm, submitting },
   ref,
 ) {
+  const { t } = useTranslation();
   const [days, setDays] = useState(7);
 
   return (
-    <FlowShell ref={ref} title="Pause account" onBack={() => { if (!submitting) onClose(); }}>
+    <FlowShell ref={ref} title={t('settings.lifecycle.pauseTitle')} onBack={() => { if (!submitting) onClose(); }}>
       <AnimatePresence mode="wait" initial={false}>
         {submitting ? (
           <StepPane key="pause-loading">
@@ -225,19 +221,19 @@ export const PauseAccountFlow = forwardRef(function PauseAccountFlow(
                 <div className="mx-auto w-16 h-16 rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] flex items-center justify-center">
                   <EyeOff className={`w-7 h-7 ${textBrand}`} />
                 </div>
-                <h2 className={`text-xl font-bold ${textHeading}`}>Hide your profile</h2>
+                <h2 className={`text-xl font-bold ${textHeading}`}>{t('settings.lifecycle.hideProfile')}</h2>
                 <p className={`text-sm ${textMuted} leading-relaxed px-2`}>
-                  Pausing hides you from search and suggestions. You can resume anytime from Manage Account.
+                  {t('settings.lifecycle.pauseBody')}
                 </p>
               </div>
 
               <div className="space-y-2">
-                <p className={`text-sm font-semibold ${textHeading}`}>How long would you like to pause?</p>
+                <p className={`text-sm font-semibold ${textHeading}`}>{t('settings.lifecycle.howLong')}</p>
                 <div className="space-y-2.5">
                   {PAUSE_DURATIONS.map((option) => (
                     <OptionRow
                       key={String(option.days)}
-                      label={option.label}
+                      label={t(`settings.lifecycle.${option.labelKey}`)}
                       selected={days === option.days}
                       chevron={false}
                       onClick={() => setDays(option.days)}
@@ -247,7 +243,7 @@ export const PauseAccountFlow = forwardRef(function PauseAccountFlow(
               </div>
 
               <PrimaryButton disabled={submitting} onClick={() => onConfirm(days)}>
-                Pause my profile
+                {t('settings.lifecycle.pauseCta')}
               </PrimaryButton>
             </div>
           </StepPane>
@@ -266,6 +262,7 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
   },
   ref,
 ) {
+  const { t } = useTranslation();
   const [step, setStep] = useState('reason');
   const [reasonCode, setReasonCode] = useState('');
   const [marriedViaApp, setMarriedViaApp] = useState(null);
@@ -277,6 +274,10 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
   const [secondsLeft, setSecondsLeft] = useState(10);
 
   const isMarriedPath = reasonCode === 'got_married';
+
+  const stepTitle = DELETE_STEPS.includes(step)
+    ? t(`settings.lifecycle.deleteTitles.${step}`)
+    : t('settings.lifecycle.deleteFallback');
 
   useEffect(() => {
     if (step !== 'final') return undefined;
@@ -335,14 +336,14 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
       onClick={() => setStep('bother')}
       className={`px-3 min-h-[44px] text-sm font-medium ${textBrand}`}
     >
-      Skip
+      {t('settings.lifecycle.skip')}
     </button>
   );
 
   return (
     <FlowShell
       ref={ref}
-      title={DELETE_TITLES[step] || 'Delete account'}
+      title={stepTitle}
       onBack={back}
       rightSlot={step === 'story' && !submitting ? storySkip : null}
     >
@@ -360,14 +361,14 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
                 <div className="mx-auto w-16 h-16 rounded-full bg-[#EF444415] dark:bg-[#EF444425] flex items-center justify-center">
                   <Trash2 className="w-7 h-7 text-[#EF4444]" />
                 </div>
-                <h2 className={`text-xl font-bold ${textHeading}`}>Why do you want to delete?</h2>
-                <p className={`text-sm ${textMuted}`}>Please select a reason</p>
+                <h2 className={`text-xl font-bold ${textHeading}`}>{t('settings.lifecycle.whyDelete')}</h2>
+                <p className={`text-sm ${textMuted}`}>{t('settings.lifecycle.selectReason')}</p>
               </div>
               <div className="space-y-2.5">
                 {DELETE_REASONS.map((item) => (
                   <OptionRow
                     key={item.code}
-                    label={item.label}
+                    label={t(`settings.lifecycle.reasons.${item.code}`)}
                     onClick={() => goAfterReason(item.code)}
                   />
                 ))}
@@ -383,19 +384,19 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
                 <PartyPopper className={`w-9 h-9 ${textBrand}`} />
               </div>
               <div className="space-y-2">
-                <h2 className={`text-2xl font-bold ${textHeading}`}>Congratulations</h2>
+                <h2 className={`text-2xl font-bold ${textHeading}`}>{t('settings.lifecycle.deleteTitles.congrats')}</h2>
                 <p className={`text-lg font-semibold ${textHeading}`}>{userName}</p>
                 <p className={`text-sm ${textMuted} leading-relaxed px-4`}>
-                  We&apos;re glad we could be a part of your journey. Share a little more so we can celebrate with you.
+                  {t('settings.lifecycle.congratsBody')}
                 </p>
               </div>
               <div className={`${surfaceCard} rounded-3xl p-4 text-left`}>
-                <p className={`text-sm font-semibold ${textHeading} mb-1`}>From Wani Connect</p>
+                <p className={`text-sm font-semibold ${textHeading} mb-1`}>{t('settings.lifecycle.fromBrand')}</p>
                 <p className={`text-sm ${textMuted} leading-relaxed`}>
-                  Wishing you a lifetime of happiness, respect, and togetherness.
+                  {t('settings.lifecycle.wishMessage')}
                 </p>
               </div>
-              <PrimaryButton onClick={() => setStep('marriedVia')}>Continue</PrimaryButton>
+              <PrimaryButton onClick={() => setStep('marriedVia')}>{t('settings.lifecycle.continue')}</PrimaryButton>
             </div>
           </StepPane>
         ) : null}
@@ -407,17 +408,17 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
                 <div className="mx-auto w-16 h-16 rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] flex items-center justify-center">
                   <Heart className={`w-7 h-7 ${textBrand}`} />
                 </div>
-                <h2 className={`text-xl font-bold ${textHeading}`}>Did you find your match on Wani Connect?</h2>
+                <h2 className={`text-xl font-bold ${textHeading}`}>{t('settings.lifecycle.marriedViaQuestion')}</h2>
               </div>
               <div className="space-y-2.5">
                 <OptionRow
-                  label="Yes, through Wani Connect"
+                  label={t('settings.lifecycle.marriedViaYes')}
                   selected={marriedViaApp === true}
                   chevron={false}
                   onClick={() => setMarriedViaApp(true)}
                 />
                 <OptionRow
-                  label="No, somewhere else"
+                  label={t('settings.lifecycle.marriedViaNo')}
                   selected={marriedViaApp === false}
                   chevron={false}
                   onClick={() => setMarriedViaApp(false)}
@@ -427,7 +428,7 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
                 disabled={marriedViaApp === null}
                 onClick={() => setStep(marriedViaApp ? 'story' : 'bother')}
               >
-                Continue
+                {t('settings.lifecycle.continue')}
               </PrimaryButton>
             </div>
           </StepPane>
@@ -437,29 +438,29 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
           <StepPane key="story">
             <div className="pt-6 pb-8 max-w-md mx-auto space-y-5">
               <div className="text-center space-y-2">
-                <h2 className={`text-xl font-bold ${textHeading}`}>Tell us your story</h2>
-                <p className={`text-sm ${textMuted}`}>Inspire other families on Wani Connect</p>
+                <h2 className={`text-xl font-bold ${textHeading}`}>{t('settings.lifecycle.storyHeading')}</h2>
+                <p className={`text-sm ${textMuted}`}>{t('settings.lifecycle.storySub')}</p>
               </div>
               <div>
-                <label className={`block text-sm font-medium ${textHeading} mb-1.5`}>Partner&apos;s name</label>
+                <label className={`block text-sm font-medium ${textHeading} mb-1.5`}>{t('settings.lifecycle.partnerName')}</label>
                 <input
                   value={partnerName}
                   onChange={(e) => setPartnerName(e.target.value)}
                   className={`w-full rounded-2xl border ${shellBorder} bg-card px-3 py-3 text-sm ${textHeading} ${focusRing}`}
-                  placeholder="Your partner's name"
+                  placeholder={t('settings.lifecycle.partnerNamePlaceholder')}
                 />
               </div>
               <div>
-                <label className={`block text-sm font-medium ${textHeading} mb-1.5`}>Share your story</label>
+                <label className={`block text-sm font-medium ${textHeading} mb-1.5`}>{t('settings.lifecycle.shareStory')}</label>
                 <textarea
                   value={storyText}
                   onChange={(e) => setStoryText(e.target.value)}
                   rows={5}
                   className={`w-full rounded-2xl border ${shellBorder} bg-card px-3 py-3 text-sm ${textHeading} ${focusRing} resize-none`}
-                  placeholder="Tell us in your own words what you loved about Wani Connect"
+                  placeholder={t('settings.lifecycle.storyPlaceholder')}
                 />
               </div>
-              <PrimaryButton onClick={() => setStep('bother')}>Continue</PrimaryButton>
+              <PrimaryButton onClick={() => setStep('bother')}>{t('settings.lifecycle.continue')}</PrimaryButton>
             </div>
           </StepPane>
         ) : null}
@@ -468,14 +469,14 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
           <StepPane key="bother">
             <div className="pt-6 pb-8 max-w-md mx-auto space-y-6">
               <div className="space-y-2">
-                <h2 className={`text-xl font-bold ${textHeading}`}>Still want to delete?</h2>
-                <p className={`text-sm ${textMuted}`}>What bothered you most? Select all that apply.</p>
+                <h2 className={`text-xl font-bold ${textHeading}`}>{t('settings.lifecycle.stillDelete')}</h2>
+                <p className={`text-sm ${textMuted}`}>{t('settings.lifecycle.botherPrompt')}</p>
               </div>
               <div className="space-y-2.5">
                 {BOTHER_OPTIONS.map((item) => (
                   <OptionRow
                     key={item.code}
-                    label={item.label}
+                    label={t(`settings.lifecycle.bother.${item.code}`)}
                     selected={botherReasons.includes(item.code)}
                     chevron={false}
                     onClick={() => toggleBother(item.code)}
@@ -487,9 +488,9 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
                 onChange={(e) => setStillDeleteDetail(e.target.value)}
                 rows={3}
                 className={`w-full rounded-2xl border ${shellBorder} bg-card px-3 py-3 text-sm ${textHeading} ${focusRing} resize-none`}
-                placeholder="Anything else you'd like us to know?"
+                placeholder={t('settings.lifecycle.botherElsePlaceholder')}
               />
-              <PrimaryButton onClick={() => setStep('feedback')}>Continue</PrimaryButton>
+              <PrimaryButton onClick={() => setStep('feedback')}>{t('settings.lifecycle.continue')}</PrimaryButton>
             </div>
           </StepPane>
         ) : null}
@@ -498,17 +499,17 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
           <StepPane key="feedback">
             <div className="pt-6 pb-8 max-w-md mx-auto space-y-6">
               <div className="space-y-2">
-                <h2 className={`text-xl font-bold ${textHeading}`}>Let us know the reason</h2>
-                <p className={`text-sm ${textMuted}`}>Your feedback helps us improve Wani Connect.</p>
+                <h2 className={`text-xl font-bold ${textHeading}`}>{t('settings.lifecycle.feedbackTitle')}</h2>
+                <p className={`text-sm ${textMuted}`}>{t('settings.lifecycle.feedbackSub')}</p>
               </div>
               <textarea
                 value={feedbackText}
                 onChange={(e) => setFeedbackText(e.target.value)}
                 rows={6}
                 className={`w-full rounded-2xl border ${shellBorder} bg-card px-3 py-3 text-sm ${textHeading} ${focusRing} resize-none`}
-                placeholder="Tell us in your own words"
+                placeholder={t('settings.lifecycle.feedbackPlaceholder')}
               />
-              <PrimaryButton onClick={() => setStep('final')}>Continue to delete</PrimaryButton>
+              <PrimaryButton onClick={() => setStep('final')}>{t('settings.lifecycle.continueToDelete')}</PrimaryButton>
             </div>
           </StepPane>
         ) : null}
@@ -517,9 +518,9 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
           <StepPane key="final">
             <div className="pt-6 pb-8 max-w-md mx-auto space-y-6">
               <div className={`${surfaceCard} rounded-3xl p-5 space-y-2`}>
-                <p className={`text-sm font-semibold ${textHeading}`}>This cannot be undone from the app</p>
+                <p className={`text-sm font-semibold ${textHeading}`}>{t('settings.lifecycle.finalWarningTitle')}</p>
                 <p className={`text-sm ${textMuted} leading-relaxed`}>
-                  Your profile will be deactivated and hidden. Wait for the timer, then confirm if you still want to leave.
+                  {t('settings.lifecycle.finalWarningBody')}
                 </p>
               </div>
               <PrimaryButton
@@ -528,15 +529,15 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
                 onClick={() => onConfirm(payload)}
               >
                 {secondsLeft > 0
-                  ? `Delete my account (${secondsLeft}s)`
-                  : 'Delete my account'}
+                  ? t('settings.lifecycle.deleteWithTimer', { seconds: secondsLeft })
+                  : t('settings.lifecycle.deleteCta')}
               </PrimaryButton>
               <button
                 type="button"
                 onClick={onClose}
                 className={`w-full min-h-[48px] rounded-full border ${shellBorder} text-sm font-medium ${textHeading} bg-card`}
               >
-                Keep my account
+                {t('settings.lifecycle.keepAccount')}
               </button>
             </div>
           </StepPane>

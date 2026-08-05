@@ -1,4 +1,4 @@
-﻿import * as React from "react";
+import * as React from "react";
 
 const MOBILE_BREAKPOINT = 768;
 // Tailwind `lg` — below this we show the app-like (PWA/Bumble) experience;

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CheckCircle, Mail, Phone, ShieldCheck, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { isValidNationalPhone, PhoneInput } from '../components/PhoneInput';
@@ -27,6 +28,7 @@ const inputCls =
   'w-full min-h-[44px] px-3 rounded-xl border border-[#E5E7EB] dark:border-border bg-white dark:bg-muted text-sm text-foreground focus:outline-none focus:border-[#6B1428]';
 
 function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone, initialCountryCode, onUpdated }) {
+  const { t } = useTranslation();
   const [email, setEmail] = useState(initialEmail || '');
   const [phoneCountryCode, setPhoneCountryCode] = useState(initialCountryCode || '91');
   const [phoneNational, setPhoneNational] = useState('');
@@ -50,26 +52,31 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
 
   if (!open) return null;
 
-  const title = channel === 'email' ? 'Update email' : 'Update phone number';
+  const title =
+    channel === 'email'
+      ? t('settings.contactUpdate.change.updateEmailTitle')
+      : t('settings.contactUpdate.change.updatePhoneTitle');
   const subtitle =
     channel === 'email'
-      ? 'We will email a verification link to the new address. Your email updates only after you open that link.'
-      : 'We will send a WhatsApp OTP to the new number. Your phone updates only after verification.';
+      ? t('settings.contactUpdate.change.updateEmailSubtitle')
+      : t('settings.contactUpdate.change.updatePhoneSubtitle');
 
   const handleSendEmailLink = async () => {
     setLoading(true);
     try {
       const next = String(email || '').trim().toLowerCase();
       if (!next || !next.includes('@')) {
-        toast.error('Enter a valid email address');
+        toast.error(t('settings.contactUpdate.toast.invalidEmail'));
         return;
       }
       const res = await requestEmailChange(next);
       setEmailLinkSent(true);
-      toast.success(res?.message || 'Verification link sent to your new email');
+      toast.success(res?.message || t('settings.contactUpdate.toast.verificationLinkSentNewEmail'));
       onUpdated?.(res);
     } catch (err) {
-      toast.error(err?.response?.data?.message || err?.message || 'Could not send verification email');
+      toast.error(
+        err?.response?.data?.message || err?.message || t('settings.contactUpdate.toast.sendVerificationEmailFailed'),
+      );
     } finally {
       setLoading(false);
     }
@@ -81,23 +88,23 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
       const national = normalizePhoneDigits(phoneNational);
       const cc = normalizeCountryCodeDigits(phoneCountryCode);
       if (!isValidNationalPhone(national, cc)) {
-        toast.error('Enter a valid WhatsApp number for the selected country');
+        toast.error(t('settings.contactUpdate.toast.invalidWhatsAppNumber'));
         return;
       }
       const res = await requestPhoneChange(national, cc);
       setOtpSent(true);
       if (res?.devOtp) {
         setDevOtp(res.devOtp);
-        toast(`Dev OTP (WhatsApp not enabled): ${res.devOtp}`, {
+        toast(t('settings.contactUpdate.toast.devOtp', { otp: res.devOtp }), {
           position: 'top-center',
           icon: '📱',
           duration: 12000,
         });
       } else {
-        toast.success(res?.message || 'OTP sent via WhatsApp');
+        toast.success(res?.message || t('settings.contactUpdate.toast.otpSentWhatsApp'));
       }
     } catch (err) {
-      toast.error(formatWhatsAppOtpError(err, 'Could not send WhatsApp OTP'));
+      toast.error(formatWhatsAppOtpError(err, t('settings.contactUpdate.toast.sendWhatsAppOtpFailed')));
     } finally {
       setLoading(false);
     }
@@ -107,21 +114,23 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
     setLoading(true);
     try {
       if (!code.trim()) {
-        toast.error('Enter the OTP');
+        toast.error(t('settings.contactUpdate.toast.enterOtp'));
         return;
       }
       const national = normalizePhoneDigits(phoneNational);
       const cc = normalizeCountryCodeDigits(phoneCountryCode);
       const res = await confirmPhoneChange(national, code.trim(), cc);
-      toast.success(res?.message || 'Phone updated');
+      toast.success(res?.message || t('settings.contactUpdate.toast.phoneUpdated'));
       onUpdated?.(res);
       onClose?.();
     } catch (err) {
-      toast.error(err?.response?.data?.message || err?.message || 'Could not verify OTP');
+      toast.error(err?.response?.data?.message || err?.message || t('settings.contactUpdate.toast.verifyOtpFailed'));
     } finally {
       setLoading(false);
     }
   };
+
+  const emailLinkSentCheck = t('settings.contactUpdate.change.emailLinkSentCheck');
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
@@ -140,23 +149,33 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
           {channel === 'email' ? (
             <>
               <div>
-                <label className="block text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1.5">New email</label>
+                <label className="block text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1.5">
+                  {t('settings.contactUpdate.change.newEmailLabel')}
+                </label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className={inputCls}
-                  placeholder="you@example.com"
+                  placeholder={t('settings.contactUpdate.change.emailPlaceholder')}
                   disabled={emailLinkSent}
                 />
               </div>
               {emailLinkSent ? (
                 <div className="rounded-xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted px-3.5 py-3 text-sm text-[#7A5C20] dark:text-muted-foreground leading-relaxed">
-                  Check <span className="font-semibold text-foreground break-all">{String(email || '').trim().toLowerCase()}</span> for
+                  {emailLinkSentCheck ? (
+                    <>
+                      {emailLinkSentCheck}
+                      {' '}
+                    </>
+                  ) : null}
+                  <span className="font-semibold text-foreground break-all">{String(email || '').trim().toLowerCase()}</span>
                   {' '}
-                  <span className="font-semibold text-foreground">Verify your email</span>
+                  {t('settings.contactUpdate.change.emailLinkSentFor')}
                   {' '}
-                  and open the link. You can close this dialog.
+                  <span className="font-semibold text-foreground">{t('settings.contactUpdate.verifyEmailPhrase')}</span>
+                  {' '}
+                  {t('settings.contactUpdate.change.emailLinkSentAfter')}
                 </div>
               ) : null}
               <div className="flex flex-col sm:flex-row gap-2 pt-1">
@@ -169,15 +188,15 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
                     style={{ background: BRAND }}
                   >
                     <Mail className="w-4 h-4" />
-                    {loading ? 'Sending…' : 'Send verification link'}
+                    {loading ? t('settings.contactUpdate.buttons.sending') : t('settings.contactUpdate.buttons.sendVerificationLink')}
                   </button>
                 ) : (
                   <>
                     <button type="button" disabled={loading} onClick={handleSendEmailLink} className={btnGhost}>
-                      Resend link
+                      {t('settings.contactUpdate.buttons.resendLink')}
                     </button>
                     <button type="button" onClick={onClose} className={`${btnPrimary} flex-1`} style={{ background: BRAND }}>
-                      Done
+                      {t('settings.contactUpdate.buttons.done')}
                     </button>
                   </>
                 )}
@@ -187,7 +206,7 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
             <>
               <div className={otpSent ? 'pointer-events-none opacity-60' : ''}>
                 <PhoneInput
-                  label="New phone number"
+                  label={t('settings.contactUpdate.change.newPhoneLabel')}
                   countryCode={phoneCountryCode}
                   nationalNumber={phoneNational}
                   onCountryCodeChange={setPhoneCountryCode}
@@ -196,17 +215,21 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
               </div>
               {otpSent ? (
                 <div>
-                  <label className="block text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1.5">Enter OTP</label>
+                  <label className="block text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1.5">
+                    {t('settings.contactUpdate.change.enterOtpLabel')}
+                  </label>
                   <input
                     type="text"
                     inputMode="numeric"
                     value={code}
                     onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     className={inputCls}
-                    placeholder="6-digit code"
+                    placeholder={t('settings.contactUpdate.change.otpPlaceholder')}
                   />
                   {devOtp ? (
-                    <p className="mt-1.5 text-xs text-[#B45309]">Dev OTP: {devOtp}</p>
+                    <p className="mt-1.5 text-xs text-[#B45309]">
+                      {t('settings.contactUpdate.change.devOtp', { otp: devOtp })}
+                    </p>
                   ) : null}
                 </div>
               ) : null}
@@ -219,7 +242,7 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
                     className={`${btnPrimary} flex-1`}
                     style={{ background: BRAND }}
                   >
-                    {loading ? 'Sending…' : 'Send WhatsApp OTP'}
+                    {loading ? t('settings.contactUpdate.buttons.sending') : t('settings.contactUpdate.buttons.sendWhatsAppOtp')}
                   </button>
                 ) : (
                   <>
@@ -231,10 +254,10 @@ function ContactChangeModal({ open, channel, onClose, initialEmail, initialPhone
                       style={{ background: BRAND }}
                     >
                       <ShieldCheck className="w-4 h-4" />
-                      {loading ? 'Verifying…' : 'Verify & update'}
+                      {loading ? t('settings.contactUpdate.buttons.verifying') : t('settings.contactUpdate.buttons.verifyAndUpdate')}
                     </button>
                     <button type="button" disabled={loading} onClick={handleSendPhoneOtp} className={btnGhost}>
-                      Resend OTP
+                      {t('settings.contactUpdate.buttons.resendOtp')}
                     </button>
                   </>
                 )}
@@ -256,6 +279,7 @@ function ContactVerifyModal({
   currentPhoneDisplay,
   onUpdated,
 }) {
+  const { t } = useTranslation();
   const [otpSent, setOtpSent] = useState(false);
   const [emailLinkSent, setEmailLinkSent] = useState(false);
   const [code, setCode] = useState('');
@@ -274,20 +298,28 @@ function ContactVerifyModal({
   if (!open) return null;
 
   const isEmail = channel === 'email';
-  const title = isEmail ? 'Verify email' : 'Verify phone number';
+  const title = isEmail
+    ? t('settings.contactUpdate.verify.verifyEmailTitle')
+    : t('settings.contactUpdate.verify.verifyPhoneTitle');
   const subtitle = isEmail
-    ? `We will send a verification link to ${currentEmail || 'your email'}.`
-    : `We will send a WhatsApp OTP to ${currentPhoneDisplay || 'your phone'}.`;
+    ? t('settings.contactUpdate.verify.verifyEmailSubtitle', {
+        target: currentEmail || t('settings.contactUpdate.verify.yourEmail'),
+      })
+    : t('settings.contactUpdate.verify.verifyPhoneSubtitle', {
+        target: currentPhoneDisplay || t('settings.contactUpdate.verify.yourPhone'),
+      });
 
   const handleSendEmailLink = async () => {
     setLoading(true);
     try {
       const res = await requestEmailVerify();
       setEmailLinkSent(true);
-      toast.success(res?.message || 'Verification link sent to your email');
+      toast.success(res?.message || t('settings.contactUpdate.toast.verificationLinkSentEmail'));
       onUpdated?.(res);
     } catch (err) {
-      toast.error(err?.response?.data?.message || err?.message || 'Could not send verification email');
+      toast.error(
+        err?.response?.data?.message || err?.message || t('settings.contactUpdate.toast.sendVerificationEmailFailed'),
+      );
     } finally {
       setLoading(false);
     }
@@ -300,16 +332,16 @@ function ContactVerifyModal({
       setOtpSent(true);
       if (res?.devOtp) {
         setDevOtp(res.devOtp);
-        toast(`Dev OTP (WhatsApp not enabled): ${res.devOtp}`, {
+        toast(t('settings.contactUpdate.toast.devOtp', { otp: res.devOtp }), {
           position: 'top-center',
           icon: '📱',
           duration: 12000,
         });
       } else {
-        toast.success(res?.message || 'OTP sent via WhatsApp');
+        toast.success(res?.message || t('settings.contactUpdate.toast.otpSentWhatsApp'));
       }
     } catch (err) {
-      toast.error(formatWhatsAppOtpError(err, 'Could not send WhatsApp OTP'));
+      toast.error(formatWhatsAppOtpError(err, t('settings.contactUpdate.toast.sendWhatsAppOtpFailed')));
     } finally {
       setLoading(false);
     }
@@ -319,15 +351,15 @@ function ContactVerifyModal({
     setLoading(true);
     try {
       if (!code.trim()) {
-        toast.error('Enter the OTP');
+        toast.error(t('settings.contactUpdate.toast.enterOtp'));
         return;
       }
       const res = await confirmPhoneVerify(code.trim());
-      toast.success(res?.message || 'Phone verified');
+      toast.success(res?.message || t('settings.contactUpdate.toast.phoneVerified'));
       onUpdated?.(res);
       onClose?.();
     } catch (err) {
-      toast.error(err?.response?.data?.message || err?.message || 'Could not verify OTP');
+      toast.error(err?.response?.data?.message || err?.message || t('settings.contactUpdate.toast.verifyOtpFailed'));
     } finally {
       setLoading(false);
     }
@@ -348,18 +380,20 @@ function ContactVerifyModal({
 
         <div className="space-y-4">
           <div className="p-3 rounded-xl bg-[#F8F9FB] dark:bg-muted text-sm text-foreground break-all">
-            {isEmail ? (currentEmail || 'No email set') : (currentPhoneDisplay || 'No phone set')}
+            {isEmail
+              ? (currentEmail || t('settings.contactUpdate.verify.noEmailSet'))
+              : (currentPhoneDisplay || t('settings.contactUpdate.verify.noPhoneSet'))}
           </div>
 
           {isEmail ? (
             <>
               {emailLinkSent ? (
                 <div className="rounded-xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted px-3.5 py-3 text-sm text-[#7A5C20] dark:text-muted-foreground leading-relaxed">
-                  Open the
+                  {t('settings.contactUpdate.verify.emailLinkSentOpen')}
                   {' '}
-                  <span className="font-semibold text-foreground">Verify your email</span>
+                  <span className="font-semibold text-foreground">{t('settings.contactUpdate.verifyEmailPhrase')}</span>
                   {' '}
-                  message in your inbox, then return here. Status updates after you open the link.
+                  {t('settings.contactUpdate.verify.emailLinkSentAfter')}
                 </div>
               ) : null}
               <div className="flex flex-col sm:flex-row gap-2 pt-1">
@@ -372,15 +406,15 @@ function ContactVerifyModal({
                     style={{ background: BRAND }}
                   >
                     <Mail className="w-4 h-4" />
-                    {loading ? 'Sending…' : 'Send verification link'}
+                    {loading ? t('settings.contactUpdate.buttons.sending') : t('settings.contactUpdate.buttons.sendVerificationLink')}
                   </button>
                 ) : (
                   <>
                     <button type="button" disabled={loading} onClick={handleSendEmailLink} className={btnGhost}>
-                      Resend link
+                      {t('settings.contactUpdate.buttons.resendLink')}
                     </button>
                     <button type="button" onClick={onClose} className={`${btnPrimary} flex-1`} style={{ background: BRAND }}>
-                      Done
+                      {t('settings.contactUpdate.buttons.done')}
                     </button>
                   </>
                 )}
@@ -390,18 +424,22 @@ function ContactVerifyModal({
             <>
               {otpSent ? (
                 <div>
-                  <label className="block text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1.5">Enter OTP</label>
+                  <label className="block text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1.5">
+                    {t('settings.contactUpdate.change.enterOtpLabel')}
+                  </label>
                   <input
                     type="text"
                     inputMode="numeric"
                     value={code}
                     onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     className={inputCls}
-                    placeholder="6-digit code"
+                    placeholder={t('settings.contactUpdate.change.otpPlaceholder')}
                     autoFocus
                   />
                   {devOtp ? (
-                    <p className="mt-1.5 text-xs text-[#B45309]">Dev OTP: {devOtp}</p>
+                    <p className="mt-1.5 text-xs text-[#B45309]">
+                      {t('settings.contactUpdate.change.devOtp', { otp: devOtp })}
+                    </p>
                   ) : null}
                 </div>
               ) : null}
@@ -415,7 +453,7 @@ function ContactVerifyModal({
                     style={{ background: BRAND }}
                   >
                     <ShieldCheck className="w-4 h-4" />
-                    {loading ? 'Sending…' : 'Send WhatsApp OTP'}
+                    {loading ? t('settings.contactUpdate.buttons.sending') : t('settings.contactUpdate.buttons.sendWhatsAppOtp')}
                   </button>
                 ) : (
                   <>
@@ -427,10 +465,12 @@ function ContactVerifyModal({
                       style={{ background: BRAND }}
                     >
                       <ShieldCheck className="w-4 h-4" />
-                      {loading ? 'Verifying…' : 'Confirm verification'}
+                      {loading
+                        ? t('settings.contactUpdate.buttons.verifying')
+                        : t('settings.contactUpdate.verify.confirmVerification')}
                     </button>
                     <button type="button" disabled={loading} onClick={handleSendPhoneOtp} className={btnGhost}>
-                      Resend OTP
+                      {t('settings.contactUpdate.buttons.resendOtp')}
                     </button>
                   </>
                 )}
@@ -456,13 +496,14 @@ export function ContactUpdateCard({
   onUpdated,
   compact = false,
 }) {
+  const { t } = useTranslation();
   const [changeModal, setChangeModal] = useState(null); // 'email' | 'phone' | null
   const [verifyModal, setVerifyModal] = useState(null); // 'email' | 'phone' | null
 
   const displayPhone = useMemo(() => {
     const cc = normalizeCountryCodeDigits(phoneCountryCode || '91');
     const national = normalizePhoneDigits(phone);
-    if (!national) return 'Not set';
+    if (!national) return '';
     if (String(phone || '').startsWith(cc) && String(phone).length > cc.length + 5) {
       const parsed = parseStoredPhone(phone, cc);
       return formatPhoneDisplay(parsed.countryCode, parsed.national);
@@ -479,10 +520,10 @@ export function ContactUpdateCard({
         <div className="flex items-center justify-between gap-2 mb-4">
           <div>
             <h3 className="text-sm sm:text-base font-semibold text-foreground">
-              Contact details
+              {t('settings.contactUpdate.cardTitle')}
             </h3>
             <p className="text-xs sm:text-sm text-[#7A5C20] dark:text-muted-foreground mt-0.5">
-              Verify email via inbox link, verify phone via WhatsApp OTP, or change them anytime
+              {t('settings.contactUpdate.cardSubtitle')}
             </p>
           </div>
         </div>
@@ -492,27 +533,27 @@ export function ContactUpdateCard({
             <div className="flex items-start gap-2.5 min-w-0 flex-1">
               <Mail className="w-4 h-4 mt-0.5 text-[#6B1428] dark:text-[#E8D5A3] shrink-0" />
               <div className="min-w-0">
-                <p className="text-xs text-[#7A5C20] dark:text-muted-foreground">Email</p>
+                <p className="text-xs text-[#7A5C20] dark:text-muted-foreground">{t('settings.contactUpdate.emailLabel')}</p>
                 <p className="text-sm font-medium text-foreground break-all">
-                  {email || 'Not set'}
+                  {email || t('settings.contactUpdate.notSet')}
                 </p>
                 {emailVerified ? (
                   <span className="inline-flex items-center gap-1 mt-1 text-xs font-medium text-[#16A34A]">
-                    <CheckCircle className="w-3 h-3" /> Verified
+                    <CheckCircle className="w-3 h-3" /> {t('settings.contactUpdate.verified')}
                   </span>
                 ) : (
-                  <span className="inline-flex mt-1 text-xs font-medium text-[#B45309]">Not verified</span>
+                  <span className="inline-flex mt-1 text-xs font-medium text-[#B45309]">{t('settings.contactUpdate.notVerified')}</span>
                 )}
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 shrink-0">
               {canVerifyEmail ? (
                 <button type="button" onClick={() => setVerifyModal('email')} className={btnGhost}>
-                  Verify email
+                  {t('settings.contactUpdate.verifyEmail')}
                 </button>
               ) : null}
               <button type="button" onClick={() => setChangeModal('email')} className={btnGhost}>
-                Change email
+                {t('settings.contactUpdate.changeEmail')}
               </button>
             </div>
           </div>
@@ -521,27 +562,27 @@ export function ContactUpdateCard({
             <div className="flex items-start gap-2.5 min-w-0 flex-1">
               <Phone className="w-4 h-4 mt-0.5 text-[#6B1428] dark:text-[#E8D5A3] shrink-0" />
               <div className="min-w-0">
-                <p className="text-xs text-[#7A5C20] dark:text-muted-foreground">Phone</p>
+                <p className="text-xs text-[#7A5C20] dark:text-muted-foreground">{t('settings.contactUpdate.phoneLabel')}</p>
                 <p className="text-sm font-medium text-foreground">
-                  {displayPhone}
+                  {displayPhone || t('settings.contactUpdate.notSet')}
                 </p>
                 {phoneVerified ? (
                   <span className="inline-flex items-center gap-1 mt-1 text-xs font-medium text-[#16A34A]">
-                    <CheckCircle className="w-3 h-3" /> WhatsApp verified
+                    <CheckCircle className="w-3 h-3" /> {t('settings.contactUpdate.whatsappVerified')}
                   </span>
                 ) : (
-                  <span className="inline-flex mt-1 text-xs font-medium text-[#B45309]">Not verified</span>
+                  <span className="inline-flex mt-1 text-xs font-medium text-[#B45309]">{t('settings.contactUpdate.notVerified')}</span>
                 )}
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 shrink-0">
               {canVerifyPhone ? (
                 <button type="button" onClick={() => setVerifyModal('phone')} className={btnGhost}>
-                  Verify phone
+                  {t('settings.contactUpdate.verifyPhone')}
                 </button>
               ) : null}
               <button type="button" onClick={() => setChangeModal('phone')} className={btnGhost}>
-                Change phone
+                {t('settings.contactUpdate.changePhone')}
               </button>
             </div>
           </div>

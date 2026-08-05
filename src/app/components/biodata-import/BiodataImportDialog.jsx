@@ -135,7 +135,7 @@ export function BiodataImportDialog({
   const [selected, setSelected] = useState(() => new Set());
   const [values, setValues] = useState({});
   const [locations, setLocations] = useState({});
-  const [reviewStep, setReviewStep] = useState(1);
+  const [reviewStep, setReviewStep] = useState(3);
   const [processingStep, setProcessingStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -156,14 +156,14 @@ export function BiodataImportDialog({
           setSelected(located.selected);
           setValues(located.values);
           setLocations(located.locations);
-          setReviewStep(1);
+          setReviewStep(3);
           setStage('review');
         })
         .catch(() => {
           setSelected(titled.selected);
           setValues(titled.values);
           setLocations({});
-          setReviewStep(1);
+          setReviewStep(3);
           setStage('review');
         });
     } else if (record.status === 'FAILED') {
@@ -286,7 +286,7 @@ export function BiodataImportDialog({
       toast.success(`${result.appliedFieldCount} biodata fields added to your profile.`);
       onApplied?.({ ...result, profile: refreshedProfile });
     } catch (applyError) {
-      setReviewStep(1);
+      setReviewStep(3);
       setError(errorMessage(applyError, 'Could not apply the selected fields.'));
     } finally {
       setBusy(false);
@@ -303,7 +303,7 @@ export function BiodataImportDialog({
       setSelected(new Set());
       setValues({});
       setLocations({});
-      setReviewStep(1);
+      setReviewStep(3);
       setError('');
       setStage('upload');
     } catch (cancelError) {
@@ -510,7 +510,7 @@ export function BiodataImportDialog({
                     existingRows={draft?.existingRows || {}}
                     selected={selected}
                     values={values}
-                    step={1}
+                    step={3}
                     onStepChange={setReviewStep}
                     onToggle={toggle}
                     onChange={changeValue}
@@ -660,14 +660,34 @@ export function BiodataImportButton({
     return () => { cancelled = true; };
   }, [profileId]);
 
+  const handleApplied = (result) => {
+    // Optimistic: Apply blocks further imports immediately.
+    setAvailable((prev) => ({
+      ...(prev && typeof prev === 'object' ? prev : {}),
+      available: false,
+      policy: {
+        ...(prev?.policy || {}),
+        canImport: false,
+        reasons: [...new Set([...(prev?.policy?.reasons || []), 'APPLY_LIMIT_REACHED'])],
+      },
+    }));
+    onApplied?.(result);
+    if (profileId) {
+      getBiodataImportAvailability(profileId)
+        .then((next) => setAvailable(next || { available: false }))
+        .catch(() => {});
+    }
+  };
+
   if (!profileId) return fallback;
 
-  // Do not show Import Biodata once policy blocks it
-  // (either upload limit reached or import already applied once).
+  // Hide completely once policy blocks import (already applied, or upload quota used).
+  // Do NOT fall back to a "sign in again" CTA — that misleads signed-in users.
   if (available && available.available === false) {
-    if (available.policy?.reasons?.includes('UPLOAD_LIMIT_REACHED') || available.policy?.reasons?.includes('APPLY_LIMIT_REACHED')) {
-      return fallback;
-    }
+    const reasons = available.policy?.reasons || available.reasons || [];
+    const policyBlocked = reasons.includes('UPLOAD_LIMIT_REACHED')
+      || reasons.includes('APPLY_LIMIT_REACHED');
+    if (policyBlocked) return null;
     if (fallback) return fallback;
     return (
       <button
@@ -698,7 +718,7 @@ export function BiodataImportButton({
         open={open}
         onOpenChange={setOpen}
         profileId={profileId}
-        onApplied={onApplied}
+        onApplied={handleApplied}
       />
     </>
   );

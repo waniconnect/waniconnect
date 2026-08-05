@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Briefcase, Building2, CalendarDays, ChevronUp, CircleDollarSign, GraduationCap, House, Monitor } from 'lucide-react';
 import { formatFullLocation } from '../../config/constants';
 import { degreeDisplayLabel } from '../../config/educationOptions';
@@ -9,6 +10,7 @@ import { OwnProfileFillCue } from './OwnProfileFillCue';
 import { PROFILE_SECTION_TITLE_CLASS, PROFILE_SECTION_CARD_CLASS, PROFILE_SHEET_SECTION_CLASS } from './profileTypography';
 import { sectionDomId } from './profileViewLayout';
 import { CandidateDetailsBody, hasCandidateDetails } from './ProfileCandidateDetailsCard';
+import { profileValueLabel } from './profileValueLabel';
 
 function cleanText(value) {
   if (!value) return null;
@@ -30,34 +32,38 @@ function isUsableLogoUrl(url) {
 }
 
 /** Compact work-type label for profile scan. */
-function formatWorkTypeLabel(raw) {
-  const t = cleanText(raw);
-  if (!t) return null;
-  if (/work from home|remote/i.test(t)) return 'Remote';
-  if (/work from office/i.test(t)) return 'Office';
-  if (/hybrid/i.test(t)) return 'Hybrid';
-  return t;
+function formatWorkTypeLabel(raw, t) {
+  const value = cleanText(raw);
+  if (!value) return null;
+  const mapped = profileValueLabel(t, 'workType', value);
+  if (mapped && mapped !== value) return mapped;
+  if (/work from home|remote/i.test(value)) return profileValueLabel(t, 'workType', 'Remote') || 'Remote';
+  if (/work from office/i.test(value)) return profileValueLabel(t, 'workType', 'Office') || 'Office';
+  if (/hybrid/i.test(value)) return profileValueLabel(t, 'workType', 'Hybrid') || 'Hybrid';
+  return value;
 }
 
 /**
  * Weekly holiday for profile scan.
  * Prefer specific days when present (even if leaveDays is Custom).
  */
-function formatWeeklyOffLabel(profile) {
+function formatWeeklyOffLabel(profile, t) {
   const custom = Array.isArray(profile?.leaveDaysCustom)
     ? profile.leaveDaysCustom.map((d) => cleanText(d)).filter(Boolean)
     : [];
   if (custom.length > 0) {
     const short = custom.map((d) => (d.length > 3 ? d.slice(0, 3) : d));
-    if (short.length === 1) return `Holiday - ${short[0]}`;
-    if (short.length === 2) return `Holiday - ${short[0]} & ${short[1]}`;
-    return `Holiday - ${short.join(', ')}`;
+    const days = short.length === 1
+      ? short[0]
+      : short.length === 2
+        ? `${short[0]} & ${short[1]}`
+        : short.join(', ');
+    return t('profileView.career.holidayPrefix', { days });
   }
   const leave = cleanText(profile?.leaveDays);
   if (!leave || leave === 'Custom') return null;
-  if (/rotating/i.test(leave)) return 'Rotating holidays';
-  if (/no fixed/i.test(leave)) return 'No fixed holiday';
-  // e.g. "Saturday & Sunday" presets — keep readable, swap Off wording if present
+  if (/rotating/i.test(leave)) return t('profileView.career.rotatingHolidays');
+  if (/no fixed/i.test(leave)) return t('profileView.career.noFixedHoliday');
   return leave.replace(/\bOff\b/gi, 'Holiday');
 }
 
@@ -119,7 +125,7 @@ function incomeToPackageParts(annualIncome, currency) {
   return formatPackageDisplay(annualIncome, currency || 'INR');
 }
 
-function buildCareerItems(employments, businesses, profile) {
+function buildCareerItems(employments, businesses, profile, t) {
   const fallbackIncome = profile?.annualIncome;
   const fallbackCurrency = profile?.annualIncomeCurrency || 'INR';
   const jobs = (Array.isArray(employments) ? employments : []).map((emp, index) => ({
@@ -127,9 +133,9 @@ function buildCareerItems(employments, businesses, profile) {
     key: emp?.id || `job-${index}`,
     isCurrent: Boolean(emp?.isCurrent),
     sortOrder: Number(emp?.sortOrder) || 0,
-    title: cleanText(emp?.designation) || 'Employee',
-    company: cleanText(emp?.companyName) || 'Company not specified',
-    sector: cleanText(emp?.employerType),
+    title: cleanText(emp?.designation) || t('profileView.career.employee'),
+    company: cleanText(emp?.companyName) || t('profileView.career.companyNotSpecified'),
+    sector: profileValueLabel(t, 'employerType', emp?.employerType) || cleanText(emp?.employerType),
     address: workLocationLine(emp, profile),
     packageParts: incomeToPackageParts(
       emp?.annualIncome || fallbackIncome,
@@ -149,9 +155,9 @@ function buildCareerItems(employments, businesses, profile) {
       key: b?.id || `biz-${index}`,
       isCurrent: Boolean(b?.isCurrent),
       sortOrder: Number(b?.sortOrder) || 0,
-      title: cleanText(b?.businessName) || 'Business',
+      title: cleanText(b?.businessName) || t('profileView.career.business'),
       company: typeLabel,
-      sector: SIGNUP_EMPLOYMENT_TYPE.BUSINESS,
+      sector: profileValueLabel(t, 'employerType', SIGNUP_EMPLOYMENT_TYPE.BUSINESS) || SIGNUP_EMPLOYMENT_TYPE.BUSINESS,
       address: shortAddress(b?.businessAddress),
       packageParts: incomeToPackageParts(
         b?.annualTurnover || fallbackIncome,
@@ -167,19 +173,19 @@ function buildCareerItems(employments, businesses, profile) {
   });
 }
 
-function resolveIncomeSourceLabel(src) {
+function resolveIncomeSourceLabel(src, t) {
   const source = cleanText(src?.source);
   if (!source) return null;
-  if (source === 'Other') return cleanText(src?.sourceOther) || 'Other income';
-  return source;
+  if (source === 'Other') return cleanText(src?.sourceOther) || t('profileView.career.otherIncomeFallback');
+  return profileValueLabel(t, 'incomeSource', source) || source;
 }
 
-function buildIncomeSourceItems(incomeSources) {
+function buildIncomeSourceItems(incomeSources, t) {
   return (Array.isArray(incomeSources) ? incomeSources : [])
     .slice()
     .sort((a, b) => (Number(a?.sortOrder) || 0) - (Number(b?.sortOrder) || 0))
     .map((src, index) => {
-      const title = resolveIncomeSourceLabel(src);
+      const title = resolveIncomeSourceLabel(src, t);
       if (!title) return null;
       const description = cleanText(src?.source) === 'Other'
         ? null
@@ -194,7 +200,7 @@ function buildIncomeSourceItems(incomeSources) {
     .filter(Boolean);
 }
 
-function formatEducationLevelLabel(level) {
+function formatEducationLevelLabel(level, t) {
   const raw = cleanText(level);
   if (!raw) return null;
   const short = {
@@ -205,10 +211,11 @@ function formatEducationLevelLabel(level) {
     'Class XII': 'Class XII',
     'Class X or below': 'Class X',
   };
-  return short[raw] || raw;
+  const key = short[raw] || raw;
+  return profileValueLabel(t, 'educationLevel', key) || profileValueLabel(t, 'educationLevel', raw) || raw;
 }
 
-function buildEducationItems(educations) {
+function buildEducationItems(educations, t) {
   return (Array.isArray(educations) ? educations : [])
     .slice()
     .sort((a, b) => (Number(a?.sortOrder) || 0) - (Number(b?.sortOrder) || 0))
@@ -217,13 +224,13 @@ function buildEducationItems(educations) {
       const degree = resolveEducationOption(edu?.degreeType, edu?.degreeTypeOther);
       const field = cleanText(edu?.fieldOfStudy);
       // Title = degree (or stream/field for school); field as quieter secondary
-      const title = degree || field || level || 'Qualification';
+      const title = degree || field || level || t('profileView.career.qualification');
       const institution = cleanText(edu?.collegeName)
         || cleanText(edu?.universityName)
         || null;
       return {
         key: edu?.id || `edu-${index}`,
-        levelLabel: formatEducationLevelLabel(level),
+        levelLabel: formatEducationLevelLabel(level, t),
         title,
         subtitle: degree && field ? field : null,
         meta: institution,
@@ -238,6 +245,7 @@ function ExpandToggle({
   onExpand,
   onCollapse,
   moreLabel,
+  showLessLabel,
 }) {
   if (hiddenCount <= 0) return null;
   if (!expanded) {
@@ -258,7 +266,7 @@ function ExpandToggle({
       className="mt-1.5 inline-flex items-center gap-1 text-[13px] font-semibold text-[#6B5344] dark:text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-sm"
     >
       <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
-      Show less
+      {showLessLabel || 'Show less'}
     </button>
   );
 }
@@ -299,8 +307,8 @@ function WorkRhythmMeta({ workTypeLabel, weeklyOffLabel }) {
   );
 }
 
-function SectorEyebrow({ label }) {
-  const text = cleanText(label) || 'Career';
+function SectorEyebrow({ label, fallback = 'Career' }) {
+  const text = cleanText(label) || fallback;
   return (
     <div className="inline-flex items-center gap-2 max-w-full" data-career-sector="">
       <span
@@ -478,19 +486,19 @@ function EducationEntry({ item, isLast }) {
   );
 }
 
-function EmploymentStatusBlock({ profile }) {
+function EmploymentStatusBlock({ profile, t }) {
   const status = cleanText(profile?.employmentStatus);
   if (status === 'Student') {
     const details = [
       cleanText(profile?.studentCourse),
       cleanText(profile?.expectedYear)
-        ? `Expected ${cleanText(profile.expectedYear)}`
+        ? t('profileView.career.expectedYear', { year: cleanText(profile.expectedYear) })
         : null,
     ].filter(Boolean);
     return (
       <div>
         <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#6B1428] dark:text-[#E8D5A3] leading-none">
-          Student
+          {profileValueLabel(t, 'employmentStatus', 'Student') || t('profileView.career.student')}
         </p>
         {details.length > 0 ? (
           <p className="text-sm text-muted-foreground mt-1">{details.join(' · ')}</p>
@@ -503,7 +511,7 @@ function EmploymentStatusBlock({ profile }) {
     return (
       <div>
         <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#6B1428] dark:text-[#E8D5A3] leading-none">
-          Not working
+          {profileValueLabel(t, 'employmentStatus', 'Not Working') || t('profileView.career.notWorking')}
         </p>
         {reason ? (
           <p className="text-sm text-muted-foreground mt-1">{reason}</p>
@@ -536,27 +544,30 @@ export function ProfileCareerEducationCard({
   showAstroLink = false,
   flush = false,
 }) {
+  const { t } = useTranslation();
   const firstName = cleanText(profile?.candidateFirstName)
     || cleanText(String(profile?.candidateFullName || '').split(/\s+/)[0])
     || null;
-  const knowTitle = firstName ? `Know ${firstName}` : 'Know more';
+  const knowTitle = firstName
+    ? t('profileView.career.knowFirstName', { name: firstName })
+    : t('profileView.career.knowMore');
   const careerItems = useMemo(
-    () => buildCareerItems(profile?.employments, profile?.businesses, profile),
-    [profile],
+    () => buildCareerItems(profile?.employments, profile?.businesses, profile, t),
+    [profile, t],
   );
   // Product rule: one job/business only on profile display
   const primaryCareer = careerItems.slice(0, 1);
   const educationItems = useMemo(
-    () => buildEducationItems(profile?.educations),
-    [profile?.educations],
+    () => buildEducationItems(profile?.educations, t),
+    [profile?.educations, t],
   );
   const incomeItems = useMemo(
-    () => buildIncomeSourceItems(profile?.incomeSources),
-    [profile?.incomeSources],
+    () => buildIncomeSourceItems(profile?.incomeSources, t),
+    [profile?.incomeSources, t],
   );
 
-  const workTypeLabel = formatWorkTypeLabel(profile?.workType);
-  const weeklyOffLabel = formatWeeklyOffLabel(profile);
+  const workTypeLabel = formatWorkTypeLabel(profile?.workType, t);
+  const weeklyOffLabel = formatWeeklyOffLabel(profile, t);
 
   const sectorHeader = useMemo(() => {
     const current = careerItems.find((i) => i.isCurrent && i.sector)
@@ -603,8 +614,8 @@ export function ProfileCareerEducationCard({
     : educationItems.slice(0, initialVisible);
   const educationHidden = Math.max(0, educationItems.length - initialVisible);
   const moreEduLabel = educationHidden === 1
-    ? '+1 more qualification'
-    : `+${educationHidden} more qualifications`;
+    ? t('profileView.career.oneMoreQualification')
+    : t('profileView.career.moreQualifications', { count: educationHidden });
 
   const shellClass = `${flush ? PROFILE_SHEET_SECTION_CLASS : PROFILE_SECTION_CARD_CLASS} ${className}`.trim();
 
@@ -648,11 +659,11 @@ export function ProfileCareerEducationCard({
           data-profile-story-shell="career-education"
           className={shellClass}
         >
-          <SectionTitle>Career & Education</SectionTitle>
+          <SectionTitle>{t('profileView.career.careerEducation')}</SectionTitle>
 
           {showStatusBlock ? (
             <div className="mt-1">
-              <EmploymentStatusBlock profile={profile} />
+              <EmploymentStatusBlock profile={profile} t={t} />
             </div>
           ) : null}
 
@@ -660,7 +671,7 @@ export function ProfileCareerEducationCard({
             <div className={showStatusBlock ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-1'}>
               {sectorHeader ? (
                 <>
-                  <SectorEyebrow label={sectorHeader} />
+                  <SectorEyebrow label={sectorHeader} fallback={t('profileView.career.sectorDefault')} />
                   <div className="mb-2" />
                 </>
               ) : null}
@@ -681,8 +692,8 @@ export function ProfileCareerEducationCard({
           {showAddCareer ? (
             <div className={showStatusBlock ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-1'}>
               <OwnProfileFillCue
-                label="Career"
-                hint="Add your work or study status"
+                label={t('profileView.career.career')}
+                hint={t('profileView.career.addCareerHint')}
                 onEdit={onAddCareer}
               />
             </div>
@@ -693,7 +704,7 @@ export function ProfileCareerEducationCard({
               className={(hasCareerBlock || showAddCareer) ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-1'}
               data-other-income-block=""
             >
-              <SectorEyebrow label="Other income" />
+              <SectorEyebrow label={t('profileView.career.otherIncome')} fallback={t('profileView.career.otherIncome')} />
               <div className="mb-2" />
               <ul className="list-none m-0 p-0">
                 {incomeItems.map((item, i) => (
@@ -725,6 +736,7 @@ export function ProfileCareerEducationCard({
                 hiddenCount={educationHidden}
                 expanded={educationExpanded}
                 moreLabel={moreEduLabel}
+                showLessLabel={t('profileView.career.showLess')}
                 onExpand={() => setEducationExpanded(true)}
                 onCollapse={() => setEducationExpanded(false)}
               />
@@ -734,8 +746,8 @@ export function ProfileCareerEducationCard({
           {showAddEducation ? (
             <div className={(showCareerWork || educationItems.length > 0 || hasIncomeBlock) ? 'mt-3.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border' : 'mt-1'}>
               <OwnProfileFillCue
-                label="Education"
-                hint="Add your qualification"
+                label={t('profileView.career.education')}
+                hint={t('profileView.career.addEducationHint')}
                 onEdit={onAddEducation}
               />
             </div>

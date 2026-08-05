@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Users } from 'lucide-react';
 
 /**
@@ -5,10 +6,10 @@ import { Users } from 'lucide-react';
  * Primary photo is always shown separately when available.
  */
 export function PhotoVisibilityPlaceholder({ photoVisibility = 'CANDIDATES', isMatch = false, className = '' }) {
+  const { t } = useTranslation();
   void isMatch;
   const mode = String(photoVisibility || '').trim().toUpperCase();
   if (mode === 'ALL') return null;
-  // Legacy NONE / MATCHES and current CANDIDATES: extras limited for non-candidates.
   if (mode !== 'CANDIDATES' && mode !== 'MATCHES' && mode !== 'NONE') return null;
 
   return (
@@ -19,10 +20,10 @@ export function PhotoVisibilityPlaceholder({ photoVisibility = 'CANDIDATES', isM
         <Users className="w-7 h-7" />
       </div>
       <p className="text-base font-semibold text-[#6B1428] dark:text-[#E8D5A3] text-center mb-1.5">
-        More photos for candidates
+        {t('profileView.photoVisibility.title')}
       </p>
       <p className="text-sm text-[#6B1428] dark:text-[#E8D5A3] text-center leading-relaxed opacity-90 max-w-[16rem]">
-        Extra photos on this profile are visible to candidates only.
+        {t('profileView.photoVisibility.body')}
       </p>
     </div>
   );

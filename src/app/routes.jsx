@@ -1,4 +1,4 @@
-﻿import { createBrowserRouter, Navigate } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router';
 import { SplashScreen } from './dashboard/LandingPage';
 import { PwaLandingEntry } from './dashboard/PwaLandingEntry';
 import { LoginScreen } from './auth/LoginScreen';

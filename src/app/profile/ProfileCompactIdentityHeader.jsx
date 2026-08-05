@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BadgeCheck, Info, MapPin, ShieldAlert } from 'lucide-react';
 import { SingleLineFitText } from '../components/SingleLineFitText';
 import {
@@ -51,9 +52,10 @@ export function ProfileCompactIdentityHeader({
   trustMetaTitle = null,
   onVerificationClick,
 }) {
+  const { t } = useTranslation();
   const [mgmtHintOpen, setMgmtHintOpen] = useState(false);
-  const presenceText = formatCompactPresenceLabel({ online, lastSeenAt });
-  const trustMeta = buildCompactTrustMetaLine({ profileManagement, managedByCommunity });
+  const presenceText = formatCompactPresenceLabel({ online, lastSeenAt }, t);
+  const trustMeta = buildCompactTrustMetaLine({ profileManagement, managedByCommunity }, t);
   const mgmtHint = String(
     trustMetaTitle
     || profileManagement?.title
@@ -84,7 +86,7 @@ export function ProfileCompactIdentityHeader({
         {showVerificationBadge ? (
         <StatAction
           onClick={onVerificationClick}
-          ariaLabel={verified ? 'Verified. View details' : 'Not verified. View details'}
+          ariaLabel={verified ? t('profileView.verification.verifiedAria') : t('profileView.verification.notVerifiedAria')}
           className="flex-shrink-0 self-center"
         >
           {verified ? (
@@ -120,7 +122,7 @@ export function ProfileCompactIdentityHeader({
                         : 'text-[#6B7280] dark:text-muted-foreground hover:bg-[#E8DDD4]/60 dark:hover:bg-muted'
                     }`}
                     aria-expanded={mgmtHintOpen}
-                    aria-label="About who manages this profile"
+                    aria-label={t('profileView.verification.aboutManagement')}
                     title={mgmtHint}
                   >
                     <Info className="w-3.5 h-3.5" strokeWidth={2.25} aria-hidden />
@@ -135,7 +137,7 @@ export function ProfileCompactIdentityHeader({
                     ? 'bg-[#22C55E14] text-[#166534] dark:bg-[#163227] dark:text-[#86EFAC] border border-[#22C55E]/25'
                     : 'bg-[#F7EFE6] text-[#6B7280] dark:bg-elevated dark:text-muted-foreground border border-[#E8DDD4] dark:border-border'
                 }
-                ariaLabel={online ? 'Active now' : `Last active ${presenceText}`}
+                ariaLabel={online ? t('profileView.presence.activeNowAria') : t('profileView.presence.lastActive', { time: presenceText })}
               >
                 <span
                   className={`w-2 h-2 rounded-full flex-shrink-0 ${online ? 'bg-[#22C55E]' : 'bg-[#9CA3AF]'}`}

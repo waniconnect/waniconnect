@@ -82,7 +82,10 @@ export async function hydrateBiodataLocations(proposals = [], values = {}, selec
 
 function isLateHonorific(text = '') {
   const trimmed = String(text || '').trim();
-  return /(?:^|[\s:.\-–—])(?:कै\.?|Late\.?|Lt\.?)\b/i.test(trimmed) || /^कै\.?/.test(trimmed) || /^late\.?$/i.test(trimmed);
+  // Do not rely on \\b after कै — Devanagari is non-word in JS, so \\b never matches.
+  return /(?:^|[\s:.\-–—])(?:कै\.?|Late\.?|Lt\.?)/i.test(trimmed)
+    || /^कै\.?/.test(trimmed)
+    || /^late\.?$/i.test(trimmed);
 }
 
 function deceasedPathForNamePath(namePath) {
@@ -123,9 +126,16 @@ export function hydrateFamilyTitlesFromNames(proposals = [], values = {}, select
 }
 
 export function getDefaultBiodataSelections(proposals = []) {
+  // Family-only import UX: do not auto-select Personal (1) or Career (2) fields.
   return new Set(
     proposals
-      .filter((proposal) => proposal.selectedByDefault)
+      .filter((proposal) => (
+        proposal.selectedByDefault
+        && (
+          proposal.section === 3
+          || /^(father|mother|paternalGrand|maternalGrand|siblings\[|relatives\[|addresses\[|familyType$)/.test(proposal.path)
+        )
+      ))
       .map((proposal) => proposal.path),
   );
 }

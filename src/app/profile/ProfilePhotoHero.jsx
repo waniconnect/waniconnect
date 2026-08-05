@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   BadgeCheck, Bookmark, BookmarkPlus, Briefcase, Camera, ChevronLeft, ChevronRight,
@@ -49,10 +50,14 @@ export function ProfilePhotoHero({
   isOwnProfile = false,
   onEdit = null,
   onSettings = null,
-  goBackLabel = 'Go back',
-  editLabel = 'Edit',
-  settingsLabel = 'Settings',
+  goBackLabel,
+  editLabel,
+  settingsLabel,
 }) {
+  const { t } = useTranslation();
+  const resolvedGoBack = goBackLabel ?? t('profileView.goBack');
+  const resolvedEdit = editLabel ?? t('profileView.editProfile');
+  const resolvedSettings = settingsLabel ?? t('profileView.photo.settings');
   const touchStartX = useRef(null);
   const didSwipeRef = useRef(false);
   const reducedMotion = usePrefersReducedMotion();
@@ -115,7 +120,7 @@ export function ProfilePhotoHero({
         onKeyDown={datingCard && onPhotoOpen ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handlePhotoActivate(); } } : undefined}
         role={datingCard && onPhotoOpen ? 'button' : undefined}
         tabIndex={datingCard && onPhotoOpen ? 0 : undefined}
-        aria-label={datingCard && onPhotoOpen ? 'View full photos' : undefined}
+        aria-label={datingCard && onPhotoOpen ? t('profileView.photo.viewFullPhotos') : undefined}
       >
         {canShowPhotos ? (
           count > 0 ? (
@@ -130,7 +135,11 @@ export function ProfilePhotoHero({
               >
                 <ImageWithFallback
                   src={photos[safeIndex]}
-                  alt={`${fullName || 'Profile'} photo ${safeIndex + 1} of ${count}`}
+                  alt={t('profileView.photo.photoOf', {
+                    name: fullName || 'Profile',
+                    index: safeIndex + 1,
+                    total: count,
+                  })}
                   className="w-full h-full object-cover"
                 />
               </motion.div>
@@ -149,7 +158,7 @@ export function ProfilePhotoHero({
         {canShowPhotos && count > 0 && (
           <>
             <div className="sr-only" aria-live="polite" aria-atomic="true">
-              {`Photo ${safeIndex + 1} of ${count}`}
+              {t('profileView.photo.photoLive', { index: safeIndex + 1, total: count })}
             </div>
 
             {count > 1 && (
@@ -162,7 +171,7 @@ export function ProfilePhotoHero({
                   <button
                     key={`dot-${i}`}
                     type="button"
-                    aria-label={`Go to photo ${i + 1}`}
+                    aria-label={t('profileView.photo.goToPhoto', { index: i + 1 })}
                     aria-current={i === safeIndex ? 'true' : undefined}
                     onClick={() => {
                       setSwipeHintVisible(false);
@@ -179,7 +188,7 @@ export function ProfilePhotoHero({
             {datingCard && count > 1 && swipeHintVisible && safeIndex === 0 ? (
               <div className="absolute bottom-10 inset-x-0 flex justify-center z-10 pointer-events-none">
                 <span className="text-xs font-medium text-white/95 bg-black/45 backdrop-blur-sm px-3 py-1.5 rounded-full">
-                  Swipe for more photos
+                  {t('profileView.photo.swipeMore')}
                 </span>
               </div>
             ) : null}
@@ -196,13 +205,13 @@ export function ProfilePhotoHero({
                 <button
                   type="button"
                   className="absolute inset-y-0 left-0 w-1/3 z-[5] sm:hidden"
-                  aria-label="Previous photo"
+                  aria-label={t('profileView.photo.prevPhoto')}
                   onClick={() => go(-1)}
                 />
                 <button
                   type="button"
                   className="absolute inset-y-0 right-0 w-1/3 z-[5] sm:hidden"
-                  aria-label="Next photo"
+                  aria-label={t('profileView.photo.nextPhoto')}
                   onClick={() => go(1)}
                 />
               </>
@@ -214,7 +223,7 @@ export function ProfilePhotoHero({
                   type="button"
                   onClick={() => go(-1)}
                   className="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/40 hover:bg-black/60 rounded-full items-center justify-center text-white transition-colors z-10"
-                  aria-label="Previous photo"
+                  aria-label={t('profileView.photo.prevPhoto')}
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -222,7 +231,7 @@ export function ProfilePhotoHero({
                   type="button"
                   onClick={() => go(1)}
                   className="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/40 hover:bg-black/60 rounded-full items-center justify-center text-white transition-colors z-10"
-                  aria-label="Next photo"
+                  aria-label={t('profileView.photo.nextPhoto')}
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -238,7 +247,7 @@ export function ProfilePhotoHero({
           >
             <div className="flex items-center gap-2.5 pointer-events-auto">
               {!isOwnProfile && onBack ? (
-                <button type="button" onClick={(e) => { e.stopPropagation(); onBack(); }} className={frostBtn} aria-label={goBackLabel}>
+                <button type="button" onClick={(e) => { e.stopPropagation(); onBack(); }} className={frostBtn} aria-label={resolvedGoBack}>
                   <ChevronLeft className={frostIconLg} strokeWidth={2.25} />
                 </button>
               ) : null}
@@ -247,8 +256,8 @@ export function ProfilePhotoHero({
                   type="button"
                   onClick={(e) => { e.stopPropagation(); onRewind(); }}
                   className={frostBtn}
-                  aria-label="Rewind to previous profile"
-                  title="Rewind to previous profile"
+                  aria-label={t('profileView.photo.rewind')}
+                  title={t('profileView.photo.rewind')}
                 >
                   <RotateCcw className={frostIcon} strokeWidth={2.25} />
                 </button>
@@ -263,7 +272,7 @@ export function ProfilePhotoHero({
                       type="button"
                       onClick={(e) => { e.stopPropagation(); onEdit(); }}
                       className={frostBtn}
-                      aria-label={editLabel}
+                      aria-label={resolvedEdit}
                     >
                       <UserPen className={frostIcon} strokeWidth={2} aria-hidden="true" />
                     </button>
@@ -273,7 +282,7 @@ export function ProfilePhotoHero({
                       type="button"
                       onClick={(e) => { e.stopPropagation(); onSettings(); }}
                       className={frostBtn}
-                      aria-label={settingsLabel}
+                      aria-label={resolvedSettings}
                     >
                       <Settings className={frostIcon} strokeWidth={2} aria-hidden="true" />
                     </button>
@@ -286,7 +295,7 @@ export function ProfilePhotoHero({
                       type="button"
                       onClick={(e) => { e.stopPropagation(); onShortlist(); }}
                       disabled={shortlistDisabled}
-                      aria-label={shortlisted ? 'Shortlisted' : 'Shortlist'}
+                      aria-label={shortlisted ? t('profileView.photo.shortlisted') : t('profileView.photo.shortlist')}
                       aria-pressed={shortlisted}
                       className={`${frostBtn} ${
                         shortlisted
@@ -306,7 +315,7 @@ export function ProfilePhotoHero({
                       type="button"
                       onClick={(e) => { e.stopPropagation(); onOpenMore(); }}
                       disabled={moreDisabled}
-                      aria-label="More options"
+                      aria-label={t('profileView.photo.moreOptions')}
                       className={frostBtn}
                     >
                       <EllipsisVertical className={frostIcon} strokeWidth={2} />
@@ -334,7 +343,7 @@ export function ProfilePhotoHero({
                   {fullName}{age ? `, ${age}` : ''}
                 </SingleLineFitText>
                 {verified ? (
-                  <BadgeCheck className="w-6 h-6 flex-shrink-0 text-white fill-[#22C55E]" aria-label="Verified" />
+                  <BadgeCheck className="w-6 h-6 flex-shrink-0 text-white fill-[#22C55E]" aria-label={t('profileView.photo.verified')} />
                 ) : null}
               </div>
               {occupation ? (
@@ -359,9 +368,9 @@ export function ProfilePhotoHero({
                   as="span"
                   className="flex-1 text-white/85 text-sm sm:text-base"
                   minFontPx={10}
-                  title={location || 'Location not set'}
+                  title={location || t('profileView.photo.locationNotSet')}
                 >
-                  {location || 'Location not set'}
+                  {location || t('profileView.photo.locationNotSet')}
                 </SingleLineFitText>
               </div>
             </div>
@@ -382,7 +391,7 @@ export function ProfilePhotoHero({
                   : 'border-transparent opacity-60 hover:opacity-100'
               }`}
               style={{ aspectRatio: '1' }}
-              aria-label={`Photo ${i + 1}`}
+              aria-label={t('profileView.photo.goToPhoto', { index: i + 1 })}
             >
               <ImageWithFallback src={photo} alt="" className="w-full h-full object-cover" />
             </button>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Check,
   HeartHandshake,
@@ -32,9 +33,19 @@ const focusRing =
 const bone = 'animate-pulse bg-[#E8DDD4] dark:bg-elevated';
 const boneSoft = 'animate-pulse bg-[#F0E7DE] dark:bg-muted';
 
+function relationDisplayLabel(relation, t) {
+  const rel = String(relation || '').trim();
+  if (!rel) return t('settings.family.relationFallback');
+  if (FAMILY_CREATOR_RELATION_OPTIONS.includes(rel)) {
+    return t(`settings.family.relations.${rel}`);
+  }
+  return rel;
+}
+
 function FamilySkeleton() {
+  const { t } = useTranslation();
   return (
-    <div className="space-y-5" role="status" aria-busy="true" aria-label="Loading family access">
+    <div className="space-y-5" role="status" aria-busy="true" aria-label={t('settings.family.loading')}>
       <div className={`${surfaceCard} rounded-[24px] overflow-hidden px-5 py-6 space-y-4`}>
         <div className={`h-12 w-12 rounded-2xl ${bone}`} />
         <div className={`h-5 w-48 rounded-md ${bone}`} />
@@ -65,10 +76,11 @@ function CompactHelpNote({ title, children }) {
 }
 
 function BenefitList() {
+  const { t } = useTranslation();
   const items = [
-    'A parent or relative can help update your profile and look for matches.',
-    'You keep your own login and can remove family access anytime.',
-    'They get a WhatsApp invite to join securely.',
+    t('settings.family.benefit1'),
+    t('settings.family.benefit2'),
+    t('settings.family.benefit3'),
   ];
 
   return (
@@ -108,6 +120,7 @@ function initialsFromName(name) {
 }
 
 export function FamilyAccessSection({ showToast }) {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [data, setData] = useState(null);
@@ -124,12 +137,12 @@ export function FamilyAccessSection({ showToast }) {
       const result = await getFamilyAccess();
       setData(result);
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Could not load family access.');
+      toast.error(err?.response?.data?.message || t('settings.family.loadFailed'));
       setData(null);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -137,19 +150,19 @@ export function FamilyAccessSection({ showToast }) {
 
   const handleInvite = async () => {
     if (!relation) {
-      toast.error('Please choose how they are related to you.');
+      toast.error(t('settings.family.chooseRelation'));
       return;
     }
     if (relation === 'Other' && !String(relationOther || '').trim()) {
-      toast.error('Please tell us the relation.');
+      toast.error(t('settings.family.tellRelation'));
       return;
     }
     if (!inviteEmail.trim() || !inviteEmail.includes('@')) {
-      toast.error('Please enter a valid email address.');
+      toast.error(t('settings.family.validEmail'));
       return;
     }
     if (!isValidNationalPhone(invitePhone, phoneCountryCode)) {
-      toast.error('Please enter a valid WhatsApp number.');
+      toast.error(t('settings.family.validWhatsapp'));
       return;
     }
     setBusy(true);
@@ -161,15 +174,15 @@ export function FamilyAccessSection({ showToast }) {
         invitePhone: invitePhone.replace(/\D/g, ''),
         phoneCountryCode,
       });
-      showToast?.('Invite sent on WhatsApp');
-      toast.success('Invite sent on WhatsApp.');
+      showToast?.(t('settings.family.inviteSent'));
+      toast.success(t('settings.family.inviteSentToast'));
       setRelation('');
       setRelationOther('');
       setInviteEmail('');
       setInvitePhone('');
       await load();
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Could not send invite.');
+      toast.error(err?.response?.data?.message || t('settings.family.inviteFailed'));
     } finally {
       setBusy(false);
     }
@@ -179,11 +192,11 @@ export function FamilyAccessSection({ showToast }) {
     setBusy(true);
     try {
       await cancelCreatorInvite();
-      showToast?.('Invite cancelled');
-      toast.success('Invite cancelled.');
+      showToast?.(t('settings.family.inviteCancelled'));
+      toast.success(t('settings.family.inviteCancelledToast'));
       await load();
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Could not cancel invite.');
+      toast.error(err?.response?.data?.message || t('settings.family.cancelFailed'));
     } finally {
       setBusy(false);
     }
@@ -202,11 +215,11 @@ export function FamilyAccessSection({ showToast }) {
         invitePhone: data.pendingInvite.invitePhone,
         phoneCountryCode: data.pendingInvite.invitePhoneCountryCode || '91',
       });
-      showToast?.('Invite resent on WhatsApp');
-      toast.success('Invite resent on WhatsApp.');
+      showToast?.(t('settings.family.inviteResent'));
+      toast.success(t('settings.family.inviteResentToast'));
       await load();
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Could not resend invite.');
+      toast.error(err?.response?.data?.message || t('settings.family.resendFailed'));
     } finally {
       setBusy(false);
     }
@@ -217,11 +230,11 @@ export function FamilyAccessSection({ showToast }) {
     try {
       await removeCreator();
       setConfirmRemove(false);
-      showToast?.('Family manager removed');
-      toast.success('Family manager removed.');
+      showToast?.(t('settings.family.managerRemoved'));
+      toast.success(t('settings.family.managerRemovedToast'));
       await load();
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Could not remove family manager.');
+      toast.error(err?.response?.data?.message || t('settings.family.removeFailed'));
     } finally {
       setBusy(false);
     }
@@ -232,8 +245,8 @@ export function FamilyAccessSection({ showToast }) {
   }
 
   if (data?.creator) {
-    const name = data.creator.fullName || 'Family manager';
-    const relationLabel = data.creator.relation || 'Family';
+    const name = data.creator.fullName || t('settings.family.managerFallback');
+    const relationLabel = relationDisplayLabel(data.creator.relation, t);
 
     return (
       <div className="space-y-5">
@@ -251,7 +264,7 @@ export function FamilyAccessSection({ showToast }) {
                   <p className={`text-lg font-bold ${textHeading} truncate`}>{name}</p>
                   <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${brandTint} ${textBrand}`}>
                     <Check className="w-3.5 h-3.5" />
-                    Active
+                    {t('settings.family.active')}
                   </span>
                 </div>
                 <p className={`text-[0.9375rem] ${textBody} mt-1`}>{relationLabel}</p>
@@ -263,7 +276,7 @@ export function FamilyAccessSection({ showToast }) {
 
             <div className={`rounded-2xl ${brandTint} px-4 py-3.5`}>
               <p className={`text-sm ${textBody} leading-relaxed`}>
-                They can help with your profile details and matching journey. Private chat with matches stays with you. You can remove their access whenever you want.
+                {t('settings.family.activeHelp')}
               </p>
             </div>
           </div>
@@ -276,12 +289,12 @@ export function FamilyAccessSection({ showToast }) {
                 onClick={() => setConfirmRemove(true)}
                 className="w-full min-h-12 rounded-2xl text-[0.9375rem] font-semibold text-[#B91C1C] border border-[#FECACA] dark:border-[#7f1d1d] bg-[#FEF2F2] dark:bg-[#3a1f1f] disabled:opacity-50"
               >
-                Remove family access
+                {t('settings.family.removeAccess')}
               </button>
             ) : (
               <div className="space-y-4">
                 <p className={`text-[0.9375rem] text-[#991B1B] dark:text-[#FCA5A5] leading-relaxed`}>
-                  This will permanently remove their login. They will not be able to sign in again. You can invite someone new afterward.
+                  {t('settings.family.removeWarning')}
                 </p>
                 <div className="grid grid-cols-2 gap-3">
                   <button
@@ -290,7 +303,7 @@ export function FamilyAccessSection({ showToast }) {
                     onClick={() => setConfirmRemove(false)}
                     className={`min-h-12 rounded-2xl border ${shellBorder} bg-card text-[0.9375rem] font-semibold ${textHeading}`}
                   >
-                    Keep them
+                    {t('settings.family.keepThem')}
                   </button>
                   <button
                     type="button"
@@ -298,7 +311,7 @@ export function FamilyAccessSection({ showToast }) {
                     onClick={handleRemove}
                     className="min-h-12 rounded-2xl text-[0.9375rem] font-semibold text-white bg-[#EF4444] disabled:opacity-50"
                   >
-                    {busy ? 'Removing…' : 'Yes, remove'}
+                    {busy ? t('settings.family.removing') : t('settings.family.yesRemove')}
                   </button>
                 </div>
               </div>
@@ -306,8 +319,8 @@ export function FamilyAccessSection({ showToast }) {
           </div>
         </section>
 
-        <CompactHelpNote title="You stay in control">
-          Family can help manage the profile, while you keep your own login and full account control.
+        <CompactHelpNote title={t('settings.family.controlTitle')}>
+          {t('settings.family.controlBody')}
         </CompactHelpNote>
       </div>
     );
@@ -320,16 +333,16 @@ export function FamilyAccessSection({ showToast }) {
           <div className="px-5 py-6 sm:px-6 space-y-4">
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-[#FEF3C7] dark:bg-[#3f2e15] text-[#92400E] dark:text-[#FCD34D]">
-                Pending
+                {t('settings.family.pending')}
               </span>
               <p className={`text-[0.9375rem] font-semibold ${textHeading}`}>
-                {data.pendingInvite.creatorRelation || 'Family'}
+                {relationDisplayLabel(data.pendingInvite.creatorRelation, t)}
               </p>
             </div>
 
             <div className={`rounded-2xl border ${shellBorder} bg-[#FDF8F3] dark:bg-muted divide-y divide-[#E8DDD4] dark:divide-border`}>
               <div className="px-4 py-3.5">
-                <p className={`text-xs font-semibold uppercase tracking-wide ${textMuted}`}>WhatsApp invite</p>
+                <p className={`text-xs font-semibold uppercase tracking-wide ${textMuted}`}>{t('settings.family.whatsappInvite')}</p>
                 <p className={`text-[0.9375rem] ${textHeading} mt-1`}>
                   {maskInvitePhone(
                     data.pendingInvite.invitePhone,
@@ -338,7 +351,7 @@ export function FamilyAccessSection({ showToast }) {
                 </p>
               </div>
               <div className="px-4 py-3.5">
-                <p className={`text-xs font-semibold uppercase tracking-wide ${textMuted}`}>Login email</p>
+                <p className={`text-xs font-semibold uppercase tracking-wide ${textMuted}`}>{t('settings.family.loginEmail')}</p>
                 <p className={`text-[0.9375rem] ${textHeading} mt-1 break-all`}>
                   {maskInviteEmail(data.pendingInvite.inviteEmail)}
                 </p>
@@ -346,7 +359,7 @@ export function FamilyAccessSection({ showToast }) {
             </div>
 
             <p className={`text-sm ${textBody} leading-relaxed`}>
-              Ask them to check WhatsApp for the invite link. If they did not receive it, tap Resend. If you invited the wrong person, cancel and send a new invite.
+              {t('settings.family.pendingHelp')}
             </p>
           </div>
 
@@ -358,7 +371,7 @@ export function FamilyAccessSection({ showToast }) {
               className="min-h-12 rounded-2xl text-[0.9375rem] font-semibold text-white disabled:opacity-50"
               style={{ background: PRIMARY_BTN_GRADIENT }}
             >
-              {busy ? 'Sending…' : 'Resend invite'}
+              {busy ? t('settings.family.sending') : t('settings.family.resendInvite')}
             </button>
             <button
               type="button"
@@ -366,7 +379,7 @@ export function FamilyAccessSection({ showToast }) {
               onClick={handleCancel}
               className="min-h-12 rounded-2xl text-[0.9375rem] font-semibold text-[#B91C1C] border border-[#FECACA] dark:border-[#7f1d1d] bg-[#FEF2F2] dark:bg-[#3a1f1f] disabled:opacity-50"
             >
-              Cancel invite
+              {t('settings.family.cancelInvite')}
             </button>
           </div>
         </section>
@@ -378,9 +391,9 @@ export function FamilyAccessSection({ showToast }) {
     return (
       <div className="space-y-5">
         <section className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none px-5 py-6 space-y-3`}>
-          <p className={`text-base font-bold ${textHeading}`}>Family invite unavailable</p>
+          <p className={`text-base font-bold ${textHeading}`}>{t('settings.family.unavailableTitle')}</p>
           <p className={`text-[0.9375rem] ${textBody} leading-relaxed`}>
-            Inviting a family manager is available when you are the sole owner of this profile. If someone already manages it with you, ask them for help from their account, or contact support if something looks wrong.
+            {t('settings.family.unavailableBody')}
           </p>
         </section>
       </div>
@@ -396,13 +409,13 @@ export function FamilyAccessSection({ showToast }) {
               <UserPlus className={`w-5 h-5 ${textBrand}`} strokeWidth={2.25} />
             </div>
             <div>
-              <p className={`text-base font-bold ${textHeading}`}>Send invite</p>
-              <p className={`text-sm ${textBody}`}>Invite is sent on WhatsApp. You can invite one person at a time.</p>
+              <p className={`text-base font-bold ${textHeading}`}>{t('settings.family.sendInviteTitle')}</p>
+              <p className={`text-sm ${textBody}`}>{t('settings.family.sendInviteSub')}</p>
             </div>
           </div>
 
           <div>
-            <p className={`text-sm font-semibold ${textHeading} mb-2.5`}>They are my</p>
+            <p className={`text-sm font-semibold ${textHeading} mb-2.5`}>{t('settings.family.theyAreMy')}</p>
             <div className="flex flex-wrap gap-2.5">
               {FAMILY_CREATOR_RELATION_OPTIONS.map((option) => {
                 const selected = relation === option;
@@ -417,7 +430,7 @@ export function FamilyAccessSection({ showToast }) {
                         : `${shellBorder} ${textHeading} bg-card ${hoverRow}`
                     }`}
                   >
-                    {option}
+                    {t(`settings.family.relations.${option}`)}
                   </button>
                 );
               })}
@@ -426,29 +439,29 @@ export function FamilyAccessSection({ showToast }) {
               <input
                 value={relationOther}
                 onChange={(e) => setRelationOther(e.target.value)}
-                placeholder="For example: Uncle, Aunt, Cousin"
+                placeholder={t('settings.family.relationOtherPlaceholder')}
                 className={`mt-3 w-full rounded-2xl border ${shellBorder} bg-card px-4 py-3.5 text-[0.9375rem] ${textHeading} ${focusRing}`}
               />
             ) : null}
           </div>
 
           <div>
-            <label className={`block text-sm font-semibold ${textHeading} mb-2`}>Their email</label>
+            <label className={`block text-sm font-semibold ${textHeading} mb-2`}>{t('settings.family.theirEmail')}</label>
             <input
               type="email"
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
-              placeholder="name@email.com"
+              placeholder={t('settings.family.emailPlaceholder')}
               autoComplete="email"
               className={`w-full rounded-2xl border ${shellBorder} bg-card px-4 py-3.5 text-[0.9375rem] ${textHeading} ${focusRing}`}
             />
             <p className={`text-sm ${textMuted} mt-2 leading-relaxed`}>
-              Used for their login later. The invite itself is sent on WhatsApp only.
+              {t('settings.family.emailHelp')}
             </p>
           </div>
 
           <div>
-            <label className={`block text-sm font-semibold ${textHeading} mb-2`}>Their WhatsApp number</label>
+            <label className={`block text-sm font-semibold ${textHeading} mb-2`}>{t('settings.family.theirWhatsapp')}</label>
             <PhoneInput
               nationalNumber={invitePhone}
               onNationalNumberChange={setInvitePhone}
@@ -456,7 +469,7 @@ export function FamilyAccessSection({ showToast }) {
               onCountryCodeChange={setPhoneCountryCode}
             />
             <p className={`text-sm ${textMuted} mt-2 leading-relaxed`}>
-              We will send the invite link to this WhatsApp number.
+              {t('settings.family.whatsappHelp')}
             </p>
           </div>
 
@@ -467,12 +480,12 @@ export function FamilyAccessSection({ showToast }) {
             className="w-full min-h-[52px] rounded-full text-[1rem] font-semibold text-white disabled:opacity-50"
             style={{ background: PRIMARY_BTN_GRADIENT }}
           >
-            {busy ? 'Sending invite…' : 'Send family invite'}
+            {busy ? t('settings.family.sendingInvite') : t('settings.family.sendFamilyInvite')}
           </button>
         </div>
       </section>
 
-      <CompactHelpNote title="Why invite family?">
+      <CompactHelpNote title={t('settings.family.whyInviteTitle')}>
         <BenefitList />
       </CompactHelpNote>
     </div>

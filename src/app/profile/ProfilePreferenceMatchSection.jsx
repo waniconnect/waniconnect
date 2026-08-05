@@ -1,29 +1,31 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, Minus, User, X } from 'lucide-react';
 import { OwnProfileFillCue } from './OwnProfileFillCue';
 import { buildLifestyleHobbyMatches } from './compatibility';
 import { sectionDomId } from './profileViewLayout';
 import { PROFILE_SECTION_TITLE_CLASS, PROFILE_SECTION_CARD_CLASS, PROFILE_SHEET_SECTION_CLASS } from './profileTypography';
 import { buildLifestyleFactRows } from './ProfileCandidateDetailsCard';
+import { profileValueLabel } from './profileValueLabel';
 
 function cleanText(value) {
   const text = String(value ?? '').trim();
   return text || null;
 }
 
-function possessivePronoun(gender) {
+function possessivePronoun(gender, t) {
   const g = String(gender || '').trim().toLowerCase();
-  if (g === 'female' || g === 'f') return 'her';
-  if (g === 'male' || g === 'm') return 'his';
-  return 'their';
+  if (g === 'female' || g === 'f') return t('profileView.preferences.pronounHer');
+  if (g === 'male' || g === 'm') return t('profileView.preferences.pronounHis');
+  return t('profileView.preferences.pronounTheir');
 }
 
-function StatusIcon({ status }) {
+function StatusIcon({ status, t }) {
   if (status === 'match') {
     return (
       <span
         className="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#22C55E] text-white"
-        aria-label="Match"
+        aria-label={t('profileView.preferences.matchAria')}
       >
         <Check className="h-4 w-4" strokeWidth={2.75} aria-hidden="true" />
       </span>
@@ -33,7 +35,7 @@ function StatusIcon({ status }) {
     return (
       <span
         className="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center text-[#9CA3AF]"
-        aria-label="Not compared"
+        aria-label={t('profileView.preferences.notComparedAria')}
       >
         <Minus className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
       </span>
@@ -42,7 +44,7 @@ function StatusIcon({ status }) {
   return (
     <span
       className="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border-2 border-[#D1D5DB] dark:border-border"
-      aria-label="Not a match"
+      aria-label={t('profileView.preferences.notMatchAria')}
     >
       <X className="h-3.5 w-3.5 text-[#9CA3AF]" strokeWidth={2.5} aria-hidden="true" />
     </span>
@@ -68,7 +70,7 @@ function AvatarRing({ src, alt, className = '' }) {
 }
 
 /** Shaadi-style: preference label/value left, match status right. */
-function PreferenceRow({ label, value, status, showStatus = true }) {
+function PreferenceRow({ label, value, status, showStatus = true, t }) {
   return (
     <div className="flex items-center justify-between gap-3 py-3.5 border-b border-[#E8DDD4] dark:border-border last:border-0">
       <div className="min-w-0 flex-1">
@@ -81,19 +83,19 @@ function PreferenceRow({ label, value, status, showStatus = true }) {
       </div>
       {showStatus ? (
         <div className="flex-shrink-0 w-10 flex justify-center">
-          <StatusIcon status={status} />
+          <StatusIcon status={status} t={t} />
         </div>
       ) : null}
     </div>
   );
 }
 
-function PreferenceList({ rows, emptyHint, emptyAction = null, showStatus = true }) {
+function PreferenceList({ rows, emptyHint, emptyAction = null, showStatus = true, t }) {
   if (!rows?.length) {
     if (emptyAction) {
       return (
         <div className="py-2">
-          <OwnProfileFillCue hint={emptyHint || 'Not filled yet'} onEdit={emptyAction} />
+          <OwnProfileFillCue hint={emptyHint || t('profileView.preferences.notFilledYet')} onEdit={emptyAction} />
         </div>
       );
     }
@@ -108,6 +110,7 @@ function PreferenceList({ rows, emptyHint, emptyAction = null, showStatus = true
           value={row.value}
           status={row.status}
           showStatus={showStatus && row.status !== 'info'}
+          t={t}
         />
       ))}
     </div>
@@ -138,28 +141,37 @@ function PillTabs({ active, onChange, tabs }) {
   );
 }
 
-function fitSummaryLine(summary, pronoun = 'their') {
+function fitSummaryLine(summary, pronoun, t) {
   if (!summary?.total) return null;
   const { matched, total, fitDirection } = summary;
   if (fitDirection === 'theirs') {
-    return `You meet ${matched}/${total} of ${pronoun} preferences`;
+    return t('profileView.preferences.meetTheirs', { matched, total, pronoun });
   }
   if (fitDirection === 'yours') {
-    return `They meet ${matched}/${total} of your preferences`;
+    return t('profileView.preferences.meetYours', { matched, total });
   }
-  return `${matched}/${total} matched`;
+  return t('profileView.preferences.matchedFraction', { matched, total });
 }
 
 function onlyMatches(rows) {
   return (rows || []).filter((r) => r?.status === 'match');
 }
 
-const PILL_TITLES = {
-  alignment: 'Preferences',
-  expectations: 'Looking for',
-  lifestyle: 'Lifestyle',
-  hobbies: 'Hobbies',
-};
+function localizePreferenceRow(row, t) {
+  if (!row) return row;
+  const valueGroup = row.valueGroup || row.group || null;
+  const localizedValue = valueGroup
+    ? profileValueLabel(t, valueGroup, row.value)
+    : (row.id?.startsWith('ls-')
+      ? profileValueLabel(t, row.id.replace('ls-', ''), row.value)
+      : row.id?.startsWith('hobby')
+        ? profileValueLabel(t, 'hobby', row.value)
+        : profileValueLabel(t, 'expectation', row.value));
+  return {
+    ...row,
+    value: localizedValue || row.value,
+  };
+}
 
 /**
  * Preferences & lifestyle — Profile fit, Looking for, Lifestyle, Hobbies.
@@ -180,6 +192,7 @@ export function ProfilePreferenceMatchSection({
   className = '',
   flush = false,
 }) {
+  const { t } = useTranslation();
   const {
     summary,
     alignmentRows,
@@ -193,24 +206,26 @@ export function ProfilePreferenceMatchSection({
     ? buildLifestyleHobbyMatches(viewerProfile, profile)
     : { lifestyleRows: [], hobbyRows: [] };
 
-  const ownLifestyleRows = showLifestyleInterests ? buildLifestyleFactRows(profile) : [];
+  const ownLifestyleRows = showLifestyleInterests ? buildLifestyleFactRows(profile, t) : [];
   const ownHobbyLabels = showLifestyleInterests && Array.isArray(profile?.hobbies)
     ? profile.hobbies.filter(Boolean)
     : [];
 
-  const lifestyleRows = browsing
+  const lifestyleRows = (browsing
     ? (showLifestyleInterests ? sharedLifestyle.lifestyleRows : [])
-    : ownLifestyleRows;
-  const hobbyRows = browsing
+    : ownLifestyleRows
+  ).map((row) => localizePreferenceRow(row, t));
+  const hobbyRows = (browsing
     ? (showLifestyleInterests ? sharedLifestyle.hobbyRows : [])
     : ownHobbyLabels.map((h, i) => ({
       id: `hobby-own-${i}`,
-      label: 'Hobby',
+      label: t('profileView.preferences.hobbyLabel'),
       value: h,
       status: 'info',
-    }));
+    }))
+  ).map((row) => localizePreferenceRow({ ...row, label: row.label || t('profileView.preferences.hobbyLabel') }, t));
 
-  const prefRows = browsing ? onlyMatches(alignmentRows) : (alignmentRows || []);
+  const prefRows = (browsing ? onlyMatches(alignmentRows) : (alignmentRows || [])).map((r) => localizePreferenceRow(r, t));
   const expRowsRaw = (expectationRows?.length
     ? expectationRows
     : (statedRows || []).filter((r) => r.id !== 'pref-notes')
@@ -220,7 +235,7 @@ export function ProfilePreferenceMatchSection({
     value: r.value ?? r.yours ?? r.label,
     status: r.status || 'info',
   }));
-  const expRows = browsing ? onlyMatches(expRowsRaw) : expRowsRaw;
+  const expRows = (browsing ? onlyMatches(expRowsRaw) : expRowsRaw).map((r) => localizePreferenceRow(r, t));
 
   const showPrefCompare = isOwnProfile || Boolean(summary?.hasViewer);
   const showPillBar = showPrefCompare
@@ -234,25 +249,32 @@ export function ProfilePreferenceMatchSection({
     : (lifestyleRows.length ? 'lifestyle' : (hobbyRows.length ? 'hobbies' : 'alignment'));
   const [activePill, setActivePill] = useState(defaultPill);
 
-  const displayName = cleanText(firstName) || 'They';
-  const pronoun = possessivePronoun(gender);
-  const sectionTitle = 'Preferences & lifestyle';
-  const meetLine = !isOwnProfile ? fitSummaryLine(summary, pronoun) : null;
+  const displayName = cleanText(firstName) || t('profileView.preferences.pronounTheir');
+  const pronoun = possessivePronoun(gender, t);
+  const sectionTitle = t('profileView.preferences.title');
+  const meetLine = !isOwnProfile ? fitSummaryLine(summary, pronoun, t) : null;
 
   const pillTabs = [
     ...(showPrefCompare
       ? [
-          { id: 'alignment', label: 'Preferences' },
-          { id: 'expectations', label: 'Looking for' },
+          { id: 'alignment', label: t('profileView.preferences.preferences') },
+          { id: 'expectations', label: t('profileView.preferences.lookingFor') },
         ]
       : []),
     ...(showLifestyleInterests
       ? [
-          { id: 'lifestyle', label: 'Lifestyle' },
-          { id: 'hobbies', label: 'Hobbies' },
+          { id: 'lifestyle', label: t('profileView.preferences.lifestyle') },
+          { id: 'hobbies', label: t('profileView.preferences.hobbies') },
         ]
       : []),
   ];
+
+  const pillTitles = {
+    alignment: t('profileView.preferences.preferences'),
+    expectations: t('profileView.preferences.lookingFor'),
+    lifestyle: t('profileView.preferences.lifestyle'),
+    hobbies: t('profileView.preferences.hobbies'),
+  };
 
   const safeActivePill = pillTabs.some((t) => t.id === activePill)
     ? activePill
@@ -267,12 +289,13 @@ export function ProfilePreferenceMatchSection({
       showStatus={showMatchColumn}
       emptyHint={
         isOwnProfile
-          ? 'Set what you’re looking for'
+          ? t('profileView.preferences.emptySetLookingFor')
           : browsing
-            ? 'No matching preferences yet.'
-            : 'No partner preference criteria set yet.'
+            ? t('profileView.preferences.emptyNoMatchingPrefs')
+            : t('profileView.preferences.emptyNoPartnerCriteria')
       }
       emptyAction={isOwnProfile ? onEditPartner : null}
+      t={t}
     />
   );
 
@@ -283,12 +306,13 @@ export function ProfilePreferenceMatchSection({
         showStatus={showMatchColumn}
         emptyHint={
           isOwnProfile
-            ? 'Add what you’re looking for'
+            ? t('profileView.preferences.emptyAddLookingFor')
             : browsing
-              ? 'No shared preferences yet.'
-              : 'No stated preferences yet.'
+              ? t('profileView.preferences.emptyNoSharedPrefs')
+              : t('profileView.preferences.emptyNoStatedPrefs')
         }
         emptyAction={isOwnProfile ? onEditPartner : null}
+        t={t}
       />
       {!browsing && expectationCompare?.notesTheirs ? (
         <p className="mt-2 text-xs text-muted-foreground whitespace-pre-wrap">
@@ -304,12 +328,13 @@ export function ProfilePreferenceMatchSection({
       showStatus={showMatchColumn}
       emptyHint={
         isOwnProfile
-          ? 'Add diet and lifestyle habits'
+          ? t('profileView.preferences.emptyAddLifestyle')
           : browsing
-            ? 'No shared lifestyle habits yet.'
-            : 'No lifestyle details shared yet.'
+            ? t('profileView.preferences.emptyNoSharedLifestyle')
+            : t('profileView.preferences.emptyNoLifestyle')
       }
       emptyAction={isOwnProfile ? onEditLifestyle : null}
+      t={t}
     />
   );
 
@@ -319,12 +344,13 @@ export function ProfilePreferenceMatchSection({
       showStatus={showMatchColumn}
       emptyHint={
         isOwnProfile
-          ? 'Add a few hobbies'
+          ? t('profileView.preferences.emptyAddHobbies')
           : browsing
-            ? 'No shared hobbies yet.'
-            : 'No hobbies shared yet.'
+            ? t('profileView.preferences.emptyNoSharedHobbies')
+            : t('profileView.preferences.emptyNoHobbies')
       }
       emptyAction={isOwnProfile ? onEditLifestyle : null}
+      t={t}
     />
   );
 
@@ -353,7 +379,7 @@ export function ProfilePreferenceMatchSection({
           />
           <AvatarRing
             src={rightPhoto}
-            alt={isOwnProfile ? displayName : 'You'}
+            alt={isOwnProfile ? displayName : t('profileView.preferences.youAlt')}
             className="relative z-[2] -ml-3"
           />
         </div>
@@ -368,7 +394,7 @@ export function ProfilePreferenceMatchSection({
         ) : null}
         {!isOwnProfile && !summary?.hasViewer ? (
           <p className="mt-1.5 text-sm font-medium text-[#6B5344] dark:text-muted-foreground">
-            Complete your profile to see how you match.
+            {t('profileView.preferences.completeProfileHint')}
           </p>
         ) : null}
       </div>
@@ -384,11 +410,11 @@ export function ProfilePreferenceMatchSection({
           <div className="rounded-2xl border border-[#E8DDD4] dark:border-border bg-white/70 dark:bg-[#141414] px-4 pt-3 pb-1">
             <div className="flex items-end justify-between gap-3 pb-2 border-b border-[#E8DDD4] dark:border-border">
               <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#9CA3AF]">
-                {PILL_TITLES[safeActivePill] || 'Lifestyle'}
+                {pillTitles[safeActivePill] || t('profileView.preferences.lifestyle')}
               </p>
               {showMatchColumn ? (
                 <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#9CA3AF] text-center w-10">
-                  Match
+                  {t('profileView.preferences.match')}
                 </p>
               ) : null}
             </div>
@@ -401,19 +427,23 @@ export function ProfilePreferenceMatchSection({
 }
 
 export function ProfilePreferenceMatchTeaser({ summary, onJump }) {
-  const headline = fitSummaryLine(summary);
+  const { t } = useTranslation();
+  const headline = fitSummaryLine(summary, t('profileView.preferences.pronounTheir'), t);
   const exp = summary?.expectationTotal > 0
-    ? `${summary.expectationMatched || 0}/${summary.expectationTotal} looking for`
+    ? t('profileView.preferences.lookingForFraction', {
+      matched: summary.expectationMatched || 0,
+      total: summary.expectationTotal,
+    })
     : null;
 
   if (!summary?.hasViewer || (!headline && !exp)) {
     return (
       <article className="rounded-2xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted p-4">
-        <p className={`${PROFILE_SECTION_TITLE_CLASS} mb-3`}>Preferences</p>
-        <p className="text-sm font-medium text-muted-foreground">Set preferences to see fit.</p>
+        <p className={`${PROFILE_SECTION_TITLE_CLASS} mb-3`}>{t('profileView.preferences.teaserTitle')}</p>
+        <p className="text-sm font-medium text-muted-foreground">{t('profileView.preferences.teaserSetPrefs')}</p>
         {onJump ? (
           <button type="button" onClick={onJump} className="mt-2 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3]">
-            View preferences
+            {t('profileView.preferences.teaserViewPrefs')}
           </button>
         ) : null}
       </article>
@@ -422,7 +452,7 @@ export function ProfilePreferenceMatchTeaser({ summary, onJump }) {
 
   return (
     <article className="rounded-2xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted p-4">
-      <p className={`${PROFILE_SECTION_TITLE_CLASS} mb-3`}>Preferences</p>
+      <p className={`${PROFILE_SECTION_TITLE_CLASS} mb-3`}>{t('profileView.preferences.teaserTitle')}</p>
       <p className="text-lg font-semibold text-foreground leading-snug">
         {headline || exp}
       </p>
@@ -431,7 +461,7 @@ export function ProfilePreferenceMatchTeaser({ summary, onJump }) {
       ) : null}
       {onJump ? (
         <button type="button" onClick={onJump} className="mt-2 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3]">
-          See preference details
+          {t('profileView.preferences.teaserSeeDetails')}
         </button>
       ) : null}
     </article>

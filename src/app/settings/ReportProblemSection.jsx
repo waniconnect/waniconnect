@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Camera,
   CheckCircle2,
@@ -42,6 +43,7 @@ function HelpText({ children }) {
  * In-app bug report form — Settings → Help & Support → Report a problem.
  */
 export function ReportProblemSection({ onSubmitted }) {
+  const { t } = useTranslation();
   const fileInputRef = useRef(null);
   const [category, setCategory] = useState('');
   const [pageArea, setPageArea] = useState('');
@@ -62,7 +64,7 @@ export function ReportProblemSection({ onSubmitted }) {
 
     const remaining = MAX_PHOTOS - photos.length;
     if (remaining <= 0) {
-      setError(`You can attach up to ${MAX_PHOTOS} photos.`);
+      setError(t('settings.report.maxPhotos', { count: MAX_PHOTOS }));
       return;
     }
 
@@ -74,10 +76,10 @@ export function ReportProblemSection({ onSubmitted }) {
       const uploaded = [];
       for (const file of nextFiles) {
         if (!['image/jpeg', 'image/jpg', 'image/png'].includes(file.type)) {
-          throw new Error('Please use JPG or PNG photos only.');
+          throw new Error(t('settings.report.jpgPngOnly'));
         }
         if (file.size > MAX_MB * 1024 * 1024) {
-          throw new Error(`Each photo must be under ${MAX_MB} MB.`);
+          throw new Error(t('settings.report.maxMb', { mb: MAX_MB }));
         }
 
         const { uploadUrl, storageKey, publicUrl } = await presignBugReportPhoto(
@@ -90,7 +92,7 @@ export function ReportProblemSection({ onSubmitted }) {
           body: file,
         });
         if (!putRes.ok) {
-          throw new Error('Could not upload photo. Please try again.');
+          throw new Error(t('settings.report.uploadFailed'));
         }
 
         uploaded.push({
@@ -103,7 +105,7 @@ export function ReportProblemSection({ onSubmitted }) {
       }
       setPhotos((prev) => [...prev, ...uploaded]);
     } catch (err) {
-      setError(err?.response?.data?.message || err?.message || 'Photo upload failed.');
+      setError(err?.response?.data?.message || err?.message || t('settings.report.photoUploadFailed'));
     } finally {
       setUploading(false);
     }
@@ -127,15 +129,15 @@ export function ReportProblemSection({ onSubmitted }) {
     setError('');
 
     if (!category) {
-      setError('Please choose what kind of problem you are reporting.');
+      setError(t('settings.report.errCategory'));
       return;
     }
     if (!pageArea) {
-      setError('Please tell us which page or area had the problem.');
+      setError(t('settings.report.errPageArea'));
       return;
     }
     if (description.trim().length < 10) {
-      setError('Please write a short description (at least a sentence or two).');
+      setError(t('settings.report.errDescription'));
       return;
     }
 
@@ -160,7 +162,7 @@ export function ReportProblemSection({ onSubmitted }) {
       setDone(true);
       onSubmitted?.();
     } catch (err) {
-      setError(err?.response?.data?.message || 'Could not send your report. Please try again.');
+      setError(err?.response?.data?.message || t('settings.report.submitFailed'));
     } finally {
       setSubmitting(false);
     }
@@ -172,9 +174,9 @@ export function ReportProblemSection({ onSubmitted }) {
         <div className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full ${brandTint}`}>
           <CheckCircle2 className={`h-7 w-7 ${textBrand}`} strokeWidth={2} />
         </div>
-        <h2 className={`text-xl font-bold ${textHeading}`}>Thank you</h2>
+        <h2 className={`text-xl font-bold ${textHeading}`}>{t('settings.report.thankYou')}</h2>
         <p className={`mt-2 text-base ${textBody} leading-relaxed max-w-md mx-auto`}>
-          We received your report. Our team will review it and work on a fix. You can keep using the app as usual.
+          {t('settings.report.successBody')}
         </p>
       </div>
     );
@@ -188,16 +190,16 @@ export function ReportProblemSection({ onSubmitted }) {
             <Camera className={`w-5 h-5 ${textBrand}`} />
           </div>
           <div>
-            <h2 className={`text-lg font-bold ${textHeading}`}>Tell us what went wrong</h2>
+            <h2 className={`text-lg font-bold ${textHeading}`}>{t('settings.report.title')}</h2>
             <p className={`text-sm sm:text-base ${textMuted} mt-1 leading-snug`}>
-              A short note is enough. Screenshots help us find the issue faster.
+              {t('settings.report.subtitle')}
             </p>
           </div>
         </div>
 
         <div className="space-y-4">
           <div>
-            <FieldLabel htmlFor="bug-category">What kind of problem?</FieldLabel>
+            <FieldLabel htmlFor="bug-category">{t('settings.report.categoryLabel')}</FieldLabel>
             <select
               id="bug-category"
               value={category}
@@ -205,15 +207,17 @@ export function ReportProblemSection({ onSubmitted }) {
               className={selectClass}
               required
             >
-              <option value="">Choose one…</option>
+              <option value="">{t('settings.report.categoryPlaceholder')}</option>
               {BUG_REPORT_CATEGORIES.map((opt) => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                <option key={opt.value} value={opt.value}>
+                  {t(`settings.report.categories.${opt.value}`)}
+                </option>
               ))}
             </select>
           </div>
 
           <div>
-            <FieldLabel htmlFor="bug-page">Where did it happen?</FieldLabel>
+            <FieldLabel htmlFor="bug-page">{t('settings.report.pageLabel')}</FieldLabel>
             <select
               id="bug-page"
               value={pageArea}
@@ -221,29 +225,31 @@ export function ReportProblemSection({ onSubmitted }) {
               className={selectClass}
               required
             >
-              <option value="">Choose a page or area…</option>
+              <option value="">{t('settings.report.pagePlaceholder')}</option>
               {BUG_REPORT_PAGE_AREAS.map((opt) => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                <option key={opt.value} value={opt.value}>
+                  {t(`settings.report.areas.${opt.value}`)}
+                </option>
               ))}
             </select>
           </div>
 
           <div>
-            <FieldLabel htmlFor="bug-description">Describe the problem</FieldLabel>
+            <FieldLabel htmlFor="bug-description">{t('settings.report.descriptionLabel')}</FieldLabel>
             <textarea
               id="bug-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className={textareaClass}
-              placeholder="What were you trying to do? What happened instead?"
+              placeholder={t('settings.report.descriptionPlaceholder')}
               maxLength={2000}
               required
             />
-            <HelpText>{description.trim().length}/2000 characters</HelpText>
+            <HelpText>{t('settings.report.charCount', { count: description.trim().length })}</HelpText>
           </div>
 
           <div>
-            <FieldLabel>Photos (optional)</FieldLabel>
+            <FieldLabel>{t('settings.report.photosLabel')}</FieldLabel>
             <div className="flex flex-wrap gap-3">
               {photos.map((photo, index) => (
                 <div
@@ -252,14 +258,14 @@ export function ReportProblemSection({ onSubmitted }) {
                 >
                   <img
                     src={photo.previewUrl || photo.url}
-                    alt={`Screenshot ${index + 1}`}
+                    alt={t('settings.report.screenshotAlt', { index: index + 1 })}
                     className="w-full h-full object-cover"
                   />
                   <button
                     type="button"
                     onClick={() => void removePhoto(index)}
                     className="absolute top-1 right-1 w-7 h-7 rounded-full bg-black/60 text-white flex items-center justify-center"
-                    aria-label="Remove photo"
+                    aria-label={t('settings.report.removePhotoAria')}
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -278,7 +284,7 @@ export function ReportProblemSection({ onSubmitted }) {
                   ) : (
                     <>
                       <ImagePlus className={`w-5 h-5 ${textBrand}`} />
-                      <span className="text-xs font-medium">Add</span>
+                      <span className="text-xs font-medium">{t('settings.report.addPhoto')}</span>
                     </>
                   )}
                 </button>
@@ -292,7 +298,7 @@ export function ReportProblemSection({ onSubmitted }) {
               className="hidden"
               onChange={(e) => void handlePickPhotos(e)}
             />
-            <HelpText>Up to {MAX_PHOTOS} JPG or PNG photos, {MAX_MB} MB each.</HelpText>
+            <HelpText>{t('settings.report.photosHelp', { count: MAX_PHOTOS, mb: MAX_MB })}</HelpText>
           </div>
         </div>
       </div>
@@ -307,11 +313,11 @@ export function ReportProblemSection({ onSubmitted }) {
         className="w-full min-h-[52px] rounded-2xl text-base font-semibold text-white disabled:opacity-60"
         style={{ background: PRIMARY_BTN_GRADIENT }}
       >
-        {submitting ? 'Sending…' : 'Send report'}
+        {submitting ? t('settings.report.sending') : t('settings.report.sendReport')}
       </button>
 
       <p className={`text-sm ${textMuted} text-center px-2 leading-relaxed`}>
-        Your account details are included automatically so we can follow up if needed.
+        {t('settings.report.autoInclude')}
       </p>
     </form>
   );

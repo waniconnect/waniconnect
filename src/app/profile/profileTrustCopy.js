@@ -21,11 +21,35 @@ export const TRUST_FAMILY_CONTACT_PLAIN =
 export const TRUST_PRESENCE_PLAIN =
   'Activity status appears only when this person allows it in Settings. “Active now” means they were recently online — not a video call.';
 
+export function trustInsightsIntro(t) {
+  return t ? t('profileView.trust.insightsIntro') : TRUST_INSIGHTS_INTRO;
+}
+
+export function trustKundaliMilanPlain(t) {
+  return t ? t('profileView.trust.kundaliMilanPlain') : TRUST_KUNDALI_MILAN_PLAIN;
+}
+
+export function trustKundaliDetailsPlain(t) {
+  return t ? t('profileView.trust.kundaliDetailsPlain') : TRUST_KUNDALI_DETAILS_PLAIN;
+}
+
+export function trustIncomePlain(t) {
+  return t ? t('profileView.trust.incomePlain') : TRUST_INCOME_PLAIN;
+}
+
+export function trustFamilyContactPlain(t) {
+  return t ? t('profileView.trust.familyContactPlain') : TRUST_FAMILY_CONTACT_PLAIN;
+}
+
+export function trustPresencePlain(t) {
+  return t ? t('profileView.trust.presencePlain') : TRUST_PRESENCE_PLAIN;
+}
+
 export function formatIncomeTrustLabel(rawFormatted) {
   if (!rawFormatted) return null;
   return rawFormatted;
 }
 
-export function incomeRowCaption() {
-  return 'Self-reported annual income';
+export function incomeRowCaption(t) {
+  return t ? t('profileView.trust.incomeCaption') : 'Self-reported annual income';
 }

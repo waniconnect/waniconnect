@@ -3,6 +3,7 @@
  * Compact embedded: Income · Height · Kundali only.
  */
 
+import { useTranslation } from 'react-i18next';
 import { PROFILE_SECTION_TITLE_CLASS } from './profileTypography';
 
 function KundaliCell({
@@ -11,17 +12,19 @@ function KundaliCell({
   cellClass,
   valueClass,
   labelClass,
+  label,
+  ariaLabel,
 }) {
   return (
-    <button type="button" onClick={onClick} className={cellClass} aria-label="Open kundali milan">
+    <button type="button" onClick={onClick} className={cellClass} aria-label={ariaLabel}>
       <p className={valueClass}>{value}</p>
-      <p className={labelClass}>Kundali</p>
+      <p className={labelClass}>{label}</p>
     </button>
   );
 }
 
 export function ProfileGlanceStrip({
-  title = 'At a glance',
+  title,
   ageLabel,
   incomeLabel = null,
   height,
@@ -37,9 +40,11 @@ export function ProfileGlanceStrip({
   embedded = false,
   metaFacts = [],
 }) {
+  const { t } = useTranslation();
+  const resolvedTitle = title ?? t('profileView.atAGlance');
   const showIncome = Boolean(incomeLabel);
   const primaryValue = showIncome ? incomeLabel : ageLabel;
-  const primaryLabel = showIncome ? 'Income' : 'Age';
+  const primaryLabel = showIncome ? t('profileView.glance.income') : t('profileView.glance.age');
   const onJumpPrimary = showIncome ? onJumpIncome : onJumpAge;
   const cellClass = compact && !embedded
     ? 'min-w-[4.75rem] flex-shrink-0 py-2 px-2.5 rounded-2xl bg-[#FDF8F3] dark:bg-card border border-[#E8DDD4] dark:border-border text-center hover:bg-[#F7EFE6] dark:hover:bg-muted transition-colors'
@@ -61,7 +66,7 @@ export function ProfileGlanceStrip({
       </button>
       <button type="button" onClick={onJumpHeight || onJumpLifestyle} className={cellClass}>
         <p className={valueClass}>{height}</p>
-        <p className={labelClass}>Height</p>
+        <p className={labelClass}>{t('profileView.glance.height')}</p>
       </button>
       <KundaliCell
         value={astroValue}
@@ -69,6 +74,8 @@ export function ProfileGlanceStrip({
         cellClass={cellClass}
         valueClass={valueClass}
         labelClass={labelClass}
+        label={t('profileView.glance.kundali')}
+        ariaLabel={t('profileView.glance.openKundaliMilan')}
       />
     </>
   );
@@ -76,7 +83,7 @@ export function ProfileGlanceStrip({
   if (compact && embedded) {
     return (
       <div data-profile-story-shell="glance" className="pt-1">
-        <p className="sr-only">{title}</p>
+        <p className="sr-only">{resolvedTitle}</p>
         <div className="grid grid-cols-3 divide-x divide-[#E8DDD4] dark:divide-border text-center border-t border-[#E8DDD4] dark:border-border pt-4">
           {primaryRow}
         </div>
@@ -97,7 +104,7 @@ export function ProfileGlanceStrip({
       }
     >
       <p className={`${PROFILE_SECTION_TITLE_CLASS} mb-3`}>
-        {title}
+        {resolvedTitle}
       </p>
 
       {compact ? (

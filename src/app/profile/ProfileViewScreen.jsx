@@ -75,7 +75,6 @@ import {
   TRUST_PRESENCE_PLAIN,
 } from './profileTrustCopy';
 import {
-  PROFILE_SECTION_META,
   buildDefaultOpenSections,
   buildCompactPwaOpenSections,
   displayOrPending,
@@ -83,7 +82,9 @@ import {
   sectionDomId,
   isSheetSection,
   isCompatibilityHubSection,
+  getProfileSectionMeta,
 } from './profileViewLayout';
+import { profileValueLabel, profileValueLabels } from './profileValueLabel';
 
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 import { useIsCompact } from '../components/ui/use-mobile';
@@ -128,8 +129,11 @@ function VerificationBadgeButton({
   onClick,
   children = null,
 }) {
+  const { t } = useTranslation();
   const hasCustomChildren = children != null;
-  const copy = hasCustomChildren ? children : (verified ? 'Verified' : 'Verification pending');
+  const copy = hasCustomChildren
+    ? children
+    : (verified ? t('profileView.verified') : t('profileView.verificationPending'));
   const iconClass = hasCustomChildren
     ? 'w-5.5 h-5.5'
     : compact
@@ -147,7 +151,7 @@ function VerificationBadgeButton({
       className={`inline-flex items-center gap-1.5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] ${toneClass} ${compact
         ? (hasCustomChildren ? 'h-auto w-auto justify-center rounded-none bg-transparent text-[#22C55E] dark:text-[#86EFAC] p-0 gap-0 shadow-none' : 'px-2.5 py-1 text-xs font-semibold')
         : 'px-2.5 py-1 text-sm font-medium'}`}
-      aria-label="Show verification details"
+      aria-label={t('profileView.showVerificationDetails')}
     >
       {verified ? (
         <BadgeCheck className={`${iconClass} flex-shrink-0`} />
@@ -159,9 +163,10 @@ function VerificationBadgeButton({
   );
 }
 
-function buildLookingForItems(profile, expectations = []) {
+function buildLookingForItems(profile, expectations = [], t) {
   const seen = new Set();
   const items = [];
+  const otherLabel = t ? t('profileView.values.other') : 'Other';
 
   for (const raw of expectations) {
     const value = String(raw || '').trim();
@@ -172,7 +177,7 @@ function buildLookingForItems(profile, expectations = []) {
 
   const notes = cleanText(profile?.expectationsOther);
   if (notes && !seen.has(notes)) {
-    items.push({ label: 'Other', value: notes });
+    items.push({ label: otherLabel, value: notes });
   }
 
   return items;
@@ -342,6 +347,21 @@ function computeProfileCompletion(profile) {
 
 export function ProfileViewScreen() {
   const { t } = useTranslation();
+  const sectionMeta = useMemo(() => getProfileSectionMeta(t), [t]);
+  const emptyValueLabel = t('profileView.emptyValue');
+  const reportReasonOptions = useMemo(
+    () => [
+      'Fake Profile',
+      'Inappropriate Content',
+      'Harassment',
+      'Scam / Fraud',
+      'Other',
+    ].map((reason) => ({
+      key: reason,
+      label: profileValueLabel(t, 'reportReason', reason),
+    })),
+    [t],
+  );
   const reducedMotion = usePrefersReducedMotion();
   const isCompact = useIsCompact();
   const navigate = useNavigate();
@@ -732,7 +752,7 @@ export function ProfileViewScreen() {
               const isBlocked = Boolean(blockStatus.blocked);
               setBlocked(isBlocked);
               if (isBlocked) {
-                toast('This profile is blocked. Unblock to enable actions.', {
+                toast(t('profileView.blockedBanner'), {
                   position: 'top-center',
                 });
               }
@@ -756,7 +776,7 @@ export function ProfileViewScreen() {
           }
         } catch (kundaliErr) {
           if (!cancelled) {
-            setKundaliError(kundaliErr?.response?.data?.message || 'Kundali Milan could not be calculated.');
+            setKundaliError(kundaliErr?.response?.data?.message || t('profileView.kundaliLoadFailed'));
           }
         } finally {
           if (!cancelled) {
@@ -771,7 +791,7 @@ export function ProfileViewScreen() {
           setProfile(null);
           return;
         }
-        setError(err?.response?.data?.message || 'Failed to load profile.');
+        setError(err?.response?.data?.message || t('profileView.loadFailed'));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -780,7 +800,7 @@ export function ProfileViewScreen() {
     return () => {
       cancelled = true;
     };
-  }, [ctxProfileId, selectedProfileId]);
+  }, [ctxProfileId, selectedProfileId, t]);
 
   useEffect(() => {
     let cancelled = false;
@@ -896,7 +916,7 @@ export function ProfileViewScreen() {
 
     const siblings = (profile.siblings || []).map((s) => ({
       ...s,
-      typeLabel: s.type === 'SISTER' ? 'Sister' : 'Brother',
+      typeLabel: profileValueLabel(t, 'siblingType', s.type === 'SISTER' ? 'SISTER' : 'BROTHER'),
     }));
 
     const rels = (profile.relatives || []).reduce((acc, r) => {
@@ -971,7 +991,7 @@ export function ProfileViewScreen() {
       || profile.candidateUser?.referredByManager?.groupName
       || profile.createdByUser?.referredByManager?.groupName
       || null;
-    const profileManagement = deriveProfileManagement(profile);
+    const profileManagement = deriveProfileManagement(profile, t);
 
     return {
       photos,
@@ -1014,7 +1034,7 @@ export function ProfileViewScreen() {
       verificationBadgeLabel: verification.badgeLabel,
       verificationMeaning: verification.meaning,
     };
-  }, [profile]);
+  }, [profile, t]);
 
   const preferenceMatchData = useMemo(
     () => buildPreferenceMatchRows(myProfile, profile),
@@ -1099,16 +1119,12 @@ export function ProfileViewScreen() {
       if (nextActive) {
         setInterestPulseKey((k) => k + 1);
         toast.success(
-          t('profileView.interestRequestSent', {
-            defaultValue: 'Interest request sent. They will get a notification.',
-          }),
+          t('profileView.interestRequestSent'),
           { position: 'top-center', duration: 4000 },
         );
       } else {
         toast.success(
-          t('profileView.interestRequestRemoved', {
-            defaultValue: 'Interest request removed.',
-          }),
+          t('profileView.interestRequestRemoved'),
           { position: 'top-center', duration: 3500 },
         );
       }
@@ -1206,9 +1222,7 @@ export function ProfileViewScreen() {
       applyInteractionStatus(interactionSetters, result);
       setInterestPulseKey((k) => k + 1);
       toast.success(
-        t('profileView.interestRequestAccepted', {
-          defaultValue: 'Interest accepted. You can message each other now.',
-        }),
+        t('profileView.interestRequestAccepted'),
         { position: 'top-center', duration: 4000 },
       );
     } catch (err) {
@@ -1335,21 +1349,21 @@ export function ProfileViewScreen() {
   }
 
   async function handleNativeDeviceShare() {
-    const shareTitle = `${derived?.fullName || 'Profile'} on Wani Connect`;
+    const shareTitle = t('profileView.shareNativeTitle', { name: derived?.fullName || t('profileView.profileTitleSuffix') });
     const shareUrl = activeShareUrl || normalShareUrl || window.location.href;
     if (!shareUrl || typeof navigator === 'undefined' || typeof navigator.share !== 'function') {
-      toast.error('Device share is not available on this browser.', { position: 'top-center' });
+      toast.error(t('profileView.deviceShareUnavailable'), { position: 'top-center' });
       return;
     }
     try {
       await navigator.share({
         title: shareTitle,
-        text: `Check out ${derived?.fullName || 'this profile'} on Wani Connect`,
+        text: t('profileView.shareNativeText', { name: derived?.fullName || t('profileView.profileTitleSuffix') }),
         url: shareUrl,
       });
     } catch (err) {
       if (err?.name !== 'AbortError') {
-        toast.error('Could not open device share.', { position: 'top-center' });
+        toast.error(t('profileView.deviceShareFailed'), { position: 'top-center' });
       }
     }
   }
@@ -1375,7 +1389,7 @@ export function ProfileViewScreen() {
       console.error('Failed to create share link:', err?.response?.data?.message || err.message);
       setShareError(
         err?.response?.data?.message
-        || 'Unable to generate expiring share link right now. Please try again.',
+        || t('profileView.shareLinkFailed'),
       );
     } finally {
       setShareLoading(false);
@@ -1388,7 +1402,7 @@ export function ProfileViewScreen() {
       await navigator.clipboard.writeText(activeShareUrl);
       setCopied(true);
     } catch (_) {
-      setShareError('Could not copy the link. Please copy it manually.');
+      setShareError(t('profileView.copyLinkFailed'));
     }
   }
 
@@ -1401,10 +1415,10 @@ export function ProfileViewScreen() {
       setReportOpen(false);
       setSelectedReason('');
       setCustomReason('');
-      toast.success('Report submitted. Admin team will review this profile.', { position: 'top-center' });
+      toast.success(t('profileView.reportSubmitted'), { position: 'top-center' });
     } catch (err) {
       console.error('Failed to report:', err?.response?.data?.message || err.message);
-      toast.error(err?.response?.data?.message || 'Unable to submit report right now.', { position: 'top-center' });
+      toast.error(err?.response?.data?.message || t('profileView.reportFailed'), { position: 'top-center' });
     } finally {
       setReportLoading(false);
     }
@@ -1424,12 +1438,12 @@ export function ProfileViewScreen() {
       const isNowBlocked = Boolean(result?.blocked);
       setBlocked(isNowBlocked);
       setBlockConfirmOpen(false);
-      toast.success(isNowBlocked ? 'Profile blocked successfully.' : 'Profile unblocked successfully.', {
+      toast.success(isNowBlocked ? t('profileView.blockedSuccess') : t('profileView.unblockedSuccess'), {
         position: 'top-center',
       });
     } catch (err) {
       console.error('Failed to block:', err?.response?.data?.message || err.message);
-      toast.error(err?.response?.data?.message || 'Unable to update block status right now.', {
+      toast.error(err?.response?.data?.message || t('profileView.blockUpdateFailed'), {
         position: 'top-center',
       });
     } finally {
@@ -1463,7 +1477,7 @@ export function ProfileViewScreen() {
             onClick={() => navigateBack(navigate, { returnTo: returnToPath, fallback: '/search' })}
             className="mt-4 min-h-[44px] w-full rounded-xl border border-[#E8DDD4] dark:border-border text-[#6B1428] dark:text-[#E8D5A3] font-semibold text-sm"
           >
-            Go back
+            {t('profileView.goBack')}
           </button>
         </div>
       </div>
@@ -1505,10 +1519,10 @@ export function ProfileViewScreen() {
   const quickFacts = [
     { icon: GraduationCap, text: derived.educationPrimary },
     { icon: Briefcase, text: derived.occupationPrimary || cleanText(profile.designation) },
-    { icon: User, text: cleanText(profile.maritalStatus) },
+    { icon: User, text: profileValueLabel(t, 'maritalStatus', cleanText(profile.maritalStatus)) },
   ].filter((x) => x.text);
 
-  const lookingForItems = buildLookingForItems(profile, profile.expectations || []);
+  const lookingForItems = buildLookingForItems(profile, profile.expectations || [], t);
   const viewerIsCreator = user?.role === 'CREATOR';
   const showLifestyleInterests = !viewerIsCreator;
   const profileIsFamilyManaged = Boolean(derived?.profileManagement && !derived.profileManagement.isSelf);
@@ -1592,7 +1606,7 @@ export function ProfileViewScreen() {
       });
       setInterestSent(true);
       setFirstMessageOpen(false);
-      toast.success('Message and interest sent.', { position: 'top-center' });
+      toast.success(t('profileView.messageAndInterestSent'), { position: 'top-center' });
       if (result?.conversationId) {
         navigate(`/chat/${result.conversationId}`);
         return;
@@ -1619,7 +1633,7 @@ export function ProfileViewScreen() {
       <div className='flex-1 flex flex-col min-w-0 overflow-hidden'>
         {isCompact ? (
           <ProfilePwaStickyHeader
-            fullName={isOwnProfile ? 'Preview' : derived.fullName}
+            fullName={isOwnProfile ? t('profileView.preview') : derived.fullName}
             subtitle={null}
             showAvatar={false}
             largeTitle={isOwnProfile}
@@ -1659,7 +1673,7 @@ export function ProfileViewScreen() {
                 className="block text-base sm:text-lg font-semibold"
                 minFontPx={12}
               >
-                {`${derived.fullName} Profile`}
+                {`${derived.fullName} ${t('profileView.profileTitleSuffix')}`}
               </SingleLineFitText>
             </h1>
           </div>
@@ -1681,7 +1695,7 @@ export function ProfileViewScreen() {
                   type='button'
                   onClick={() => navigateDrillIn(navigate, '/settings', { fromPath: location.pathname })}
                   className='min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full text-[#4B5563] dark:text-muted-foreground hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]'
-                  aria-label='Settings'
+                  aria-label={t('profileView.settings')}
                 >
                   <Settings className='w-5 h-5' />
                 </button>
@@ -1725,14 +1739,14 @@ export function ProfileViewScreen() {
                         className='w-full flex items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors'
                       >
                         <User className='w-4 h-4 text-muted-foreground' />
-                        View Profile
+                        {t('profileView.viewProfile')}
                       </button>
                       <button
                         onClick={() => { setProfileMenuOpen(false); navigateDrillIn(navigate, '/settings', { fromPath: location.pathname }); }}
                         className='w-full flex items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors'
                       >
                         <Settings className='w-4 h-4 text-muted-foreground' />
-                        Settings
+                        {t('profileView.settings')}
                       </button>
                     </div>
                     <div className='border-t border-[#E8DDD4] dark:border-border py-1'>
@@ -1741,7 +1755,7 @@ export function ProfileViewScreen() {
                         className='w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#EF4444] hover:bg-[#FEF2F2] transition-colors'
                       >
                         <LogOut className='w-4 h-4' />
-                        Log Out
+                        {t('profileView.logOut')}
                       </button>
                     </div>
                   </motion.div>
@@ -1769,11 +1783,11 @@ export function ProfileViewScreen() {
           <div>
           {showFamilyManagerBanner && (
             <div className='mb-4'>
-              <ProfileTrustCallout variant='privacy' title={viewerIsCreator ? 'Viewing as family manager' : 'Family-managed profile'}>
+              <ProfileTrustCallout variant='privacy' title={viewerIsCreator ? t('profileView.familyManagerTitle') : t('profileView.familyManagedTitle')}>
                 {viewerIsCreator
-                  ? 'You’re browsing on behalf of your candidate. Chat may be limited for creator accounts — review details carefully with your family.'
+                  ? t('profileView.familyManagerHint')
                   : (derived.profileManagement?.title
-                    || 'This profile is managed by family. All fields below are part of the complete biodata.')}
+                    || t('profileView.familyManagedHint'))}
               </ProfileTrustCallout>
             </div>
           )}
@@ -1823,7 +1837,7 @@ export function ProfileViewScreen() {
                   : null}
                 goBackLabel={t('profileView.goBack')}
                 editLabel={t('profileView.editProfile')}
-                settingsLabel='Settings'
+                settingsLabel={t('profileView.settings')}
               />
               {isCompact ? (
                 <div ref={heroSentinelRef} className="absolute bottom-8 left-0 right-0 h-px pointer-events-none" aria-hidden="true" />
@@ -1857,7 +1871,7 @@ export function ProfileViewScreen() {
                     trustMetaTitle={[
                       derived?.profileManagement?.title,
                       derived?.managedByCommunity
-                        ? `Profile referred via ${derived.managedByCommunity}`
+                        ? t('profileView.verification.referredVia', { community: derived.managedByCommunity })
                         : null,
                     ].filter(Boolean).join(' · ')}
                     onVerificationClick={() => setVerificationSheetOpen(true)}
@@ -1866,10 +1880,10 @@ export function ProfileViewScreen() {
                     compact
                     embedded
                     title={t('profileView.atAGlance')}
-                    ageLabel={displayOrPending(derived.age ? `${derived.age} yrs` : null)}
-                    incomeLabel={displayOrPending(derived.incomePrimary)}
+                    ageLabel={displayOrPending(derived.age ? `${derived.age} ${t('profileView.yearsShort')}` : null, emptyValueLabel)}
+                    incomeLabel={displayOrPending(derived.incomePrimary, emptyValueLabel)}
                     onJumpIncome={() => jumpToSection('career')}
-                    height={displayOrPending(cleanText(profile.height))}
+                    height={displayOrPending(cleanText(profile.height), emptyValueLabel)}
                     astroValue={
                       kundaliLoading
                         ? '…'
@@ -1890,8 +1904,8 @@ export function ProfileViewScreen() {
                   compact={false}
                   embedded={false}
                   title={t('profileView.atAGlance')}
-                  ageLabel={displayOrPending(derived.age ? `${derived.age} yrs` : null)}
-                  height={displayOrPending(cleanText(profile.height))}
+                  ageLabel={displayOrPending(derived.age ? `${derived.age} ${t('profileView.yearsShort')}` : null, emptyValueLabel)}
+                  height={displayOrPending(cleanText(profile.height), emptyValueLabel)}
                   astroValue={
                     kundaliLoading
                       ? '…'
@@ -1911,11 +1925,11 @@ export function ProfileViewScreen() {
               {isCompact && (showFamilyManagerBanner || isOwnProfile) ? (
                 <div>
                   {showFamilyManagerBanner ? (
-                    <ProfileTrustCallout flush variant='privacy' title={viewerIsCreator ? 'Viewing as family manager' : 'Family-managed profile'}>
+                    <ProfileTrustCallout flush variant='privacy' title={viewerIsCreator ? t('profileView.familyManagerTitle') : t('profileView.familyManagedTitle')}>
                       {viewerIsCreator
-                        ? 'You’re browsing on behalf of your candidate. Chat may be limited for creator accounts — review details carefully with your family.'
+                        ? t('profileView.familyManagerHint')
                         : (derived.profileManagement?.title
-                          || 'This profile is managed by family. All fields below are part of the complete biodata.')}
+                          || t('profileView.familyManagedHint'))}
                     </ProfileTrustCallout>
                   ) : null}
                   {isOwnProfile ? (
@@ -2019,7 +2033,7 @@ export function ProfileViewScreen() {
                   <div className='flex items-center justify-center gap-2 rounded-xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted px-3 py-2.5'>
                     <span className='inline-flex items-center gap-1.5 text-sm font-medium text-[#374151] dark:text-muted-foreground'>
                       <Eye className='w-4 h-4' />
-                      Hidden
+                      {t('profileView.hiddenLabel')}
                     </span>
                   </div>
                 ) : interestArm ? (
@@ -2085,14 +2099,14 @@ export function ProfileViewScreen() {
                       disabled={interactionLoading || isOwnProfile || blocked}
                       className='w-full min-h-[48px] py-3 rounded-xl font-semibold text-base text-white bg-[#22C55E] hover:bg-[#16A34A] transition-colors disabled:opacity-60 disabled:cursor-not-allowed'
                     >
-                      {interactionLoading ? 'Updating...' : 'Accept Interest'}
+                      {interactionLoading ? t('profileView.updating') : t('profileView.acceptInterest')}
                     </button>
                     <button
                       onClick={handleDenyInterest}
                       disabled={interactionLoading || isOwnProfile || blocked}
                       className='w-full min-h-[48px] py-3 rounded-xl font-semibold text-base text-muted-foreground bg-[#FDF8F3] dark:bg-elevated hover:bg-[#E8DDD4] dark:hover:bg-elevated transition-colors disabled:opacity-60 disabled:cursor-not-allowed'
                     >
-                      {interactionLoading ? 'Updating...' : 'Deny'}
+                      {interactionLoading ? t('profileView.updating') : t('profileView.deny')}
                     </button>
                   </div>
                   </div>
@@ -2103,7 +2117,7 @@ export function ProfileViewScreen() {
                       className='w-full py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] disabled:opacity-90 disabled:cursor-default'
                     >
                       <X className='w-4 h-4' />
-                      They denied
+                      {t('profileView.theyDenied')}
                     </button>
                     <button
                       onClick={() => armInterestConfirm(true)}
@@ -2112,7 +2126,7 @@ export function ProfileViewScreen() {
                       style={{ background: PRIMARY_BTN_GRADIENT }}
                     >
                       <Handshake className='w-4 h-4' />
-                      {interactionLoading ? 'Updating...' : 'Send Interest Again'}
+                      {interactionLoading ? t('profileView.updating') : t('profileView.sendInterestAgain')}
                     </button>
                   </div>
                 ) : denied && !interestSent ? (
@@ -2122,7 +2136,7 @@ export function ProfileViewScreen() {
                       className='w-full py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 bg-[#FDF8F3] dark:bg-elevated text-muted-foreground border border-[#E8DDD4] dark:border-border disabled:opacity-90 disabled:cursor-default'
                     >
                       <X className='w-4 h-4' />
-                      You Denied
+                      {t('profileView.youDenied')}
                     </button>
                     <button
                       onClick={() => armInterestConfirm(true)}
@@ -2131,7 +2145,7 @@ export function ProfileViewScreen() {
                       style={{ background: PRIMARY_BTN_GRADIENT }}
                     >
                       <Handshake className='w-4 h-4' />
-                      {interactionLoading ? 'Updating...' : 'Send Interest Again'}
+                      {interactionLoading ? t('profileView.updating') : t('profileView.sendInterestAgain')}
                     </button>
                   </div>
                 ) : (
@@ -2142,14 +2156,14 @@ export function ProfileViewScreen() {
                         className='w-full min-h-[48px] py-3 rounded-xl font-semibold text-base flex items-center justify-center gap-2 bg-[#22C55E] text-white disabled:opacity-80 disabled:cursor-default'
                       >
                         <Handshake className='w-4 h-4' />
-                        {interestAccepted ? 'Interest Accepted' : 'Interest Sent'}
+                        {interestAccepted ? t('profileView.interestAccepted') : t('profileView.interestSent')}
                       </button>
                       <button
                         onClick={() => armInterestConfirm(false)}
                         disabled={interactionLoading || isOwnProfile || blocked}
                         className='w-full min-h-[48px] py-3 rounded-xl font-semibold text-base text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] hover:bg-[#FEE2E2] transition-colors disabled:opacity-60 disabled:cursor-not-allowed'
                       >
-                        Revoke Interest
+                        {t('profileView.revokeInterest')}
                       </button>
                     </div>
                   ) : (
@@ -2160,7 +2174,7 @@ export function ProfileViewScreen() {
                       style={{ background: PRIMARY_BTN_GRADIENT }}
                     >
                       <Handshake className='w-4 h-4' />
-                      {interactionLoading ? 'Updating...' : 'Send Interest'}
+                      {interactionLoading ? t('profileView.updating') : t('profileView.sendInterest')}
                     </button>
                   )
                 )}
@@ -2172,10 +2186,10 @@ export function ProfileViewScreen() {
                   >
                     <MessageCircle className='w-4 h-4' />
                     {blocked
-                      ? 'Blocked'
+                      ? t('profileView.blocked')
                       : hidden || (!chatUnlocked && !recipientAllowsFirstMessage)
-                        ? 'Chat Locked'
-                        : 'Send Message'}
+                        ? t('profileView.chatLocked')
+                        : t('profileView.sendMessage')}
                   </button>
                 )}
                 <div className='grid grid-cols-2 gap-2'>
@@ -2185,7 +2199,7 @@ export function ProfileViewScreen() {
                     className={`min-h-[44px] py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${shortlisted ? 'border-[#F59E0B] bg-[#F59E0B15] text-[#F59E0B]' : 'border-[#E8DDD4] dark:border-border text-[#F59E0B] hover:bg-[#F59E0B10]'}`}
                   >
                     <BookmarkPlus className='w-4 h-4' />
-                    {shortlisted ? 'Shortlisted' : 'Shortlist'}
+                    {shortlisted ? t('profileView.shortlisted') : t('profileView.shortlist')}
                   </button>
                   <button
                     onClick={hidden ? handleUnhideProfile : handleHideProfile}
@@ -2193,12 +2207,12 @@ export function ProfileViewScreen() {
                     className={`min-h-[44px] py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${hidden ? 'border-[#6B7280] bg-[#6B728015] text-[#374151] dark:text-muted-foreground' : 'border-[#E8DDD4] dark:border-border text-[#DC2626] hover:bg-[#FEF2F2]'}`}
                   >
                     <Eye className='w-4 h-4' />
-                    {hidden ? 'Unhide' : 'Hide Profile'}
+                    {hidden ? t('profileView.unhide') : t('profileView.hideProfile')}
                   </button>
                 </div>
                 {blocked && (
                   <div className='w-full rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-sm text-[#B91C1C]'>
-                    This profile is blocked. Unblock to enable actions.
+                    {t('profileView.blockedBanner')}
                   </div>
                 )}
               </div>
@@ -2276,10 +2290,10 @@ export function ProfileViewScreen() {
                       {derived?.managedByCommunity && (
                         <div
                           className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#6B142812] dark:bg-[#E8D5A325]"
-                          title={`Profile referred via ${derived.managedByCommunity}`}
+                          title={t('profileView.profileReferredVia', { community: derived.managedByCommunity })}
                         >
                           <span className="text-sm font-medium text-[#6B1428] dark:text-[#E8D5A3]">
-                            Via {derived.managedByCommunity}
+                            {t('profileView.viaCommunity', { community: derived.managedByCommunity })}
                           </span>
                         </div>
                       )}
@@ -2303,7 +2317,7 @@ export function ProfileViewScreen() {
                     </div>
                     <div className='flex items-center gap-2 mt-2 flex-wrap text-sm sm:text-base text-[#7A5C20] dark:text-muted-foreground'>
                       {cleanText(profile.candidateGender) && (
-                        <span>{profile.candidateGender}</span>
+                        <span>{profileValueLabel(t, 'gender', cleanText(profile.candidateGender))}</span>
                       )}
                       {derived.location && (
                         <>
@@ -2331,22 +2345,22 @@ export function ProfileViewScreen() {
               {!isCompact ? (
               <CollapsibleSection
                 id='about'
-                title={PROFILE_SECTION_META.about.title}
-                subtitle={PROFILE_SECTION_META.about.hint}
-                group={PROFILE_SECTION_META.about.group}
+                title={sectionMeta.about.title}
+                subtitle={sectionMeta.about.hint}
+                group={sectionMeta.about.group}
                 open={Boolean(openSections.about)}
                 onToggle={toggleSection}
               >
                 <div className='space-y-5'>
                   <div>
-                    <SectionHeading>About Me</SectionHeading>
+                    <SectionHeading>{t('profileView.aboutMe')}</SectionHeading>
                     {cleanText(profile.about) ? (
                       <p className='text-[#4A0D1C]/80 dark:text-foreground/90 leading-relaxed text-base'>
                         {cleanText(profile.about)}
                       </p>
                     ) : isOwnProfile ? (
                       <OwnProfileFillCue
-                        hint="A short intro helps others know you"
+                        hint={t('profileView.aboutFillHint')}
                         onEdit={() => goEditSection({ step: 1, tab: 'basic' })}
                       />
                     ) : (
@@ -2358,9 +2372,9 @@ export function ProfileViewScreen() {
 
                   {showLifestyleInterests && derived.hobbies.length > 0 && (
                     <div>
-                      <SectionHeading>Interests and Hobbies</SectionHeading>
+                      <SectionHeading>{t('profileView.interestsHobbies')}</SectionHeading>
                       <ProfileChipRow>
-                        {derived.hobbies.map((interest, i) => (
+                        {profileValueLabels(t, 'hobbies', derived.hobbies).map((interest, i) => (
                           <ProfileChip key={`${interest}-${i}`} variant='brand'>
                             {interest}
                           </ProfileChip>
@@ -2446,31 +2460,23 @@ export function ProfileViewScreen() {
             onAcceptInterest={armAcceptInterest}
             onDenyInterest={armDenyInterest}
             onToggleInterest={() => armInterestConfirm(!interestSent)}
-            denyLabel={t('profileView.denyInterest', { defaultValue: 'Deny interest' })}
+            denyLabel={t('profileView.denyInterest')}
             blocked={blocked}
             profileHidden={hidden}
             barHidden={fabBarHidden}
             interestPulseKey={interestPulseKey}
             armDurationMs={INTEREST_ARM_MS}
-            revokeWarningTitle={t('profileView.armRevokeWarningTitle', { defaultValue: 'Removing interest' })}
-            revokeWarningBody={t('profileView.armRevokeWarningBody', {
-              defaultValue: 'Interest will be removed when the coloured circle finishes. Tap Keep or the button again to cancel.',
-            })}
-            revokeKeepLabel={t('profileView.armRevokeKeep', { defaultValue: 'Keep' })}
-            denyWarningTitle={t('profileView.armDenyWarningTitle', { defaultValue: 'Denying interest' })}
-            denyWarningBody={t('profileView.armDenyWarningBody', {
-              defaultValue: 'This interest will be denied when the coloured circle finishes. Tap Keep or the button again to cancel.',
-            })}
-            denyKeepLabel={t('profileView.armRevokeKeep', { defaultValue: 'Keep' })}
-            sendWarningTitle={t('profileView.armSendWarningTitle', { defaultValue: 'Sending your interest request' })}
-            sendWarningBody={t('profileView.armSendWarningBody', {
-              defaultValue: 'Your request will be sent when the coloured circle finishes. Tap Cancel if you change your mind.',
-            })}
-            acceptWarningTitle={t('profileView.armAcceptWarningTitle', { defaultValue: 'Accepting this interest' })}
-            acceptWarningBody={t('profileView.armAcceptWarningBody', {
-              defaultValue: 'You will match when the coloured circle finishes. Tap Cancel if you change your mind.',
-            })}
-            armCancelLabel={t('profileView.armCancel', { defaultValue: 'Cancel' })}
+            revokeWarningTitle={t('profileView.armRevokeWarningTitle')}
+            revokeWarningBody={t('profileView.armRevokeWarningBody')}
+            revokeKeepLabel={t('profileView.armRevokeKeep')}
+            denyWarningTitle={t('profileView.armDenyWarningTitle')}
+            denyWarningBody={t('profileView.armDenyWarningBody')}
+            denyKeepLabel={t('profileView.armRevokeKeep')}
+            sendWarningTitle={t('profileView.armSendWarningTitle')}
+            sendWarningBody={t('profileView.armSendWarningBody')}
+            acceptWarningTitle={t('profileView.armAcceptWarningTitle')}
+            acceptWarningBody={t('profileView.armAcceptWarningBody')}
+            armCancelLabel={t('profileView.armCancel')}
           />
         ) : (
         <div
@@ -2489,7 +2495,7 @@ export function ProfileViewScreen() {
                   type='button'
                   onClick={handleUnhideProfile}
                   disabled={interactionLoading || blocked}
-                  aria-label='Unhide profile'
+                  aria-label={t('profileView.unhideProfileAria')}
                   className='w-16 h-16 rounded-full bg-[#FDF8F3] dark:bg-[#121212] border border-[#E8DDD4] dark:border-[#3F3F3F] shadow-md inline-flex items-center justify-center text-[#374151] dark:text-[#A8A8A8] disabled:opacity-60 active:scale-90 transition-transform'
                 >
                   <Eye className='w-8 h-8' />
@@ -2499,7 +2505,7 @@ export function ProfileViewScreen() {
                   type='button'
                   onClick={handleHideProfile}
                   disabled={interactionLoading || blocked || Boolean(interestArm)}
-                  aria-label='Hide profile'
+                  aria-label={t('profileView.hideProfileAria')}
                   className='w-16 h-16 rounded-full bg-[#FDF8F3] dark:bg-[#121212] border border-[#E8DDD4] dark:border-[#3F3F3F] shadow-md inline-flex items-center justify-center text-[#374151] dark:text-[#A8A8A8] disabled:opacity-60 active:scale-90 transition-transform'
                 >
                   <X className='w-8 h-8' strokeWidth={2.25} />
@@ -2513,7 +2519,7 @@ export function ProfileViewScreen() {
                     onClick={() => { void openChatWithProfile(); }}
                     disabled={messageActionDisabled}
                     className='w-16 h-16 rounded-full bg-[#FDF8F3] dark:bg-[#121212] border border-[#6B1428]/35 dark:border-[#E8D5A3]/50 shadow-md inline-flex items-center justify-center text-[#6B1428] dark:text-[#E8D5A3] disabled:opacity-40 active:scale-90 transition-transform'
-                    aria-label={chatUnlocked || recipientAllowsFirstMessage ? 'Send Message' : 'Chat Locked'}
+                    aria-label={chatUnlocked || recipientAllowsFirstMessage ? t('profileView.sendMessage') : t('profileView.chatLocked')}
                   >
                     <MessageCircle className='w-8 h-8' />
                   </button>
@@ -2532,7 +2538,7 @@ export function ProfileViewScreen() {
                     }}
                     disabled={interactionLoading || blocked || hidden}
                     className='relative w-16 h-16 rounded-full bg-[#FDF8F3] dark:bg-[#121212] border border-[#FECACA] dark:border-[#7f1d1d]/60 shadow-md inline-flex items-center justify-center text-[#B91C1C] disabled:opacity-60 active:scale-90 transition-transform'
-                    aria-label={t('profileView.denyInterest', { defaultValue: 'Deny interest' })}
+                    aria-label={t('profileView.denyInterest')}
                   >
                     {interestArm?.action === 'deny' ? (
                       <span
@@ -2568,7 +2574,7 @@ export function ProfileViewScreen() {
                     interestSent || (interestReceived && !interestSent) ? 'bg-[#22C55E]' : ''
                   }`}
                   style={interestSent || (interestReceived && !interestSent) ? undefined : { background: PRIMARY_BTN_GRADIENT }}
-                  aria-label={interestSent ? (interestAccepted ? 'Matched' : 'Interest sent') : 'Send interest'}
+                  aria-label={interestSent ? (interestAccepted ? t('profileView.matchedAria') : t('profileView.interestSentAria')) : t('profileView.sendInterestAria')}
                 >
                   {interestArm && interestArm.action !== 'deny' ? (
                     <span
@@ -2629,13 +2635,13 @@ export function ProfileViewScreen() {
         <ProfilePwaActionSheet
           open={moreOpen}
           onClose={() => setMoreOpen(false)}
-          title={t('profileView.more', { defaultValue: 'More options' })}
-          cancelLabel={t('profileView.armCancel')}
+          title={t('profileView.moreOptions')}
+          cancelLabel={t('profileView.cancel')}
           actions={[
             {
               id: 'share',
-              label: t('profileView.shareProfile', { defaultValue: 'Share profile' }),
-              description: 'Copy or send a profile link',
+              label: t('profileView.shareProfile'),
+              description: t('profileView.shareDescription'),
               icon: <Share2 className="w-4 h-4" />,
               tone: 'default',
               disabled: blocked,
@@ -2643,8 +2649,8 @@ export function ProfileViewScreen() {
             },
             {
               id: 'hide',
-              label: hidden ? 'Unhide' : 'Hide profile',
-              description: hidden ? 'Show again in search' : 'Remove from your search results',
+              label: hidden ? t('profileView.unhide') : t('profileView.hideProfileAction'),
+              description: hidden ? t('profileView.unhideDescription') : t('profileView.hideDescription'),
               icon: <Eye className="w-4 h-4" />,
               tone: hidden ? 'default' : 'danger',
               disabled: interactionLoading || blocked,
@@ -2653,7 +2659,7 @@ export function ProfileViewScreen() {
             {
               id: 'block',
               label: blocked ? t('profileView.unblockProfile') : t('profileView.blockProfile'),
-              description: blocked ? 'Restore messaging and actions' : 'Stop all contact from this profile',
+              description: blocked ? t('profileView.unblockDescription') : t('profileView.blockDescription'),
               icon: <UserX className="w-4 h-4" />,
               tone: blocked ? 'default' : 'danger',
               disabled: blockLoading,
@@ -2662,7 +2668,7 @@ export function ProfileViewScreen() {
             {
               id: 'report',
               label: t('profileView.reportProfile'),
-              description: 'Tell us if something feels wrong',
+              description: t('profileView.reportDescription'),
               icon: <Flag className="w-4 h-4" />,
               tone: 'danger',
               disabled: blocked,
@@ -2675,7 +2681,7 @@ export function ProfileViewScreen() {
       <ProfileBottomSheet
         open={compatibilityHubOpen}
         onClose={() => setCompatibilityHubOpen(false)}
-        title="Kundali"
+        title={t('profileView.kundali')}
         labelledBy="profile-compatibility-hub-title"
         maxWidthClass="sm:max-w-lg"
       >
@@ -2698,13 +2704,13 @@ export function ProfileViewScreen() {
       <ProfileBottomSheet
         open={blockConfirmOpen}
         onClose={() => setBlockConfirmOpen(false)}
-        title={blocked ? 'Unblock this profile?' : 'Block this profile?'}
+        title={blocked ? t('profileView.unblockConfirmTitle') : t('profileView.blockConfirmTitle')}
         labelledBy='profile-block-sheet-title'
       >
         <p className='text-sm text-muted-foreground mb-5 leading-relaxed'>
           {blocked
-            ? 'You will restore actions and can interact with this profile again.'
-            : 'You will block this profile and all actions (interest, shortlist, hide, share, report, and chat) will be disabled until you unblock.'}
+            ? t('profileView.unblockConfirmBody')
+            : t('profileView.blockConfirmBody')}
         </p>
         <div className='flex gap-3'>
           <button
@@ -2712,7 +2718,7 @@ export function ProfileViewScreen() {
             onClick={() => setBlockConfirmOpen(false)}
             className='flex-1 min-h-[48px] border border-[#E8DDD4] dark:border-border rounded-xl text-sm font-medium text-muted-foreground'
           >
-            Cancel
+            {t('profileView.cancel')}
           </button>
           <button
             type='button'
@@ -2720,7 +2726,7 @@ export function ProfileViewScreen() {
             disabled={blockLoading}
             className='flex-1 min-h-[48px] bg-[#EF4444] text-white rounded-xl text-sm font-medium disabled:opacity-60'
           >
-            {blockLoading ? 'Updating...' : blocked ? 'Unblock' : 'Block'}
+            {blockLoading ? t('profileView.updating') : blocked ? t('profileView.unblock') : t('profileView.block')}
           </button>
         </div>
       </ProfileBottomSheet>
@@ -2728,7 +2734,7 @@ export function ProfileViewScreen() {
       <ProfileBottomSheet
         open={verificationSheetOpen}
         onClose={() => setVerificationSheetOpen(false)}
-        title={derived?.verified ? 'Verification details' : 'Profile verification'}
+        title={derived?.verified ? t('profileView.verificationDetailsTitle') : t('profileView.verificationTitle')}
         labelledBy='profile-verification-sheet-title'
       >
         <div className={`rounded-3xl border p-4 sm:p-5 ${
@@ -2750,14 +2756,14 @@ export function ProfileViewScreen() {
                   ? 'bg-[#DCFCE7] text-[#166534] dark:bg-[#163227] dark:text-[#86EFAC]'
                   : 'bg-card text-[#6B1428] dark:text-[#E8D5A3]'
               }`}>
-                {derived?.verified ? 'Verified' : 'Pending'}
+                {derived?.verified ? t('profileView.verified') : t('profileView.pending')}
               </p>
               <h4 className='mt-2 text-lg font-semibold text-foreground'>
-                {derived?.verified ? 'This profile is fully verified' : 'Complete these checks to verify the profile'}
+                {derived?.verified ? t('profileView.fullyVerified') : t('profileView.completeVerificationChecks')}
               </h4>
               {!derived?.verified ? (
                 <p className='mt-1.5 text-sm text-muted-foreground leading-relaxed'>
-                  Verification on WaniConnect requires profile completion, phone OTP, verified email, and masked Aadhaar approval.
+                  {t('profileView.verificationRequirements')}
                 </p>
               ) : null}
             </div>
@@ -2766,37 +2772,39 @@ export function ProfileViewScreen() {
 
         <div className='mt-4 grid grid-cols-1 gap-3'>
           <div className='rounded-2xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted p-4'>
-            <p className='text-xs font-semibold uppercase tracking-wide text-[#9CA3AF] mb-3'>Verification checklist</p>
+            <p className='text-xs font-semibold uppercase tracking-wide text-[#9CA3AF] mb-3'>{t('profileView.verificationChecklist')}</p>
             <div className='space-y-3'>
               {[
                 {
-                  label: 'Profile completed',
+                  label: t('profileView.checkProfileCompleted'),
                   ok: Number(derived?.profileCompletionScore) >= 100,
-                  detail: `${Math.round(Number(derived?.profileCompletionScore) || 0)}% completed`,
+                  detail: t('profileView.profilePercentCompleted', {
+                    percent: Math.round(Number(derived?.profileCompletionScore) || 0),
+                  }),
                 },
                 {
-                  label: 'Phone OTP verified',
+                  label: t('profileView.checkPhoneVerified'),
                   ok: Boolean(derived?.phoneVerified),
-                  detail: derived?.phoneVerified ? 'Confirmed' : 'Still pending',
+                  detail: derived?.phoneVerified ? t('profileView.confirmed') : t('profileView.stillPending'),
                 },
                 {
-                  label: 'Email OTP verified',
+                  label: t('profileView.checkEmailVerified'),
                   ok: Boolean(derived?.emailVerified),
-                  detail: derived?.emailVerified ? 'Confirmed' : 'Still pending',
+                  detail: derived?.emailVerified ? t('profileView.confirmed') : t('profileView.stillPending'),
                 },
                 {
-                  label: 'Masked Aadhaar approved',
+                  label: t('profileView.checkAadhaarApproved'),
                   ok: Boolean(derived?.aadhaarApproved),
                   detail:
                     derived?.verificationStatus === 'PENDING_REVIEW'
-                      ? 'Submitted, awaiting admin review'
+                      ? t('profileView.aadhaarPendingReview')
                       : derived?.verificationStatus === 'REJECTED'
-                        ? 'Rejected, upload again'
+                        ? t('profileView.aadhaarRejected')
                         : derived?.verificationStatus === 'ON_HOLD'
-                          ? 'On hold'
+                          ? t('profileView.aadhaarOnHold')
                           : derived?.verificationStatus === 'APPROVED'
-                            ? 'Approved by admin'
-                            : 'Upload and submit for review',
+                            ? t('profileView.aadhaarApproved')
+                            : t('profileView.aadhaarUpload'),
                 },
               ].map((item) => (
                 <div key={item.label} className='flex items-center justify-between gap-3'>
@@ -2816,7 +2824,7 @@ export function ProfileViewScreen() {
                   <span className={`text-xs font-semibold ${
                     item.ok ? 'text-[#166534] dark:text-[#86EFAC]' : 'text-muted-foreground'
                   }`}>
-                    {item.ok ? 'Done' : 'Pending'}
+                    {item.ok ? t('profileView.done') : t('profileView.pending')}
                   </span>
                 </div>
               ))}
@@ -2826,7 +2834,7 @@ export function ProfileViewScreen() {
           {!derived?.verified && (derived?.unmetVerificationChecks || []).length > 0 ? (
             <div className='rounded-2xl border border-[#F3E8D8] dark:border-border bg-[#FFFBF5] dark:bg-card p-4'>
               <p className='text-sm font-semibold text-foreground mb-2'>
-                {derived?.verificationHintTitle || 'What is still missing'}
+                {derived?.verificationHintTitle || t('profileView.verificationMissingTitle')}
               </p>
               <ul className='space-y-2'>
                 {(derived?.unmetVerificationChecks || []).map((item) => (
@@ -2850,7 +2858,7 @@ export function ProfileViewScreen() {
             className='mt-4 inline-flex w-full justify-center min-h-[48px] items-center rounded-2xl px-4 text-sm font-semibold text-white'
             style={{ background: PRIMARY_BTN_GRADIENT }}
           >
-            Verify Profile
+            {t('profileView.verifyProfile')}
           </button>
         ) : null}
       </ProfileBottomSheet>
@@ -2858,11 +2866,11 @@ export function ProfileViewScreen() {
       <ProfileBottomSheet
         open={shareOpen}
         onClose={() => setShareOpen(false)}
-        title='Share profile'
+        title={t('profileView.shareProfile')}
         labelledBy='profile-share-sheet-title'
         maxWidthClass='sm:max-w-xl'
       >
-        <p className='text-sm text-muted-foreground mb-4'>Share {derived.fullName}&apos;s profile with family and friends.</p>
+        <p className='text-sm text-muted-foreground mb-4'>{t('profileView.shareIntro', { name: derived.fullName })}</p>
 
         <div className='grid grid-cols-2 gap-2 mb-4'>
           <button
@@ -2870,14 +2878,14 @@ export function ProfileViewScreen() {
             onClick={() => handleSelectShareMode('normal')}
             className={`min-h-[44px] py-2.5 rounded-xl border text-sm font-semibold transition-colors ${shareMode === 'normal' ? 'border-[#6B1428] dark:border-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3]' : 'border-[#E8DDD4] dark:border-border text-muted-foreground'}`}
           >
-            Normal Link
+            {t('profileView.normalLink')}
           </button>
           <button
             type='button'
             onClick={() => handleSelectShareMode('expiring')}
             className={`min-h-[44px] py-2.5 rounded-xl border text-sm font-semibold transition-colors ${shareMode === 'expiring' ? 'border-[#6B1428] dark:border-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325] text-[#6B1428] dark:text-[#E8D5A3]' : 'border-[#E8DDD4] dark:border-border text-muted-foreground'}`}
           >
-            7-Day Expiring Link
+            {t('profileView.expiringLink')}
           </button>
         </div>
 
@@ -2896,7 +2904,7 @@ export function ProfileViewScreen() {
                 <path d='M20.52 3.48A11.92 11.92 0 0 0 12.01 0C5.39 0 0 5.39 0 12.01c0 2.12.56 4.19 1.62 6.01L0 24l6.16-1.61a11.9 11.9 0 0 0 5.85 1.5h.01c6.62 0 12-5.39 12-12.01 0-3.21-1.25-6.23-3.5-8.4zM12.02 21.9h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.66.96.98-3.57-.24-.37A9.92 9.92 0 0 1 2.1 12C2.1 6.47 6.5 2.1 12.01 2.1c2.66 0 5.16 1.04 7.03 2.92A9.86 9.86 0 0 1 21.9 12c0 5.52-4.38 9.9-9.88 9.9zm5.43-7.44c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.66.15-.2.3-.76.97-.93 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.66-1.58-.91-2.17-.24-.58-.49-.5-.66-.5h-.56c-.2 0-.52.07-.8.37-.27.3-1.05 1.03-1.05 2.5s1.08 2.9 1.23 3.1c.15.2 2.12 3.24 5.14 4.54.72.31 1.29.5 1.73.64.73.23 1.39.2 1.92.12.59-.09 1.76-.72 2.01-1.42.25-.69.25-1.28.17-1.41-.07-.12-.27-.2-.57-.35z' />
               </svg>
             </span>
-            <span className='text-xs text-[#4B5563] dark:text-muted-foreground text-center'>WhatsApp</span>
+            <span className='text-xs text-[#4B5563] dark:text-muted-foreground text-center'>{t('profileView.whatsapp')}</span>
           </a>
           {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
             <button
@@ -2908,17 +2916,17 @@ export function ProfileViewScreen() {
               <span className='w-12 h-12 rounded-full bg-[#6B1428] text-white flex items-center justify-center'>
                 <Share2 className='w-5 h-5' />
               </span>
-              <span className='text-xs text-[#4B5563] dark:text-muted-foreground text-center'>Device</span>
+              <span className='text-xs text-[#4B5563] dark:text-muted-foreground text-center'>{t('profileView.device')}</span>
             </button>
           )}
         </div>
 
         <div className='rounded-2xl border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted p-2 flex items-center gap-2'>
           <input
-            value={shareLoading && shareMode === 'expiring' ? 'Generating link...' : (activeShareUrl || '')}
+            value={shareLoading && shareMode === 'expiring' ? t('profileView.generatingLink') : (activeShareUrl || '')}
             readOnly
             className='flex-1 bg-transparent text-sm text-foreground px-2 py-2 outline-none'
-            placeholder='Share link will appear here'
+            placeholder={t('profileView.shareLinkPlaceholder')}
           />
           <button
             type='button'
@@ -2926,7 +2934,7 @@ export function ProfileViewScreen() {
             disabled={!activeShareUrl || (shareLoading && shareMode === 'expiring')}
             className='px-4 py-2 rounded-xl bg-[#FDF8F3] dark:bg-muted border border-[#E8DDD4] dark:border-border text-sm font-medium text-foreground disabled:opacity-50'
           >
-            {copied ? 'Copied' : 'Copy'}
+            {copied ? t('profileView.copied') : t('profileView.copy')}
           </button>
         </div>
 
@@ -2934,53 +2942,53 @@ export function ProfileViewScreen() {
 
         <p className='mt-4 text-xs leading-relaxed text-muted-foreground bg-[#FDF8F3] dark:bg-muted border border-[#E8DDD4] dark:border-border rounded-xl p-3'>
           {shareMode === 'expiring'
-            ? 'This unique link is valid for 7 days and expires automatically. People with this link can view only basic profile information. Full profile details are available only to registered users after sign-in.'
-            : 'This is a normal profile link that opens inside Wani Connect for signed-in users. Registered users can view the complete profile after login.'}
+            ? t('profileView.shareExpiringHint')
+            : t('profileView.shareNormalHint')}
         </p>
       </ProfileBottomSheet>
 
       <ProfileBottomSheet
         open={reportOpen}
         onClose={() => setReportOpen(false)}
-        title='Report Profile'
+        title={t('profileView.reportProfile')}
         labelledBy='profile-report-sheet-title'
       >
-        <p className='text-sm text-muted-foreground mb-3'>Share your email and reason so admin can review this profile properly.</p>
+        <p className='text-sm text-muted-foreground mb-3'>{t('profileView.reportIntro')}</p>
         <div className='mb-3'>
-          <label className='text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1 block'>Your Email</label>
+          <label className='text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1 block'>{t('profileView.yourEmail')}</label>
           <input
             type='email'
             value={reporterEmail}
             onChange={(e) => setReporterEmail(e.target.value)}
-            placeholder='you@example.com'
+            placeholder={t('profileView.emailPlaceholder')}
             className='w-full h-11 rounded-xl bg-[#FDF8F3] dark:bg-muted border border-[#E8DDD4] dark:border-border px-3 text-sm text-foreground focus:outline-none focus:border-[#6B1428]'
           />
         </div>
-        <p className='text-sm text-muted-foreground mb-2'>Choose a quick reason (optional):</p>
+        <p className='text-sm text-muted-foreground mb-2'>{t('profileView.quickReason')}</p>
         <div className='flex flex-col gap-2 mb-5'>
-          {['Fake Profile', 'Inappropriate Content', 'Harassment', 'Scam / Fraud', 'Other'].map((reason) => (
+          {reportReasonOptions.map(({ key, label }) => (
             <button
-              key={reason}
+              key={key}
               type='button'
               onClick={() => {
-                setSelectedReason(reason);
+                setSelectedReason(key);
                 if (!customReason.trim()) {
-                  setCustomReason(reason);
+                  setCustomReason(key);
                 }
               }}
-              className={`text-left px-4 py-3 rounded-xl border text-sm transition-colors min-h-[44px] ${selectedReason === reason ? 'border-[#EF4444] bg-[#FEF2F2] text-[#EF4444]' : 'border-[#E8DDD4] dark:border-border text-foreground'}`}
+              className={`text-left px-4 py-3 rounded-xl border text-sm transition-colors min-h-[44px] ${selectedReason === key ? 'border-[#EF4444] bg-[#FEF2F2] text-[#EF4444]' : 'border-[#E8DDD4] dark:border-border text-foreground'}`}
             >
-              {reason}
+              {label}
             </button>
           ))}
         </div>
         <div className='mb-5'>
-          <label className='text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1 block'>Reason Details</label>
+          <label className='text-xs font-semibold text-[#374151] dark:text-muted-foreground mb-1 block'>{t('profileView.reasonDetails')}</label>
           <textarea
             value={customReason}
             onChange={(e) => setCustomReason(e.target.value)}
             rows={4}
-            placeholder='Write what happened...'
+            placeholder={t('profileView.reasonPlaceholder')}
             className='w-full rounded-xl bg-[#FDF8F3] dark:bg-muted border border-[#E8DDD4] dark:border-border px-3 py-2 text-sm text-foreground focus:outline-none focus:border-[#6B1428]'
           />
         </div>
@@ -2990,20 +2998,20 @@ export function ProfileViewScreen() {
           disabled={!customReason.trim() || !reporterEmail.trim() || reportLoading}
           className='w-full min-h-[48px] py-3 rounded-xl bg-[#EF4444] text-white font-medium text-sm disabled:opacity-40'
         >
-          {reportLoading ? 'Submitting...' : 'Submit Report'}
+          {reportLoading ? t('profileView.submitting') : t('profileView.submitReport')}
         </button>
       </ProfileBottomSheet>
 
       <ProfileBottomSheet
         open={hideConfirmOpen}
         onClose={() => setHideConfirmOpen(false)}
-        title='Hide this profile?'
+        title={t('profileView.hideConfirmTitle')}
         labelledBy='profile-hide-sheet-title'
       >
         <ul className='mb-5 space-y-2 text-sm text-[#4B5563] dark:text-muted-foreground list-disc pl-5'>
-          <li>You will not be able to chat with this profile.</li>
-          <li>You will need to send interest again if you unhide later.</li>
-          <li>Interest and shortlisted status will be removed.</li>
+          <li>{t('profileView.hideConfirmItem1')}</li>
+          <li>{t('profileView.hideConfirmItem2')}</li>
+          <li>{t('profileView.hideConfirmItem3')}</li>
         </ul>
         <div className='flex gap-3'>
           <button
@@ -3011,7 +3019,7 @@ export function ProfileViewScreen() {
             onClick={() => setHideConfirmOpen(false)}
             className='flex-1 min-h-[48px] border border-[#E8DDD4] dark:border-border rounded-xl text-sm font-medium text-muted-foreground'
           >
-            Cancel
+            {t('profileView.cancel')}
           </button>
           <button
             type='button'
@@ -3019,7 +3027,7 @@ export function ProfileViewScreen() {
             disabled={interactionLoading}
             className='flex-1 min-h-[48px] rounded-xl bg-[#EF4444] text-white font-medium text-sm disabled:opacity-50'
           >
-            {interactionLoading ? 'Hiding...' : 'Hide Profile'}
+            {interactionLoading ? t('profileView.hiding') : t('profileView.hideProfile')}
           </button>
         </div>
       </ProfileBottomSheet>
@@ -3042,16 +3050,16 @@ export function ProfileViewScreen() {
                   <X className='w-5 h-5' />
                 </button>
               </div>
-              <h3 className='text-foreground font-semibold text-base mb-1'>Log out of Wani Connect?</h3>
+              <h3 className='text-foreground font-semibold text-base mb-1'>{t('profileView.logoutTitle')}</h3>
               <p className='text-sm text-muted-foreground mb-5 leading-relaxed'>
-                You will be returned to the login screen. Your data and matches will be saved.
+                {t('profileView.logoutBody')}
               </p>
               <div className='flex gap-3'>
                 <button onClick={() => setShowLogout(false)} className='flex-1 py-2.5 border border-[#E8DDD4] dark:border-border rounded-xl text-sm font-medium text-muted-foreground hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors'>
-                  Stay
+                  {t('profileView.stay')}
                 </button>
                 <button onClick={() => navigate('/')} className='flex-1 py-2.5 bg-[#EF4444] text-white rounded-xl text-sm font-medium hover:bg-[#DC2626] transition-colors'>
-                  Log Out
+                  {t('profileView.logOutConfirm')}
                 </button>
               </div>
             </motion.div>

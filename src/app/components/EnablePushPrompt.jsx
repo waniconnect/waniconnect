@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Bell } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import {
   ensurePushSubscriptionIfGranted,
   getPushDeliveryStatus,
@@ -17,6 +18,7 @@ const primaryBtnGradient = `linear-gradient(135deg, ${brandMaroon}, ${brandMaroo
  * Shown after login when push is available and permission is still "default".
  */
 export function EnablePushPrompt({ className = '' }) {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -72,7 +74,7 @@ export function EnablePushPrompt({ className = '' }) {
     <div
       className={`rounded-[24px] border border-[#E8DDD4] dark:border-border bg-white dark:bg-card px-4 py-4 shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none ${className}`}
       role="region"
-      aria-label="Enable notifications"
+      aria-label={t('pushPrompt.ariaLabel')}
     >
       <div className="flex gap-3 items-start">
         <div
@@ -83,10 +85,10 @@ export function EnablePushPrompt({ className = '' }) {
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-[#4A0D1C] dark:text-foreground">
-            Stay updated on interests and messages
+            {t('pushPrompt.title')}
           </p>
           <p className="mt-1 text-xs sm:text-sm text-[#8B7355] dark:text-muted-foreground leading-snug">
-            Enable alerts so you do not miss when someone shows interest or sends a message — even if the app is closed.
+            {t('pushPrompt.body')}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
@@ -96,7 +98,7 @@ export function EnablePushPrompt({ className = '' }) {
               className="min-h-[40px] rounded-2xl px-4 text-sm font-semibold text-white disabled:opacity-60"
               style={{ background: primaryBtnGradient }}
             >
-              {busy ? 'Enabling…' : 'Enable alerts'}
+              {busy ? t('pushPrompt.enabling') : t('pushPrompt.enable')}
             </button>
             <button
               type="button"
@@ -104,7 +106,7 @@ export function EnablePushPrompt({ className = '' }) {
               onClick={dismiss}
               className="min-h-[40px] rounded-2xl px-4 text-sm font-semibold text-[#8B7355] dark:text-muted-foreground hover:bg-[#F5EDE6] dark:hover:bg-muted"
             >
-              Not now
+              {t('pushPrompt.notNow')}
             </button>
           </div>
         </div>

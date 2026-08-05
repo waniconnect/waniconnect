@@ -4,6 +4,7 @@
  * When open: Parents + Siblings always visible; Grandparents / Relatives / Addresses as dropdowns.
  */
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Briefcase,
   ChevronDown,
@@ -13,15 +14,16 @@ import {
 import { formatPersonName } from '../../config/constants';
 import { SingleLineFitText } from '../components/SingleLineFitText';
 import { OwnProfileFillCue } from './OwnProfileFillCue';
+import { profileValueLabel } from './profileValueLabel';
 import { sectionDomId } from './profileViewLayout';
 import { PROFILE_SECTION_TITLE_CLASS, PROFILE_SECTION_CARD_CLASS, PROFILE_SHEET_SECTION_CLASS } from './profileTypography';
 
-const RELATIVE_GROUPS = [
-  { key: 'KAKA', label: 'Kaka', plural: 'Kakas' },
-  { key: 'MAMA', label: 'Mama', plural: 'Mamas' },
-  { key: 'FUVA', label: 'Fuva', plural: 'Fuvas' },
-  { key: 'MAVSA', label: 'Mavsa', plural: 'Mavsas' },
-  { key: 'CUSTOM', label: 'Other', plural: 'Others' },
+const RELATIVE_GROUP_DEFS = [
+  { key: 'KAKA', labelKey: 'kaka', pluralKey: 'kakas' },
+  { key: 'MAMA', labelKey: 'mama', pluralKey: 'mamas' },
+  { key: 'FUVA', labelKey: 'fuva', pluralKey: 'fuvas' },
+  { key: 'MAVSA', labelKey: 'mavsa', pluralKey: 'mavsas' },
+  { key: 'CUSTOM', labelKey: 'other', pluralKey: 'others' },
 ];
 
 const PER_GROUP_VISIBLE = 2;
@@ -86,16 +88,16 @@ function buildPerson(role, name, occupation, city, mobile, isDeceased) {
   };
 }
 
-function siblingRole(sibling) {
+function siblingRole(sibling, t) {
   if (sibling?.typeLabel) return sibling.typeLabel;
-  const t = String(sibling?.type || '').toUpperCase();
-  if (t === 'SISTER') return 'Sister';
-  if (t === 'BROTHER') return 'Brother';
-  return 'Sibling';
+  const type = String(sibling?.type || '').toUpperCase();
+  if (type === 'SISTER') return t('profileView.family.sister');
+  if (type === 'BROTHER') return t('profileView.family.brother');
+  return t('profileView.family.sibling');
 }
 
-function buildSiblingBlock(sibling) {
-  const kind = siblingRole(sibling);
+function buildSiblingBlock(sibling, t) {
+  const kind = siblingRole(sibling, t);
   const isMarried = Boolean(sibling?.isMarried);
   const self = buildPerson(
     kind,
@@ -107,7 +109,11 @@ function buildSiblingBlock(sibling) {
   );
   if (!self) return null;
 
-  const spouseRole = kind === 'Sister' ? 'Husband' : kind === 'Brother' ? 'Wife' : 'Spouse';
+  const spouseRole = kind === t('profileView.family.sister')
+    ? t('profileView.family.husband')
+    : kind === t('profileView.family.brother')
+      ? t('profileView.family.wife')
+      : t('profileView.family.spouse');
   const related = {
     spouse: buildPerson(
       spouseRole,
@@ -118,7 +124,7 @@ function buildSiblingBlock(sibling) {
       sibling?.spouseIsDeceased,
     ),
     fatherInLaw: buildPerson(
-      'Father-in-law',
+      t('profileView.family.fatherInLaw'),
       sibling?.filName,
       sibling?.filOccupation,
       sibling?.filCity,
@@ -177,17 +183,17 @@ function FactList({ facts = [] }) {
   );
 }
 
-function StatusPill({ married }) {
+function StatusPill({ married, t }) {
   if (married) {
     return (
       <span className="inline-flex flex-shrink-0 items-center rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] px-2 py-0.5 text-[11px] font-bold text-[#6B1428] dark:text-[#E8D5A3] leading-none">
-        Married
+        {t('profileView.family.married')}
       </span>
     );
   }
   return (
     <span className="inline-flex flex-shrink-0 items-center rounded-full border border-[#D4C4B0] dark:border-[#5A5A5A] px-2 py-0.5 text-[11px] font-bold text-[#4B5563] dark:text-[#D1D5DB] leading-none">
-      Unmarried
+      {t('profileView.family.unmarried')}
     </span>
   );
 }
@@ -227,7 +233,7 @@ function PersonCard({ role, name, facts = [], trailing = null, flush = false }) 
   );
 }
 
-function SiblingBlock({ block, flush = false }) {
+function SiblingBlock({ block, flush = false, t }) {
   const { kind, isMarried, self, related } = block;
   const { spouse, fatherInLaw } = related;
 
@@ -240,7 +246,7 @@ function SiblingBlock({ block, flush = false }) {
             role={kind}
             name={self.name}
             facts={self.facts}
-            trailing={<StatusPill married />}
+            trailing={<StatusPill married t={t} />}
             flush={flush}
           />
           {spouse ? (
@@ -271,13 +277,13 @@ function SiblingBlock({ block, flush = false }) {
       role={kind}
       name={self.name}
       facts={self.facts}
-      trailing={<StatusPill married={isMarried} />}
+      trailing={<StatusPill married={isMarried} t={t} />}
       flush={flush}
     />
   );
 }
 
-function ExpandMore({ hiddenCount, expanded, onExpand, onCollapse, singular, plural }) {
+function ExpandMore({ hiddenCount, expanded, onExpand, onCollapse, singular, plural, t }) {
   if (hiddenCount <= 0) return null;
   const word = hiddenCount === 1 ? singular : plural;
   if (!expanded) {
@@ -287,7 +293,7 @@ function ExpandMore({ hiddenCount, expanded, onExpand, onCollapse, singular, plu
         onClick={onExpand}
         className="mt-1.5 inline-flex items-center text-[13px] font-bold text-[#6B1428] dark:text-[#E8D5A3] underline-offset-2 hover:underline"
       >
-        {`+${hiddenCount} more ${word}`}
+        {t('profileView.family.moreCount', { count: hiddenCount, word })}
       </button>
     );
   }
@@ -297,12 +303,12 @@ function ExpandMore({ hiddenCount, expanded, onExpand, onCollapse, singular, plu
       onClick={onCollapse}
       className="mt-1.5 inline-flex items-center text-[13px] font-bold text-[#4B5563] dark:text-[#D1D5DB] underline-offset-2 hover:underline"
     >
-      Show less
+      {t('profileView.family.showLess')}
     </button>
   );
 }
 
-function RelativeGroup({ group, people, flush = false }) {
+function RelativeGroup({ group, people, flush = false, t }) {
   const [expanded, setExpanded] = useState(false);
   const visible = expanded ? people : people.slice(0, PER_GROUP_VISIBLE);
   const hidden = Math.max(0, people.length - PER_GROUP_VISIBLE);
@@ -331,6 +337,7 @@ function RelativeGroup({ group, people, flush = false }) {
         plural={group.plural}
         onExpand={() => setExpanded(true)}
         onCollapse={() => setExpanded(false)}
+        t={t}
       />
     </div>
   );
@@ -394,39 +401,53 @@ export function ProfileFamilyCard({
   isOwnProfile = false,
   onEditFamily = null,
 }) {
+  const { t } = useTranslation();
+  const relativeGroupsMeta = useMemo(
+    () => RELATIVE_GROUP_DEFS.map((def) => ({
+      key: def.key,
+      label: t(`profileView.family.${def.labelKey}`),
+      plural: t(`profileView.family.${def.pluralKey}`),
+    })),
+    [t],
+  );
+
   const siblings = useMemo(() => {
     if (Array.isArray(siblingsProp)) return siblingsProp;
     return (profile?.siblings || []).map((s) => ({
       ...s,
-      typeLabel: s.type === 'SISTER' ? 'Sister' : s.type === 'BROTHER' ? 'Brother' : s.typeLabel,
+      typeLabel: s.type === 'SISTER'
+        ? t('profileView.family.sister')
+        : s.type === 'BROTHER'
+          ? t('profileView.family.brother')
+          : s.typeLabel,
     }));
-  }, [profile?.siblings, siblingsProp]);
+  }, [profile?.siblings, siblingsProp, t]);
 
   const parents = useMemo(() => ([
-    buildPerson('Father', profile?.fatherName, profile?.fatherOccupation, profile?.fatherCity, profile?.fatherMobile, profile?.fatherIsDeceased),
-    buildPerson('Mother', profile?.motherName, profile?.motherOccupation, profile?.motherCity, profile?.motherMobile, profile?.motherIsDeceased),
-  ].filter(Boolean)), [profile]);
+    buildPerson(t('profileView.family.father'), profile?.fatherName, profile?.fatherOccupation, profile?.fatherCity, profile?.fatherMobile, profile?.fatherIsDeceased),
+    buildPerson(t('profileView.family.mother'), profile?.motherName, profile?.motherOccupation, profile?.motherCity, profile?.motherMobile, profile?.motherIsDeceased),
+  ].filter(Boolean)), [profile, t]);
 
   const grandparents = useMemo(() => ([
-    buildPerson('Paternal', profile?.paternalGrandName, null, profile?.paternalGrandCity, profile?.paternalGrandMobile, profile?.paternalGrandIsDeceased),
-    buildPerson('Maternal', profile?.maternalGrandName, null, profile?.maternalGrandCity, profile?.maternalGrandMobile, profile?.maternalGrandIsDeceased),
-  ].filter(Boolean)), [profile]);
+    buildPerson(t('profileView.family.paternal'), profile?.paternalGrandName, null, profile?.paternalGrandCity, profile?.paternalGrandMobile, profile?.paternalGrandIsDeceased),
+    buildPerson(t('profileView.family.maternal'), profile?.maternalGrandName, null, profile?.maternalGrandCity, profile?.maternalGrandMobile, profile?.maternalGrandIsDeceased),
+  ].filter(Boolean)), [profile, t]);
 
   const siblingBlocks = useMemo(
-    () => siblings.map(buildSiblingBlock).filter(Boolean),
-    [siblings],
+    () => siblings.map((s) => buildSiblingBlock(s, t)).filter(Boolean),
+    [siblings, t],
   );
 
   const relativeGroups = useMemo(() => {
     const list = Array.isArray(profile?.relatives) ? profile.relatives : [];
-    return RELATIVE_GROUPS.map((group) => {
+    return relativeGroupsMeta.map((group) => {
       const people = list
         .filter((r) => String(r.category || 'CUSTOM').toUpperCase() === group.key)
         .map((r, i) => {
           const p = buildPerson(
             cleanText(r.customRelation) || group.label,
             r.name,
-            null, // occupation only for parents & siblings
+            null,
             r.city,
             r.mobile,
             r.isDeceased,
@@ -436,7 +457,7 @@ export function ProfileFamilyCard({
         .filter(Boolean);
       return { group, people };
     }).filter((g) => g.people.length > 0);
-  }, [profile?.relatives]);
+  }, [profile?.relatives, relativeGroupsMeta]);
 
   const addresses = useMemo(() => {
     const list = Array.isArray(profile?.addresses) ? profile.addresses : [];
@@ -452,10 +473,15 @@ export function ProfileFamilyCard({
     }).filter(Boolean);
   }, [profile?.addresses]);
 
-  const familyType = cleanText(profile?.familyType);
+  const familyTypeRaw = cleanText(profile?.familyType);
+  const familyType = familyTypeRaw
+    ? (profileValueLabel(t, 'familyType', familyTypeRaw) || familyTypeRaw)
+    : null;
   // Nuclear defaults to living with parents when unset.
-  const livingWithLabel = familyType === 'Nuclear'
-    ? (profile?.livesWithParents === false ? 'Does not live with parents' : 'Living with parents')
+  const livingWithLabel = familyTypeRaw === 'Nuclear'
+    ? (profile?.livesWithParents === false
+      ? t('profileView.family.notLivingWithParents')
+      : t('profileView.family.livingWithParents'))
     : null;
   const relativeCount = relativeGroups.reduce((n, g) => n + g.people.length, 0);
 
@@ -518,7 +544,7 @@ export function ProfileFamilyCard({
       >
         <div className="min-w-0 flex-1 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
           <p className={PROFILE_SECTION_TITLE_CLASS}>
-            Family Background
+            {t('profileView.family.title')}
           </p>
           {familyType || livingWithLabel ? (
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -547,7 +573,7 @@ export function ProfileFamilyCard({
         <div className="mt-3">
           {parents.length ? (
             <div className="pt-3 border-t border-[#E8DDD4]/80 dark:border-border">
-              <SectionTitle>Parents</SectionTitle>
+              <SectionTitle>{t('profileView.family.parents')}</SectionTitle>
               <div className={`grid grid-cols-2 ${flush ? 'gap-3' : 'gap-1'}`}>
                 {parents.map((p) => (
                   <PersonCard
@@ -563,8 +589,8 @@ export function ProfileFamilyCard({
           ) : isOwnProfile && onEditFamily ? (
             <div className="pt-3 border-t border-[#E8DDD4]/80 dark:border-border">
               <OwnProfileFillCue
-                label="Parents"
-                hint="Add father and mother details"
+                label={t('profileView.family.parents')}
+                hint={t('profileView.family.addParentsHint')}
                 onEdit={onEditFamily}
               />
             </div>
@@ -572,19 +598,19 @@ export function ProfileFamilyCard({
 
           {siblingBlocks.length ? (
             <div className="mt-2.5 pt-3 border-t border-[#E8DDD4]/80 dark:border-border" data-siblings-showcase="">
-              <SectionTitle>Siblings</SectionTitle>
+              <SectionTitle>{t('profileView.family.siblings')}</SectionTitle>
               <div className="flex flex-col gap-1.5">
                 {unmarriedBlocks.length === 1 ? (
-                  <SiblingBlock key={unmarriedBlocks[0].key} block={unmarriedBlocks[0]} flush={flush} />
+                  <SiblingBlock key={unmarriedBlocks[0].key} block={unmarriedBlocks[0]} flush={flush} t={t} />
                 ) : unmarriedBlocks.length > 1 ? (
                   <div className={`grid grid-cols-2 ${flush ? 'gap-3' : 'gap-1'}`}>
                     {unmarriedBlocks.map((block) => (
-                      <SiblingBlock key={block.key} block={block} flush={flush} />
+                      <SiblingBlock key={block.key} block={block} flush={flush} t={t} />
                     ))}
                   </div>
                 ) : null}
                 {marriedBlocks.map((block) => (
-                  <SiblingBlock key={block.key} block={block} flush={flush} />
+                  <SiblingBlock key={block.key} block={block} flush={flush} t={t} />
                 ))}
               </div>
             </div>
@@ -593,7 +619,7 @@ export function ProfileFamilyCard({
           {grandparents.length ? (
             <DisclosurePanel
               id="grandparents"
-              title="Grandparents"
+              title={t('profileView.family.grandparents')}
               count={grandparents.length}
               preview={grandparentsPreview}
               open={openSecondary === 'grandparents'}
@@ -610,7 +636,7 @@ export function ProfileFamilyCard({
           {relativeCount ? (
             <DisclosurePanel
               id="relatives"
-              title="Relatives"
+              title={t('profileView.family.relatives')}
               count={relativeCount}
               preview={relativesPreview}
               open={openSecondary === 'relatives'}
@@ -618,7 +644,7 @@ export function ProfileFamilyCard({
             >
               <div className="flex flex-col">
                 {relativeGroups.map(({ group, people }) => (
-                  <RelativeGroup key={group.key} group={group} people={people} flush={flush} />
+                  <RelativeGroup key={group.key} group={group} people={people} flush={flush} t={t} />
                 ))}
               </div>
             </DisclosurePanel>
@@ -627,7 +653,7 @@ export function ProfileFamilyCard({
           {addresses.length ? (
             <DisclosurePanel
               id="addresses"
-              title="Addresses"
+              title={t('profileView.family.addresses')}
               count={addresses.length}
               preview={addressesPreview}
               open={openSecondary === 'addresses'}
@@ -656,8 +682,8 @@ export function ProfileFamilyCard({
       ) : isOwnProfile && onEditFamily ? (
         <div className="mt-3 pt-3 border-t border-[#E8DDD4]/80 dark:border-border">
           <OwnProfileFillCue
-            label="Family"
-            hint="Add parents and family background"
+            label={t('profileView.family.family')}
+            hint={t('profileView.family.addFamilyHint')}
             onEdit={onEditFamily}
           />
         </div>

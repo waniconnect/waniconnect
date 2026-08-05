@@ -8,16 +8,18 @@ export function normalizeInterestSenderKind(value) {
   return null;
 }
 
-export function interestSentByLabel(kind) {
+/** @param {import('i18next').TFunction} [t] */
+export function interestSentByLabel(kind, t) {
   const normalized = normalizeInterestSenderKind(kind);
-  if (normalized === 'family') return 'Interest sent by family';
-  if (normalized === 'candidate') return 'Interest sent by candidate';
+  if (normalized === 'family') return t ? t('interestBadge.sentByFamily') : 'Interest sent by family';
+  if (normalized === 'candidate') return t ? t('interestBadge.sentByCandidate') : 'Interest sent by candidate';
   return null;
 }
 
-export function interestSentByShortLabel(kind) {
+/** @param {import('i18next').TFunction} [t] */
+export function interestSentByShortLabel(kind, t) {
   const normalized = normalizeInterestSenderKind(kind);
-  if (normalized === 'family') return 'From family';
-  if (normalized === 'candidate') return 'From candidate';
+  if (normalized === 'family') return t ? t('interestBadge.fromFamily') : 'From family';
+  if (normalized === 'candidate') return t ? t('interestBadge.fromCandidate') : 'From candidate';
   return null;
 }

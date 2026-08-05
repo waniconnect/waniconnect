@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import {
   BookmarkPlus,
   ChevronRight,
@@ -27,7 +28,7 @@ import { getHiddenUsers, getReportedUsers } from '../../services/settingsService
 import { getBlockedProfiles, toggleBlock } from '../../services/blocksService';
 import { buildProfilePath } from '../profile/profileNavPath';
 import { buildProfileNavState } from '../profile/profileMatchQueue';
-import { canShowProfilePhotos, formatProfileViewedActivity, formatProfileViewerWho } from '../profile/profileViewModel';
+import { canShowProfilePhotos } from '../profile/profileViewModel';
 import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
 import {
   SECTION_CHIP_BASE_CLASS,
@@ -57,16 +58,16 @@ const headerSurface = 'bg-[#F7F3EE] dark:bg-background';
 const hoverRow = 'active:bg-[#FDF8F3] dark:active:bg-muted';
 const innerWell = 'bg-[#FDF8F3] dark:bg-muted';
 
-const MATCH_TABS = [
-  { id: 'overview', label: 'Overview', Icon: LayoutGrid, ariaLabel: 'Overview' },
-  { id: 'shortlisted', label: 'Shortlist', Icon: BookmarkPlus, ariaLabel: 'Shortlist', activityKey: 'shortlisted' },
-  { id: 'pending', label: 'Pending', Icon: HeartHandshake, ariaLabel: 'Pending', activityKey: 'pending' },
-  { id: 'sent', label: 'Sent', Icon: Send, ariaLabel: 'Sent', activityKey: 'sent' },
-  { id: 'matches', label: 'Matches', Icon: Users, ariaLabel: 'My Matches', activityKey: 'matches' },
-  { id: 'viewed', label: 'Viewed', Icon: Eye, ariaLabel: 'Viewed', activityKey: 'viewed' },
+const MATCH_TAB_DEFS = [
+  { id: 'overview', Icon: LayoutGrid },
+  { id: 'shortlisted', Icon: BookmarkPlus, activityKey: 'shortlisted' },
+  { id: 'pending', Icon: HeartHandshake, activityKey: 'pending' },
+  { id: 'sent', Icon: Send, activityKey: 'sent' },
+  { id: 'matches', Icon: Users, activityKey: 'matches' },
+  { id: 'viewed', Icon: Eye, activityKey: 'viewed' },
 ];
 
-const MATCH_TAB_IDS = new Set(MATCH_TABS.map((item) => item.id));
+const MATCH_TAB_IDS = new Set(MATCH_TAB_DEFS.map((item) => item.id));
 const MATCH_SECTION_SEEN_KEY = 'waniconnect.matches.sectionSeen.v1';
 
 function matchesSectionFromSearch(search = '') {
@@ -131,18 +132,29 @@ const iconBtnClass = (active) => (
   }`
 );
 
-function formatRelativeTime(value) {
+function formatRelativeTime(value, t, locale = 'en') {
   if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   const mins = Math.floor((Date.now() - date.getTime()) / 60000);
-  if (mins < 1) return 'Just now';
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return t('matches.time.justNow');
+  if (mins < 60) return t('matches.time.minutesAgo', { count: mins });
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return t('matches.time.hoursAgo', { count: hours });
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  if (days < 7) return t('matches.time.daysAgo', { count: days });
+  const dateLocale = String(locale).toLowerCase().startsWith('mr') ? 'mr-IN' : 'en-IN';
+  return date.toLocaleDateString(dateLocale, { month: 'short', day: 'numeric' });
+}
+
+function formatViewerWhoLabel(visitor, t) {
+  if (visitor?.viewedBy === 'family' || visitor?.viewedByKind === 'family') {
+    const custom = String(visitor?.viewedByLabel || '').trim();
+    if (custom) return custom;
+    const name = String(visitor?.name || '').trim() || t('matches.viewer.someone');
+    return t('matches.viewer.someonesFamily', { name });
+  }
+  return String(visitor?.name || '').trim() || t('matches.viewer.someone');
 }
 
 function EmptyState({ title, body, compact = false }) {
@@ -169,6 +181,7 @@ function SectionTitle({ children, actionLabel, onAction }) {
 }
 
 export function MatchesPage() {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const [tab, setTabState] = useState(() => matchesSectionFromSearch(location.search));
@@ -191,9 +204,22 @@ export function MatchesPage() {
   const { getOnlineStatus } = usePresence();
   const { user } = useAuthContext();
   const isCandidate = String(user?.role || '').toUpperCase() === 'CANDIDATE';
+  const matchTabs = useMemo(
+    () => MATCH_TAB_DEFS.map((item) => ({
+      ...item,
+      label: t(`matches.tabs.${item.id}`),
+      ariaLabel: item.id === 'matches' ? t('matches.tabs.matchesAria') : t(`matches.tabs.${item.id}`),
+    })),
+    [t],
+  );
   const visibleMatchTabs = useMemo(
-    () => (isCandidate ? MATCH_TABS : MATCH_TABS.filter((item) => item.id !== 'viewed')),
-    [isCandidate],
+    () => (isCandidate ? matchTabs : matchTabs.filter((item) => item.id !== 'viewed')),
+    [isCandidate, matchTabs],
+  );
+
+  const relTime = useCallback(
+    (value) => formatRelativeTime(value, t, i18n.language),
+    [t, i18n.language],
   );
 
   // Keep section in the URL so profile Back remounts on Sent/Pending/etc., not Overview.
@@ -281,12 +307,12 @@ export function MatchesPage() {
       setShortlistOverrides({});
       clearInterestArm();
     } catch (e) {
-      const msg = e?.response?.data?.message || e?.message || 'Could not load matches.';
-      setError(typeof msg === 'string' ? msg : 'Could not load matches.');
+      const msg = e?.response?.data?.message || e?.message || t('matches.errors.loadFailed');
+      setError(typeof msg === 'string' ? msg : t('matches.errors.loadFailed'));
     } finally {
       setLoading(false);
     }
-  }, [clearInterestArm]);
+  }, [clearInterestArm, t]);
 
   useEffect(() => {
     void refresh();
@@ -335,7 +361,7 @@ export function MatchesPage() {
   // While a section is open, keep its fingerprint marked seen (YouTube-style: no dot on the open tab).
   useEffect(() => {
     if (loading) return;
-    const activityKey = MATCH_TABS.find((item) => item.id === tab)?.activityKey;
+    const activityKey = MATCH_TAB_DEFS.find((item) => item.id === tab)?.activityKey;
     if (!activityKey) return;
     const fingerprint = sectionFingerprints[activityKey] || '';
     markSectionSeen(activityKey, fingerprint);
@@ -355,7 +381,7 @@ export function MatchesPage() {
 
   const runBusy = async (id, fn) => {
     if (!id) {
-      toast.error('Missing profile id');
+      toast.error(t('matches.errors.missingProfileId'));
       return;
     }
     if (busyId) return;
@@ -366,8 +392,8 @@ export function MatchesPage() {
     } catch (e) {
       await refresh().catch(() => {});
       if (handleMatchingFieldsRequiredError(e, navigate)) return;
-      const msg = e?.response?.data?.message || e?.message || 'Action failed';
-      toast.error(typeof msg === 'string' ? msg : 'Action failed');
+      const msg = e?.response?.data?.message || e?.message || t('matches.errors.actionFailed');
+      toast.error(typeof msg === 'string' ? msg : t('matches.errors.actionFailed'));
     } finally {
       setBusyId('');
     }
@@ -390,14 +416,14 @@ export function MatchesPage() {
   const acceptInterest = (person) => runBusy(person.profileId, async () => {
     await setProfileInteraction(person.profileId, 'SKIP', false);
     await setProfileInteraction(person.profileId, 'INTEREST', true);
-    toast.success('Interest accepted');
+    toast.success(t('matches.toast.interestAccepted'));
   });
 
   const declineInterest = (person) => runBusy(person.profileId, async () => {
     await setProfileInteraction(person.profileId, 'INTEREST', false);
     await setProfileInteraction(person.profileId, 'SKIP', false);
     await setProfileInteraction(person.profileId, 'DENY', true);
-    toast.success('Interest denied');
+    toast.success(t('matches.toast.interestDenied'));
   });
 
   const withdrawInterest = (person) => runBusy(person.profileId, async () => {
@@ -408,19 +434,19 @@ export function MatchesPage() {
     const stillSent = Boolean(result?.interestSent);
     setInterestOverrides((prev) => ({ ...prev, [person.profileId]: stillSent }));
     patchVisitorInterest(person.profileId, stillSent);
-    toast.success(stillSent ? 'Could not revoke interest' : 'Interest revoked');
+    toast.success(stillSent ? t('matches.toast.revokeFailed') : t('matches.toast.interestRevoked'));
   });
 
   const removeShortlist = (person) => runBusy(person.profileId, async () => {
     setShortlistOverrides((prev) => ({ ...prev, [person.profileId]: false }));
     await setProfileInteraction(person.profileId, 'SHORTLIST', false);
-    toast.success('Removed from shortlist');
+    toast.success(t('matches.toast.removedShortlist'));
   });
 
   const addShortlist = (person) => runBusy(person.profileId, async () => {
     setShortlistOverrides((prev) => ({ ...prev, [person.profileId]: true }));
     await setProfileInteraction(person.profileId, 'SHORTLIST', true);
-    toast.success('Shortlisted');
+    toast.success(t('matches.toast.shortlisted'));
   });
 
   const toggleShortlist = (person) => {
@@ -454,9 +480,9 @@ export function MatchesPage() {
     patchVisitorInterest(person.profileId, sentOk);
     if (!sentOk) {
       setPendingSent((prev) => prev.filter((item) => item.profileId !== person.profileId));
-      throw new Error(result?.message || 'Interest was not saved');
+      throw new Error(result?.message || t('matches.errors.interestNotSaved'));
     }
-    toast.success('Interest sent');
+    toast.success(t('matches.toast.interestSent'));
   });
 
   const hideProfile = (person) => runBusy(person.profileId, async () => {
@@ -475,17 +501,17 @@ export function MatchesPage() {
     setPendingReceived((prev) => prev.filter((v) => v.profileId !== id));
     setPendingSent((prev) => prev.filter((v) => v.profileId !== id));
     setMyMatches((prev) => prev.filter((v) => v.profileId !== id));
-    toast.success('Profile hidden');
+    toast.success(t('matches.toast.profileHidden'));
   });
 
   const unhide = (person) => runBusy(person.profileId, async () => {
     await setProfileInteraction(person.profileId, 'SKIP', false);
-    toast.success('Profile unhidden');
+    toast.success(t('matches.toast.profileUnhidden'));
   });
 
   const unblock = (person) => runBusy(person.profileId, async () => {
     await toggleBlock(person.profileId);
-    toast.success('Profile unblocked');
+    toast.success(t('matches.toast.profileUnblocked'));
   });
 
   const canShowPhoto = (person) => canShowProfilePhotos({
@@ -499,10 +525,10 @@ export function MatchesPage() {
     if (received.length > 0) {
       return {
         title: received.length === 1
-          ? `${received[0].name} is interested in you`
-          : `${received.length} people are interested in you`,
-        body: 'Accept to unlock chat and take the next step.',
-        ctaLabel: `Review pending (${received.length})`,
+          ? t('matches.hero.interestedSingular', { name: received[0].name })
+          : t('matches.hero.interestedPlural', { count: received.length }),
+        body: t('matches.hero.interestedBody'),
+        ctaLabel: t('matches.hero.reviewPending', { count: received.length }),
         onCta: () => setTab('pending'),
       };
     }
@@ -510,40 +536,42 @@ export function MatchesPage() {
       const latest = myMatches[0];
       return {
         title: myMatches.length === 1
-          ? `You're matched with ${latest.name}`
-          : `${myMatches.length} mutual matches waiting`,
-        body: 'A thoughtful message goes a long way — say hello.',
-        ctaLabel: 'Open chat',
+          ? t('matches.hero.matchedSingular', { name: latest.name })
+          : t('matches.hero.matchedPlural', { count: myMatches.length }),
+        body: t('matches.hero.matchedBody'),
+        ctaLabel: t('matches.hero.openChat'),
         onCta: () => navigate(`/chat/${latest.profileId}`),
       };
     }
     if (isCandidate && visitors.length > 0) {
       return {
         title: visitors.length === 1
-          ? formatProfileViewedActivity(visitors[0])
-          : `${visitors.length} people viewed your profile`,
+          ? t('matches.hero.viewedSingular', { who: formatViewerWhoLabel(visitors[0], t) })
+          : t('matches.hero.viewedPlural', { count: visitors.length }),
         body: visitors[0]?.viewedBy === 'family'
-          ? 'A family manager browsed your profile.'
-          : 'See who stopped by and send interest to promising profiles.',
-        ctaLabel: `See viewers (${visitors.length})`,
+          ? t('matches.hero.viewedBodyFamily')
+          : t('matches.hero.viewedBody'),
+        ctaLabel: t('matches.hero.seeViewers', { count: visitors.length }),
         onCta: () => setTab('viewed'),
       };
     }
     if (sent.length > 0) {
       return {
-        title: `Waiting on ${sent.length} ${sent.length === 1 ? 'reply' : 'replies'}`,
-        body: 'Your sent interests are awaiting a response.',
-        ctaLabel: `View sent (${sent.length})`,
+        title: sent.length === 1
+          ? t('matches.hero.waitingSingular', { count: sent.length })
+          : t('matches.hero.waitingPlural', { count: sent.length }),
+        body: t('matches.hero.waitingBody'),
+        ctaLabel: t('matches.hero.viewSent', { count: sent.length }),
         onCta: () => setTab('sent'),
       };
     }
     return {
-      title: 'Your match journey starts here',
-      body: 'Browse Discover, send interest, and build meaningful connections.',
-      ctaLabel: 'Browse Discover',
+      title: t('matches.hero.emptyTitle'),
+      body: t('matches.hero.emptyBody'),
+      ctaLabel: t('matches.hero.browseDiscover'),
       onCta: () => navigateAppTab(navigate, '/search', { pathname: location.pathname }),
     };
-  }, [received, myMatches, visitors, sent, navigate, location.pathname, isCandidate]);
+  }, [received, myMatches, visitors, sent, navigate, location.pathname, isCandidate, t, setTab]);
 
   const attentionItems = useMemo(() => {
     const items = [];
@@ -552,11 +580,11 @@ export function MatchesPage() {
         key: `pending-${person.profileId}`,
         type: 'pending',
         person,
-        subtitle: 'Interested in you',
-        time: formatRelativeTime(person.receivedAt),
-        primaryLabel: 'Accept',
+        subtitle: t('matches.attention.interestedInYou'),
+        time: relTime(person.receivedAt),
+        primaryLabel: t('matches.attention.accept'),
         onPrimary: () => armAction(person.profileId, 'accept', () => void acceptInterest(person)),
-        secondaryLabel: 'View profile',
+        secondaryLabel: t('matches.attention.viewProfile'),
         onSecondary: () => openProfile(person.profileId, person.name, received, 'matches-pending'),
       });
     }
@@ -566,11 +594,11 @@ export function MatchesPage() {
         key: `match-${person.profileId}`,
         type: 'match',
         person,
-        subtitle: 'Mutual match',
-        time: formatRelativeTime(person.matchedAt || person.acceptedAt),
-        primaryLabel: 'Chat',
+        subtitle: t('matches.attention.mutualMatch'),
+        time: relTime(person.matchedAt || person.acceptedAt),
+        primaryLabel: t('matches.attention.chat'),
         onPrimary: () => navigate(`/chat/${person.profileId}`),
-        secondaryLabel: 'View',
+        secondaryLabel: t('matches.attention.view'),
         onSecondary: () => openProfile(person.profileId, person.name, myMatches, 'matches-mutual'),
       });
     }
@@ -583,44 +611,44 @@ export function MatchesPage() {
           type: 'viewer',
           person,
           subtitle: person.viewedBy === 'family'
-            ? `Viewed by ${formatProfileViewerWho(person)}`
-            : 'Viewed your profile',
-          time: formatRelativeTime(person.viewedAt || person.lastViewedAt),
-        primaryLabel: 'Send interest',
-        onPrimary: () => {
-          if (hasSentInterest(person)) return;
-          armAction(person.profileId, 'send', () => void sendInterest(person));
-        },
-        secondaryLabel: 'View profile',
+            ? t('matches.attention.viewedBy', { who: formatViewerWhoLabel(person, t) })
+            : t('matches.attention.viewedYourProfile'),
+          time: relTime(person.viewedAt || person.lastViewedAt),
+          primaryLabel: t('matches.attention.sendInterest'),
+          onPrimary: () => {
+            if (hasSentInterest(person)) return;
+            armAction(person.profileId, 'send', () => void sendInterest(person));
+          },
+          secondaryLabel: t('matches.attention.viewProfile'),
           onSecondary: () => openProfile(person.profileId, person.name, visitors, 'matches-viewed'),
         });
       }
     }
     return items.slice(0, 3);
-  }, [received, myMatches, visitors, navigate]);
+  }, [received, myMatches, visitors, navigate, t, relTime, armAction]);
 
   const overviewInsight = useMemo(() => {
     const views = Number(dashboard?.stats?.profileViews || 0);
     if (views > 0 && received.length === 0 && myMatches.length === 0) {
       return {
-        title: 'Profile visibility',
-        body: `Your profile had ${views} view${views === 1 ? '' : 's'} recently. A complete profile gets more responses.`,
+        title: t('matches.insight.visibilityTitle'),
+        body: t('matches.insight.visibilityBody', { count: views }),
       };
     }
     if (shortlisted.length > 0 && sent.length === 0 && received.length === 0) {
       return {
-        title: 'Ready to reach out?',
-        body: `You shortlisted ${shortlisted.length} profile${shortlisted.length === 1 ? '' : 's'}. Send interest when you feel ready.`,
+        title: t('matches.insight.reachOutTitle'),
+        body: t('matches.insight.reachOutBody', { count: shortlisted.length }),
       };
     }
     if (myMatches.length > 0 && received.length === 0) {
       return {
-        title: 'Keep momentum',
-        body: 'Matches who hear from you within a day are more likely to reply.',
+        title: t('matches.insight.momentumTitle'),
+        body: t('matches.insight.momentumBody'),
       };
     }
     return null;
-  }, [dashboard, received.length, myMatches.length, shortlisted.length, sent.length]);
+  }, [dashboard, received.length, myMatches.length, shortlisted.length, sent.length, t]);
 
   const showGetStarted = useMemo(
     () => attentionItems.length === 0
@@ -634,7 +662,7 @@ export function MatchesPage() {
   const unmatch = (person) => runBusy(person.profileId, async () => {
     setMyMatches((prev) => prev.filter((item) => item.profileId !== person.profileId));
     await setProfileInteraction(person.profileId, 'INTEREST', false);
-    toast.success('Match removed');
+    toast.success(t('matches.toast.matchRemoved'));
   });
 
   const bindRowActions = (person) => ({
@@ -685,28 +713,28 @@ export function MatchesPage() {
 
   const renderPending = () => {
     if (!received.length) {
-      return <EmptyState title="No pending interests" body="When someone sends you interest, accept or deny here." />;
+      return <EmptyState title={t('matches.empty.pendingTitle')} body={t('matches.empty.pendingBody')} />;
     }
     return renderMatchList(received, {
       mode: 'pending-incoming',
       queue: received,
       source: 'matches-pending',
-      subtitle: 'Interested in you',
-      contextTimeFor: (person) => formatRelativeTime(person.receivedAt),
+      subtitle: t('matches.subtitle.interestedInYou'),
+      contextTimeFor: (person) => relTime(person.receivedAt),
       showPhotoFor: (person) => canShowPhoto(person),
     });
   };
 
   const renderSent = () => {
     if (!sent.length) {
-      return <EmptyState title="No interests sent" body="Interests you send wait here until they respond." />;
+      return <EmptyState title={t('matches.empty.sentTitle')} body={t('matches.empty.sentBody')} />;
     }
     return renderMatchList(sent, {
       mode: 'pending-sent',
       queue: sent,
       source: 'matches-sent',
-      subtitle: 'Awaiting response',
-      contextTimeFor: (person) => formatRelativeTime(person.sentAt),
+      subtitle: t('matches.subtitle.awaitingResponse'),
+      contextTimeFor: (person) => relTime(person.sentAt),
       showPhotoFor: (person) => canShowPhoto({ ...person, interestSent: true }),
     });
   };
@@ -715,8 +743,8 @@ export function MatchesPage() {
     if (!myMatches.length) {
       return (
         <EmptyState
-          title="No matches yet"
-          body="When you both accept interest, chats unlock and the pair appears here."
+          title={t('matches.empty.matchesTitle')}
+          body={t('matches.empty.matchesBody')}
         />
       );
     }
@@ -724,8 +752,8 @@ export function MatchesPage() {
       mode: 'mutual',
       queue: myMatches,
       source: 'matches-mutual',
-      subtitle: 'Mutual match',
-      contextTimeFor: (person) => formatRelativeTime(person.matchedAt || person.acceptedAt),
+      subtitle: t('matches.subtitle.mutualMatch'),
+      contextTimeFor: (person) => relTime(person.matchedAt || person.acceptedAt),
       showPhotoFor: (person) => canShowPhoto({
         ...person,
         interestSent: true,
@@ -736,7 +764,7 @@ export function MatchesPage() {
 
   const renderViewed = () => {
     if (!visitors.length) {
-      return <EmptyState title="No profile views yet" body="When someone views your profile, you’ll see them here." />;
+      return <EmptyState title={t('matches.empty.viewedTitle')} body={t('matches.empty.viewedBody')} />;
     }
     return renderMatchList(visitors, {
       mode: 'viewer',
@@ -744,23 +772,23 @@ export function MatchesPage() {
       source: 'matches-viewed',
       subtitle: (person) => (
         person.viewedBy === 'family'
-          ? `Viewed by ${formatProfileViewerWho(person)}`
-          : 'Viewed your profile'
+          ? t('matches.subtitle.viewedBy', { who: formatViewerWhoLabel(person, t) })
+          : t('matches.subtitle.viewedYourProfile')
       ),
-      contextTimeFor: (person) => formatRelativeTime(person.viewedAt || person.lastViewedAt),
+      contextTimeFor: (person) => relTime(person.viewedAt || person.lastViewedAt),
       showPhotoFor: (person) => canShowPhoto(person),
     });
   };
 
   const renderShortlisted = () => {
     if (!shortlisted.length) {
-      return <EmptyState title="No shortlisted profiles" body="Save people from Discover or Today’s pick to review later." />;
+      return <EmptyState title={t('matches.empty.shortlistedTitle')} body={t('matches.empty.shortlistedBody')} />;
     }
     return renderMatchList(shortlisted, {
       mode: 'shortlisted',
       queue: shortlisted,
       source: 'matches-shortlisted',
-      contextTimeFor: (person) => formatRelativeTime(person.shortlistedAt),
+      contextTimeFor: (person) => relTime(person.shortlistedAt),
       showPhotoFor: (person) => canShowPhoto({ ...person, shortlisted: true }),
     });
   };
@@ -807,14 +835,14 @@ export function MatchesPage() {
 
       {attentionItems.length > 0 ? (
         <section>
-          <SectionTitle actionLabel="See all" onAction={() => {
+          <SectionTitle actionLabel={t('matches.seeAll')} onAction={() => {
             if (received.length) setTab('pending');
             else if (myMatches.length) setTab('matches');
             else if (isCandidate) setTab('viewed');
             else setTab('overview');
           }}
           >
-            Needs your attention
+            {t('matches.needsAttention')}
           </SectionTitle>
           <div className="space-y-2.5">
             {attentionItems.map((item) => (
@@ -870,30 +898,33 @@ export function MatchesPage() {
         </section>
       ) : showGetStarted ? (
         <section>
-          <SectionTitle>Get started</SectionTitle>
+          <SectionTitle>{t('matches.getStarted')}</SectionTitle>
           <div className={`rounded-2xl border ${shellBorder} ${surface} divide-y divide-[#F0E7DE] dark:divide-border`}>
             {[
               {
+                key: 'browse',
                 Icon: Sparkles,
-                title: 'Browse Discover',
-                body: 'Find profiles that fit your preferences.',
+                title: t('matches.tips.browseTitle'),
+                body: t('matches.tips.browseBody'),
                 onClick: () => navigateAppTab(navigate, '/search', { pathname: location.pathname }),
               },
               {
+                key: 'send',
                 Icon: Heart,
-                title: 'Send interest',
-                body: 'Let someone know you would like to connect.',
+                title: t('matches.tips.sendTitle'),
+                body: t('matches.tips.sendBody'),
                 onClick: () => navigateAppTab(navigate, '/search', { pathname: location.pathname }),
               },
               {
+                key: 'shortlist',
                 Icon: BookmarkPlus,
-                title: 'Shortlist first',
-                body: 'Save profiles privately while you decide.',
+                title: t('matches.tips.shortlistTitle'),
+                body: t('matches.tips.shortlistBody'),
                 onClick: () => setTab('shortlisted'),
               },
             ].map((tip) => (
               <button
-                key={tip.title}
+                key={tip.key}
                 type="button"
                 onClick={tip.onClick}
                 className={`w-full flex items-center gap-3 px-3.5 py-3.5 text-left ${hoverRow}`}
@@ -914,8 +945,8 @@ export function MatchesPage() {
 
       {received.length > 1 ? (
         <section>
-          <SectionTitle actionLabel="See all" onAction={() => setTab('pending')}>
-            Interested in you
+          <SectionTitle actionLabel={t('matches.seeAll')} onAction={() => setTab('pending')}>
+            {t('matches.interestedInYou')}
           </SectionTitle>
           <div className="flex gap-2.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {received.slice(0, 8).map((person) => (
@@ -991,18 +1022,18 @@ export function MatchesPage() {
       return (
         <div className="space-y-3">
           <button type="button" onClick={() => setSafetyView(null)} className={`text-sm font-semibold inline-flex items-center gap-1 ${textBrand}`}>
-            <X className="w-4 h-4" /> Back to Matches
+            <X className="w-4 h-4" /> {t('matches.backToMatches')}
           </button>
-          <h2 className={`text-lg font-semibold ${textHeading}`}>Blocked profiles</h2>
+          <h2 className={`text-lg font-semibold ${textHeading}`}>{t('matches.safety.blockedTitle')}</h2>
           {renderSimpleList(
             blockedItems.map((item) => ({ ...item, name: item.fullName, viewedAt: item.blockedAt })),
-            'No blocked profiles',
-            'People you block won’t appear in Discover or Matches.',
+            t('matches.safety.blockedEmptyTitle'),
+            t('matches.safety.blockedEmptyBody'),
             {
               forcePhoto: true,
               source: 'matches-blocked',
               timeKey: 'blockedAt',
-              actionLabel: 'Unblock',
+              actionLabel: t('matches.safety.unblock'),
               onAction: unblock,
             },
           )}
@@ -1013,9 +1044,9 @@ export function MatchesPage() {
       return (
         <div className="space-y-3">
           <button type="button" onClick={() => setSafetyView(null)} className={`text-sm font-semibold inline-flex items-center gap-1 ${textBrand}`}>
-            <X className="w-4 h-4" /> Back to Matches
+            <X className="w-4 h-4" /> {t('matches.backToMatches')}
           </button>
-          <h2 className={`text-lg font-semibold ${textHeading}`}>Hidden profiles</h2>
+          <h2 className={`text-lg font-semibold ${textHeading}`}>{t('matches.safety.hiddenTitle')}</h2>
           {renderSimpleList(
             hiddenItems.map((item) => ({
               ...item,
@@ -1023,13 +1054,13 @@ export function MatchesPage() {
               photo: item.photoUrl,
               viewedAt: item.updatedAt || item.createdAt,
             })),
-            'No hidden profiles',
-            'Profiles you hide in Discover land here.',
+            t('matches.safety.hiddenEmptyTitle'),
+            t('matches.safety.hiddenEmptyBody'),
             {
               forcePhoto: true,
               source: 'matches-hidden',
               timeKey: 'viewedAt',
-              actionLabel: 'Unhide',
+              actionLabel: t('matches.safety.unhide'),
               onAction: (person) => unhide(person),
             },
           )}
@@ -1039,18 +1070,18 @@ export function MatchesPage() {
     return (
       <div className="space-y-3">
         <button type="button" onClick={() => setSafetyView(null)} className={`text-sm font-semibold inline-flex items-center gap-1 ${textBrand}`}>
-          <X className="w-4 h-4" /> Back to Matches
+          <X className="w-4 h-4" /> {t('matches.backToMatches')}
         </button>
-        <h2 className={`text-lg font-semibold ${textHeading}`}>Reported profiles</h2>
+        <h2 className={`text-lg font-semibold ${textHeading}`}>{t('matches.safety.reportedTitle')}</h2>
         {renderSimpleList(
           reportedItems.map((item) => ({
             ...item,
             name: item.fullName,
             viewedAt: item.reportedAt,
-            occupation: item.isResolved ? 'Resolved' : (item.reason || 'Reported'),
+            occupation: item.isResolved ? t('matches.safety.resolved') : (item.reason || t('matches.safety.reported')),
           })),
-          'No reported profiles',
-          'Reports you submit will appear here.',
+          t('matches.safety.reportedEmptyTitle'),
+          t('matches.safety.reportedEmptyBody'),
           { forcePhoto: true, source: 'matches-reported', timeKey: 'reportedAt' },
         )}
       </div>
@@ -1084,7 +1115,7 @@ export function MatchesPage() {
             <div className={PAGE_HEADER_ROW_CLASS}>
               <div className="min-w-0 pr-2">
                 <h1 className={`${textHeading} font-semibold text-[2.15rem] leading-none tracking-tight`}>
-                  Matches
+                  {t('matches.pageTitle')}
                 </h1>
               </div>
               <div className={`${HEADER_ACTIONS_CLASS} relative`}>
@@ -1093,14 +1124,14 @@ export function MatchesPage() {
                   type="button"
                   onClick={() => setMenuOpen((v) => !v)}
                   className={iconBtnClass(menuOpen)}
-                  aria-label="Matches menu"
+                  aria-label={t('matches.menuAria')}
                   aria-expanded={menuOpen}
                 >
                   <MoreVertical className="w-7 h-7" strokeWidth={1.7} />
                 </button>
                 {menuOpen ? (
                   <>
-                    <button type="button" className="fixed inset-0 z-40" aria-label="Close menu" onClick={() => setMenuOpen(false)} />
+                    <button type="button" className="fixed inset-0 z-40" aria-label={t('matches.closeMenuAria')} onClick={() => setMenuOpen(false)} />
                     <div className={`absolute right-0 top-11 z-50 w-56 rounded-2xl border ${shellBorder} ${surface} shadow-[0px_12px_30px_rgba(0,0,0,0.14)] overflow-hidden py-1`}>
                       <button
                         type="button"
@@ -1111,7 +1142,7 @@ export function MatchesPage() {
                         }}
                       >
                         <EyeOff className={`w-4 h-4 ${textMuted}`} />
-                        Hidden profiles
+                        {t('matches.safety.menuHidden')}
                       </button>
                       <button
                         type="button"
@@ -1122,7 +1153,7 @@ export function MatchesPage() {
                         }}
                       >
                         <ShieldOff className={`w-4 h-4 ${textMuted}`} />
-                        Blocked profiles
+                        {t('matches.safety.menuBlocked')}
                       </button>
                       <button
                         type="button"
@@ -1133,7 +1164,7 @@ export function MatchesPage() {
                         }}
                       >
                         <ShieldAlert className={`w-4 h-4 ${textMuted}`} />
-                        Reported profiles
+                        {t('matches.safety.menuReported')}
                       </button>
                     </div>
                   </>
@@ -1146,7 +1177,7 @@ export function MatchesPage() {
                 <div
                   className={SECTION_CHIP_ROW_CLASS}
                   role="tablist"
-                  aria-label="Matches sections"
+                  aria-label={t('matches.sectionsAria')}
                 >
                   {visibleMatchTabs.map((item) => {
                     const active = tab === item.id;
@@ -1166,7 +1197,7 @@ export function MatchesPage() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setTab(item.id)}
-                        aria-label={hasUnseenActivity ? `${item.ariaLabel}, new activity` : item.ariaLabel}
+                        aria-label={hasUnseenActivity ? t('matches.newActivityAria', { label: item.ariaLabel }) : item.ariaLabel}
                         className={teamsTabClass(active)}
                         style={active ? { background: PRIMARY_BTN } : undefined}
                       >

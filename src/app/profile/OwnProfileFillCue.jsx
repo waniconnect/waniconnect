@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Pencil } from 'lucide-react';
 
 /**
@@ -6,11 +7,14 @@ import { Pencil } from 'lucide-react';
  */
 export function OwnProfileFillCue({
   label,
-  hint = 'Not filled yet',
+  hint,
   onEdit,
   compact = false,
   className = '',
 }) {
+  const { t } = useTranslation();
+  const resolvedHint = hint ?? t('profileView.ownFillCue.notFilledYet');
+
   if (typeof onEdit !== 'function') return null;
 
   return (
@@ -35,12 +39,12 @@ export function OwnProfileFillCue({
               compact ? 'mt-0.5 text-[1.05rem] sm:text-[1.1rem]' : 'text-[14px]'
             }`}
           >
-            {hint}
+            {resolvedHint}
           </span>
         </span>
         <span className="flex-shrink-0 inline-flex items-center gap-1 text-[12px] font-bold text-[#6B1428] dark:text-[#E8D5A3] mt-0.5">
           <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-          Edit
+          {t('profileView.ownFillCue.edit')}
         </span>
       </span>
     </button>

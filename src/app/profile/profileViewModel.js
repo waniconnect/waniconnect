@@ -1,3 +1,5 @@
+import { profileValueLabel } from './profileValueLabel';
+
 /**
  * Phase 1 — shared Profile View trust / privacy / interaction helpers.
  *
@@ -42,7 +44,15 @@ function cleanManagementText(value) {
  * - Candidate + creator both linked → "Candidate + Mother · both can manage"
  * - Creator-only (candidate not claimed yet) → "Family · Mother"
  */
-export function deriveProfileManagement(profile) {
+function localizedRelation(relation, t) {
+  if (!relation) return relation;
+  if (!t) return relation;
+  return profileValueLabel(t, 'creatorRelation', relation, { empty: relation })
+    || profileValueLabel(t, 'profileForFallback', relation, { empty: relation })
+    || relation;
+}
+
+export function deriveProfileManagement(profile, t = null) {
   const profileForKey = String(profile?.profileFor || '').trim().toUpperCase();
   const candidateUserId = profile?.candidateUserId ? String(profile.candidateUserId) : '';
   const createdByUserId = profile?.createdByUserId ? String(profile.createdByUserId) : '';
@@ -59,12 +69,12 @@ export function deriveProfileManagement(profile) {
   const candidateFirst =
     cleanManagementText(profile?.candidateFirstName)
     || cleanManagementText(String(profile?.candidateFullName || '').split(/\s+/)[0]);
-  const candidateLabel = candidateFirst || 'The candidate';
+  const candidateLabel = candidateFirst || (t ? t('profileView.management.candidateLabel') : 'The candidate');
 
   if (isSelf) {
     return {
-      label: 'Managed by Self',
-      title: 'This profile is managed by the candidate on their own WaniConnect account.',
+      label: t ? t('profileView.management.managedBySelf') : 'Managed by Self',
+      title: t ? t('profileView.management.selfTitle') : 'This profile is managed by the candidate on their own WaniConnect account.',
       isSelf: true,
       relation: null,
       bothCanManage: false,
@@ -72,18 +82,23 @@ export function deriveProfileManagement(profile) {
     };
   }
 
-  const relation =
+  const rawRelation =
     cleanManagementText(profile?.creatorRelation)
     || (profileForKey === 'OTHER' ? cleanManagementText(profile?.profileForOther) : '')
     || PROFILE_FOR_RELATION_FALLBACK[profileForKey]
     || 'Family';
+  const relation = localizedRelation(rawRelation, t);
 
   const bothCanManage = Boolean(candidateUserId && hasDistinctCreator);
 
   if (bothCanManage) {
     return {
-      label: `Candidate + ${relation} · both can manage`,
-      title: `${candidateLabel} has their own WaniConnect login. ${relation} is linked as family manager.`,
+      label: t
+        ? t('profileView.management.bothCanManage', { relation })
+        : `Candidate + ${relation} · both can manage`,
+      title: t
+        ? t('profileView.management.bothCanManageTitle', { candidate: candidateLabel, relation })
+        : `${candidateLabel} has their own WaniConnect login. ${relation} is linked as family manager.`,
       isSelf: false,
       relation,
       bothCanManage: true,
@@ -93,8 +108,12 @@ export function deriveProfileManagement(profile) {
 
   // Creator-only: candidate invite not accepted yet.
   return {
-    label: `Family · ${relation}`,
-    title: `Only family is handling this profile right now (${relation}). ${candidateLabel} hasn’t accepted their invite on WaniConnect yet.`,
+    label: t
+      ? t('profileView.management.familyRelation', { relation })
+      : `Family · ${relation}`,
+    title: t
+      ? t('profileView.management.familyOnlyTitle', { relation, candidate: candidateLabel })
+      : `Only family is handling this profile right now (${relation}). ${candidateLabel} hasn’t accepted their invite on WaniConnect yet.`,
     isSelf: false,
     relation,
     bothCanManage: false,
@@ -236,40 +255,57 @@ export function canRenderPresenceBadge(opts = {}) {
   return hasOnlineSignal || Boolean(opts.lastSeenAt);
 }
 
-export function formatLastSeenLabel(value) {
+export function formatLastSeenLabel(value, t = null) {
   if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
 
   const diffMs = Date.now() - date.getTime();
   const mins = Math.floor(diffMs / (1000 * 60));
-  if (mins < 1) return 'Last seen just now';
-  if (mins < 60) return `Last seen ${mins}m ago`;
+  if (mins < 1) {
+    return t ? t('profileView.presence.lastSeenJustNow') : 'Last seen just now';
+  }
+  if (mins < 60) {
+    return t
+      ? t('profileView.presence.lastSeenMins', { mins })
+      : `Last seen ${mins}m ago`;
+  }
 
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `Last seen ${hours}h ago`;
+  if (hours < 24) {
+    return t
+      ? t('profileView.presence.lastSeenHours', { hours })
+      : `Last seen ${hours}h ago`;
+  }
 
   const days = Math.floor(hours / 24);
-  if (days < 7) return `Last seen ${days}d ago`;
+  if (days < 7) {
+    return t
+      ? t('profileView.presence.lastSeenDays', { days })
+      : `Last seen ${days}d ago`;
+  }
 
-  return `Last seen ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+  const dateLabel = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return t
+    ? t('profileView.presence.lastSeenDate', { date: dateLabel })
+    : `Last seen ${dateLabel}`;
 }
 
-export function formatPresenceLabel({ online, lastSeenAt } = {}) {
-  if (online) return 'Active now';
-  return formatLastSeenLabel(lastSeenAt);
+export function formatPresenceLabel({ online, lastSeenAt } = {}, t = null) {
+  if (online) return t ? t('profileView.presence.activeNow') : 'Active now';
+  return formatLastSeenLabel(lastSeenAt, t);
 }
 
 /** Compact PWA chip: `10m ago` / `Active` (no "Last seen" prefix). */
-export function formatCompactPresenceLabel({ online, lastSeenAt } = {}) {
-  if (online) return 'Active';
+export function formatCompactPresenceLabel({ online, lastSeenAt } = {}, t = null) {
+  if (online) return t ? t('profileView.presence.active') : 'Active';
   if (!lastSeenAt) return '';
   const date = new Date(lastSeenAt);
   if (Number.isNaN(date.getTime())) return '';
 
   const diffMs = Date.now() - date.getTime();
   const mins = Math.floor(diffMs / (1000 * 60));
-  if (mins < 1) return 'Just now';
+  if (mins < 1) return t ? t('profileView.presence.justNow') : 'Just now';
   if (mins < 60) return `${mins}m ago`;
 
   const hours = Math.floor(mins / 60);
@@ -285,26 +321,38 @@ export function formatCompactPresenceLabel({ online, lastSeenAt } = {}) {
  * Short management label for compact trust meta line.
  * Self → "Managed by Self"; dual accounts → "Candidate + Mother · both can manage".
  */
-export function formatCompactManagementLabel(profileManagement) {
-  if (!profileManagement) return 'Managed by Self';
-  if (profileManagement.isSelf) return 'Managed by Self';
+export function formatCompactManagementLabel(profileManagement, t = null) {
+  if (!profileManagement) {
+    return t ? t('profileView.management.managedBySelf') : 'Managed by Self';
+  }
+  if (profileManagement.isSelf) {
+    return t ? t('profileView.management.managedBySelf') : 'Managed by Self';
+  }
   const label = String(profileManagement.label || '').trim();
   if (label) return label;
   const relation = String(profileManagement.relation || '').trim();
   if (profileManagement.bothCanManage && relation) {
-    return `Candidate + ${relation} · both can manage`;
+    return t
+      ? t('profileView.management.bothCanManage', { relation })
+      : `Candidate + ${relation} · both can manage`;
   }
-  if (relation) return `Family · ${relation}`;
-  return 'Family · both can manage';
+  if (relation) {
+    return t
+      ? t('profileView.management.familyRelation', { relation })
+      : `Family · ${relation}`;
+  }
+  return t ? t('profileView.management.familyBothFallback') : 'Family · both can manage';
 }
 
 /**
  * Dot-separated trust meta: `Candidate + Mother · both can manage · Via Ladshakhiya Wani`.
  */
-export function buildCompactTrustMetaLine({ profileManagement, managedByCommunity } = {}) {
-  const parts = [formatCompactManagementLabel(profileManagement)];
+export function buildCompactTrustMetaLine({ profileManagement, managedByCommunity } = {}, t = null) {
+  const parts = [formatCompactManagementLabel(profileManagement, t)];
   const community = String(managedByCommunity || '').trim();
-  if (community) parts.push(`Via ${community}`);
+  if (community) {
+    parts.push(t ? t('profileView.management.viaCommunity', { community }) : `Via ${community}`);
+  }
   return parts.join(' · ');
 }
 

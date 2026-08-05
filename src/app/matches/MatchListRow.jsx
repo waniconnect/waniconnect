@@ -6,6 +6,7 @@ import {
   MessageCircle,
   X,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { InterestArmPill } from '../components/InterestArmPill';
 import { INTEREST_ARM_MS } from '../profile/profileViewModel';
 import { MatchProfileIdentity, MatchProfilePhoto } from './matchProfileDisplay';
@@ -42,6 +43,7 @@ export function MatchListRow({
   onChat,
   onClearArm,
 }) {
+  const { t } = useTranslation();
   const profileId = person?.profileId;
   const armed = interestArm?.profileId === profileId;
   const armAction = armed ? interestArm.action : null;
@@ -96,7 +98,7 @@ export function MatchListRow({
       type="button"
       disabled={busy || armed}
       onClick={onHide}
-      aria-label="Hide profile"
+      aria-label={t('matches.row.hideProfile')}
       className={`${actionCircle} text-muted-foreground`}
     >
       <X className="w-5 h-5" strokeWidth={2} />
@@ -108,7 +110,7 @@ export function MatchListRow({
       type="button"
       disabled={busy || armed}
       onClick={onToggleShortlist}
-      aria-label={shortlisted ? 'Remove shortlist' : 'Shortlist'}
+      aria-label={shortlisted ? t('matches.row.removeShortlist') : t('matches.row.shortlist')}
       className={`${actionCircle} ${
         shortlisted
           ? 'border-[#F59E0B] text-[#F59E0B] bg-[#F59E0B15]'
@@ -138,10 +140,10 @@ export function MatchListRow({
         grow
         ariaLabel={
           interestArming
-            ? (armAction === 'revoke' ? 'Revoking interest… tap to cancel' : 'Sending interest… tap to cancel')
+            ? (armAction === 'revoke' ? t('matches.row.revokingArm') : t('matches.row.sendingArm'))
             : sent
-              ? 'Revoke interest'
-              : 'Send interest'
+              ? t('matches.row.revokeInterest')
+              : t('matches.row.sendInterest')
         }
         className={
           sent
@@ -151,7 +153,7 @@ export function MatchListRow({
         style={sent ? undefined : { background: PRIMARY_BTN }}
       >
         <Handshake className="w-5 h-5" strokeWidth={2} />
-        {busy ? 'Updating…' : sent ? 'Revoke' : 'Send interest'}
+        {busy ? t('matches.row.updating') : sent ? t('matches.row.revoke') : t('matches.row.sendInterest')}
       </InterestArmPill>
     );
   };
@@ -167,11 +169,11 @@ export function MatchListRow({
             armKey={armKey}
             armDurationMs={INTEREST_ARM_MS}
             grow
-            ariaLabel={denyArming ? 'Denying interest… tap to cancel' : 'Deny interest'}
+            ariaLabel={denyArming ? t('matches.row.denyingArm') : t('matches.row.denyInterest')}
             className="min-w-0 px-4 text-[15px] bg-card border border-[#FECACA] dark:border-[#7f1d1d]/60 text-[#B91C1C]"
           >
             <Ban className="w-5 h-5" strokeWidth={2} />
-            Deny
+            {t('matches.row.deny')}
           </InterestArmPill>
           <InterestArmPill
             onClick={handleAcceptClick}
@@ -180,11 +182,11 @@ export function MatchListRow({
             armKey={armKey}
             armDurationMs={INTEREST_ARM_MS}
             grow
-            ariaLabel={acceptArming ? 'Accepting interest… tap to cancel' : 'Accept interest'}
+            ariaLabel={acceptArming ? t('matches.row.acceptingArm') : t('matches.row.acceptInterest')}
             className="min-w-0 px-4 text-[15px] bg-[#22C55E] text-white shadow-[0_8px_22px_rgba(34,197,94,0.28)]"
           >
             <Check className="w-5 h-5" strokeWidth={2.5} />
-            {busy ? 'Updating…' : 'Accept'}
+            {busy ? t('matches.row.updating') : t('matches.row.accept')}
           </InterestArmPill>
         </>
       );
@@ -199,11 +201,11 @@ export function MatchListRow({
           armKey={armKey}
           armDurationMs={INTEREST_ARM_MS}
           grow
-          ariaLabel={interestArming ? 'Revoking interest… tap to cancel' : 'Revoke interest'}
+          ariaLabel={interestArming ? t('matches.row.revokingArm') : t('matches.row.revokeInterest')}
           className={`min-w-0 px-4 text-[15px] border ${shellBorder} ${textHeading} bg-card`}
         >
           <Handshake className="w-5 h-5" strokeWidth={2} />
-          Revoke
+          {t('matches.row.revoke')}
         </InterestArmPill>
       );
     }
@@ -218,7 +220,7 @@ export function MatchListRow({
             style={{ background: PRIMARY_BTN }}
           >
             <MessageCircle className="w-5 h-5 shrink-0" />
-            Chat
+            {t('matches.row.chat')}
           </button>
           <InterestArmPill
             onClick={handleUnmatchClick}
@@ -227,10 +229,10 @@ export function MatchListRow({
             armKey={armKey}
             armDurationMs={INTEREST_ARM_MS}
             grow={false}
-            ariaLabel={unmatchArming ? 'Removing match… tap to cancel' : 'Unmatch'}
+            ariaLabel={unmatchArming ? t('matches.row.unmatchingArm') : t('matches.row.unmatch')}
             className={`min-w-[5.75rem] px-3.5 text-[15px] border ${shellBorder} ${textHeading} bg-card`}
           >
-            Unmatch
+            {t('matches.row.unmatch')}
           </InterestArmPill>
         </>
       );

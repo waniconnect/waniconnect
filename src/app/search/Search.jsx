@@ -1,5 +1,6 @@
-﻿import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Users, SlidersHorizontal, X, LogOut, Sparkles,
@@ -22,7 +23,7 @@ import { useIsCompact } from '../components/ui/use-mobile';
 import { MatchCelebration } from './MatchCelebration';
 import { DiscoverGlanceCard } from './DiscoverGlanceCard';
 import { DiscoverFeedSkeleton } from './DiscoverSkeleton';
-import { rankDiscoverFeed, hasPartnerFitCriteria } from './discoverFeed';
+import { rankDiscoverFeed, hasPartnerFitCriteria, DISCOVER_FEED } from './discoverFeed';
 import { getApiErrorMessage, handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import { AadhaarBrowseLockCard } from '../components/AadhaarBrowseLockCard';
 import {
@@ -99,14 +100,18 @@ function summarizeMultiSelect(values) {
   return `${values[0]} +${values.length - 1}`;
 }
 
-function buildActiveFilterChips(appliedFilters) {
+function buildActiveFilterChips(appliedFilters, t) {
   const chips = [];
+  const any = t('discover.chipAny');
 
   if (appliedFilters.ageMin || appliedFilters.ageMax) {
-    const label = `Age ${appliedFilters.ageMin || 'Any'}–${appliedFilters.ageMax || 'Any'}`;
+    const label = t('discover.chip.ageRange', {
+      min: appliedFilters.ageMin || any,
+      max: appliedFilters.ageMax || any,
+    });
     chips.push({
       id: 'age',
-      title: 'Age',
+      title: t('discover.chip.age'),
       label,
       values: [label],
       clear: { type: 'fields', fields: { ageMin: '', ageMax: '' } },
@@ -115,10 +120,13 @@ function buildActiveFilterChips(appliedFilters) {
   if (appliedFilters.heightMin || appliedFilters.heightMax) {
     const minOpt = heightOptions.find((h) => h.value === appliedFilters.heightMin);
     const maxOpt = heightOptions.find((h) => h.value === appliedFilters.heightMax);
-    const label = `Height ${minOpt?.label || 'Any'}–${maxOpt?.label || 'Any'}`;
+    const label = t('discover.chip.heightRange', {
+      min: minOpt?.label || any,
+      max: maxOpt?.label || any,
+    });
     chips.push({
       id: 'height',
-      title: 'Height',
+      title: t('discover.chip.height'),
       label,
       values: [label],
       clear: { type: 'fields', fields: { heightMin: '', heightMax: '' } },
@@ -126,23 +134,24 @@ function buildActiveFilterChips(appliedFilters) {
   }
 
   const arrayFields = [
-    ['locations', 'City'],
-    ['workType', 'Work'],
-    ['countries', 'Country'],
-    ['marital', 'Marital'],
-    ['gotra', 'Gotra'],
-    ['kuldevi', 'Kuldevi'],
-    ['education', 'Education'],
-    ['empStatus', 'Job'],
+    ['locations', 'city'],
+    ['workType', 'work'],
+    ['countries', 'country'],
+    ['marital', 'marital'],
+    ['gotra', 'gotra'],
+    ['kuldevi', 'kuldevi'],
+    ['education', 'education'],
+    ['empStatus', 'job'],
   ];
 
-  for (const [key, prefix] of arrayFields) {
+  for (const [key, prefixKey] of arrayFields) {
     const values = appliedFilters[key] || [];
     if (!values.length) continue;
+    const prefix = t(`discover.chip.${prefixKey}`);
     chips.push({
       id: key,
       title: prefix,
-      label: `${prefix}: ${summarizeMultiSelect(values)}`,
+      label: t('discover.chip.withPrefix', { prefix, values: summarizeMultiSelect(values) }),
       values: values.map(String),
       clear: { type: 'arrayField', key },
     });
@@ -151,8 +160,11 @@ function buildActiveFilterChips(appliedFilters) {
   if (appliedFilters.income) {
     chips.push({
       id: 'income',
-      title: 'Income',
-      label: `Income: ${appliedFilters.income}`,
+      title: t('discover.chip.income'),
+      label: t('discover.chip.withPrefix', {
+        prefix: t('discover.chip.income'),
+        values: appliedFilters.income,
+      }),
       values: [String(appliedFilters.income)],
       clear: { type: 'fields', fields: { income: '' } },
     });
@@ -163,6 +175,7 @@ function buildActiveFilterChips(appliedFilters) {
 
 /* --- Main screen ----------------------------------------------------------- */
 export function SearchScreen() {
+  const { t } = useTranslation();
   const navigate    = useNavigate();
   const { user, logout } = useAuthContext();
   const { getOnlineStatus } = usePresence();
@@ -187,7 +200,7 @@ export function SearchScreen() {
   const [matchedProfile,      setMatchedProfile]      = useState(null);
   const [activeGlanceIndex,   setActiveGlanceIndex]   = useState(0);
   const [snapPaneHeight,      setSnapPaneHeight]      = useState(0);
-  const [feedMode,            setFeedMode]            = useState('Discover'); // 'Discover' | 'For You'
+  const [feedMode,            setFeedMode]            = useState(DISCOVER_FEED.DISCOVER); // discover | forYou
   const [myPartnerPrefs,      setMyPartnerPrefs]      = useState(null);
   const [browseAccess,        setBrowseAccess]        = useState(null);
   const [browseLockActive,    setBrowseLockActive]    = useState(false);
@@ -294,7 +307,7 @@ export function SearchScreen() {
     return () => { cancelled = true; };
   }, [user?.id]);
 
-  const displayName = user?.fullName || user?.name || 'User';
+  const displayName = user?.fullName || user?.name || t('discover.userFallback');
   const displayInitials = displayName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
   const [filterDraft, setFilterDraft] = useState(DEFAULT_FILTER_DRAFT);
@@ -372,7 +385,7 @@ export function SearchScreen() {
         setLoading(true);
         setLoadError('');
 
-        const params = feedMode === 'For You'
+        const params = feedMode === DISCOVER_FEED.FOR_YOU
           ? {
               mode: 'forYou',
               sort: 'age_asc',
@@ -406,8 +419,8 @@ export function SearchScreen() {
           ...m,
           photo: m.photo || null,
           photoCount: Number(m.photoCount) || (m.photo ? 1 : 0),
-          location: m.location || 'Location not set',
-          name: m.name || 'Unnamed Profile',
+          location: m.location || t('discover.locationNotSet'),
+          name: m.name || t('discover.unnamedProfile'),
           occupation: m.occupation || m.employmentStatus || '',
           companyName: m.companyName || '',
           liked: Boolean(m.liked),
@@ -424,15 +437,15 @@ export function SearchScreen() {
       } catch (err) {
         if (cancelled) return;
         if (handleMatchingFieldsRequiredError(err, navigate)) {
-          setLoadError('Finish your profile essentials to unlock search.');
+          setLoadError(t('discover.errors.finishProfile'));
           setServerMatches([]);
           setServerTotal(0);
           return;
         }
         setLoadError(
           err?.response?.status === 429
-            ? 'Too many searches — wait a few seconds and try again.'
-            : (err?.response?.data?.message || 'Failed to load search results.'),
+            ? t('discover.errors.rateLimited')
+            : (err?.response?.data?.message || t('discover.errors.loadFailed')),
         );
         setServerMatches([]);
         setServerTotal(0);
@@ -444,7 +457,7 @@ export function SearchScreen() {
     return () => {
       cancelled = true;
     };
-  }, [appliedFilters, retryTick, lastAppliedReady, navigate, feedMode]);
+  }, [appliedFilters, retryTick, lastAppliedReady, navigate, feedMode, t]);
 
   const setMatchInteractionState = (profileId, patch) => {
     setServerMatches((prev) => prev.map((match) => (
@@ -468,7 +481,7 @@ export function SearchScreen() {
         denied: Boolean(result?.denied),
       });
     } catch (err) {
-      setActionError(err?.response?.data?.message || 'Failed to update profile interaction.');
+      setActionError(err?.response?.data?.message || t('discover.errors.interactionFailed'));
     } finally {
       setPendingInteractions((prev) => {
         const next = { ...prev };
@@ -507,7 +520,7 @@ export function SearchScreen() {
       }
     } catch (err) {
       if (handleMatchingFieldsRequiredError(err, navigate)) return;
-      setActionError(getApiErrorMessage(err, 'Failed to update interest.'));
+      setActionError(getApiErrorMessage(err, t('discover.errors.interestFailed')));
     } finally {
       interestCommitInFlightRef.current.delete(profileId);
       setPendingInteractions((prev) => {
@@ -547,7 +560,7 @@ export function SearchScreen() {
       }
     } catch (err) {
       if (handleMatchingFieldsRequiredError(err, navigate)) return;
-      setActionError(getApiErrorMessage(err, 'Failed to accept interest.'));
+      setActionError(getApiErrorMessage(err, t('discover.errors.acceptFailed')));
     } finally {
       interestCommitInFlightRef.current.delete(match.id);
       setPendingInteractions((prev) => {
@@ -583,7 +596,7 @@ export function SearchScreen() {
         denied: Boolean(result?.denied),
       });
     } catch (err) {
-      setActionError(err?.response?.data?.message || 'Failed to deny interest.');
+      setActionError(err?.response?.data?.message || t('discover.errors.denyFailed'));
     } finally {
       interestCommitInFlightRef.current.delete(match.id);
       setPendingInteractions((prev) => {
@@ -632,7 +645,7 @@ export function SearchScreen() {
         denied: false,
       });
     } catch (err) {
-      setActionError(err?.response?.data?.message || 'Failed to hide profile.');
+      setActionError(err?.response?.data?.message || t('discover.errors.hideFailed'));
     } finally {
       setPendingInteractions((prev) => {
         const next = { ...prev };
@@ -739,7 +752,7 @@ export function SearchScreen() {
   // Apply current draft to search; optionally remember under My filters.
   const showMatchesFromFilters = async (remember) => {
     const next = sanitizeFilters(filterDraft);
-    setFeedMode('Discover');
+    setFeedMode(DISCOVER_FEED.DISCOVER);
     setAppliedFilters(next);
     if (user?.id) saveLastAppliedFilters(user.id, next);
     setShowFilterPanel(false);
@@ -760,7 +773,7 @@ export function SearchScreen() {
 
   const showMatchesFromMyFilters = () => {
     const next = sanitizeFilters(savedFilters);
-    setFeedMode('Discover');
+    setFeedMode(DISCOVER_FEED.DISCOVER);
     setAppliedFilters(next);
     setFilterDraft({ ...DEFAULT_FILTER_DRAFT, ...next });
     if (user?.id) saveLastAppliedFilters(user.id, next);
@@ -768,7 +781,7 @@ export function SearchScreen() {
   };
 
   const showAllProfiles = () => {
-    setFeedMode('Discover');
+    setFeedMode(DISCOVER_FEED.DISCOVER);
     clearAllAppliedFilters();
     setShowMyFilters(false);
   };
@@ -784,8 +797,8 @@ export function SearchScreen() {
     && !isFiltersEmpty(savedFilters);
 
   const activeFilterChips = useMemo(
-    () => buildActiveFilterChips(appliedFilters),
-    [appliedFilters],
+    () => buildActiveFilterChips(appliedFilters, t),
+    [appliedFilters, t],
   );
 
   /** Badge / header count = filter fields (chips), not every multi-select value. */
@@ -810,9 +823,9 @@ export function SearchScreen() {
   const displayedMatches = useMemo(() => {
     const eligible = serverMatches.filter((m) => !m.skipped);
     // Backend already ranks For You; Discover still uses browse ranking locally.
-    const ranked = feedMode === 'For You'
+    const ranked = feedMode === DISCOVER_FEED.FOR_YOU
       ? eligible
-      : rankDiscoverFeed('Discover', eligible, getOnlineStatus);
+      : rankDiscoverFeed(DISCOVER_FEED.DISCOVER, eligible, getOnlineStatus);
     if (!browseAccess?.enabled || browseAccess?.unlocked || !browseLockActive) {
       return ranked;
     }
@@ -833,7 +846,7 @@ export function SearchScreen() {
     !loading
     && !loadError
     && activeFilterCount > 0
-    && feedMode === 'Discover'
+    && feedMode === DISCOVER_FEED.DISCOVER
     && displayedMatches.length > 0
     && displayedMatches.length <= LOW_MATCH_NUDGE_MAX
   );
@@ -931,27 +944,27 @@ export function SearchScreen() {
               <div className="min-w-0 pr-2">
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <h1 className={`${textHeading} font-semibold text-[2.15rem] leading-none tracking-tight`}>
-                    Discover
+                    {t('discover.pageTitle')}
                   </h1>
                   <button
                     type="button"
-                    aria-pressed={feedMode === 'For You'}
-                    onClick={() => setFeedMode((mode) => (mode === 'For You' ? 'Discover' : 'For You'))}
+                    aria-pressed={feedMode === DISCOVER_FEED.FOR_YOU}
+                    onClick={() => setFeedMode((mode) => (mode === DISCOVER_FEED.FOR_YOU ? DISCOVER_FEED.DISCOVER : DISCOVER_FEED.FOR_YOU))}
                     className={
-                      feedMode === 'For You'
+                      feedMode === DISCOVER_FEED.FOR_YOU
                         ? 'min-h-[34px] px-3.5 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 bg-[#1A1A1A] text-white dark:bg-foreground dark:text-background transition-colors'
                         : 'rounded-full p-[2px] bg-gradient-to-r from-[#FACC15] via-[#EC4899] to-[#A855F7] transition-colors'
                     }
                   >
-                    {feedMode === 'For You' ? (
+                    {feedMode === DISCOVER_FEED.FOR_YOU ? (
                       <>
                         <Sparkles className="w-3.5 h-3.5" strokeWidth={2.25} aria-hidden="true" />
-                        For You
+                        {t('discover.forYou')}
                       </>
                     ) : (
                       <span className="min-h-[30px] px-3.5 rounded-full bg-card text-foreground text-[13px] font-semibold inline-flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5" strokeWidth={2.25} aria-hidden="true" />
-                        For You
+                        {t('discover.forYou')}
                       </span>
                     )}
                   </button>
@@ -962,18 +975,18 @@ export function SearchScreen() {
                 <button
                   type="button"
                   onClick={() => {
-                    setFeedMode('Discover');
+                    setFeedMode(DISCOVER_FEED.DISCOVER);
                     openFilters();
                   }}
                   className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
-                    showFilterPanel || (feedMode === 'Discover' && activeFilterCount > 0)
+                    showFilterPanel || (feedMode === DISCOVER_FEED.DISCOVER && activeFilterCount > 0)
                       ? 'bg-[#6B1428] text-white dark:bg-[#E8D5A3] dark:text-background'
                       : `${textHeading} hover:bg-black/[0.06] dark:hover:bg-white/10`
                   }`}
-                  aria-label="Filters"
+                  aria-label={t('discover.filtersAria')}
                 >
                   <SlidersHorizontal className="w-7 h-7" strokeWidth={1.7} />
-                  {feedMode === 'Discover' && activeFilterCount > 0 ? (
+                  {feedMode === DISCOVER_FEED.DISCOVER && activeFilterCount > 0 ? (
                     <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#C4A052] text-[10px] font-bold text-[#1A1A1A] inline-flex items-center justify-center">
                       {activeFilterCount}
                     </span>
@@ -981,11 +994,11 @@ export function SearchScreen() {
                 </button>
               </div>
             </div>
-            {feedMode === 'Discover' && activeFilterChips.length > 0 ? (
+            {feedMode === DISCOVER_FEED.DISCOVER && activeFilterChips.length > 0 ? (
               <div className={`mt-3 rounded-2xl border ${shellBorder} ${innerWell} px-2.5 py-2.5`}>
                 <div className="flex items-center justify-between gap-2 mb-2.5">
                   <p className={`text-[15px] font-semibold leading-none ${textHeading}`}>
-                    Your filters · {activeFilterChips.length}
+                    {t('discover.yourFilters', { count: activeFilterChips.length })}
                   </p>
                   <div className="flex items-center gap-0.5 shrink-0">
                     {filtersExpanded && chipsNeedCollapse ? (
@@ -994,7 +1007,7 @@ export function SearchScreen() {
                         onClick={() => setFiltersExpanded(false)}
                         className={`min-h-[32px] px-2.5 rounded-full text-sm font-semibold ${textMuted}`}
                       >
-                        Less
+                        {t('discover.less')}
                       </button>
                     ) : null}
                     <button
@@ -1002,14 +1015,14 @@ export function SearchScreen() {
                       onClick={openFilters}
                       className={`min-h-[32px] px-2.5 rounded-full text-sm font-semibold ${textBrand}`}
                     >
-                      Edit
+                      {t('discover.edit')}
                     </button>
                     <button
                       type="button"
                       onClick={clearAllAppliedFilters}
                       className="min-h-[32px] px-2.5 rounded-full text-sm font-semibold text-[#B91C1C] dark:text-[#FCA5A5]"
                     >
-                      Clear
+                      {t('discover.clear')}
                     </button>
                   </div>
                 </div>
@@ -1025,7 +1038,7 @@ export function SearchScreen() {
                         onClick={() => openFilterPreview(chip)}
                         className="truncate text-left leading-none"
                         style={{ maxWidth: '9.5rem' }}
-                        aria-label={`Preview ${chip.title || chip.label}`}
+                        aria-label={t('discover.previewFilterAria', { label: chip.title || chip.label })}
                       >
                         {chip.label}
                       </button>
@@ -1033,7 +1046,7 @@ export function SearchScreen() {
                         type="button"
                         onClick={() => removeActiveChip(chip)}
                         className="w-6 h-6 shrink-0 rounded-full bg-[#F8ECEF] dark:bg-[#3a2430] inline-flex items-center justify-center text-[#6B1428] dark:text-[#E8D5A3]"
-                        aria-label={`Remove filter ${chip.label}`}
+                        aria-label={t('discover.removeFilterAria', { label: chip.label })}
                       >
                         <X className="w-3.5 h-3.5" strokeWidth={2.4} />
                       </button>
@@ -1046,7 +1059,7 @@ export function SearchScreen() {
                       className={`inline-flex items-center justify-center h-[34px] px-2.5 rounded-full border ${shellBorder} text-[12px] font-semibold ${textBrand} bg-card`}
                       style={{ width: 'max-content' }}
                     >
-                      +{hiddenFilterChipCount} more
+                      {t('discover.moreFilters', { count: hiddenFilterChipCount })}
                     </button>
                   ) : null}
                 </div>
@@ -1066,33 +1079,33 @@ export function SearchScreen() {
             <div className={`mx-auto w-full h-full flex flex-col items-center justify-center text-center px-6 ${isCompact ? '' : 'max-w-[520px]'}`}>
               <p className="text-[#EF4444] font-medium mb-2">{loadError}</p>
               <button type="button" onClick={() => setRetryTick((x) => x + 1)} className={`${textBrand} text-sm underline`}>
-                Retry
+                {t('discover.retry')}
               </button>
             </div>
           ) : displayedMatches.length === 0 && !showBrowseLockPane ? (
             <div className={`mx-auto w-full h-full flex flex-col items-center justify-center text-center px-6 ${isCompact ? '' : 'max-w-[520px]'}`}>
               <div className="w-16 h-16 rounded-full bg-[#6B142812] dark:bg-[#E8D5A325] flex items-center justify-center mb-4">
-                {feedMode === 'For You' ? (
+                {feedMode === DISCOVER_FEED.FOR_YOU ? (
                   <Sparkles className={`w-7 h-7 ${textBrand}`} />
                 ) : (
                   <Users className={`w-7 h-7 ${textBrand}`} />
                 )}
               </div>
               <p className={`${textHeading} font-semibold text-lg mb-2`}>
-                {feedMode === 'For You'
-                  ? (hasPartnerPrefs ? 'No preference matches yet' : 'Set who you are looking for')
-                  : 'No one to discover'}
+                {feedMode === DISCOVER_FEED.FOR_YOU
+                  ? (hasPartnerPrefs ? t('discover.empty.forYouNoMatchTitle') : t('discover.empty.forYouNoPrefsTitle'))
+                  : t('discover.empty.noDiscoverTitle')}
               </p>
               <p className={`${textBody} text-sm max-w-sm mb-4 leading-relaxed`}>
-                {feedMode === 'For You'
+                {feedMode === DISCOVER_FEED.FOR_YOU
                   ? (hasPartnerPrefs
-                    ? 'Nobody matches your partner preferences right now. Switch off For You to browse everyone, or update preferences in Edit Profile.'
-                    : 'For You recommends people from your partner preferences in Edit Profile (age, height, location, and more).')
+                    ? t('discover.empty.forYouNoMatchBody')
+                    : t('discover.empty.forYouNoPrefsBody'))
                   : (activeFilterCount > 0
-                    ? 'These filters are too tight for this community pool. Remove one below or widen your search.'
-                    : 'This is a community pool — check back soon for people nearby.')}
+                    ? t('discover.empty.noDiscoverBodyFilters')
+                    : t('discover.empty.noDiscoverBody'))}
               </p>
-              {feedMode === 'For You' ? (
+              {feedMode === DISCOVER_FEED.FOR_YOU ? (
                 <div className="flex flex-col sm:flex-row items-center gap-2.5">
                   <button
                     type="button"
@@ -1104,14 +1117,14 @@ export function SearchScreen() {
                     }
                     style={hasPartnerPrefs ? undefined : { background: PRIMARY_BTN_GRADIENT }}
                   >
-                    {hasPartnerPrefs ? 'Edit preferences' : 'Set partner preferences'}
+                    {hasPartnerPrefs ? t('discover.empty.editPreferences') : t('discover.empty.setPreferences')}
                   </button>
                   <button
                     type="button"
-                    onClick={() => setFeedMode('Discover')}
+                    onClick={() => setFeedMode(DISCOVER_FEED.DISCOVER)}
                     className={`min-h-[48px] px-6 rounded-full text-sm font-semibold ${textBrand}`}
                   >
-                    Browse Discover
+                    {t('discover.empty.browseDiscover')}
                   </button>
                 </div>
               ) : (
@@ -1119,7 +1132,7 @@ export function SearchScreen() {
                   {activeFilterChips.length > 0 ? (
                     <div className="w-full max-w-sm mb-5">
                       <p className={`text-xs font-semibold ${textHeading} mb-2 text-left`}>
-                        Tap × to remove a filter
+                        {t('discover.empty.tapToRemove')}
                       </p>
                       <div className="flex flex-wrap justify-center gap-1.5">
                         {activeFilterChips.map((chip) => (
@@ -1132,7 +1145,7 @@ export function SearchScreen() {
                               type="button"
                               onClick={() => removeActiveChip(chip)}
                               className="w-6 h-6 rounded-full bg-[#F8ECEF] dark:bg-[#3a2430] inline-flex items-center justify-center text-[#6B1428] dark:text-[#E8D5A3]"
-                              aria-label={`Remove filter ${chip.label}`}
+                              aria-label={t('discover.removeFilterAria', { label: chip.label })}
                             >
                               <X className="w-3.5 h-3.5" strokeWidth={2.4} />
                             </button>
@@ -1144,7 +1157,7 @@ export function SearchScreen() {
                         onClick={clearAllAppliedFilters}
                         className="mt-3 text-xs font-semibold text-[#B91C1C] dark:text-[#FCA5A5]"
                       >
-                        Clear all filters
+                        {t('discover.empty.clearAll')}
                       </button>
                     </div>
                   ) : null}
@@ -1154,7 +1167,7 @@ export function SearchScreen() {
                     className="min-h-[52px] px-7 rounded-full text-sm font-semibold text-white"
                     style={{ background: PRIMARY_BTN_GRADIENT }}
                   >
-                    Adjust filters
+                    {t('discover.empty.adjustFilters')}
                   </button>
                 </>
               )}
@@ -1178,14 +1191,14 @@ export function SearchScreen() {
                 <div className={`mx-auto w-full px-4 pt-3 ${isCompact ? '' : 'max-w-[520px]'}`}>
                   <div className={`rounded-2xl border border-[#E8C9A0] bg-[#FFF8EE] dark:bg-[#2a2418] dark:border-[#5a4a30] px-4 py-3 flex items-start justify-between gap-3`}>
                     <p className={`text-sm ${textHeading} text-left leading-snug`}>
-                      Only {displayedMatches.length} profile{displayedMatches.length === 1 ? '' : 's'} match — loosen a filter to see more people.
+                      {t('discover.nudge.lowMatches', { count: displayedMatches.length })}
                     </p>
                     <button
                       type="button"
                       onClick={openFilters}
                       className={`shrink-0 text-xs font-semibold ${textBrand} underline underline-offset-2`}
                     >
-                      Edit
+                      {t('discover.edit')}
                     </button>
                   </div>
                 </div>
@@ -1264,7 +1277,7 @@ export function SearchScreen() {
                     className="min-h-[48px] px-6 rounded-full text-sm font-semibold text-white"
                     style={{ background: PRIMARY_BTN_GRADIENT }}
                   >
-                    Show more people
+                    {t('discover.showMorePeople')}
                   </button>
                 </div>
               ) : null}
@@ -1330,7 +1343,7 @@ export function SearchScreen() {
             <button
               type="button"
               className="absolute inset-0"
-              aria-label="Close filter preview"
+              aria-label={t('discover.preview.closeAria')}
               onClick={() => setFilterPreview(null)}
             />
             <motion.div
@@ -1347,14 +1360,14 @@ export function SearchScreen() {
                 <div className="min-w-0">
                   <h3 className={`text-lg font-semibold ${textHeading}`}>{filterPreview.title}</h3>
                   <p className={`text-sm ${textBody} mt-0.5`}>
-                    {filterPreview.values.length} selected
+                    {t('discover.preview.selectedCount', { count: filterPreview.values.length })}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setFilterPreview(null)}
                   className={`w-10 h-10 rounded-full ${innerWell} inline-flex items-center justify-center ${textMuted}`}
-                  aria-label="Close"
+                  aria-label={t('discover.preview.close')}
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1371,7 +1384,7 @@ export function SearchScreen() {
                       onClick={() => removePreviewValue(value)}
                       className="shrink-0 min-h-[40px] px-3 rounded-full text-sm font-semibold text-[#B91C1C] dark:text-[#FCA5A5]"
                     >
-                      Remove
+                      {t('discover.preview.remove')}
                     </button>
                   </li>
                 ))}
@@ -1385,7 +1398,7 @@ export function SearchScreen() {
                   }}
                   className={`flex-1 min-h-[48px] rounded-full border ${shellBorder} text-sm font-semibold ${textHeading}`}
                 >
-                  Clear this filter
+                  {t('discover.preview.clearThis')}
                 </button>
                 <button
                   type="button"
@@ -1396,7 +1409,7 @@ export function SearchScreen() {
                   className="flex-1 min-h-[48px] rounded-full text-sm font-semibold text-white"
                   style={{ background: PRIMARY_BTN_GRADIENT }}
                 >
-                  Edit filters
+                  {t('discover.preview.editFilters')}
                 </button>
               </div>
             </motion.div>
@@ -1415,7 +1428,7 @@ export function SearchScreen() {
               className={`${surfaceCard} rounded-2xl shadow-[0px_24px_64px_rgba(0,0,0,0.18)] p-6 w-full max-w-md`}
             >
               <div className="flex items-center justify-between mb-4">
-                <h3 className={`${textHeading} font-semibold text-base`}>Hide this profile?</h3>
+                <h3 className={`${textHeading} font-semibold text-base`}>{t('discover.hide.title')}</h3>
                 <button
                   onClick={() => setHideConfirmTarget(null)}
                   className={`${textBody} hover:text-[#4A0D1C] dark:hover:text-foreground transition-colors`}
@@ -1424,16 +1437,16 @@ export function SearchScreen() {
                 </button>
               </div>
               <ul className={`mb-5 space-y-2 text-sm ${textBody} list-disc pl-5`}>
-                <li>You will not be able to chat with this profile.</li>
-                <li>You will need to send interest again if you unhide later.</li>
-                <li>Interest and shortlisted status will be removed.</li>
+                <li>{t('discover.hide.noChat')}</li>
+                <li>{t('discover.hide.resendInterest')}</li>
+                <li>{t('discover.hide.statusRemoved')}</li>
               </ul>
               <div className="flex gap-3">
                 <button
                   onClick={() => setHideConfirmTarget(null)}
                   className={`flex-1 min-h-[44px] py-2.5 border ${shellBorder} rounded-xl text-sm font-medium ${textBody} ${hoverRow} transition-colors`}
                 >
-                  Cancel
+                  {t('discover.hide.cancel')}
                 </button>
                 <button
                   onClick={confirmHideProfile}
@@ -1441,7 +1454,7 @@ export function SearchScreen() {
                   className="flex-1 min-h-[44px] py-2.5 rounded-xl text-white font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
                   style={{ background: PRIMARY_BTN_GRADIENT }}
                 >
-                  Hide Profile
+                  {t('discover.hide.confirm')}
                 </button>
               </div>
             </motion.div>
@@ -1467,16 +1480,16 @@ export function SearchScreen() {
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <h3 className={`${textHeading} font-semibold text-base mb-1`}>Log out of Wani Connect?</h3>
+              <h3 className={`${textHeading} font-semibold text-base mb-1`}>{t('home.logout.title')}</h3>
               <p className={`text-sm ${textBody} mb-5 leading-relaxed`}>
-                You'll be returned to the login screen. Your data and matches will be saved.
+                {t('home.logout.message')}
               </p>
               <div className="flex gap-3">
                 <button onClick={() => setShowLogout(false)} className={`flex-1 min-h-[44px] py-2.5 border ${shellBorder} rounded-xl text-sm font-medium ${textBody} ${hoverRow} transition-colors`}>
-                  Stay
+                  {t('home.logout.stay')}
                 </button>
                 <button onClick={() => { logout(); navigate('/login'); }} className="flex-1 min-h-[44px] py-2.5 bg-[#EF4444] text-white rounded-xl text-sm font-medium hover:bg-[#DC2626] transition-colors">
-                  Log Out
+                  {t('home.logout.confirm')}
                 </button>
               </div>
             </motion.div>

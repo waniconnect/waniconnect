@@ -7,6 +7,17 @@ import { hasPartnerFitCriteria } from '../profile/compatibility';
 
 export { hasPartnerFitCriteria };
 
+/** Stable feed mode keys (UI labels come from i18n). */
+export const DISCOVER_FEED = {
+  DISCOVER: 'discover',
+  FOR_YOU: 'forYou',
+};
+
+export function normalizeDiscoverFeed(feed) {
+  if (feed === DISCOVER_FEED.FOR_YOU || feed === 'For You') return DISCOVER_FEED.FOR_YOU;
+  return DISCOVER_FEED.DISCOVER;
+}
+
 const EDUCATION_RANK = {
   '10th (ssc)': 1,
   '12th (hsc)': 2,
@@ -163,13 +174,14 @@ export function scoreDiscover(match, { online = null } = {}) {
 }
 
 /**
- * @param {'Discover' | 'For You'} feed
+ * @param {'discover' | 'forYou' | 'Discover' | 'For You'} feed
  * @param {Array} matches eligible (already filtered for skipped etc.)
  * @param {(userId: string) => boolean|null} getOnlineStatus
  */
 export function rankDiscoverFeed(feed, matches, getOnlineStatus) {
   const list = Array.isArray(matches) ? [...matches] : [];
-  const scorer = feed === 'For You' ? scoreForYou : scoreDiscover;
+  const mode = normalizeDiscoverFeed(feed);
+  const scorer = mode === DISCOVER_FEED.FOR_YOU ? scoreForYou : scoreDiscover;
 
   list.sort((a, b) => {
     const aUser = a?.candidateUserId || a?.createdByUserId || a?.userId || null;

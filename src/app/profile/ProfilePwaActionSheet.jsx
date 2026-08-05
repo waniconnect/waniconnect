@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ProfileBottomSheet } from './ProfileBottomSheet';
 
 /**
@@ -7,13 +8,15 @@ import { ProfileBottomSheet } from './ProfileBottomSheet';
 export function ProfilePwaActionSheet({
   open,
   onClose,
-  title = 'More options',
+  title,
   labelledBy = 'profile-pwa-action-sheet-title',
   actions = [],
-  cancelLabel = 'Cancel',
+  cancelLabel,
 }) {
+  const { t } = useTranslation();
+
   return (
-    <ProfileBottomSheet open={open} onClose={onClose} title={title} labelledBy={labelledBy}>
+    <ProfileBottomSheet open={open} onClose={onClose} title={title ?? t('profileView.pwa.moreOptions')} labelledBy={labelledBy}>
       <div className="space-y-1 -mt-1">
         {actions.map((action) => {
           const tone = action.tone || 'default';
@@ -70,7 +73,7 @@ export function ProfilePwaActionSheet({
         onClick={onClose}
         className="w-full mt-3 min-h-[52px] rounded-2xl border border-[#E8DDD4] dark:border-border text-[15px] font-semibold text-[#374151] dark:text-foreground hover:bg-[#F7EFE6] dark:hover:bg-muted transition-colors"
       >
-        {cancelLabel}
+        {cancelLabel ?? t('profileView.armCancel')}
       </button>
     </ProfileBottomSheet>
   );

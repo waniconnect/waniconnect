@@ -5,7 +5,7 @@ describe('profileTrustCopy Phase 4', () => {
     expect(TRUST_INSIGHTS_INTRO).toMatch(/not as a pass\/fail/i);
   });
 
-  it('income caption keeps exact-values promise', () => {
-    expect(incomeRowCaption()).toMatch(/exact amount/i);
+  it('income caption keeps self-reported framing', () => {
+    expect(incomeRowCaption()).toMatch(/self-reported/i);
   });
 });

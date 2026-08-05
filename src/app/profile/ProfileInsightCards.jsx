@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Star } from 'lucide-react';
 
 /**
@@ -51,15 +52,17 @@ export function ProfileInsightCardRow({
   milanHint,
   onOpen,
 }) {
+  const { t } = useTranslation();
+
   return (
     <div
       data-profile-story-shell="insight-cards"
       className="flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
     >
       <InsightCard
-        title="Milan"
+        title={t('profileView.insights.milan')}
         value={milanValue}
-        hint={milanHint || 'Traditional Ashtakoot score'}
+        hint={milanHint || t('profileView.insights.milanHint')}
         icon={Star}
         onOpen={() => onOpen('kundaliMilan')}
       />

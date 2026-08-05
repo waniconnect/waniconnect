@@ -1,13 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronUp } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 
 const PULL_THRESHOLD_PX = 88;
-
-function displayName(fullName) {
-  const text = String(fullName || '').trim();
-  return text || 'Next profile';
-}
 
 function initialsFromName(fullName) {
   const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
@@ -27,10 +23,11 @@ export function ProfileNextMatchBar({
   onNext,
   reducedMotion = false,
 }) {
+  const { t } = useTranslation();
   const startYRef = useRef(null);
   const [pullPx, setPullPx] = useState(0);
   const [armed, setArmed] = useState(false);
-  const name = displayName(nextName);
+  const name = String(nextName || '').trim() || t('profileView.nextMatch.nextProfile');
   const initials = initialsFromName(nextName);
 
   useEffect(() => {
@@ -95,7 +92,6 @@ export function ProfileNextMatchBar({
           aria-hidden="true"
         />
 
-        {/* Armed preview pill — single next person (Tal-style) */}
         <div
           className={`mb-3 transition-all duration-150 ${
             armed || pullPx > 24 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
@@ -120,7 +116,6 @@ export function ProfileNextMatchBar({
           </div>
         </div>
 
-        {/* Rest avatar (hidden once preview pill takes over) */}
         <div
           className={`mb-3 transition-opacity duration-150 ${
             armed || pullPx > 24 ? 'opacity-0 h-0 mb-0 overflow-hidden' : 'opacity-100'
@@ -144,9 +139,9 @@ export function ProfileNextMatchBar({
           onClick={onNext}
           className="w-full max-w-md min-h-[52px] rounded-full px-5 text-[15px] font-semibold text-white shadow-[0_8px_24px_rgba(0,0,0,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] focus-visible:ring-offset-2"
           style={{ background: armed ? '#1A1A1A' : 'linear-gradient(135deg, #1A1A1A, #3D0F1A)' }}
-          aria-label={armed ? `Release for ${name}` : `Pull up for ${name}`}
+          aria-label={armed ? t('profileView.nextMatch.releaseFor', { name }) : t('profileView.nextMatch.pullUpFor', { name })}
         >
-          {armed ? `Release for ${name}` : `Pull up for ${name}`}
+          {armed ? t('profileView.nextMatch.releaseFor', { name }) : t('profileView.nextMatch.pullUpFor', { name })}
         </button>
       </div>
     </section>

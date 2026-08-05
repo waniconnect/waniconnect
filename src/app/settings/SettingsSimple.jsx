@@ -1,4 +1,5 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -72,13 +73,14 @@ const bone = 'animate-pulse bg-[#E8DDD4] dark:bg-elevated';
 const boneSoft = 'animate-pulse bg-[#F0E7DE] dark:bg-muted';
 
 function SettingsSectionSkeleton({ rows = 5 }) {
+  const { t } = useTranslation();
   return (
     <div
       className={`${surfaceCard} rounded-[24px] overflow-hidden`}
       role="status"
       aria-live="polite"
       aria-busy="true"
-      aria-label="Loading settings"
+      aria-label={t('settings.loading')}
     >
       <div className="divide-y divide-[#E8DDD4] dark:divide-border">
         {Array.from({ length: rows }, (_, index) => (
@@ -175,6 +177,7 @@ function SettingRow({ icon: Icon, label, sublabel, onClick, action, danger = fal
 }
 
 function ModalShell({ title, onClose, children }) {
+  const { t } = useTranslation();
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 dark:bg-black/60 p-3 sm:p-4">
       <motion.div
@@ -193,7 +196,7 @@ function ModalShell({ title, onClose, children }) {
             type="button"
             onClick={onClose}
             className={`min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl ${textMuted} ${hoverRow}`}
-            aria-label="Close"
+            aria-label={t('settings.close')}
           >
             <span className="text-lg leading-none">x</span>
           </button>
@@ -205,6 +208,7 @@ function ModalShell({ title, onClose, children }) {
 }
 
 function LogoutModal({ onConfirm, onClose }) {
+  const { t } = useTranslation();
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 dark:bg-black/60 p-4">
       <motion.div
@@ -225,16 +229,16 @@ function LogoutModal({ onConfirm, onClose }) {
             type="button"
             onClick={onClose}
             className={`min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl ${textMuted} ${hoverRow} transition-colors`}
-            aria-label="Close"
+            aria-label={t('settings.close')}
           >
             <X className="w-5 h-5" />
           </button>
         </div>
         <h3 id="settings-logout-title" className={`${textHeading} font-semibold text-lg mb-1`}>
-          Log out of Wani Connect?
+          {t('home.logout.title')}
         </h3>
         <p className={`text-sm ${textMuted} mb-6 leading-relaxed`}>
-          Are you sure you want to log out? You&apos;ll return to the login screen. Your data and matches stay saved.
+          {t('home.logout.message')}
         </p>
         <div className="flex gap-3">
           <button
@@ -242,14 +246,14 @@ function LogoutModal({ onConfirm, onClose }) {
             onClick={onClose}
             className={`flex-1 min-h-[44px] py-2.5 border ${shellBorder} rounded-xl text-sm font-medium ${textBody} ${hoverRow} transition-colors`}
           >
-            Stay
+            {t('home.logout.stay')}
           </button>
           <button
             type="button"
             onClick={onConfirm}
             className="flex-1 min-h-[44px] py-2.5 bg-[#EF4444] text-white rounded-xl text-sm font-medium hover:bg-[#DC2626] transition-colors"
           >
-            Log out
+            {t('home.logout.confirm')}
           </button>
         </div>
       </motion.div>
@@ -258,20 +262,21 @@ function LogoutModal({ onConfirm, onClose }) {
 }
 
 function ChangePasswordModal({ onClose, onSave, saving, hasPassword = true }) {
+  const { t } = useTranslation();
   const [form, setForm] = useState({ current: '', next: '', confirm: '' });
   const [error, setError] = useState('');
 
   const handleSubmit = async () => {
     if (hasPassword && !form.current) {
-      setError('Enter your current password.');
+      setError(t('settings.password.errCurrent'));
       return;
     }
     if (form.next.length < 8) {
-      setError('New password must be at least 8 characters.');
+      setError(t('settings.password.errLength'));
       return;
     }
     if (form.next !== form.confirm) {
-      setError('Passwords do not match.');
+      setError(t('settings.password.errMatch'));
       return;
     }
     setError('');
@@ -282,17 +287,17 @@ function ChangePasswordModal({ onClose, onSave, saving, hasPassword = true }) {
   };
 
   const fields = [
-    ...(hasPassword ? [{ key: 'current', label: 'Current Password' }] : []),
-    { key: 'next', label: hasPassword ? 'New Password' : 'Password' },
-    { key: 'confirm', label: 'Confirm Password' },
+    ...(hasPassword ? [{ key: 'current', label: t('settings.password.current') }] : []),
+    { key: 'next', label: hasPassword ? t('settings.password.new') : t('settings.password.password') },
+    { key: 'confirm', label: t('settings.password.confirm') },
   ];
 
   return (
-    <ModalShell title={hasPassword ? 'Change Password' : 'Set Password'} onClose={onClose}>
+    <ModalShell title={hasPassword ? t('settings.password.changeTitle') : t('settings.password.setTitle')} onClose={onClose}>
       <div className="space-y-4">
         {!hasPassword ? (
           <p className={`text-sm ${textMuted} leading-relaxed`}>
-            You signed up with WhatsApp. Set a password to also sign in with phone + password later.
+            {t('settings.password.whatsappHint')}
           </p>
         ) : null}
         {fields.map((field) => (
@@ -303,7 +308,7 @@ function ChangePasswordModal({ onClose, onSave, saving, hasPassword = true }) {
               value={form[field.key]}
               onChange={(e) => setForm((prev) => ({ ...prev, [field.key]: e.target.value }))}
               className={`w-full rounded-2xl border ${shellBorder} bg-transparent px-3 py-3 text-sm ${textHeading} ${focusRing}`}
-              placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+              placeholder={t('settings.password.placeholder')}
             />
           </div>
         ))}
@@ -315,7 +320,7 @@ function ChangePasswordModal({ onClose, onSave, saving, hasPassword = true }) {
           className="w-full min-h-[48px] rounded-2xl text-sm font-semibold text-white disabled:opacity-60"
           style={{ background: PRIMARY_BTN_GRADIENT }}
         >
-          {saving ? 'Updating...' : (hasPassword ? 'Update Password' : 'Set Password')}
+          {saving ? t('settings.password.updating') : (hasPassword ? t('settings.password.update') : t('settings.password.set'))}
         </button>
       </div>
     </ModalShell>
@@ -323,6 +328,7 @@ function ChangePasswordModal({ onClose, onSave, saving, hasPassword = true }) {
 }
 
 export function SettingsScreen() {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { token, user, profileId, login, logout } = useAuthContext();
@@ -333,16 +339,16 @@ export function SettingsScreen() {
   const returnToPath = location.state?.returnTo || '/profile/me/view';
 
   const sectionMeta = useMemo(() => ({
-    account: { title: 'Account', icon: User },
-    privacy: { title: 'Privacy', icon: Shield },
-    family: { title: 'Family access', icon: Users },
-    notifications: { title: 'Notifications', icon: Bell },
-    why: { title: 'Subscription', icon: IndianRupee },
-    support: { title: 'Help & Support', icon: HelpCircle },
-    report: { title: 'Report a problem', icon: MessageSquare },
-    manage: { title: 'Manage Account', icon: AlertTriangle },
-    about: { title: 'About Us', icon: Info },
-  }), []);
+    account: { title: t('settings.menu.account'), icon: User },
+    privacy: { title: t('settings.menu.privacy'), icon: Shield },
+    family: { title: t('settings.menu.family'), icon: Users },
+    notifications: { title: t('settings.menu.notifications'), icon: Bell },
+    why: { title: t('settings.menu.subscription'), icon: IndianRupee },
+    support: { title: t('settings.menu.support'), icon: HelpCircle },
+    report: { title: t('settings.menu.report'), icon: MessageSquare },
+    manage: { title: t('settings.menu.manage'), icon: AlertTriangle },
+    about: { title: t('settings.menu.about'), icon: Info },
+  }), [t]);
 
   const isCandidate = String(user?.role || '').toUpperCase() === 'CANDIDATE';
   const isCreator = String(user?.role || '').toUpperCase() === 'CREATOR';
@@ -379,11 +385,11 @@ export function SettingsScreen() {
       const data = await getMySettings();
       setSettingsData(data);
     } catch (err) {
-      showToast(err?.response?.data?.message || 'Unable to load settings');
+      showToast(err?.response?.data?.message || t('settings.toast.loadFailed'));
     } finally {
       setLoading(false);
     }
-  }, [showToast]);
+  }, [showToast, t]);
 
   useEffect(() => {
     void loadSettings();
@@ -429,13 +435,13 @@ export function SettingsScreen() {
   const preferences = { ...defaultPreferences, ...(settingsData?.preferences || {}) };
 
   const avatarInitials = useMemo(() => (
-    (account.fullName || 'User')
+    (account.fullName || t('settings.userFallback'))
       .split(' ')
       .map((part) => part[0])
       .join('')
       .slice(0, 2)
       .toUpperCase()
-  ), [account.fullName]);
+  ), [account.fullName, t]);
 
   const patchPreferences = useCallback(async (changes, successText) => {
     if (!settingsData) return;
@@ -452,9 +458,9 @@ export function SettingsScreen() {
       if (successText) showToast(successText);
     } catch (err) {
       setSettingsData((prev) => ({ ...prev, preferences: previous }));
-      showToast(err?.response?.data?.message || 'Unable to save preference');
+      showToast(err?.response?.data?.message || t('settings.toast.saveFailed'));
     }
-  }, [settingsData, showToast]);
+  }, [settingsData, showToast, t]);
 
   const refreshPushState = useCallback(async () => {
     if (!isPushSupported()) {
@@ -476,9 +482,9 @@ export function SettingsScreen() {
     try {
       await subscribeToPush();
       await refreshPushState();
-      showToast('Browser push notifications enabled.');
+      showToast(t('settings.toast.pushEnabled'));
     } catch (err) {
-      showToast(err?.message || 'Unable to enable browser push notifications.');
+      showToast(err?.message || t('settings.toast.pushEnableFailed'));
       await refreshPushState();
     } finally {
       setPushBusy(false);
@@ -490,9 +496,9 @@ export function SettingsScreen() {
     try {
       await unsubscribeFromPush();
       await refreshPushState();
-      showToast('Browser push notifications disabled.');
+      showToast(t('settings.toast.pushDisabled'));
     } catch (err) {
-      showToast(err?.message || 'Unable to disable browser push notifications.');
+      showToast(err?.message || t('settings.toast.pushDisableFailed'));
       await refreshPushState();
     } finally {
       setPushBusy(false);
@@ -501,7 +507,7 @@ export function SettingsScreen() {
 
   const toggleNotificationPreference = async (key) => {
     if (key === 'notifProfileViews' && !preferences.showWhoViewedProfile) {
-      showToast('Turn on “Who viewed your profile” in Privacy first.');
+      showToast(t('settings.toast.whoViewedFirst'));
       return;
     }
 
@@ -517,7 +523,7 @@ export function SettingsScreen() {
       pushState.status !== 'denied' &&
       !pushState.subscribed
     ) {
-      showToast('Tip: enable browser push above to get alerts when the app is closed.');
+      showToast(t('settings.toast.pushTip'));
     }
   };
 
@@ -530,17 +536,17 @@ export function SettingsScreen() {
       const url = linkData?.path ? `${window.location.origin}${linkData.path}` : window.location.origin;
       if (navigator.share) {
         await navigator.share({
-          title: `${account.fullName || 'My'} profile on Wani Connect`,
-          text: 'Take a look at my profile on Wani Connect.',
+          title: t('settings.shareNative.title', { name: account.fullName || t('settings.shareNative.titleFallback') }),
+          text: t('settings.shareNative.text'),
           url,
         });
       } else {
         await navigator.clipboard.writeText(url);
-        showToast('Share link copied.');
+        showToast(t('settings.toast.shareCopied'));
       }
     } catch (err) {
       if (err?.name !== 'AbortError') {
-        showToast(err?.response?.data?.message || 'Unable to create share link.');
+        showToast(err?.response?.data?.message || t('settings.toast.shareFailed'));
       }
     } finally {
       setShareBusy(false);
@@ -574,9 +580,9 @@ export function SettingsScreen() {
         login(token, { ...user, hasPassword: true }, profileId || null);
       }
       setModal(null);
-      showToast(user?.hasPassword ? 'Password changed successfully.' : 'Password set successfully.');
+      showToast(user?.hasPassword ? t('settings.toast.passwordChanged') : t('settings.toast.passwordSet'));
     } catch (err) {
-      showToast(err?.response?.data?.message || 'Unable to change password');
+      showToast(err?.response?.data?.message || t('settings.toast.passwordFailed'));
     } finally {
       setSaving(false);
     }
@@ -595,7 +601,7 @@ export function SettingsScreen() {
       logout();
       navigate('/login');
     } catch (err) {
-      showToast(err?.response?.data?.message || 'Unable to delete account');
+      showToast(err?.response?.data?.message || t('settings.toast.deleteFailed'));
       setDeleting(false);
     }
   };
@@ -616,12 +622,12 @@ export function SettingsScreen() {
       setModal(null);
       showToast(
         accountPaused
-          ? 'Account paused. Your profile is hidden from search.'
-          : 'Account resumed.',
+          ? t('settings.toast.paused')
+          : t('settings.toast.resumed'),
       );
     } catch (err) {
       setPausing(false);
-      showToast(err?.response?.data?.message || 'Unable to update pause status');
+      showToast(err?.response?.data?.message || t('settings.toast.pauseFailed'));
     }
   };
 
@@ -636,14 +642,14 @@ export function SettingsScreen() {
           accountPausedUntil: null,
         },
       }));
-      showToast('Account resumed. Your profile is visible again.');
+      showToast(t('settings.toast.resumedVisible'));
     } catch (err) {
-      showToast(err?.response?.data?.message || 'Unable to resume account');
+      showToast(err?.response?.data?.message || t('settings.toast.resumeFailed'));
     }
   };
 
   const pausedUntilLabel = preferences.accountPausedUntil
-    ? new Date(preferences.accountPausedUntil).toLocaleDateString('en-IN', {
+    ? new Date(preferences.accountPausedUntil).toLocaleDateString(i18n.language === 'mr' ? 'mr-IN' : 'en-IN', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
@@ -651,8 +657,8 @@ export function SettingsScreen() {
     : null;
 
   const memberSinceLabel = account.memberSince
-    ? new Date(account.memberSince).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
-    : 'Recently joined';
+    ? new Date(account.memberSince).toLocaleDateString(i18n.language === 'mr' ? 'mr-IN' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+    : t('settings.recentlyJoined');
 
   return (
     <div className="flex min-h-[100dvh] max-h-[100dvh] overflow-hidden bg-background">
@@ -680,21 +686,21 @@ export function SettingsScreen() {
                 navigate('/settings', { replace: true, state: location.state });
               }}
               className="shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-foreground active:opacity-70"
-              aria-label={showMenu ? 'Back to profile' : sectionKey === 'report' ? 'Back to help' : 'Back to settings'}
+              aria-label={showMenu ? t('settings.backToProfile') : sectionKey === 'report' ? t('settings.backToHelp') : t('settings.backToSettings')}
             >
               <ChevronLeft className="w-7 h-7" strokeWidth={2.25} />
             </button>
             <h1 className={`${textHeading} font-bold text-[1.35rem] leading-none tracking-tight flex-1`}>
-              {showMenu ? 'Settings' : activeMeta?.title || 'Settings'}
+              {showMenu ? t('settings.title') : activeMeta?.title || t('settings.title')}
             </h1>
             <button
               type="button"
               onClick={() => setModal('logout')}
               className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 mr-1 rounded-xl text-[#EF4444] active:opacity-70"
-              aria-label="Log out"
+              aria-label={t('settings.logOutAria')}
             >
               <LogOut className="w-5 h-5" strokeWidth={2.25} />
-              <span className="text-sm font-bold">Log out</span>
+              <span className="text-sm font-bold">{t('settings.logOut')}</span>
             </button>
           </div>
         </header>
@@ -736,53 +742,53 @@ export function SettingsScreen() {
                       {[
                         {
                           key: 'account',
-                          label: 'Account',
-                          sublabel: 'Profile, verification, password, and contact',
+                          label: t('settings.menu.account'),
+                          sublabel: t('settings.menu.accountSub'),
                           icon: User,
                         },
                         {
                           key: 'privacy',
-                          label: 'Privacy',
-                          sublabel: 'Visibility and photo access',
+                          label: t('settings.menu.privacy'),
+                          sublabel: t('settings.menu.privacySub'),
                           icon: Shield,
                         },
                         ...(isCandidate
                           ? [{
                             key: 'family',
-                            label: 'Family access',
-                            sublabel: 'Invite a parent or relative to help with your profile',
+                            label: t('settings.menu.family'),
+                            sublabel: t('settings.menu.familySub'),
                             icon: Users,
                           }]
                           : []),
                         {
                           key: 'notifications',
-                          label: 'Notifications',
-                          sublabel: 'Push delivery and in-app preferences',
+                          label: t('settings.menu.notifications'),
+                          sublabel: t('settings.menu.notificationsSub'),
                           icon: Bell,
                         },
                         {
                           key: 'why',
-                          label: 'Subscription',
-                          sublabel: "See what's included in your plan",
+                          label: t('settings.menu.subscription'),
+                          sublabel: t('settings.menu.subscriptionSub'),
                           icon: IndianRupee,
                         },
                         {
                           key: 'support',
-                          label: 'Help & Support',
-                          sublabel: 'Contact support, privacy policy, and legal',
+                          label: t('settings.menu.support'),
+                          sublabel: t('settings.menu.supportSub'),
                           icon: HelpCircle,
                         },
                         {
                           key: 'manage',
-                          label: 'Manage Account',
-                          sublabel: 'Pause or delete your account',
+                          label: t('settings.menu.manage'),
+                          sublabel: t('settings.menu.manageSub'),
                           icon: AlertTriangle,
                           danger: true,
                         },
                         {
                           key: 'about',
-                          label: 'About Us',
-                          sublabel: 'Our story, vision, and community promise',
+                          label: t('settings.menu.about'),
+                          sublabel: t('settings.menu.aboutSub'),
                           icon: Info,
                         },
                       ].map((item) => (
@@ -814,12 +820,12 @@ export function SettingsScreen() {
                           {avatarInitials}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className={`text-lg font-semibold ${textHeading} truncate`}>{account.fullName || 'Your profile'}</p>
-                          <p className={`text-sm ${textMuted} mt-0.5 truncate`}>{account.email || 'No email'}</p>
+                          <p className={`text-lg font-semibold ${textHeading} truncate`}>{account.fullName || t('settings.yourProfile')}</p>
+                          <p className={`text-sm ${textMuted} mt-0.5 truncate`}>{account.email || t('settings.noEmail')}</p>
                           {account.phone ? (
                             <p className={`text-sm ${textMuted} truncate`}>{account.phone}</p>
                           ) : null}
-                          <p className={`text-xs ${textBody} mt-1.5`}>Member since {memberSinceLabel}</p>
+                          <p className={`text-xs ${textBody} mt-1.5`}>{t('settings.memberSince', { date: memberSinceLabel })}</p>
                         </div>
                       </div>
                       <div className={`px-5 pb-5 grid grid-cols-2 gap-3 border-t ${shellBorder} pt-4`}>
@@ -828,7 +834,7 @@ export function SettingsScreen() {
                           onClick={() => navigate('/profile/me/view')}
                           className={`min-h-[44px] rounded-2xl border ${shellBorder} text-sm font-semibold ${textBrand} ${hoverRow}`}
                         >
-                          View Profile
+                          {t('settings.viewProfile')}
                         </button>
                         <button
                           type="button"
@@ -836,14 +842,14 @@ export function SettingsScreen() {
                           className="min-h-[44px] rounded-2xl text-sm font-semibold text-white"
                           style={{ background: PRIMARY_BTN_GRADIENT }}
                         >
-                          Edit Profile
+                          {t('settings.editProfile')}
                         </button>
                       </div>
                     </div>
 
                     {/* Contact details group */}
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>Contact</p>
+                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.contact')}</p>
                       <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
                         <ContactUpdateCard
                           email={account.email || ''}
@@ -858,22 +864,22 @@ export function SettingsScreen() {
 
                     {/* Security & profile group */}
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>Security & Profile</p>
+                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.securityProfile')}</p>
                       <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
                         {!isCandidate ? null : (
                         <SettingRow
                           icon={Shield}
-                          label="Become a Trusted Member"
-                          sublabel="Verify your identity with masked Aadhaar — encrypted and never shown publicly"
+                          label={t('settings.account.trustedMember')}
+                          sublabel={t('settings.account.trustedMemberSub')}
                           onClick={() => navigate('/profile/verification')}
                         />
                         )}
                         <SettingRow
                           icon={KeyRound}
-                          label={user?.hasPassword ? 'Change password' : 'Set password'}
+                          label={user?.hasPassword ? t('settings.account.changePassword') : t('settings.account.setPassword')}
                           sublabel={user?.hasPassword
-                            ? 'Update your login password securely'
-                            : 'Add a password for phone + password login'}
+                            ? t('settings.account.changePasswordSub')
+                            : t('settings.account.setPasswordSub')}
                           onClick={() => setModal('password')}
                         />
                       </div>
@@ -881,16 +887,16 @@ export function SettingsScreen() {
 
                     {/* Share */}
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>Share</p>
+                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.share')}</p>
                       <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
                         <SettingRow
                           icon={Share2}
-                          label="Share profile"
-                          sublabel="Generate a link to share your profile"
+                          label={t('settings.account.shareProfile')}
+                          sublabel={t('settings.account.shareProfileSub')}
                           onClick={handleShareProfile}
                           action={
                             shareBusy
-                              ? <span className={`text-xs ${textMuted}`}>Preparingâ€¦</span>
+                              ? <span className={`text-xs ${textMuted}`}>{t('settings.preparing')}</span>
                               : <ChevronRight className={`w-4 h-4 ${textMuted} flex-shrink-0`} />
                           }
                         />
@@ -903,13 +909,13 @@ export function SettingsScreen() {
                   <div className="space-y-5">
                     {/* Visibility toggles */}
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>Visibility</p>
+                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.visibility')}</p>
                       <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
                         {[
                           {
                             key: 'showOnlineStatus',
-                            label: 'Show activity status',
-                            sublabel: "Others can see when you're online and your last seen",
+                            label: t('settings.privacy.showActivity'),
+                            sublabel: t('settings.privacy.showActivitySub'),
                             onToggle: async () => {
                               const nextValue = !preferences.showOnlineStatus;
                               await patchPreferences({ showOnlineStatus: nextValue });
@@ -919,9 +925,8 @@ export function SettingsScreen() {
                           ...(isCandidate
                             ? [{
                               key: 'showWhoViewedProfile',
-                              label: 'Who viewed your profile',
-                              sublabel:
-                                'On: see who viewed you, and your visits are visible to them. Off: browse privately — others won’t see that you viewed them, and you won’t get view alerts.',
+                              label: t('settings.privacy.whoViewed'),
+                              sublabel: t('settings.privacy.whoViewedSub'),
                               onToggle: async () => {
                                 const nextValue = !preferences.showWhoViewedProfile;
                                 const changes = { showWhoViewedProfile: nextValue };
@@ -931,24 +936,22 @@ export function SettingsScreen() {
                                 await patchPreferences(
                                   changes,
                                   nextValue
-                                    ? 'Who viewed your profile is on.'
-                                    : 'Who viewed your profile is off. Your visits stay private.',
+                                    ? t('settings.privacy.whoViewedOn')
+                                    : t('settings.privacy.whoViewedOff'),
                                 );
                               },
                             }]
                             : []),
                           {
                             key: 'readReceipts',
-                            label: 'Read receipts',
-                            sublabel:
-                              'Blue ticks when messages are read. Off for you also hides others’ ticks. If they turn receipts off, you won’t see blue ticks from them either.',
+                            label: t('settings.privacy.readReceipts'),
+                            sublabel: t('settings.privacy.readReceiptsSub'),
                           },
                           ...(isCandidate
                             ? [{
                               key: 'allowDirectFirstMessage',
-                              label: 'Allow first message',
-                              sublabel:
-                                'Others can send you one short message with interest before you accept. Off = chat stays locked until mutual interest.',
+                              label: t('settings.privacy.allowFirstMessage'),
+                              sublabel: t('settings.privacy.allowFirstMessageSub'),
                             }]
                             : []),
                         ].map((item) => (
@@ -968,24 +971,24 @@ export function SettingsScreen() {
 
                     {/* Photo visibility */}
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>Photos</p>
+                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.photos')}</p>
                       <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
                         <div className="px-5 pt-4 pb-1">
-                          <p className={`text-sm font-medium ${textHeading}`}>Extra photos</p>
+                          <p className={`text-sm font-medium ${textHeading}`}>{t('settings.privacy.extraPhotos')}</p>
                           <p className={`text-xs sm:text-sm ${textMuted} mt-0.5 mb-4 leading-snug`}>
-                            Your primary photo is always visible. Choose who can see your other photos.
+                            {t('settings.privacy.extraPhotosSub')}
                           </p>
                           <div className="space-y-2 pb-4">
                             {[
                               {
                                 value: 'ALL',
-                                label: 'Everyone',
-                                sublabel: 'Candidates and creators can see all photos',
+                                label: t('settings.privacy.everyone'),
+                                sublabel: t('settings.privacy.everyoneSub'),
                               },
                               {
                                 value: 'CANDIDATES',
-                                label: 'Candidates only',
-                                sublabel: 'Creators see your primary photo only',
+                                label: t('settings.privacy.candidatesOnly'),
+                                sublabel: t('settings.privacy.candidatesOnlySub'),
                               },
                             ].map((option) => {
                               const active = preferences.photoVisibility === option.value;
@@ -993,7 +996,7 @@ export function SettingsScreen() {
                                 <button
                                   key={option.value}
                                   type="button"
-                                  onClick={() => patchPreferences({ photoVisibility: option.value }, `Photos visible to ${option.label.toLowerCase()}.`)}
+                                  onClick={() => patchPreferences({ photoVisibility: option.value }, t('settings.privacy.photosVisibleTo', { who: option.label }))}
                                   className={`w-full flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors ${
                                     active
                                       ? 'border-[#6B1428] dark:border-[#E8D5A3] bg-[#6B142812] dark:bg-[#E8D5A325]'
@@ -1027,13 +1030,13 @@ export function SettingsScreen() {
                   <div className="space-y-5">
                     {/* Push delivery */}
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>Push Delivery</p>
+                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.pushDelivery')}</p>
                       <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
                         <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                           <div className="min-w-0 flex-1">
-                            <p className={`text-sm font-medium ${textHeading}`}>Browser push notifications</p>
+                            <p className={`text-sm font-medium ${textHeading}`}>{t('settings.notifications.browserPush')}</p>
                             <p className={`text-xs sm:text-sm ${textMuted} mt-0.5 leading-snug`}>
-                              {pushStatusLabel(pushState.status || (pushState.subscribed ? 'subscribed' : 'default'))}
+                              {pushStatusLabel(pushState.status || (pushState.subscribed ? 'subscribed' : 'default'), t)}
                             </p>
                           </div>
                           {pushState.supported && pushState.status !== 'server_disabled' ? (
@@ -1048,7 +1051,7 @@ export function SettingsScreen() {
                               }`}
                               style={pushState.subscribed ? undefined : { background: PRIMARY_BTN_GRADIENT }}
                             >
-                              {pushBusy ? 'Please wait…' : pushState.subscribed ? 'Disable' : 'Enable'}
+                              {pushBusy ? t('settings.pleaseWait') : pushState.subscribed ? t('settings.disable') : t('settings.enable')}
                             </button>
                           ) : null}
                         </div>
@@ -1057,36 +1060,36 @@ export function SettingsScreen() {
 
                     {/* Notification types */}
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>What to notify me about</p>
+                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.whatToNotify')}</p>
                       <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
                         {[
                           {
                             key: 'notifInterests',
-                            label: 'Interests & declines',
+                            label: t('settings.notifications.interests'),
                             sublabel: isCreator
-                              ? 'When someone shows interest or declines on the managed profile'
-                              : 'When someone sends or declines an interest',
+                              ? t('settings.notifications.interestsSubCreator')
+                              : t('settings.notifications.interestsSub'),
                           },
                           {
                             key: 'notifMatches',
-                            label: 'Mutual matches',
+                            label: t('settings.notifications.matches'),
                             sublabel: isCreator
-                              ? 'When interest becomes mutual on the managed profile'
-                              : 'When you and someone both show interest',
+                              ? t('settings.notifications.matchesSubCreator')
+                              : t('settings.notifications.matchesSub'),
                           },
                           ...(isCandidate
                             ? [
                               {
                                 key: 'notifMessages',
-                                label: 'Messages',
-                                sublabel: 'When you receive a chat message',
+                                label: t('settings.notifications.messages'),
+                                sublabel: t('settings.notifications.messagesSub'),
                               },
                               {
                                 key: 'notifProfileViews',
-                                label: 'Profile views',
+                                label: t('settings.notifications.profileViews'),
                                 sublabel: preferences.showWhoViewedProfile
-                                  ? 'Push when someone views your profile'
-                                  : 'Turn on “Who viewed your profile” in Privacy to enable',
+                                  ? t('settings.notifications.profileViewsSub')
+                                  : t('settings.notifications.profileViewsLocked'),
                                 disabled: !preferences.showWhoViewedProfile,
                               },
                             ]
@@ -1116,42 +1119,42 @@ export function SettingsScreen() {
                 {!showMenu && sectionKey === 'support' ? (
                   <div className="space-y-5">
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>Contact</p>
+                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.contact')}</p>
                       <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
                         <SettingRow
                           icon={Mail}
-                          label="Contact support"
-                          sublabel="Reach our support team by email"
+                          label={t('settings.support.contactSupport')}
+                          sublabel={t('settings.support.contactSupportSub')}
                           onClick={() => window.open('mailto:support@waniconnect.com', '_self')}
                         />
                         <SettingRow
                           icon={MessageSquare}
-                          label="Report a problem"
-                          sublabel="Tell us about a bug or issue with the app"
+                          label={t('settings.support.reportProblem')}
+                          sublabel={t('settings.support.reportProblemSub')}
                           onClick={() => navigate('/settings?section=report', { replace: true, state: location.state })}
                         />
                       </div>
                     </div>
 
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>Legal</p>
+                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.legal')}</p>
                       <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
                         <SettingRow
                           icon={Shield}
-                          label="Privacy policy"
-                          sublabel="Opens in browser · how your data is handled"
+                          label={t('settings.support.privacyPolicy')}
+                          sublabel={t('settings.support.privacyPolicySub')}
                           onClick={() => openLegalInBrowser('privacy')}
                         />
                         <SettingRow
                           icon={User}
-                          label="Consumer Terms"
-                          sublabel="Opens in browser · terms of service"
+                          label={t('settings.support.consumerTerms')}
+                          sublabel={t('settings.support.consumerTermsSub')}
                           onClick={() => openLegalInBrowser('terms')}
                         />
                         <SettingRow
                           icon={HelpCircle}
-                          label="Usage Policy"
-                          sublabel="Opens in browser · community rules"
+                          label={t('settings.support.usagePolicy')}
+                          sublabel={t('settings.support.usagePolicySub')}
                           onClick={() => openLegalInBrowser('usage')}
                         />
                       </div>
@@ -1166,7 +1169,7 @@ export function SettingsScreen() {
                 {!showMenu && sectionKey === 'manage' ? (
                   <div className="space-y-5">
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>Availability</p>
+                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>{t('settings.availability')}</p>
                       <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
                         {preferences.accountPaused ? (
                           <div className="flex items-center gap-4 px-5 py-4 min-h-[72px]">
@@ -1174,11 +1177,11 @@ export function SettingsScreen() {
                               <PauseCircle className="w-4 h-4 text-[#B45309] dark:text-[#FCD34D]" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className={`text-sm font-medium ${textHeading}`}>Profile hidden</p>
+                              <p className={`text-sm font-medium ${textHeading}`}>{t('settings.manage.profileHidden')}</p>
                               <p className={`text-xs sm:text-sm ${textMuted} mt-0.5 leading-snug`}>
                                 {pausedUntilLabel
-                                  ? `Hidden until ${pausedUntilLabel}`
-                                  : 'Hidden until you resume'}
+                                  ? t('settings.manage.hiddenUntil', { date: pausedUntilLabel })
+                                  : t('settings.manage.hiddenUntilResume')}
                               </p>
                             </div>
                             <button
@@ -1186,14 +1189,14 @@ export function SettingsScreen() {
                               onClick={() => void handleResumeAccount()}
                               className={`text-sm font-semibold ${textBrand} min-h-[44px] px-2`}
                             >
-                              Unhide
+                              {t('settings.unhide')}
                             </button>
                           </div>
                         ) : (
                           <SettingRow
                             icon={PauseCircle}
-                            label="Pause account"
-                            sublabel="Temporarily hide your profile for a set duration"
+                            label={t('settings.manage.pauseAccount')}
+                            sublabel={t('settings.manage.pauseAccountSub')}
                             onClick={() => { setPausing(false); setModal('pause'); }}
                           />
                         )}
@@ -1201,18 +1204,18 @@ export function SettingsScreen() {
                     </div>
 
                     <div>
-                      <p className={`text-xs font-semibold uppercase tracking-wider text-[#EF4444]/70 px-1 mb-2`}>Danger zone</p>
+                      <p className={`text-xs font-semibold uppercase tracking-wider text-[#EF4444]/70 px-1 mb-2`}>{t('settings.dangerZone')}</p>
                       <div className="rounded-[24px] border border-[#EF444430] dark:border-[#EF444425] overflow-hidden bg-card shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none">
                         <div className="px-5 py-4">
                           <p className={`text-xs sm:text-sm ${textMuted} leading-relaxed`}>
-                            Deleting your account is permanent. Your profile will be deactivated and hidden. This action cannot be undone from the app.
+                            {t('settings.manage.deleteWarning')}
                           </p>
                         </div>
                         <div className={`border-t border-[#EF444430] dark:border-[#EF444425]`}>
                           <SettingRow
                             icon={Trash2}
-                            label="Delete account"
-                            sublabel="Tell us why, then confirm with a safety timer"
+                            label={t('settings.manage.deleteAccount')}
+                            sublabel={t('settings.manage.deleteAccountSub')}
                             onClick={() => { setDeleting(false); setModal('delete'); }}
                             danger
                           />
@@ -1265,7 +1268,7 @@ export function SettingsScreen() {
             key="delete-flow"
             onClose={() => { if (!deleting) setModal(null); }}
             submitting={deleting}
-            userName={(account.fullName || user?.fullName || 'there').split(' ')[0]}
+            userName={(account.fullName || user?.fullName || t('home.greeting.fallbackName')).split(' ')[0]}
             onConfirm={(payload) => void handleDeleteAccount(payload)}
           />
         ) : null}
