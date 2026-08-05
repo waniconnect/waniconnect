@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Minus, User, X } from 'lucide-react';
 import { OwnProfileFillCue } from './OwnProfileFillCue';
+import { buildLifestyleHobbyMatches } from './compatibility';
 import { sectionDomId } from './profileViewLayout';
 import { PROFILE_SECTION_TITLE_CLASS, PROFILE_SECTION_CARD_CLASS, PROFILE_SHEET_SECTION_CLASS } from './profileTypography';
 import { buildLifestyleFactRows } from './ProfileCandidateDetailsCard';
@@ -130,7 +131,6 @@ function PillTabs({ active, onChange, tabs }) {
             }`}
           >
             {tab.label}
-            {tab.hint ? <span className="ml-1.5 opacity-80 tabular-nums">{tab.hint}</span> : null}
           </button>
         );
       })}
@@ -150,6 +150,10 @@ function fitSummaryLine(summary, pronoun = 'their') {
   return `${matched}/${total} matched`;
 }
 
+function onlyMatches(rows) {
+  return (rows || []).filter((r) => r?.status === 'match');
+}
+
 const PILL_TITLES = {
   alignment: 'Preferences',
   expectations: 'Looking for',
@@ -159,10 +163,12 @@ const PILL_TITLES = {
 
 /**
  * Preferences & lifestyle — Profile fit, Looking for, Lifestyle, Hobbies.
+ * When browsing: show only matching rows (prefs + shared lifestyle/hobbies).
  */
 export function ProfilePreferenceMatchSection({
   matchData,
   profile = null,
+  viewerProfile = null,
   isOwnProfile = false,
   firstName = null,
   gender = null,
@@ -182,23 +188,30 @@ export function ProfilePreferenceMatchSection({
     statedRows,
   } = matchData || {};
 
-  const lifestyleRows = showLifestyleInterests ? buildLifestyleFactRows(profile) : [];
-  const hobbyLabels = showLifestyleInterests && Array.isArray(profile?.hobbies)
+  const browsing = !isOwnProfile && Boolean(summary?.hasViewer || viewerProfile);
+  const sharedLifestyle = browsing
+    ? buildLifestyleHobbyMatches(viewerProfile, profile)
+    : { lifestyleRows: [], hobbyRows: [] };
+
+  const ownLifestyleRows = showLifestyleInterests ? buildLifestyleFactRows(profile) : [];
+  const ownHobbyLabels = showLifestyleInterests && Array.isArray(profile?.hobbies)
     ? profile.hobbies.filter(Boolean)
     : [];
-  const showPrefCompare = isOwnProfile || Boolean(summary?.hasViewer);
-  const showPillBar = showPrefCompare || lifestyleRows.length > 0 || hobbyLabels.length > 0 || (isOwnProfile && showLifestyleInterests);
 
-  const defaultPill = showPrefCompare
-    ? 'alignment'
-    : (lifestyleRows.length ? 'lifestyle' : (hobbyLabels.length ? 'hobbies' : 'alignment'));
-  const [activePill, setActivePill] = useState(defaultPill);
+  const lifestyleRows = browsing
+    ? (showLifestyleInterests ? sharedLifestyle.lifestyleRows : [])
+    : ownLifestyleRows;
+  const hobbyRows = browsing
+    ? (showLifestyleInterests ? sharedLifestyle.hobbyRows : [])
+    : ownHobbyLabels.map((h, i) => ({
+      id: `hobby-own-${i}`,
+      label: 'Hobby',
+      value: h,
+      status: 'info',
+    }));
 
-  const displayName = cleanText(firstName) || 'They';
-  const pronoun = possessivePronoun(gender);
-  const sectionTitle = 'Preferences & lifestyle';
-
-  const expRows = (expectationRows?.length
+  const prefRows = browsing ? onlyMatches(alignmentRows) : (alignmentRows || []);
+  const expRowsRaw = (expectationRows?.length
     ? expectationRows
     : (statedRows || []).filter((r) => r.id !== 'pref-notes')
   ).map((r) => ({
@@ -207,24 +220,36 @@ export function ProfilePreferenceMatchSection({
     value: r.value ?? r.yours ?? r.label,
     status: r.status || 'info',
   }));
+  const expRows = browsing ? onlyMatches(expRowsRaw) : expRowsRaw;
 
-  const alignHint = summary?.total > 0 ? `${summary.matched}/${summary.total}` : '';
-  const expHint = summary?.expectationTotal > 0
-    ? `${summary.expectationMatched || 0}/${summary.expectationTotal}`
-    : '';
+  const showPrefCompare = isOwnProfile || Boolean(summary?.hasViewer);
+  const showPillBar = showPrefCompare
+    || lifestyleRows.length > 0
+    || hobbyRows.length > 0
+    || (isOwnProfile && showLifestyleInterests)
+    || (browsing && showLifestyleInterests);
+
+  const defaultPill = showPrefCompare
+    ? 'alignment'
+    : (lifestyleRows.length ? 'lifestyle' : (hobbyRows.length ? 'hobbies' : 'alignment'));
+  const [activePill, setActivePill] = useState(defaultPill);
+
+  const displayName = cleanText(firstName) || 'They';
+  const pronoun = possessivePronoun(gender);
+  const sectionTitle = 'Preferences & lifestyle';
   const meetLine = !isOwnProfile ? fitSummaryLine(summary, pronoun) : null;
 
   const pillTabs = [
     ...(showPrefCompare
       ? [
-          { id: 'alignment', label: 'Preferences', hint: alignHint },
-          { id: 'expectations', label: 'Looking for', hint: expHint },
+          { id: 'alignment', label: 'Preferences' },
+          { id: 'expectations', label: 'Looking for' },
         ]
       : []),
     ...(showLifestyleInterests
       ? [
-          { id: 'lifestyle', label: 'Lifestyle', hint: lifestyleRows.length ? String(lifestyleRows.length) : '' },
-          { id: 'hobbies', label: 'Hobbies', hint: hobbyLabels.length ? String(hobbyLabels.length) : '' },
+          { id: 'lifestyle', label: 'Lifestyle' },
+          { id: 'hobbies', label: 'Hobbies' },
         ]
       : []),
   ];
@@ -233,17 +258,19 @@ export function ProfilePreferenceMatchSection({
     ? activePill
     : (pillTabs[0]?.id || 'lifestyle');
 
-  const showMatchColumn = !isOwnProfile && Boolean(summary?.hasViewer)
-    && (safeActivePill === 'alignment' || safeActivePill === 'expectations');
+  // Browse mode: always show Match column (prefs + shared lifestyle/hobbies).
+  const showMatchColumn = browsing;
 
   const alignmentPanel = (
     <PreferenceList
-      rows={alignmentRows}
+      rows={prefRows}
       showStatus={showMatchColumn}
       emptyHint={
         isOwnProfile
           ? 'Set what you’re looking for'
-          : 'No partner preference criteria set yet.'
+          : browsing
+            ? 'No matching preferences yet.'
+            : 'No partner preference criteria set yet.'
       }
       emptyAction={isOwnProfile ? onEditPartner : null}
     />
@@ -254,10 +281,16 @@ export function ProfilePreferenceMatchSection({
       <PreferenceList
         rows={expRows}
         showStatus={showMatchColumn}
-        emptyHint={isOwnProfile ? 'Add what you’re looking for' : 'No stated preferences yet.'}
+        emptyHint={
+          isOwnProfile
+            ? 'Add what you’re looking for'
+            : browsing
+              ? 'No shared preferences yet.'
+              : 'No stated preferences yet.'
+        }
         emptyAction={isOwnProfile ? onEditPartner : null}
       />
-      {expectationCompare?.notesTheirs ? (
+      {!browsing && expectationCompare?.notesTheirs ? (
         <p className="mt-2 text-xs text-muted-foreground whitespace-pre-wrap">
           {expectationCompare.notesTheirs}
         </p>
@@ -268,35 +301,31 @@ export function ProfilePreferenceMatchSection({
   const lifestylePanel = (
     <PreferenceList
       rows={lifestyleRows}
-      showStatus={false}
+      showStatus={showMatchColumn}
       emptyHint={
         isOwnProfile
           ? 'Add diet and lifestyle habits'
-          : 'No lifestyle details shared yet.'
+          : browsing
+            ? 'No shared lifestyle habits yet.'
+            : 'No lifestyle details shared yet.'
       }
       emptyAction={isOwnProfile ? onEditLifestyle : null}
     />
   );
 
-  const hobbiesPanel = hobbyLabels.length > 0 ? (
-    <div className="flex flex-wrap gap-2 py-3">
-      {hobbyLabels.map((h) => (
-        <span
-          key={h}
-          className="inline-flex min-h-[36px] items-center px-3 rounded-2xl text-[13px] font-semibold border border-[#E8DDD4] dark:border-border bg-[#FDF8F3] dark:bg-muted text-foreground"
-        >
-          {h}
-        </span>
-      ))}
-    </div>
-  ) : isOwnProfile && onEditLifestyle ? (
-    <div className="py-2">
-      <OwnProfileFillCue hint="Add a few hobbies" onEdit={onEditLifestyle} />
-    </div>
-  ) : (
-    <p className="py-4 text-sm text-muted-foreground">
-      No hobbies shared yet.
-    </p>
+  const hobbiesPanel = (
+    <PreferenceList
+      rows={hobbyRows}
+      showStatus={showMatchColumn}
+      emptyHint={
+        isOwnProfile
+          ? 'Add a few hobbies'
+          : browsing
+            ? 'No shared hobbies yet.'
+            : 'No hobbies shared yet.'
+      }
+      emptyAction={isOwnProfile ? onEditLifestyle : null}
+    />
   );
 
   const leftPhoto = profilePhotoUrl;

@@ -21,6 +21,14 @@ export async function getProfile(id) {
 }
 
 /**
+ * PATCH /profile/step1/:id — candidate basics (gender, DOB, relation, …).
+ */
+export async function updateStep1(profileId, data) {
+  const res = await api.patch(`/profile/step1/${profileId}`, data);
+  return res.data;
+}
+
+/**
  * PATCH /profile/step2/:id
  * Save "Tell Us About Yourself" data — cultural, kundali, about text.
  * Sends only the provided fields; the backend ignores undefined values.
@@ -77,8 +85,10 @@ export async function deleteProfilePhoto(storageKey) {
   await api.delete('/upload/profile-photo', { data: { storageKey } });
 }
 
-export async function getBiodataImportAvailability() {
-  const res = await api.get('/biodata-imports/availability');
+export async function getBiodataImportAvailability(profileId) {
+  const res = await api.get('/biodata-imports/availability', {
+    params: profileId ? { profileId } : undefined,
+  });
   return res.data;
 }
 

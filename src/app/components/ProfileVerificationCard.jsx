@@ -26,7 +26,7 @@ function buildStatusCopy(status) {
   return {
     DOCUMENT_PENDING: {
       eyebrow: 'Profile privacy',
-      title: browse?.copy?.title || 'Upload masked Aadhaar to see more',
+      title: browse?.copy?.title || 'Upload masked Aadhaar to verify',
       detail: `Upload ${whose} · deleted after approval`,
       tone: 'amber',
       Icon: ShieldCheck,
@@ -34,7 +34,7 @@ function buildStatusCopy(status) {
     PENDING_REVIEW: {
       eyebrow: 'Under review',
       title: 'Verification under review',
-      detail: 'Browsing is unlocked while we check your document.',
+      detail: 'You will get the Verified badge and chat access after approval.',
       tone: 'blue',
       Icon: Clock3,
     },

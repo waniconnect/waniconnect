@@ -5,12 +5,15 @@ import {
   EDUCATION_SPECIALIZATION_MOST_SELECTED,
   SCHOOL_STREAM_OPTIONS,
   degreesForLevel,
+  degreeDisplayLabel,
   isSchoolLevel,
   mostSelectedDegreesForLevel,
 } from '../../../config/educationOptions';
 import CompanyAutocomplete from '../../components/CompanyAutocomplete';
-import { FlowField, flowInputCls, flowInputErrorCls } from './SignupFlowShell';
-import { childWhose, normalizeCreatorSignupLang } from './signupCreatorI18n';
+import { FlowField, FlowOptionCard, flowInputCls, flowInputErrorCls } from './SignupFlowShell';
+import {
+  childWhose, nameGenitiveMr, normalizeCreatorSignupLang,
+} from './signupCreatorI18n';
 
 export const EDU_STAGE = {
   LEVEL: 'level',
@@ -59,9 +62,7 @@ export function formatEducationEntry(entry) {
   if (!entry?.level) return '';
   const parts = [entry.level];
   if (entry.degreeType) {
-    const deg = entry.degreeType === 'Other' && entry.degreeTypeOther
-      ? entry.degreeTypeOther
-      : entry.degreeType;
+    const deg = degreeDisplayLabel(entry.degreeType, entry.degreeTypeOther);
     if (entry.fieldOfStudy) parts.push(`${deg} (${entry.fieldOfStudy})`);
     else parts.push(deg);
   } else if (entry.fieldOfStudy) {
@@ -104,14 +105,24 @@ export function prevEducationStage(stage, draft) {
   }
 }
 
+function educationPossessiveLabel(profileFor, profileForOther, candidateFirstName, lang) {
+  const first = String(candidateFirstName || '').trim();
+  if (first) {
+    return lang === 'mr' ? nameGenitiveMr(first) : (first.endsWith('s') || first.endsWith('S') ? `${first}'` : `${first}'s`);
+  }
+  return childWhose(profileFor, profileForOther, lang);
+}
+
 export function getEducationStageCopy(stage, {
   lang = 'en',
   profileFor = 'Self',
   profileForOther,
+  candidateFirstName,
+  candidateLastName,
 } = {}) {
   const isSelf = profileFor === 'Self';
   const resolvedLang = (!isSelf && normalizeCreatorSignupLang(lang) === 'mr') ? 'mr' : 'en';
-  const whose = childWhose(profileFor, profileForOther, resolvedLang);
+  const whose = educationPossessiveLabel(profileFor, profileForOther, candidateFirstName, resolvedLang);
 
   if (resolvedLang === 'mr') {
     switch (stage) {
@@ -294,7 +305,7 @@ export function SearchableOptionList({
         >
           {selected ? <span className="w-2.5 h-2.5 rounded-full bg-[#6B1428]" /> : null}
         </span>
-        <span className="text-[16px] text-[#1A1A1A] dark:text-foreground leading-snug truncate">{label}</span>
+        <span className="text-[16px] text-[#1A1A1A] dark:text-foreground leading-snug break-words">{label}</span>
       </button>
     );
   };
@@ -345,11 +356,16 @@ export default function SignupEducationFlow({
   if (stage === EDU_STAGE.LEVEL) {
     return (
       <FlowField fieldKey="level" error={fieldErrors.level}>
-        <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label="Highest qualification">
+        <div
+          className="space-y-3"
+          role="radiogroup"
+          aria-label="Highest qualification"
+          aria-invalid={fieldErrors.level ? 'true' : undefined}
+        >
           {EDUCATION_LEVEL_OPTIONS.map((opt) => (
-            <EducationPill
+            <FlowOptionCard
               key={opt}
-              label={opt}
+              title={opt}
               selected={draft.level === opt}
               onSelect={() => onDraftChange({
                 ...emptyEducationDraft(),

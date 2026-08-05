@@ -1,4 +1,9 @@
-import { getApiErrorMessage, handleMatchingFieldsRequiredError } from './matchingAccess';
+import {
+  getApiErrorMessage,
+  handleMatchingFieldsRequiredError,
+  handlePhotoRequiredForInterestError,
+  PHOTO_REQUIRED_FOR_MORE_INTEREST,
+} from './matchingAccess';
 
 describe('getApiErrorMessage', () => {
   it('reads nested Nest ForbiddenException payloads', () => {
@@ -16,7 +21,7 @@ describe('getApiErrorMessage', () => {
 });
 
 describe('handleMatchingFieldsRequiredError', () => {
-  it('is a no-op (profile essentials lock removed)', () => {
+  it('ignores retired matching-essentials codes', () => {
     const navigate = jest.fn();
     expect(handleMatchingFieldsRequiredError({
       response: {
@@ -27,5 +32,21 @@ describe('handleMatchingFieldsRequiredError', () => {
       },
     }, navigate)).toBe(false);
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('redirects when photo interest quota is hit', () => {
+    const navigate = jest.fn();
+    expect(handlePhotoRequiredForInterestError({
+      response: {
+        data: {
+          message: {
+            code: PHOTO_REQUIRED_FOR_MORE_INTEREST,
+            message: 'Add a profile photo to continue sending interest.',
+            redirectPath: '/profile/me/edit?step=2&tab=photos',
+          },
+        },
+      },
+    }, navigate)).toBe(true);
+    expect(navigate).toHaveBeenCalledWith('/profile/me/edit?step=2&tab=photos');
   });
 });

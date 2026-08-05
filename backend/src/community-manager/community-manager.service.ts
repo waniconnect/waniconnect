@@ -1,4 +1,4 @@
-import {
+﻿import {
 	BadRequestException,
 	ForbiddenException,
 	Injectable,
@@ -71,7 +71,7 @@ export class CommunityManagerService {
 		};
 	}
 
-	// ──────────────────────────── Helpers ────────────────────────────
+	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	/**
 	 * Resolve community org for an authenticated CM user.
@@ -157,7 +157,6 @@ export class CommunityManagerService {
 			motherTongue: profile.motherTongue,
 			manglik: profile.manglik,
 			height: profile.height,
-			complexion: profile.complexion,
 			diet: profile.diet,
 			occupation: profile.occupation,
 			annualIncome: profile.annualIncome,
@@ -296,7 +295,6 @@ export class CommunityManagerService {
 		about?: string | null;
 		height?: string | null;
 		diet?: string | null;
-		complexion?: string | null;
 		occupation?: string | null;
 		employmentStatus?: string | null;
 		fatherName?: string | null;
@@ -325,7 +323,7 @@ export class CommunityManagerService {
 		const step2Filled = step2Fields.filter(Boolean).length;
 		score += (step2Filled / step2Fields.length) * 20;
 
-		const step3Fields = [profile.height, profile.diet, profile.complexion];
+		const step3Fields = [profile.height, profile.diet];
 		const step3Filled = step3Fields.filter(Boolean).length;
 		score += (step3Filled / step3Fields.length) * 20;
 
@@ -342,7 +340,7 @@ export class CommunityManagerService {
 		return Math.round(score);
 	}
 
-	// ──────────────────────────── Dashboard ────────────────────────────
+	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Dashboard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	async getDashboard(userId: string) {
 		const cm = await this.getCommunityManager(userId);
@@ -425,7 +423,7 @@ export class CommunityManagerService {
 		};
 	}
 
-	// ──────────────────────────── Referrals ────────────────────────────
+	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Referrals â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	async getReferrals(userId: string, query: ReferralListQueryDto) {
 		const cm = await this.getCommunityManager(userId);
@@ -445,7 +443,7 @@ export class CommunityManagerService {
 			managerIds = [query.originManagerId];
 		}
 
-		// Empty network scope → empty list (not an error)
+		// Empty network scope â†’ empty list (not an error)
 		if (managerIds.length === 0) {
 			return { items: [], total: 0, page, limit, scope };
 		}
@@ -787,7 +785,7 @@ export class CommunityManagerService {
 		return updated;
 	}
 
-	// ──────────────────────────── Team seats (V2) ────────────────────────────
+	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Team seats (V2) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	async listTeam(userId: string) {
 		const cm = await this.getCommunityManager(userId);
@@ -901,7 +899,7 @@ export class CommunityManagerService {
 		return { message: 'Team member deactivated' };
 	}
 
-	// ──────────────────────────── Adopt (V2) ────────────────────────────
+	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Adopt (V2) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	async requestAdopt(userId: string, profileId: string) {
 		const cm = await this.getCommunityManager(userId);
@@ -960,7 +958,6 @@ export class CommunityManagerService {
 				actorProfileId: profileId,
 				targetProfileId: profileId,
 				url: '/settings',
-				preferenceKey: 'notifMatches',
 			});
 		} catch {
 			// Notification unique constraint may already exist for this pair/type
@@ -1011,7 +1008,7 @@ export class CommunityManagerService {
 		return { request: updated };
 	}
 
-	// ──────────────────────────── Intros (V2/V3) ────────────────────────────
+	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Intros (V2/V3) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	async createIntro(
 		userId: string,
@@ -1074,7 +1071,6 @@ export class CommunityManagerService {
 					actorProfileId: dto.profileAId,
 					targetProfileId: dto.profileBId,
 					url: '/settings',
-					preferenceKey: 'notifMatches',
 				});
 			} catch {
 				/* unique constraint */
@@ -1262,7 +1258,6 @@ export class CommunityManagerService {
 					actorProfileId: profile.id,
 					targetProfileId: isA ? intro.profileBId : intro.profileAId,
 					url: '/notifications',
-					preferenceKey: 'notifMatches',
 				});
 			} catch {
 				/* ignore */
@@ -1272,7 +1267,7 @@ export class CommunityManagerService {
 		return { intro: updated };
 	}
 
-	// ──────────────────────────── Match / compare (V3) ────────────────────────────
+	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Match / compare (V3) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	async compareProfiles(userId: string, profileAId: string, profileBId: string) {
 		const cm = await this.getCommunityManager(userId);
@@ -1370,7 +1365,7 @@ export class CommunityManagerService {
 		return { items, orgRole: cm.orgRole };
 	}
 
-	// ──────────────────────────── Pipeline / assign (V3) ────────────────────────────
+	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Pipeline / assign (V3) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	async getPipeline(userId: string) {
 		const cm = await this.getCommunityManager(userId);
@@ -1396,7 +1391,6 @@ export class CommunityManagerService {
 						gotra: true,
 						motherTongue: true,
 						manglik: true,
-						complexion: true,
 						annualIncome: true,
 						currentState: true,
 						birthPlace: true,
@@ -1547,7 +1541,7 @@ export class CommunityManagerService {
 		return { items };
 	}
 
-	// ──────────────────────────── Referral Link ────────────────────────────
+	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Referral Link â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	async getReferralLink(userId: string) {
 		const cm = await this.getCommunityManager(userId);
@@ -1686,7 +1680,6 @@ export class CommunityManagerService {
 					annualIncome: dto.annualIncome,
 					motherTongue: dto.motherTongue,
 					manglik: dto.manglik,
-					complexion: dto.complexion,
 					bloodGroup: dto.bloodGroup,
 					about: dto.about,
 				},
@@ -1818,7 +1811,6 @@ export class CommunityManagerService {
 					annualIncome: dto.annualIncome,
 					motherTongue: dto.motherTongue,
 					manglik: dto.manglik,
-					complexion: dto.complexion,
 					bloodGroup: dto.bloodGroup,
 					about: dto.about,
 				},
@@ -1844,7 +1836,7 @@ export class CommunityManagerService {
 		};
 	}
 
-	// ──────────────────────────── Edit Permission ────────────────────────────
+	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Edit Permission â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	async requestEditPermission(userId: string, profileId: string) {
 		const cm = await this.getCommunityManager(userId);
@@ -1913,7 +1905,6 @@ export class CommunityManagerService {
 			actorProfileId: null,
 			targetProfileId: profileId,
 			url: '/settings',
-			preferenceKey: 'notifMatches',
 		});
 
 		return { success: true, message: 'Edit permission request sent' };
@@ -1988,7 +1979,7 @@ export class CommunityManagerService {
 		}));
 	}
 
-	// ──────────────────────── Profile Editing (with permission) ────────────────────────
+	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Profile Editing (with permission) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 	async updateProfileStep(
 		userId: string,
@@ -2107,7 +2098,6 @@ export class CommunityManagerService {
 			await tx.profile.update({
 				where: { id: profileId },
 				data: {
-					complexion: data.complexion ?? undefined,
 					height: data.height ?? undefined,
 					bloodGroup: data.bloodGroup ?? undefined,
 					disability: data.disability ?? undefined,
@@ -2411,3 +2401,4 @@ export class CommunityManagerService {
 		});
 	}
 }
+

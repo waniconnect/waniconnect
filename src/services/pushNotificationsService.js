@@ -1,5 +1,7 @@
 import api from './api';
 
+const SW_URL = `${process.env.PUBLIC_URL || ''}/sw.js`;
+
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -27,6 +29,80 @@ export async function getPushConfig() {
   return res.data;
 }
 
+async function getServiceWorkerRegistration() {
+  let registration = await navigator.serviceWorker.getRegistration(SW_URL);
+  if (!registration) {
+    registration = await navigator.serviceWorker.getRegistration('/');
+  }
+  if (!registration) {
+    registration = await navigator.serviceWorker.register(SW_URL, { scope: '/' });
+  }
+  await navigator.serviceWorker.ready;
+  return registration;
+}
+
+/**
+ * @returns {Promise<{
+ *   status: 'unsupported'|'server_disabled'|'denied'|'subscribed'|'prompt'|'default',
+ *   supported: boolean,
+ *   subscribed: boolean,
+ *   permission: string,
+ *   serverEnabled: boolean,
+ * }>}
+ */
+export async function getPushDeliveryStatus() {
+  if (!isPushSupported()) {
+    return {
+      status: 'unsupported',
+      supported: false,
+      subscribed: false,
+      permission: 'unsupported',
+      serverEnabled: false,
+    };
+  }
+
+  let serverEnabled = false;
+  try {
+    const pushConfig = await getPushConfig();
+    serverEnabled = Boolean(pushConfig?.enabled && pushConfig?.publicKey);
+  } catch {
+    serverEnabled = false;
+  }
+
+  const permission = Notification.permission;
+  const registration = await navigator.serviceWorker.getRegistration(SW_URL)
+    || await navigator.serviceWorker.getRegistration('/');
+  const subscription = await registration?.pushManager?.getSubscription();
+  const subscribed = Boolean(subscription);
+
+  let status = 'default';
+  if (!serverEnabled) status = 'server_disabled';
+  else if (permission === 'denied') status = 'denied';
+  else if (subscribed) status = 'subscribed';
+  else if (permission === 'granted') status = 'prompt';
+  else status = 'default';
+
+  return {
+    status,
+    supported: true,
+    subscribed,
+    permission,
+    serverEnabled,
+  };
+}
+
+/** @deprecated Prefer getPushDeliveryStatus — kept for older call sites */
+export async function getPushSubscriptionState() {
+  const status = await getPushDeliveryStatus();
+  return {
+    supported: status.supported,
+    subscribed: status.subscribed,
+    permission: status.permission,
+    status: status.status,
+    serverEnabled: status.serverEnabled,
+  };
+}
+
 export async function subscribeToPush() {
   if (!isPushSupported()) {
     const error = new Error('Push notifications are not supported on this browser.');
@@ -36,7 +112,7 @@ export async function subscribeToPush() {
 
   const pushConfig = await getPushConfig();
   if (!pushConfig?.enabled || !pushConfig?.publicKey) {
-    const error = new Error('Push notifications are not configured on server.');
+    const error = new Error('Push notifications are not configured on the server yet.');
     error.code = 'PUSH_NOT_CONFIGURED';
     throw error;
   }
@@ -65,11 +141,7 @@ export async function subscribeToPush() {
     throw error;
   }
 
-  let registration = await navigator.serviceWorker.getRegistration('/sw.js');
-  if (!registration) {
-    registration = await navigator.serviceWorker.register('/sw.js');
-  }
-  await navigator.serviceWorker.ready;
+  const registration = await getServiceWorkerRegistration();
   let subscription = await registration.pushManager.getSubscription();
 
   if (!subscription) {
@@ -87,41 +159,83 @@ export async function subscribeToPush() {
   return { subscribed: true, permission };
 }
 
+/**
+ * Quiet re-subscribe after login when the browser already granted permission.
+ * Does not call Notification.requestPermission().
+ */
+export async function ensurePushSubscriptionIfGranted() {
+  if (!isPushSupported()) {
+    return { ok: false, reason: 'unsupported' };
+  }
+  if (Notification.permission !== 'granted') {
+    return { ok: false, reason: 'not_granted' };
+  }
+
+  try {
+    const pushConfig = await getPushConfig();
+    if (!pushConfig?.enabled || !pushConfig?.publicKey) {
+      return { ok: false, reason: 'server_disabled' };
+    }
+
+    const registration = await getServiceWorkerRegistration();
+    let subscription = await registration.pushManager.getSubscription();
+
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(pushConfig.publicKey),
+      });
+    }
+
+    await api.post('/notifications/push/subscribe', {
+      subscription,
+      userAgent: navigator.userAgent,
+    });
+
+    return { ok: true, reason: 'subscribed' };
+  } catch {
+    return { ok: false, reason: 'error' };
+  }
+}
+
 export async function unsubscribeFromPush() {
   if (!isPushSupported()) {
     return { subscribed: false };
   }
 
-  const registration = await navigator.serviceWorker.getRegistration('/sw.js');
-  const subscription = await registration?.pushManager.getSubscription();
+  const registration = await navigator.serviceWorker.getRegistration(SW_URL)
+    || await navigator.serviceWorker.getRegistration('/');
+  const subscription = await registration?.pushManager?.getSubscription();
 
   if (!subscription) {
     return { subscribed: false };
   }
 
-  await api.delete('/notifications/push/unsubscribe', {
-    data: { endpoint: subscription.endpoint },
-  });
+  try {
+    await api.delete('/notifications/push/unsubscribe', {
+      data: { endpoint: subscription.endpoint },
+    });
+  } catch {
+    // Still drop the browser subscription so the UI matches local state.
+  }
 
   await subscription.unsubscribe();
   return { subscribed: false };
 }
 
-export async function getPushSubscriptionState() {
-  if (!isPushSupported()) {
-    return {
-      supported: false,
-      subscribed: false,
-      permission: 'unsupported',
-    };
+export function pushStatusLabel(status) {
+  switch (status) {
+    case 'subscribed':
+      return 'Enabled for this device';
+    case 'denied':
+      return 'Blocked in browser settings — allow notifications for this site to enable alerts';
+    case 'server_disabled':
+      return 'Push is not available on the server yet';
+    case 'unsupported':
+      return 'Not supported on this browser';
+    case 'prompt':
+      return 'Permission granted — tap Enable to finish setup';
+    default:
+      return 'Not enabled yet — get alerts when the app is closed';
   }
-
-  const registration = await navigator.serviceWorker.getRegistration('/sw.js');
-  const subscription = await registration?.pushManager.getSubscription();
-
-  return {
-    supported: true,
-    subscribed: Boolean(subscription),
-    permission: Notification.permission,
-  };
 }

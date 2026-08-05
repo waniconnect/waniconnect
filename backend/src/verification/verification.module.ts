@@ -5,9 +5,10 @@ import { VerificationService } from './verification.service';
 import { VerificationAccessGuard } from './verification-access.guard';
 import { MatchingEssentialsGuard } from './matching-essentials.guard';
 import { VerificationMaintenanceService } from './verification-maintenance.service';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, NotificationsModule],
   controllers: [VerificationController],
   providers: [
     VerificationService,

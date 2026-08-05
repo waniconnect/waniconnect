@@ -174,13 +174,21 @@ export function hydrateProfileCollections(profile = {}) {
     fuvas: relativeRows('FUVA'),
     mavsas: relativeRows('MAVSA'),
     customRelatives: relativeRows('CUSTOM'),
-    addresses: (profile.addresses || []).map((row) => ({
-      ...EMPTY_ADDRESS,
-      label: text(row.label),
-      line1: text(row.line1),
-      city: text(row.city),
-      state: text(row.state),
-      pincode: text(row.pincode),
-    })),
+    addresses: (profile.addresses || []).slice(0, 2).map((row) => {
+      const line1 = text(row.line1);
+      const label = text(row.label);
+      const city = text(row.city);
+      const state = text(row.state);
+      const pincode = text(row.pincode);
+      // Prefer free-text line1; fold legacy structured fields into one string for editing.
+      const legacyBits = [label, line1, [city, state, pincode].filter(Boolean).join(' ')].filter(Boolean);
+      const flattened = line1 && !label && !city && !state && !pincode
+        ? line1
+        : legacyBits.join(', ');
+      return {
+        ...EMPTY_ADDRESS,
+        line1: flattened,
+      };
+    }),
   };
 }

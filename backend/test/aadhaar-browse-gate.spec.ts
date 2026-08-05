@@ -38,4 +38,18 @@ describe('aadhaar browse gate helpers', () => {
     expect(copy.body).toContain("your son's masked Aadhaar");
     expect(copy.body).toContain('deleted');
   });
+
+  it('never shows Verification submitted unless status is PENDING_REVIEW', () => {
+    expect(aadhaarBrowseCopy({
+      profileFor: 'SELF',
+      unlocked: true,
+      verificationStatus: 'DOCUMENT_PENDING',
+    }).title).not.toMatch(/submitted/i);
+
+    expect(aadhaarBrowseCopy({
+      profileFor: 'SELF',
+      unlocked: true,
+      verificationStatus: 'PENDING_REVIEW',
+    }).title).toBe('Verification submitted');
+  });
 });

@@ -37,8 +37,9 @@ import {
   updateSettingsPreferences,
 } from '../../services/settingsService';
 import {
-  getPushSubscriptionState,
+  getPushDeliveryStatus,
   isPushSupported,
+  pushStatusLabel,
   subscribeToPush,
   unsubscribeFromPush,
 } from '../../services/pushNotificationsService';
@@ -49,6 +50,7 @@ import { DeleteAccountFlow, PauseAccountFlow } from './AccountLifecycleFlows';
 import { FamilyAccessSection } from './FamilyAccessSection';
 import { ReportProblemSection } from './ReportProblemSection';
 import { WhyWaniConnectSection } from './WhyWaniConnectSection';
+import { openLegalInBrowser } from './legalShared';
 
 const BRAND_MAROON = '#6B1428';
 const BRAND_MAROON_LIGHT = '#8B2540';
@@ -100,11 +102,12 @@ const defaultPreferences = {
   photoVisibility: 'CANDIDATES',
   readReceipts: true,
   allowDirectFirstMessage: true,
+  showWhoViewedProfile: true,
   notifMatches: true,
   notifMessages: true,
   notifProfileViews: false,
   notifInterests: true,
-  notifSounds: true,
+  notifVerification: true, // always on by default; no UI toggle
   accountPaused: false,
   accountPausedUntil: null,
 };
@@ -342,6 +345,7 @@ export function SettingsScreen() {
   }), []);
 
   const isCandidate = String(user?.role || '').toUpperCase() === 'CANDIDATE';
+  const isCreator = String(user?.role || '').toUpperCase() === 'CREATOR';
 
   const activeMeta = sectionKey ? sectionMeta[sectionKey] : null;
 
@@ -356,6 +360,8 @@ export function SettingsScreen() {
     supported: false,
     subscribed: false,
     permission: 'default',
+    status: 'default',
+    serverEnabled: false,
   });
   const [pushBusy, setPushBusy] = useState(false);
   const [shareBusy, setShareBusy] = useState(false);
@@ -389,13 +395,25 @@ export function SettingsScreen() {
 
   useEffect(() => {
     if (!isPushSupported()) {
-      setPushState({ supported: false, subscribed: false, permission: 'unsupported' });
+      setPushState({
+        supported: false,
+        subscribed: false,
+        permission: 'unsupported',
+        status: 'unsupported',
+        serverEnabled: false,
+      });
       return;
     }
 
-    void getPushSubscriptionState()
+    void getPushDeliveryStatus()
       .then(setPushState)
-      .catch(() => setPushState({ supported: true, subscribed: false, permission: Notification.permission }));
+      .catch(() => setPushState({
+        supported: true,
+        subscribed: false,
+        permission: Notification.permission,
+        status: Notification.permission === 'denied' ? 'denied' : 'default',
+        serverEnabled: false,
+      }));
   }, []);
 
   const account = settingsData?.account || {
@@ -440,10 +458,16 @@ export function SettingsScreen() {
 
   const refreshPushState = useCallback(async () => {
     if (!isPushSupported()) {
-      setPushState({ supported: false, subscribed: false, permission: 'unsupported' });
+      setPushState({
+        supported: false,
+        subscribed: false,
+        permission: 'unsupported',
+        status: 'unsupported',
+        serverEnabled: false,
+      });
       return;
     }
-    const state = await getPushSubscriptionState();
+    const state = await getPushDeliveryStatus();
     setPushState(state);
   }, []);
 
@@ -476,22 +500,25 @@ export function SettingsScreen() {
   };
 
   const toggleNotificationPreference = async (key) => {
-    const nextValue = !preferences[key];
+    if (key === 'notifProfileViews' && !preferences.showWhoViewedProfile) {
+      showToast('Turn on “Who viewed your profile” in Privacy first.');
+      return;
+    }
 
+    const nextValue = !preferences[key];
+    await patchPreferences({ [key]: nextValue });
+
+    // Soft tip only — never block the preference toggle on push setup.
     if (
       nextValue &&
       ['notifMatches', 'notifMessages', 'notifProfileViews', 'notifInterests'].includes(key) &&
+      pushState.supported &&
+      pushState.status !== 'server_disabled' &&
+      pushState.status !== 'denied' &&
       !pushState.subscribed
     ) {
-      await handleEnablePush();
-      const state = await getPushSubscriptionState();
-      if (!state.subscribed) {
-        showToast('Enable browser push to receive alerts when the app is closed.');
-        return;
-      }
+      showToast('Tip: enable browser push above to get alerts when the app is closed.');
     }
-
-    await patchPreferences({ [key]: nextValue });
   };
 
   const handleShareProfile = async () => {
@@ -889,18 +916,41 @@ export function SettingsScreen() {
                               setShowOnlineStatus(nextValue);
                             },
                           },
+                          ...(isCandidate
+                            ? [{
+                              key: 'showWhoViewedProfile',
+                              label: 'Who viewed your profile',
+                              sublabel:
+                                'On: see who viewed you, and your visits are visible to them. Off: browse privately — others won’t see that you viewed them, and you won’t get view alerts.',
+                              onToggle: async () => {
+                                const nextValue = !preferences.showWhoViewedProfile;
+                                const changes = { showWhoViewedProfile: nextValue };
+                                if (!nextValue) {
+                                  changes.notifProfileViews = false;
+                                }
+                                await patchPreferences(
+                                  changes,
+                                  nextValue
+                                    ? 'Who viewed your profile is on.'
+                                    : 'Who viewed your profile is off. Your visits stay private.',
+                                );
+                              },
+                            }]
+                            : []),
                           {
                             key: 'readReceipts',
                             label: 'Read receipts',
                             sublabel:
                               'Blue ticks when messages are read. Off for you also hides others’ ticks. If they turn receipts off, you won’t see blue ticks from them either.',
                           },
-                          {
-                            key: 'allowDirectFirstMessage',
-                            label: 'Allow first message',
-                            sublabel:
-                              'Others can send you one short message with interest before you accept. Off = chat stays locked until mutual interest.',
-                          },
+                          ...(isCandidate
+                            ? [{
+                              key: 'allowDirectFirstMessage',
+                              label: 'Allow first message',
+                              sublabel:
+                                'Others can send you one short message with interest before you accept. Off = chat stays locked until mutual interest.',
+                            }]
+                            : []),
                         ].map((item) => (
                           <div key={item.key} className="flex items-center gap-4 px-5 py-4 min-h-[72px]">
                             <div className="flex-1 min-w-0">
@@ -983,28 +1033,22 @@ export function SettingsScreen() {
                           <div className="min-w-0 flex-1">
                             <p className={`text-sm font-medium ${textHeading}`}>Browser push notifications</p>
                             <p className={`text-xs sm:text-sm ${textMuted} mt-0.5 leading-snug`}>
-                              {pushState.supported
-                                ? pushState.subscribed
-                                  ? 'Enabled for this browser'
-                                  : pushState.permission === 'denied'
-                                    ? 'Blocked by browser â€” check site settings'
-                                    : 'Not enabled yet for this browser'
-                                : 'Not supported on this browser'}
+                              {pushStatusLabel(pushState.status || (pushState.subscribed ? 'subscribed' : 'default'))}
                             </p>
                           </div>
-                          {pushState.supported ? (
+                          {pushState.supported && pushState.status !== 'server_disabled' ? (
                             <button
                               type="button"
                               onClick={pushState.subscribed ? handleDisablePush : handleEnablePush}
-                              disabled={pushBusy}
-                              className={`min-h-[44px] rounded-2xl px-5 text-sm font-semibold flex-shrink-0 ${
+                              disabled={pushBusy || pushState.status === 'denied'}
+                              className={`min-h-[44px] rounded-2xl px-5 text-sm font-semibold flex-shrink-0 disabled:opacity-50 ${
                                 pushState.subscribed
                                   ? 'border border-[#EF4444] text-[#EF4444] hover:bg-[#FEF2F2] dark:hover:bg-[#3a1f1f]'
                                   : 'text-white'
                               }`}
                               style={pushState.subscribed ? undefined : { background: PRIMARY_BTN_GRADIENT }}
                             >
-                              {pushBusy ? 'Please waitâ€¦' : pushState.subscribed ? 'Disable' : 'Enable'}
+                              {pushBusy ? 'Please wait…' : pushState.subscribed ? 'Disable' : 'Enable'}
                             </button>
                           ) : null}
                         </div>
@@ -1016,11 +1060,37 @@ export function SettingsScreen() {
                       <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>What to notify me about</p>
                       <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden divide-y divide-[#E8DDD4] dark:divide-border`}>
                         {[
-                          { key: 'notifMatches', label: 'New matches', sublabel: 'When someone matches with you' },
-                          { key: 'notifMessages', label: 'New messages', sublabel: 'When you receive a chat message' },
-                          { key: 'notifInterests', label: 'Interests received', sublabel: 'When someone sends you an interest' },
-                          { key: 'notifProfileViews', label: 'Profile views', sublabel: 'When someone views your profile' },
-                          { key: 'notifSounds', label: 'In-app sounds', sublabel: 'Play a sound for in-app notifications' },
+                          {
+                            key: 'notifInterests',
+                            label: 'Interests & declines',
+                            sublabel: isCreator
+                              ? 'When someone shows interest or declines on the managed profile'
+                              : 'When someone sends or declines an interest',
+                          },
+                          {
+                            key: 'notifMatches',
+                            label: 'Mutual matches',
+                            sublabel: isCreator
+                              ? 'When interest becomes mutual on the managed profile'
+                              : 'When you and someone both show interest',
+                          },
+                          ...(isCandidate
+                            ? [
+                              {
+                                key: 'notifMessages',
+                                label: 'Messages',
+                                sublabel: 'When you receive a chat message',
+                              },
+                              {
+                                key: 'notifProfileViews',
+                                label: 'Profile views',
+                                sublabel: preferences.showWhoViewedProfile
+                                  ? 'Push when someone views your profile'
+                                  : 'Turn on “Who viewed your profile” in Privacy to enable',
+                                disabled: !preferences.showWhoViewedProfile,
+                              },
+                            ]
+                            : []),
                         ].map((item) => (
                           <div key={item.key} className="flex items-center gap-4 px-5 py-4 min-h-[72px]">
                             <div className="flex-1 min-w-0">
@@ -1029,6 +1099,7 @@ export function SettingsScreen() {
                             </div>
                             <Toggle
                               enabled={Boolean(preferences[item.key])}
+                              disabled={Boolean(item.disabled)}
                               onToggle={() => void toggleNotificationPreference(item.key)}
                             />
                           </div>
@@ -1068,20 +1139,20 @@ export function SettingsScreen() {
                         <SettingRow
                           icon={Shield}
                           label="Privacy policy"
-                          sublabel="Read how your data is handled and protected"
-                          onClick={() => navigate('/privacy')}
+                          sublabel="Opens in browser · how your data is handled"
+                          onClick={() => openLegalInBrowser('privacy')}
                         />
                         <SettingRow
                           icon={User}
                           label="Consumer Terms"
-                          sublabel="Terms of service for using Wani Connect"
-                          onClick={() => navigate('/terms')}
+                          sublabel="Opens in browser · terms of service"
+                          onClick={() => openLegalInBrowser('terms')}
                         />
                         <SettingRow
                           icon={HelpCircle}
                           label="Usage Policy"
-                          sublabel="Acceptable use and community rules"
-                          onClick={() => navigate('/usage')}
+                          sublabel="Opens in browser · community rules"
+                          onClick={() => openLegalInBrowser('usage')}
                         />
                       </div>
                     </div>

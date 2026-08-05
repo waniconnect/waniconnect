@@ -16,6 +16,51 @@ export function resolveIsFullyVerified(input: {
   return emailVerified && phoneVerified && aadhaarApproved && completion >= 100;
 }
 
+/**
+ * Scalar + light relation fields needed to estimate completion on list/card queries.
+ * Omits id/name/location/occupation/photos/employments commonly already selected on cards.
+ */
+export function profileCardVerificationSelect() {
+  return {
+    verificationStatus: true as const,
+    candidatePhoneVerified: true as const,
+    about: true as const,
+    maritalStatus: true as const,
+    community: true as const,
+    diet: true as const,
+    exercise: true as const,
+    hobbies: true as const,
+    employmentStatus: true as const,
+    annualIncome: true as const,
+    familyType: true as const,
+    fatherName: true as const,
+    motherName: true as const,
+    educations: { select: { id: true }, take: 1 },
+    businesses: { select: { id: true }, take: 1 },
+    incomeSources: { select: { id: true }, take: 1 },
+    siblings: { select: { id: true }, take: 1 },
+    relatives: { select: { id: true }, take: 1 },
+    addresses: { select: { id: true }, take: 1 },
+  };
+}
+
+/** Same Verified rule as Profile GET / ProfileViewScreen, for Discover / Home / Matches cards. */
+export function resolveProfileCardVerified(
+  profile: (Parameters<typeof estimateProfileCompletionScore>[0] & {
+    verificationStatus?: string | null;
+    candidatePhoneVerified?: boolean | null;
+  }) | null | undefined,
+  owner?: { emailVerified?: boolean | null; phoneVerified?: boolean | null } | null,
+): boolean {
+  if (!profile) return false;
+  return resolveIsFullyVerified({
+    emailVerified: owner?.emailVerified,
+    phoneVerified: owner?.phoneVerified || profile.candidatePhoneVerified,
+    verificationStatus: profile.verificationStatus,
+    profileCompletionScore: estimateProfileCompletionScore(profile),
+  });
+}
+
 /** Lightweight completion estimate aligned with ProfileViewScreen checkpoints. */
 export function estimateProfileCompletionScore(profile: {
   about?: string | null;
@@ -23,7 +68,6 @@ export function estimateProfileCompletionScore(profile: {
   maritalStatus?: string | null;
   community?: string | null;
   height?: unknown;
-  complexion?: string | null;
   diet?: string | null;
   exercise?: string | null;
   hobbies?: unknown;
@@ -49,7 +93,6 @@ export function estimateProfileCompletionScore(profile: {
   );
   const personalDone = Boolean(
     profile.height
-    || profile.complexion
     || profile.diet
     || profile.exercise
     || (Array.isArray(profile.hobbies) && profile.hobbies.length > 0),

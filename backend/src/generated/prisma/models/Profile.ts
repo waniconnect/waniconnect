@@ -95,7 +95,6 @@ export type ProfileMinAggregateOutputType = {
   kundaliAvailable: string | null
   rashi: string | null
   nakshatra: string | null
-  complexion: string | null
   height: string | null
   bloodGroup: string | null
   disability: string | null
@@ -221,7 +220,6 @@ export type ProfileMaxAggregateOutputType = {
   kundaliAvailable: string | null
   rashi: string | null
   nakshatra: string | null
-  complexion: string | null
   height: string | null
   bloodGroup: string | null
   disability: string | null
@@ -347,7 +345,6 @@ export type ProfileCountAggregateOutputType = {
   kundaliAvailable: number
   rashi: number
   nakshatra: number
-  complexion: number
   height: number
   bloodGroup: number
   disability: number
@@ -511,7 +508,6 @@ export type ProfileMinAggregateInputType = {
   kundaliAvailable?: true
   rashi?: true
   nakshatra?: true
-  complexion?: true
   height?: true
   bloodGroup?: true
   disability?: true
@@ -637,7 +633,6 @@ export type ProfileMaxAggregateInputType = {
   kundaliAvailable?: true
   rashi?: true
   nakshatra?: true
-  complexion?: true
   height?: true
   bloodGroup?: true
   disability?: true
@@ -763,7 +758,6 @@ export type ProfileCountAggregateInputType = {
   kundaliAvailable?: true
   rashi?: true
   nakshatra?: true
-  complexion?: true
   height?: true
   bloodGroup?: true
   disability?: true
@@ -988,7 +982,6 @@ export type ProfileGroupByOutputType = {
   kundaliAvailable: string | null
   rashi: string | null
   nakshatra: string | null
-  complexion: string | null
   height: string | null
   bloodGroup: string | null
   disability: string | null
@@ -1149,7 +1142,6 @@ export type ProfileWhereInput = {
   kundaliAvailable?: Prisma.StringNullableFilter<"Profile"> | string | null
   rashi?: Prisma.StringNullableFilter<"Profile"> | string | null
   nakshatra?: Prisma.StringNullableFilter<"Profile"> | string | null
-  complexion?: Prisma.StringNullableFilter<"Profile"> | string | null
   height?: Prisma.StringNullableFilter<"Profile"> | string | null
   bloodGroup?: Prisma.StringNullableFilter<"Profile"> | string | null
   disability?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -1316,7 +1308,6 @@ export type ProfileOrderByWithRelationInput = {
   kundaliAvailable?: Prisma.SortOrderInput | Prisma.SortOrder
   rashi?: Prisma.SortOrderInput | Prisma.SortOrder
   nakshatra?: Prisma.SortOrderInput | Prisma.SortOrder
-  complexion?: Prisma.SortOrderInput | Prisma.SortOrder
   height?: Prisma.SortOrderInput | Prisma.SortOrder
   bloodGroup?: Prisma.SortOrderInput | Prisma.SortOrder
   disability?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -1486,7 +1477,6 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   kundaliAvailable?: Prisma.StringNullableFilter<"Profile"> | string | null
   rashi?: Prisma.StringNullableFilter<"Profile"> | string | null
   nakshatra?: Prisma.StringNullableFilter<"Profile"> | string | null
-  complexion?: Prisma.StringNullableFilter<"Profile"> | string | null
   height?: Prisma.StringNullableFilter<"Profile"> | string | null
   bloodGroup?: Prisma.StringNullableFilter<"Profile"> | string | null
   disability?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -1653,7 +1643,6 @@ export type ProfileOrderByWithAggregationInput = {
   kundaliAvailable?: Prisma.SortOrderInput | Prisma.SortOrder
   rashi?: Prisma.SortOrderInput | Prisma.SortOrder
   nakshatra?: Prisma.SortOrderInput | Prisma.SortOrder
-  complexion?: Prisma.SortOrderInput | Prisma.SortOrder
   height?: Prisma.SortOrderInput | Prisma.SortOrder
   bloodGroup?: Prisma.SortOrderInput | Prisma.SortOrder
   disability?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -1799,7 +1788,6 @@ export type ProfileScalarWhereWithAggregatesInput = {
   kundaliAvailable?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   rashi?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   nakshatra?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
-  complexion?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   height?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   bloodGroup?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   disability?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
@@ -1935,7 +1923,6 @@ export type ProfileCreateInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -2102,7 +2089,6 @@ export type ProfileUncheckedCreateInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -2265,7 +2251,6 @@ export type ProfileUpdateInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2432,7 +2417,6 @@ export type ProfileUncheckedUpdateInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2597,7 +2581,6 @@ export type ProfileCreateManyInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -2733,7 +2716,6 @@ export type ProfileUpdateManyMutationInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2871,7 +2853,6 @@ export type ProfileUncheckedUpdateManyInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3032,7 +3013,6 @@ export type ProfileCountOrderByAggregateInput = {
   kundaliAvailable?: Prisma.SortOrder
   rashi?: Prisma.SortOrder
   nakshatra?: Prisma.SortOrder
-  complexion?: Prisma.SortOrder
   height?: Prisma.SortOrder
   bloodGroup?: Prisma.SortOrder
   disability?: Prisma.SortOrder
@@ -3182,7 +3162,6 @@ export type ProfileMaxOrderByAggregateInput = {
   kundaliAvailable?: Prisma.SortOrder
   rashi?: Prisma.SortOrder
   nakshatra?: Prisma.SortOrder
-  complexion?: Prisma.SortOrder
   height?: Prisma.SortOrder
   bloodGroup?: Prisma.SortOrder
   disability?: Prisma.SortOrder
@@ -3308,7 +3287,6 @@ export type ProfileMinOrderByAggregateInput = {
   kundaliAvailable?: Prisma.SortOrder
   rashi?: Prisma.SortOrder
   nakshatra?: Prisma.SortOrder
-  complexion?: Prisma.SortOrder
   height?: Prisma.SortOrder
   bloodGroup?: Prisma.SortOrder
   disability?: Prisma.SortOrder
@@ -4037,7 +4015,6 @@ export type ProfileCreateWithoutCreatedByUserInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -4202,7 +4179,6 @@ export type ProfileUncheckedCreateWithoutCreatedByUserInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -4375,7 +4351,6 @@ export type ProfileCreateWithoutCandidateUserInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -4540,7 +4515,6 @@ export type ProfileUncheckedCreateWithoutCandidateUserInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -4729,7 +4703,6 @@ export type ProfileScalarWhereInput = {
   kundaliAvailable?: Prisma.StringNullableFilter<"Profile"> | string | null
   rashi?: Prisma.StringNullableFilter<"Profile"> | string | null
   nakshatra?: Prisma.StringNullableFilter<"Profile"> | string | null
-  complexion?: Prisma.StringNullableFilter<"Profile"> | string | null
   height?: Prisma.StringNullableFilter<"Profile"> | string | null
   bloodGroup?: Prisma.StringNullableFilter<"Profile"> | string | null
   disability?: Prisma.StringNullableFilter<"Profile"> | string | null
@@ -4876,7 +4849,6 @@ export type ProfileUpdateWithoutCandidateUserInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5041,7 +5013,6 @@ export type ProfileUncheckedUpdateWithoutCandidateUserInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5204,7 +5175,6 @@ export type ProfileCreateWithoutBiodataImportsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -5370,7 +5340,6 @@ export type ProfileUncheckedCreateWithoutBiodataImportsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -5548,7 +5517,6 @@ export type ProfileUpdateWithoutBiodataImportsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5714,7 +5682,6 @@ export type ProfileUncheckedUpdateWithoutBiodataImportsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5876,7 +5843,6 @@ export type ProfileCreateWithoutVerificationDocumentsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -6042,7 +6008,6 @@ export type ProfileUncheckedCreateWithoutVerificationDocumentsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -6220,7 +6185,6 @@ export type ProfileUpdateWithoutVerificationDocumentsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6386,7 +6350,6 @@ export type ProfileUncheckedUpdateWithoutVerificationDocumentsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6548,7 +6511,6 @@ export type ProfileCreateWithoutProfileVisitsReceivedInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -6714,7 +6676,6 @@ export type ProfileUncheckedCreateWithoutProfileVisitsReceivedInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -6892,7 +6853,6 @@ export type ProfileUpdateWithoutProfileVisitsReceivedInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7058,7 +7018,6 @@ export type ProfileUncheckedUpdateWithoutProfileVisitsReceivedInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7220,7 +7179,6 @@ export type ProfileCreateWithoutPhotosInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -7386,7 +7344,6 @@ export type ProfileUncheckedCreateWithoutPhotosInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -7564,7 +7521,6 @@ export type ProfileUpdateWithoutPhotosInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7730,7 +7686,6 @@ export type ProfileUncheckedUpdateWithoutPhotosInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7892,7 +7847,6 @@ export type ProfileCreateWithoutEducationsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -8058,7 +8012,6 @@ export type ProfileUncheckedCreateWithoutEducationsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -8236,7 +8189,6 @@ export type ProfileUpdateWithoutEducationsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8402,7 +8354,6 @@ export type ProfileUncheckedUpdateWithoutEducationsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8564,7 +8515,6 @@ export type ProfileCreateWithoutEmploymentsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -8730,7 +8680,6 @@ export type ProfileUncheckedCreateWithoutEmploymentsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -8908,7 +8857,6 @@ export type ProfileUpdateWithoutEmploymentsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9074,7 +9022,6 @@ export type ProfileUncheckedUpdateWithoutEmploymentsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9236,7 +9183,6 @@ export type ProfileCreateWithoutBusinessesInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -9402,7 +9348,6 @@ export type ProfileUncheckedCreateWithoutBusinessesInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -9580,7 +9525,6 @@ export type ProfileUpdateWithoutBusinessesInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9746,7 +9690,6 @@ export type ProfileUncheckedUpdateWithoutBusinessesInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -9908,7 +9851,6 @@ export type ProfileCreateWithoutIncomeSourcesInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -10074,7 +10016,6 @@ export type ProfileUncheckedCreateWithoutIncomeSourcesInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -10252,7 +10193,6 @@ export type ProfileUpdateWithoutIncomeSourcesInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10418,7 +10358,6 @@ export type ProfileUncheckedUpdateWithoutIncomeSourcesInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -10580,7 +10519,6 @@ export type ProfileCreateWithoutSiblingsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -10746,7 +10684,6 @@ export type ProfileUncheckedCreateWithoutSiblingsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -10924,7 +10861,6 @@ export type ProfileUpdateWithoutSiblingsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11090,7 +11026,6 @@ export type ProfileUncheckedUpdateWithoutSiblingsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11252,7 +11187,6 @@ export type ProfileCreateWithoutRelativesInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -11418,7 +11352,6 @@ export type ProfileUncheckedCreateWithoutRelativesInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -11596,7 +11529,6 @@ export type ProfileUpdateWithoutRelativesInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11762,7 +11694,6 @@ export type ProfileUncheckedUpdateWithoutRelativesInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -11924,7 +11855,6 @@ export type ProfileCreateWithoutAddressesInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -12090,7 +12020,6 @@ export type ProfileUncheckedCreateWithoutAddressesInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -12268,7 +12197,6 @@ export type ProfileUpdateWithoutAddressesInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12434,7 +12362,6 @@ export type ProfileUncheckedUpdateWithoutAddressesInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -12596,7 +12523,6 @@ export type ProfileCreateWithoutInvitesInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -12762,7 +12688,6 @@ export type ProfileUncheckedCreateWithoutInvitesInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -12940,7 +12865,6 @@ export type ProfileUpdateWithoutInvitesInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13106,7 +13030,6 @@ export type ProfileUncheckedUpdateWithoutInvitesInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13268,7 +13191,6 @@ export type ProfileCreateWithoutInteractionsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -13434,7 +13356,6 @@ export type ProfileUncheckedCreateWithoutInteractionsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -13612,7 +13533,6 @@ export type ProfileUpdateWithoutInteractionsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13778,7 +13698,6 @@ export type ProfileUncheckedUpdateWithoutInteractionsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -13940,7 +13859,6 @@ export type ProfileCreateWithoutMatchesAsLowInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -14106,7 +14024,6 @@ export type ProfileUncheckedCreateWithoutMatchesAsLowInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -14273,7 +14190,6 @@ export type ProfileCreateWithoutMatchesAsHighInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -14439,7 +14355,6 @@ export type ProfileUncheckedCreateWithoutMatchesAsHighInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -14617,7 +14532,6 @@ export type ProfileUpdateWithoutMatchesAsLowInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14783,7 +14697,6 @@ export type ProfileUncheckedUpdateWithoutMatchesAsLowInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -14956,7 +14869,6 @@ export type ProfileUpdateWithoutMatchesAsHighInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15122,7 +15034,6 @@ export type ProfileUncheckedUpdateWithoutMatchesAsHighInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -15284,7 +15195,6 @@ export type ProfileCreateWithoutActorNotificationsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -15450,7 +15360,6 @@ export type ProfileUncheckedCreateWithoutActorNotificationsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -15617,7 +15526,6 @@ export type ProfileCreateWithoutTargetNotificationsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -15783,7 +15691,6 @@ export type ProfileUncheckedCreateWithoutTargetNotificationsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -15961,7 +15868,6 @@ export type ProfileUpdateWithoutActorNotificationsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16127,7 +16033,6 @@ export type ProfileUncheckedUpdateWithoutActorNotificationsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16300,7 +16205,6 @@ export type ProfileUpdateWithoutTargetNotificationsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16466,7 +16370,6 @@ export type ProfileUncheckedUpdateWithoutTargetNotificationsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -16628,7 +16531,6 @@ export type ProfileCreateWithoutReportedByInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -16794,7 +16696,6 @@ export type ProfileUncheckedCreateWithoutReportedByInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -16972,7 +16873,6 @@ export type ProfileUpdateWithoutReportedByInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17138,7 +17038,6 @@ export type ProfileUncheckedUpdateWithoutReportedByInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17300,7 +17199,6 @@ export type ProfileCreateWithoutBlockedByInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -17466,7 +17364,6 @@ export type ProfileUncheckedCreateWithoutBlockedByInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -17644,7 +17541,6 @@ export type ProfileUpdateWithoutBlockedByInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17810,7 +17706,6 @@ export type ProfileUncheckedUpdateWithoutBlockedByInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -17972,7 +17867,6 @@ export type ProfileCreateWithoutKundaliProfileDataInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -18138,7 +18032,6 @@ export type ProfileUncheckedCreateWithoutKundaliProfileDataInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -18316,7 +18209,6 @@ export type ProfileUpdateWithoutKundaliProfileDataInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18482,7 +18374,6 @@ export type ProfileUncheckedUpdateWithoutKundaliProfileDataInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -18644,7 +18535,6 @@ export type ProfileCreateWithoutKundaliBoyMatchesInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -18810,7 +18700,6 @@ export type ProfileUncheckedCreateWithoutKundaliBoyMatchesInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -18977,7 +18866,6 @@ export type ProfileCreateWithoutKundaliGirlMatchesInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -19143,7 +19031,6 @@ export type ProfileUncheckedCreateWithoutKundaliGirlMatchesInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -19321,7 +19208,6 @@ export type ProfileUpdateWithoutKundaliBoyMatchesInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19487,7 +19373,6 @@ export type ProfileUncheckedUpdateWithoutKundaliBoyMatchesInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19660,7 +19545,6 @@ export type ProfileUpdateWithoutKundaliGirlMatchesInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19826,7 +19710,6 @@ export type ProfileUncheckedUpdateWithoutKundaliGirlMatchesInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -19988,7 +19871,6 @@ export type ProfileCreateWithoutAdoptRequestsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -20154,7 +20036,6 @@ export type ProfileUncheckedCreateWithoutAdoptRequestsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -20332,7 +20213,6 @@ export type ProfileUpdateWithoutAdoptRequestsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20498,7 +20378,6 @@ export type ProfileUncheckedUpdateWithoutAdoptRequestsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -20660,7 +20539,6 @@ export type ProfileCreateWithoutIntroAsAInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -20826,7 +20704,6 @@ export type ProfileUncheckedCreateWithoutIntroAsAInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -20993,7 +20870,6 @@ export type ProfileCreateWithoutIntroAsBInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -21159,7 +21035,6 @@ export type ProfileUncheckedCreateWithoutIntroAsBInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -21337,7 +21212,6 @@ export type ProfileUpdateWithoutIntroAsAInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -21503,7 +21377,6 @@ export type ProfileUncheckedUpdateWithoutIntroAsAInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -21676,7 +21549,6 @@ export type ProfileUpdateWithoutIntroAsBInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -21842,7 +21714,6 @@ export type ProfileUncheckedUpdateWithoutIntroAsBInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22004,7 +21875,6 @@ export type ProfileCreateWithoutManagerNotesInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -22170,7 +22040,6 @@ export type ProfileUncheckedCreateWithoutManagerNotesInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -22348,7 +22217,6 @@ export type ProfileUpdateWithoutManagerNotesInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22514,7 +22382,6 @@ export type ProfileUncheckedUpdateWithoutManagerNotesInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -22676,7 +22543,6 @@ export type ProfileCreateWithoutEditPermissionsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -22842,7 +22708,6 @@ export type ProfileUncheckedCreateWithoutEditPermissionsInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -23020,7 +22885,6 @@ export type ProfileUpdateWithoutEditPermissionsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23186,7 +23050,6 @@ export type ProfileUncheckedUpdateWithoutEditPermissionsInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23349,7 +23212,6 @@ export type ProfileCreateManyCreatedByUserInput = {
   kundaliAvailable?: string | null
   rashi?: string | null
   nakshatra?: string | null
-  complexion?: string | null
   height?: string | null
   bloodGroup?: string | null
   disability?: string | null
@@ -23485,7 +23347,6 @@ export type ProfileUpdateWithoutCreatedByUserInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23650,7 +23511,6 @@ export type ProfileUncheckedUpdateWithoutCreatedByUserInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -23814,7 +23674,6 @@ export type ProfileUncheckedUpdateManyWithoutCreatedByUserInput = {
   kundaliAvailable?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rashi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nakshatra?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  complexion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   height?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bloodGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -24208,7 +24067,6 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   kundaliAvailable?: boolean
   rashi?: boolean
   nakshatra?: boolean
-  complexion?: boolean
   height?: boolean
   bloodGroup?: boolean
   disability?: boolean
@@ -24376,7 +24234,6 @@ export type ProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   kundaliAvailable?: boolean
   rashi?: boolean
   nakshatra?: boolean
-  complexion?: boolean
   height?: boolean
   bloodGroup?: boolean
   disability?: boolean
@@ -24516,7 +24373,6 @@ export type ProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   kundaliAvailable?: boolean
   rashi?: boolean
   nakshatra?: boolean
-  complexion?: boolean
   height?: boolean
   bloodGroup?: boolean
   disability?: boolean
@@ -24656,7 +24512,6 @@ export type ProfileSelectScalar = {
   kundaliAvailable?: boolean
   rashi?: boolean
   nakshatra?: boolean
-  complexion?: boolean
   height?: boolean
   bloodGroup?: boolean
   disability?: boolean
@@ -24749,7 +24604,7 @@ export type ProfileSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdByUserId" | "candidateUserId" | "profileFor" | "profileForOther" | "creatorRelation" | "candidateFirstName" | "candidateLastName" | "candidateFullName" | "candidateEmail" | "candidatePhone" | "candidatePhoneCountryCode" | "candidatePhoneVerified" | "candidateEmailVerified" | "candidateGender" | "candidateDateOfBirth" | "community" | "maritalStatus" | "gotra" | "gotraOther" | "kuldevi" | "motherTongue" | "motherTongueOther" | "religiousPractice" | "nativePlace" | "currentCity" | "currentCityOther" | "currentState" | "currentStateOther" | "currentCountry" | "currentCountryOther" | "currentLatitude" | "currentLongitude" | "about" | "birthName" | "birthPlace" | "birthTime" | "birthLatitude" | "birthLongitude" | "birthTimezone" | "manglik" | "kundaliAvailable" | "rashi" | "nakshatra" | "complexion" | "height" | "bloodGroup" | "disability" | "disabilityOther" | "diet" | "exercise" | "smoking" | "drinking" | "hobbies" | "favCuisine" | "favCuisineOther" | "favMusic" | "favMusicOther" | "favSports" | "favSportsOther" | "languagesKnown" | "languagesKnownOther" | "favMovies" | "favMoviesOther" | "favTravel" | "favTravelOther" | "expectations" | "expectationsOther" | "prefAgeMin" | "prefAgeMax" | "prefHeightMin" | "prefHeightMax" | "prefIncomeMinLpa" | "prefMaritalStatuses" | "prefEducationLevels" | "prefLocations" | "employmentStatus" | "workType" | "leaveDays" | "leaveDaysCustom" | "occupation" | "annualIncome" | "annualIncomeCurrency" | "workCity" | "workCityOther" | "workState" | "workStateOther" | "workCountry" | "workCountryOther" | "workLatitude" | "workLongitude" | "studentCourse" | "expectedYear" | "notWorkingReason" | "familyType" | "livesWithParents" | "fatherName" | "fatherOccupation" | "fatherMobile" | "fatherCity" | "fatherIsDeceased" | "motherName" | "motherOccupation" | "motherMobile" | "motherCity" | "motherIsDeceased" | "paternalGrandName" | "paternalGrandOccupation" | "paternalGrandMobile" | "paternalGrandCity" | "paternalGrandIsDeceased" | "paternalGrandmotherName" | "paternalGrandmotherOccupation" | "paternalGrandmotherMobile" | "paternalGrandmotherCity" | "paternalGrandmotherIsDeceased" | "maternalGrandName" | "maternalGrandOccupation" | "maternalGrandMobile" | "maternalGrandCity" | "maternalGrandIsDeceased" | "maternalGrandmotherName" | "maternalGrandmotherOccupation" | "maternalGrandmotherMobile" | "maternalGrandmotherCity" | "maternalGrandmotherIsDeceased" | "isClaimed" | "verificationStatus" | "verificationGrandfatheredAt" | "verificationSubmittedAt" | "verificationReviewedAt" | "verificationReviewedByUserId" | "verificationDecisionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
+export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdByUserId" | "candidateUserId" | "profileFor" | "profileForOther" | "creatorRelation" | "candidateFirstName" | "candidateLastName" | "candidateFullName" | "candidateEmail" | "candidatePhone" | "candidatePhoneCountryCode" | "candidatePhoneVerified" | "candidateEmailVerified" | "candidateGender" | "candidateDateOfBirth" | "community" | "maritalStatus" | "gotra" | "gotraOther" | "kuldevi" | "motherTongue" | "motherTongueOther" | "religiousPractice" | "nativePlace" | "currentCity" | "currentCityOther" | "currentState" | "currentStateOther" | "currentCountry" | "currentCountryOther" | "currentLatitude" | "currentLongitude" | "about" | "birthName" | "birthPlace" | "birthTime" | "birthLatitude" | "birthLongitude" | "birthTimezone" | "manglik" | "kundaliAvailable" | "rashi" | "nakshatra" | "height" | "bloodGroup" | "disability" | "disabilityOther" | "diet" | "exercise" | "smoking" | "drinking" | "hobbies" | "favCuisine" | "favCuisineOther" | "favMusic" | "favMusicOther" | "favSports" | "favSportsOther" | "languagesKnown" | "languagesKnownOther" | "favMovies" | "favMoviesOther" | "favTravel" | "favTravelOther" | "expectations" | "expectationsOther" | "prefAgeMin" | "prefAgeMax" | "prefHeightMin" | "prefHeightMax" | "prefIncomeMinLpa" | "prefMaritalStatuses" | "prefEducationLevels" | "prefLocations" | "employmentStatus" | "workType" | "leaveDays" | "leaveDaysCustom" | "occupation" | "annualIncome" | "annualIncomeCurrency" | "workCity" | "workCityOther" | "workState" | "workStateOther" | "workCountry" | "workCountryOther" | "workLatitude" | "workLongitude" | "studentCourse" | "expectedYear" | "notWorkingReason" | "familyType" | "livesWithParents" | "fatherName" | "fatherOccupation" | "fatherMobile" | "fatherCity" | "fatherIsDeceased" | "motherName" | "motherOccupation" | "motherMobile" | "motherCity" | "motherIsDeceased" | "paternalGrandName" | "paternalGrandOccupation" | "paternalGrandMobile" | "paternalGrandCity" | "paternalGrandIsDeceased" | "paternalGrandmotherName" | "paternalGrandmotherOccupation" | "paternalGrandmotherMobile" | "paternalGrandmotherCity" | "paternalGrandmotherIsDeceased" | "maternalGrandName" | "maternalGrandOccupation" | "maternalGrandMobile" | "maternalGrandCity" | "maternalGrandIsDeceased" | "maternalGrandmotherName" | "maternalGrandmotherOccupation" | "maternalGrandmotherMobile" | "maternalGrandmotherCity" | "maternalGrandmotherIsDeceased" | "isClaimed" | "verificationStatus" | "verificationGrandfatheredAt" | "verificationSubmittedAt" | "verificationReviewedAt" | "verificationReviewedByUserId" | "verificationDecisionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
 export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdByUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   candidateUser?: boolean | Prisma.Profile$candidateUserArgs<ExtArgs>
@@ -24878,7 +24733,6 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     kundaliAvailable: string | null
     rashi: string | null
     nakshatra: string | null
-    complexion: string | null
     height: string | null
     bloodGroup: string | null
     disability: string | null
@@ -25468,7 +25322,6 @@ export interface ProfileFieldRefs {
   readonly kundaliAvailable: Prisma.FieldRef<"Profile", 'String'>
   readonly rashi: Prisma.FieldRef<"Profile", 'String'>
   readonly nakshatra: Prisma.FieldRef<"Profile", 'String'>
-  readonly complexion: Prisma.FieldRef<"Profile", 'String'>
   readonly height: Prisma.FieldRef<"Profile", 'String'>
   readonly bloodGroup: Prisma.FieldRef<"Profile", 'String'>
   readonly disability: Prisma.FieldRef<"Profile", 'String'>

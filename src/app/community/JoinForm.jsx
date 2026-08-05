@@ -21,7 +21,6 @@ import {
   DIET_OPTIONS,
   EMPLOYMENT_STATUS_OPTIONS,
   MANGLIK_OPTIONS,
-  COMPLEXION_OPTIONS,
   BLOOD_GROUP_OPTIONS,
 } from '../../config/constants';
 
@@ -134,7 +133,6 @@ export function JoinForm() {
     diet: '',
     annualIncome: '',
     manglik: '',
-    complexion: '',
     bloodGroup: '',
     about: '',
   });
@@ -290,7 +288,6 @@ export function JoinForm() {
       if (form.diet) payload.diet = form.diet;
       if (form.annualIncome) payload.annualIncome = form.annualIncome;
       if (form.manglik) payload.manglik = form.manglik;
-      if (form.complexion) payload.complexion = form.complexion;
       if (form.bloodGroup) payload.bloodGroup = form.bloodGroup;
       if (form.about.trim()) payload.about = form.about.trim();
 
@@ -728,19 +725,6 @@ export function JoinForm() {
                         <SelectContent>
                           {MANGLIK_OPTIONS.map((m) => (
                             <SelectItem key={m} value={m}>{m}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </FieldWrapper>
-
-                    <FieldWrapper label="Complexion">
-                      <Select value={form.complexion} onValueChange={(v) => updateField('complexion', v)}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select complexion" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {COMPLEXION_OPTIONS.map((c) => (
-                            <SelectItem key={c} value={c}>{c}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>

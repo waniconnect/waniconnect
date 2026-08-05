@@ -250,7 +250,7 @@ export function SignupBiodataGate({
         stepLabel={stageMeta.stepLabel}
         titleEyebrow={stageMeta.eyebrow}
         title="You're almost ready"
-        subtitle="Matching needs a few essentials. Everything else can wait — upload biodata later or finish from Home."
+        subtitle="Matching needs a few essentials. Everything else can wait — finish anytime from Home."
         footnote={stageMeta.remainingHint}
         onNext={goHome}
         nextLabel="Go to Home"
@@ -264,16 +264,14 @@ export function SignupBiodataGate({
           <ul className="space-y-2 text-[14px] text-[#166534]">
             <li>✓ Account created</li>
             <li>✓ Contact verified</li>
-            <li>✓ Community, residence and birth details</li>
-            {biodataDone ? <li>✓ Biodata imported</li> : null}
             {aadhaarDone ? <li>✓ Aadhaar submitted</li> : null}
           </ul>
         </div>
         <div className="rounded-2xl border border-[#F5D0C8] bg-[#FFF7F5] px-4 py-4 space-y-3">
           <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[#9A3412]">Still useful later</p>
           <ul className="space-y-2 text-[14px] text-[#9A3412]">
-            {!biodataDone ? <li>• Upload biodata for education, career and family</li> : null}
             <li>• Add at least one profile photo (required before matching)</li>
+            <li>• Finish matching details from Home or Edit Profile</li>
             {!aadhaarDone ? <li>• Aadhaar verification for the Verified badge</li> : null}
           </ul>
         </div>

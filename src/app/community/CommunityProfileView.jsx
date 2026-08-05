@@ -431,7 +431,6 @@ export function CommunityProfileViewScreen() {
         <Section icon={Ruler} title="Physical & Lifestyle">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             <Field label="Height" value={p.height} />
-            <Field label="Complexion" value={p.complexion} />
             <Field label="Body Type" value={p.bodyType} />
             <Field label="Diet" value={p.diet} />
             <Field label="Disability" value={p.disability} />

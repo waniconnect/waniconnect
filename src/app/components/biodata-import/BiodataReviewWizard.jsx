@@ -7,9 +7,8 @@ import { locationCompanions } from './biodataImportUtils';
 import { hydrateProfileCollections } from '../../editProfile/profileFormMappers';
 
 export const BIODATA_REVIEW_STEPS = [
-  { id: 1, label: 'Personal', short: 'Personal' },
-  { id: 2, label: 'Career & Education', short: 'Career' },
-  { id: 3, label: 'Family', short: 'Family' },
+  // Product rule: users should review/import family details only.
+  { id: 1, label: 'Family', short: 'Family' },
 ];
 
 const inputCls = 'min-h-11 w-full rounded-xl border border-[#DCCFC5] bg-white px-3 py-2.5 text-[15px] text-[#1A1A1A] outline-none focus:border-[#6B1428] focus:ring-2 focus:ring-[#6B1428]/10 dark:border-border dark:bg-card dark:text-foreground';
@@ -657,6 +656,7 @@ function ExistingRows({ rows, label }) {
 
 function shouldHideFamilyField(proposal, values, options = {}) {
   const path = proposal.path;
+  if (/^addresses\[\d+]\.label$/.test(path)) return true;
   if (options.hideCategory && path.endsWith('.category')) return true;
   if (path.endsWith('.customRelation')) {
     const categoryPath = path.replace(/customRelation$/, 'category');
@@ -869,7 +869,7 @@ function groupFamilyProposals(active, values) {
       people: [...byPerson.values()]
         .sort((a, b) => a.index - b.index)
         .map((person, index) => {
-          const labelField = person.fields.find((field) => field.path.endsWith('.label'));
+          const labelField = person.fields.find((field) => field.path.endsWith('.line1'));
           const label = labelField ? String(values[labelField.path] ?? labelField.value ?? '').trim() : '';
           return {
             ...person,
@@ -1039,14 +1039,14 @@ export function BiodataReviewWizard({
   onChange,
   onLocationChange,
 }) {
-  const active = proposals.filter((proposal) => proposal.section === step);
+  // Show family-only paths in review (hide personal/career from import modal).
+  const active = proposals.filter((proposal) => (
+    proposal.section === 4
+    || /^(father|mother|paternalGrand|maternalGrand|siblings\[|relatives\[|addresses\[|familyType$)/.test(proposal.path)
+  ));
   const familySections = useMemo(
-    () => (step === 3 ? groupFamilyProposals(active, values) : []),
-    [active, step, values],
-  );
-  const grouped = useMemo(
-    () => (step === 3 ? [] : groupDefaultProposals(active)),
-    [active, step],
+    () => groupFamilyProposals(active, values),
+    [active, values],
   );
 
   const selectedInStep = active.filter((proposal) => selected.has(proposal.path)).length;
@@ -1057,7 +1057,7 @@ export function BiodataReviewWizard({
 
   return (
     <div>
-      <nav className="mb-4 grid grid-cols-3 gap-1 rounded-2xl bg-[#F8F1ED] p-1 dark:bg-muted" aria-label="Biodata review steps">
+      <nav className="mb-4 grid grid-cols-1 gap-1 rounded-2xl bg-[#F8F1ED] p-1 dark:bg-muted" aria-label="Biodata review steps">
         {BIODATA_REVIEW_STEPS.map((item) => (
           <button
             key={item.id}
@@ -1080,8 +1080,7 @@ export function BiodataReviewWizard({
         <span className="shrink-0 rounded-full bg-green-50 px-2.5 py-1 text-[11px] font-bold text-green-700 dark:bg-green-950/30 dark:text-green-300">{selectedInStep} kept</span>
       </div>
 
-      {step === 3 ? (
-        familySections.length ? (
+      {familySections.length ? (
           <div className="space-y-5">
             {familySections.map((section) => (
               <section key={section.id}>
@@ -1162,46 +1161,6 @@ export function BiodataReviewWizard({
             <p className="mt-3 font-bold text-foreground">No new family details detected</p>
             <p className="mt-1 text-sm text-[#6B7280]">Your existing profile information will remain unchanged.</p>
           </div>
-        )
-      ) : grouped.length ? (
-        <div className="space-y-5">
-          {grouped.map((group) => (
-            <section key={group.key}>
-              <div className="mb-2 flex items-center gap-2">
-                <h4 className="text-sm font-bold text-[#6B1428] dark:text-[#E8D5A3]">{group.label}</h4>
-                {group.root && <ChevronRight className="size-4 text-[#9CA3AF]" />}
-              </div>
-              {group.root && (
-                <ExistingRows
-                  rows={group.root === 'relatives'
-                    ? existingRows.relatives
-                    : (existingRows[group.root]?.length ? hydratedExisting[group.root] : [])}
-                  label={group.root}
-                />
-              )}
-              <div className="grid grid-cols-12 gap-1.5">
-                {group.fields.map((proposal) => (
-                  <DetectedField
-                    key={proposal.path}
-                    proposal={proposal}
-                    selected={selected.has(proposal.path)}
-                    value={values[proposal.path] ?? proposal.value}
-                    onToggle={onToggle}
-                    onChange={onChange}
-                    onLocationChange={onLocationChange}
-                    dense
-                  />
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-      ) : (
-        <div className="rounded-2xl border border-dashed border-[#D7C6BA] px-5 py-12 text-center dark:border-border">
-          <Check className="mx-auto size-8 text-green-600" />
-          <p className="mt-3 font-bold text-foreground">No new details detected in this section</p>
-          <p className="mt-1 text-sm text-[#6B7280]">Your existing profile information will remain unchanged.</p>
-        </div>
       )}
     </div>
   );

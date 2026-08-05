@@ -67,10 +67,10 @@ export function ProfileCompactIdentityHeader({
 
   return (
     <div className="flex flex-col gap-2.5" data-profile-story-shell="identity-header">
-      <div className="flex items-center gap-2 min-w-0 w-full">
+      <div className="inline-flex items-center gap-1.5 max-w-full min-w-0">
         <SingleLineFitText
           as="h2"
-          className={`flex-1 ${PROFILE_SECTION_TITLE_CLASS}`}
+          className={`min-w-0 ${PROFILE_SECTION_TITLE_CLASS}`}
           minFontPx={14}
         >
           {fullName}
@@ -89,13 +89,13 @@ export function ProfileCompactIdentityHeader({
         >
           {verified ? (
             <BadgeCheck
-              className="w-[2.50rem] h-[2.50rem] text-white fill-[#22C55E]"
+              className="w-[1.35em] h-[1.35em] text-white fill-[#22C55E]"
               strokeWidth={2}
               aria-hidden="true"
             />
           ) : (
             <ShieldAlert
-              className="w-[2.50rem] h-[2.50rem] text-white fill-[#EF4444]"
+              className="w-[1.35em] h-[1.35em] text-white fill-[#EF4444]"
               strokeWidth={2}
               aria-hidden="true"
             />

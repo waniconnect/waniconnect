@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { CheckCircle2, LogOut, Settings, ShieldCheck, UserRoundPen } from 'lucide-react';
+import { CheckCircle2, ShieldCheck } from 'lucide-react';
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar } from '../common/navbar';
 import { ProfileVerificationCard } from '../components/ProfileVerificationCard';
@@ -14,43 +14,50 @@ function isBrowseUnlocked(status) {
 
 export function ProfileVerificationScreen() {
   const navigate = useNavigate();
-  const { logout, user } = useAuthContext();
+  const { user } = useAuthContext();
   const [status, setStatus] = useState(null);
-  const [loading, setLoading] = useState(true);
   const isCandidate = String(user?.role || '').toUpperCase() === 'CANDIDATE';
-
-  const refreshStatus = async () => {
-    try {
-      const next = await getVerificationStatus();
-      setStatus(next);
-    } catch {
-      // Keep last known status if refresh fails.
-    } finally {
-      setLoading(false);
-    }
-  };
 
   useEffect(() => {
     if (!isCandidate) {
       navigate('/settings', { replace: true });
-      return;
+      return undefined;
     }
-    refreshStatus();
+    let cancelled = false;
+    getVerificationStatus()
+      .then((next) => {
+        if (!cancelled) setStatus(next);
+      })
+      .catch(() => {
+        // Keep null status; card will still load its own status.
+      });
+    return () => { cancelled = true; };
   }, [isCandidate, navigate]);
 
   const browse = status?.browseAccess;
   const unlocked = isBrowseUnlocked(status);
-  const pendingReview = status?.verificationStatus === 'PENDING_REVIEW';
-  const approved = status?.verificationStatus === 'APPROVED';
-  const rejected = status?.verificationStatus === 'REJECTED';
+  const pendingReview = String(status?.verificationStatus || '').toUpperCase() === 'PENDING_REVIEW';
+  const approved = String(status?.verificationStatus || '').toUpperCase() === 'APPROVED';
+  const rejected = String(status?.verificationStatus || '').toUpperCase() === 'REJECTED';
   const isCreator = user?.role === 'CREATOR';
   const relation = browse?.relationLabel || (isCreator ? "your candidate's" : 'your');
+  // Prefer status-driven headlines so a disabled browse gate never looks like "submitted".
   const copy = browse?.copy;
-
-  const handleLogout = () => {
-    logout();
-    navigate('/login', { replace: true });
-  };
+  const title = approved
+    ? (copy?.title || 'Profile verified')
+    : pendingReview
+      ? (copy?.title || 'Verification submitted')
+      : rejected
+        ? (copy?.title || 'Upload a corrected Aadhaar')
+        : (copy?.title || 'Verify to unlock chat');
+  const body = approved
+    ? (copy?.body || 'Your Aadhaar verification is complete. You have the Verified badge and can chat freely.')
+    : pendingReview
+      ? (copy?.body || `Thanks — ${relation} masked Aadhaar is with our team. After approval the file is deleted.`)
+      : rejected
+        ? (copy?.body || `Please re-upload ${relation} masked Aadhaar so we can complete verification.`)
+        : (copy?.body
+          || `Upload ${relation} masked Aadhaar to get the Verified badge and unlock chatting. Other features stay available meanwhile.`);
 
   return (
     <div className="flex h-screen overflow-hidden bg-[linear-gradient(165deg,#FFF8F0_0%,#F8ECEF_42%,#F3E4D7_100%)] dark:bg-background">
@@ -67,28 +74,11 @@ export function ProfileVerificationScreen() {
                 Privacy & genuineness
               </p>
               <h1 className="mt-1 font-serif text-3xl font-bold tracking-tight text-[#4A0D1C] dark:text-foreground">
-                {copy?.title
-                  || (approved
-                    ? 'Profile verified'
-                    : pendingReview
-                      ? 'Verification submitted'
-                      : rejected
-                        ? 'Upload a corrected Aadhaar'
-                        : 'Verify to browse more profiles')}
+                {title}
               </h1>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#7A5C20] dark:text-muted-foreground">
-                {copy?.body
-                  || (approved
-                    ? 'Your Aadhaar verification is complete. You can browse freely.'
-                    : pendingReview
-                      ? `Thanks — ${relation} masked Aadhaar is with our team. Browsing is unlocked while we review. After approval the file is deleted.`
-                      : `To see more profiles and help maintain privacy, please upload ${relation} masked Aadhaar card. It is not stored long-term — once an admin approves, the Aadhaar is deleted. This is only for verification so we can keep genuine profiles on WaniConnect.`)}
+                {body}
               </p>
-              {browse?.enabled && !unlocked ? (
-                <p className="mt-3 text-sm font-medium text-[#6B1428] dark:text-[#E8D5A3]">
-                  Free previews left: {browse.remaining ?? 0} of {browse.limit ?? 7}
-                </p>
-              ) : null}
             </div>
 
             {unlocked ? (
@@ -97,20 +87,13 @@ export function ProfileVerificationScreen() {
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
                   <div>
                     <h2 className="font-semibold">
-                      {approved ? 'Verified' : 'Browsing unlocked'}
+                      {approved ? 'Verified' : 'Document under review'}
                     </h2>
                     <p className="mt-1 text-sm opacity-80">
                       {approved
-                        ? 'You can keep exploring matches.'
-                        : 'You can keep browsing while admin reviews your document.'}
+                        ? 'You have the Verified badge and can chat with matches.'
+                        : 'We are reviewing your Aadhaar. You will get the Verified badge and chat access after approval.'}
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => navigate('/search', { replace: true })}
-                      className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#6B1428] px-4 py-2.5 text-sm font-semibold text-white"
-                    >
-                      Continue browsing
-                    </button>
                   </div>
                 </div>
               </section>
@@ -118,48 +101,17 @@ export function ProfileVerificationScreen() {
               <ProfileVerificationCard onStatusChange={setStatus} tone="soft" />
             )}
 
-            <section className="rounded-2xl border border-[#E8C9A0]/60 bg-white/75 p-5 dark:border-border dark:bg-card">
-              <h2 className="font-semibold text-[#4A0D1C] dark:text-foreground">
-                You can still use the app
-              </h2>
-              <p className="mt-1 text-sm text-[#7A5C20] dark:text-muted-foreground">
-                Home, edit profile, settings, and your first {browse?.limit || 7} profile previews stay available. Upload unlocks unlimited browsing.
-              </p>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => navigate('/profile/me/edit')}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#6B1428] px-4 py-2.5 text-sm font-semibold text-white"
-                >
-                  <UserRoundPen className="h-4 w-4" />
-                  Edit profile
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/settings')}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#E8C9A0] px-4 py-2.5 text-sm font-semibold text-[#4A0D1C] dark:border-border dark:text-[#E8D5A3]"
-                >
-                  <Settings className="h-4 w-4" />
-                  Account settings
-                </button>
-              </div>
-              <button
-                type="button"
-                onClick={refreshStatus}
-                disabled={loading}
-                className="mt-3 min-h-[44px] w-full rounded-xl border border-[#E8C9A0] px-4 py-2.5 text-sm font-semibold text-[#4A0D1C] dark:border-border dark:text-[#E8D5A3]"
-              >
-                Refresh status
-              </button>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-red-600"
-              >
-                <LogOut className="h-4 w-4" />
-                Log out
-              </button>
-            </section>
+            {!approved ? (
+              <section className="rounded-2xl border border-[#E8C9A0]/60 bg-white/75 p-5 dark:border-border dark:bg-card">
+                <h2 className="font-semibold text-[#4A0D1C] dark:text-foreground">
+                  You can still use the app
+                </h2>
+                <p className="mt-1 text-sm leading-relaxed text-[#7A5C20] dark:text-muted-foreground">
+                  All features stay available except chatting and the Verified badge.
+                  Once you upload your masked Aadhaar and it is approved, you get the badge and can continue chatting with matches.
+                </p>
+              </section>
+            ) : null}
           </div>
         </main>
       </div>

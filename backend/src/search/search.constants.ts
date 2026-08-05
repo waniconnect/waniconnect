@@ -53,8 +53,6 @@ export const MOTHER_TONGUE_VALUES = [
 
 export const MANGLIK_VALUES = ['Yes', 'No', 'Partial', 'Do not know'] as const;
 
-export const COMPLEXION_VALUES = ['Very Fair', 'Fair', 'Wheatish', 'Olive', 'Dusky'] as const;
-
 export const BLOOD_GROUP_VALUES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
 
 export const EDUCATION_LEVEL_VALUES = [

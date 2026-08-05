@@ -35,6 +35,7 @@ backend/.env.prod
 infra/.env
 infra/.env.prod
 infra/.env.staging
+infra/.vapid-keys.env
 infra/.prod-admin.tmp
 infra/.deploy-secrets.tmp
 
@@ -61,3 +62,6 @@ android-twa/app/build/
 android-twa/build/
 android-twa/.gradle/
 
+
+infra/.vapid-staging.env
+infra/.vapid-prod.env

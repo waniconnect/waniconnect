@@ -6,7 +6,6 @@ import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { SearchQueryDto } from './dto/search-query.dto';
 import {
 	BLOOD_GROUP_VALUES,
-	COMPLEXION_VALUES,
 	DIET_VALUES,
 	DRINKING_VALUES,
 	EDUCATION_LEVEL_VALUES,
@@ -27,6 +26,8 @@ import {
 import { normalizeCandidateFullName, interestSenderKindFromRole, pickLatestInterestForProfile, type InterestSenderKind } from '../interactions/interaction-identity.util';
 import { discoverableProfileWhere } from './discoverability.util';
 import { resolveCardPhotoUrl } from '../common/photo-visibility.util';
+import { resolveProfileCardVerified } from '../profile/profile-verified.util';
+import { getBlockedRelationshipProfileIds } from '../common/profile-block.util';
 
 const EDUCATION_RANK: Record<string, number> = {
 	'10th (ssc)': 1,
@@ -91,6 +92,10 @@ export class SearchService {
 				educations: { orderBy: { sortOrder: 'asc' } },
 				employments: { orderBy: { sortOrder: 'asc' } },
 				businesses: { orderBy: { sortOrder: 'asc' } },
+				incomeSources: { select: { id: true }, take: 1 },
+				siblings: { select: { id: true }, take: 1 },
+				relatives: { select: { id: true }, take: 1 },
+				addresses: { select: { id: true }, take: 1 },
 				candidateUser: {
 					select: {
 						lastSeenAt: true,
@@ -153,11 +158,7 @@ export class SearchService {
 			const photo = resolveCardPhotoUrl(p.photos, photoVisibility, actor.role, false);
 			const lastSeenAt = ownerUser?.lastSeenAt || null;
 			const showLastSeen = ownerUser?.settings?.showOnlineStatus ?? false;
-			const verified = Boolean(
-				ownerUser?.phoneVerified ||
-					ownerUser?.emailVerified ||
-					p.candidatePhoneVerified,
-			);
+			const verified = resolveProfileCardVerified(p, ownerUser);
 			return {
 				id: p.id,
 				candidateUserId: p.candidateUserId || null,
@@ -191,7 +192,6 @@ export class SearchService {
 				gotra: p.gotra || '',
 				kuldevi: p.kuldevi || '',
 				motherTongue: p.motherTongueOther || p.motherTongue || '',
-				complexion: p.complexion || '',
 				bloodGroup: p.bloodGroup || '',
 				maritalStatus: p.maritalStatus || '',
 				diet: p.diet || '',
@@ -805,9 +805,6 @@ export class SearchService {
 			where.manglik = { equals: manglik, mode: 'insensitive' };
 		}
 
-		const complexion = parseCsvAllowed(query.complexion, COMPLEXION_VALUES);
-		if (complexion.length > 0) where.complexion = { in: complexion };
-
 		const bloodGroup = parseCsvAllowed(query.bloodGroup, BLOOD_GROUP_VALUES);
 		if (bloodGroup.length > 0) where.bloodGroup = { in: bloodGroup };
 
@@ -923,12 +920,7 @@ export class SearchService {
 	}
 
 	private async getBlockedProfileIds(actorUserId: string): Promise<string[]> {
-		const blocks = await this.prisma.profileBlock.findMany({
-			where: { blockerUserId: actorUserId },
-			select: { blockedProfileId: true },
-		});
-
-		return blocks.map((item) => item.blockedProfileId);
+		return getBlockedRelationshipProfileIds(this.prisma, actorUserId);
 	}
 
 	private passPostFilters(profile: {

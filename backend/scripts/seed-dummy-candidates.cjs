@@ -89,7 +89,6 @@ const NAKSHATRA = [
 ];
 const HEIGHTS_M = ["5'6\"", "5'7\"", "5'8\"", "5'9\"", "5'10\"", "5'11\"", "6'0\"", "6'1\"", "6'2\""];
 const HEIGHTS_F = ["5'0\"", "5'1\"", "5'2\"", "5'3\"", "5'4\"", "5'5\"", "5'6\"", "5'7\"", "5'8\""];
-const COMPLEXIONS = ['Very Fair', 'Fair', 'Wheatish', 'Olive', 'Dusky'];
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const DIETS = ['Vegetarian', 'Non-Veg', 'Eggetarian'];
 const EXERCISE = ['Never', 'Sometimes', 'Regularly'];
@@ -304,7 +303,6 @@ function buildProfileScalars({
     rashi: pick(RASHI, i),
     nakshatra: pick(NAKSHATRA, i),
 
-    complexion: pick(COMPLEXIONS, i),
     height: gender === 'Male' ? pick(HEIGHTS_M, i) : pick(HEIGHTS_F, i),
     bloodGroup: pick(BLOOD_GROUPS, i),
     disability: 'None',

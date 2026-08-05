@@ -276,6 +276,18 @@ describe('getAccountScreenCopy', () => {
       .toMatch(/राहतात/);
   });
 
+  it('uses candidate first name in creator pass copy when available', () => {
+    const ctx = {
+      profileFor: 'Son',
+      phase: 'candidate',
+      candidateFirstName: 'Aniket',
+    };
+    expect(getAccountScreenCopy('dob', ctx).title).toBe("When is Aniket's birthday?");
+    expect(getAccountScreenCopy('maritalStatus', ctx).title).toBe("What is Aniket's marital status?");
+    expect(getAccountScreenCopy('education', ctx).title).toBe("What is Aniket's highest qualification?");
+    expect(getAccountScreenCopy('employment', ctx).title).toBe('Which sector does Aniket work in?');
+  });
+
   it('always returns a title for an unknown screen rather than throwing', () => {
     expect(getAccountScreenCopy('unknown', { profileFor: 'Self', phase: 'creator' }).title).toBeTruthy();
   });

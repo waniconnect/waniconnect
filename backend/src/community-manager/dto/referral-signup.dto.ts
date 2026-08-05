@@ -154,10 +154,6 @@ export class ReferralSignupDto {
 
 	@IsOptional()
 	@IsString()
-	complexion?: string;
-
-	@IsOptional()
-	@IsString()
 	bloodGroup?: string;
 
 	@IsOptional()

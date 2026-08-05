@@ -136,7 +136,6 @@ export function hasCandidateDetails(profile) {
     || cleanText(profile.kuldevi)
     || cleanText(profile.bloodGroup)
     || cleanText(profile.height)
-    || cleanText(profile.complexion)
     || formatDisability(profile.disability, profile.disabilityOther),
   );
 }
@@ -165,7 +164,6 @@ export function CandidateDetailsBody({
   kuldevi = null,
   bloodGroup = null,
   height = null,
-  complexion = null,
   disability = null,
   disabilityOther = null,
   onOpenAstro = null,
@@ -183,7 +181,6 @@ export function CandidateDetailsBody({
   const kuldeviVal = kuldevi ?? cleanText(profile?.kuldevi);
   const blood = bloodGroup ?? cleanText(profile?.bloodGroup);
   const heightVal = height ?? cleanText(profile?.height);
-  const complexionVal = complexion ?? cleanText(profile?.complexion);
   const disabilityVal = disability != null || disabilityOther != null
     ? formatDisability(disability, disabilityOther)
     : formatDisability(profile?.disability, profile?.disabilityOther);
@@ -200,7 +197,6 @@ export function CandidateDetailsBody({
     { label: 'Gotra', value: cleanText(gotraVal), onEdit: onEditPersonal, cue: true },
     { label: 'Height', value: cleanText(heightVal), onEdit: onEditPersonal, cue: true },
     { label: 'Kuldevi', value: cleanText(kuldeviVal), onEdit: onEditPersonal, cue: false },
-    { label: 'Complexion', value: cleanText(complexionVal), onEdit: onEditPersonal, cue: false },
     { label: 'Blood Group', value: cleanText(blood), onEdit: onEditPersonal, cue: false },
     // Disability only when set — never nudge empty disability
     ...(disabilityVal ? [{ label: 'Disability', value: cleanText(disabilityVal), cue: false }] : []),
@@ -248,7 +244,7 @@ export function CandidateDetailsBody({
           showEmptyCues={showEmptyCues}
         />
       ) : null}
-      {/* Inventory tokens: Date of Birth, Birth Name, Time of Birth, Place of Birth, Gotra, Kuldevi, Height, Complexion, Blood Group, Disability */}
+      {/* Inventory tokens: Date of Birth, Birth Name, Time of Birth, Place of Birth, Gotra, Kuldevi, Height, Blood Group, Disability */}
     </div>
   );
 }

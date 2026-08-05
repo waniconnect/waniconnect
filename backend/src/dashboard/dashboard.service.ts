@@ -10,6 +10,11 @@ import {
   isMatchingEssentialsGateEnabled,
 } from '../verification/matching-essentials-gate';
 import { interestSenderKindFromRole } from '../interactions/interaction-identity.util';
+import {
+  profileCardVerificationSelect,
+  resolveProfileCardVerified,
+} from '../profile/profile-verified.util';
+import { getBlockedRelationshipProfileIds } from '../common/profile-block.util';
 
 const DENY_INTERACTION = 'DENY' as unknown as InteractionType;
 
@@ -300,7 +305,7 @@ export class DashboardService {
     const profileScore = this.computeProfileScore(viewerProfile);
     const completeness = this.computeCompleteness(viewerProfile);
     const [profileVisitors, profileAnalytics] = await Promise.all([
-      this.getProfileVisitors(viewerProfile, actor.userId),
+      this.getProfileVisitors(viewerProfile, actor),
       this.getProfileAnalytics(actor, viewerProfile),
     ]);
     const matchQuality = this.buildMatchQuality(dashboardMatches);
@@ -410,7 +415,7 @@ export class DashboardService {
           take: 1,
           select: { url: true },
         },
-        candidatePhoneVerified: true,
+        ...profileCardVerificationSelect(),
         candidateUser: {
           select: {
             lastSeenAt: true,
@@ -462,11 +467,7 @@ export class DashboardService {
             ? this.toIsoString(presenceUser?.lastSeenAt)
             : null,
           showLastSeen: presenceUser?.settings?.showOnlineStatus ?? false,
-          verified: Boolean(
-            presenceUser?.phoneVerified ||
-              presenceUser?.emailVerified ||
-              profile.candidatePhoneVerified,
-          ),
+          verified: resolveProfileCardVerified(profile, presenceUser),
         } as SentInterestProfileItem;
       })
       .filter((item): item is SentInterestProfileItem => Boolean(item));
@@ -525,7 +526,7 @@ export class DashboardService {
             take: 1,
             select: { url: true },
           },
-          candidatePhoneVerified: true,
+          ...profileCardVerificationSelect(),
           candidateUser: {
             select: {
               lastSeenAt: true,
@@ -589,11 +590,7 @@ export class DashboardService {
             ? this.toIsoString(presenceUser?.lastSeenAt)
             : null,
           showLastSeen: presenceUser?.settings?.showOnlineStatus ?? false,
-          verified: Boolean(
-            presenceUser?.phoneVerified ||
-              presenceUser?.emailVerified ||
-              profile.candidatePhoneVerified,
-          ),
+          verified: resolveProfileCardVerified(profile, presenceUser),
         } as ShortlistedProfileItem;
       })
       .filter((item): item is ShortlistedProfileItem => Boolean(item))
@@ -650,7 +647,7 @@ export class DashboardService {
           take: 1,
           select: { url: true },
         },
-        candidatePhoneVerified: true,
+        ...profileCardVerificationSelect(),
         candidateUser: {
           select: {
             lastSeenAt: true,
@@ -754,11 +751,7 @@ export class DashboardService {
             ? this.toIsoString(presenceUser?.lastSeenAt)
             : null,
           showLastSeen: presenceUser?.settings?.showOnlineStatus ?? false,
-          verified: Boolean(
-            presenceUser?.phoneVerified ||
-              presenceUser?.emailVerified ||
-              profile.candidatePhoneVerified,
-          ),
+          verified: resolveProfileCardVerified(profile, presenceUser),
         } as AcceptedRequestItem;
       })
       .filter((item): item is AcceptedRequestItem => Boolean(item))
@@ -822,7 +815,7 @@ export class DashboardService {
           take: 1,
           select: { url: true },
         },
-        candidatePhoneVerified: true,
+        ...profileCardVerificationSelect(),
         candidateUser: {
           select: {
             lastSeenAt: true,
@@ -914,11 +907,7 @@ export class DashboardService {
             ? this.toIsoString(presenceUser?.lastSeenAt)
             : null,
           showLastSeen: presenceUser?.settings?.showOnlineStatus ?? false,
-          verified: Boolean(
-            presenceUser?.phoneVerified ||
-              presenceUser?.emailVerified ||
-              requesterProfile.candidatePhoneVerified,
-          ),
+          verified: resolveProfileCardVerified(requesterProfile, presenceUser),
         } as InterestRequestItem;
       })
       .filter((item): item is InterestRequestItem => Boolean(item))
@@ -933,12 +922,7 @@ export class DashboardService {
   }
 
   private async getBlockedProfileIds(actorUserId: string): Promise<string[]> {
-    const blocks = await this.prisma.profileBlock.findMany({
-      where: { blockerUserId: actorUserId },
-      select: { blockedProfileId: true },
-    });
-
-    return blocks.map((item) => item.blockedProfileId);
+    return getBlockedRelationshipProfileIds(this.prisma, actorUserId);
   }
 
   private async findViewerProfile(actor: AuthenticatedUser): Promise<ViewerProfile | null> {
@@ -1093,7 +1077,6 @@ export class DashboardService {
     );
     const personalDone = Boolean(
       profile.height ||
-      profile.complexion ||
       profile.diet ||
       profile.exercise ||
       profile.hobbies.length ||
@@ -1142,9 +1125,22 @@ export class DashboardService {
 
   private async getProfileVisitors(
     viewerProfile: ViewerProfile | null,
-    actorUserId: string,
+    actor: AuthenticatedUser,
   ): Promise<ProfileVisitorItem[]> {
     if (!viewerProfile) {
+      return [];
+    }
+
+    // Who-viewed is candidate-only (same exclusivity as chat).
+    if (actor.role !== Role.CANDIDATE) {
+      return [];
+    }
+
+    const ownerSettings = await this.prisma.userSettings.findUnique({
+      where: { userId: actor.userId },
+      select: { showWhoViewedProfile: true },
+    });
+    if (ownerSettings && ownerSettings.showWhoViewedProfile === false) {
       return [];
     }
 
@@ -1182,6 +1178,19 @@ export class DashboardService {
     }
 
     const viewerIds = recentViewerGroups.map((item) => item.viewerUserId);
+    const privacyOffViewers = await this.prisma.userSettings.findMany({
+      where: {
+        userId: { in: viewerIds },
+        showWhoViewedProfile: false,
+      },
+      select: { userId: true },
+    });
+    const hiddenViewerIds = new Set(privacyOffViewers.map((row) => row.userId));
+    const visibleViewerGroups = recentViewerGroups.filter((item) => !hiddenViewerIds.has(item.viewerUserId));
+    if (visibleViewerGroups.length === 0) {
+      return [];
+    }
+
     const weeklyCounts = new Map(weeklyViewerGroups.map((item) => [item.viewerUserId, Number(item.weeklyViews)]));
 
     const [visitorProfiles, viewerUsers] = await Promise.all([
@@ -1189,8 +1198,8 @@ export class DashboardService {
         where: {
           verificationStatus: 'APPROVED',
           OR: [
-            { candidateUserId: { in: viewerIds } },
-            { createdByUserId: { in: viewerIds } },
+            { candidateUserId: { in: visibleViewerGroups.map((g) => g.viewerUserId) } },
+            { createdByUserId: { in: visibleViewerGroups.map((g) => g.viewerUserId) } },
           ],
         },
         orderBy: { createdAt: 'desc' },
@@ -1206,7 +1215,7 @@ export class DashboardService {
           nativePlace: true,
           occupation: true,
           ...this.primaryEmploymentSelect(),
-          candidatePhoneVerified: true,
+          ...profileCardVerificationSelect(),
           photos: {
             orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
             take: 1,
@@ -1231,24 +1240,23 @@ export class DashboardService {
         },
       }),
       this.prisma.user.findMany({
-        where: { id: { in: viewerIds } },
+        where: { id: { in: visibleViewerGroups.map((g) => g.viewerUserId) } },
         select: { id: true, role: true },
       }),
     ]);
 
     const viewerRoleById = new Map(viewerUsers.map((user) => [user.id, user.role]));
+    const visibleViewerIds = visibleViewerGroups.map((g) => g.viewerUserId);
 
     const visitorProfileByUserId = new Map<string, (typeof visitorProfiles)[number]>();
     for (const profile of visitorProfiles) {
       if (profile.candidateUserId && !visitorProfileByUserId.has(profile.candidateUserId)) {
         visitorProfileByUserId.set(profile.candidateUserId, profile);
       }
-      // Creator lookups must work even when candidateUserId is also set.
       if (profile.createdByUserId && !visitorProfileByUserId.has(profile.createdByUserId)) {
         visitorProfileByUserId.set(profile.createdByUserId, profile);
       }
-      // Prefer creator-owned mapping when this viewer is the creator of that profile.
-      if (profile.createdByUserId && viewerIds.includes(profile.createdByUserId)) {
+      if (profile.createdByUserId && visibleViewerIds.includes(profile.createdByUserId)) {
         visitorProfileByUserId.set(profile.createdByUserId, profile);
       }
     }
@@ -1257,7 +1265,7 @@ export class DashboardService {
     const flagRows = visitorProfileIds.length
       ? await this.prisma.profileInteraction.findMany({
           where: {
-            actorUserId,
+            actorUserId: actor.userId,
             targetProfileId: { in: visitorProfileIds },
             type: { in: [InteractionType.INTEREST, InteractionType.SHORTLIST] },
           },
@@ -1272,7 +1280,7 @@ export class DashboardService {
       if (row.type === InteractionType.SHORTLIST) shortlistedIds.add(row.targetProfileId);
     }
 
-    return recentViewerGroups
+    return visibleViewerGroups
       .map((item) => {
         const profile = visitorProfileByUserId.get(item.viewerUserId);
         const viewedAt = item.lastViewedAt;
@@ -1323,11 +1331,7 @@ export class DashboardService {
             ? this.toIsoString(presenceUser?.lastSeenAt)
             : null,
           showLastSeen: presenceUser?.settings?.showOnlineStatus ?? false,
-          verified: Boolean(
-            presenceUser?.phoneVerified ||
-              presenceUser?.emailVerified ||
-              profile.candidatePhoneVerified,
-          ),
+          verified: resolveProfileCardVerified(profile, presenceUser),
         } as ProfileVisitorItem;
       })
       .filter((item): item is ProfileVisitorItem => Boolean(item));

@@ -9,6 +9,7 @@ import { createHash, randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { EmailService } from '../email/email.service';
 import { WhatsAppService } from '../whatsapp/whatsapp.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { AcceptInviteDto } from './dto/accept-invite.dto';
 import { SendInviteDto } from './dto/send-invite.dto';
 
@@ -27,6 +28,7 @@ export class InviteService {
 		private readonly prisma: PrismaService,
 		private readonly emailService: EmailService,
 		private readonly whatsAppService: WhatsAppService,
+		private readonly notificationsService: NotificationsService,
 	) {}
 
 	private frontendBaseUrl(): string {
@@ -689,6 +691,7 @@ export class InviteService {
 			otpVerifiedAt: Date | null;
 			profile: {
 				candidateUserId: string | null;
+				createdByUserId: string;
 				candidateEmail: string | null;
 				candidatePhone: string | null;
 				candidatePhoneCountryCode: string | null;
@@ -777,6 +780,16 @@ export class InviteService {
 			});
 
 			return { candidate, profile };
+		});
+
+		const candidateName =
+			result.candidate.fullName
+			|| result.profile.candidateFullName
+			|| 'Your candidate';
+		await this.notificationsService.notifyCandidateJoined({
+			creatorUserId: result.profile.createdByUserId,
+			candidateName,
+			profileId: result.profile.id,
 		});
 
 		return {

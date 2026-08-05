@@ -7,7 +7,8 @@ type PushPreferenceKey =
   | 'notifMatches'
   | 'notifMessages'
   | 'notifProfileViews'
-  | 'notifInterests';
+  | 'notifInterests'
+  | 'notifVerification';
 
 type PushMessageInput = {
   userId: string;
@@ -18,19 +19,37 @@ type PushMessageInput = {
   preferenceKey?: PushPreferenceKey;
 };
 
+function resolveVapidEnv() {
+  const publicKey =
+    process.env.PUSH_VAPID_PUBLIC_KEY || process.env.VAPID_PUBLIC_KEY || '';
+  const privateKey =
+    process.env.PUSH_VAPID_PRIVATE_KEY || process.env.VAPID_PRIVATE_KEY || '';
+  const subject =
+    process.env.PUSH_VAPID_SUBJECT
+    || process.env.VAPID_SUBJECT
+    || 'mailto:support@waniconnect.com';
+  return { publicKey, privateKey, subject };
+}
+
 @Injectable()
 export class PushNotificationsService {
   private readonly logger = new Logger(PushNotificationsService.name);
-  private readonly vapidPublicKey = process.env.PUSH_VAPID_PUBLIC_KEY || '';
-  private readonly vapidPrivateKey = process.env.PUSH_VAPID_PRIVATE_KEY || '';
-  private readonly vapidSubject = process.env.PUSH_VAPID_SUBJECT || 'mailto:support@waniconnect.local';
+  private readonly vapidPublicKey: string;
+  private readonly vapidPrivateKey: string;
+  private readonly vapidSubject: string;
 
   constructor(private readonly prisma: PrismaService) {
+    const vapid = resolveVapidEnv();
+    this.vapidPublicKey = vapid.publicKey;
+    this.vapidPrivateKey = vapid.privateKey;
+    this.vapidSubject = vapid.subject;
+
     if (this.isConfigured()) {
       webpush.setVapidDetails(this.vapidSubject, this.vapidPublicKey, this.vapidPrivateKey);
+      this.logger.log('Web push enabled (VAPID configured).');
     } else {
       this.logger.warn(
-        'Web push is disabled: set PUSH_VAPID_PUBLIC_KEY and PUSH_VAPID_PRIVATE_KEY to enable browser push notifications.',
+        'Web push is disabled: set PUSH_VAPID_PUBLIC_KEY and PUSH_VAPID_PRIVATE_KEY (or VAPID_*) to enable browser push.',
       );
     }
   }
@@ -96,6 +115,7 @@ export class PushNotificationsService {
           notifMessages: true,
           notifProfileViews: true,
           notifInterests: true,
+          notifVerification: true,
           notifSounds: true,
         },
       }),

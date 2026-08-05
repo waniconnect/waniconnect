@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { degreeDisplayLabel } from '../../config/educationOptions';
 import { MATCHING_FIELD_LABELS } from '../profile/matchingRequiredFields';
 import { partnerPreferencesDone } from './partnerExpectations';
 
@@ -122,9 +123,7 @@ export function estimateWhatsLeftMinutes(items) {
 }
 
 export function educationSummary(edu) {
-  const degree = edu.degreeType === 'Other' && edu.degreeTypeOther
-    ? edu.degreeTypeOther
-    : edu.degreeType;
+  const degree = degreeDisplayLabel(edu.degreeType, edu.degreeTypeOther);
   const field = edu.fieldOfStudy === 'Other' && edu.fieldOfStudyOther
     ? edu.fieldOfStudyOther
     : edu.fieldOfStudy;

@@ -20,7 +20,6 @@ export class SearchQueryDto {
   @IsOptional() @IsString() kuldevi?: string;
   @IsOptional() @IsString() motherTongue?: string;
   @IsOptional() @IsString() manglik?: string;
-  @IsOptional() @IsString() complexion?: string;
   @IsOptional() @IsString() bloodGroup?: string;
   @IsOptional() @IsString() education?: string;
   @IsOptional() @IsString() occupation?: string;

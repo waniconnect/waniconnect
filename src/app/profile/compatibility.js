@@ -503,3 +503,59 @@ export function buildCommonalities(me, them) {
 
   return items;
 }
+
+/**
+ * Shared lifestyle habits + hobbies between viewer and profile (browse-only matches).
+ * @returns {{ lifestyleRows: Array, hobbyRows: Array }}
+ */
+export function buildLifestyleHobbyMatches(me, them) {
+  if (!me || !them) {
+    return { lifestyleRows: [], hobbyRows: [] };
+  }
+
+  const fields = [
+    { id: 'ls-diet', label: 'Diet', key: 'diet' },
+    { id: 'ls-exercise', label: 'Exercise', key: 'exercise' },
+    { id: 'ls-smoking', label: 'Smoking', key: 'smoking' },
+    { id: 'ls-drinking', label: 'Drinking', key: 'drinking' },
+  ];
+
+  const lifestyleRows = fields
+    .map(({ id, label, key }) => {
+      const theirs = String(them?.[key] ?? '').trim();
+      const mine = String(me?.[key] ?? '').trim();
+      if (!theirs || !mine) return null;
+      if (norm(theirs) !== norm(mine)) return null;
+      return {
+        id,
+        label,
+        value: theirs,
+        status: 'match',
+        verifiable: true,
+        group: 'lifestyle',
+      };
+    })
+    .filter(Boolean);
+
+  const theirHobbies = Array.isArray(them?.hobbies)
+    ? them.hobbies.map((h) => String(h || '').trim()).filter(Boolean)
+    : [];
+  const myHobbySet = new Set(
+    (Array.isArray(me?.hobbies) ? me.hobbies : [])
+      .map((h) => norm(h))
+      .filter(Boolean),
+  );
+
+  const hobbyRows = theirHobbies
+    .filter((h) => myHobbySet.has(norm(h)))
+    .map((h, i) => ({
+      id: `hobby-${norm(h)}-${i}`,
+      label: 'Hobby',
+      value: h,
+      status: 'match',
+      verifiable: true,
+      group: 'hobbies',
+    }));
+
+  return { lifestyleRows, hobbyRows };
+}

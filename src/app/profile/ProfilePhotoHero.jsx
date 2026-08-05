@@ -13,7 +13,9 @@ import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 const SWIPE_THRESHOLD_PX = 48;
 
 const frostBtn =
-  'min-h-[44px] min-w-[44px] rounded-full bg-black/45 backdrop-blur-md text-white shadow-[0_4px_16px_rgba(0,0,0,0.28)] inline-flex items-center justify-center disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70';
+  'w-12 h-12 rounded-full bg-black/45 backdrop-blur-md text-white shadow-[0_4px_16px_rgba(0,0,0,0.28)] inline-flex items-center justify-center disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70';
+const frostIcon = 'w-6 h-6';
+const frostIconLg = 'w-7 h-7';
 
 /**
  * Photo-first hero for Profile View.
@@ -234,20 +236,10 @@ export function ProfilePhotoHero({
           <div
             className="absolute inset-x-0 top-0 z-20 flex items-start justify-between px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pointer-events-none"
           >
-            <div className="flex items-center gap-2 pointer-events-auto">
-              {isOwnProfile && onEdit ? (
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); onEdit(); }}
-                  className={frostBtn}
-                  aria-label={editLabel}
-                >
-                  <UserPen className="w-5 h-5" />
-                </button>
-              ) : null}
+            <div className="flex items-center gap-2.5 pointer-events-auto">
               {!isOwnProfile && onBack ? (
                 <button type="button" onClick={(e) => { e.stopPropagation(); onBack(); }} className={frostBtn} aria-label={goBackLabel}>
-                  <ChevronLeft className="w-6 h-6" />
+                  <ChevronLeft className={frostIconLg} strokeWidth={2.25} />
                 </button>
               ) : null}
               {!isOwnProfile && canRewind && onRewind ? (
@@ -258,23 +250,35 @@ export function ProfilePhotoHero({
                   aria-label="Rewind to previous profile"
                   title="Rewind to previous profile"
                 >
-                  <RotateCcw className="w-5 h-5" strokeWidth={2.25} />
+                  <RotateCcw className={frostIcon} strokeWidth={2.25} />
                 </button>
               ) : null}
             </div>
 
-            <div className="flex items-center gap-2 pointer-events-auto">
+            <div className="flex items-center gap-2.5 pointer-events-auto">
               {isOwnProfile ? (
-                onSettings ? (
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); onSettings(); }}
-                    className={frostBtn}
-                    aria-label={settingsLabel}
-                  >
-                    <Settings className="w-5 h-5" />
-                  </button>
-                ) : null
+                <>
+                  {onEdit ? (
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); onEdit(); }}
+                      className={frostBtn}
+                      aria-label={editLabel}
+                    >
+                      <UserPen className={frostIcon} strokeWidth={2} aria-hidden="true" />
+                    </button>
+                  ) : null}
+                  {onSettings ? (
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); onSettings(); }}
+                      className={frostBtn}
+                      aria-label={settingsLabel}
+                    >
+                      <Settings className={frostIcon} strokeWidth={2} aria-hidden="true" />
+                    </button>
+                  ) : null}
+                </>
               ) : (
                 <>
                   {onShortlist ? (
@@ -291,9 +295,9 @@ export function ProfilePhotoHero({
                       }`}
                     >
                       {shortlisted ? (
-                        <Bookmark className="w-5 h-5 fill-current" aria-hidden="true" />
+                        <Bookmark className={`${frostIcon} fill-current`} aria-hidden="true" />
                       ) : (
-                        <BookmarkPlus className="w-5 h-5" aria-hidden="true" />
+                        <BookmarkPlus className={frostIcon} aria-hidden="true" />
                       )}
                     </button>
                   ) : null}
@@ -305,7 +309,7 @@ export function ProfilePhotoHero({
                       aria-label="More options"
                       className={frostBtn}
                     >
-                      <EllipsisVertical className="w-5 h-5" />
+                      <EllipsisVertical className={frostIcon} strokeWidth={2} />
                     </button>
                   ) : null}
                 </>

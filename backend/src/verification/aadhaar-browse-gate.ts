@@ -47,6 +47,7 @@ export function relationPossessiveLabel(
 export function aadhaarBrowseCopy(input: {
   profileFor?: ProfileFor | string | null;
   profileForOther?: string | null;
+  /** @deprecated Ignored for copy — status alone decides submitted vs upload prompt. */
   unlocked?: boolean;
   verificationStatus?: string | null;
 }) {
@@ -55,27 +56,29 @@ export function aadhaarBrowseCopy(input: {
   const whose = isSelf ? 'your masked Aadhaar' : `${possessive} masked Aadhaar`;
   const status = String(input.verificationStatus || '').toUpperCase();
 
-  if (input.unlocked || status === 'PENDING_REVIEW') {
+  // Only show "submitted" when a document is actually awaiting review — never because
+  // browse is unlocked (e.g. gate disabled) without an upload.
+  if (status === 'PENDING_REVIEW') {
     return {
       title: 'Verification submitted',
-      body: `Thanks — ${whose} is with our team for review. You can keep browsing while we verify. After approval the file is deleted; it is only used to keep genuine profiles on WaniConnect.`,
+      body: `Thanks — ${whose} is with our team for review. After approval the file is deleted; it is only used to keep genuine profiles on WaniConnect.`,
     };
   }
   if (status === 'APPROVED') {
     return {
       title: 'Profile verified',
-      body: 'Your Aadhaar verification is complete. Browse freely.',
+      body: 'Your Aadhaar verification is complete. You have the Verified badge and can chat freely.',
     };
   }
   if (status === 'REJECTED') {
     return {
       title: 'Verification needs a new upload',
-      body: `Please re-upload ${whose} (last 4 digits visible). Once uploaded, browsing unlocks again while admin reviews.`,
+      body: `Please re-upload ${whose} (last 4 digits visible). Once approved you get the Verified badge and can continue chatting.`,
     };
   }
 
   return {
-    title: 'Upload masked Aadhaar to see more',
-    body: `To see more profiles and help maintain privacy on this platform, we ask you to upload ${whose} card. It is not stored long-term — once an admin approves, the Aadhaar is deleted. This is only for verification so we can keep genuine profiles on WaniConnect.`,
+    title: 'Upload masked Aadhaar to verify',
+    body: `Upload ${whose} to get the Verified badge and unlock chatting. Other features stay available meanwhile. The file is deleted after approval — it is only used to keep genuine profiles on WaniConnect.`,
   };
 }

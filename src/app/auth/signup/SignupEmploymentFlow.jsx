@@ -1,8 +1,7 @@
 import { useMemo } from 'react';
 import {
   SIGNUP_EMPLOYMENT_TYPE,
-  SIGNUP_EMPLOYMENT_WORKING_TYPES,
-  SIGNUP_EMPLOYMENT_NON_WORKING_TYPES,
+  SIGNUP_EMPLOYMENT_TYPE_OPTIONS,
   isWorkingEmploymentType,
   usesCompanyLogoSearch,
   occupationsForType,
@@ -10,9 +9,11 @@ import {
 import { currencyUsesLpa, parseAmountNumber } from '../../../config/currencyOptions';
 import CompanyAutocomplete from '../../components/CompanyAutocomplete';
 import { PackageIncomeField } from '../../components/PackageIncomeField';
-import { FlowField, flowInputCls, flowInputErrorCls } from './SignupFlowShell';
+import { FlowField, FlowOptionCard, flowInputCls, flowInputErrorCls } from './SignupFlowShell';
 import { ProfessionSearchList } from './ProfessionSearchList';
-import { childPlain, childWhose, normalizeCreatorSignupLang } from './signupCreatorI18n';
+import {
+  childPlain, childWhose, nameGenitiveMr, normalizeCreatorSignupLang,
+} from './signupCreatorI18n';
 
 export { ProfessionSearchList };
 
@@ -64,15 +65,31 @@ export function prevEmploymentStage(stage) {
   }
 }
 
+function employmentSubjectLabel(profileFor, profileForOther, candidateFirstName, lang) {
+  const first = String(candidateFirstName || '').trim();
+  if (first) return first;
+  return childPlain(profileFor, profileForOther, lang);
+}
+
+function employmentPossessiveLabel(profileFor, profileForOther, candidateFirstName, lang) {
+  const first = String(candidateFirstName || '').trim();
+  if (first) {
+    return lang === 'mr' ? nameGenitiveMr(first) : (first.endsWith('s') || first.endsWith('S') ? `${first}'` : `${first}'s`);
+  }
+  return childWhose(profileFor, profileForOther, lang);
+}
+
 export function getEmploymentStageCopy(stage, draft, {
   lang = 'en',
   profileFor = 'Self',
   profileForOther,
+  candidateFirstName,
+  candidateLastName,
 } = {}) {
   const isSelf = profileFor === 'Self';
   const resolvedLang = (!isSelf && normalizeCreatorSignupLang(lang) === 'mr') ? 'mr' : 'en';
-  const who = childPlain(profileFor, profileForOther, resolvedLang);
-  const whose = childWhose(profileFor, profileForOther, resolvedLang);
+  const who = employmentSubjectLabel(profileFor, profileForOther, candidateFirstName, resolvedLang);
+  const whose = employmentPossessiveLabel(profileFor, profileForOther, candidateFirstName, resolvedLang);
   const isBusiness = draft?.employmentType === SIGNUP_EMPLOYMENT_TYPE.BUSINESS;
 
   if (resolvedLang === 'mr') {
@@ -161,7 +178,12 @@ export function getEmploymentStageCopy(stage, draft, {
   }
 }
 
-export function validateEmploymentStage(stage, draft) {
+/**
+ * @param {string} stage
+ * @param {object} draft
+ * @param {{ gender?: string }} [options] Female candidates may leave package blank.
+ */
+export function validateEmploymentStage(stage, draft, options = {}) {
   switch (stage) {
     case EMP_STAGE.TYPE:
       if (!draft.employmentType) return { employmentType: 'Please select your employment type.' };
@@ -181,6 +203,9 @@ export function validateEmploymentStage(stage, draft) {
       const raw = draft.packageValue != null && draft.packageValue !== ''
         ? draft.packageValue
         : draft.packageLpa;
+      const blank = raw == null || String(raw).trim() === '';
+      // Females may skip salary; males (and unknown gender) still must enter it.
+      if (blank && options.gender === 'Female') return null;
       const n = parseAmountNumber(raw);
       if (!Number.isFinite(n) || n <= 0) {
         return {
@@ -194,24 +219,6 @@ export function validateEmploymentStage(stage, draft) {
     default:
       return null;
   }
-}
-
-function EmploymentPill({ label, selected, onSelect }) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      onClick={onSelect}
-      className={`inline-flex items-center justify-center px-4 py-2.5 rounded-full border text-[15px] font-medium transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] focus-visible:ring-offset-2 ${
-        selected
-          ? 'border-[#6B1428] bg-[#6B1428]/10 text-[#6B1428]'
-          : 'border-[#DACDC1] bg-white text-[#1A1A1A] hover:border-[#6B1428]/40'
-      }`}
-    >
-      {label}
-    </button>
-  );
 }
 
 export default function SignupEmploymentFlow({
@@ -229,37 +236,26 @@ export default function SignupEmploymentFlow({
   if (stage === EMP_STAGE.TYPE) {
     return (
       <FlowField fieldKey="employmentType" error={fieldErrors.employmentType}>
-        <div className="space-y-4" role="radiogroup" aria-label="Employment type">
-          <div className="flex flex-wrap gap-2.5">
-            {SIGNUP_EMPLOYMENT_WORKING_TYPES.map((opt) => (
-              <EmploymentPill
-                key={opt}
-                label={opt}
-                selected={draft.employmentType === opt}
-                onSelect={() => set({
-                  employmentType: opt,
-                  profession: '',
-                  companyName: '',
-                  companyDomain: '',
-                  companyLogoUrl: '',
-                })}
-              />
-            ))}
-            {SIGNUP_EMPLOYMENT_NON_WORKING_TYPES.map((opt) => (
-              <EmploymentPill
-                key={opt}
-                label={opt === SIGNUP_EMPLOYMENT_TYPE.NOT_WORKING ? 'Not working currently' : opt}
-                selected={draft.employmentType === opt}
-                onSelect={() => set({
-                  employmentType: opt,
-                  profession: '',
-                  companyName: '',
-                  companyDomain: '',
-                  companyLogoUrl: '',
-                })}
-              />
-            ))}
-          </div>
+        <div
+          className="space-y-3"
+          role="radiogroup"
+          aria-label="Employment type"
+          aria-invalid={fieldErrors.employmentType ? 'true' : undefined}
+        >
+          {SIGNUP_EMPLOYMENT_TYPE_OPTIONS.map((value) => (
+            <FlowOptionCard
+              key={value}
+              title={value === SIGNUP_EMPLOYMENT_TYPE.NOT_WORKING ? 'Not working currently' : value}
+              selected={draft.employmentType === value}
+              onSelect={() => set({
+                employmentType: value,
+                profession: '',
+                companyName: '',
+                companyDomain: '',
+                companyLogoUrl: '',
+              })}
+            />
+          ))}
         </div>
       </FlowField>
     );

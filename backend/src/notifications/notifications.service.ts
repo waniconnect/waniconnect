@@ -1,5 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { InteractionType, NotificationType, Prisma } from '../prisma/client';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Cron } from '@nestjs/schedule';
+import { InteractionType, NotificationType, Prisma, Role } from '../prisma/client';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { PrismaService } from '../prisma/prisma.service';
 import { RemovePushSubscriptionDto } from './dto/remove-push-subscription.dto';
@@ -10,6 +11,11 @@ import {
 	interestSenderKindFromRole,
 	type InterestSenderKind,
 } from '../interactions/interaction-identity.util';
+
+/** Inbox UI only shows the last day. */
+const INBOX_WINDOW_MS = 24 * 60 * 60 * 1000;
+/** Hard retention — rows older than this are deleted. */
+const RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
 
 type SyncInteractionNotificationInput = {
 	actor: AuthenticatedUser;
@@ -35,11 +41,34 @@ type CreateChatMessageNotificationInput = {
 
 @Injectable()
 export class NotificationsService {
+	private readonly logger = new Logger(NotificationsService.name);
+
 	constructor(
 		private readonly prisma: PrismaService,
 		private readonly pushNotificationsService: PushNotificationsService,
 		private readonly notificationsGateway: NotificationsGateway,
 	) {}
+
+	/**
+	 * Drop notifications older than 7 days (hourly).
+	 * Inbox still only returns the last 24 hours.
+	 */
+	@Cron('0 20 * * * *')
+	async purgeExpiredNotifications() {
+		const cutoff = new Date(Date.now() - RETENTION_MS);
+		try {
+			const result = await this.prisma.notification.deleteMany({
+				where: { createdAt: { lt: cutoff } },
+			});
+			if (result.count > 0) {
+				this.logger.log(`Purged ${result.count} notification(s) older than 7 days`);
+			}
+		} catch (err) {
+			this.logger.warn(
+				`Notification retention cleanup failed: ${(err as Error)?.message || err}`,
+			);
+		}
+	}
 
 	getPushPublicKey() {
 		return {
@@ -72,10 +101,15 @@ export class NotificationsService {
 
 	async getNotifications(user: AuthenticatedUser, limit?: number) {
 		const take = Math.min(Math.max(limit || 50, 1), 100);
+		const since = new Date(Date.now() - INBOX_WINDOW_MS);
+		const recentWhere = {
+			userId: user.userId,
+			createdAt: { gte: since },
+		};
 
 		const [notifications, unreadCount] = await Promise.all([
 			this.prisma.notification.findMany({
-				where: { userId: user.userId },
+				where: recentWhere,
 				orderBy: { createdAt: 'desc' },
 				take,
 				include: {
@@ -93,7 +127,7 @@ export class NotificationsService {
 				},
 			}),
 			this.prisma.notification.count({
-				where: { userId: user.userId, readAt: null },
+				where: { ...recentWhere, readAt: null },
 			}),
 		]);
 
@@ -265,7 +299,21 @@ export class NotificationsService {
 		}
 
 		const actorName = actorProfile.candidateFullName?.trim() || 'Someone';
-		const content = this.buildInterestDeniedContent(actorName);
+		const content = this.buildNotificationContent(NotificationType.INTEREST_DECLINED, actorName);
+
+		// Drop legacy mistyped INTEREST_RECEIVED "denied" rows for this pair.
+		await this.prisma.notification.deleteMany({
+			where: {
+				userId: input.recipientUserId,
+				actorProfileId: actorProfile.id,
+				targetProfileId: input.targetProfileId,
+				type: NotificationType.INTEREST_RECEIVED,
+				OR: [
+					{ title: { contains: 'Interest Denied', mode: 'insensitive' } },
+					{ message: { contains: 'denied your interest', mode: 'insensitive' } },
+				],
+			},
+		});
 
 		await this.prisma.notification.upsert({
 			where: {
@@ -273,14 +321,14 @@ export class NotificationsService {
 					userId: input.recipientUserId,
 					actorProfileId: actorProfile.id,
 					targetProfileId: input.targetProfileId,
-					type: NotificationType.INTEREST_RECEIVED,
+					type: NotificationType.INTEREST_DECLINED,
 				},
 			},
 			create: {
 				userId: input.recipientUserId,
 				actorProfileId: actorProfile.id,
 				targetProfileId: input.targetProfileId,
-				type: NotificationType.INTEREST_RECEIVED,
+				type: NotificationType.INTEREST_DECLINED,
 				title: content.title,
 				message: content.message,
 			},
@@ -288,6 +336,7 @@ export class NotificationsService {
 				title: content.title,
 				message: content.message,
 				readAt: null,
+				createdAt: new Date(),
 			},
 		});
 
@@ -295,14 +344,14 @@ export class NotificationsService {
 			userId: input.recipientUserId,
 			title: content.title,
 			body: content.message,
-			type: NotificationType.INTEREST_RECEIVED,
+			type: NotificationType.INTEREST_DECLINED,
 			url: '/notifications',
 			preferenceKey: 'notifInterests',
 		});
 
 		this.notificationsGateway.server
 			?.to(`user:${input.recipientUserId}`)
-			.emit('notification:new', { type: NotificationType.INTEREST_RECEIVED });
+			.emit('notification:new', { type: NotificationType.INTEREST_DECLINED });
 	}
 
 	async removeInterestDeniedNotification(input: InterestDeniedNotificationInput) {
@@ -316,10 +365,248 @@ export class NotificationsService {
 				userId: input.recipientUserId,
 				actorProfileId: actorProfile.id,
 				targetProfileId: input.targetProfileId,
-				type: NotificationType.INTEREST_RECEIVED,
-				title: 'Interest Denied',
+				OR: [
+					{ type: NotificationType.INTEREST_DECLINED },
+					{
+						type: NotificationType.INTEREST_RECEIVED,
+						OR: [
+							{ title: { contains: 'Interest Denied', mode: 'insensitive' } },
+							{ message: { contains: 'denied your interest', mode: 'insensitive' } },
+						],
+					},
+				],
 			},
 		});
+	}
+
+	/** Notify candidate + creator (managed profile) when mutual INTEREST becomes a match. */
+	async notifyMutualMatch(input: {
+		actorUserId: string;
+		actorProfileId: string;
+		otherProfileId: string;
+	}) {
+		const profiles = await this.prisma.profile.findMany({
+			where: { id: { in: [input.actorProfileId, input.otherProfileId] } },
+			select: {
+				id: true,
+				candidateUserId: true,
+				createdByUserId: true,
+				candidateFullName: true,
+			},
+		});
+		const actorProfile = profiles.find((p) => p.id === input.actorProfileId);
+		const otherProfile = profiles.find((p) => p.id === input.otherProfileId);
+		if (!actorProfile || !otherProfile) return;
+
+		const deliveries: Array<{
+			recipientUserId: string;
+			counterpart: { id: string; candidateFullName: string | null };
+			targetProfileId: string;
+		}> = [];
+
+		for (const recipientUserId of this.profileOwnerUserIds(otherProfile)) {
+			deliveries.push({
+				recipientUserId,
+				counterpart: actorProfile,
+				targetProfileId: otherProfile.id,
+			});
+		}
+		for (const recipientUserId of this.profileOwnerUserIds(actorProfile)) {
+			deliveries.push({
+				recipientUserId,
+				counterpart: otherProfile,
+				targetProfileId: actorProfile.id,
+			});
+		}
+
+		const seen = new Set<string>();
+		for (const delivery of deliveries) {
+			if (seen.has(delivery.recipientUserId)) continue;
+			seen.add(delivery.recipientUserId);
+
+			const settings = await this.prisma.userSettings.findUnique({
+				where: { userId: delivery.recipientUserId },
+				select: { notifMatches: true },
+			});
+			if (settings && settings.notifMatches === false) continue;
+
+			const actorName = delivery.counterpart.candidateFullName?.trim() || 'Someone';
+			const content = this.buildNotificationContent(NotificationType.MUTUAL_MATCH, actorName);
+
+			await this.prisma.notification.upsert({
+				where: {
+					userId_actorProfileId_targetProfileId_type: {
+						userId: delivery.recipientUserId,
+						actorProfileId: delivery.counterpart.id,
+						targetProfileId: delivery.targetProfileId,
+						type: NotificationType.MUTUAL_MATCH,
+					},
+				},
+				create: {
+					userId: delivery.recipientUserId,
+					actorProfileId: delivery.counterpart.id,
+					targetProfileId: delivery.targetProfileId,
+					type: NotificationType.MUTUAL_MATCH,
+					title: content.title,
+					message: content.message,
+				},
+				update: {
+					title: content.title,
+					message: content.message,
+					readAt: null,
+					createdAt: new Date(),
+				},
+			});
+
+			await this.pushNotificationsService.sendToUser({
+				userId: delivery.recipientUserId,
+				title: content.title,
+				body: content.message,
+				type: NotificationType.MUTUAL_MATCH,
+				url: '/matches',
+				preferenceKey: 'notifMatches',
+			});
+
+			this.notificationsGateway.server
+				?.to(`user:${delivery.recipientUserId}`)
+				.emit('notification:new', { type: NotificationType.MUTUAL_MATCH });
+		}
+	}
+
+	/** Candidate-only: someone viewed your profile. */
+	async notifyProfileViewed(input: {
+		viewerUserId: string;
+		targetProfileId: string;
+		candidateUserId: string;
+	}) {
+		if (!input.candidateUserId || input.candidateUserId === input.viewerUserId) {
+			return;
+		}
+
+		const [ownerSettings, viewerProfile] = await Promise.all([
+			this.prisma.userSettings.findUnique({
+				where: { userId: input.candidateUserId },
+				select: { showWhoViewedProfile: true, notifProfileViews: true },
+			}),
+			this.findActorProfile(input.viewerUserId),
+		]);
+
+		if (ownerSettings && ownerSettings.showWhoViewedProfile === false) {
+			return;
+		}
+		if (!viewerProfile) {
+			return;
+		}
+
+		const viewerUser = await this.prisma.user.findUnique({
+			where: { id: input.viewerUserId },
+			select: { role: true },
+		});
+		const actorName = viewerProfile.candidateFullName?.trim() || 'Someone';
+		const isFamily = viewerUser?.role === Role.CREATOR;
+		const title = 'Profile viewed';
+		const message = isFamily
+			? `${actorName}'s family viewed your profile.`
+			: `${actorName} viewed your profile.`;
+
+		await this.prisma.notification.upsert({
+			where: {
+				userId_actorProfileId_targetProfileId_type: {
+					userId: input.candidateUserId,
+					actorProfileId: viewerProfile.id,
+					targetProfileId: input.targetProfileId,
+					type: NotificationType.PROFILE_VIEWED,
+				},
+			},
+			create: {
+				userId: input.candidateUserId,
+				actorProfileId: viewerProfile.id,
+				targetProfileId: input.targetProfileId,
+				type: NotificationType.PROFILE_VIEWED,
+				title,
+				message,
+			},
+			update: {
+				title,
+				message,
+				readAt: null,
+				createdAt: new Date(),
+			},
+		});
+
+		if (!ownerSettings || ownerSettings.notifProfileViews !== false) {
+			await this.pushNotificationsService.sendToUser({
+				userId: input.candidateUserId,
+				title,
+				body: message,
+				type: NotificationType.PROFILE_VIEWED,
+				url: '/matches?section=viewed',
+				preferenceKey: 'notifProfileViews',
+			});
+		}
+
+		this.notificationsGateway.server
+			?.to(`user:${input.candidateUserId}`)
+			.emit('notification:new', { type: NotificationType.PROFILE_VIEWED });
+	}
+
+	/** Candidate-only Aadhaar decision. */
+	async notifyAadhaarDecision(input: {
+		candidateUserId: string | null;
+		approved: boolean;
+		profileId: string;
+	}) {
+		if (!input.candidateUserId) return;
+
+		const settings = await this.prisma.userSettings.findUnique({
+			where: { userId: input.candidateUserId },
+			select: { notifVerification: true },
+		});
+		if (settings && settings.notifVerification === false) return;
+
+		const type = input.approved
+			? NotificationType.AADHAAR_APPROVED
+			: NotificationType.AADHAAR_REJECTED;
+		const content = this.buildNotificationContent(type, 'Wani Connect');
+
+		await this.createInboxNotification({
+			userId: input.candidateUserId,
+			type,
+			title: content.title,
+			message: content.message,
+			targetProfileId: input.profileId,
+			url: '/profile/verification',
+			preferenceKey: 'notifVerification',
+		});
+	}
+
+	/** Creator: candidate accepted invite. */
+	async notifyCandidateJoined(input: {
+		creatorUserId: string;
+		candidateName: string;
+		profileId: string;
+	}) {
+		const name = input.candidateName?.trim() || 'Your candidate';
+		const content = this.buildNotificationContent(NotificationType.CANDIDATE_JOINED, name);
+
+		await this.createInboxNotification({
+			userId: input.creatorUserId,
+			type: NotificationType.CANDIDATE_JOINED,
+			title: content.title,
+			message: content.message,
+			targetProfileId: input.profileId,
+			url: '/home',
+		});
+	}
+
+	profileOwnerUserIds(profile: {
+		candidateUserId?: string | null;
+		createdByUserId?: string | null;
+	}): string[] {
+		const ids = new Set<string>();
+		if (profile.candidateUserId) ids.add(profile.candidateUserId);
+		if (profile.createdByUserId) ids.add(profile.createdByUserId);
+		return [...ids];
 	}
 
 	async createChatMessageNotification(input: CreateChatMessageNotificationInput) {
@@ -380,7 +667,7 @@ export class NotificationsService {
 		actorProfileId?: string | null;
 		targetProfileId?: string | null;
 		url?: string;
-		preferenceKey?: 'notifMatches' | 'notifMessages' | 'notifProfileViews' | 'notifInterests';
+		preferenceKey?: 'notifMatches' | 'notifMessages' | 'notifProfileViews' | 'notifInterests' | 'notifVerification';
 	}) {
 		const actorProfileId = input.actorProfileId ?? null;
 		const targetProfileId = input.targetProfileId ?? null;
@@ -476,6 +763,36 @@ export class NotificationsService {
 					title: 'New Message',
 					message: `${actorName} sent you a message.`,
 				};
+			case NotificationType.PROFILE_VIEWED:
+				return {
+					title: 'Profile viewed',
+					message: `${actorName} viewed your profile.`,
+				};
+			case NotificationType.MUTUAL_MATCH:
+				return {
+					title: "It's a match",
+					message: `You and ${actorName} both showed interest. Say hello.`,
+				};
+			case NotificationType.INTEREST_DECLINED:
+				return {
+					title: 'Interest declined',
+					message: `${actorName} declined your interest.`,
+				};
+			case NotificationType.AADHAAR_APPROVED:
+				return {
+					title: 'Verification approved',
+					message: 'Your Aadhaar verification was approved. Your Verified badge is active.',
+				};
+			case NotificationType.AADHAAR_REJECTED:
+				return {
+					title: 'Verification needs changes',
+					message: 'Your Aadhaar verification was not approved. Please review and resubmit.',
+				};
+			case NotificationType.CANDIDATE_JOINED:
+				return {
+					title: 'Candidate joined',
+					message: `${actorName} accepted your invite and joined Wani Connect.`,
+				};
 			case NotificationType.PROFILE_SHORTLISTED:
 				return {
 					title: 'Profile Shortlisted',
@@ -505,13 +822,6 @@ export class NotificationsService {
 		}
 	}
 
-	private buildInterestDeniedContent(actorName: string) {
-		return {
-			title: `Interest Denied by ${actorName}`,
-			message: `${actorName} denied your interest request.`,
-		};
-	}
-
 	private toNotificationItem(notification: {
 		id: string;
 		type: NotificationType;
@@ -530,10 +840,15 @@ export class NotificationsService {
 		const actorName = notification.actorProfile?.candidateFullName?.trim() || 'Someone';
 		const actorPhoto = notification.actorProfile?.photos?.[0]?.url || null;
 		const isDeniedInterest =
-			notification.type === NotificationType.INTEREST_RECEIVED
-			&& (
-				notification.title.toLowerCase().includes('interest denied')
-				|| notification.message.toLowerCase().includes('denied your interest')
+			notification.type === NotificationType.INTEREST_DECLINED
+			|| (
+				notification.type === NotificationType.INTEREST_RECEIVED
+				&& (
+					notification.title.toLowerCase().includes('interest denied')
+					|| notification.title.toLowerCase().includes('interest declined')
+					|| notification.message.toLowerCase().includes('denied your interest')
+					|| notification.message.toLowerCase().includes('declined your interest')
+				)
 			);
 
 		const communityReviewTypes = new Set<NotificationType>([

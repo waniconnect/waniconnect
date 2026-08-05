@@ -4,7 +4,6 @@ import {
 } from '../../components/ui/select';
 import {
   HEIGHTS,
-  COMPLEXION_OPTIONS,
   BLOOD_GROUP_OPTIONS,
   DISABILITY_OPTIONS,
   DIET_OPTIONS,
@@ -55,7 +54,7 @@ export function SignupStep3({
   showOtherHobbyInput, setShowOtherHobbyInput,
   setHobbies,
 }) {
-  const physicalComplete = Boolean(f.complexion || f.height || f.bloodGroup || f.disability);
+  const physicalComplete = Boolean(f.height || f.bloodGroup || f.disability);
   const lifestyleComplete = Boolean(f.diet || f.exercise || f.smoking || f.drinking);
   const interestsComplete = Boolean(
     hobbies.length
@@ -73,13 +72,12 @@ export function SignupStep3({
       <SignupSectionCard
         icon={Users}
         title="Physical attributes"
-        description="Height, complexion, blood group and special needs"
+        description="Height, blood group and special needs"
         summary={physicalComplete ? 'Physical details added — tap to review or edit' : undefined}
         complete={physicalComplete}
         defaultOpen
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <div><Label>Complexion</Label><ButtonGroup options={COMPLEXION_OPTIONS} value={f.complexion} onChange={(v) => set('complexion', v)} /></div>
           <div>
             <Label>Height</Label>
             <Select value={f.height} onValueChange={(v) => set('height', v)}>

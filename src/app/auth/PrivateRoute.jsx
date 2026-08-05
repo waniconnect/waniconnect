@@ -3,6 +3,7 @@ import { useAuthContext } from '../../context/AuthContext';
 import { isAllowedMobileAppDevice } from '../utils/deviceAccess';
 import { MobileAppOnlyScreen } from './MobileAppOnlyScreen';
 import { AppHistoryGuard } from '../common/AppHistoryGuard';
+import { useQuietPushResubscribe } from '../components/EnablePushPrompt';
 
 const DESKTOP_CONSOLE_ROLES = new Set(['ADMIN', 'STAFF', 'COMMUNITY_MANAGER']);
 
@@ -17,6 +18,11 @@ const DESKTOP_CONSOLE_ROLES = new Set(['ADMIN', 'STAFF', 'COMMUNITY_MANAGER']);
 export function PrivateRoute() {
   const { isAuthenticated, user } = useAuthContext();
   const location = useLocation();
+
+  // Refresh push endpoint after login when permission is already granted (no prompt).
+  useQuietPushResubscribe(
+    Boolean(isAuthenticated && user && !DESKTOP_CONSOLE_ROLES.has(user.role)),
+  );
 
   if (!isAuthenticated) {
     const to = location.pathname.startsWith('/admin')

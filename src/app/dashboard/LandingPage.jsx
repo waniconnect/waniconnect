@@ -20,6 +20,7 @@ import {
   Facebook,
   Youtube,
 } from 'lucide-react';
+import { getLegalPublicUrl } from '../settings/legalShared';
 
 const brandFavicon = `${process.env.PUBLIC_URL || ''}/brand-favicon.png`;
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
@@ -1089,11 +1090,17 @@ export function SplashScreen() {
               <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-white/45">{t('welcome.footer.legal')}</p>
               <div className="flex flex-col gap-3">
                 {[
-                  { labelKey: 'privacyPolicy', href: '/privacy' },
-                  { labelKey: 'consumerTerms', href: '/terms' },
-                  { labelKey: 'usagePolicy', href: '/usage' },
+                  { labelKey: 'privacyPolicy', href: 'privacy' },
+                  { labelKey: 'consumerTerms', href: 'terms' },
+                  { labelKey: 'usagePolicy', href: 'usage' },
                 ].map((l) => (
-                  <a key={l.href} href={l.href} className="text-sm text-white/70 transition-colors hover:text-white">
+                  <a
+                    key={l.href}
+                    href={getLegalPublicUrl(l.href)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-white/70 transition-colors hover:text-white"
+                  >
                     {t(`welcome.footer.${l.labelKey}`)}
                   </a>
                 ))}

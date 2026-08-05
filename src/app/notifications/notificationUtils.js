@@ -1,9 +1,12 @@
 import {
+  BadgeCheck,
   Bell,
+  Eye,
   Handshake,
   Heart,
   MessageCircle,
   Pencil,
+  Sparkles,
   Star,
   UserPlus,
   UserX,
@@ -31,16 +34,22 @@ function isDeniedInterestNotification(notificationOrType, titleOverride = '', me
     const title = String(notificationOrType.title || '').toLowerCase();
     const message = String(notificationOrType.message || '').toLowerCase();
     return (
-      notificationOrType.type === 'INTEREST_RECEIVED'
-      && (title.includes('interest denied') || message.includes('denied your interest'))
+      (notificationOrType.type === 'INTEREST_RECEIVED' || notificationOrType.type === 'INTEREST_DECLINED')
+      && (title.includes('interest denied')
+        || title.includes('interest declined')
+        || message.includes('denied your interest')
+        || message.includes('declined your interest'))
     );
   }
 
   const title = String(titleOverride || '').toLowerCase();
   const message = String(messageOverride || '').toLowerCase();
   return (
-    notificationOrType === 'INTEREST_RECEIVED'
-    && (title.includes('interest denied') || message.includes('denied your interest'))
+    (notificationOrType === 'INTEREST_RECEIVED' || notificationOrType === 'INTEREST_DECLINED')
+    && (title.includes('interest denied')
+      || title.includes('interest declined')
+      || message.includes('denied your interest')
+      || message.includes('declined your interest'))
   );
 }
 
@@ -54,12 +63,24 @@ export function getNotificationCategory(notificationOrType, titleOverride = '', 
   switch (type) {
     case 'PROFILE_SHORTLISTED':
       return 'shortlist';
+    case 'PROFILE_VIEWED':
+      return 'profile_view';
     case 'INTEREST_RECEIVED':
       return 'interest';
+    case 'INTEREST_DECLINED':
+      return 'interest_denied';
+    case 'MUTUAL_MATCH':
+      return 'mutual_match';
     case 'CHAT_MESSAGE':
       return 'message';
     case 'CHAT_MESSAGE_FLAGGED':
       return 'message_flagged';
+    case 'AADHAAR_APPROVED':
+      return 'aadhaar_approved';
+    case 'AADHAAR_REJECTED':
+      return 'aadhaar_rejected';
+    case 'CANDIDATE_JOINED':
+      return 'candidate_joined';
     case 'EDIT_PERMISSION_REQUEST':
       return 'edit_permission';
     case 'ADOPT_REQUEST':
@@ -79,14 +100,24 @@ export function getNotificationVisual(notificationOrType, titleOverride = '', me
   switch (category) {
     case 'shortlist':
       return { icon: Star, color: NOTIF_BRAND.gold, label: 'Shortlist' };
+    case 'profile_view':
+      return { icon: Eye, color: NOTIF_BRAND.maroonSoft, label: 'Profile view' };
     case 'interest':
       return { icon: Heart, color: NOTIF_BRAND.maroon, label: 'Interest' };
     case 'interest_denied':
       return { icon: UserX, color: '#B91C1C', label: 'Declined' };
+    case 'mutual_match':
+      return { icon: Sparkles, color: NOTIF_BRAND.gold, label: 'Match' };
     case 'message':
       return { icon: MessageCircle, color: NOTIF_BRAND.maroonSoft, label: 'Message' };
     case 'message_flagged':
       return { icon: MessageCircle, color: '#B91C1C', label: 'Flagged' };
+    case 'aadhaar_approved':
+      return { icon: BadgeCheck, color: '#15803D', label: 'Verified' };
+    case 'aadhaar_rejected':
+      return { icon: BadgeCheck, color: '#B91C1C', label: 'Verification' };
+    case 'candidate_joined':
+      return { icon: UserPlus, color: NOTIF_BRAND.maroon, label: 'Joined' };
     case 'edit_permission':
       return { icon: Pencil, color: NOTIF_BRAND.gold, label: 'Profile edit' };
     case 'adopt':
@@ -112,6 +143,10 @@ export function resolveNotificationDestination(notification, { isCreator = false
     return { path: `/chat/${action.conversationId}`, state: null };
   }
 
+  if (action?.kind === 'verification' || category === 'aadhaar_approved' || category === 'aadhaar_rejected') {
+    return { path: '/profile/verification', state: null };
+  }
+
   if (action?.kind === 'settings' || ['edit_permission', 'adopt', 'intro'].includes(category)) {
     return { path: '/settings', state: null };
   }
@@ -134,6 +169,14 @@ export function resolveNotificationDestination(notification, { isCreator = false
     };
   }
 
+  if (category === 'candidate_joined') {
+    return { path: '/home', state: null };
+  }
+
+  if (category === 'mutual_match') {
+    return { path: '/matches', state: null };
+  }
+
   return { path: '/notifications', state: null };
 }
 
@@ -143,7 +186,15 @@ export function getNotificationActionLabel(notification, { isCreator = false } =
   const category = getNotificationCategory(notification);
   if (category === 'message') return isCreator ? 'View' : 'Open chat';
   if (['edit_permission', 'adopt', 'intro'].includes(category)) return 'Review';
-  if (category === 'interest' || category === 'shortlist' || category === 'intro_update') {
+  if (category === 'aadhaar_approved' || category === 'aadhaar_rejected') return 'Open verification';
+  if (category === 'mutual_match') return 'View matches';
+  if (category === 'candidate_joined') return 'Open home';
+  if (
+    category === 'interest'
+    || category === 'shortlist'
+    || category === 'intro_update'
+    || category === 'profile_view'
+  ) {
     return 'View profile';
   }
   if (category === 'interest_denied') return 'View profile';

@@ -23,6 +23,7 @@ export type BiodataVisionMimeType = 'image/jpeg' | 'image/png' | 'application/pd
 export class GeminiBiodataService {
   private readonly logger = new Logger(GeminiBiodataService.name);
   private client: GoogleGenAI | null = null;
+  private clientLocation: string | null = null;
 
   isConfigured(): boolean {
     return Boolean(
@@ -186,37 +187,44 @@ export class GeminiBiodataService {
       'gemini-2.5-flash',
       'gemini-2.0-flash',
     ])];
+    const configuredLocation = process.env.GOOGLE_VERTEX_LOCATION?.trim() || 'global';
+    // Many Gemini Flash models are only reliably available on the `global` endpoint.
+    const locationsToTry = [...new Set([configuredLocation, 'global'])];
 
     let lastError: unknown;
-    for (const model of modelsToTry) {
-      try {
-        const response = await this.getClient().models.generateContent({
-          model,
-          contents: contents as never,
-          config: {
-            temperature: 0,
-            maxOutputTokens: model.includes('2.0') ? 8_192 : 32_768,
-            ...(model.includes('2.5')
-              ? { thinkingConfig: { thinkingBudget: 8_192 } }
-              : {}),
-            // Vertex rejects deeply nested responseJsonSchema (INVALID_ARGUMENT).
-            // Chat-style bilingual trees work with MIME JSON + prompt only.
-            responseMimeType: 'application/json',
-          },
-        });
+    for (const location of locationsToTry) {
+      for (const model of modelsToTry) {
+        try {
+          const response = await this.getClient(location).models.generateContent({
+            model,
+            contents: contents as never,
+            config: {
+              temperature: 0,
+              maxOutputTokens: model.includes('2.0') ? 8_192 : 32_768,
+              ...(model.includes('2.5')
+                ? { thinkingConfig: { thinkingBudget: 8_192 } }
+                : {}),
+              // Vertex rejects deeply nested responseJsonSchema (INVALID_ARGUMENT).
+              // Chat-style bilingual trees work with MIME JSON + prompt only.
+              responseMimeType: 'application/json',
+            },
+          });
 
-        const rawText = response.text || '{}';
-        const rawJson = JSON.parse(rawText);
-        const parsed = parseGeminiBiodataDocument(rawJson);
-        this.logGeminiDocumentDebug(model, rawJson, parsed);
-        return { raw: rawJson, document: parsed, model };
-      } catch (error) {
-        lastError = error;
-        const message = error instanceof Error ? error.message : String(error);
-        this.logger.error(`[BIODATA_GEMINI] model=${model} failed: ${message.slice(0, 500)}`);
-        // Invalid / unavailable model → try the next known-good Vertex model.
-        if (!/"code"\s*:\s*404|NOT_FOUND|was not found/i.test(message)) {
-          throw error;
+          const rawText = response.text || '{}';
+          const rawJson = JSON.parse(rawText);
+          const parsed = parseGeminiBiodataDocument(rawJson);
+          this.logGeminiDocumentDebug(model, rawJson, parsed);
+          return { raw: rawJson, document: parsed, model };
+        } catch (error) {
+          lastError = error;
+          const message = error instanceof Error ? error.message : String(error);
+          this.logger.error(
+            `[BIODATA_GEMINI] location=${location} model=${model} failed: ${message.slice(0, 500)}`,
+          );
+          if (/UNAUTHENTICATED|PERMISSION_DENIED|invalid_grant/i.test(message)) {
+            throw error;
+          }
+          // 404 / unsupported model or region → try next model, then next location.
         }
       }
     }
@@ -418,17 +426,20 @@ export class GeminiBiodataService {
     };
   }
 
-  private getClient(): GoogleGenAI {
-    if (!this.client) {
+  private getClient(locationOverride?: string): GoogleGenAI {
+    const location = (locationOverride || process.env.GOOGLE_VERTEX_LOCATION || 'global').trim();
+    // Rebuild when the location changes (e.g. fallback from a regional endpoint to global).
+    if (!this.client || this.clientLocation !== location) {
       this.client = new GoogleGenAI({
         vertexai: true,
         project: process.env.GOOGLE_CLOUD_PROJECT!.trim(),
-        location: process.env.GOOGLE_VERTEX_LOCATION!.trim(),
+        location,
         googleAuthOptions: { credentials: getGoogleCredentials() },
         httpOptions: {
           timeout: Number(process.env.GOOGLE_GEMINI_TIMEOUT_MS || 90_000),
         },
       });
+      this.clientLocation = location;
     }
     return this.client;
   }

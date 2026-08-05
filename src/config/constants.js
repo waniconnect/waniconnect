@@ -83,8 +83,6 @@ export const NAKSHATRA_OPTIONS = [
   'Uttara Bhadrapada', 'Revati',
 ];
 
-export const COMPLEXION_OPTIONS = ['Very Fair', 'Fair', 'Wheatish', 'Olive', 'Dusky'];
-
 export const BLOOD_GROUP_OPTIONS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
 export const DISABILITY_OPTIONS = ['None', 'Hearing', 'Vision', 'Physical', 'Other'];
@@ -289,6 +287,7 @@ export {
   mostSelectedDegreesForLevel,
   normalizeEducationLevel,
   passingYearOptions,
+  degreeDisplayLabel,
 } from './educationOptions';
 
 export const EMPLOYMENT_STATUS_OPTIONS = ['Employed', 'Business Owner', 'Self-Employed', 'Student', 'Not Working'];

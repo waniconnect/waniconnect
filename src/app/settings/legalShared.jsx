@@ -1,4 +1,3 @@
-import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft } from 'lucide-react';
 
@@ -6,7 +5,22 @@ export const LEGAL_APP_NAME = 'Wani Connect';
 export const LEGAL_SUPPORT_EMAIL = 'support@waniconnect.com';
 export const LEGAL_PRIVACY_EMAIL = 'privacy@waniconnect.in';
 export const LEGAL_LEGAL_EMAIL = 'legal@waniconnect.in';
-export const LEGAL_LAST_UPDATED = 'July 31, 2026';
+/** Shown on policy pages — keep in sync when legal text changes. */
+export const LEGAL_LAST_UPDATED = 'August 4, 2026';
+
+/** Canonical public website for store listings and in-app browser opens. */
+export const LEGAL_PUBLIC_ORIGIN = (
+  process.env.REACT_APP_PUBLIC_SITE_URL
+  || 'https://waniconnect.com'
+).replace(/\/$/, '');
+
+export const LEGAL_PATHS = {
+  privacy: '/privacy',
+  terms: '/terms',
+  usage: '/usage',
+  consumerTerms: '/consumer-terms',
+  usagePolicy: '/usage-policy',
+};
 
 const shellBorder = 'border-[#E8DDD4] dark:border-border';
 export const legalSurfaceCard = `bg-card border ${shellBorder}`;
@@ -15,6 +29,45 @@ export const legalTextBody = 'text-[#7A5C20] dark:text-muted-foreground';
 export const legalTextMuted = 'text-muted-foreground';
 export const legalTextBrand = 'text-[#6B1428] dark:text-[#E8D5A3]';
 export const legalLinkClass = `${legalTextBrand} font-semibold hover:underline`;
+
+/**
+ * Absolute public URL for a legal document.
+ * Localhost keeps the current origin so developers can preview policies.
+ */
+export function getLegalPublicUrl(routeKeyOrPath) {
+  const mapped = LEGAL_PATHS[routeKeyOrPath];
+  const path = mapped || String(routeKeyOrPath || '');
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname || '';
+    if (/^(localhost|127\.0\.0\.1)$/i.test(host)) {
+      return `${window.location.origin}${normalized}`;
+    }
+  }
+  return `${LEGAL_PUBLIC_ORIGIN}${normalized}`;
+}
+
+/** Opens the public legal page in the system browser / Chrome Custom Tab. */
+export function openLegalInBrowser(routeKeyOrPath) {
+  const url = getLegalPublicUrl(routeKeyOrPath);
+  if (typeof window === 'undefined') return url;
+  window.open(url, '_blank', 'noopener,noreferrer');
+  return url;
+}
+
+/** Inline link that always opens the public URL outside the app shell. */
+export function LegalExternalLink({ route, children, className = legalLinkClass }) {
+  return (
+    <a
+      href={getLegalPublicUrl(route)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+    >
+      {children}
+    </a>
+  );
+}
 
 export function LegalSection({ title, children }) {
   return (
@@ -39,14 +92,19 @@ export function LegalLi({ children }) {
 }
 
 export function LegalDocShell({ title, children, footer }) {
-  const navigate = useNavigate();
   return (
     <div className="min-h-[100dvh] bg-background">
       <header className="sticky top-0 z-10 bg-[#F7F3EE] dark:bg-background pt-[env(safe-area-inset-top)]">
         <div className="mx-auto w-full max-w-3xl h-14 px-1 flex items-center gap-0.5">
           <button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={() => {
+              if (typeof window !== 'undefined' && window.history.length > 1) {
+                window.history.back();
+                return;
+              }
+              window.location.href = LEGAL_PUBLIC_ORIGIN;
+            }}
             className="shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-foreground active:opacity-70"
             aria-label="Go back"
           >
@@ -70,17 +128,14 @@ export function LegalDocShell({ title, children, footer }) {
   );
 }
 
-/** Compact two-line consent footer (Claude-style). Links are inline so each row stays one line. */
+/** Compact consent footer — legal docs open in the system browser (public URL). */
 export function LegalConsentNote({ className = '' }) {
-  const navigate = useNavigate();
   const { t } = useTranslation();
-  const link = (path, label) => (
+  const link = (route, label) => (
     <a
-      href={path}
-      onClick={(event) => {
-        event.preventDefault();
-        navigate(path);
-      }}
+      href={getLegalPublicUrl(route)}
+      target="_blank"
+      rel="noopener noreferrer"
       className="underline underline-offset-[2.5px] decoration-current text-inherit font-medium"
     >
       {label}
@@ -93,13 +148,13 @@ export function LegalConsentNote({ className = '' }) {
     >
       <span className="block sm:whitespace-nowrap">
         {t('login.legal.agreePrefix')}{' '}
-        {link('/terms', t('login.legal.consumerTerms'))}
+        {link('terms', t('login.legal.consumerTerms'))}
       </span>
       <span className="block sm:whitespace-nowrap">
         {t('login.legal.and')}{' '}
-        {link('/usage', t('login.legal.usagePolicy'))}
+        {link('usage', t('login.legal.usagePolicy'))}
         {t('login.legal.acknowledge')}{' '}
-        {link('/privacy', t('login.legal.privacyPolicy'))}
+        {link('privacy', t('login.legal.privacyPolicy'))}
         {t('login.legal.period')}
       </span>
     </p>

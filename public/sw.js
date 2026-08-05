@@ -1,27 +1,90 @@
 /* global importScripts, workbox */
+/**
+ * Service worker: caching (production hosts) + Web Push (all hosts).
+ * Localhost no longer self-unregisters — that broke push testing when SW was opted in.
+ */
 const isLocalDevHost =
   self.location.hostname === 'localhost' ||
   self.location.hostname === '127.0.0.1' ||
   /^\d{1,3}(\.\d{1,3}){3}$/.test(self.location.hostname);
 
-if (isLocalDevHost) {
-  self.addEventListener('install', () => {
-    self.skipWaiting();
-  });
+self.addEventListener('push', (event) => {
+  if (!event.data) return;
 
-  self.addEventListener('activate', (event) => {
-    event.waitUntil(
-      (async () => {
-        const registrations = await self.registration.unregister();
-        const keys = await caches.keys();
-        await Promise.all(keys.map((key) => caches.delete(key)));
-        const clientsList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-        await Promise.all(clientsList.map((client) => client.navigate(client.url)));
-        return registrations;
-      })()
-    );
-  });
-} else {
+  let payload = {};
+  try {
+    payload = event.data.json();
+  } catch {
+    payload = {
+      title: 'Wani Connect',
+      body: event.data.text(),
+      url: '/notifications',
+    };
+  }
+
+  const title = payload.title || 'Wani Connect';
+  const targetPath = payload.url || '/notifications';
+  const options = {
+    body: payload.body || '',
+    data: {
+      url: targetPath,
+      type: payload.type || 'GENERAL',
+      timestamp: payload.timestamp || Date.now(),
+    },
+    badge: '/icons/icon-96x96.png',
+    icon: '/app_logo.png',
+    tag: payload.type ? `wani-${payload.type}` : 'wani-general',
+    renotify: true,
+    silent: payload.playSound === false,
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const rawUrl = event.notification?.data?.url || '/notifications';
+  let targetUrl = '/notifications';
+  try {
+    targetUrl = new URL(rawUrl, self.location.origin).href;
+  } catch {
+    targetUrl = `${self.location.origin}/notifications`;
+  }
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if ('focus' in client) {
+          if ('navigate' in client) {
+            return client.navigate(targetUrl).then((navigated) => (navigated || client).focus());
+          }
+          return client.focus();
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(targetUrl);
+      }
+      return undefined;
+    })
+  );
+});
+
+self.addEventListener('install', () => {
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+// Workbox caching only on non-local hosts (avoid trapping local CRA behind stale caches).
+if (!isLocalDevHost) {
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.3.0/workbox-sw.js');
 
 workbox.setConfig({ debug: false });
@@ -32,7 +95,6 @@ const { StaleWhileRevalidate, CacheFirst, NetworkFirst } = workbox.strategies;
 const { ExpirationPlugin } = workbox.expiration;
 const { CacheableResponsePlugin } = workbox.cacheableResponse;
 
-// Precache offline page + SPA shell so deep links never become a false "You're Offline".
 precacheAndRoute([
   { url: '/offline.html', revision: '2' },
   { url: '/index.html', revision: '2' },
@@ -101,10 +163,6 @@ registerRoute(
   })
 );
 
-/**
- * SPA navigations: prefer network, then app shell (index.html).
- * Never treat admin/staff/community consoles as PWA offline routes.
- */
 const navigationHandler = new NetworkFirst({
   cacheName: 'navigation',
   networkTimeoutSeconds: 8,
@@ -128,7 +186,6 @@ registerRoute(navigationRoute);
 setCatchHandler(async ({ event }) => {
   if (event.request.destination === 'document') {
     const url = new URL(event.request.url);
-    // Desktop consoles must never be replaced by the offline marketing page.
     if (
       url.pathname.startsWith('/admin')
       || url.pathname.startsWith('/staff')
@@ -150,79 +207,16 @@ setCatchHandler(async ({ event }) => {
   return Response.error();
 });
 
-self.addEventListener('push', (event) => {
-  if (!event.data) return;
-
-  let payload = {};
-  try {
-    payload = event.data.json();
-  } catch {
-    payload = {
-      title: 'Wani Connect',
-      body: event.data.text(),
-      url: '/notifications',
-    };
-  }
-
-  const title = payload.title || 'Wani Connect';
-  const options = {
-    body: payload.body || '',
-    data: {
-      url: payload.url || '/notifications',
-      type: payload.type || 'GENERAL',
-      timestamp: payload.timestamp || Date.now(),
-    },
-    badge: '/icons/icon-96x96.png',
-    icon: '/app_logo.png',
-    silent: payload.playSound === false,
-  };
-
-  event.waitUntil(self.registration.showNotification(title, options));
-});
-
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  const targetUrl = event.notification?.data?.url || '/notifications';
-
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
-      for (const client of windowClients) {
-        if ('focus' in client) {
-          client.navigate(targetUrl);
-          return client.focus();
-        }
-      }
-      if (clients.openWindow) {
-        return clients.openWindow(targetUrl);
-      }
-      return undefined;
-    })
-  );
-});
-
-self.addEventListener('install', () => {
-  self.skipWaiting();
-});
-
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    Promise.all([
-      self.clients.claim(),
-      caches.keys().then((cacheNames) => {
-        const keepPrefixes = ['static-resources', 'fonts', 'images', 'api-data', 'api-general', 'navigation', 'workbox-precache'];
-        return Promise.all(
-          cacheNames
-            .filter((name) => !keepPrefixes.some((prefix) => name.startsWith(prefix)))
-            .map((name) => caches.delete(name))
-        );
-      }),
-    ])
+    caches.keys().then((cacheNames) => {
+      const keepPrefixes = ['static-resources', 'fonts', 'images', 'api-data', 'api-general', 'navigation', 'workbox-precache'];
+      return Promise.all(
+        cacheNames
+          .filter((name) => !keepPrefixes.some((prefix) => name.startsWith(prefix)))
+          .map((name) => caches.delete(name))
+      );
+    })
   );
-});
-
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
 });
 }

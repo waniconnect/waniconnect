@@ -14,6 +14,7 @@ import { Step3Dto } from './dto/step3.dto';
 import { Step4Dto } from './dto/step4.dto';
 import { Step5Dto } from './dto/step5.dto';
 import { VerificationService } from '../verification/verification.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
 	estimateProfileCompletionScore,
 	resolveIsFullyVerified,
@@ -35,6 +36,7 @@ export class ProfileService {
 		private readonly prisma: PrismaService,
 		private readonly verificationService: VerificationService,
 		private readonly companiesService: CompaniesService,
+		private readonly notificationsService: NotificationsService,
 	) {}
 
 	/** Full include used by every GET-profile query */
@@ -247,6 +249,15 @@ export class ProfileService {
 			return;
 		}
 
+		// Reciprocal privacy: viewer with who-viewed OFF leaves no footprint.
+		const viewerSettings = await this.prisma.userSettings.findUnique({
+			where: { userId: actor.userId },
+			select: { showWhoViewedProfile: true },
+		});
+		if (viewerSettings && viewerSettings.showWhoViewedProfile === false) {
+			return;
+		}
+
 		const dedupeWindowStart = new Date(Date.now() - 30 * 60 * 1000);
 		const existing = await this.prisma.$queryRaw<Array<{ id: string }>>`
 			SELECT "id"
@@ -265,6 +276,15 @@ export class ProfileService {
 			INSERT INTO "profile_visits" ("id", "viewerUserId", "targetProfileId", "viewedAt")
 			VALUES (${`pv_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`}, ${actor.userId}, ${targetProfileId}, NOW())
 		`;
+
+		// Candidate-only notify (creators never receive who-viewed).
+		if (targetCandidateUserId) {
+			await this.notificationsService.notifyProfileViewed({
+				viewerUserId: actor.userId,
+				targetProfileId,
+				candidateUserId: targetCandidateUserId,
+			});
+		}
 	}
 
 	/**
@@ -582,7 +602,6 @@ export class ProfileService {
 			await tx.profile.update({
 				where: { id },
 				data: {
-					complexion:          dto.complexion          ?? undefined,
 					height:              dto.height              ?? undefined,
 					bloodGroup:          dto.bloodGroup          ?? undefined,
 					disability:          dto.disability          ?? undefined,

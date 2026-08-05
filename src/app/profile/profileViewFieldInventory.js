@@ -310,14 +310,6 @@ export const PROFILE_VIEW_FIELD_INVENTORY = [
     files: ['ProfileCandidateDetailsCard.jsx', 'ProfileCareerEducationCard.jsx'],
   },
   {
-    id: 'stats.complexion',
-    section: 'career',
-    label: 'Complexion',
-    sources: ['complexion'],
-    tokens: ['Complexion', 'profile.complexion', 'complexion'],
-    files: ['ProfileCandidateDetailsCard.jsx', 'ProfileCareerEducationCard.jsx'],
-  },
-  {
     id: 'stats.bloodGroup',
     section: 'stats',
     label: 'Blood group',

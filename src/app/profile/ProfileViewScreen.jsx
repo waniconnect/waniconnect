@@ -12,6 +12,7 @@ import {
 import { AppSidebar } from '../common/sidebar';
 import { NavbarUtils, HeaderUserAvatar, formatUserRoleLabel, AppNavbar } from '../common/navbar';
 import { navigateBack, navigateDrillIn } from '../common/navigateAppTab';
+import { getApiErrorMessage, handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import { useAuthContext } from '../../context/AuthContext';
 import { getProfile } from '../../services/profileService';
 import { getProfileInteractionStatus, setProfileInteraction } from '../../services/interactionsService';
@@ -28,6 +29,7 @@ import { usePresence } from '../../context/PresenceContext';
 import { buildPreferenceMatchRows, buildCommonalities } from './compatibility';
 import { getRecommendedMatches } from '../../services/searchService';
 import { formatFullLocation, formatPersonName, formatCandidateDisplayName, formatMoney } from '../../config/constants';
+import { degreeDisplayLabel } from '../../config/educationOptions';
 import {
   INTEREST_ARM_MS,
   applyInteractionStatus,
@@ -210,7 +212,9 @@ function cleanText(value) {
 
 function resolveEducationOption(value, otherValue) {
   const normalized = cleanText(value);
-  return normalized === 'Other' ? cleanText(otherValue) : normalized;
+  if (!normalized) return null;
+  if (normalized === 'Other') return cleanText(otherValue);
+  return degreeDisplayLabel(normalized, otherValue);
 }
 
 function toTitleCaseLabel(value) {
@@ -302,7 +306,6 @@ function computeProfileCompletion(profile) {
   );
   const personalDone = Boolean(
     profile.height ||
-    profile.complexion ||
     profile.diet ||
     profile.exercise ||
     (Array.isArray(profile.hobbies) && profile.hobbies.length > 0),
@@ -348,7 +351,8 @@ export function ProfileViewScreen() {
   const returnToPath = location.state?.returnTo;
 
   const notifyActionError = (err, fallbackKey = 'profileView.actionFailed') => {
-    toast.error(err?.response?.data?.message || err?.message || t(fallbackKey), {
+    if (handleMatchingFieldsRequiredError(err, navigate)) return;
+    toast.error(getApiErrorMessage(err, t(fallbackKey)), {
       position: 'top-center',
     });
   };
@@ -1369,7 +1373,10 @@ export function ProfileViewScreen() {
       }
     } catch (err) {
       console.error('Failed to create share link:', err?.response?.data?.message || err.message);
-      setShareError('Unable to generate expiring share link right now. Please try again.');
+      setShareError(
+        err?.response?.data?.message
+        || 'Unable to generate expiring share link right now. Please try again.',
+      );
     } finally {
       setShareLoading(false);
     }
@@ -1433,7 +1440,11 @@ export function ProfileViewScreen() {
   if (loading) {
     return (
       <>
-        <ProfileViewSkeleton showTabBar={isPreviewMode} />
+        <ProfileViewSkeleton
+          compact={isCompact}
+          showTabBar={isPreviewMode}
+          isOwnPreview={isPreviewMode}
+        />
         {isPreviewMode ? <AppNavbar /> : null}
       </>
     );
@@ -1965,6 +1976,7 @@ export function ProfileViewScreen() {
                   flush
                   matchData={preferenceMatchData}
                   profile={profile}
+                  viewerProfile={myProfile}
                   isOwnProfile={isOwnProfile}
                   showLifestyleInterests={showLifestyleInterests}
                   onEditPartner={isOwnProfile ? () => goEditSection({ view: 'partner' }) : null}
@@ -2386,6 +2398,7 @@ export function ProfileViewScreen() {
                 <ProfilePreferenceMatchSection
                   matchData={preferenceMatchData}
                   profile={profile}
+                  viewerProfile={myProfile}
                   isOwnProfile={isOwnProfile}
                   showLifestyleInterests={showLifestyleInterests}
                   onEditPartner={isOwnProfile ? () => goEditSection({ view: 'partner' }) : null}
@@ -2419,6 +2432,7 @@ export function ProfileViewScreen() {
             interestArm={interestArm}
             clearInterestArm={clearInterestArm}
             interactionLoading={interactionLoading}
+            onHideProfile={handleHideProfile}
             onUnhideProfile={handleUnhideProfile}
             hideProfileDisabled={interactionLoading || blocked}
             showMessage={user?.role !== 'CREATOR'}
@@ -2469,7 +2483,7 @@ export function ProfileViewScreen() {
           aria-hidden={actionOverlayOpen && !interestArm}
         >
           <div className={`mx-auto max-w-md ${actionOverlayOpen && !interestArm ? 'pointer-events-none' : 'pointer-events-auto'}`} ref={compactMoreRef}>
-            <div className={`flex items-center gap-3 py-1 min-h-16 ${hidden ? 'justify-between' : 'justify-end'}`}>
+            <div className="flex items-center justify-between gap-3 py-1 min-h-16">
               {hidden ? (
                 <button
                   type='button'
@@ -2480,9 +2494,32 @@ export function ProfileViewScreen() {
                 >
                   <Eye className='w-8 h-8' />
                 </button>
-              ) : null}
+              ) : (
+                <button
+                  type='button'
+                  onClick={handleHideProfile}
+                  disabled={interactionLoading || blocked || Boolean(interestArm)}
+                  aria-label='Hide profile'
+                  className='w-16 h-16 rounded-full bg-[#FDF8F3] dark:bg-[#121212] border border-[#E8DDD4] dark:border-[#3F3F3F] shadow-md inline-flex items-center justify-center text-[#374151] dark:text-[#A8A8A8] disabled:opacity-60 active:scale-90 transition-transform'
+                >
+                  <X className='w-8 h-8' strokeWidth={2.25} />
+                </button>
+              )}
 
-              <div className='flex items-center gap-3'>
+              <div className='flex flex-col items-end gap-3'>
+                {user?.role !== 'CREATOR' ? (
+                  <button
+                    type='button'
+                    onClick={() => { void openChatWithProfile(); }}
+                    disabled={messageActionDisabled}
+                    className='w-16 h-16 rounded-full bg-[#FDF8F3] dark:bg-[#121212] border border-[#6B1428]/35 dark:border-[#E8D5A3]/50 shadow-md inline-flex items-center justify-center text-[#6B1428] dark:text-[#E8D5A3] disabled:opacity-40 active:scale-90 transition-transform'
+                    aria-label={chatUnlocked || recipientAllowsFirstMessage ? 'Send Message' : 'Chat Locked'}
+                  >
+                    <MessageCircle className='w-8 h-8' />
+                  </button>
+                ) : null}
+
+                <div className='flex items-center gap-3'>
                 {interestReceived && !interestSent ? (
                   <button
                     type='button'
@@ -2552,18 +2589,7 @@ export function ProfileViewScreen() {
                     <Handshake className='w-8 h-8' />
                   )}
                 </button>
-
-                {user?.role !== 'CREATOR' ? (
-                  <button
-                    type='button'
-                    onClick={() => { void openChatWithProfile(); }}
-                    disabled={messageActionDisabled}
-                    className='w-16 h-16 rounded-full bg-[#FDF8F3] dark:bg-[#121212] border border-[#6B1428]/35 dark:border-[#E8D5A3]/50 shadow-md inline-flex items-center justify-center text-[#6B1428] dark:text-[#E8D5A3] disabled:opacity-40 active:scale-90 transition-transform'
-                    aria-label={chatUnlocked || recipientAllowsFirstMessage ? 'Send Message' : 'Chat Locked'}
-                  >
-                    <MessageCircle className='w-8 h-8' />
-                  </button>
-                ) : null}
+                </div>
               </div>
             </div>
           </div>

@@ -1,38 +1,30 @@
-import { useNavigate } from 'react-router';
 import {
   LEGAL_APP_NAME,
   LEGAL_LEGAL_EMAIL,
   LEGAL_SUPPORT_EMAIL,
   LegalDocShell,
+  LegalExternalLink,
   LegalLi,
   LegalP,
   LegalSection,
-  legalLinkClass,
   legalTextBrand,
   legalTextHeading,
 } from './legalShared';
 
 /**
- * Consumer Terms (= Terms of Service for app store listings).
- * Written for Indian matrimony PWA / future Play Store & App Store distribution,
- * including a future single paid subscription plan.
+ * Consumer Terms (= Terms of Service for Google Play / App Store listings).
+ * Public page at /terms — opened in the system browser from the app.
  */
 export function TermsScreen() {
-  const navigate = useNavigate();
-
   return (
     <LegalDocShell
       title="Consumer Terms"
       footer={(
         <>
           Also read our{' '}
-          <button type="button" onClick={() => navigate('/usage')} className={legalLinkClass}>
-            Usage Policy
-          </button>
+          <LegalExternalLink route="usage">Usage Policy</LegalExternalLink>
           {' '}and{' '}
-          <button type="button" onClick={() => navigate('/privacy')} className={legalLinkClass}>
-            Privacy Policy
-          </button>
+          <LegalExternalLink route="privacy">Privacy Policy</LegalExternalLink>
           .
         </>
       )}
@@ -40,8 +32,8 @@ export function TermsScreen() {
       <LegalSection title="1. Agreement">
         <LegalP>
           These Consumer Terms (&quot;Terms&quot;) are a binding agreement between you and {LEGAL_APP_NAME}
-          (&quot;we&quot;, &quot;us&quot;, &quot;our&quot;) for use of our website, progressive web app (PWA), and any
-          future mobile applications distributed through the Google Play Store, Apple App Store, or similar platforms
+          (&quot;we&quot;, &quot;us&quot;, &quot;our&quot;) for use of our website, progressive web app (PWA), and
+          mobile applications distributed through the Google Play Store, Apple App Store, or similar platforms
           (together, the &quot;Service&quot;).
         </LegalP>
         <LegalP>
@@ -49,7 +41,9 @@ export function TermsScreen() {
           our Usage Policy, and our Privacy Policy. If you do not agree, do not use the Service.
         </LegalP>
         <LegalP>
-          These Terms also serve as our Terms of Service for store listing and consumer-protection purposes.
+          These Terms also serve as our Terms of Service / Terms of Use for store listing and consumer-protection
+          purposes. Public URL:{' '}
+          <LegalExternalLink route="terms">https://waniconnect.com/terms</LegalExternalLink>
         </LegalP>
       </LegalSection>
 
@@ -63,7 +57,8 @@ export function TermsScreen() {
         </ul>
         <LegalP>
           The Service is intended for genuine matrimonial introductions within the communities we support. It is not for
-          minors, dating of minors, or any illegal purpose.
+          minors, dating of minors, casual dating of children, or any illegal purpose. We comply with Google Play
+          policies on user-generated content, impersonation, and prohibited activities.
         </LegalP>
       </LegalSection>
 
@@ -78,8 +73,9 @@ export function TermsScreen() {
           matches is reserved for the candidate account after they accept their invite and create their own login.
         </LegalP>
         <LegalP>
-          We may require identity or document verification (for example Aadhaar-related checks) for trust and safety.
-          Providing false documents or misusing verification is grounds for suspension.
+          We may require identity or document verification (for example masked Aadhaar uploads) for trust and safety,
+          the Verified badge, and related features such as chatting. Providing false documents or misusing verification
+          is grounds for suspension.
         </LegalP>
       </LegalSection>
 
@@ -135,7 +131,8 @@ export function TermsScreen() {
       <LegalSection title="7. Safety, reporting, and enforcement">
         <LegalP>
           You must follow our Usage Policy. We provide in-app reporting and blocking tools. We may investigate reports,
-          remove content, limit features, or suspend or terminate accounts to protect users and the Service.
+          remove content, limit features, or suspend or terminate accounts to protect users and the Service, consistent
+          with Google Play user-generated content and abuse requirements.
         </LegalP>
         <LegalP>
           We cooperate with lawful requests from courts or authorities when required. We may preserve data needed for
@@ -146,10 +143,9 @@ export function TermsScreen() {
       <LegalSection title="8. Privacy">
         <LegalP>
           How we collect and use personal data is described in our{' '}
-          <button type="button" onClick={() => navigate('/privacy')} className={legalLinkClass}>
-            Privacy Policy
-          </button>
-          . By using the Service you acknowledge that policy.
+          <LegalExternalLink route="privacy">Privacy Policy</LegalExternalLink>
+          . By using the Service you acknowledge that policy. You may request account deletion as described there and in
+          Settings.
         </LegalP>
       </LegalSection>
 
@@ -203,9 +199,11 @@ export function TermsScreen() {
 
       <LegalSection title="14. App stores">
         <LegalP>
-          If you download or access the Service via Google or Apple, you also agree to that store&apos;s standard terms.
-          Those stores are not responsible for support, warranties, or claims about the Service except as their terms
-          require. In-app purchases on those platforms are billed by the store.
+          If you download or access the Service via Google Play or Apple, you also agree to that store&apos;s standard
+          terms. Those stores are not responsible for support, warranties, or claims about the Service except as their
+          terms require. In-app purchases on those platforms are billed by the store. Google Play and Apple are
+          third-party beneficiaries of the store-related provisions of these Terms to the extent required by their
+          developer agreements.
         </LegalP>
       </LegalSection>
 

@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   Post,
+  Query,
   Request,
   UploadedFile,
   UseGuards,
@@ -31,8 +32,11 @@ export class BiodataImportController {
   constructor(private readonly imports: BiodataImportService) {}
 
   @Get('availability')
-  availability() {
-    return this.imports.getAvailability();
+  availability(
+    @Request() req: { user: AuthenticatedUser },
+    @Query('profileId') profileId?: string,
+  ) {
+    return this.imports.getAvailability(req.user, profileId);
   }
 
   @Get('profile/:profileId/latest')

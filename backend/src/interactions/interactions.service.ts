@@ -13,6 +13,12 @@ import {
   type InterestSenderKind,
 } from './interaction-identity.util';
 import { resolveCardPhotoUrl } from '../common/photo-visibility.util';
+import {
+  profileCardVerificationSelect,
+  resolveProfileCardVerified,
+} from '../profile/profile-verified.util';
+import { getBlockedRelationshipProfileIds } from '../common/profile-block.util';
+import { assertPhotoInterestQuotaForActor } from './photo-interest-quota';
 
 const DENY_INTERACTION = 'DENY' as unknown as InteractionType;
 
@@ -162,9 +168,25 @@ export class InteractionsService {
       throw new ForbiddenException('This profile is blocked. Unblock to enable actions.');
     }
 
-    const targetUserId = targetProfile.candidateUserId || targetProfile.createdByUserId;
+    const actorProfileIdForBlock = await this.getActorProfileId(actor);
+    const targetOwnerUserId = targetProfile.candidateUserId || targetProfile.createdByUserId;
+    if (actorProfileIdForBlock && targetOwnerUserId) {
+      const theyBlockedMe = await this.prisma.profileBlock.findUnique({
+        where: {
+          blockerUserId_blockedProfileId: {
+            blockerUserId: targetOwnerUserId,
+            blockedProfileId: actorProfileIdForBlock,
+          },
+        },
+        select: { id: true },
+      });
+      if (theyBlockedMe) {
+        throw new ForbiddenException('This profile is unavailable.');
+      }
+    }
+
     const relatedActorUserIds = await this.resolveInterestActorUserIds(targetProfile);
-    const actorProfileId = await this.getActorProfileId(actor);
+    const actorProfileId = actorProfileIdForBlock;
     let removedIncomingInterest = false;
 
     if (dto.type === InteractionType.SKIP && dto.active) {
@@ -217,6 +239,10 @@ export class InteractionsService {
           },
         });
       }
+    }
+
+    if (dto.type === InteractionType.INTEREST && dto.active) {
+      await assertPhotoInterestQuotaForActor(this.prisma, actor, profileId);
     }
 
     if (dto.active) {
@@ -278,56 +304,73 @@ export class InteractionsService {
 
     // Only INTEREST notifies the other profile; LIKE/SHORTLIST/SKIP remain private.
     if (dto.type === InteractionType.INTEREST) {
-      const recipientUserId = targetUserId;
+      const recipientUserIds = this.notificationsService
+        .profileOwnerUserIds(targetProfile)
+        .filter((id) => id !== actor.userId);
       if (dto.active) {
-        await this.notificationsService.removeInterestDeniedNotification({
-          actor,
-          recipientUserId,
-          targetProfileId: profileId,
-        });
-        await this.notificationsService.syncInteractionNotification({
-          actor,
-          recipientUserId,
-          targetProfileId: profileId,
-          type: dto.type,
-        });
+        for (const recipientUserId of recipientUserIds) {
+          await this.notificationsService.removeInterestDeniedNotification({
+            actor,
+            recipientUserId,
+            targetProfileId: profileId,
+          });
+          await this.notificationsService.syncInteractionNotification({
+            actor,
+            recipientUserId,
+            targetProfileId: profileId,
+            type: dto.type,
+          });
+        }
       } else {
-        await this.notificationsService.removeInteractionNotification({
-          actor,
-          recipientUserId,
-          targetProfileId: profileId,
-          type: dto.type,
-        });
+        for (const recipientUserId of recipientUserIds) {
+          await this.notificationsService.removeInteractionNotification({
+            actor,
+            recipientUserId,
+            targetProfileId: profileId,
+            type: dto.type,
+          });
+        }
       }
     }
 
     // When hiding with a pending incoming interest, treat it as a reset + denied-style signal for consistency.
-    if (dto.type === InteractionType.SKIP && dto.active && removedIncomingInterest && targetUserId) {
-      await this.notificationsService.createInterestDeniedNotification({
-        actor,
-        recipientUserId: targetUserId,
-        targetProfileId: profileId,
-      });
-    }
-
-    if (dto.type === DENY_INTERACTION) {
-      const recipientUserId = targetUserId;
-      if (dto.active) {
-        await this.notificationsService.clearInterestReceivedFromProfile({
-          recipientUserId: actor.userId,
-          actorProfileId: profileId,
-        });
+    if (dto.type === InteractionType.SKIP && dto.active && removedIncomingInterest) {
+      const recipientUserIds = this.notificationsService
+        .profileOwnerUserIds(targetProfile)
+        .filter((id) => id !== actor.userId);
+      for (const recipientUserId of recipientUserIds) {
         await this.notificationsService.createInterestDeniedNotification({
           actor,
           recipientUserId,
           targetProfileId: profileId,
         });
-      } else {
-        await this.notificationsService.removeInterestDeniedNotification({
-          actor,
-          recipientUserId,
-          targetProfileId: profileId,
+      }
+    }
+
+    if (dto.type === DENY_INTERACTION) {
+      const recipientUserIds = this.notificationsService
+        .profileOwnerUserIds(targetProfile)
+        .filter((id) => id !== actor.userId);
+      if (dto.active) {
+        await this.notificationsService.clearInterestReceivedFromProfile({
+          recipientUserId: actor.userId,
+          actorProfileId: profileId,
         });
+        for (const recipientUserId of recipientUserIds) {
+          await this.notificationsService.createInterestDeniedNotification({
+            actor,
+            recipientUserId,
+            targetProfileId: profileId,
+          });
+        }
+      } else {
+        for (const recipientUserId of recipientUserIds) {
+          await this.notificationsService.removeInterestDeniedNotification({
+            actor,
+            recipientUserId,
+            targetProfileId: profileId,
+          });
+        }
       }
     }
 
@@ -352,11 +395,7 @@ export class InteractionsService {
    */
   async listPendingInterests(actor: AuthenticatedUser) {
     const actorProfileId = await this.getActorProfileId(actor);
-    const blocked = await this.prisma.profileBlock.findMany({
-      where: { blockerUserId: actor.userId },
-      select: { blockedProfileId: true },
-    });
-    const blockedIds = blocked.map((row) => row.blockedProfileId);
+    const blockedIds = await getBlockedRelationshipProfileIds(this.prisma, actor.userId);
 
     const [outgoing, incoming] = await Promise.all([
       this.prisma.profileInteraction.findMany({
@@ -496,11 +535,9 @@ export class InteractionsService {
       return { items: [] as Array<Record<string, unknown>> };
     }
 
-    const blocked = await this.prisma.profileBlock.findMany({
-      where: { blockerUserId: actor.userId },
-      select: { blockedProfileId: true },
-    });
-    const blockedIds = new Set(blocked.map((row) => row.blockedProfileId));
+    const blockedIds = new Set(
+      await getBlockedRelationshipProfileIds(this.prisma, actor.userId),
+    );
 
     const mutualOtherProfileIds = await this.findMutualInterestProfileIds(actor, actorProfileId);
     await this.reconcileProfileMatches(actor.userId, actorProfileId, mutualOtherProfileIds);
@@ -615,11 +652,7 @@ export class InteractionsService {
             ? presenceUser.lastSeenAt?.toISOString() || null
             : null,
           showLastSeen: presenceUser?.settings?.showOnlineStatus ?? false,
-          verified: Boolean(
-            presenceUser?.phoneVerified ||
-              presenceUser?.emailVerified ||
-              profile.candidatePhoneVerified,
-          ),
+          verified: resolveProfileCardVerified(profile, presenceUser),
         };
       })
       .filter(Boolean)
@@ -749,6 +782,17 @@ export class InteractionsService {
     if (!mutual.includes(otherProfileId)) return;
 
     const { low, high } = this.canonicalMatchPair(actorProfileId, otherProfileId);
+    const existing = await this.prisma.profileMatch.findUnique({
+      where: {
+        profileLowId_profileHighId: {
+          profileLowId: low,
+          profileHighId: high,
+        },
+      },
+      select: { endedAt: true },
+    });
+    const newlyMatched = !existing || existing.endedAt != null;
+
     await this.prisma.profileMatch.upsert({
       where: {
         profileLowId_profileHighId: {
@@ -767,6 +811,14 @@ export class InteractionsService {
         matchedByUserId: actor.userId,
       },
     });
+
+    if (newlyMatched) {
+      await this.notificationsService.notifyMutualMatch({
+        actorUserId: actor.userId,
+        actorProfileId,
+        otherProfileId,
+      });
+    }
   }
 
   private canonicalMatchPair(a: string, b: string) {
@@ -797,7 +849,7 @@ export class InteractionsService {
         take: 1,
         select: { url: true },
       },
-      candidatePhoneVerified: true,
+      ...profileCardVerificationSelect(),
       candidateUser: {
         select: {
           lastSeenAt: true,
@@ -873,11 +925,7 @@ export class InteractionsService {
         ? presenceUser.lastSeenAt?.toISOString() || null
         : null,
       showLastSeen: presenceUser?.settings?.showOnlineStatus ?? false,
-      verified: Boolean(
-        presenceUser?.phoneVerified ||
-          presenceUser?.emailVerified ||
-          profile.candidatePhoneVerified,
-      ),
+      verified: resolveProfileCardVerified(profile, presenceUser),
       ...times,
     };
   }

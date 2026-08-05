@@ -252,6 +252,8 @@ function getAccountScreenCopyMr(screen, ctx) {
   const candidateRef = candidateName ? nameLocativeMr(candidateName) : whose;
   const creatorGen = creatorName ? nameGenitiveMr(creatorName) : 'तुमचे';
   const candidateGen = candidateName ? nameGenitiveMr(candidateName) : whose;
+  const possessiveLabel = candidateName ? candidateGen : whose;
+  const subjectLabel = candidateName ? candidateName : child;
 
   if (screen === 'identity') {
     if (isCreatorPhase) {
@@ -352,85 +354,85 @@ function getAccountScreenCopyMr(screen, ctx) {
 
   if (screen === 'gender') {
     return {
-      title: `${whose} लिंग काय आहे?`,
+      title: `${possessiveLabel} लिंग काय आहे?`,
       subtitle: '',
       footnote: '',
       guide: {
         tone: 'them',
-        tip: `${whose} लिंग निवडा — तुमचे नाही.`,
+        tip: `${possessiveLabel} लिंग निवडा — तुमचे नाही.`,
       },
     };
   }
 
   if (screen === 'dob') {
     return {
-      title: `${whose} जन्मदिन केव्हा आहे?`,
+      title: `${possessiveLabel} जन्मदिन केव्हा आहे?`,
       subtitle: '',
       footnote: '',
       guide: {
         tone: 'them',
-        tip: `${whose} जन्मदिनांक टाका — तुमची नाही.`,
+        tip: `${possessiveLabel} जन्मदिनांक टाका — तुमची नाही.`,
       },
     };
   }
 
   if (screen === 'height') {
     return {
-      title: `${whose} उंची किती आहे?`,
+      title: `${possessiveLabel} उंची किती आहे?`,
       subtitle: 'प्रोफाइलवर चांगल्या मॅचसाठी दिसते.',
       footnote: '',
       guide: {
         tone: 'them',
-        tip: `${whose} उंची निवडा — तुमची नाही.`,
+        tip: `${possessiveLabel} उंची निवडा — तुमची नाही.`,
       },
     };
   }
 
   if (screen === 'maritalStatus') {
     return {
-      title: `${whose} वैवाहिक स्थिती कोणती आहे?`,
+      title: `${possessiveLabel} वैवाहिक स्थिती कोणती आहे?`,
       subtitle: 'कुटुंबांना योग्य मॅच शोधण्यासाठी मदत होते.',
       footnote: '',
       guide: {
         tone: 'them',
-        tip: `${whose} वैवाहिक स्थिती निवडा.`,
+        tip: `${possessiveLabel} वैवाहिक स्थिती निवडा.`,
       },
     };
   }
 
   if (screen === 'education') {
     return {
-      title: `${whose} सर्वोच्च शिक्षण कोणते आहे?`,
+      title: `${possessiveLabel} सर्वोच्च शिक्षण कोणते आहे?`,
       subtitle: 'नंतर Edit Profile मधून आणखी दोन पात्रता जोडता येतील.',
       footnote: '',
       guide: {
         tone: 'them',
-        tip: `${whose} शिक्षण निवडा.`,
+        tip: `${possessiveLabel} शिक्षण निवडा.`,
       },
     };
   }
 
   if (screen === 'employment') {
     return {
-      title: `${child} कोणत्या क्षेत्रात काम करतात?`,
+      title: `${subjectLabel} कोणत्या क्षेत्रात काम करतात?`,
       subtitle: '',
       footnote: '',
       guide: {
         tone: 'them',
-        tip: `${whose} कार्यक्षेत्र निवडा.`,
+        tip: `${possessiveLabel} कार्यक्षेत्र निवडा.`,
       },
     };
   }
 
   if (screen === 'location') {
     return {
-      title: `${child} सध्या कुठे राहतात?`,
+      title: `${subjectLabel} सध्या कुठे राहतात?`,
       subtitle: 'शहर किंवा जिल्हा मुख्यालय निवडा — गावे यादीत नाहीत.',
       footnote: '',
       locationPlaceholder: 'शहर शोधा',
       guide: {
         tone: 'them',
-        tip: `${whose} सध्याचे शहर निवडा.`,
+        tip: `${possessiveLabel} सध्याचे शहर निवडा.`,
       },
     };
   }
@@ -508,6 +510,8 @@ export function getAccountScreenCopy(screen, {
   );
   const creatorPossessive = creatorName === 'you' ? 'your' : namePossessive(creatorName);
   const candidatePossessive = candidateName === 'you' ? 'your' : namePossessive(candidateName);
+  const subjectLabel = candidateName !== childCap ? candidateName : (who === 'you' ? 'the candidate' : who);
+  const possessiveLabel = candidateName !== childCap ? candidatePossessive : whose;
 
   if (screen === 'identity') {
     if (isSelf) {
@@ -638,12 +642,12 @@ export function getAccountScreenCopy(screen, {
         guide: null,
       }
       : {
-        title: `What is ${whose} gender?`,
+        title: `What is ${possessiveLabel} gender?`,
         subtitle: '',
         footnote: '',
         guide: {
           tone: 'them',
-          tip: `Choose ${whose} gender — not yours.`,
+          tip: `Choose ${possessiveLabel} gender — not yours.`,
         },
       };
   }
@@ -657,12 +661,12 @@ export function getAccountScreenCopy(screen, {
         guide: null,
       }
       : {
-        title: `When is ${whose} birthday?`,
+        title: `When is ${possessiveLabel} birthday?`,
         subtitle: '',
         footnote: '',
         guide: {
           tone: 'them',
-          tip: `Enter ${whose} date of birth — not yours.`,
+          tip: `Enter ${possessiveLabel} date of birth — not yours.`,
         },
       };
   }
@@ -676,12 +680,12 @@ export function getAccountScreenCopy(screen, {
         guide: null,
       }
       : {
-        title: `What is ${whose} height?`,
+        title: `What is ${possessiveLabel} height?`,
         subtitle: 'Shown on the profile for better matching.',
         footnote: '',
         guide: {
           tone: 'them',
-          tip: `Choose ${whose} height — not yours.`,
+          tip: `Choose ${possessiveLabel} height — not yours.`,
         },
       };
   }
@@ -695,12 +699,12 @@ export function getAccountScreenCopy(screen, {
         guide: null,
       }
       : {
-        title: `What is ${whose} marital status?`,
+        title: `What is ${possessiveLabel} marital status?`,
         subtitle: 'Helps families find the right matches.',
         footnote: '',
         guide: {
           tone: 'them',
-          tip: `Choose ${whose} marital status.`,
+          tip: `Choose ${possessiveLabel} marital status.`,
         },
       };
   }
@@ -714,12 +718,12 @@ export function getAccountScreenCopy(screen, {
         guide: null,
       }
       : {
-        title: `What is ${whose} highest qualification?`,
-        subtitle: 'You can add up to two more qualifications later from Edit Profile.',
+        title: `What is ${possessiveLabel} highest qualification?`,
+        subtitle: 'You can add up to 2 more qualifications later from Edit Profile.',
         footnote: '',
         guide: {
           tone: 'them',
-          tip: `Enter ${whose} education details.`,
+          tip: `Enter ${possessiveLabel} education details.`,
         },
       };
   }
@@ -733,12 +737,12 @@ export function getAccountScreenCopy(screen, {
         guide: null,
       }
       : {
-        title: `Which sector does ${who === 'you' ? 'the candidate' : who} work in?`,
+        title: `Which sector does ${subjectLabel} work in?`,
         subtitle: '',
         footnote: '',
         guide: {
           tone: 'them',
-          tip: `Choose ${whose} work sector.`,
+          tip: `Choose ${possessiveLabel} work sector.`,
         },
       };
   }
@@ -753,13 +757,13 @@ export function getAccountScreenCopy(screen, {
         guide: null,
       }
       : {
-        title: `Where does ${who === 'you' ? 'the candidate' : who} currently live?`,
+        title: `Where does ${subjectLabel} currently live?`,
         subtitle: 'Choose a city or district headquarters — villages are not listed.',
         footnote: '',
         locationPlaceholder: 'Type to search their city',
         guide: {
           tone: 'them',
-          tip: `Select ${whose} current city.`,
+          tip: `Select ${possessiveLabel} current city.`,
         },
       };
   }

@@ -19,7 +19,6 @@ export class ProfilePhotoItemDto {
 // Step 3 — Personal Details
 export class Step3Dto {
   // Physical
-  @IsOptional() @IsString() complexion?: string;
   @IsOptional() @IsString() height?: string;
   @IsOptional() @IsString() bloodGroup?: string;
   @IsOptional() @IsString() disability?: string;

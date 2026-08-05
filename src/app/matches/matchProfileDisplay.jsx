@@ -1,4 +1,4 @@
-import { BadgeCheck, Briefcase, MapPin, ShieldAlert } from 'lucide-react';
+import { BadgeCheck, Briefcase, MapPin } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
 import { formatCompactPresenceLabel } from '../profile/profileViewModel';
@@ -78,24 +78,15 @@ export function MatchProfileIdentity({
             </>
           ) : null}
         </h3>
-        <span
-          className="shrink-0"
-          aria-label={person?.verified ? 'Verified' : 'Not verified'}
-        >
-          {person?.verified ? (
+        {person?.verified ? (
+          <span className="shrink-0" aria-label="Verified">
             <BadgeCheck
               className="w-6 h-6 sm:w-7 sm:h-7 text-white fill-[#22C55E]"
               strokeWidth={2}
               aria-hidden="true"
             />
-          ) : (
-            <ShieldAlert
-              className="w-6 h-6 sm:w-7 sm:h-7 text-white fill-[#EF4444]"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
-          )}
-        </span>
+          </span>
+        ) : null}
       </div>
 
       {senderKind ? (

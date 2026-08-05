@@ -333,7 +333,6 @@ async function seedProfilesForOrg(cm, org, passwordHash, count) {
             currentCountry: 'India',
             about: `Demo profile for ${cm.groupName}. Looking for a compatible life partner.`,
             height: gender === 'Male' ? pick(HEIGHTS_M, i) : pick(HEIGHTS_F, i),
-            complexion: pick(['Fair', 'Wheatish', 'Olive'], i),
             bloodGroup: pick(['A+', 'B+', 'O+', 'AB+'], i),
             diet: pick(['Vegetarian', 'Eggetarian', 'Non-Veg'], i),
             manglik: pick(['Yes', 'No', 'Do not know'], i),

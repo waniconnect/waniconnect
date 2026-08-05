@@ -213,12 +213,12 @@ export function NotificationsScreen() {
                 <Bell className={`w-8 h-8 ${textBrand}`} />
               </div>
               <p className={`${textHeading} font-semibold text-base mb-1`}>
-                {filter === 'unread' ? 'No unread notifications' : 'No notifications yet'}
+                {filter === 'unread' ? 'No unread notifications' : 'No notifications in the last 24 hours'}
               </p>
               <p className={`text-sm ${textBody} max-w-xs leading-relaxed`}>
                 {filter === 'unread'
-                  ? 'Interests, messages, and community requests will show up here.'
-                  : 'When someone sends interest or a message, it will appear here.'}
+                  ? 'Interests, messages, and community requests from today will show up here.'
+                  : 'Only alerts from the last 24 hours appear here. When someone sends interest or a message, it will show up.'}
               </p>
               {filter === 'unread' && notifications.length > 0 ? (
                 <button
@@ -226,7 +226,7 @@ export function NotificationsScreen() {
                   onClick={() => setFilter('all')}
                   className={`mt-4 text-sm font-semibold ${textBrand}`}
                 >
-                  View history
+                  View all
                 </button>
               ) : null}
             </div>

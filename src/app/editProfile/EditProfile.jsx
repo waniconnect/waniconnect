@@ -31,7 +31,6 @@ import { EditEmploymentWorkSection } from './EditEmploymentWorkSection';
 import { EditEducationSection } from './EditEducationSection';
 import { GrandparentBlock } from '../components/GrandparentBlock';
 import { LocationSelect } from '../components/LocationSelect';
-import { CityOnlyAutocomplete } from '../components/CityOnlyAutocomplete';
 import { BirthPlaceAutocomplete } from '../components/BirthPlaceAutocomplete';
 import { BirthTimeInput } from '../components/BirthTimeInput';
 import { IncomeInput } from '../components/IncomeInput';
@@ -283,15 +282,6 @@ function relativeCardSummary(r) {
   if (name) return name;
   if (r.city?.trim()) return r.city.trim();
   return 'Tap to add details';
-}
-
-function addressCardSummary(addr, idx) {
-  const label = addr.label?.trim();
-  const city = addr.city?.trim();
-  if (label && city) return `${label} · ${city}`;
-  if (label) return label;
-  if (city) return city;
-  return `Address ${idx + 1}`;
 }
 
 function SectionHeader({ icon: Icon, title }) {
@@ -548,13 +538,6 @@ function Step1Form({ f, set, pendingTab, onConsumePendingTab, lockTab = false, o
                   placeholder="Type to search your city"
                 />
               </div>
-
-              {/* Complexion — hidden for denser Personal sheet
-              <div>
-                <Label>Complexion</Label>
-                <ButtonGroup options={['Very Fair','Fair','Wheatish','Olive','Dusky']} value={f.complexion} onChange={(v) => set('complexion', v)} />
-              </div>
-              */}
 
               <div>
                 <Label>Any disability</Label>
@@ -1047,7 +1030,7 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
     {
       id: 'parents',
       label: 'Parents',
-      done: Boolean(f.fatherName) || Boolean(f.motherName) || addresses.length > 0,
+      done: Boolean(f.fatherName) || Boolean(f.motherName) || addresses.some((a) => a.line1?.trim()),
       hint: 'Father, mother, and addresses',
     },
     {
@@ -1079,7 +1062,7 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
   const parentsSubTabs = [
     { id: 'father', label: 'Father', done: Boolean(f.fatherName) },
     { id: 'mother', label: 'Mother', done: Boolean(f.motherName) },
-    { id: 'addresses', label: 'Addresses', done: addresses.length > 0 },
+    { id: 'addresses', label: 'Addresses', done: addresses.some((a) => a.line1?.trim()) },
   ];
 
   const relativesSubTabs = [
@@ -1169,46 +1152,51 @@ function Step4Form({ f, set, siblings, setSiblings, kakas, setKakas, mamas, setM
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <p className="text-sm font-semibold text-[#4A0D1C] dark:text-foreground">Family Addresses</p>
-                    <button type="button" onClick={() => setAddresses((p) => [...p, { ...EMPTY_ADDRESS }])} className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-2 rounded-xl transition-colors"><Plus className="w-4 h-4" /> Add</button>
+                    {addresses.length < 2 ? (
+                      <button
+                        type="button"
+                        onClick={() => setAddresses((p) => (p.length >= 2 ? p : [...p, { ...EMPTY_ADDRESS }]))}
+                        className="flex items-center gap-1.5 text-sm font-semibold text-[#6B1428] bg-[#FDF8F3] border border-[#F5E6D3] hover:bg-[#F5E6D3] px-3 py-2 rounded-xl transition-colors"
+                      >
+                        <Plus className="w-4 h-4" /> Add
+                      </button>
+                    ) : null}
                   </div>
-                  {addresses.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-[#E5E7EB] dark:border-border bg-[#F8F9FB] dark:bg-card py-4 text-center"><p className="text-xs text-[#9CA3AF]">No addresses added yet</p></div>
-                  ) : (
-                    <div className="space-y-2">
-                      {addresses.map((addr, idx) => (
-                        <CollapsibleFormSection
-                          key={idx}
-                          title={`Address ${idx + 1}`}
-                          summary={addressCardSummary(addr, idx)}
-                          defaultOpen={idx === addresses.length - 1}
-                          done={Boolean(addr.line1?.trim() || addr.city?.trim())}
-                        >
-                          <div className="pt-3 space-y-4">
-                            <div className="flex justify-end -mt-1 mb-1">
-                              <button type="button" onClick={() => setAddresses((p) => p.filter((_, j) => j !== idx))} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><Trash2 className="w-4 h-4" /></button>
-                            </div>
-                            <div><Label>Label</Label><input type="text" value={addr.label} onChange={(e) => setAddr(idx, 'label', e.target.value)} placeholder="e.g. Home, Native Place, Office" className={inputCls} /></div>
-                            <div><Label>Address Line</Label><input type="text" value={addr.line1} onChange={(e) => setAddr(idx, 'line1', e.target.value)} placeholder="Street / Building / Area / Village" className={inputCls} /></div>
-                            <div>
-                              <Label>City</Label>
-                              <CityOnlyAutocomplete
-                                value={addr.city || ''}
-                                placeholder="e.g. Pune"
-                                ariaLabel="City"
-                                onChange={(city, meta) => {
-                                  setAddr(idx, {
-                                    city,
-                                    state: meta?.state || '',
-                                  });
-                                }}
-                              />
-                            </div>
-                            <div><Label>Pincode</Label><input type="text" value={addr.pincode} onChange={(e) => setAddr(idx, 'pincode', e.target.value)} placeholder="e.g. 411001" className={inputCls} inputMode="numeric" /></div>
-                          </div>
-                        </CollapsibleFormSection>
-                      ))}
-                    </div>
-                  )}
+                  <div className="space-y-3">
+                    {addresses.map((addr, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-xl border border-[#E5E7EB] dark:border-border bg-white dark:bg-card p-3 space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-xs font-semibold text-[#6B7280] dark:text-muted-foreground">
+                            Address {idx + 1}
+                          </p>
+                          {addresses.length > 1 ? (
+                            <button
+                              type="button"
+                              onClick={() => setAddresses((p) => {
+                                const next = p.filter((_, j) => j !== idx);
+                                return next.length ? next : [{ ...EMPTY_ADDRESS }];
+                              })}
+                              className="w-8 h-8 rounded-xl flex items-center justify-center text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"
+                              aria-label={`Remove address ${idx + 1}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          ) : null}
+                        </div>
+                        <textarea
+                          value={addr.line1 || ''}
+                          onChange={(e) => setAddr(idx, 'line1', e.target.value)}
+                          rows={3}
+                          placeholder="Enter full address"
+                          className={`${inputCls} resize-none min-h-[88px]`}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-xs text-[#9CA3AF]">Up to 2 addresses. One is enough for most profiles.</p>
                 </div>
               )}
             </div>
@@ -1605,7 +1593,7 @@ export function EditProfileScreen() {
     prefIncomeMinLpa: '', prefMaritalStatuses: [], prefEducationLevels: [],
     prefLocations: [], prefLocationsOther: '',
     birthName: '', birthPlace: '', birthLatitude: null, birthLongitude: null, birthTime: '',
-    complexion: '', height: '', bloodGroup: '', disability: '', disabilityOther: '',
+    height: '', bloodGroup: '', disability: '', disabilityOther: '',
     diet: '', exercise: '', smoking: '', drinking: '',
     favCuisine: [], favCuisineOther: '', favMusic: [], favMusicOther: '',
     favSports: [], favSportsOther: '', languagesKnown: [], languagesKnownOther: '',
@@ -1638,7 +1626,7 @@ export function EditProfileScreen() {
   const [fuvas,           setFuvas]            = useState([]);
   const [mavsas,          setMavsas]           = useState([]);
   const [customRelatives, setCustomRelatives]  = useState([]);
-  const [addresses,       setAddresses]        = useState([]);
+  const [addresses,       setAddresses]        = useState([{ ...EMPTY_ADDRESS }]);
 
   useEffect(() => {
     const parsed = parseEditProfileSearch(location.search);
@@ -1810,7 +1798,6 @@ export function EditProfileScreen() {
           birthLatitude:       p.birthLatitude != null ? Number(p.birthLatitude) : null,
           birthLongitude:      p.birthLongitude != null ? Number(p.birthLongitude) : null,
           birthTime:           p.birthTime           || '',
-          complexion:          p.complexion          || '',
           height:              p.height              || '',
           bloodGroup:          p.bloodGroup          || '',
           disability:          p.disability          || '',
@@ -1892,7 +1879,11 @@ export function EditProfileScreen() {
         setFuvas(collections.fuvas);
         setMavsas(collections.mavsas);
         setCustomRelatives(collections.customRelatives);
-        setAddresses(collections.addresses);
+        setAddresses(
+          collections.addresses.length
+            ? collections.addresses.slice(0, 2)
+            : [{ ...EMPTY_ADDRESS }],
+        );
         setNoSiblings(collections.siblings.length === 0);
         setFormDirty(false);
         setLoading(false);
@@ -1963,7 +1954,6 @@ export function EditProfileScreen() {
         await updateStep3(profileId, {
           bloodGroup: f.bloodGroup || undefined,
           height: f.height || undefined,
-          complexion: f.complexion || undefined,
           disability: f.disability || undefined,
           disabilityOther: f.disabilityOther || undefined,
         });
@@ -1971,7 +1961,6 @@ export function EditProfileScreen() {
         // Upload any locally-picked photos to S3 before saving profile
         const uploadedPhotos = await uploadPendingPhotos(photos);
         const updatedProfile = await updateStep3(profileId, {
-          complexion:          f.complexion          || undefined,
           height:              f.height              || undefined,
           bloodGroup:          f.bloodGroup          || undefined,
           disability:          f.disability          || undefined,
@@ -2197,7 +2186,17 @@ export function EditProfileScreen() {
             filMobile: s.filMobile || undefined, filIsDeceased: Boolean(s.filIsDeceased), sortOrder: i,
           })),
           relatives: allRelatives,
-          addresses: addresses.filter((a) => a.city || a.line1).map((a, i) => ({ ...a, sortOrder: i })),
+          addresses: addresses
+            .filter((a) => a.line1?.trim())
+            .slice(0, 2)
+            .map((a, i) => ({
+              label: '',
+              line1: a.line1.trim(),
+              city: '',
+              state: '',
+              pincode: '',
+              sortOrder: i,
+            })),
         });
       }
       setSavedStep(step);

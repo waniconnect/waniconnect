@@ -56,6 +56,7 @@ import {
 import { getBlockedProfiles, toggleBlock } from '../../services/blocksService';
 import { ContactUpdateCard } from '../editProfile/ContactUpdateCard';
 import { ReportProblemSection } from './ReportProblemSection';
+import { openLegalInBrowser } from './legalShared';
 
 const BRAND_MAROON = '#6B1428';
 const BRAND_MAROON_LIGHT = '#8B2540';
@@ -1628,7 +1629,7 @@ export function SettingsScreen() {
               <div className={`divide-y ${divideSubtle}`}>
                 <button
                   type="button"
-                  onClick={() => navigate('/privacy')}
+                  onClick={() => openLegalInBrowser('privacy')}
                   className={`w-full flex items-center justify-between px-5 sm:px-6 py-4 ${hoverRow} transition-colors min-h-[56px]`}
                 >
                   <span className={`text-sm ${textHeading}`}>Privacy Policy</span>
@@ -1636,7 +1637,7 @@ export function SettingsScreen() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigate('/terms')}
+                  onClick={() => openLegalInBrowser('terms')}
                   className={`w-full flex items-center justify-between px-5 sm:px-6 py-4 ${hoverRow} transition-colors min-h-[56px]`}
                 >
                   <span className={`text-sm ${textHeading}`}>Consumer Terms</span>
@@ -1644,7 +1645,7 @@ export function SettingsScreen() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigate('/usage')}
+                  onClick={() => openLegalInBrowser('usage')}
                   className={`w-full flex items-center justify-between px-5 sm:px-6 py-4 ${hoverRow} transition-colors min-h-[56px]`}
                 >
                   <span className={`text-sm ${textHeading}`}>Usage Policy</span>

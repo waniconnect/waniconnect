@@ -152,7 +152,6 @@ async function main() {
         rashi: 'Vrishabh (Taurus)',
         nakshatra: 'Rohini',
 
-        complexion: 'Fair',
         height: "5'4\"",
         bloodGroup: 'B+',
         disability: 'None',

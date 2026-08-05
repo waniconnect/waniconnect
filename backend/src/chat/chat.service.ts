@@ -34,6 +34,11 @@ import {
   getChatIdentityPhase,
   isChatIdentityUnlocked,
 } from './chat-identity-gate';
+import {
+  profileCardVerificationSelect,
+  resolveProfileCardVerified,
+} from '../profile/profile-verified.util';
+import { assertPhotoInterestQuota } from '../interactions/photo-interest-quota';
 
 const IMAGE_PREFIX = 'image/';
 const SAFE_ATTACHMENT_TYPES = [
@@ -300,16 +305,22 @@ export class ChatService {
             id: true,
             fullName: true,
             lastSeenAt: true,
+            phoneVerified: true,
+            emailVerified: true,
             settings: { select: { showOnlineStatus: true, readReceipts: true } },
             candidateProfile: {
               select: {
                 id: true,
                 candidateFullName: true,
+                currentCity: true,
+                height: true,
+                occupation: true,
                 photos: {
                   orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
                   take: 1,
                   select: { url: true },
                 },
+                ...profileCardVerificationSelect(),
               },
             },
           },
@@ -319,16 +330,22 @@ export class ChatService {
             id: true,
             fullName: true,
             lastSeenAt: true,
+            phoneVerified: true,
+            emailVerified: true,
             settings: { select: { showOnlineStatus: true, readReceipts: true } },
             candidateProfile: {
               select: {
                 id: true,
                 candidateFullName: true,
+                currentCity: true,
+                height: true,
+                occupation: true,
                 photos: {
                   orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
                   take: 1,
                   select: { url: true },
                 },
+                ...profileCardVerificationSelect(),
               },
             },
           },
@@ -456,6 +473,7 @@ export class ChatService {
             otherUser.fullName ||
             'Candidate',
           photo: otherUser.candidateProfile?.photos?.[0]?.url || null,
+          verified: resolveProfileCardVerified(otherUser.candidateProfile, otherUser),
           online: otherOnline,
           lastSeenAt:
             otherUser.settings?.showOnlineStatus !== false
@@ -1108,6 +1126,12 @@ export class ChatService {
     }
 
     // Upsert INTEREST (and clear own DENY on this target, matching interactions flow).
+    await assertPhotoInterestQuota({
+      prisma: this.prisma,
+      actorUserId: fromUserId,
+      actorRole: Role.CANDIDATE,
+      targetProfileId: otherProfile.id,
+    });
     await this.prisma.profileInteraction.deleteMany({
       where: {
         actorUserId: fromUserId,

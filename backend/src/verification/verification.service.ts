@@ -16,6 +16,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { Role } from '../auth/roles.enum';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   CompleteVerificationDocumentDto,
   DecideVerificationDocumentDto,
@@ -52,7 +53,10 @@ export class VerificationService {
   private readonly s3: S3Client;
   private readonly bucket: string;
 
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notificationsService: NotificationsService,
+  ) {
     this.s3 = new S3Client({
       region: process.env.AWS_REGION ?? 'ap-south-1',
       requestChecksumCalculation: 'WHEN_REQUIRED',
@@ -344,7 +348,6 @@ export class VerificationService {
     const copy = aadhaarBrowseCopy({
       profileFor: profile?.profileFor,
       profileForOther: profile?.profileForOther,
-      unlocked: unlocked || isAadhaarBrowseUnlocked(verificationStatus),
       verificationStatus,
     });
 
@@ -750,6 +753,12 @@ export class VerificationService {
         },
       }),
     ]);
+
+    await this.notificationsService.notifyAadhaarDecision({
+      candidateUserId: document.profile.candidateUserId,
+      approved: dto.decision === 'APPROVED',
+      profileId: document.profileId,
+    });
 
     return { status: profileStatus, reviewedAt, deleteAfter };
   }

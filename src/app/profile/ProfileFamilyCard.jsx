@@ -441,12 +441,14 @@ export function ProfileFamilyCard({
   const addresses = useMemo(() => {
     const list = Array.isArray(profile?.addresses) ? profile.addresses : [];
     return list.map((addr, i) => {
-      const label = cleanText(addr?.label) || `Address ${i + 1}`;
       const line1 = cleanText(addr?.line1);
       const cityPin = [cleanText(addr?.city), cleanText(addr?.pincode)].filter(Boolean).join(', ');
-      const detail = [line1, cityPin].filter(Boolean).join(' · ');
-      if (!detail && !cleanText(addr?.label)) return null;
-      return { label, value: detail || '—' };
+      const legacy = [cleanText(addr?.label), line1, cityPin].filter(Boolean).join(', ');
+      const value = line1 && !cleanText(addr?.label) && !cleanText(addr?.city) && !cleanText(addr?.pincode)
+        ? line1
+        : (legacy || line1);
+      if (!value) return null;
+      return { key: addr?.id || `addr-${i}`, value };
     }).filter(Boolean);
   }, [profile?.addresses]);
 
@@ -470,7 +472,7 @@ export function ProfileFamilyCard({
     : null;
 
   const addressesPreview = addresses.length
-    ? addresses.map((a) => a.label).join(' · ')
+    ? addresses.map((a) => a.value).join(' · ')
     : null;
 
   const [cardOpen, setCardOpen] = useState(true);
@@ -634,17 +636,14 @@ export function ProfileFamilyCard({
               <div className="flex flex-col gap-1">
                 {addresses.map((a) => (
                   <div
-                    key={a.label}
+                    key={a.key}
                     className={
                       flush
                         ? 'py-2'
                         : 'rounded-xl border border-[#E8DDD4] dark:border-border bg-white/60 dark:bg-[#141414] px-2.5 py-2'
                     }
                   >
-                    <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#6B1428] dark:text-[#E8D5A3] leading-none">
-                      {a.label}
-                    </p>
-                    <p className="mt-1 flex items-start gap-1.5 text-[14px] font-bold leading-snug text-[#6B5344] dark:text-muted-foreground">
+                    <p className="flex items-start gap-1.5 text-[14px] font-bold leading-snug text-[#6B5344] dark:text-muted-foreground">
                       <MapPin className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" aria-hidden="true" strokeWidth={2.5} />
                       <span className="text-foreground">{a.value}</span>
                     </p>

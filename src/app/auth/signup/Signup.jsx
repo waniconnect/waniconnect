@@ -10,11 +10,11 @@ import {
   sendSignupContactOtps,
   checkSignupContactAvailability,
 } from '../../../services/authService';
-import { updateStep2, updateStep3, updateStep4, updateStep5, presignProfilePhoto } from '../../../services/profileService';
+import { updateStep1, updateStep2, updateStep3, updateStep4, updateStep5, presignProfilePhoto } from '../../../services/profileService';
 import { useAuthContext } from '../../../context/AuthContext';
 import toast from 'react-hot-toast';
 import {
-  Heart, Check,
+  Check,
   User, Lock, Plus,
   BookOpen, Camera,
 } from 'lucide-react';
@@ -24,9 +24,6 @@ import {
 import { SignupStep3 } from './PersonalDetails';
 import { SignupStep4 } from './CareerEducation';
 import { SignupStep5 } from './FamilyDetails';
-import { LocationSelect } from '../../components/LocationSelect';
-import { BirthPlaceAutocomplete } from '../../components/BirthPlaceAutocomplete';
-import { BirthTimeInput } from '../../components/BirthTimeInput';
 import { isValidNationalPhone } from '../../components/PhoneInput';
 import { emptyLocationFields } from '../../utils/locationData';
 import {
@@ -69,7 +66,7 @@ import {
   creatorFieldErrorsMr,
   effectiveCreatorSignupLang,
 } from './signupCreatorI18n';
-import { SignupBiodataGate } from './SignupBiodataGate';
+import { CreatorInviteSuccess } from './CreatorInviteSuccess';
 import { getEffectiveCreatorRelation, getPartnerPreferencesPayload } from './signupFieldUtils';
 import { formatWhatsAppOtpError } from '../../utils/whatsappOtpErrors';
 import { trackSignupEvent } from '../../../services/signupAnalytics';
@@ -118,14 +115,12 @@ const withoutUiKey = (row) => Object.fromEntries(
 );
 
 /**
- * Signup collects account identity in Step 1, then a biodata gate in Step 2
- * (required import with manual escape hatch, optional Aadhaar, short confirm).
- * Personal / career / family forms live in Edit Profile and biodata review.
+ * Signup collects account identity (and for creators, an early invite) in Step 1.
+ * Biodata / kundali / Aadhaar are finished later from Home or Edit Profile.
  * Legacy step 3–5 accordion UI is quarantined (not rendered).
  */
 const STEPS = [
   { id: 1, label: 'Account', icon: User, desc: 'Basic account info' },
-  { id: 2, label: 'Biodata', icon: Heart, desc: 'Upload biodata & verify' },
 ];
 
 function Label({ children, required = false }) {
@@ -177,6 +172,7 @@ export function SignupScreen() {
   const [creatorSignupLang, setCreatorSignupLang] = useState('en');
   const [mobileAccountPhase, setMobileAccountPhase] = useState('creator');
   const [accountScreen, setAccountScreen] = useState(0);
+  const [showCreatorInviteSuccess, setShowCreatorInviteSuccess] = useState(false);
   const [educationStage, setEducationStage] = useState(EDU_STAGE.LEVEL);
   const [educationDraft, setEducationDraft] = useState(() => emptyEducationDraft());
   const [signupEducationEntries, setSignupEducationEntries] = useState([]);
@@ -197,7 +193,7 @@ export function SignupScreen() {
     profileFor: '', profileForOther: '',
     creatorFirstName: '', creatorLastName: '', creatorName: '', creatorRelation: '', creatorRelationOther: '', creatorPhone: '', creatorPhoneCountryCode: '91', creatorEmail: '', creatorGender: '',
     maritalStatus: '', height: '', community: 'Ladshakhiya Wani', gotra: '', gotraOther: '', kuldevi: '',
-    complexion: '', bloodGroup: '', disability: '', disabilityOther: '',
+    height: '', bloodGroup: '', disability: '', disabilityOther: '',
     diet: '', exercise: '', smoking: '', drinking: '',
     ...emptyLocationFields('current'),
     birthName: '', birthPlace: '', birthLatitude: null, birthLongitude: null, birthTime: '',
@@ -873,7 +869,6 @@ export function SignupScreen() {
 
   const createStep3Payload = (savedPhotos = photos) => {
       const step3Payload = {
-        complexion: f.complexion || '',
         height: f.height || '',
         bloodGroup: f.bloodGroup || '',
         disability: f.disability || '',
@@ -1146,6 +1141,59 @@ export function SignupScreen() {
     navigate('/home', { replace: true });
   };
 
+  const persistCollectedProfileBasics = async (profileId) => {
+    if (!profileId) return;
+    const gender = String(f.gender || '').trim();
+    const dob = String(f.dob || '').trim();
+    if (gender || dob) {
+      await updateStep1(profileId, {
+        ...(gender ? { candidateGender: gender } : {}),
+        ...(dob ? { candidateDateOfBirth: dob } : {}),
+      });
+    }
+    const marital = String(f.maritalStatus || '').trim();
+    const height = String(f.height || '').trim();
+    if (marital) await updateStep2(profileId, { maritalStatus: marital });
+    if (height) await updateStep3(profileId, { height });
+    const hasEducation = signupEducationEntries.length > 0;
+    const hasEmployment = Boolean(String(employmentDraft.employmentType || '').trim());
+    const hasLocation = Boolean(String(f.currentCity || '').trim());
+    if (!(hasEducation || hasEmployment || hasLocation)) return;
+
+    const step4 = buildSignupEmploymentStep4Payload(
+      hasEmployment ? employmentDraft : { employmentType: '' },
+      hasEducation
+        ? {
+          educations: signupEducationEntries.slice(0, 1).map((e, i) => ({
+            ...e,
+            sortOrder: i,
+          })),
+        }
+        : {},
+    );
+    if (!hasEmployment) {
+      delete step4.employmentStatus;
+      delete step4.occupation;
+      delete step4.annualIncome;
+      delete step4.annualIncomeCurrency;
+      delete step4.employments;
+      delete step4.businesses;
+    }
+    if (hasLocation) {
+      step4.currentCity = f.currentCity || '';
+      step4.currentCityOther = f.currentCityOther || '';
+      step4.currentState = f.currentState || '';
+      step4.currentStateOther = f.currentStateOther || '';
+      step4.currentCountry = f.currentCountry || '';
+      step4.currentCountryOther = f.currentCountryOther || '';
+      if (Number.isFinite(f.currentLatitude) && Number.isFinite(f.currentLongitude)) {
+        step4.currentLatitude = f.currentLatitude;
+        step4.currentLongitude = f.currentLongitude;
+      }
+    }
+    await updateStep4(profileId, step4);
+  };
+
   const handlePrimaryAction = async () => {
     if (step === 1 && f.profileFor !== 'Self' && mobileAccountPhase === 'creator' && !accountProfileId) {
       const validationError = validateCreatorFields();
@@ -1163,9 +1211,8 @@ export function SignupScreen() {
       return;
     }
 
-    // Step 2 is owned by SignupBiodataGate — Continue there finishes signup.
-    if (step === 2) return;
-
+    // Creators who already created the account at candidate-phone may still be
+    // finishing optional profile fields — never require the full Step-1 checklist.
     const validationError = !accountProfileId ? validateStepOneMandatory() : '';
     if (validationError) {
       showValidationError(validationError);
@@ -1174,55 +1221,12 @@ export function SignupScreen() {
 
     setSubmitError('');
     setLoading(true);
-    setSaveStatus('Creating your account…');
+    setSaveStatus(accountProfileId ? 'Saving profile details…' : 'Creating your account…');
     try {
-      // Both Self and Creator need a profileId before the biodata gate can upload.
       const profileId = await ensureAccount();
-      // Self and creator candidate pass collect height/marital/edu/emp/location early — persist before biodata.
-      if (profileId) {
-        const marital = String(f.maritalStatus || '').trim();
-        const height = String(f.height || '').trim();
-        if (marital) await updateStep2(profileId, { maritalStatus: marital });
-        if (height) await updateStep3(profileId, { height });
-        const hasEducation = signupEducationEntries.length > 0;
-        const hasEmployment = Boolean(String(employmentDraft.employmentType || '').trim());
-        const hasLocation = Boolean(String(f.currentCity || '').trim());
-        if (hasEducation || hasEmployment || hasLocation) {
-          const step4 = buildSignupEmploymentStep4Payload(
-            hasEmployment ? employmentDraft : { employmentType: '' },
-            hasEducation
-              ? {
-                educations: signupEducationEntries.slice(0, 1).map((e, i) => ({
-                  ...e,
-                  sortOrder: i,
-                })),
-              }
-              : {},
-          );
-          if (!hasEmployment) {
-            delete step4.employmentStatus;
-            delete step4.occupation;
-            delete step4.annualIncome;
-            delete step4.annualIncomeCurrency;
-            delete step4.employments;
-            delete step4.businesses;
-          }
-          if (hasLocation) {
-            step4.currentCity = f.currentCity || '';
-            step4.currentCityOther = f.currentCityOther || '';
-            step4.currentState = f.currentState || '';
-            step4.currentStateOther = f.currentStateOther || '';
-            step4.currentCountry = f.currentCountry || '';
-            step4.currentCountryOther = f.currentCountryOther || '';
-            if (Number.isFinite(f.currentLatitude) && Number.isFinite(f.currentLongitude)) {
-              step4.currentLatitude = f.currentLatitude;
-              step4.currentLongitude = f.currentLongitude;
-            }
-          }
-          await updateStep4(profileId, step4);
-        }
-      }
-      // Desktop: account creation only — skip biodata OCR / Aadhaar and guide to phone install.
+      await persistCollectedProfileBasics(profileId);
+
+      // Desktop: account creation only — guide to phone install.
       if (!isAllowedMobileAppDevice()) {
         completionRef.current = true;
         trackSignupEvent('signup_completed', {
@@ -1234,9 +1238,14 @@ export function SignupScreen() {
         toast.success('Account created. Continue on your phone for the best experience.');
         return;
       }
-      setStep(2);
-      toast.success('Account created. Upload your biodata next.');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Biodata / kundali essentials are no longer part of the signup shell.
+      toast.success(
+        f.profileFor === 'Self'
+          ? 'Account created. Continue your profile anytime from Home.'
+          : 'Profile details saved. Continue anytime from Home.',
+      );
+      completeSignup();
     } catch (err) {
       const raw = err?.response?.data?.message || err?.message || 'Could not create your account. Please try again.';
       const status = err?.response?.status;
@@ -1246,79 +1255,6 @@ export function SignupScreen() {
         : joined;
       setSubmitError(message);
       showValidationError(message);
-    } finally {
-      setLoading(false);
-      setSaveStatus('');
-    }
-  };
-
-  const finishBiodataGate = async (override = {}, options = {}) => {
-    const { deferHome = false, alreadySaved = false } = options;
-    if (alreadySaved && !deferHome) {
-      completeSignup();
-      return;
-    }
-
-    const profileId = accountProfileId || await ensureAccount();
-    const data = { ...formData, ...override };
-    const validationError = (() => {
-      if (!data.community) return 'Please select community.';
-      if (!data.currentCountry || (data.currentCountry === 'Other' && !String(data.currentCountryOther || '').trim())) {
-        return 'Please select or enter current country.';
-      }
-      if (!data.currentCity || (data.currentCity === 'Other' && !String(data.currentCityOther || '').trim())) {
-        return 'Please select current city.';
-      }
-      if (!String(data.birthName || '').trim()) return 'Please enter the candidate birth name.';
-      if (
-        !String(data.birthPlace || '').trim()
-        || !Number.isFinite(data.birthLatitude)
-        || !Number.isFinite(data.birthLongitude)
-      ) {
-        return 'Please select a birth city from the suggestions.';
-      }
-      if (!/^(0[1-9]|1[0-2]):[0-5]\d (AM|PM)$/.test(String(data.birthTime || ''))) {
-        return 'Please select the exact birth time with AM or PM.';
-      }
-      return '';
-    })();
-    if (validationError) {
-      showValidationError(validationError);
-      throw new Error(validationError);
-    }
-
-    Object.entries(override).forEach(([key, value]) => {
-      if (value != null && value !== '') set(key, value);
-    });
-
-    setLoading(true);
-    setSaveStatus('Saving your profile…');
-    try {
-      const step2Payload = {
-        community: data.community || '',
-        maritalStatus: data.maritalStatus || '',
-        gotra: data.gotra || '',
-        gotraOther: data.gotraOther || '',
-        kuldevi: data.kuldevi || '',
-        currentCountry: data.currentCountry || '',
-        currentCountryOther: data.currentCountryOther || '',
-        currentState: data.currentState || '',
-        currentStateOther: data.currentStateOther || '',
-        currentCity: data.currentCity || '',
-        currentCityOther: data.currentCityOther || '',
-        about: data.about || '',
-        expectations: Array.isArray(data.expectations) ? data.expectations : [],
-        expectationsOther: data.expectationsOther || '',
-        birthName: data.birthName || '',
-        birthPlace: data.birthPlace || '',
-        birthTime: data.birthTime || '',
-      };
-      if (Number.isFinite(data.birthLatitude) && Number.isFinite(data.birthLongitude)) {
-        step2Payload.birthLatitude = data.birthLatitude;
-        step2Payload.birthLongitude = data.birthLongitude;
-      }
-      await updateStep2(profileId, step2Payload);
-      if (!deferHome) completeSignup();
     } finally {
       setLoading(false);
       setSaveStatus('');
@@ -1515,6 +1451,15 @@ export function SignupScreen() {
       return;
     }
     if (step === 1 && f.profileFor) {
+      if (showCreatorInviteSuccess) {
+        trackSignupEvent('signup_screen_viewed', {
+          screen: 'creator_invite_success',
+          phase: 'candidate',
+          signupType: 'creator',
+          profileFor: f.profileFor,
+        });
+        return;
+      }
       const screens = getAccountScreens(f.profileFor, mobileAccountPhase);
       const screen = screens[Math.min(accountScreen, Math.max(screens.length - 1, 0))];
       if (screen) {
@@ -1526,15 +1471,7 @@ export function SignupScreen() {
         });
       }
     }
-    if (step === 2) {
-      trackSignupEvent('signup_screen_viewed', {
-        screen: 'biodata_gate',
-        phase: 'essentials',
-        signupType: f.profileFor === 'Self' ? 'self' : 'creator',
-        profileFor: f.profileFor || undefined,
-      });
-    }
-  }, [showSignupLangPrompt, showProfileForPrompt, step, accountScreen, mobileAccountPhase, f.profileFor]);
+  }, [showSignupLangPrompt, showProfileForPrompt, showCreatorInviteSuccess, step, accountScreen, mobileAccountPhase, f.profileFor]);
 
   const stepTitles = [
     'Set Up Your Account',
@@ -1543,7 +1480,7 @@ export function SignupScreen() {
 
   const stepDescs = [
     'Create your account',
-    'Community, birth details and photos — the rest comes from your biodata',
+    'Add matching details anytime from Home',
   ];
 
   const totalSteps = STEPS.length;
@@ -1730,7 +1667,9 @@ export function SignupScreen() {
     }
 
     if (currentAccountScreen === 'employment') {
-      const stageErrors = validateEmploymentStage(employmentStage, employmentDraft);
+      const stageErrors = validateEmploymentStage(employmentStage, employmentDraft, {
+        gender: formData.gender,
+      });
       if (stageErrors) {
         applyFieldErrors(stageErrors);
         return;
@@ -1794,6 +1733,39 @@ export function SignupScreen() {
           }
         }
 
+        // Creator candidate pass: create account + WhatsApp invite as soon as
+        // the candidate number is confirmed, then offer fill-now vs later.
+        if (f.profileFor !== 'Self' && !isCreatorPhase) {
+          if (accountProfileId) {
+            trackSignupEvent('signup_screen_completed', {
+              screen: currentAccountScreen,
+              phase: mobileAccountPhase,
+              signupType: 'creator',
+            });
+            setAccountScreen((index) => index + 1);
+            return;
+          }
+          setSaveStatus('Creating account & sending invite…');
+          try {
+            await ensureAccount();
+            trackSignupEvent('signup_screen_completed', {
+              screen: currentAccountScreen,
+              phase: mobileAccountPhase,
+              signupType: 'creator',
+            });
+            setShowCreatorInviteSuccess(true);
+            toast.success('Account created. Invite sent on WhatsApp.');
+          } catch (err) {
+            const raw = err?.response?.data?.message || err?.message || 'Could not create the account.';
+            const message = Array.isArray(raw) ? raw.join(' ') : String(raw);
+            setSubmitError(message);
+            showValidationError(message);
+          } finally {
+            setSaveStatus('');
+          }
+          return;
+        }
+
         if (accountScreen < accountScreens.length - 1) {
           const sent = await sendPendingOtps();
           if (!sent) return;
@@ -1854,6 +1826,11 @@ export function SignupScreen() {
   };
 
   const handleAccountBack = () => {
+    if (showCreatorInviteSuccess) {
+      setShowCreatorInviteSuccess(false);
+      return;
+    }
+
     if (currentAccountScreen === 'education') {
       if (educationStage === EDU_STAGE.LEVEL) {
         if (accountScreen > 0) {
@@ -1910,6 +1887,11 @@ export function SignupScreen() {
       return;
     }
     if (f.profileFor !== 'Self' && mobileAccountPhase === 'candidate') {
+      // After invite/account creation, don't unwind into the creator OTP pass.
+      if (accountProfileId) {
+        setShowCreatorInviteSuccess(true);
+        return;
+      }
       setMobileAccountPhase('creator');
       setAccountScreen(getAccountScreens(f.profileFor, 'creator').length - 1);
       return;
@@ -1929,19 +1911,20 @@ export function SignupScreen() {
     accountScreen,
     educationStage,
     employmentStage,
+    showCreatorInviteSuccess,
   });
 
   const signupHistoryKey = showSignupLangPrompt
     ? 'lang'
     : showProfileForPrompt
       ? (profileForRelationOpen ? 'profileFor:relation' : 'profileFor:intent')
-      : (step === 2
-        ? 'biodata'
+      : showCreatorInviteSuccess
+        ? 'creator-invite-success'
         : currentAccountScreen === 'education'
           ? `account:${mobileAccountPhase}:${accountScreen}:${educationStage}`
           : currentAccountScreen === 'employment'
             ? `account:${mobileAccountPhase}:${accountScreen}:emp:${employmentStage}`
-            : `account:${mobileAccountPhase}:${accountScreen}`);
+            : `account:${mobileAccountPhase}:${accountScreen}`;
 
   const applySignupHistorySnapshot = (snap) => {
     if (!snap || typeof snap !== 'object') return;
@@ -1961,6 +1944,7 @@ export function SignupScreen() {
     if (typeof snap.employmentStage === 'string' && snap.employmentStage) {
       setEmploymentStage(snap.employmentStage);
     }
+    setShowCreatorInviteSuccess(Boolean(snap.showCreatorInviteSuccess));
   };
 
   /**
@@ -1991,6 +1975,7 @@ export function SignupScreen() {
     signupHistoryKey,
     showSignupLangPrompt,
     showProfileForPrompt,
+    showCreatorInviteSuccess,
     profileForRelationOpen,
     step,
     mobileAccountPhase,
@@ -2010,13 +1995,13 @@ export function SignupScreen() {
       ? 'lang'
       : snap.showProfileForPrompt
         ? (snap.profileForRelationOpen ? 'profileFor:relation' : 'profileFor:intent')
-        : (snap.step === 2
-          ? 'biodata'
+        : snap.showCreatorInviteSuccess
+          ? 'creator-invite-success'
           : snap.employmentStage
             ? `account:${snap.mobileAccountPhase}:${snap.accountScreen}:emp:${snap.employmentStage}`
             : snap.educationStage
               ? `account:${snap.mobileAccountPhase}:${snap.accountScreen}:${snap.educationStage}`
-              : `account:${snap.mobileAccountPhase}:${snap.accountScreen}`);
+              : `account:${snap.mobileAccountPhase}:${snap.accountScreen}`;
     signupHistoryKeyRef.current = nextKey;
     applySignupHistorySnapshot(snap);
   }, [location.key, navigationType]);
@@ -2247,6 +2232,8 @@ export function SignupScreen() {
       lang: signupLang,
       profileFor: f.profileFor,
       profileForOther: f.profileForOther,
+      candidateFirstName: f.firstName,
+      candidateLastName: f.lastName,
     })
     : null;
   const employmentCopy = currentAccountScreen === 'employment'
@@ -2254,6 +2241,8 @@ export function SignupScreen() {
       lang: signupLang,
       profileFor: f.profileFor,
       profileForOther: f.profileForOther,
+      candidateFirstName: f.firstName,
+      candidateLastName: f.lastName,
     })
     : null;
   const stageCopy = educationCopy || employmentCopy;
@@ -2382,39 +2371,24 @@ export function SignupScreen() {
           progress={profileForProgress}
           lang={creatorSignupLang}
         />
-      ) : renderAccountFlow())}
-
-      {step === 2 && accountProfileId && (
-        <SignupBiodataGate
-          profileId={accountProfileId}
-          formData={f}
-          setFormField={set}
-          progressBase={55}
-          onBack={handleFlowBack}
-          onComplete={finishBiodataGate}
+      ) : showCreatorInviteSuccess ? (
+        <CreatorInviteSuccess
+          candidateFirstName={f.firstName}
+          creatorFirstName={f.creatorFirstName}
+          progress={Math.min(92, accountFlowProgress + 8)}
+          onFillDetails={() => {
+            setShowCreatorInviteSuccess(false);
+            const contactIdx = accountScreens.indexOf('contact');
+            setAccountScreen(contactIdx >= 0 ? contactIdx + 1 : 1);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
           onContinueLater={() => {
-            toast.success('Your account is ready. Continue your profile anytime from Home.');
+            toast.success('Invite sent. Continue the profile anytime from Home.');
             completeSignup();
           }}
+          onBack={handleFlowBack}
         />
-      )}
-
-      {step === 2 && !accountProfileId && (
-        <FlowScreen
-          progress={55}
-          stepLabel="Step 2 of 2"
-          title="Finish creating your account"
-          subtitle="Your account was not created yet. Go back to complete Step 1, then continue with biodata."
-          onNext={() => setStep(1)}
-          nextLabel="Back to account"
-          showBack={false}
-          bodyKey="gate-missing-profile"
-        >
-          <div className="rounded-2xl border border-[#F5D0C8] bg-[#FFF7F5] px-4 py-5 text-[14px] text-[#9A3412]">
-            We could not find a profile for this signup session. Return to account details and create the account again.
-          </div>
-        </FlowScreen>
-      )}
+      ) : renderAccountFlow())}
     </div>
   );
 }

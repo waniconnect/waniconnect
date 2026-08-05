@@ -23,7 +23,7 @@ import { MatchCelebration } from './MatchCelebration';
 import { DiscoverGlanceCard } from './DiscoverGlanceCard';
 import { DiscoverFeedSkeleton } from './DiscoverSkeleton';
 import { rankDiscoverFeed, hasPartnerFitCriteria } from './discoverFeed';
-import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
+import { getApiErrorMessage, handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import { AadhaarBrowseLockCard } from '../components/AadhaarBrowseLockCard';
 import {
   getBrowseAccess,
@@ -506,7 +506,8 @@ export function SearchScreen() {
         setMatchedProfile(matchForCelebration);
       }
     } catch (err) {
-      setActionError(err?.response?.data?.message || 'Failed to update interest.');
+      if (handleMatchingFieldsRequiredError(err, navigate)) return;
+      setActionError(getApiErrorMessage(err, 'Failed to update interest.'));
     } finally {
       interestCommitInFlightRef.current.delete(profileId);
       setPendingInteractions((prev) => {
@@ -545,7 +546,8 @@ export function SearchScreen() {
         setMatchedProfile(match);
       }
     } catch (err) {
-      setActionError(err?.response?.data?.message || 'Failed to accept interest.');
+      if (handleMatchingFieldsRequiredError(err, navigate)) return;
+      setActionError(getApiErrorMessage(err, 'Failed to accept interest.'));
     } finally {
       interestCommitInFlightRef.current.delete(match.id);
       setPendingInteractions((prev) => {

@@ -68,4 +68,25 @@ describe('SignupEmploymentFlow helpers', () => {
       }),
     ).toBeNull();
   });
+
+  test('Female may leave package blank; Male may not', () => {
+    const emptyPackage = { ...emptyEmploymentDraft(), packageValue: '' };
+    expect(validateEmploymentStage(EMP_STAGE.PACKAGE, emptyPackage, { gender: 'Female' })).toBeNull();
+    expect(validateEmploymentStage(EMP_STAGE.PACKAGE, emptyPackage, { gender: 'Male' })).toEqual({
+      packageValue: 'Please enter your package in LPA.',
+    });
+    expect(validateEmploymentStage(EMP_STAGE.PACKAGE, emptyPackage)).toEqual({
+      packageValue: 'Please enter your package in LPA.',
+    });
+    // Invalid entered value still fails for females.
+    expect(
+      validateEmploymentStage(
+        EMP_STAGE.PACKAGE,
+        { ...emptyEmploymentDraft(), packageValue: '0' },
+        { gender: 'Female' },
+      ),
+    ).toEqual({
+      packageValue: 'Please enter your package in LPA.',
+    });
+  });
 });

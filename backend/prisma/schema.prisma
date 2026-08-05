@@ -80,9 +80,15 @@ enum InteractionType {
 
 enum NotificationType {
   INTEREST_RECEIVED
+  INTEREST_DECLINED
+  MUTUAL_MATCH
   PROFILE_SHORTLISTED
+  PROFILE_VIEWED
   CHAT_MESSAGE
   CHAT_MESSAGE_FLAGGED
+  AADHAAR_APPROVED
+  AADHAAR_REJECTED
+  CANDIDATE_JOINED
   EDIT_PERMISSION_REQUEST
   ADOPT_REQUEST
   INTRO_PROPOSAL
@@ -358,10 +364,15 @@ model UserSettings {
   /// When true, other candidates may send one first message (with interest) before mutual interest.
   allowDirectFirstMessage Boolean        @default(true)
 
+  /// When true (candidate), who-viewed is on: visits leave a footprint and you can see visitors.
+  /// When false, your views stay private and you do not receive who-viewed signals.
+  showWhoViewedProfile   Boolean         @default(true)
+
   notifMatches           Boolean         @default(true)
   notifMessages          Boolean         @default(true)
   notifProfileViews      Boolean         @default(false)
   notifInterests         Boolean         @default(true)
+  notifVerification      Boolean         @default(true)
   notifEmailDigest       Boolean         @default(true)
   notifSounds            Boolean         @default(true)
 
@@ -457,7 +468,6 @@ model Profile {
   nakshatra            String?
 
   // Step 3: Physical and lifestyle details
-  complexion           String?
   height               String?
   bloodGroup           String?
   disability           String?

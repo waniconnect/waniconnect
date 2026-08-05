@@ -1,19 +1,22 @@
 import {
   BadgeCheck,
   Ban,
+  Bookmark,
   BookmarkPlus,
   Briefcase,
   Check,
   Eye,
   Handshake,
   MapPin,
-  ShieldAlert,
   X,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
-import { InterestArmPill } from '../components/InterestArmPill';
 import { InterestSenderBadge } from '../matches/InterestSenderBadge';
+import {
+  FabCircleButton,
+  InterestCircleButton,
+} from '../profile/ProfilePwaStoryChrome';
 import {
   canShowProfilePhotos,
   formatCompactPresenceLabel,
@@ -21,15 +24,14 @@ import {
 } from '../profile/profileViewModel';
 
 const PRIMARY_BTN = 'linear-gradient(135deg, #6B1428, #8B2540)';
-
-const actionCircle =
-  'h-[44px] w-[44px] sm:h-[48px] sm:w-[48px] rounded-full bg-card border border-[#E8DDD4] dark:border-border shadow-[0_4px_16px_rgba(0,0,0,0.10)] inline-flex items-center justify-center disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] active:scale-[0.96] transition-transform';
+const FAB_ICON = 'w-8 h-8';
 
 const metaRow =
   'mt-1 text-[13px] sm:text-[14px] text-[#7A5C20] dark:text-muted-foreground leading-snug flex items-center gap-1.5 min-w-0';
 
 /**
- * Discover glance: photo on top, name + age + verification, work/location, action pills.
+ * Discover glance: photo on top, name + age + verification, work/location,
+ * ProfileView-style circular FAB actions (hide · shortlist · interest).
  * variant="home" embeds the same details in a compact Home “Today’s pick” card.
  */
 export function DiscoverGlanceCard({
@@ -115,6 +117,20 @@ export function DiscoverGlanceCard({
     onArmDenyInterest?.();
   };
 
+  const interestLabel = interestArming
+    ? (armAction === 'accept'
+      ? 'Accepting interest… tap to cancel'
+      : armAction === 'revoke'
+        ? 'Removing interest… tap to cancel'
+        : 'Sending interest… tap to cancel')
+    : pendingIncoming
+      ? 'Accept interest'
+      : interestAccepted
+        ? 'Matched'
+        : match.interestSent
+          ? 'Interest sent'
+          : 'Send interest';
+
   return (
     <article
       data-discover-glance="card"
@@ -168,21 +184,16 @@ export function DiscoverGlanceCard({
                 ? 'bg-[#166534]/85 text-[#ECFDF3] border border-white/15'
                 : 'bg-black/45 text-white/95 border border-white/10'
             }`}
-            aria-label={visibleOnline ? 'Active now' : `Last active ${presenceText}`}
           >
-            <span
-              className={`w-2 h-2 rounded-full flex-shrink-0 ${visibleOnline ? 'bg-[#86EFAC]' : 'bg-[#D1D5DB]'}`}
-              aria-hidden="true"
-            />
+            {visibleOnline ? (
+              <span className="w-1.5 h-1.5 rounded-full bg-[#86EFAC] flex-shrink-0" aria-hidden="true" />
+            ) : null}
             <span className="truncate">{presenceText}</span>
           </span>
         ) : null}
 
-        {canShowPhoto && photoCount > 1 ? (
-          <span
-            className="absolute bottom-3 right-3 z-10 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-semibold text-white pointer-events-none"
-            aria-label={`Photo 1 of ${photoCount}`}
-          >
+        {photoCount > 1 ? (
+          <span className="absolute bottom-3 right-3 z-10 inline-flex items-center h-7 rounded-full px-2.5 text-xs font-semibold bg-black/45 text-white/95 border border-white/10 backdrop-blur-sm tabular-nums">
             1/{photoCount}
           </span>
         ) : null}
@@ -200,24 +211,15 @@ export function DiscoverGlanceCard({
                 </>
               ) : null}
             </h2>
-            <span
-              className="flex-shrink-0 self-center"
-              aria-label={match.verified ? 'Verified' : 'Not verified'}
-            >
-              {match.verified ? (
+            {match.verified ? (
+              <span className="flex-shrink-0 self-center" aria-label="Verified">
                 <BadgeCheck
-                  className="w-[2.15rem] h-[2.15rem] text-white fill-[#22C55E]"
+                  className="w-[1.05em] h-[1.05em] text-white fill-[#22C55E]"
                   strokeWidth={2}
                   aria-hidden="true"
                 />
-              ) : (
-                <ShieldAlert
-                  className="w-[2.15rem] h-[2.15rem] text-white fill-[#EF4444]"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                />
-              )}
-            </span>
+              </span>
+            ) : null}
           </div>
         </button>
 
@@ -251,112 +253,95 @@ export function DiscoverGlanceCard({
         </p>
       ) : null}
 
-      <div className={`shrink-0 ${isHome ? 'mt-3' : 'mt-2'} flex items-center justify-between gap-3`}>
+      <div className={`shrink-0 ${isHome ? 'mt-3' : 'mt-2'} flex items-center ${match.skipped ? '' : 'justify-between'} gap-3 min-h-[76px]`}>
         {match.skipped ? (
-          <button
-            type="button"
-            disabled={skipPending}
+          <FabCircleButton
             onClick={onHide}
-            className="flex-1 min-h-[44px] sm:min-h-[48px] rounded-full text-sm font-semibold border border-[#E8DDD4] dark:border-border bg-card text-[#4A0D1C] dark:text-foreground inline-flex items-center justify-center gap-2"
+            disabled={skipPending}
+            ariaLabel="Unhide profile"
+            className="text-[#374151] dark:text-muted-foreground"
           >
-            <Eye className="w-5 h-5" />
-            Unhide profile
-          </button>
+            <Eye className={FAB_ICON} />
+          </FabCircleButton>
         ) : (
           <>
-            <button
-              type="button"
-              disabled={skipPending || armed}
+            <FabCircleButton
               onClick={onHide}
-              aria-label="Hide profile"
-              className={`${actionCircle} text-muted-foreground flex-shrink-0`}
+              disabled={skipPending || armed}
+              ariaLabel="Hide profile"
+              className="text-[#374151] dark:text-muted-foreground"
             >
-              <X className="w-5 h-5" strokeWidth={2} />
-            </button>
+              <X className={FAB_ICON} strokeWidth={2.25} />
+            </FabCircleButton>
 
-            <div className="flex items-center gap-2.5 min-w-0">
-              <button
-                type="button"
-                disabled={shortlistPending || armed}
+            <div className="flex items-center gap-3">
+              <FabCircleButton
                 onClick={onToggleShortlist}
-                aria-label={match.shortlisted ? 'Remove shortlist' : 'Shortlist'}
-                className={`${actionCircle} flex-shrink-0 ${
+                disabled={shortlistPending || armed}
+                ariaLabel={match.shortlisted ? 'Remove shortlist' : 'Shortlist'}
+                className={
                   match.shortlisted
-                    ? 'border-[#F59E0B] text-[#F59E0B] bg-[#F59E0B15]'
+                    ? 'text-[#F59E0B] border-[#F59E0B]/45'
                     : 'text-[#F59E0B]'
-                }`}
+                }
               >
-                <BookmarkPlus className="w-5 h-5" strokeWidth={2} />
-              </button>
+                {match.shortlisted ? (
+                  <Bookmark className={`${FAB_ICON} fill-current`} aria-hidden="true" />
+                ) : (
+                  <BookmarkPlus className={FAB_ICON} aria-hidden="true" />
+                )}
+              </FabCircleButton>
 
               {pendingIncoming ? (
                 <>
-                  <InterestArmPill
+                  <InterestCircleButton
                     onClick={handleDenyClick}
                     disabled={interestPending}
+                    ariaLabel={denyArming ? 'Denying interest… tap to cancel' : 'Deny interest'}
                     arming={denyArming}
                     armKey={interestArm?.armKey || 0}
                     armDurationMs={INTEREST_ARM_MS}
-                    grow={false}
-                    ariaLabel={denyArming ? 'Denying interest… tap to cancel' : 'Deny interest'}
-                    className="min-w-[5.25rem] px-3.5 bg-card border border-[#FECACA] dark:border-[#7f1d1d]/60 text-[#B91C1C]"
+                    className="bg-[#FDF8F3]/95 dark:bg-[#121212]/95 text-[#B91C1C] border border-[#FECACA] dark:border-[#7f1d1d]/60 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
                   >
-                    <Ban className="w-[18px] h-[18px]" strokeWidth={2} />
-                    Deny
-                  </InterestArmPill>
-                  <InterestArmPill
+                    <Ban className={FAB_ICON} />
+                  </InterestCircleButton>
+                  <InterestCircleButton
                     onClick={handleInterestClick}
                     disabled={interestPending}
-                    arming={interestArming && armAction === 'accept'}
-                    armKey={interestArm?.armKey || 0}
-                    armDurationMs={INTEREST_ARM_MS}
-                    grow={false}
                     ariaLabel={
                       armAction === 'accept'
                         ? 'Accepting interest… tap to cancel'
                         : 'Accept interest'
                     }
-                    className="min-w-[8.5rem] px-3.5 bg-[#22C55E] text-white shadow-[0_8px_22px_rgba(34,197,94,0.28)]"
+                    arming={interestArming && armAction === 'accept'}
+                    armKey={interestArm?.armKey || 0}
+                    armDurationMs={INTEREST_ARM_MS}
+                    className="bg-[#22C55E] text-white"
                   >
-                    <Check className="w-[18px] h-[18px]" strokeWidth={2.5} />
-                    {interestPending ? 'Accepting…' : 'Accept'}
-                  </InterestArmPill>
+                    <Check className={FAB_ICON} strokeWidth={2.5} />
+                  </InterestCircleButton>
                 </>
               ) : (
-                <InterestArmPill
+                <InterestCircleButton
                   onClick={handleInterestClick}
                   disabled={interestPending}
+                  ariaLabel={interestLabel}
                   arming={interestArming && (armAction === 'send' || armAction === 'revoke')}
                   armKey={interestArm?.armKey || 0}
                   armDurationMs={INTEREST_ARM_MS}
-                  grow={false}
-                  ariaLabel={
-                    interestArming
-                      ? (armAction === 'revoke'
-                        ? 'Removing interest… tap to cancel'
-                        : 'Sending interest… tap to cancel')
-                      : interestAccepted
-                        ? 'Interest accepted'
-                        : match.interestSent
-                          ? 'Interest sent'
-                          : 'Send interest'
-                  }
                   className={
-                    match.interestSent
-                      ? 'min-w-[8.75rem] px-3.5 border border-[#22C55E]/35 bg-[#ECFDF3] dark:bg-[#163227] text-[#166534] dark:text-[#86EFAC]'
-                      : 'min-w-[8.75rem] px-3.5 text-white shadow-[0_8px_22px_rgba(107,20,40,0.22)]'
+                    !interestArming && match.interestSent
+                      ? 'bg-[#22C55E] text-white'
+                      : 'text-white'
                   }
-                  style={match.interestSent ? undefined : { background: PRIMARY_BTN }}
+                  style={
+                    !interestArming && match.interestSent
+                      ? undefined
+                      : { background: PRIMARY_BTN }
+                  }
                 >
-                  <Handshake className="w-[18px] h-[18px]" strokeWidth={2} />
-                  {interestPending
-                    ? (armAction === 'revoke' ? 'Removing…' : 'Sending…')
-                    : interestAccepted
-                      ? 'Matched'
-                      : match.interestSent
-                        ? 'Interest sent'
-                        : 'Send interest'}
-                </InterestArmPill>
+                  <Handshake className={FAB_ICON} strokeWidth={2} />
+                </InterestCircleButton>
               )}
             </div>
           </>

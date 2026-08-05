@@ -28,6 +28,7 @@ import {
   ShieldOff,
   Flag,
   ExternalLink,
+  BadgeCheck,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { NoPhotoPlaceholder } from '../components/NoPhotoPlaceholder';
@@ -1237,6 +1238,7 @@ export function ChatScreen() {
       toast.success('Interest accepted. You can message each other now.', { position: 'top-center' });
       await refreshConversations();
     } catch (err) {
+      if (handleMatchingFieldsRequiredError(err, navigate)) return;
       const apiMessage = getApiErrorMessage(err, 'Unable to accept interest');
       setError(apiMessage);
       toast.error(apiMessage, { position: 'top-center' });
@@ -2354,6 +2356,15 @@ export function ChatScreen() {
                             <p className={`text-[16px] truncate ${hasUnread ? `font-semibold ${textHeading}` : `font-medium ${textHeading}`}`}>
                               {conversation.otherUser?.name || 'Candidate'}
                             </p>
+                            {conversation.otherUser?.verified ? (
+                              <span className="shrink-0 inline-flex" aria-label="Verified">
+                                <BadgeCheck
+                                  className="w-[1.05em] h-[1.05em] text-white fill-[#22C55E]"
+                                  strokeWidth={2}
+                                  aria-hidden="true"
+                                />
+                              </span>
+                            ) : null}
                           </div>
                           <span className={`text-[12px] flex-shrink-0 ${hasUnread ? textBrand : textMuted}`}>
                             {formatTime(conversation.lastMessage?.sentAt)}
@@ -2446,8 +2457,17 @@ export function ChatScreen() {
                     </button>
 
                     <button type="button" onClick={openActiveProfile} className="text-left min-w-0">
-                      <p className={`font-semibold ${textHeading} text-[15px] sm:text-sm truncate hover:text-[#6B1428] dark:hover:text-[#E8D5A3] transition-colors`}>
-                        {activeName}
+                      <p className={`font-semibold ${textHeading} text-[15px] sm:text-sm truncate hover:text-[#6B1428] dark:hover:text-[#E8D5A3] transition-colors inline-flex items-center gap-1.5 max-w-full`}>
+                        <span className="truncate min-w-0">{activeName}</span>
+                        {activeOtherUser?.verified ? (
+                          <span className="shrink-0 inline-flex" aria-label="Verified">
+                            <BadgeCheck
+                              className="w-[1.05em] h-[1.05em] text-white fill-[#22C55E]"
+                              strokeWidth={2}
+                              aria-hidden="true"
+                            />
+                          </span>
+                        ) : null}
                       </p>
                       {(() => {
                         const activityLabel = conversationActivityLabel(activeOtherUser);
@@ -2804,8 +2824,19 @@ export function ChatScreen() {
                   'w-12 h-12 rounded-full object-cover ring-2 ring-[#E8D5A3]/50 dark:ring-[#C4A052]/30',
                 )}
                 <div className="min-w-0">
-                  <p className={`text-base font-semibold ${textHeading} truncate`}>
-                    {contextConversation.otherUser?.name || 'Candidate'}
+                  <p className={`text-base font-semibold ${textHeading} truncate inline-flex items-center gap-1.5 max-w-full`}>
+                    <span className="truncate min-w-0">
+                      {contextConversation.otherUser?.name || 'Candidate'}
+                    </span>
+                    {contextConversation.otherUser?.verified ? (
+                      <span className="shrink-0 inline-flex" aria-label="Verified">
+                        <BadgeCheck
+                          className="w-[1.05em] h-[1.05em] text-white fill-[#22C55E]"
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        />
+                      </span>
+                    ) : null}
                   </p>
                   <p className={`text-xs ${textBody}`}>Choose an action</p>
                 </div>

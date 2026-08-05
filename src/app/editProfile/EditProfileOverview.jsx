@@ -70,7 +70,6 @@ export function EditProfileOverview({
   displayName,
   photos,
   f,
-  hobbies,
   educations,
   employments,
   siblings,
@@ -100,11 +99,9 @@ export function EditProfileOverview({
 
   const aboutMissing = !f.about?.trim() ? 'Write your bio' : '';
   const personalMissing = [
-    !f.community && 'Community',
     !f.maritalStatus && 'Marital status',
-    !(f.birthPlace || f.birthTime) && 'Birth details',
-    !f.height && 'Height',
-  ].filter(Boolean).slice(0, 2).join(', ');
+    !location && 'Location',
+  ].filter(Boolean).join(', ');
   const careerMissing = [
     !workLine && 'Occupation',
     !income && 'Income',
@@ -115,6 +112,7 @@ export function EditProfileOverview({
   const familyMissing = getSectionMissingLabels(4, {
     ...sectionGridCtx, f, siblings, noSiblings, sectionDone,
   });
+  const lifestyleMissing = !f.diet ? 'Diet' : '';
 
   return (
     <div className="lg:hidden -mx-3 sm:-mx-6 -mt-4 bg-background">
@@ -184,14 +182,6 @@ export function EditProfileOverview({
           >
             <div className="space-y-1">
               <FactRow label="Marital status" value={f.maritalStatus} onClick={() => openSection(1, 'community')} />
-              <FactRow label="Community" value={[f.community, f.gotra].filter(Boolean).join(' · ')} onClick={() => openSection(1, 'community')} />
-              <FactRow
-                label="Birth details"
-                value={[f.birthName, f.birthPlace, f.birthTime].filter(Boolean).join(' · ')}
-                onClick={() => openSection(1, 'kundali')}
-              />
-              <FactRow label="Blood group" value={f.bloodGroup} onClick={() => openSection(1, 'community')} />
-              <FactRow label="Height" value={[f.height, f.complexion].filter(Boolean).join(' · ')} onClick={() => openSection(1, 'community')} />
               <FactRow label="Location" value={location} onClick={() => openSection(1, 'community')} />
             </div>
           </SheetSection>
@@ -247,38 +237,13 @@ export function EditProfileOverview({
           <SheetSection
             title="Lifestyle & Interests"
             onEdit={() => openLifestyleInterests?.('lifestyle')}
-            missingLabel={
-              (!f.diet || !f.exercise || !hobbies?.length)
-                ? [!f.diet && 'Diet', !(f.exercise && f.smoking && f.drinking) && 'Lifestyle', !hobbies?.length && 'Hobbies'].filter(Boolean).slice(0, 2).join(', ')
-                : undefined
-            }
-            onAdd={() => openLifestyleInterests?.(hobbies?.length ? 'lifestyle' : 'hobbies')}
+            missingLabel={lifestyleMissing || undefined}
+            onAdd={() => openLifestyleInterests?.('lifestyle')}
           >
-            <div className="space-y-1">
+            {f.diet ? (
               <FactRow label="Diet" value={f.diet} onClick={() => openLifestyleInterests?.('lifestyle')} />
-              <FactRow
-                label="Habits"
-                value={[f.exercise, f.smoking, f.drinking].filter(Boolean).join(' · ')}
-                onClick={() => openLifestyleInterests?.('lifestyle')}
-              />
-            </div>
-            {hobbies?.length > 0 ? (
-              <button
-                type="button"
-                onClick={() => openLifestyleInterests?.('hobbies')}
-                className="mt-3 flex flex-wrap gap-1.5"
-              >
-                {hobbies.slice(0, 6).map((h) => (
-                  <span
-                    key={h}
-                    className="px-2.5 py-1 rounded-full text-[12px] font-medium bg-[#F3F4F6] dark:bg-muted text-foreground"
-                  >
-                    {h}
-                  </span>
-                ))}
-              </button>
             ) : (
-              <p className="text-[14px] text-[#9CA3AF] mt-2">Hobbies and favourites</p>
+              <p className="text-[14px] text-[#9CA3AF]">Diet preference</p>
             )}
           </SheetSection>
           ) : null}

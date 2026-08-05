@@ -3,8 +3,8 @@ import { useNavigate, useLocation } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   ChevronRight, X, Lock, Briefcase, Sparkles, MapPin,
-  BadgeCheck, Heart, Check, Handshake, Users, Ruler, ShieldAlert,
-  Camera, UserRound, ShieldCheck, Send,
+  BadgeCheck, Heart, Check, Handshake, Users, Ruler,
+  Camera, UserRound, ShieldCheck,
   Lightbulb, TrendingUp,
 } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
@@ -41,6 +41,7 @@ import { resendMyInvite } from '../../services/inviteService';
 import toast from 'react-hot-toast';
 import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import { navigateAppTab } from '../common/navigateAppTab';
+import { EnablePushPrompt } from '../components/EnablePushPrompt';
 
 const brandMaroon = '#6B1428';
 const brandMaroonLight = '#8B2540';
@@ -556,43 +557,54 @@ export function HomeScreen() {
   }, [dashboard, t]);
 
   const photosDone = completeness.some((item) => item.key === 'photos' && item.done);
-  const personalDone = completeness.some((item) => item.key === 'personal' && item.done);
   const aboutDone = completeness.some((item) => item.key === 'about' && item.done);
-  const interestsSentCount = Number(dashboard?.stats?.interestsSent ?? 0);
+  const careerDone = completeness.some((item) => item.key === 'career' && item.done);
+  const familyDone = completeness.some((item) => item.key === 'family' && item.done);
+  const contactsVerified = Boolean(user?.emailVerified && user?.phoneVerified);
+
+  // Maps to Edit Profile sections (same completeness keys as the dashboard API).
   const journeySteps = [
     {
-      key: 'created',
-      label: t('home.journey.created', { defaultValue: 'Profile' }),
-      done: true,
+      key: 'about',
+      label: t('home.journey.about', { defaultValue: 'About' }),
+      done: aboutDone,
       icon: UserRound,
+      href: '/profile/me/edit?step=1&tab=basic',
     },
     {
       key: 'photos',
       label: t('home.journey.photos', { defaultValue: 'Photos' }),
       done: photosDone,
       icon: Camera,
+      href: '/profile/me/edit?step=2&tab=photos',
     },
     {
-      key: 'details',
-      label: t('home.journey.details', { defaultValue: 'Details' }),
-      done: personalDone || aboutDone,
-      icon: Sparkles,
+      key: 'career',
+      label: t('home.journey.career', { defaultValue: 'Career' }),
+      done: careerDone,
+      icon: Briefcase,
+      href: '/profile/me/edit?step=3&tab=work',
+    },
+    {
+      key: 'family',
+      label: t('home.journey.family', { defaultValue: 'Family' }),
+      done: familyDone,
+      icon: Users,
+      href: '/profile/me/edit?step=4&tab=overview',
     },
     {
       key: 'verified',
       label: t('home.journey.verified', { defaultValue: 'Verified' }),
-      done: Boolean(user?.phoneVerified || user?.emailVerified || dashboard?.stats?.profileScore >= 80),
+      done: contactsVerified,
       icon: ShieldCheck,
-    },
-    {
-      key: 'interest',
-      label: t('home.journey.interest', { defaultValue: 'Interest' }),
-      done: interestsSentCount > 0 || acceptedRequests.length > 0,
-      icon: Send,
+      href: '/settings',
     },
   ];
   const journeyNextIndex = journeySteps.findIndex((step) => !step.done);
   const showJourney = journeyNextIndex !== -1;
+  const journeyNextHref = journeyNextIndex >= 0
+    ? journeySteps[journeyNextIndex].href
+    : '/profile/me/edit';
 
   const visitorsPageSize = 8;
   const totalVisitorsPages = Math.max(1, Math.ceil(profileVisitors.length / visitorsPageSize));
@@ -834,15 +846,19 @@ export function HomeScreen() {
             </div>
                 <BiodataImportButton
                   profileId={profileId}
-              label={tip.cta}
+                  label={tip.cta}
                   onApplied={refreshDashboard}
-              className={`${ctaClass} !rounded-full !min-h-[34px] h-[34px] gap-1.5 [&_span]:!inline`}
-              fallback={(
-                <button type="button" onClick={() => navigate('/profile/me/edit')} className={ctaClass}>
-                  {tip.cta}
-                </button>
-              )}
-                      />
+                  className={`${ctaClass} !rounded-full !min-h-[34px] h-[34px] gap-1.5 [&_span]:!inline`}
+                  fallback={(
+                    <button
+                      type="button"
+                      onClick={() => toast.error('Sign in again, then try Upload biodata from Home.')}
+                      className={ctaClass}
+                    >
+                      {tip.cta}
+                    </button>
+                  )}
+                />
                     </div>
           </div>
       );
@@ -957,6 +973,8 @@ export function HomeScreen() {
               </div>
             ) : null}
 
+            <EnablePushPrompt />
+
             {showCreatorInviteBanner ? (
               <div className={`rounded-2xl border ${shellBorder} bg-card p-4`}>
                 <p className={`text-sm font-semibold ${textHeading}`}>{t('home.creatorInvite.title', { defaultValue: 'Invite pending' })}</p>
@@ -990,10 +1008,10 @@ export function HomeScreen() {
                 </h2>
                       <button
                         type="button"
-                        onClick={() => navigate('/profile/me/edit')}
+                        onClick={() => navigate(journeyNextHref)}
                   className={`text-xs font-semibold inline-flex items-center gap-0.5 ${textBrand}`}
                       >
-                  {t('home.journey.view', { defaultValue: 'View journey' })}
+                  {t('home.journey.view', { defaultValue: 'Continue' })}
                   <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1003,7 +1021,13 @@ export function HomeScreen() {
                     const Icon = step.icon;
                     const isNext = index === journeyNextIndex;
                         return (
-                      <div key={step.key} className="flex-1 min-w-0 flex flex-col items-center text-center relative">
+                      <button
+                        key={step.key}
+                        type="button"
+                        onClick={() => navigate(step.href)}
+                        className="flex-1 min-w-0 flex flex-col items-center text-center relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-lg"
+                        aria-label={`${step.label}${step.done ? ' completed' : isNext ? ' next' : ''}`}
+                      >
                         {index < journeySteps.length - 1 ? (
                           <span
                             className={`absolute top-[18px] left-[calc(50%+14px)] right-[calc(-50%+14px)] h-px border-t border-dashed ${
@@ -1029,7 +1053,7 @@ export function HomeScreen() {
                         }`}>
                           {step.label}
                         </p>
-                                </div>
+                                </button>
                     );
                   })}
                               </div>
@@ -1112,16 +1136,14 @@ export function HomeScreen() {
                                 <span className="truncate min-w-0">
                                   {todayChoice.name}{todayChoice.age != null ? `, ${todayChoice.age}` : ''}
                                 </span>
-                                <span
-                                  className="shrink-0 inline-flex items-center justify-center"
-                                  aria-label={todayChoice.verified ? 'Verified' : 'Not verified'}
-                                >
-                                  {todayChoice.verified ? (
+                                {todayChoice.verified ? (
+                                  <span
+                                    className="shrink-0 inline-flex items-center justify-center"
+                                    aria-label="Verified"
+                                  >
                                     <BadgeCheck className="w-5 h-5 text-white fill-[#22C55E]" strokeWidth={2} aria-hidden="true" />
-                                  ) : (
-                                    <ShieldAlert className="w-5 h-5 text-white fill-[#EF4444]" strokeWidth={2} aria-hidden="true" />
-                                  )}
-                                </span>
+                                  </span>
+                                ) : null}
                               </p>
 
                               {heightLabel ? (

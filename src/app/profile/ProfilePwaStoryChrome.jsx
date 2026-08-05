@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { motion } from 'motion/react';
-import { BookmarkPlus, Bookmark, ChevronLeft, EllipsisVertical, Eye, Handshake, MessageCircle, Check, Settings, UserPen, AlertTriangle, Ban } from 'lucide-react';
+import { BookmarkPlus, Bookmark, ChevronLeft, EllipsisVertical, Eye, Handshake, MessageCircle, BadgeCheck, Check, Settings, UserPen, AlertTriangle, Ban, X } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { SingleLineFitText } from '../components/SingleLineFitText';
 import { PROFILE_PWA_DOCK_BOTTOM } from './profilePwaChrome';
@@ -23,7 +23,7 @@ function initialsFromName(fullName) {
   return `${parts[0][0] || ''}${parts[parts.length - 1][0] || ''}`.toUpperCase();
 }
 
-function FabCircleButton({ children, onClick, disabled = false, ariaLabel, className = '', style, sizeClass = FAB_ACTION_SIZE }) {
+export function FabCircleButton({ children, onClick, disabled = false, ariaLabel, className = '', style, sizeClass = FAB_ACTION_SIZE }) {
   return (
     <button
       type="button"
@@ -43,7 +43,7 @@ function FabCircleButton({ children, onClick, disabled = false, ariaLabel, class
  * Ring fills over `armDurationMs`; parent commits when the timer ends.
  * Tap again while arming cancels.
  */
-function InterestCircleButton({
+export function InterestCircleButton({
   onClick,
   disabled,
   pulseKey = 0,
@@ -187,28 +187,28 @@ export function ProfilePwaStickyHeader({
           : 'opacity-0 -translate-y-full pointer-events-none'
       }`}
     >
-      <div className={`px-4 pb-3 flex items-center justify-between gap-3 ${largeTitle ? 'pt-3 min-h-[40px]' : 'pb-2.5 min-h-[52px]'}`}>
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+      <div className={`px-3 sm:px-4 flex items-center justify-between gap-2 ${largeTitle ? 'pt-3 pb-3 min-h-[56px]' : 'py-2 min-h-[56px]'}`}>
+        <div className="flex items-center gap-1.5 min-w-0 flex-1">
           {onBack ? (
             <button
               type="button"
               onClick={onBack}
-              className="w-10 h-10 rounded-full flex items-center justify-center text-muted-foreground hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors flex-shrink-0"
+              className="w-12 h-12 rounded-full flex items-center justify-center text-foreground hover:bg-[#FDF8F3] dark:hover:bg-muted transition-colors flex-shrink-0"
               aria-label={goBackLabel}
               tabIndex={visible ? 0 : -1}
             >
-              <ChevronLeft className="w-5 h-5" strokeWidth={2.25} />
+              <ChevronLeft className="w-6 h-6" strokeWidth={2.25} />
             </button>
           ) : null}
 
           {showAvatar ? (
             avatarUrl ? (
-              <span className="w-10 h-10 rounded-full flex-shrink-0 overflow-hidden ring-2 ring-[#E8D5A3]/60 dark:ring-[#C4A052]/35">
+              <span className="w-9 h-9 rounded-full flex-shrink-0 overflow-hidden ring-2 ring-[#E8D5A3]/60 dark:ring-[#C4A052]/35">
                 <ImageWithFallback src={avatarUrl} alt="" className="w-full h-full object-cover" />
               </span>
             ) : (
               <span
-                className="w-10 h-10 rounded-full flex-shrink-0 inline-flex items-center justify-center text-sm font-semibold text-white"
+                className="w-9 h-9 rounded-full flex-shrink-0 inline-flex items-center justify-center text-sm font-semibold text-white"
                 style={{ background: PRIMARY_BTN_GRADIENT }}
                 aria-hidden="true"
               >
@@ -220,17 +220,23 @@ export function ProfilePwaStickyHeader({
           <div className="text-left min-w-0 flex-1">
             <div className="flex items-center gap-1.5 min-w-0">
               <h1
-                className={`min-w-0 truncate text-[#4A0D1C] dark:text-foreground ${
+                className={`min-w-0 truncate text-[#4A0D1C] dark:text-foreground leading-none ${
                   largeTitle
-                    ? 'font-semibold text-[2.15rem] leading-none tracking-tight'
-                    : 'font-semibold text-[15px] leading-tight'
+                    ? 'font-semibold text-[2.15rem] tracking-tight'
+                    : 'font-semibold text-[15px]'
                 }`}
                 title={fullName}
               >
                 {fullName}
               </h1>
               {verified ? (
-                <Check className="w-3.5 h-3.5 text-[#6B1428] dark:text-[#E8D5A3] flex-shrink-0" strokeWidth={2.5} aria-label="Verified" />
+                <span className="shrink-0 inline-flex items-center self-center" aria-label="Verified">
+                  <BadgeCheck
+                    className="w-[1.15em] h-[1.15em] text-white fill-[#22C55E]"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                </span>
               ) : null}
             </div>
             {subtitle ? (
@@ -241,7 +247,7 @@ export function ProfilePwaStickyHeader({
           </div>
         </div>
 
-        <div className="relative flex items-center flex-shrink-0">
+        <div className="relative flex items-center gap-1.5 flex-shrink-0">
           {isOwnProfile ? (
             <>
               {onEdit ? (
@@ -250,9 +256,9 @@ export function ProfilePwaStickyHeader({
                   onClick={onEdit}
                   tabIndex={visible ? 0 : -1}
                   aria-label={editLabel}
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors"
+                  className="w-12 h-12 rounded-full flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors"
                 >
-                  <UserPen className="w-7 h-7" strokeWidth={1.7} />
+                  <UserPen className="w-6 h-6" strokeWidth={2} aria-hidden="true" />
                 </button>
               ) : null}
               {onPreview ? (
@@ -261,9 +267,9 @@ export function ProfilePwaStickyHeader({
                   onClick={onPreview}
                   tabIndex={visible ? 0 : -1}
                   aria-label={previewLabel}
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors"
+                  className="w-12 h-12 rounded-full flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors"
                 >
-                  <Eye className="w-7 h-7" strokeWidth={1.7} />
+                  <Eye className="w-6 h-6" strokeWidth={2} aria-hidden="true" />
                 </button>
               ) : null}
               {onSettings ? (
@@ -272,9 +278,9 @@ export function ProfilePwaStickyHeader({
                   onClick={onSettings}
                   tabIndex={visible ? 0 : -1}
                   aria-label={settingsLabel}
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors"
+                  className="w-12 h-12 rounded-full flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors"
                 >
-                  <Settings className="w-7 h-7" strokeWidth={1.7} />
+                  <Settings className="w-6 h-6" strokeWidth={2} aria-hidden="true" />
                 </button>
               ) : null}
             </>
@@ -288,16 +294,16 @@ export function ProfilePwaStickyHeader({
                   tabIndex={visible ? 0 : -1}
                   aria-label={shortlisted ? 'Shortlisted' : 'Shortlist'}
                   aria-pressed={shortlisted}
-                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors disabled:opacity-50 ${
+                  className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors disabled:opacity-50 ${
                     shortlisted
                       ? 'text-[#F59E0B]'
                       : 'text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10'
                   }`}
                 >
                   {shortlisted ? (
-                    <Bookmark className="w-5 h-5 fill-current" aria-hidden="true" />
+                    <Bookmark className="w-6 h-6 fill-current" aria-hidden="true" />
                   ) : (
-                    <BookmarkPlus className="w-5 h-5" aria-hidden="true" />
+                    <BookmarkPlus className="w-6 h-6" aria-hidden="true" />
                   )}
                 </button>
               ) : null}
@@ -308,9 +314,9 @@ export function ProfilePwaStickyHeader({
                   disabled={moreDisabled}
                   tabIndex={visible ? 0 : -1}
                   aria-label={moreLabel}
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors disabled:opacity-50"
+                  className="w-12 h-12 rounded-full flex items-center justify-center text-foreground hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors disabled:opacity-50"
                 >
-                  <EllipsisVertical className="w-7 h-7" strokeWidth={1.7} />
+                  <EllipsisVertical className="w-6 h-6" strokeWidth={2} />
                 </button>
               ) : null}
             </>
@@ -322,13 +328,14 @@ export function ProfilePwaStickyHeader({
 }
 
 /**
- * PWA floating action bar — Unhide (only when hidden) · Interest (ring-armed) · Chat.
- * Hide lives in the ⋯ More sheet; FAB keeps Unhide for quick recovery.
+ * PWA floating action bar — Hide (left) · Interest + Chat (right).
+ * Matches Discover glance layout; Unhide replaces Hide when profile is skipped.
  */
 export function ProfilePwaFabBar({
   interestArm,
   clearInterestArm,
   interactionLoading,
+  onHideProfile = null,
   onUnhideProfile,
   hideProfileDisabled = false,
   showMessage = true,
@@ -522,8 +529,8 @@ export function ProfilePwaFabBar({
         ) : null}
 
         <div
-          className={`flex items-center gap-3 ${profileHidden ? 'justify-between' : 'justify-end'}`}
-          style={{ minHeight: FAB_RING_PX }}
+          className="flex items-end justify-between gap-3"
+          style={{ minHeight: showMessage ? FAB_RING_PX + 64 + 12 : FAB_RING_PX }}
         >
           {profileHidden ? (
             <FabCircleButton
@@ -534,51 +541,18 @@ export function ProfilePwaFabBar({
             >
               <Eye className={FAB_ACTION_ICON} />
             </FabCircleButton>
-          ) : null}
-
-          <div className="flex items-center gap-3">
-            {pendingIncoming && onDenyInterest ? (
-              <InterestCircleButton
-                onClick={handleDenyClick}
-                disabled={interactionLoading || blocked || profileHidden}
-                ariaLabel={denyAriaLabel}
-                arming={isDenying}
-                armKey={interestArm?.armKey || 0}
-                armDurationMs={armDurationMs}
-                className="bg-[#FDF8F3]/95 dark:bg-[#121212]/95 text-[#B91C1C] border border-[#FECACA] dark:border-[#7f1d1d]/60 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
-              >
-                <Ban className={FAB_ACTION_ICON} />
-              </InterestCircleButton>
-            ) : null}
-
-            <InterestCircleButton
-              onClick={handleInterestClick}
-              disabled={interactionLoading || blocked || profileHidden}
-              pulseKey={interestPulseKey}
-              ariaLabel={interestLabel}
-              arming={interestArming}
-              armKey={interestArm?.armKey || 0}
-              armDurationMs={armDurationMs}
-              className={
-                pendingIncoming
-                  ? 'bg-[#22C55E] text-white'
-                  : !interestArming && interestSent
-                    ? 'bg-[#22C55E] text-white'
-                    : 'text-white'
-              }
-              style={
-                pendingIncoming || (!interestArming && interestSent)
-                  ? undefined
-                  : { background: PRIMARY_BTN_GRADIENT }
-              }
+          ) : (
+            <FabCircleButton
+              onClick={onHideProfile}
+              disabled={hideProfileDisabled || arming || !onHideProfile}
+              ariaLabel="Hide profile"
+              className="text-[#374151] dark:text-muted-foreground"
             >
-              {pendingIncoming ? (
-                <Check className={FAB_ACTION_ICON} />
-              ) : (
-                <Handshake className={FAB_ACTION_ICON} />
-              )}
-            </InterestCircleButton>
+              <X className={FAB_ACTION_ICON} strokeWidth={2.25} />
+            </FabCircleButton>
+          )}
 
+          <div className="flex flex-col items-end gap-3">
             {showMessage ? (
               <FabCircleButton
                 onClick={onMessage}
@@ -589,6 +563,50 @@ export function ProfilePwaFabBar({
                 <MessageCircle className={FAB_ACTION_ICON} />
               </FabCircleButton>
             ) : null}
+
+            <div className="flex items-center gap-3">
+              {pendingIncoming && onDenyInterest ? (
+                <InterestCircleButton
+                  onClick={handleDenyClick}
+                  disabled={interactionLoading || blocked || profileHidden}
+                  ariaLabel={denyAriaLabel}
+                  arming={isDenying}
+                  armKey={interestArm?.armKey || 0}
+                  armDurationMs={armDurationMs}
+                  className="bg-[#FDF8F3]/95 dark:bg-[#121212]/95 text-[#B91C1C] border border-[#FECACA] dark:border-[#7f1d1d]/60 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+                >
+                  <Ban className={FAB_ACTION_ICON} />
+                </InterestCircleButton>
+              ) : null}
+
+              <InterestCircleButton
+                onClick={handleInterestClick}
+                disabled={interactionLoading || blocked || profileHidden}
+                pulseKey={interestPulseKey}
+                ariaLabel={interestLabel}
+                arming={interestArming}
+                armKey={interestArm?.armKey || 0}
+                armDurationMs={armDurationMs}
+                className={
+                  pendingIncoming
+                    ? 'bg-[#22C55E] text-white'
+                    : !interestArming && interestSent
+                      ? 'bg-[#22C55E] text-white'
+                      : 'text-white'
+                }
+                style={
+                  pendingIncoming || (!interestArming && interestSent)
+                    ? undefined
+                    : { background: PRIMARY_BTN_GRADIENT }
+                }
+              >
+                {pendingIncoming ? (
+                  <Check className={FAB_ACTION_ICON} />
+                ) : (
+                  <Handshake className={FAB_ACTION_ICON} />
+                )}
+              </InterestCircleButton>
+            </div>
           </div>
         </div>
       </div>

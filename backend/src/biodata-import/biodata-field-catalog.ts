@@ -102,7 +102,6 @@ export const BIODATA_FIELD_CATALOG: BiodataFieldDescriptor[] = [
   field('birthTime', 'Birth time', 1, 'Birth details', 'string', 'time'),
 
   field('about', 'About yourself', 1, 'Introduction', 'string', 'textarea'),
-  field('complexion', 'Complexion', 1, 'Physical attributes', 'string', 'button-group', 'complexion'),
   field('height', 'Height', 1, 'Physical attributes', 'string', 'select', 'height'),
   field('bloodGroup', 'Blood group', 1, 'Physical attributes', 'string', 'button-group', 'bloodGroup'),
   field('disability', 'Disability / special needs', 1, 'Physical attributes', 'string', 'button-group', 'disability', 'disabilityOther'),

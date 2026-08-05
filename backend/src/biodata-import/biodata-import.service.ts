@@ -40,6 +40,8 @@ const MAX_IMAGE_PIXELS = 40_000_000;
 const UPLOAD_TTL_MS = 15 * 60 * 1000;
 const REVIEW_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_RETRIES = 3;
+const MAX_IMPORT_UPLOADS_PER_PROFILE = 3;
+const MAX_IMPORT_APPLIES_PER_PROFILE = 1;
 const COLLECTION_ROOTS = new Set([
   'educations',
   'employments',
@@ -79,7 +81,7 @@ export class BiodataImportService {
     this.bucket = process.env.S3_KYC_BUCKET_NAME?.trim() ?? '';
   }
 
-  getAvailability() {
+  async getAvailability(actor?: AuthenticatedUser, profileId?: string) {
     const enabled = isTruthyEnv(process.env.BIODATA_IMPORT_ENABLED);
     const hasBucket = Boolean(this.bucket);
     const geminiConfigured = this.gemini.isConfigured();
@@ -99,18 +101,30 @@ export class BiodataImportService {
       );
     }
 
-    return {
+    const response: Record<string, unknown> = {
       available,
       reasons,
       acceptedTypes: Object.keys(EXTENSIONS),
       maxBytes: MAX_BYTES,
       maxPdfPages: MAX_PDF_PAGES,
     };
+    if (actor && profileId) {
+      const profile = await this.assertCanManageProfile(actor, profileId);
+      const policy = await this.getProfileImportPolicy(profile.id);
+      response.policy = policy;
+      response.available = available && policy.canImport;
+      response.reasons = [...reasons, ...policy.reasons];
+    }
+    return response;
   }
 
   async presign(actor: AuthenticatedUser, dto: PresignBiodataImportDto) {
     this.assertConfigured();
     const profile = await this.assertCanManageProfile(actor, dto.profileId);
+    const policy = await this.getProfileImportPolicy(profile.id);
+    if (!policy.canImport) {
+      throw new BadRequestException(policy.message || 'Biodata import limit reached for this profile.');
+    }
     const extension = EXTENSIONS[dto.contentType];
     if (!extension || dto.fileSizeBytes < 1 || dto.fileSizeBytes > MAX_BYTES) {
       throw new BadRequestException('Upload a PDF, JPG, or PNG file under 10 MB.');
@@ -370,10 +384,9 @@ export class BiodataImportService {
         ? { code: record.errorCode, message: record.errorMessage }
         : null,
       proposals,
+      // UI product rule: biodata import review is family-only for users.
       reviewSections: [
-        { id: 1, key: 'personal', label: 'Personal' },
-        { id: 2, key: 'careerEducation', label: 'Career & Education' },
-        { id: 3, key: 'family', label: 'Family' },
+        { id: 4, key: 'family', label: 'Family' },
       ].map((section) => ({
         ...section,
         groups: Object.entries(
@@ -490,7 +503,7 @@ export class BiodataImportService {
     const draft = this.asDraft(record.proposedData);
     if (!draft) throw new BadRequestException('The extraction draft has expired.');
 
-    const selected = new Set(dto.selectedPaths);
+    const selected = new Set(dto.selectedPaths.filter((path) => !/^addresses\[\d+]\.label$/.test(path)));
     const extractedByPath = new Map(draft.proposals.map((proposal) => [proposal.path, proposal]));
     const proposals = [...selected].map((path) => {
       const descriptor = resolveBiodataField(path);
@@ -522,6 +535,10 @@ export class BiodataImportService {
     for (const proposal of proposals) {
       const descriptor = resolveBiodataField(proposal.path);
       if (!descriptor) throw new BadRequestException(`Unsupported field: ${proposal.path}`);
+      if (/^addresses\[\d+]\.label$/.test(proposal.path)) {
+        // Address label is intentionally not imported anymore.
+        continue;
+      }
       let parsed: unknown;
       try {
         parsed = this.parseValue(proposal.value, descriptor);
@@ -660,7 +677,8 @@ export class BiodataImportService {
   }
 
   async processNext(): Promise<boolean> {
-    if (!this.getAvailability().available) return false;
+    const availability = await this.getAvailability();
+    if (!availability.available) return false;
     const now = new Date();
     const candidate = await this.prisma.biodataImport.findFirst({
       where: {
@@ -880,9 +898,39 @@ export class BiodataImportService {
   }
 
   private assertConfigured() {
-    if (!this.getAvailability().available) {
+    const enabled = isTruthyEnv(process.env.BIODATA_IMPORT_ENABLED);
+    const hasBucket = Boolean(this.bucket);
+    const geminiConfigured = this.gemini.isConfigured();
+    if (!(enabled && hasBucket && geminiConfigured)) {
       throw new ServiceUnavailableException('Biodata import is not configured');
     }
+  }
+
+  private async getProfileImportPolicy(profileId: string) {
+    const [totalUploads, appliedCount] = await Promise.all([
+      this.prisma.biodataImport.count({ where: { profileId } }),
+      this.prisma.biodataImport.count({ where: { profileId, status: 'APPLIED' } }),
+    ]);
+    const remainingUploads = Math.max(0, MAX_IMPORT_UPLOADS_PER_PROFILE - totalUploads);
+    const canUploadMore = totalUploads < MAX_IMPORT_UPLOADS_PER_PROFILE;
+    const canApplyMore = appliedCount < MAX_IMPORT_APPLIES_PER_PROFILE;
+    const reasons: string[] = [];
+    if (!canUploadMore) reasons.push('UPLOAD_LIMIT_REACHED');
+    if (!canApplyMore) reasons.push('APPLY_LIMIT_REACHED');
+    return {
+      canImport: canUploadMore && canApplyMore,
+      totalUploads,
+      remainingUploads,
+      appliedCount,
+      maxUploads: MAX_IMPORT_UPLOADS_PER_PROFILE,
+      maxApplies: MAX_IMPORT_APPLIES_PER_PROFILE,
+      reasons,
+      message: !canUploadMore
+        ? `You can upload biodata up to ${MAX_IMPORT_UPLOADS_PER_PROFILE} times for this profile.`
+        : (!canApplyMore
+          ? 'Biodata import has already been applied for this profile and cannot be used again.'
+          : ''),
+    };
   }
 
   private async download(storageKey: string): Promise<Buffer> {

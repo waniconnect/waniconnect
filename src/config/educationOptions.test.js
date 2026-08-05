@@ -2,6 +2,7 @@ import {
   EDUCATION_LEVEL_OPTIONS,
   SCHOOL_STREAM_OPTIONS,
   degreesForLevel,
+  degreeDisplayLabel,
   isSchoolLevel,
   mostSelectedDegreesForLevel,
   normalizeEducationLevel,
@@ -31,8 +32,16 @@ describe('educationOptions', () => {
   test('degreesForLevel returns catalog for graduate and empty for school', () => {
     const grads = degreesForLevel("Graduate/Bachelor's");
     expect(grads.some((d) => d.value === 'B.E./B.Tech')).toBe(true);
+    const be = grads.find((d) => d.value === 'B.E./B.Tech');
+    expect(be?.label).toBe('B.E./B.Tech - Bachelor of Engineering/Bachelor of Technology');
     expect(grads.some((d) => d.value === 'Other')).toBe(true);
     expect(degreesForLevel('Class XII')).toEqual([]);
+  });
+
+  test('degreeDisplayLabel resolves stored short values', () => {
+    expect(degreeDisplayLabel('B.Com')).toBe('B.Com - Bachelor of Commerce');
+    expect(degreeDisplayLabel('Other', 'Custom Degree')).toBe('Custom Degree');
+    expect(degreeDisplayLabel('MBA/PGDM')).toContain('Master of Business Administration');
   });
 
   test('mostSelectedDegreesForLevel returns subset', () => {

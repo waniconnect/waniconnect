@@ -1,0 +1,140 @@
+import { NotificationType } from '../src/prisma/client';
+import { PushNotificationsService } from '../src/notifications/push-notifications.service';
+
+jest.mock('web-push', () => ({
+	setVapidDetails: jest.fn(),
+	sendNotification: jest.fn().mockResolvedValue(undefined),
+}));
+
+const webpush = require('web-push');
+
+describe('PushNotificationsService', () => {
+	const originalEnv = { ...process.env };
+
+	afterEach(() => {
+		process.env = { ...originalEnv };
+		jest.clearAllMocks();
+	});
+
+	function buildPrisma(overrides: Record<string, unknown> = {}) {
+		return {
+			pushSubscription: {
+				findMany: jest.fn().mockResolvedValue([
+					{
+						endpoint: 'https://push.example/sub',
+						p256dh: 'p256',
+						auth: 'auth',
+					},
+				]),
+				upsert: jest.fn(),
+				deleteMany: jest.fn(),
+			},
+			userSettings: {
+				findUnique: jest.fn().mockResolvedValue({
+					notifMatches: true,
+					notifMessages: true,
+					notifProfileViews: true,
+					notifInterests: true,
+					notifVerification: true,
+					notifSounds: true,
+					...((overrides.settings as object) || {}),
+				}),
+			},
+			...overrides,
+		};
+	}
+
+	it('isConfigured is false when VAPID keys are missing', () => {
+		delete process.env.PUSH_VAPID_PUBLIC_KEY;
+		delete process.env.PUSH_VAPID_PRIVATE_KEY;
+		delete process.env.VAPID_PUBLIC_KEY;
+		delete process.env.VAPID_PRIVATE_KEY;
+
+		const service = new PushNotificationsService(buildPrisma() as any);
+		expect(service.isConfigured()).toBe(false);
+		expect(service.getPublicKey()).toBeNull();
+	});
+
+	it('accepts VAPID_* aliases', () => {
+		delete process.env.PUSH_VAPID_PUBLIC_KEY;
+		delete process.env.PUSH_VAPID_PRIVATE_KEY;
+		process.env.VAPID_PUBLIC_KEY = 'pub-alias';
+		process.env.VAPID_PRIVATE_KEY = 'priv-alias';
+
+		const service = new PushNotificationsService(buildPrisma() as any);
+		expect(service.isConfigured()).toBe(true);
+		expect(service.getPublicKey()).toBe('pub-alias');
+		expect(webpush.setVapidDetails).toHaveBeenCalled();
+	});
+
+	it('skips send when preferenceKey is disabled', async () => {
+		process.env.PUSH_VAPID_PUBLIC_KEY = 'pub';
+		process.env.PUSH_VAPID_PRIVATE_KEY = 'priv';
+
+		const prisma = buildPrisma({
+			settings: { notifInterests: false },
+		});
+		// rebuild settings mock properly
+		(prisma.userSettings.findUnique as jest.Mock).mockResolvedValue({
+			notifMatches: true,
+			notifMessages: true,
+			notifProfileViews: true,
+			notifInterests: false,
+			notifVerification: true,
+			notifSounds: true,
+		});
+
+		const service = new PushNotificationsService(prisma as any);
+		await service.sendToUser({
+			userId: 'u1',
+			title: 'Interest',
+			body: 'Hello',
+			type: NotificationType.INTEREST_RECEIVED,
+			preferenceKey: 'notifInterests',
+		});
+
+		expect(webpush.sendNotification).not.toHaveBeenCalled();
+	});
+
+	it('sends when configured and preference allows', async () => {
+		process.env.PUSH_VAPID_PUBLIC_KEY = 'pub';
+		process.env.PUSH_VAPID_PRIVATE_KEY = 'priv';
+
+		const prisma = buildPrisma();
+		const service = new PushNotificationsService(prisma as any);
+		await service.sendToUser({
+			userId: 'u1',
+			title: 'Match',
+			body: 'It is a match',
+			type: NotificationType.MUTUAL_MATCH,
+			preferenceKey: 'notifMatches',
+			url: '/matches',
+		});
+
+		expect(webpush.sendNotification).toHaveBeenCalledWith(
+			expect.objectContaining({
+				endpoint: 'https://push.example/sub',
+			}),
+			expect.stringContaining('It is a match'),
+		);
+	});
+
+	it('does not send when VAPID is disabled even with subscriptions', async () => {
+		delete process.env.PUSH_VAPID_PUBLIC_KEY;
+		delete process.env.PUSH_VAPID_PRIVATE_KEY;
+		delete process.env.VAPID_PUBLIC_KEY;
+		delete process.env.VAPID_PRIVATE_KEY;
+
+		const prisma = buildPrisma();
+		const service = new PushNotificationsService(prisma as any);
+		await service.sendToUser({
+			userId: 'u1',
+			title: 'Hello',
+			body: 'World',
+			type: NotificationType.CHAT_MESSAGE,
+			preferenceKey: 'notifMessages',
+		});
+
+		expect(webpush.sendNotification).not.toHaveBeenCalled();
+	});
+});

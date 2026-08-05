@@ -40,6 +40,10 @@ export class UpdateSettingsPreferencesDto {
 
   @IsOptional()
   @IsBoolean()
+  showWhoViewedProfile?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
   notifMatches?: boolean;
 
   @IsOptional()
@@ -53,6 +57,10 @@ export class UpdateSettingsPreferencesDto {
   @IsOptional()
   @IsBoolean()
   notifInterests?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  notifVerification?: boolean;
 
   @IsOptional()
   @IsBoolean()

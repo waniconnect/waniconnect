@@ -36,10 +36,12 @@ export type UserSettingsMinAggregateOutputType = {
   readReceipts: boolean | null
   showDistance: boolean | null
   allowDirectFirstMessage: boolean | null
+  showWhoViewedProfile: boolean | null
   notifMatches: boolean | null
   notifMessages: boolean | null
   notifProfileViews: boolean | null
   notifInterests: boolean | null
+  notifVerification: boolean | null
   notifEmailDigest: boolean | null
   notifSounds: boolean | null
   accountPaused: boolean | null
@@ -60,10 +62,12 @@ export type UserSettingsMaxAggregateOutputType = {
   readReceipts: boolean | null
   showDistance: boolean | null
   allowDirectFirstMessage: boolean | null
+  showWhoViewedProfile: boolean | null
   notifMatches: boolean | null
   notifMessages: boolean | null
   notifProfileViews: boolean | null
   notifInterests: boolean | null
+  notifVerification: boolean | null
   notifEmailDigest: boolean | null
   notifSounds: boolean | null
   accountPaused: boolean | null
@@ -84,10 +88,12 @@ export type UserSettingsCountAggregateOutputType = {
   readReceipts: number
   showDistance: number
   allowDirectFirstMessage: number
+  showWhoViewedProfile: number
   notifMatches: number
   notifMessages: number
   notifProfileViews: number
   notifInterests: number
+  notifVerification: number
   notifEmailDigest: number
   notifSounds: number
   accountPaused: number
@@ -110,10 +116,12 @@ export type UserSettingsMinAggregateInputType = {
   readReceipts?: true
   showDistance?: true
   allowDirectFirstMessage?: true
+  showWhoViewedProfile?: true
   notifMatches?: true
   notifMessages?: true
   notifProfileViews?: true
   notifInterests?: true
+  notifVerification?: true
   notifEmailDigest?: true
   notifSounds?: true
   accountPaused?: true
@@ -134,10 +142,12 @@ export type UserSettingsMaxAggregateInputType = {
   readReceipts?: true
   showDistance?: true
   allowDirectFirstMessage?: true
+  showWhoViewedProfile?: true
   notifMatches?: true
   notifMessages?: true
   notifProfileViews?: true
   notifInterests?: true
+  notifVerification?: true
   notifEmailDigest?: true
   notifSounds?: true
   accountPaused?: true
@@ -158,10 +168,12 @@ export type UserSettingsCountAggregateInputType = {
   readReceipts?: true
   showDistance?: true
   allowDirectFirstMessage?: true
+  showWhoViewedProfile?: true
   notifMatches?: true
   notifMessages?: true
   notifProfileViews?: true
   notifInterests?: true
+  notifVerification?: true
   notifEmailDigest?: true
   notifSounds?: true
   accountPaused?: true
@@ -255,10 +267,12 @@ export type UserSettingsGroupByOutputType = {
   readReceipts: boolean
   showDistance: boolean
   allowDirectFirstMessage: boolean
+  showWhoViewedProfile: boolean
   notifMatches: boolean
   notifMessages: boolean
   notifProfileViews: boolean
   notifInterests: boolean
+  notifVerification: boolean
   notifEmailDigest: boolean
   notifSounds: boolean
   accountPaused: boolean
@@ -300,10 +314,12 @@ export type UserSettingsWhereInput = {
   readReceipts?: Prisma.BoolFilter<"UserSettings"> | boolean
   showDistance?: Prisma.BoolFilter<"UserSettings"> | boolean
   allowDirectFirstMessage?: Prisma.BoolFilter<"UserSettings"> | boolean
+  showWhoViewedProfile?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifMatches?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifMessages?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifProfileViews?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifInterests?: Prisma.BoolFilter<"UserSettings"> | boolean
+  notifVerification?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifEmailDigest?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifSounds?: Prisma.BoolFilter<"UserSettings"> | boolean
   accountPaused?: Prisma.BoolFilter<"UserSettings"> | boolean
@@ -325,10 +341,12 @@ export type UserSettingsOrderByWithRelationInput = {
   readReceipts?: Prisma.SortOrder
   showDistance?: Prisma.SortOrder
   allowDirectFirstMessage?: Prisma.SortOrder
+  showWhoViewedProfile?: Prisma.SortOrder
   notifMatches?: Prisma.SortOrder
   notifMessages?: Prisma.SortOrder
   notifProfileViews?: Prisma.SortOrder
   notifInterests?: Prisma.SortOrder
+  notifVerification?: Prisma.SortOrder
   notifEmailDigest?: Prisma.SortOrder
   notifSounds?: Prisma.SortOrder
   accountPaused?: Prisma.SortOrder
@@ -353,10 +371,12 @@ export type UserSettingsWhereUniqueInput = Prisma.AtLeast<{
   readReceipts?: Prisma.BoolFilter<"UserSettings"> | boolean
   showDistance?: Prisma.BoolFilter<"UserSettings"> | boolean
   allowDirectFirstMessage?: Prisma.BoolFilter<"UserSettings"> | boolean
+  showWhoViewedProfile?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifMatches?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifMessages?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifProfileViews?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifInterests?: Prisma.BoolFilter<"UserSettings"> | boolean
+  notifVerification?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifEmailDigest?: Prisma.BoolFilter<"UserSettings"> | boolean
   notifSounds?: Prisma.BoolFilter<"UserSettings"> | boolean
   accountPaused?: Prisma.BoolFilter<"UserSettings"> | boolean
@@ -378,10 +398,12 @@ export type UserSettingsOrderByWithAggregationInput = {
   readReceipts?: Prisma.SortOrder
   showDistance?: Prisma.SortOrder
   allowDirectFirstMessage?: Prisma.SortOrder
+  showWhoViewedProfile?: Prisma.SortOrder
   notifMatches?: Prisma.SortOrder
   notifMessages?: Prisma.SortOrder
   notifProfileViews?: Prisma.SortOrder
   notifInterests?: Prisma.SortOrder
+  notifVerification?: Prisma.SortOrder
   notifEmailDigest?: Prisma.SortOrder
   notifSounds?: Prisma.SortOrder
   accountPaused?: Prisma.SortOrder
@@ -408,10 +430,12 @@ export type UserSettingsScalarWhereWithAggregatesInput = {
   readReceipts?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   showDistance?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   allowDirectFirstMessage?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
+  showWhoViewedProfile?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   notifMatches?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   notifMessages?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   notifProfileViews?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   notifInterests?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
+  notifVerification?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   notifEmailDigest?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   notifSounds?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
   accountPaused?: Prisma.BoolWithAggregatesFilter<"UserSettings"> | boolean
@@ -431,10 +455,12 @@ export type UserSettingsCreateInput = {
   readReceipts?: boolean
   showDistance?: boolean
   allowDirectFirstMessage?: boolean
+  showWhoViewedProfile?: boolean
   notifMatches?: boolean
   notifMessages?: boolean
   notifProfileViews?: boolean
   notifInterests?: boolean
+  notifVerification?: boolean
   notifEmailDigest?: boolean
   notifSounds?: boolean
   accountPaused?: boolean
@@ -456,10 +482,12 @@ export type UserSettingsUncheckedCreateInput = {
   readReceipts?: boolean
   showDistance?: boolean
   allowDirectFirstMessage?: boolean
+  showWhoViewedProfile?: boolean
   notifMatches?: boolean
   notifMessages?: boolean
   notifProfileViews?: boolean
   notifInterests?: boolean
+  notifVerification?: boolean
   notifEmailDigest?: boolean
   notifSounds?: boolean
   accountPaused?: boolean
@@ -479,10 +507,12 @@ export type UserSettingsUpdateInput = {
   readReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showDistance?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowDirectFirstMessage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showWhoViewedProfile?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMatches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifProfileViews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifInterests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifEmailDigest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifSounds?: Prisma.BoolFieldUpdateOperationsInput | boolean
   accountPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -504,10 +534,12 @@ export type UserSettingsUncheckedUpdateInput = {
   readReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showDistance?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowDirectFirstMessage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showWhoViewedProfile?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMatches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifProfileViews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifInterests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifEmailDigest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifSounds?: Prisma.BoolFieldUpdateOperationsInput | boolean
   accountPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -528,10 +560,12 @@ export type UserSettingsCreateManyInput = {
   readReceipts?: boolean
   showDistance?: boolean
   allowDirectFirstMessage?: boolean
+  showWhoViewedProfile?: boolean
   notifMatches?: boolean
   notifMessages?: boolean
   notifProfileViews?: boolean
   notifInterests?: boolean
+  notifVerification?: boolean
   notifEmailDigest?: boolean
   notifSounds?: boolean
   accountPaused?: boolean
@@ -551,10 +585,12 @@ export type UserSettingsUpdateManyMutationInput = {
   readReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showDistance?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowDirectFirstMessage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showWhoViewedProfile?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMatches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifProfileViews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifInterests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifEmailDigest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifSounds?: Prisma.BoolFieldUpdateOperationsInput | boolean
   accountPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -575,10 +611,12 @@ export type UserSettingsUncheckedUpdateManyInput = {
   readReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showDistance?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowDirectFirstMessage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showWhoViewedProfile?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMatches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifProfileViews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifInterests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifEmailDigest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifSounds?: Prisma.BoolFieldUpdateOperationsInput | boolean
   accountPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -604,10 +642,12 @@ export type UserSettingsCountOrderByAggregateInput = {
   readReceipts?: Prisma.SortOrder
   showDistance?: Prisma.SortOrder
   allowDirectFirstMessage?: Prisma.SortOrder
+  showWhoViewedProfile?: Prisma.SortOrder
   notifMatches?: Prisma.SortOrder
   notifMessages?: Prisma.SortOrder
   notifProfileViews?: Prisma.SortOrder
   notifInterests?: Prisma.SortOrder
+  notifVerification?: Prisma.SortOrder
   notifEmailDigest?: Prisma.SortOrder
   notifSounds?: Prisma.SortOrder
   accountPaused?: Prisma.SortOrder
@@ -628,10 +668,12 @@ export type UserSettingsMaxOrderByAggregateInput = {
   readReceipts?: Prisma.SortOrder
   showDistance?: Prisma.SortOrder
   allowDirectFirstMessage?: Prisma.SortOrder
+  showWhoViewedProfile?: Prisma.SortOrder
   notifMatches?: Prisma.SortOrder
   notifMessages?: Prisma.SortOrder
   notifProfileViews?: Prisma.SortOrder
   notifInterests?: Prisma.SortOrder
+  notifVerification?: Prisma.SortOrder
   notifEmailDigest?: Prisma.SortOrder
   notifSounds?: Prisma.SortOrder
   accountPaused?: Prisma.SortOrder
@@ -652,10 +694,12 @@ export type UserSettingsMinOrderByAggregateInput = {
   readReceipts?: Prisma.SortOrder
   showDistance?: Prisma.SortOrder
   allowDirectFirstMessage?: Prisma.SortOrder
+  showWhoViewedProfile?: Prisma.SortOrder
   notifMatches?: Prisma.SortOrder
   notifMessages?: Prisma.SortOrder
   notifProfileViews?: Prisma.SortOrder
   notifInterests?: Prisma.SortOrder
+  notifVerification?: Prisma.SortOrder
   notifEmailDigest?: Prisma.SortOrder
   notifSounds?: Prisma.SortOrder
   accountPaused?: Prisma.SortOrder
@@ -711,10 +755,12 @@ export type UserSettingsCreateWithoutUserInput = {
   readReceipts?: boolean
   showDistance?: boolean
   allowDirectFirstMessage?: boolean
+  showWhoViewedProfile?: boolean
   notifMatches?: boolean
   notifMessages?: boolean
   notifProfileViews?: boolean
   notifInterests?: boolean
+  notifVerification?: boolean
   notifEmailDigest?: boolean
   notifSounds?: boolean
   accountPaused?: boolean
@@ -734,10 +780,12 @@ export type UserSettingsUncheckedCreateWithoutUserInput = {
   readReceipts?: boolean
   showDistance?: boolean
   allowDirectFirstMessage?: boolean
+  showWhoViewedProfile?: boolean
   notifMatches?: boolean
   notifMessages?: boolean
   notifProfileViews?: boolean
   notifInterests?: boolean
+  notifVerification?: boolean
   notifEmailDigest?: boolean
   notifSounds?: boolean
   accountPaused?: boolean
@@ -773,10 +821,12 @@ export type UserSettingsUpdateWithoutUserInput = {
   readReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showDistance?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowDirectFirstMessage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showWhoViewedProfile?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMatches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifProfileViews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifInterests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifEmailDigest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifSounds?: Prisma.BoolFieldUpdateOperationsInput | boolean
   accountPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -796,10 +846,12 @@ export type UserSettingsUncheckedUpdateWithoutUserInput = {
   readReceipts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showDistance?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowDirectFirstMessage?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showWhoViewedProfile?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMatches?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifProfileViews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifInterests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notifVerification?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifEmailDigest?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifSounds?: Prisma.BoolFieldUpdateOperationsInput | boolean
   accountPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -822,10 +874,12 @@ export type UserSettingsSelect<ExtArgs extends runtime.Types.Extensions.Internal
   readReceipts?: boolean
   showDistance?: boolean
   allowDirectFirstMessage?: boolean
+  showWhoViewedProfile?: boolean
   notifMatches?: boolean
   notifMessages?: boolean
   notifProfileViews?: boolean
   notifInterests?: boolean
+  notifVerification?: boolean
   notifEmailDigest?: boolean
   notifSounds?: boolean
   accountPaused?: boolean
@@ -847,10 +901,12 @@ export type UserSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   readReceipts?: boolean
   showDistance?: boolean
   allowDirectFirstMessage?: boolean
+  showWhoViewedProfile?: boolean
   notifMatches?: boolean
   notifMessages?: boolean
   notifProfileViews?: boolean
   notifInterests?: boolean
+  notifVerification?: boolean
   notifEmailDigest?: boolean
   notifSounds?: boolean
   accountPaused?: boolean
@@ -872,10 +928,12 @@ export type UserSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   readReceipts?: boolean
   showDistance?: boolean
   allowDirectFirstMessage?: boolean
+  showWhoViewedProfile?: boolean
   notifMatches?: boolean
   notifMessages?: boolean
   notifProfileViews?: boolean
   notifInterests?: boolean
+  notifVerification?: boolean
   notifEmailDigest?: boolean
   notifSounds?: boolean
   accountPaused?: boolean
@@ -897,10 +955,12 @@ export type UserSettingsSelectScalar = {
   readReceipts?: boolean
   showDistance?: boolean
   allowDirectFirstMessage?: boolean
+  showWhoViewedProfile?: boolean
   notifMatches?: boolean
   notifMessages?: boolean
   notifProfileViews?: boolean
   notifInterests?: boolean
+  notifVerification?: boolean
   notifEmailDigest?: boolean
   notifSounds?: boolean
   accountPaused?: boolean
@@ -909,7 +969,7 @@ export type UserSettingsSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "twoFactorEnabled" | "loginAlertsEnabled" | "profileVisible" | "showOnlineStatus" | "showLastSeen" | "photoVisibility" | "readReceipts" | "showDistance" | "allowDirectFirstMessage" | "notifMatches" | "notifMessages" | "notifProfileViews" | "notifInterests" | "notifEmailDigest" | "notifSounds" | "accountPaused" | "accountPausedUntil" | "createdAt" | "updatedAt", ExtArgs["result"]["userSettings"]>
+export type UserSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "twoFactorEnabled" | "loginAlertsEnabled" | "profileVisible" | "showOnlineStatus" | "showLastSeen" | "photoVisibility" | "readReceipts" | "showDistance" | "allowDirectFirstMessage" | "showWhoViewedProfile" | "notifMatches" | "notifMessages" | "notifProfileViews" | "notifInterests" | "notifVerification" | "notifEmailDigest" | "notifSounds" | "accountPaused" | "accountPausedUntil" | "createdAt" | "updatedAt", ExtArgs["result"]["userSettings"]>
 export type UserSettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -940,10 +1000,16 @@ export type $UserSettingsPayload<ExtArgs extends runtime.Types.Extensions.Intern
      * When true, other candidates may send one first message (with interest) before mutual interest.
      */
     allowDirectFirstMessage: boolean
+    /**
+     * When true (candidate), who-viewed is on: visits leave a footprint and you can see visitors.
+     * When false, your views stay private and you do not receive who-viewed signals.
+     */
+    showWhoViewedProfile: boolean
     notifMatches: boolean
     notifMessages: boolean
     notifProfileViews: boolean
     notifInterests: boolean
+    notifVerification: boolean
     notifEmailDigest: boolean
     notifSounds: boolean
     accountPaused: boolean
@@ -1385,10 +1451,12 @@ export interface UserSettingsFieldRefs {
   readonly readReceipts: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly showDistance: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly allowDirectFirstMessage: Prisma.FieldRef<"UserSettings", 'Boolean'>
+  readonly showWhoViewedProfile: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly notifMatches: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly notifMessages: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly notifProfileViews: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly notifInterests: Prisma.FieldRef<"UserSettings", 'Boolean'>
+  readonly notifVerification: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly notifEmailDigest: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly notifSounds: Prisma.FieldRef<"UserSettings", 'Boolean'>
   readonly accountPaused: Prisma.FieldRef<"UserSettings", 'Boolean'>

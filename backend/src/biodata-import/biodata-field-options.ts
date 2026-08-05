@@ -21,7 +21,6 @@ export const BIODATA_OPTION_SETS = {
     'Very Religious', 'Moderately Religious', 'Not Religious',
     'Spiritual but not Religious',
   ],
-  complexion: ['Very Fair', 'Fair', 'Wheatish', 'Olive', 'Dusky'],
   height: [
     `4'6"`, `4'8"`, `4'10"`, `5'0"`, `5'1"`, `5'2"`, `5'3"`, `5'4"`,
     `5'5"`, `5'6"`, `5'7"`, `5'8"`, `5'9"`, `5'10"`, `5'11"`, `6'0"`,

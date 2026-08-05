@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Briefcase, Building2, CalendarDays, ChevronUp, GraduationCap, House, Monitor } from 'lucide-react';
+import { Briefcase, Building2, CalendarDays, ChevronUp, CircleDollarSign, GraduationCap, House, Monitor } from 'lucide-react';
 import { formatFullLocation } from '../../config/constants';
+import { degreeDisplayLabel } from '../../config/educationOptions';
 import { SIGNUP_EMPLOYMENT_TYPE } from '../../config/employmentOptions';
 import { formatPackageDisplay } from '../../config/currencyOptions';
 import { SingleLineFitText } from '../components/SingleLineFitText';
@@ -16,7 +17,9 @@ function cleanText(value) {
 
 function resolveEducationOption(value, otherValue) {
   const normalized = cleanText(value);
-  return normalized === 'Other' ? cleanText(otherValue) : normalized;
+  if (!normalized) return null;
+  if (normalized === 'Other') return cleanText(otherValue);
+  return degreeDisplayLabel(normalized, otherValue);
 }
 
 function isUsableLogoUrl(url) {

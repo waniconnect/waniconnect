@@ -33,8 +33,11 @@ export const LEGACY_EDUCATION_LEVEL_MAP = {
   Other: "Graduate/Bachelor's",
 };
 
+import { DEGREE_TITLES } from './degree-titles';
+
 function deg(value: string, title = ''): { value: string; label: string } {
-  return { value, label: title ? `${value} (${title})` : value };
+  const full = title || (DEGREE_TITLES as Record<string, string>)[value] || '';
+  return { value, label: full ? `${value} - ${full}` : value };
 }
 
 export const EDUCATION_DEGREES_BY_LEVEL: Record<string, { value: string; label: string }[]> = {
@@ -368,6 +371,26 @@ export function getAllDegreeValues(): string[] {
     list.forEach((d) => set.add(d.value));
   });
   return Array.from(set);
+}
+
+let degreeLabelMap: Map<string, string> | null = null;
+
+function getDegreeLabelMap(): Map<string, string> {
+  if (!degreeLabelMap) {
+    degreeLabelMap = new Map();
+    Object.values(EDUCATION_DEGREES_BY_LEVEL).forEach((list) => {
+      list.forEach((d) => degreeLabelMap!.set(d.value, d.label));
+    });
+  }
+  return degreeLabelMap;
+}
+
+/** Display label for a stored degree value (short form → "B.E./B.Tech - Bachelor of …"). */
+export function degreeDisplayLabel(value: string, otherValue = ''): string {
+  const v = String(value || '').trim();
+  if (!v) return '';
+  if (v === 'Other') return String(otherValue || '').trim() || v;
+  return getDegreeLabelMap().get(v) || v;
 }
 
 export const DEGREE_TYPE_OPTIONS = getAllDegreeValues();

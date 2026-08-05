@@ -12,6 +12,7 @@ import {
   MAX_EDUCATIONS,
   SCHOOL_STREAM_OPTIONS,
   degreesForLevel,
+  degreeDisplayLabel,
   isSchoolLevel,
   passingYearOptions,
   EMPLOYMENT_STATUS_OPTIONS,
@@ -153,10 +154,14 @@ export function SignupStep4({
                       <Select value={edu.degreeType} onValueChange={(v) => setEdu(idx, 'degreeType', v)}>
                         <SelectTrigger><SelectValue placeholder="e.g. B.E./B.Tech" /></SelectTrigger>
                         <SelectContent>
-                          {(degreesForLevel(edu.level).map((d) => d.value).length
-                            ? degreesForLevel(edu.level).map((d) => d.value)
-                            : DEGREE_TYPE_OPTIONS
-                          ).map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                          {(degreesForLevel(edu.level).length
+                            ? degreesForLevel(edu.level)
+                            : DEGREE_TYPE_OPTIONS.map((v) => ({ value: v, label: degreeDisplayLabel(v) }))
+                          ).map((o) => {
+                            const value = typeof o === 'string' ? o : o.value;
+                            const label = typeof o === 'string' ? degreeDisplayLabel(o) : o.label;
+                            return <SelectItem key={value} value={value}>{label}</SelectItem>;
+                          })}
                         </SelectContent>
                       </Select>
                       {edu.degreeType === 'Other' && (

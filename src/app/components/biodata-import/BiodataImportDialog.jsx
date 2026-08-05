@@ -27,7 +27,6 @@ import {
   toggleBiodataSelection,
 } from './biodataImportUtils';
 import {
-  BiodataReviewSummary,
   BiodataReviewWizard,
 } from './BiodataReviewWizard';
 
@@ -287,8 +286,7 @@ export function BiodataImportDialog({
       toast.success(`${result.appliedFieldCount} biodata fields added to your profile.`);
       onApplied?.({ ...result, profile: refreshedProfile });
     } catch (applyError) {
-      const invalidSection = Number(applyError?.response?.data?.section);
-      if (invalidSection >= 1 && invalidSection <= 3) setReviewStep(invalidSection);
+      setReviewStep(1);
       setError(errorMessage(applyError, 'Could not apply the selected fields.'));
     } finally {
       setBusy(false);
@@ -507,27 +505,19 @@ export function BiodataImportDialog({
 
               {stage === 'review' && (
                 <div>
-                  {reviewStep <= 3 ? (
-                    <BiodataReviewWizard
-                      proposals={draft?.proposals || []}
-                      existingRows={draft?.existingRows || {}}
-                      selected={selected}
-                      values={values}
-                      step={reviewStep}
-                      onStepChange={setReviewStep}
-                      onToggle={toggle}
-                      onChange={changeValue}
-                      onLocationChange={(path, location) => {
-                        setLocations((previous) => ({ ...previous, [path]: location }));
-                      }}
-                    />
-                  ) : (
-                    <BiodataReviewSummary
-                      proposals={draft?.proposals || []}
-                      selected={selected}
-                      values={values}
-                    />
-                  )}
+                  <BiodataReviewWizard
+                    proposals={draft?.proposals || []}
+                    existingRows={draft?.existingRows || {}}
+                    selected={selected}
+                    values={values}
+                    step={1}
+                    onStepChange={setReviewStep}
+                    onToggle={toggle}
+                    onChange={changeValue}
+                    onLocationChange={(path, location) => {
+                      setLocations((previous) => ({ ...previous, [path]: location }));
+                    }}
+                  />
                 </div>
               )}
 
@@ -606,34 +596,14 @@ export function BiodataImportDialog({
                 )}
                 {stage === 'review' && (
                   <>
-                    {reviewStep > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => setReviewStep((current) => current - 1)}
-                        disabled={busy}
-                        className="min-h-11 rounded-xl border border-[#D7C6BA] px-4 text-sm font-semibold text-[#6B7280] dark:border-border"
-                      >
-                        Back
-                      </button>
-                    )}
-                    {reviewStep <= 3 ? (
-                      <button
-                        type="button"
-                        onClick={() => setReviewStep((current) => current + 1)}
-                        className="min-h-11 rounded-xl bg-[#6B1428] px-5 text-sm font-bold text-white"
-                      >
-                        {reviewStep === 3 ? 'Review all changes' : 'Confirm and continue'}
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={apply}
-                        disabled={selected.size === 0 || busy}
-                        className="min-h-11 rounded-xl bg-[#6B1428] px-5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        {busy ? 'Applying…' : `Apply ${selected.size} confirmed`}
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={apply}
+                      disabled={selected.size === 0 || busy}
+                      className="min-h-11 rounded-xl bg-[#6B1428] px-5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {busy ? 'Applying…' : `Apply ${selected.size} confirmed`}
+                    </button>
                   </>
                 )}
                 {stage === 'failed' && (
@@ -673,25 +643,52 @@ export function BiodataImportButton({
   fallback = null,
 }) {
   const [open, setOpen] = useState(false);
-  const [available, setAvailable] = useState(false);
+  // null = still checking; object = availability payload with optional policy
+  const [available, setAvailable] = useState(null);
 
   useEffect(() => {
-    if (!profileId) return;
+    if (!profileId) return undefined;
     let cancelled = false;
-    getBiodataImportAvailability()
-      .then((result) => { if (!cancelled) setAvailable(Boolean(result.available)); })
-      .catch(() => {});
+    getBiodataImportAvailability(profileId)
+      .then((result) => {
+        if (!cancelled) setAvailable(result || { available: false });
+      })
+      .catch(() => {
+        // Transient API failures must not hide Upload permanently (same as signup gate).
+        if (!cancelled) setAvailable({ available: true });
+      });
     return () => { cancelled = true; };
   }, [profileId]);
 
-  if (!profileId || !available) return fallback;
+  if (!profileId) return fallback;
+
+  // Do not show Import Biodata once policy blocks it
+  // (either upload limit reached or import already applied once).
+  if (available && available.available === false) {
+    if (available.policy?.reasons?.includes('UPLOAD_LIMIT_REACHED') || available.policy?.reasons?.includes('APPLY_LIMIT_REACHED')) {
+      return fallback;
+    }
+    if (fallback) return fallback;
+    return (
+      <button
+        type="button"
+        onClick={() => toast.error('Biodata import is not available right now. Try again later from Edit Profile.')}
+        className={`min-h-11 inline-flex items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition-colors ${IMPORT_BUTTON_VARIANTS[variant] || IMPORT_BUTTON_VARIANTS.outline} ${className}`}
+        title="Import existing biodata"
+      >
+        <FileText className="size-4" />
+        {!compact && <span className={variant === 'primary' ? '' : 'hidden sm:inline'}>{label}</span>}
+      </button>
+    );
+  }
 
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`min-h-11 inline-flex items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition-colors ${IMPORT_BUTTON_VARIANTS[variant] || IMPORT_BUTTON_VARIANTS.outline} ${className}`}
+        disabled={available == null}
+        className={`min-h-11 inline-flex items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition-colors disabled:opacity-60 ${IMPORT_BUTTON_VARIANTS[variant] || IMPORT_BUTTON_VARIANTS.outline} ${className}`}
         title="Import existing biodata"
       >
         <FileText className="size-4" />

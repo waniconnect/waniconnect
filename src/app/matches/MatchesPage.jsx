@@ -39,6 +39,7 @@ import {
 import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import toast from 'react-hot-toast';
 import { usePresence } from '../../context/PresenceContext';
+import { useAuthContext } from '../../context/AuthContext';
 import { MatchListRow } from './MatchListRow';
 import { MatchProfileIdentity, MatchProfilePhoto } from './matchProfileDisplay';
 import { MatchesListSkeleton, MatchesOverviewSkeleton } from './MatchesSkeleton';
@@ -188,12 +189,29 @@ export function MatchesPage() {
   const [sectionSeenMap, setSectionSeenMap] = useState(() => readSectionSeenMap());
   const { interestArm, clearInterestArm, armAction } = useMatchInterestArm();
   const { getOnlineStatus } = usePresence();
+  const { user } = useAuthContext();
+  const isCandidate = String(user?.role || '').toUpperCase() === 'CANDIDATE';
+  const visibleMatchTabs = useMemo(
+    () => (isCandidate ? MATCH_TABS : MATCH_TABS.filter((item) => item.id !== 'viewed')),
+    [isCandidate],
+  );
 
   // Keep section in the URL so profile Back remounts on Sent/Pending/etc., not Overview.
   useEffect(() => {
     const fromUrl = matchesSectionFromSearch(location.search);
+    if (!isCandidate && fromUrl === 'viewed') {
+      setTabState('overview');
+      const params = new URLSearchParams(location.search);
+      params.delete('section');
+      const qs = params.toString();
+      navigate(
+        { pathname: '/matches', search: qs ? `?${qs}` : '' },
+        { replace: true, state: location.state },
+      );
+      return;
+    }
     setTabState((prev) => (prev === fromUrl ? prev : fromUrl));
-  }, [location.search]);
+  }, [location.search, location.state, navigate, isCandidate]);
 
   const markSectionSeen = useCallback((sectionId, fingerprint) => {
     if (!sectionId) return;
@@ -499,7 +517,7 @@ export function MatchesPage() {
         onCta: () => navigate(`/chat/${latest.profileId}`),
       };
     }
-    if (visitors.length > 0) {
+    if (isCandidate && visitors.length > 0) {
       return {
         title: visitors.length === 1
           ? formatProfileViewedActivity(visitors[0])
@@ -525,7 +543,7 @@ export function MatchesPage() {
       ctaLabel: 'Browse Discover',
       onCta: () => navigateAppTab(navigate, '/search', { pathname: location.pathname }),
     };
-  }, [received, myMatches, visitors, sent, navigate, location.pathname]);
+  }, [received, myMatches, visitors, sent, navigate, location.pathname, isCandidate]);
 
   const attentionItems = useMemo(() => {
     const items = [];
@@ -792,7 +810,8 @@ export function MatchesPage() {
           <SectionTitle actionLabel="See all" onAction={() => {
             if (received.length) setTab('pending');
             else if (myMatches.length) setTab('matches');
-            else setTab('viewed');
+            else if (isCandidate) setTab('viewed');
+            else setTab('overview');
           }}
           >
             Needs your attention
@@ -1129,7 +1148,7 @@ export function MatchesPage() {
                   role="tablist"
                   aria-label="Matches sections"
                 >
-                  {MATCH_TABS.map((item) => {
+                  {visibleMatchTabs.map((item) => {
                     const active = tab === item.id;
                     const fingerprint = item.activityKey
                       ? (sectionFingerprints[item.activityKey] || '')
