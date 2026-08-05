@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# One-shot: pull main, rebuild staging+prod, import geo catalog, upsert admins.
+# One-shot: pull main, rebuild staging+prod, ensure geo catalog (skip-if-ready), upsert admins.
 # Run on the VPS from Hostinger browser terminal / SSH:
 #   bash /opt/waniconnect/infra/redeploy-staging-prod.sh
+# Set FORCE_LOCATIONS_IMPORT=1 only when you intentionally want a full GeoNames wipe+reimport.
 set -euo pipefail
 
 ROOT="${ROOT:-/opt/waniconnect}"
@@ -15,11 +16,13 @@ echo "HEAD=$(git rev-parse --short HEAD)"
 
 cd "$ROOT/infra"
 
+sed -i 's/\r$//' _ensure-locations.sh 2>/dev/null || true
+
 if [[ -f .env.staging ]]; then
   echo "==> rebuild staging"
   docker compose -f docker-compose.staging.yml --env-file .env.staging up -d --build
-  echo "==> locations:import (staging)"
-  docker compose -f docker-compose.staging.yml --env-file .env.staging exec -T backend npm run locations:import
+  # Skip-if-ready: no wipe when geo_* already healthy (set FORCE_LOCATIONS_IMPORT=1 to rebuild).
+  bash _ensure-locations.sh docker-compose.staging.yml .env.staging staging
   if [[ -n "${ADMIN_EMAIL_STAGING:-}" && -n "${ADMIN_PASSWORD_STAGING:-}" ]]; then
     echo "==> upsert staging admin"
     docker compose -f docker-compose.staging.yml --env-file .env.staging exec -T \
@@ -34,8 +37,7 @@ fi
 if [[ -f .env.prod ]]; then
   echo "==> rebuild prod"
   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
-  echo "==> locations:import (prod)"
-  docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T backend npm run locations:import
+  bash _ensure-locations.sh docker-compose.prod.yml .env.prod prod
   if [[ -n "${ADMIN_EMAIL_PROD:-}" && -n "${ADMIN_PASSWORD_PROD:-}" ]]; then
     echo "==> upsert prod admin"
     docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T \

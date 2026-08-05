@@ -58,10 +58,17 @@ docker compose -f docker-compose.staging.yml --env-file .env.staging up -d --bui
 
 First boot runs `prisma migrate deploy`.
 
-**City search (required):** GeoNames tables start empty. Import once per environment or signup city search only has the bundled major-city fallback:
+**City search (required once):** GeoNames tables start empty. Import once per environment; later deploys **skip automatically** when the catalog is already healthy (≥ ~500k cities), so redeploys stay fast and never wipe a working catalog.
 
 ```bash
+# Safe on every deploy (no-op if ready):
+bash _ensure-locations.sh docker-compose.staging.yml .env.staging staging
+# or:
 docker compose -f docker-compose.staging.yml --env-file .env.staging exec backend npm run locations:import
+
+# Full rebuild only when you intentionally want it:
+FORCE_LOCATIONS_IMPORT=1 bash _ensure-locations.sh docker-compose.staging.yml .env.staging staging
+# or: npm run locations:import:force
 ```
 
 (Same for prod compose file.) Verify: `curl https://staging.waniconnect.com/api/locations/status` → `"ready":true`.
