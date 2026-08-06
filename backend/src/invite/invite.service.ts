@@ -55,15 +55,22 @@ export class InviteService {
 
 		const sender = await this.prisma.user.findUnique({
 			where: { id: senderId },
-			select: { fullName: true },
+			select: { fullName: true, email: true },
 		});
 
 		const invitePhone = dto.invitePhone
 			? dto.invitePhone.replace(/\D/g, '')
 			: profile.candidatePhone;
-		const inviteEmail = dto.inviteEmail
+		// Never treat the creator's own email as the candidate invite email
+		// (creator signup often copies it onto profile.candidateEmail).
+		const rawInviteEmail = dto.inviteEmail
 			? dto.inviteEmail.trim().toLowerCase()
-			: (profile.candidateEmail || null);
+			: (profile.candidateEmail || null)?.trim().toLowerCase() || null;
+		const creatorEmail = sender?.email?.trim().toLowerCase() || null;
+		const inviteEmail =
+			rawInviteEmail && creatorEmail && rawInviteEmail === creatorEmail
+				? null
+				: rawInviteEmail;
 
 		if (!invitePhone) {
 			throw new BadRequestException(
@@ -186,9 +193,10 @@ export class InviteService {
 			throw new BadRequestException('This profile has already been claimed by the candidate');
 		}
 
+		// Omit inviteEmail when it is only the creator placeholder — sendInvite
+		// also strips creator email, but avoid feeding it through the DTO path.
 		return this.sendInvite(senderId, {
 			profileId: profile.id,
-			inviteEmail: profile.candidateEmail || undefined,
 			invitePhone: profile.candidatePhone || undefined,
 		});
 	}
@@ -706,12 +714,10 @@ export class InviteService {
 			throw new BadRequestException('Invite already claimed');
 		}
 
-		const email = dto.email
-			? dto.email.trim().toLowerCase()
-			: invite.inviteEmail || invite.profile.candidateEmail || null;
-		const phone = dto.phone
+		const phone = (dto.phone
 			? dto.phone.replace(/\D/g, '')
-			: invite.invitePhone || invite.profile.candidatePhone;
+			: invite.invitePhone || invite.profile.candidatePhone || '')
+			.replace(/\D/g, '');
 
 		if (!phone) {
 			throw new BadRequestException(
@@ -719,18 +725,23 @@ export class InviteService {
 			);
 		}
 
-		const existing = await this.prisma.user.findFirst({
-			where: {
-				OR: [
-					...(email ? [{ email }] : []),
-					{ phone },
-				],
-			},
+		const preferredEmail = (
+			dto.email
+			|| invite.inviteEmail
+			|| invite.profile.candidateEmail
+			|| ''
+		)
+			.trim()
+			.toLowerCase() || null;
+
+		// Creator signup often copies the creator's email onto profile.candidateEmail.
+		// WhatsApp invite claim must not invent a candidate login with that email.
+		const email = await this.resolveClaimEmail({
+			preferredEmail,
+			creatorUserId: invite.profile.createdByUserId,
 		});
 
-		if (existing) {
-			throw new BadRequestException('A user already exists with this email/phone');
-		}
+		await this.assertPhoneAvailableForInviteClaim(phone);
 
 		const dateOfBirth = dto.dateOfBirth
 			? this.parseOptionalDate(dto.dateOfBirth)
@@ -738,6 +749,7 @@ export class InviteService {
 
 		const passwordHash = await bcrypt.hash(dto.password, 10);
 		const phoneVerified = Boolean(invite.phoneOtpVerifiedAt || invite.otpVerifiedAt);
+		const emailVerified = Boolean(email && (invite.emailOtpVerifiedAt || invite.otpVerifiedAt));
 
 		const result = await this.prisma.$transaction(async (tx) => {
 			const candidate = await tx.user.create({
@@ -748,7 +760,7 @@ export class InviteService {
 					dateOfBirth,
 					email: email || undefined,
 					phone,
-					emailVerified: Boolean(email && (invite.emailOtpVerifiedAt || invite.otpVerifiedAt)),
+					emailVerified,
 					phoneVerified,
 					phoneCountryCode: invite.profile.candidatePhoneCountryCode || '91',
 					contactVerificationDeadline: null,
@@ -761,8 +773,9 @@ export class InviteService {
 				data: {
 					candidateUserId: candidate.id,
 					isClaimed: true,
-					candidateEmail: email || undefined,
-					candidateEmailVerified: Boolean(email && (invite.emailOtpVerifiedAt || invite.otpVerifiedAt)),
+					// Clear creator-owned placeholder email when claim uses WhatsApp-only identity.
+					candidateEmail: email,
+					candidateEmailVerified: emailVerified,
 					candidatePhone: phone,
 					candidatePhoneVerified: phoneVerified,
 					candidateDateOfBirth: dateOfBirth || undefined,
@@ -799,6 +812,75 @@ export class InviteService {
 			profileId: result.profile.id,
 			matchingGaps: this.getMatchingFieldGaps(result.profile),
 		};
+	}
+
+	/**
+	 * Prefer invite/dto email, but never attach an address already owned by another
+	 * login (common bug: creator email stored as profile.candidateEmail).
+	 */
+	private async resolveClaimEmail(args: {
+		preferredEmail: string | null;
+		creatorUserId: string;
+	}): Promise<string | null> {
+		const email = args.preferredEmail?.trim().toLowerCase() || null;
+		if (!email) return null;
+
+		const owner = await this.prisma.user.findFirst({
+			where: { email },
+			select: { id: true, isActive: true, isBanned: true },
+		});
+		if (!owner) return email;
+
+		// Soft-deleted leftover with this email — free the unique slot.
+		if (!owner.isActive || owner.isBanned) {
+			const suffix = `deleted_${Date.now()}_${owner.id.slice(0, 6)}`;
+			await this.prisma.user.update({
+				where: { id: owner.id },
+				data: {
+					email: `${suffix}@waniconnect.local`,
+					isActive: false,
+					isBanned: true,
+				},
+			});
+			return email;
+		}
+
+		// Live account already owns this email (often the inviting creator).
+		return null;
+	}
+
+	/**
+	 * Block only live WhatsApp logins. Soft-deleted / flagged leftovers release the phone.
+	 */
+	private async assertPhoneAvailableForInviteClaim(phone: string): Promise<void> {
+		const existing = await this.prisma.user.findFirst({
+			where: { phone },
+			select: {
+				id: true,
+				email: true,
+				phone: true,
+				isActive: true,
+				isBanned: true,
+			},
+		});
+		if (!existing) return;
+
+		if (existing.isActive && !existing.isBanned) {
+			throw new BadRequestException(
+				'A user already exists with this WhatsApp number. Sign in instead, or ask support to free the number.',
+			);
+		}
+
+		const suffix = `deleted_${Date.now()}_${existing.id.slice(0, 6)}`;
+		await this.prisma.user.update({
+			where: { id: existing.id },
+			data: {
+				phone: `${suffix}`,
+				email: existing.email ? `${suffix}@waniconnect.local` : existing.email,
+				isActive: false,
+				isBanned: true,
+			},
+		});
 	}
 
 	private async acceptCreatorInvite(
@@ -1260,7 +1342,7 @@ export class InviteService {
 			where: { token },
 			include: {
 				profile: true,
-				sender: { select: { fullName: true } },
+				sender: { select: { fullName: true, email: true } },
 			},
 		});
 
@@ -1285,6 +1367,17 @@ export class InviteService {
 			? false
 			: Boolean(invite.inviteEmail);
 
+		const creatorEmail = invite.sender?.email?.trim().toLowerCase() || null;
+		const rawPublicEmail = (
+			invite.inviteEmail
+			|| (isCreatorInvite ? null : invite.profile.candidateEmail)
+			|| null
+		)?.trim().toLowerCase() || null;
+		const publicInviteEmail =
+			rawPublicEmail && creatorEmail && rawPublicEmail === creatorEmail
+				? null
+				: rawPublicEmail;
+
 		return {
 			valid,
 			status: invite.status,
@@ -1299,9 +1392,7 @@ export class InviteService {
 			requiresPhoneVerification,
 			requiresEmailVerification,
 			expiresAt: invite.expiresAt,
-			inviteEmail: invite.inviteEmail
-				|| (isCreatorInvite ? null : invite.profile.candidateEmail)
-				|| null,
+			inviteEmail: publicInviteEmail,
 			invitePhone,
 			invitePhoneCountryCode: phoneCountryCode,
 			creatorName: invite.sender?.fullName || null,
