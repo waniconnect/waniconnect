@@ -1,5 +1,6 @@
 const SW_URL = `${process.env.PUBLIC_URL || ''}/sw.js`;
-const AUTO_UPDATE_DELAY_MS = 1500;
+const RELOAD_GUARD_KEY = 'wani_sw_reload_ts';
+const RELOAD_GUARD_MS = 12_000;
 
 function isLocalhost() {
   return Boolean(
@@ -22,6 +23,26 @@ function unregisterAllServiceWorkers() {
   ));
 }
 
+function canAutoReload() {
+  try {
+    const last = Number(sessionStorage.getItem(RELOAD_GUARD_KEY) || 0);
+    if (last && Date.now() - last < RELOAD_GUARD_MS) return false;
+    sessionStorage.setItem(RELOAD_GUARD_KEY, String(Date.now()));
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+function activateWaitingWorker(registration) {
+  if (!registration?.waiting) return;
+  registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+}
+
+/**
+ * Register SW as early as possible and force activate + one reload when a
+ * newer worker is waiting — so TWA cold opens do not stay on an old controller.
+ */
 export function register(config) {
   if (!('serviceWorker' in navigator)) return;
 
@@ -47,22 +68,23 @@ export function register(config) {
     return;
   }
 
-  window.addEventListener('load', () => {
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshing) return;
+    if (!canAutoReload()) return;
+    refreshing = true;
+    console.log('[SW] New controller active — reloading to apply latest shell.');
+    window.location.reload();
+  });
+
+  const boot = () => {
     navigator.serviceWorker
-      .register(SW_URL, { scope: '/' })
-      .then((registration) => {
+      .register(SW_URL, { scope: '/', updateViaCache: 'none' })
+      .then(async (registration) => {
         console.log('[SW] Registered successfully, scope:', registration.scope);
 
-        const activateWaitingWorker = () => {
-          if (!registration.waiting) return;
-          // Force fast activation so users do not stay on stale cached bundles.
-          window.setTimeout(() => {
-            registration.waiting?.postMessage({ type: 'SKIP_WAITING' });
-          }, AUTO_UPDATE_DELAY_MS);
-        };
-
-        // Handle the case where a worker is already waiting before listeners attach.
-        activateWaitingWorker();
+        // If a worker is already waiting (common after deploy), activate now.
+        activateWaitingWorker(registration);
 
         registration.addEventListener('updatefound', () => {
           const newWorker = registration.installing;
@@ -72,35 +94,47 @@ export function register(config) {
             if (newWorker.state !== 'installed') return;
 
             if (!navigator.serviceWorker.controller) {
-              console.log('[SW] Content cached for offline use.');
+              console.log('[SW] Content ready for offline use.');
               config?.onSuccess?.(registration);
               return;
             }
 
-            console.log('[SW] New content available; refresh to update.');
-            activateWaitingWorker();
+            console.log('[SW] New content installed — activating.');
+            activateWaitingWorker(registration);
             config?.onUpdate?.(registration);
           });
         });
 
-        // Re-check updates whenever user returns to app.
-        const recheck = () => registration.update().catch(() => {});
+        // Immediate update check on every open (TWA cold start).
+        try {
+          await registration.update();
+          activateWaitingWorker(registration);
+        } catch {
+          // ignore network blips
+        }
+
+        const recheck = () => {
+          registration.update()
+            .then(() => activateWaitingWorker(registration))
+            .catch(() => {});
+        };
         window.addEventListener('focus', recheck);
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') recheck();
+        });
+        // Also recheck when mobile browsers fire pageshow from bfcache.
+        window.addEventListener('pageshow', (event) => {
+          if (event.persisted) recheck();
         });
       })
       .catch((error) => {
         console.error('[SW] Registration failed:', error);
       });
+  };
 
-    let refreshing = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (refreshing) return;
-      refreshing = true;
-      window.location.reload();
-    });
-  });
+  // Do not wait for full window load — register ASAP so update races finish sooner.
+  if (document.readyState === 'complete') boot();
+  else window.addEventListener('load', boot, { once: true });
 }
 
 export function unregister() {

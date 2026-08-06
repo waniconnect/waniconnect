@@ -1,17 +1,20 @@
 /* global importScripts, workbox */
 /**
  * Service worker: caching (production hosts) + Web Push (all hosts).
- * Localhost no longer self-unregisters — that broke push testing when SW was opted in.
+ *
+ * App-shell policy (TWA-critical):
+ * - Never precache index.html (hardcoded revisions trap users on old shells).
+ * - HTML navigations are NetworkOnly — open app = latest HTML → latest hashed JS.
+ * - Offline falls back to offline.html only when the network truly fails.
+ * - Bump CACHE_VERSION on caching-policy changes to drop old runtime caches.
  */
 const isLocalDevHost =
   self.location.hostname === 'localhost' ||
   self.location.hostname === '127.0.0.1' ||
   /^\d{1,3}(\.\d{1,3}){3}$/.test(self.location.hostname);
-/**
- * Bump when changing runtime caching behavior to evict old app-shell caches.
- * This helps TWA users who stay on old cached bundles.
- */
-const CACHE_VERSION = '2026-08-06-v1';
+
+/** Bump to force eviction of prior runtime caches after a caching-policy change. */
+const CACHE_VERSION = '2026-08-06-v2';
 
 self.addEventListener('push', (event) => {
   if (!event.data) return;
@@ -74,17 +77,19 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
-self.addEventListener('install', () => {
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+self.addEventListener('install', (event) => {
+  // Activate immediately so TWA cold opens do not stay on a waiting worker.
+  event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
+  }
+  if (event.data && event.data.type === 'CLEAR_RUNTIME_CACHES') {
+    event.waitUntil(
+      caches.keys().then((names) => Promise.all(names.map((name) => caches.delete(name))))
+    );
   }
 });
 
@@ -94,24 +99,26 @@ importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.3.0/workbox
 
 workbox.setConfig({ debug: false });
 
-const { precacheAndRoute, matchPrecache } = workbox.precaching;
+const { precacheAndRoute, matchPrecache, cleanupOutdatedCaches } = workbox.precaching;
 const { registerRoute, NavigationRoute, setCatchHandler } = workbox.routing;
-const { StaleWhileRevalidate, CacheFirst, NetworkFirst } = workbox.strategies;
+const { StaleWhileRevalidate, CacheFirst, NetworkFirst, NetworkOnly } = workbox.strategies;
 const { ExpirationPlugin } = workbox.expiration;
 const { CacheableResponsePlugin } = workbox.cacheableResponse;
 
+cleanupOutdatedCaches();
+
+// Only offline page — NEVER pin index.html (that caused TWA "refresh to update").
 precacheAndRoute([
-  { url: '/offline.html', revision: '2' },
-  { url: '/index.html', revision: '2' },
+  { url: '/offline.html', revision: '2026-08-06-v2' },
 ]);
 
-// App JS/CSS should favor freshness (especially in TWA) over stale-first UX.
+// Hashed CRA bundles: network-first so deploys win quickly; short timeout keeps UX snappy.
 registerRoute(
   ({ request }) =>
     request.destination === 'script' || request.destination === 'style',
   new NetworkFirst({
     cacheName: `static-resources-${CACHE_VERSION}`,
-    networkTimeoutSeconds: 4,
+    networkTimeoutSeconds: 3,
     plugins: [
       new CacheableResponsePlugin({ statuses: [0, 200] }),
       new ExpirationPlugin({ maxEntries: 80, maxAgeSeconds: 7 * 24 * 60 * 60 }),
@@ -170,9 +177,8 @@ registerRoute(
   })
 );
 
-const navigationHandler = new NetworkFirst({
-  cacheName: `navigation-${CACHE_VERSION}`,
-  networkTimeoutSeconds: 4,
+// HTML navigations must always hit the network so cold open picks latest shell.
+const navigationHandler = new NetworkOnly({
   plugins: [
     new CacheableResponsePlugin({ statuses: [0, 200] }),
   ],
@@ -193,6 +199,7 @@ registerRoute(navigationRoute);
 setCatchHandler(async ({ event }) => {
   if (event.request.destination === 'document') {
     const url = new URL(event.request.url);
+    // Staff/admin surfaces: never serve a stale consumer SPA shell.
     if (
       url.pathname.startsWith('/admin')
       || url.pathname.startsWith('/staff')
@@ -201,39 +208,37 @@ setCatchHandler(async ({ event }) => {
       try {
         return await fetch(event.request);
       } catch {
-        const shell = await matchPrecache('/index.html');
-        if (shell) return shell;
+        return matchPrecache('/offline.html');
       }
     }
-    const shell = (await matchPrecache('/index.html'))
-      || (await caches.match('/index.html'))
-      || (await caches.match('/'));
-    if (shell) return shell;
+    // Truly offline only — never return a cached index.html (that is what trapped TWA).
     return matchPrecache('/offline.html');
   }
   return Response.error();
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      const keepNames = new Set([
-        `static-resources-${CACHE_VERSION}`,
-        `fonts-${CACHE_VERSION}`,
-        `images-${CACHE_VERSION}`,
-        `api-data-${CACHE_VERSION}`,
-        `api-general-${CACHE_VERSION}`,
-        `navigation-${CACHE_VERSION}`,
-      ]);
-      return Promise.all(
-        cacheNames
-          .filter((name) => (
-            !keepNames.has(name)
-            && !name.startsWith('workbox-precache')
-          ))
-          .map((name) => caches.delete(name))
-      );
-    })
-  );
+  event.waitUntil((async () => {
+    await self.clients.claim();
+
+    const keepNames = new Set([
+      `static-resources-${CACHE_VERSION}`,
+      `fonts-${CACHE_VERSION}`,
+      `images-${CACHE_VERSION}`,
+      `api-data-${CACHE_VERSION}`,
+      `api-general-${CACHE_VERSION}`,
+    ]);
+
+    const cacheNames = await caches.keys();
+    await Promise.all(
+      cacheNames.map((name) => {
+        // Current workbox precache (offline.html only) is managed by cleanupOutdatedCaches().
+        if (name.startsWith('workbox-precache')) return Promise.resolve();
+        if (keepNames.has(name)) return Promise.resolve();
+        // Drop legacy navigation caches and prior CACHE_VERSION buckets.
+        return caches.delete(name);
+      }),
+    );
+  })());
 });
 }
