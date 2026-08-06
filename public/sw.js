@@ -7,6 +7,11 @@ const isLocalDevHost =
   self.location.hostname === 'localhost' ||
   self.location.hostname === '127.0.0.1' ||
   /^\d{1,3}(\.\d{1,3}){3}$/.test(self.location.hostname);
+/**
+ * Bump when changing runtime caching behavior to evict old app-shell caches.
+ * This helps TWA users who stay on old cached bundles.
+ */
+const CACHE_VERSION = '2026-08-06-v1';
 
 self.addEventListener('push', (event) => {
   if (!event.data) return;
@@ -100,14 +105,16 @@ precacheAndRoute([
   { url: '/index.html', revision: '2' },
 ]);
 
+// App JS/CSS should favor freshness (especially in TWA) over stale-first UX.
 registerRoute(
   ({ request }) =>
     request.destination === 'script' || request.destination === 'style',
-  new StaleWhileRevalidate({
-    cacheName: 'static-resources',
+  new NetworkFirst({
+    cacheName: `static-resources-${CACHE_VERSION}`,
+    networkTimeoutSeconds: 4,
     plugins: [
       new CacheableResponsePlugin({ statuses: [0, 200] }),
-      new ExpirationPlugin({ maxEntries: 60, maxAgeSeconds: 7 * 24 * 60 * 60 }),
+      new ExpirationPlugin({ maxEntries: 80, maxAgeSeconds: 7 * 24 * 60 * 60 }),
     ],
   })
 );
@@ -115,7 +122,7 @@ registerRoute(
 registerRoute(
   ({ request }) => request.destination === 'font',
   new CacheFirst({
-    cacheName: 'fonts',
+    cacheName: `fonts-${CACHE_VERSION}`,
     plugins: [
       new CacheableResponsePlugin({ statuses: [0, 200] }),
       new ExpirationPlugin({ maxEntries: 30, maxAgeSeconds: 365 * 24 * 60 * 60 }),
@@ -126,7 +133,7 @@ registerRoute(
 registerRoute(
   ({ request }) => request.destination === 'image',
   new CacheFirst({
-    cacheName: 'images',
+    cacheName: `images-${CACHE_VERSION}`,
     plugins: [
       new CacheableResponsePlugin({ statuses: [0, 200] }),
       new ExpirationPlugin({ maxEntries: 100, maxAgeSeconds: 30 * 24 * 60 * 60 }),
@@ -140,7 +147,7 @@ registerRoute(
     url.pathname.startsWith('/api/search') ||
     url.pathname.startsWith('/api/notifications'),
   new NetworkFirst({
-    cacheName: 'api-data',
+    cacheName: `api-data-${CACHE_VERSION}`,
     networkTimeoutSeconds: 5,
     plugins: [
       new CacheableResponsePlugin({ statuses: [0, 200] }),
@@ -155,7 +162,7 @@ registerRoute(
     !url.pathname.startsWith('/api/auth') &&
     !url.pathname.startsWith('/api/chat'),
   new StaleWhileRevalidate({
-    cacheName: 'api-general',
+    cacheName: `api-general-${CACHE_VERSION}`,
     plugins: [
       new CacheableResponsePlugin({ statuses: [0, 200] }),
       new ExpirationPlugin({ maxEntries: 30, maxAgeSeconds: 12 * 60 * 60 }),
@@ -164,8 +171,8 @@ registerRoute(
 );
 
 const navigationHandler = new NetworkFirst({
-  cacheName: 'navigation',
-  networkTimeoutSeconds: 8,
+  cacheName: `navigation-${CACHE_VERSION}`,
+  networkTimeoutSeconds: 4,
   plugins: [
     new CacheableResponsePlugin({ statuses: [0, 200] }),
   ],
@@ -210,10 +217,20 @@ setCatchHandler(async ({ event }) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
-      const keepPrefixes = ['static-resources', 'fonts', 'images', 'api-data', 'api-general', 'navigation', 'workbox-precache'];
+      const keepNames = new Set([
+        `static-resources-${CACHE_VERSION}`,
+        `fonts-${CACHE_VERSION}`,
+        `images-${CACHE_VERSION}`,
+        `api-data-${CACHE_VERSION}`,
+        `api-general-${CACHE_VERSION}`,
+        `navigation-${CACHE_VERSION}`,
+      ]);
       return Promise.all(
         cacheNames
-          .filter((name) => !keepPrefixes.some((prefix) => name.startsWith(prefix)))
+          .filter((name) => (
+            !keepNames.has(name)
+            && !name.startsWith('workbox-precache')
+          ))
           .map((name) => caches.delete(name))
       );
     })
