@@ -72,6 +72,7 @@ import { formatWhatsAppOtpError } from '../../utils/whatsappOtpErrors';
 import { trackSignupEvent } from '../../../services/signupAnalytics';
 import { isAllowedMobileAppDevice } from '../../utils/deviceAccess';
 import { MobileAppOnlyScreen } from '../MobileAppOnlyScreen';
+import { useDismissBootSplash } from '../../utils/dismissBootSplash';
 import { getSignupStageMeta } from './signupProgress';
 import { buildSignupEmploymentStep4Payload } from '../../../config/employmentOptions';
 import {
@@ -155,6 +156,7 @@ function ButtonGroup({ options, value, onChange }) {
 }
 
 export function SignupScreen() {
+  useDismissBootSplash();
   const navigate = useNavigate();
   const location = useLocation();
   const navigationType = useNavigationType();

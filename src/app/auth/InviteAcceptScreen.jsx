@@ -15,6 +15,7 @@ import {
   FlowField, FlowScreen, flowInputCls,
 } from './signup/SignupFlowShell';
 import { OtpBlock } from './signup/SignupAccountFields';
+import { useDismissBootSplash } from '../utils/dismissBootSplash';
 
 function maskPhone(phone, countryCode = '91') {
   const digits = String(phone || '').replace(/\D/g, '');
@@ -85,6 +86,8 @@ export function InviteAcceptScreen() {
   const { slug } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
+  // TWA/WhatsApp deep link: without this, #wani-boot-splash stays forever over the OTP UI.
+  useDismissBootSplash();
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);

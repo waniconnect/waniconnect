@@ -6,6 +6,7 @@ import { verifyEmailLink, resendEmailVerification } from '../../services/authSer
 import { verifyInviteEmailLink } from '../../services/inviteService';
 import { useAuthContext } from '../../context/AuthContext';
 import { FlowScreen, FlowFormAlert } from './signup/SignupFlowShell';
+import { useDismissBootSplash } from '../utils/dismissBootSplash';
 
 /**
  * Public page opened from email verification links.
@@ -13,6 +14,7 @@ import { FlowScreen, FlowFormAlert } from './signup/SignupFlowShell';
  * Invite: /verify-email?token=…&purpose=invite&inviteToken=…
  */
 export function VerifyEmailScreen() {
+  useDismissBootSplash();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { token: authToken, user } = useAuthContext();

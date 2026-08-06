@@ -26,6 +26,7 @@ import {
   FlowField, FlowScreen, OtpBoxes, flowInputCls, flowPhoneCodeTriggerCls, flowPhoneCodeWrapperCls,
 } from './signup/SignupFlowShell';
 import { formatWhatsAppOtpError } from '../utils/whatsappOtpErrors';
+import { useDismissBootSplash } from '../utils/dismissBootSplash';
 
 const phoneCountryCodes = getPhoneCountryCodes();
 
@@ -69,6 +70,7 @@ function maskPhoneNumber(countryCode, value) {
 }
 
 export function ForgotPasswordScreen() {
+  useDismissBootSplash();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [identifier, setIdentifier] = useState('');

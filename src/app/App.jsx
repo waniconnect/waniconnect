@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { RouterProvider } from 'react-router';
 import { router } from './routes';
 import { ThemeProvider } from '../context/ThemeContext';
@@ -6,8 +7,16 @@ import { PresenceProvider } from '../context/PresenceContext';
 import { Toaster } from 'react-hot-toast';
 import { InstallPrompt } from './components/InstallPrompt';
 import { UpdateNotification } from './components/UpdateNotification';
+import { dismissBootSplash } from './utils/dismissBootSplash';
 
 export default function App() {
+  // Failsafe: never leave the TWA HTML boot splash covering deep links
+  // (e.g. /invite/:slug) if a screen forgets to dismiss it.
+  useEffect(() => {
+    const id = window.setTimeout(() => dismissBootSplash(), 2500);
+    return () => window.clearTimeout(id);
+  }, []);
+
   return (
     <AuthProvider>
       <PresenceProvider>
