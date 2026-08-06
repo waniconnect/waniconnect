@@ -349,9 +349,11 @@ export function InviteAcceptScreen() {
     sendPhoneCode,
   ]);
 
-  const handleVerifyPhone = useCallback(async () => {
+  const handleVerifyPhone = useCallback(async (codeFromBoxes) => {
     if (!inviteToken || phoneVerifiedRef.current || phoneVerifyingRef.current) return;
-    const code = String(phoneOtpRef.current || '').replace(/\D/g, '');
+    const code = String(codeFromBoxes ?? phoneOtpRef.current ?? phoneOtp ?? '')
+      .replace(/\D/g, '')
+      .slice(0, 6);
     if (code.length !== 6) return;
     phoneVerifyingRef.current = true;
     setPhoneOtpError('');
@@ -367,12 +369,15 @@ export function InviteAcceptScreen() {
       const message = err?.response?.data?.message || 'Invalid or expired WhatsApp OTP.';
       setPhoneOtpError(Array.isArray(message) ? message[0] : message);
       showAuthError(Array.isArray(message) ? message[0] : message);
+      throw err;
     } finally {
       phoneVerifyingRef.current = false;
     }
-  }, [inviteToken, requiresEmail, sendEmailVerificationQuietly]);
+  }, [inviteToken, phoneOtp, requiresEmail, sendEmailVerificationQuietly]);
 
   const onPhoneOtpChange = useCallback((value) => {
+    // Keep ref in sync immediately so verify never races a late useEffect update.
+    phoneOtpRef.current = value;
     setPhoneOtp(value);
     setPhoneOtpError('');
   }, []);
@@ -423,6 +428,11 @@ export function InviteAcceptScreen() {
     }
     if (!bothVerified) {
       if (requiresPhone && !phoneVerified) {
+        const code = String(phoneOtp || '').replace(/\D/g, '');
+        if (code.length === 6) {
+          handleVerifyPhone(code).catch(() => {});
+          return;
+        }
         toast('Enter the WhatsApp code to continue.', { position: 'top-center' });
       }
       return;
@@ -431,11 +441,16 @@ export function InviteAcceptScreen() {
   };
 
   const passwordMismatch = confirmPassword.length > 0 && password !== confirmPassword;
+  const phoneOtpReady = String(phoneOtp || '').replace(/\D/g, '').length === 6;
 
   const nextDisabled = (() => {
     if (loading || submitting) return true;
     if (success || !inviteValid) return false;
-    if (!bothVerified) return true;
+    if (!bothVerified) {
+      // Allow manual continue/retry once 6 digits are entered.
+      if (requiresPhone && !phoneVerified) return !phoneOtpReady;
+      return true;
+    }
     return !canSetPassword || passwordMismatch;
   })();
 
@@ -443,7 +458,9 @@ export function InviteAcceptScreen() {
     if (success) return 'Go to Sign In';
     if (!inviteValid) return 'Go to Sign In';
     if (!bothVerified) {
-      if (requiresPhone && !phoneVerified) return 'Enter WhatsApp code';
+      if (requiresPhone && !phoneVerified) {
+        return phoneOtpReady ? 'Verify WhatsApp code' : 'Enter WhatsApp code';
+      }
       return 'Continue';
     }
     return 'Activate account';

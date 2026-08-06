@@ -183,7 +183,10 @@ export function OtpBlock({
     }
     if (attemptedRef.current === otp) return;
     attemptedRef.current = otp;
-    onVerify();
+    // Pass the code explicitly — callers that only read a ref can race child→parent effects.
+    Promise.resolve(onVerify(otp)).catch(() => {
+      if (attemptedRef.current === otp) attemptedRef.current = '';
+    });
   }, [otp, verified, onVerify]);
 
   const resend = async () => {
