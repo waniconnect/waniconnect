@@ -42,6 +42,7 @@ import toast from 'react-hot-toast';
 import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import { navigateAppTab } from '../common/navigateAppTab';
 import { EnablePushPrompt } from '../components/EnablePushPrompt';
+import { useDismissBootSplash } from '../utils/dismissBootSplash';
 
 const brandMaroon = '#6B1428';
 const brandMaroonLight = '#8B2540';
@@ -242,6 +243,7 @@ export function HomeScreen() {
   const location = useLocation();
   const { t, i18n } = useTranslation();
   const { user, logout, profileId } = useAuthContext();
+  useDismissBootSplash();
   const [showLogout, setShowLogout] = useState(false);
   const [sheet, setSheet] = useState(''); // pending | viewed | shortlisted
   const [visitorsPage, setVisitorsPage] = useState(1);
@@ -408,8 +410,13 @@ export function HomeScreen() {
     getBiodataImportAvailability(profileId)
       .then((result) => {
         if (cancelled) return;
-        // available === false when apply/upload limits hit (or feature off).
-        setBiodataImportAllowed(result?.available !== false);
+        // Hide tip only after apply/upload quota is exhausted — not when the
+        // feature flag/credentials are briefly unavailable (new users must still see it).
+        const reasons = result?.policy?.reasons || result?.reasons || [];
+        const policyBlocked = reasons.includes('UPLOAD_LIMIT_REACHED')
+          || reasons.includes('APPLY_LIMIT_REACHED')
+          || result?.policy?.canImport === false;
+        setBiodataImportAllowed(!policyBlocked);
       })
       .catch(() => {
         // Keep tip visible on transient errors; upload itself will fail clearly.
@@ -485,7 +492,7 @@ export function HomeScreen() {
   const matchingGaps = Array.isArray(dashboard?.matchingGaps) ? dashboard.matchingGaps : [];
   const showFinishMatching = matchingGaps.length > 0;
   const biodataIncomplete = completeness.some(
-    (item) => ['personal', 'career', 'family'].includes(item.key) && !item.done,
+    (item) => ['about', 'personal', 'career', 'family'].includes(item.key) && !item.done,
   );
   const photosIncomplete = completeness.some((item) => item.key === 'photos' && !item.done);
   const creatorInvite = dashboard?.creatorInvite || null;
@@ -632,7 +639,11 @@ export function HomeScreen() {
     }
     try {
       const result = await getBiodataImportAvailability(profileId);
-      setBiodataImportAllowed(result?.available !== false);
+      const reasons = result?.policy?.reasons || result?.reasons || [];
+      const policyBlocked = reasons.includes('UPLOAD_LIMIT_REACHED')
+        || reasons.includes('APPLY_LIMIT_REACHED')
+        || result?.policy?.canImport === false;
+      setBiodataImportAllowed(!policyBlocked);
     } catch {
       /* leave previous value */
     }
@@ -901,7 +912,7 @@ export function HomeScreen() {
   };
 
   return (
-    <div className={`flex h-[100dvh] max-h-[100dvh] overflow-hidden ${pageBg}`}>
+    <div className={`wani-app-shell flex overflow-hidden ${pageBg}`}>
       <div className="hidden lg:flex h-full flex-shrink-0">
         <AppSidebar />
                 </div>
@@ -977,7 +988,7 @@ export function HomeScreen() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto overflow-x-hidden pb-[calc(3.75rem+env(safe-area-inset-bottom)+0.75rem)] lg:pb-8">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden overscroll-y-none pb-4 lg:pb-8">
           <div className="max-w-xl mx-auto px-4 pt-3 sm:pt-4 space-y-4">
             <motion.section
               initial={{ opacity: 0, y: 8 }}
@@ -1319,9 +1330,9 @@ export function HomeScreen() {
 
                 </div>
         </main>
-              </div>
 
-      <AppNavbar />
+        <AppNavbar />
+              </div>
 
       <AnimatePresence>
         {showWeddingSoon ? (

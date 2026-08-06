@@ -33,6 +33,17 @@
 - Package `com.waniconnect.app` → `https://waniconnect.com/`
 - Note: root `build.gradle` uses `mavenCentral()` (not dead `jcenter()`); Bubblewrap JDK path set to `C:\Java\jdk-17` (junction) so signing quotes correctly on Windows
 
+## Play P1 — AAB (2026-08-05)
+**Done** — Play upload bundle built:
+- `android-twa/app-release-bundle.aab` (~2.8 MB) — upload this to Play Console
+- `android-twa/app-release-signed.apk` refreshed same build
+- Next: **P2** Play Console app create + listing
+
+## Play P2.1 — developer identity (2026-08-06)
+**Unblocked** — Google Play developer account / identity verification approved.
+- Next in Console: Create app → package `com.waniconnect.app` → upload `app-release-bundle.aab`
+- After Play App Signing is on: **append** App Signing SHA-256 to `public/.well-known/assetlinks.json` (keep upload-key fingerprint)
+
 ## Phase 1.6
 **Done** — sideloaded via `adb install -r` onto device `a82b49f7` (Xiaomi M2007J17I). Package `com.waniconnect.app` installed. URL bar expected until Phase 2 (`assetlinks.json`).
 

@@ -12,7 +12,32 @@ body,
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+  /* Block Chrome/TWA pull-to-refresh (native overscroll at top of page). */
   overscroll-behavior-x: none;
+  overscroll-behavior-y: none;
+}
+
+/*
+ * App shell height for mobile tab screens.
+ * On iOS installed PWAs, 100dvh often excludes the home-indicator inset, which
+ * leaves a cream/white gap under the tab bar. Compensate only in standalone /
+ * fullscreen (safe-area is 0 on most Android TWAs, so this is a no-op there).
+ */
+.wani-app-shell {
+  height: 100dvh;
+  max-height: 100dvh;
+}
+
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .wani-app-shell {
+    height: calc(100dvh + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+html.wani-standalone .wani-app-shell {
+  height: calc(100dvh + env(safe-area-inset-bottom, 0px));
+  max-height: calc(100dvh + env(safe-area-inset-bottom, 0px));
 }
 
 input,

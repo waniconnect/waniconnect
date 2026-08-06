@@ -355,7 +355,11 @@ export function isChatThreadRoute(pathname = '') {
   return /^\/chat\/[^/]+/.test(pathname);
 }
 
-/** Mobile PWA tab bar — docked edge-to-edge like YouTube (not floating). */
+/**
+ * Mobile PWA tab bar — in-flow flex child (not `position: fixed`).
+ * Parent must be a column `.wani-app-shell` so cream `paddingBottom` reaches the
+ * home indicator on iOS standalone (where 100dvh alone leaves a bottom gap).
+ */
 export function AppNavbar() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -372,13 +376,13 @@ export function AppNavbar() {
 
   return (
     <nav
-      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FBF7F2] dark:bg-black"
+      className="lg:hidden shrink-0 z-40 bg-background dark:bg-black border-t border-[#E8DDD4]/90 dark:border-[#272727]"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       aria-label="Primary"
       data-wani-pwa-tabbar
     >
       <div
-        className="border-t border-[#E8DDD4]/90 dark:border-[#272727] mx-auto max-w-lg flex items-stretch px-0.5"
+        className="mx-auto max-w-lg flex items-stretch px-0.5"
         style={{ height: PROFILE_PWA_TAB_NAV_HEIGHT }}
       >
         {tabs.map((item) => {

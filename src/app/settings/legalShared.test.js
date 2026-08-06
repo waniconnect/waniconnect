@@ -14,6 +14,7 @@ describe('legal public URLs', () => {
     expect(LEGAL_PATHS.privacy).toBe('/privacy');
     expect(LEGAL_PATHS.terms).toBe('/terms');
     expect(LEGAL_PATHS.usage).toBe('/usage');
+    expect(LEGAL_PATHS.deleteAccount).toBe('/delete-account');
   });
 
   it('uses the public origin outside localhost', () => {

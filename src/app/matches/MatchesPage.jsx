@@ -29,7 +29,6 @@ import { getBlockedProfiles, toggleBlock } from '../../services/blocksService';
 import { buildProfilePath } from '../profile/profileNavPath';
 import { buildProfileNavState } from '../profile/profileMatchQueue';
 import { canShowProfilePhotos } from '../profile/profileViewModel';
-import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
 import {
   SECTION_CHIP_BASE_CLASS,
   SECTION_CHIP_ICON_CLASS,
@@ -1104,7 +1103,7 @@ export function MatchesPage() {
   })();
 
   return (
-    <div className={`flex h-[100dvh] max-h-[100dvh] overflow-hidden ${pageBg}`}>
+    <div className={`wani-app-shell flex overflow-hidden ${pageBg}`}>
       <div className="hidden lg:flex h-full flex-shrink-0">
         <AppSidebar />
       </div>
@@ -1228,8 +1227,7 @@ export function MatchesPage() {
         </header>
 
         <main
-          className="flex-1 overflow-y-auto overflow-x-hidden px-4 pt-3"
-          style={{ paddingBottom: `calc(${PROFILE_PWA_TAB_NAV_HEIGHT} + env(safe-area-inset-bottom) + 0.75rem)` }}
+          className="flex-1 overflow-y-auto overflow-x-hidden overscroll-y-none px-4 pt-3 pb-4"
         >
           <div className="max-w-xl mx-auto pb-4">
             {error ? (
@@ -1240,9 +1238,9 @@ export function MatchesPage() {
             {body}
           </div>
         </main>
-      </div>
 
-      <AppNavbar />
+        <AppNavbar />
+      </div>
     </div>
   );
 }

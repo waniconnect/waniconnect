@@ -13,8 +13,6 @@
 const PHONE_SHORT_SIDE_MAX_PX = 550;
 /** Browser chrome wider than the viewport by this much ⇒ desktop / DevTools device mode. */
 const OUTER_INNER_GAP_PX = 140;
-/** Real phone browser windows almost never report outerWidth this large. */
-const PHONE_OUTER_WIDTH_MAX_PX = 920;
 
 export function isInStandaloneMode() {
   if (typeof window === 'undefined') return false;
@@ -74,7 +72,9 @@ export function looksLikeDesktopViewportEmulation() {
   if (typeof window === 'undefined') return false;
   const inner = Number(window.innerWidth) || 0;
   const outer = Number(window.outerWidth) || 0;
-  if (outer >= PHONE_OUTER_WIDTH_MAX_PX) return true;
+  // Do not rely on absolute outerWidth:
+  // on some real Android/TWA environments outerWidth can be high due to
+  // device-pixel reporting differences even when viewport is phone-sized.
   if (outer > 0 && inner > 0 && outer >= inner + OUTER_INNER_GAP_PX) return true;
   return false;
 }

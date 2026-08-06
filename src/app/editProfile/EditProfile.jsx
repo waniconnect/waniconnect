@@ -12,7 +12,6 @@ import {
 } from '../components/ui/select';
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar } from '../common/navbar';
-import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
 import { useAuthContext } from '../../context/AuthContext';
 import {
   getMyProfile, updateStep2, updateStep3, updateStep4, updateStep5,
@@ -54,7 +53,6 @@ import {
   hydrateProfileCollections,
   serializeEducationForSave,
 } from './profileFormMappers';
-import { BiodataImportButton } from '../components/biodata-import/BiodataImportDialog';
 import {
   getMissingSignupConfirmFields,
   MATCHING_FIELD_LABELS,
@@ -2442,10 +2440,8 @@ export function EditProfileScreen() {
     </div>
   );
 
-  const mobileSaveBarBottom = `calc(${PROFILE_PWA_TAB_NAV_HEIGHT} + env(safe-area-inset-bottom))`;
-
   return (
-    <div className="flex min-h-[100dvh] max-h-[100dvh] bg-background overflow-hidden">
+    <div className="wani-app-shell flex bg-background overflow-hidden">
       <div className="hidden lg:flex h-full flex-shrink-0"><AppSidebar /></div>
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
 
@@ -2487,7 +2483,7 @@ export function EditProfileScreen() {
         </header>
 
         {/* Content */}
-        <main className={`flex-1 overflow-y-auto ${sectionMenuOpen ? 'px-0 pt-0 lg:px-6 lg:pt-6' : 'px-0 pt-0 lg:px-6 lg:pt-6'} lg:pb-8 ${sectionMenuOpen ? 'pb-[calc(3.75rem+env(safe-area-inset-bottom)+1rem)]' : 'pb-0'}`}>
+        <main className={`flex-1 overflow-y-auto ${sectionMenuOpen ? 'px-0 pt-0 lg:px-6 lg:pt-6' : 'px-0 pt-0 lg:px-6 lg:pt-6'} lg:pb-8 ${sectionMenuOpen ? 'pb-4' : 'pb-0'}`}>
           <div className="flex gap-5 lg:gap-6 items-start px-3 sm:px-6 lg:px-0">
 
             {/* Desktop step sidebar */}
@@ -2534,14 +2530,6 @@ export function EditProfileScreen() {
                     openPartnerPreferences={openPartnerPreferences}
                     openLifestyleInterests={openLifestyleInterests}
                     canAccessLifestyleInterests={allowLifestyleInterests}
-                    biodataProps={{
-                      profileId,
-                      onApplied: (result) => {
-                        const firstSection = Math.min(...(result?.affectedSections || [1]));
-                        openSection(Math.min(4, Math.max(1, firstSection)));
-                        setProfileReloadKey((value) => value + 1);
-                      },
-                    }}
                     verificationBlock={(
                       <ProfileStrengthAndVerification
                         completionPct={completionPct}
@@ -2681,9 +2669,8 @@ export function EditProfileScreen() {
           </div>
         </main>
 
+        <AppNavbar />
       </div>
-
-      <AppNavbar />
 
       {/* Logout modal */}
       <AnimatePresence>

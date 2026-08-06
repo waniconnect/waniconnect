@@ -27,7 +27,6 @@ import { navigateBack } from '../common/navigateAppTab';
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar } from '../common/navbar';
 import { ContactUpdateCard } from '../editProfile/ContactUpdateCard';
-import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
 import { useAuthContext } from '../../context/AuthContext';
 import { usePresence } from '../../context/PresenceContext';
 import {
@@ -661,7 +660,7 @@ export function SettingsScreen() {
     : t('settings.recentlyJoined');
 
   return (
-    <div className="flex min-h-[100dvh] max-h-[100dvh] overflow-hidden bg-background">
+    <div className="wani-app-shell flex overflow-hidden bg-background">
       <div className="hidden lg:flex h-full flex-shrink-0">
         <AppSidebar />
       </div>
@@ -706,8 +705,8 @@ export function SettingsScreen() {
         </header>
 
         <main
-          className="flex-1 overflow-y-auto px-4 pt-4 sm:px-6 sm:pt-6"
-          style={{ paddingBottom: `calc(${PROFILE_PWA_TAB_NAV_HEIGHT} + env(safe-area-inset-bottom) + 1rem)` }}
+          className="flex-1 overflow-y-auto overscroll-y-none px-4 pt-4 sm:px-6 sm:pt-6"
+          style={{ paddingBottom: '1rem' }}
         >
           <div className="mx-auto w-full max-w-3xl space-y-5">
             <AnimatePresence>
@@ -1233,9 +1232,9 @@ export function SettingsScreen() {
             )}
           </div>
         </main>
-      </div>
 
-      <AppNavbar />
+        <AppNavbar />
+      </div>
 
       <AnimatePresence>
         {modal === 'logout' ? (

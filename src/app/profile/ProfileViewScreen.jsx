@@ -53,7 +53,7 @@ import { ProfileViewSkeleton } from './ProfileViewSkeleton';
 import { ProfileChip, ProfileChipRow } from './ProfileChip';
 import { ProfileTrustCallout } from './ProfileTrustCallout';
 import { ProfilePwaFabBar, ProfilePwaStickyHeader } from './ProfilePwaStoryChrome';
-import { PROFILE_PWA_DOCK_BOTTOM, PROFILE_PWA_TAB_NAV_HEIGHT } from './profilePwaChrome';
+import { PROFILE_PWA_DOCK_BOTTOM } from './profilePwaChrome';
 import { ProfilePwaActionSheet } from './ProfilePwaActionSheet';
 import { ProfilePhotoLightbox } from './ProfilePhotoLightbox';
 import { ProfileCompactIdentityHeader } from './ProfileCompactIdentityHeader';
@@ -1453,14 +1453,16 @@ export function ProfileViewScreen() {
 
   if (loading) {
     return (
-      <>
-        <ProfileViewSkeleton
-          compact={isCompact}
-          showTabBar={isPreviewMode}
-          isOwnPreview={isPreviewMode}
-        />
+      <div className="wani-app-shell flex flex-col overflow-hidden bg-[#F7F3EE] dark:bg-background">
+        <div className="flex-1 min-h-0 overflow-hidden">
+          <ProfileViewSkeleton
+            compact={isCompact}
+            showTabBar={false}
+            isOwnPreview={isPreviewMode}
+          />
+        </div>
         {isPreviewMode ? <AppNavbar /> : null}
-      </>
+      </div>
     );
   }
 
@@ -1625,7 +1627,7 @@ export function ProfileViewScreen() {
   };
 
   return (
-    <div className={`flex min-h-[100dvh] max-h-[100dvh] overflow-hidden ${pageBg}`}>
+    <div className={`wani-app-shell flex overflow-hidden ${pageBg}`}>
       <div className='hidden lg:flex h-full flex-shrink-0'>
         <AppSidebar />
       </div>
@@ -1771,7 +1773,7 @@ export function ProfileViewScreen() {
           className={`flex-1 overflow-y-auto overscroll-y-contain lg:pb-6 ${
             isCompact
               ? (isPreviewMode
-                ? `px-0 pt-0 pb-[calc(${PROFILE_PWA_TAB_NAV_HEIGHT}+env(safe-area-inset-bottom)+0.75rem)] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden`
+                ? 'px-0 pt-0 pb-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden'
                 : 'px-0 pt-0 pb-[max(8.5rem,calc(6.5rem+env(safe-area-inset-bottom)))] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden')
               : 'p-3 sm:p-6 pb-[max(8rem,calc(6.5rem+env(safe-area-inset-bottom)))]'
           }`}
@@ -2438,6 +2440,8 @@ export function ProfileViewScreen() {
             </div>
           </div>
         </motion.main>
+
+        {isPreviewMode ? <AppNavbar /> : null}
       </div>
 
       {!isOwnProfile && (
@@ -3066,8 +3070,6 @@ export function ProfileViewScreen() {
           </div>
         )}
       </AnimatePresence>
-
-      {isPreviewMode ? <AppNavbar /> : null}
     </div>
   );
 }

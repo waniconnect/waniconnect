@@ -36,6 +36,7 @@ import { formatWhatsAppOtpError } from '../utils/whatsappOtpErrors';
 import { isAllowedMobileAppDevice } from '../utils/deviceAccess';
 import { MobileAppOnlyScreen } from './MobileAppOnlyScreen';
 import { LegalConsentNote } from '../settings/legalShared';
+import { useDismissBootSplash } from '../utils/dismissBootSplash';
 
 const FORCED_LOGOUT_MESSAGE_KEY = 'forcedLogoutMessage';
 const phoneCountryCodes = getPhoneCountryCodes();
@@ -73,6 +74,7 @@ export function LoginScreen() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { login: authLogin, isAuthenticated } = useAuthContext();
+  useDismissBootSplash();
 
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');

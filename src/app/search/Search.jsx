@@ -8,7 +8,6 @@ import {
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar, HEADER_ACTIONS_CLASS, PAGE_HEADER_SHELL_CLASS, PAGE_HEADER_ROW_CLASS } from '../common/navbar';
 import { NotificationsPopup } from '../components/NotificationsPopup';
-import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
 import { useAuthContext } from '../../context/AuthContext';
 import { usePresence } from '../../context/PresenceContext';
 import { setProfileInteraction } from '../../services/interactionsService';
@@ -925,19 +924,12 @@ export function SearchScreen() {
   );
 
   return (
-    <div className="flex min-h-[100dvh] h-[100dvh] bg-background overflow-hidden">
+    <div className="wani-app-shell flex bg-background overflow-hidden">
       <div className="hidden lg:flex h-full flex-shrink-0">
         <AppSidebar />
       </div>
 
-      <div
-        className="relative flex-1 flex flex-col min-w-0 overflow-hidden"
-        style={
-          isCompact
-            ? { paddingBottom: `calc(${PROFILE_PWA_TAB_NAV_HEIGHT} + env(safe-area-inset-bottom, 0px))` }
-            : undefined
-        }
-      >
+      <div className="relative flex-1 flex flex-col min-w-0 overflow-hidden">
         <header className={`shrink-0 z-30 ${headerSurface}`}>
           <div className={PAGE_HEADER_SHELL_CLASS}>
             <div className={PAGE_HEADER_ROW_CLASS}>
@@ -1299,9 +1291,9 @@ export function SearchScreen() {
             ))}
           </div>
         ) : null}
-      </div>
 
-      <AppNavbar />
+        <AppNavbar />
+      </div>
 
 
 

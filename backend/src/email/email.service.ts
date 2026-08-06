@@ -9,6 +9,8 @@ export class EmailService {
   private readonly fromName: string;
   private readonly inviteFromAddress: string;
   private readonly inviteFromName: string;
+  /** Absolute URL for logo in HTML emails (clients block relative paths). */
+  private readonly logoUrl: string;
 
   constructor() {
     const token = process.env.ZEPTOMAIL_TOKEN?.trim();
@@ -24,6 +26,30 @@ export class EmailService {
       process.env.ZEPTOMAIL_INVITE_FROM_EMAIL || 'invite@auth.waniconnect.com';
     this.inviteFromName =
       process.env.ZEPTOMAIL_INVITE_FROM_NAME || 'WaniConnect';
+    const siteOrigin = (
+      process.env.CLIENT_URL
+      || process.env.PUBLIC_SITE_URL
+      || 'https://waniconnect.com'
+    ).replace(/\/$/, '');
+    // email-logo.png is a compact copy of public/red_logo.png (email clients dislike multi-MB images).
+    this.logoUrl = `${siteOrigin}/email-logo.png`;
+  }
+
+  /** Shared branded header with logo + title (inline styles for email clients). */
+  private brandHeader(title: string, gradient = 'linear-gradient(135deg,#6B1428 0%,#8B2540 100%)'): string {
+    return `
+      <td style="background:${gradient};padding:32px 40px 28px;text-align:center;">
+        <img
+          src="${this.logoUrl}"
+          alt="Wani Connect"
+          width="64"
+          height="64"
+          style="display:block;margin:0 auto 14px;width:64px;height:64px;border:0;outline:none;text-decoration:none;"
+        />
+        <p style="margin:0;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.75);">Wani Connect</p>
+        <h1 style="margin:12px 0 0;font-size:26px;font-weight:700;color:#FFFFFF;letter-spacing:-0.5px;">${title}</h1>
+      </td>
+    `;
   }
 
   private async sendHtmlEmail(params: {
@@ -86,10 +112,7 @@ export class EmailService {
 
                     <!-- Header -->
                     <tr>
-                      <td style="background:linear-gradient(135deg,#6C5CE7 0%,#a29bfe 100%);padding:36px 40px 32px;text-align:center;">
-                        <p style="margin:0;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.75);">Wani Connect</p>
-                        <h1 style="margin:12px 0 0;font-size:26px;font-weight:700;color:#FFFFFF;letter-spacing:-0.5px;">Verify your email</h1>
-                      </td>
+                      ${this.brandHeader('Verify your email', 'linear-gradient(135deg,#6B1428 0%,#8B2540 100%)')}
                     </tr>
 
                     <!-- Body -->
@@ -159,10 +182,7 @@ export class EmailService {
             <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="padding:48px 16px;">
               <tr><td align="center">
                 <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:520px;background:#FFFFFF;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.06);">
-                  <tr><td style="background:linear-gradient(135deg,#6B1428,#A33A55);padding:36px 40px;text-align:center;color:#FFFFFF;">
-                    <p style="margin:0;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.75);">Wani Connect</p>
-                    <h1 style="margin:12px 0 0;font-size:26px;">Sign in to your account</h1>
-                  </td></tr>
+                  <tr>${this.brandHeader('Sign in to your account')}</tr>
                   <tr><td style="padding:40px;">
                     <p style="margin:0 0 28px;font-size:15px;line-height:1.7;color:#4B5563;">Use this one-time code to sign in. It expires in <strong>10 minutes</strong>.</p>
                     <div style="text-align:center;margin-bottom:28px;">
@@ -199,10 +219,7 @@ export class EmailService {
                 <td align="center">
                   <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:520px;background-color:#FFFFFF;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.06);">
                     <tr>
-                      <td style="background:linear-gradient(135deg,#6C5CE7 0%,#a29bfe 100%);padding:36px 40px 32px;text-align:center;">
-                        <p style="margin:0;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.75);">Wani Connect</p>
-                        <h1 style="margin:12px 0 0;font-size:26px;font-weight:700;color:#FFFFFF;letter-spacing:-0.5px;">Reset your password</h1>
-                      </td>
+                      ${this.brandHeader('Reset your password')}
                     </tr>
                     <tr>
                       <td style="padding:40px 40px 32px;">
@@ -264,10 +281,7 @@ export class EmailService {
                 <td align="center">
                   <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:520px;background-color:#FFFFFF;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.06);">
                     <tr>
-                      <td style="background:linear-gradient(135deg,#6C5CE7 0%,#a29bfe 100%);padding:36px 40px 32px;text-align:center;">
-                        <p style="margin:0;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.75);">Wani Connect</p>
-                        <h1 style="margin:12px 0 0;font-size:26px;font-weight:700;color:#FFFFFF;letter-spacing:-0.5px;">Verify invite</h1>
-                      </td>
+                      ${this.brandHeader('Verify invite')}
                     </tr>
                     <tr>
                       <td style="padding:40px 40px 32px;">
@@ -330,10 +344,7 @@ export class EmailService {
                 <td align="center">
                   <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:560px;background-color:#FFFFFF;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.06);">
                     <tr>
-                      <td style="background:linear-gradient(135deg,#6C5CE7 0%,#a29bfe 100%);padding:36px 40px 32px;text-align:center;">
-                        <p style="margin:0;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.75);">Wani Connect</p>
-                        <h1 style="margin:12px 0 0;font-size:26px;font-weight:700;color:#FFFFFF;letter-spacing:-0.5px;">You are invited</h1>
-                      </td>
+                      ${this.brandHeader('You are invited')}
                     </tr>
                     <tr>
                       <td style="padding:36px 40px 32px;">
@@ -411,10 +422,7 @@ export class EmailService {
                 <td align="center">
                   <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:560px;background-color:#FFFFFF;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.06);">
                     <tr>
-                      <td style="background:linear-gradient(135deg,#6B1428 0%,#8B2540 100%);padding:36px 40px 32px;text-align:center;">
-                        <p style="margin:0;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.75);">Wani Connect</p>
-                        <h1 style="margin:12px 0 0;font-size:26px;font-weight:700;color:#FFFFFF;letter-spacing:-0.5px;">Join as family</h1>
-                      </td>
+                      ${this.brandHeader('Join as family')}
                     </tr>
                     <tr>
                       <td style="padding:36px 40px 32px;">
@@ -492,10 +500,7 @@ export class EmailService {
                 <td align="center">
                   <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:560px;background-color:#FFFFFF;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.06);">
                     <tr>
-                      <td style="background:linear-gradient(135deg,#6B1428 0%,#8B2540 100%);padding:36px 40px 32px;text-align:center;">
-                        <p style="margin:0;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.75);">Wani Connect</p>
-                        <h1 style="margin:12px 0 0;font-size:26px;font-weight:700;color:#FFFFFF;letter-spacing:-0.5px;">Verify your email</h1>
-                      </td>
+                      ${this.brandHeader('Verify your email')}
                     </tr>
                     <tr>
                       <td style="padding:36px 40px 32px;">

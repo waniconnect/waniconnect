@@ -1,4 +1,5 @@
 const SW_URL = `${process.env.PUBLIC_URL || ''}/sw.js`;
+const AUTO_UPDATE_DELAY_MS = 1500;
 
 function isLocalhost() {
   return Boolean(
@@ -52,6 +53,17 @@ export function register(config) {
       .then((registration) => {
         console.log('[SW] Registered successfully, scope:', registration.scope);
 
+        const activateWaitingWorker = () => {
+          if (!registration.waiting) return;
+          // Force fast activation so users do not stay on stale cached bundles.
+          window.setTimeout(() => {
+            registration.waiting?.postMessage({ type: 'SKIP_WAITING' });
+          }, AUTO_UPDATE_DELAY_MS);
+        };
+
+        // Handle the case where a worker is already waiting before listeners attach.
+        activateWaitingWorker();
+
         registration.addEventListener('updatefound', () => {
           const newWorker = registration.installing;
           if (!newWorker) return;
@@ -66,8 +78,16 @@ export function register(config) {
             }
 
             console.log('[SW] New content available; refresh to update.');
+            activateWaitingWorker();
             config?.onUpdate?.(registration);
           });
+        });
+
+        // Re-check updates whenever user returns to app.
+        const recheck = () => registration.update().catch(() => {});
+        window.addEventListener('focus', recheck);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') recheck();
         });
       })
       .catch((error) => {

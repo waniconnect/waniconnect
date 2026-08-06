@@ -166,9 +166,11 @@ export function PrivacyPolicyScreen() {
         <ul className="space-y-2 mt-1">
           <LegalLi>Access and correct profile information in Edit Profile / Settings.</LegalLi>
           <LegalLi>
-            <strong className={legalTextHeading}>Delete your account</strong> from Settings where available, or by
-            emailing {LEGAL_SUPPORT_EMAIL} or {LEGAL_PRIVACY_EMAIL}. We will process verified deletion requests within a
-            reasonable time consistent with law and security needs.
+            <strong className={legalTextHeading}>Delete your account</strong> from Settings where available, via our
+            public instructions at{' '}
+            <LegalExternalLink route="deleteAccount">https://waniconnect.com/delete-account</LegalExternalLink>
+            , or by emailing {LEGAL_SUPPORT_EMAIL} or {LEGAL_PRIVACY_EMAIL}. We will process verified deletion
+            requests within a reasonable time consistent with law and security needs.
           </LegalLi>
           <LegalLi>Opt out of non-essential notifications in Settings → Notifications.</LegalLi>
           <LegalLi>Request help exporting key profile data where reasonable.</LegalLi>

@@ -1787,7 +1787,7 @@ export function SettingsScreen() {
   };
 
   return (
-    <div className="flex h-screen bg-[#F8F9FB] dark:bg-background overflow-hidden">
+    <div className="wani-app-shell flex bg-[#F8F9FB] dark:bg-background overflow-hidden">
       <div className="hidden lg:flex h-full flex-shrink-0">
         <AppSidebar />
       </div>
@@ -1917,7 +1917,7 @@ export function SettingsScreen() {
               ))}
             </aside>
 
-            <main className="flex-1 overflow-y-auto w-full px-4 pt-4 sm:px-6 sm:pt-6 pb-20 lg:pb-6 bg-[#F8F9FB] dark:bg-background">
+            <main className="flex-1 overflow-y-auto overscroll-y-none w-full px-4 pt-4 sm:px-6 sm:pt-6 pb-20 lg:pb-6 bg-[#F8F9FB] dark:bg-background">
               <div className="w-full">
                 <div className="mb-5">
                   <h2 className={`text-lg sm:text-xl font-semibold ${textHeading}`}>{activeMeta?.label}</h2>
@@ -1960,10 +1960,8 @@ export function SettingsScreen() {
             </main>
           </div>
         </div>
+        <AppNavbar />
       </div>
-
-      <AppNavbar />
-
       <AnimatePresence>
         {modal === 'logout' && <LogoutModal onConfirm={handleLogout} onClose={() => setModal(null)} />}
         {modal === 'deleteAccount' && (

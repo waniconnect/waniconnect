@@ -692,7 +692,7 @@ export function BiodataImportButton({
     return (
       <button
         type="button"
-        onClick={() => toast.error('Biodata import is not available right now. Try again later from Edit Profile.')}
+        onClick={() => toast.error('Biodata import is not available right now. Try again later.')}
         className={`min-h-11 inline-flex items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition-colors ${IMPORT_BUTTON_VARIANTS[variant] || IMPORT_BUTTON_VARIANTS.outline} ${className}`}
         title="Import existing biodata"
       >

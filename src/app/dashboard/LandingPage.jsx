@@ -21,6 +21,7 @@ import {
   Youtube,
 } from 'lucide-react';
 import { getLegalPublicUrl } from '../settings/legalShared';
+import { useDismissBootSplash } from '../utils/dismissBootSplash';
 
 const brandFavicon = `${process.env.PUBLIC_URL || ''}/brand-favicon.png`;
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
@@ -596,6 +597,7 @@ export function SplashScreen() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const launch = useLaunchGate();
+  useDismissBootSplash();
 
   useEffect(() => {
     const html = document.documentElement;

@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router';
 import { Smartphone, Share, MoreVertical, Home, ShieldCheck, ArrowLeft } from 'lucide-react';
 import { useAuthContext } from '../../context/AuthContext';
+import { useDismissBootSplash } from '../utils/dismissBootSplash';
 
 const brandMaroon = '#6B1428';
 const brandMaroonDeep = '#3D0F1A';
@@ -43,6 +44,7 @@ function Step({ number, children }) {
 export function MobileAppOnlyScreen({ variant = 'app' }) {
   const navigate = useNavigate();
   const { isAuthenticated, logout } = useAuthContext();
+  useDismissBootSplash();
   const copy = COPY[variant] || COPY.app;
 
   return (

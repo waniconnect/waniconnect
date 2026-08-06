@@ -60,10 +60,9 @@ export function ProfileVerificationScreen() {
           || `Upload ${relation} masked Aadhaar to get the Verified badge and unlock chatting. Other features stay available meanwhile.`);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[linear-gradient(165deg,#FFF8F0_0%,#F8ECEF_42%,#F3E4D7_100%)] dark:bg-background">
+    <div className="wani-app-shell flex overflow-hidden bg-[linear-gradient(165deg,#FFF8F0_0%,#F8ECEF_42%,#F3E4D7_100%)] dark:bg-background">
       <div className="hidden h-full flex-shrink-0 lg:flex"><AppSidebar /></div>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <AppNavbar title="Profile verification" />
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <main className="flex-1 overflow-y-auto p-4 sm:p-7">
           <div className="mx-auto max-w-3xl space-y-5">
             <div className="rounded-[28px] border border-[#E8C9A0]/70 bg-white/80 p-5 shadow-[0_18px_40px_rgba(74,13,28,0.06)] backdrop-blur-sm dark:border-border dark:bg-card/90 sm:p-7">
@@ -114,6 +113,8 @@ export function ProfileVerificationScreen() {
             ) : null}
           </div>
         </main>
+
+        <AppNavbar />
       </div>
     </div>
   );

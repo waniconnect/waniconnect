@@ -14,7 +14,7 @@ function CompactProfileSkeleton({ showTabBar = false, isOwnPreview = false }) {
     : 'max(8.5rem, calc(6.5rem + env(safe-area-inset-bottom)))';
 
   return (
-    <div className="flex min-h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#F7F3EE] dark:bg-background">
+    <div className="flex h-full min-h-0 max-h-full overflow-hidden bg-[#F7F3EE] dark:bg-background">
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <div
           className="flex-1 overflow-y-auto overscroll-y-contain [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"

@@ -1995,18 +1995,12 @@ export function ChatScreen() {
   }
 
   return (
-    <div className={`flex ${pageBg} overflow-hidden min-h-[100dvh] max-h-[100dvh] sm:relative`}>
+    <div className={`wani-app-shell flex ${pageBg} overflow-hidden sm:relative`}>
       <div className="hidden lg:flex h-full flex-shrink-0">
         <AppSidebar />
       </div>
 
-      <div
-        className={`flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden lg:pb-0 ${
-          mobileChatShell && !threadOpen
-            ? 'pb-[calc(3.75rem+env(safe-area-inset-bottom))]'
-            : 'pb-0'
-        }`}
-      >
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden">
         <header className={`hidden sm:flex ${headerSurface} border-b ${shellBorder} px-4 sm:px-6 py-3.5 shrink-0 items-center justify-between`}>
           <div className="min-w-0">
             <h1 className={`${textHeading} font-semibold text-xl leading-tight`}>Messages</h1>
@@ -2250,8 +2244,8 @@ export function ChatScreen() {
             </div>
             </div>
 
-            <div className={`flex-1 overflow-y-auto overflow-x-hidden ${
-              mobileChatShell && !threadOpen ? 'pb-[calc(0.5rem+env(safe-area-inset-bottom))]' : ''
+            <div className={`flex-1 overflow-y-auto overflow-x-hidden overscroll-y-none ${
+              mobileChatShell && !threadOpen ? 'pb-2' : ''
             }`}>
               {listLoading ? (
                 <ConversationsListSkeleton />
@@ -2635,7 +2629,7 @@ export function ChatScreen() {
 
                 <div
                   ref={messagesScrollRef}
-                  className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-5 py-3 sm:py-5"
+                  className="flex-1 min-h-0 overflow-y-auto overscroll-y-none px-3 sm:px-5 py-3 sm:py-5"
                 >
                   {!hasMessages && threadFetched ? (
                     <div className="flex flex-col items-center justify-center py-12 px-4 text-center h-full">
@@ -2748,6 +2742,8 @@ export function ChatScreen() {
             )}
           </div>
         </div>
+
+        {!selectionMode && !threadOpen ? <AppNavbar /> : null}
       </div>
 
       {selectionMode && (
@@ -2802,8 +2798,6 @@ export function ChatScreen() {
         }
         reactions={QUICK_REACTIONS}
       />
-
-      {!selectionMode && !threadOpen && <AppNavbar />}
 
       <AnimatePresence>
         {contextConversation && (

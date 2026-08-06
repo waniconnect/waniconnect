@@ -74,6 +74,7 @@
     <meta name="description" content="वाणी Connect — Where Traditions Meet True Connections. Find your perfect life partner within the Wani community." />
 
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+    <link rel="preload" as="image" href="%PUBLIC_URL%/brand-logo-mark.png" fetchpriority="high" />
     <link rel="icon" type="image/png" href="%PUBLIC_URL%/brand-favicon.png" />
     <link rel="shortcut icon" type="image/png" href="%PUBLIC_URL%/brand-favicon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="%PUBLIC_URL%/brand-favicon.png" />
@@ -83,6 +84,16 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="WaniConnect" />
+    <script>
+      (function () {
+        try {
+          var standalone =
+            (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+            window.navigator.standalone === true;
+          if (standalone) document.documentElement.classList.add('wani-standalone');
+        } catch (e) {}
+      })();
+    </script>
     <link rel="apple-touch-startup-image" href="%PUBLIC_URL%/app_logo.png" />
 
     <meta name="mobile-web-app-capable" content="yes" />
@@ -95,7 +106,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Noto+Serif+Devanagari:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <style>
-      /* Fill the iOS home-indicator band; height:100% alone leaves a white canvas strip. */
+      /* Match maroon TWA splash — cream/white boot splash removed. */
       html, body {
         height: 100%;
         min-height: 100%;
@@ -111,21 +122,86 @@
       html.boot-pwa-splash,
       html.boot-pwa-splash body,
       html.boot-pwa-splash #root {
-        background-color: #FBF7F2;
+        background-color: #6B1428;
       }
       html.dark.boot-pwa-splash,
       html.dark.boot-pwa-splash body,
       html.dark.boot-pwa-splash #root {
-        background-color: #000000;
+        background-color: #6B1428;
       }
       #root {
         min-height: 100%;
         min-height: 100dvh;
       }
+      #wani-boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        background: linear-gradient(180deg, #3D0F1A 0%, #6B1428 100%);
+        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+        transition: opacity 180ms ease-out;
+        pointer-events: none;
+        box-sizing: border-box;
+      }
+      /* Desktop marketing: no boot overlay (avoid logo flash on every page view). */
+      html:not(.boot-pwa-splash) #wani-boot-splash {
+        display: none;
+      }
+      #wani-boot-splash img {
+        width: min(58vw, 220px);
+        height: min(58vw, 220px);
+        object-fit: contain;
+      }
+      #wani-boot-splash .wani-boot-wordmark {
+        margin-top: 2rem;
+        font-size: 38px;
+        font-weight: 600;
+        line-height: 1.35;
+        white-space: nowrap;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      #wani-boot-splash .wani-boot-vani {
+        font-family: 'Noto Serif Devanagari', serif;
+        color: #E8D5A3;
+      }
+      #wani-boot-splash .wani-boot-connect {
+        margin-left: 0.3em;
+        color: #FFFCF8;
+      }
+      #wani-boot-splash .wani-boot-tagline {
+        position: absolute;
+        bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+        left: 1.5rem;
+        right: 1.5rem;
+        text-align: center;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        color: #E8D5A3;
+        opacity: 0.78;
+        white-space: nowrap;
+      }
+      #wani-boot-splash.wani-boot-splash--hide {
+        opacity: 0;
+      }
     </style>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
+    <!-- Maroon boot splash: bridges Android TWA splash → React branded splash (no cream/white). -->
+    <div id="wani-boot-splash" aria-hidden="true">
+      <img src="%PUBLIC_URL%/brand-logo-mark.png" alt="" width="220" height="220" decoding="sync" fetchpriority="high" />
+      <p class="wani-boot-wordmark">
+        <span class="wani-boot-vani">वाणी</span><span class="wani-boot-connect">Connect</span>
+      </p>
+      <p class="wani-boot-tagline">Where Traditions Meet True Connections</p>
+    </div>
     <div id="root"></div>
   </body>
 </html>

@@ -10,8 +10,6 @@ import { useNavigate, useLocation } from 'react-router';
 import { AppNavbar } from '../common/navbar';
 import { AppSidebar } from '../common/sidebar';
 import { navigateAppTab } from '../common/navigateAppTab';
-import { useIsCompact } from '../components/ui/use-mobile';
-import { PROFILE_PWA_TAB_NAV_HEIGHT } from '../profile/profilePwaChrome';
 
 const PRIMARY_BTN = 'linear-gradient(135deg, #6B1428, #8B2540)';
 
@@ -36,23 +34,14 @@ const previewCards = [
 export function NetworkComingSoonScreen() {
   const navigate = useNavigate();
   const location = useLocation();
-  const isCompact = useIsCompact();
 
   return (
-    <div className="flex min-h-[100dvh] h-[100dvh] bg-background overflow-hidden">
+    <div className="wani-app-shell flex bg-background overflow-hidden">
       <div className="hidden lg:flex h-full flex-shrink-0">
         <AppSidebar />
       </div>
 
-      <div
-        className="flex-1 flex flex-col min-w-0 overflow-hidden"
-        style={
-          isCompact
-            ? { paddingBottom: `calc(${PROFILE_PWA_TAB_NAV_HEIGHT} + env(safe-area-inset-bottom, 0px))` }
-            : undefined
-        }
-      >
-      >
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-8 sm:py-12">
           <div className="mx-auto max-w-lg text-center">
             <motion.div
@@ -157,9 +146,9 @@ export function NetworkComingSoonScreen() {
             </p>
           </div>
         </main>
-      </div>
 
-      <AppNavbar />
+        <AppNavbar />
+      </div>
     </div>
   );
 }

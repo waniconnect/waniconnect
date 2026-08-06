@@ -16,10 +16,6 @@ function syncThemeColorMeta(darkMode) {
   document.head.appendChild(meta);
 }
 
-function clearBootSplashClass() {
-  document.documentElement.classList.remove('boot-pwa-splash');
-}
-
 export function ThemeProvider({ children }) {
   const [darkMode, setDarkMode] = useState(() => {
     try {
@@ -30,12 +26,15 @@ export function ThemeProvider({ children }) {
   });
 
   useEffect(() => {
-    clearBootSplashClass();
     const root = document.documentElement;
+    const bootSplashVisible = Boolean(document.getElementById('wani-boot-splash'));
     if (darkMode) {
       root.classList.add('dark');
-      document.body.style.backgroundColor = THEME_COLOR_DARK;
-      root.style.backgroundColor = THEME_COLOR_DARK;
+      // Do not paint black under an active cream TWA boot splash (causes a white/black flash).
+      if (!bootSplashVisible) {
+        document.body.style.backgroundColor = THEME_COLOR_DARK;
+        root.style.backgroundColor = THEME_COLOR_DARK;
+      }
     } else {
       root.classList.remove('dark');
       document.body.style.backgroundColor = THEME_COLOR_LIGHT;

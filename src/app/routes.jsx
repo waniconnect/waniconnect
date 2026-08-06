@@ -17,6 +17,8 @@ import { InviteAcceptScreen } from './auth/InviteAcceptScreen';
 import { VerifyEmailScreen } from './auth/VerifyEmailScreen';
 import { TermsScreen } from './settings/TermsScreen';
 import { PrivacyPolicyScreen } from './settings/PrivacyPolicyScreen';
+import { DeleteAccountScreen } from './settings/DeleteAccountScreen';
+import { DeleteDataScreen } from './settings/DeleteDataScreen';
 import { UsagePolicyScreen } from './settings/UsagePolicyScreen';
 import { EditProfileScreen } from './editProfile/EditProfile';
 import { PrivateRoute } from './auth/PrivateRoute';
@@ -64,6 +66,8 @@ export const router = createBrowserRouter([
   { path: '/terms',          Component: TermsScreen },
   { path: '/usage',          Component: UsagePolicyScreen },
   { path: '/privacy',        Component: PrivacyPolicyScreen },
+  { path: '/delete-account', Component: DeleteAccountScreen },
+  { path: '/delete-data',    Component: DeleteDataScreen },
   { path: '/consumer-terms', Component: TermsScreen },
   { path: '/usage-policy',   Component: UsagePolicyScreen },
   { path: '/share/profile/:slug/:code', Component: ShareProfile },

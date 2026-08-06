@@ -20,6 +20,8 @@ export const LEGAL_PATHS = {
   usage: '/usage',
   consumerTerms: '/consumer-terms',
   usagePolicy: '/usage-policy',
+  deleteAccount: '/delete-account',
+  deleteData: '/delete-data',
 };
 
 const shellBorder = 'border-[#E8DDD4] dark:border-border';

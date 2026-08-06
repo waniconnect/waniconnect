@@ -2,7 +2,6 @@ import { Camera, Pencil } from 'lucide-react';
 import { educationSummary, employmentSummary, getSectionMissingLabels } from './editProfileHelpers';
 import { PROFILE_SECTION_TITLE_CLASS, PROFILE_SHEET_SECTION_CLASS } from '../profile/profileTypography';
 import { ProfilePwaStickyHeader } from '../profile/ProfilePwaStoryChrome';
-import { BiodataImportButton } from '../components/biodata-import/BiodataImportDialog';
 
 function firstEducation(educations) {
   return (educations || []).find((e) => e.level || e.degreeType || e.collegeName) || null;
@@ -84,7 +83,6 @@ export function EditProfileOverview({
   openPartnerPreferences,
   openLifestyleInterests,
   canAccessLifestyleInterests = true,
-  biodataProps,
   verificationBlock,
 }) {
   const edu = firstEducation(educations);
@@ -259,14 +257,6 @@ export function EditProfileOverview({
           </SheetSection>
 
           <div className="pt-5 space-y-4">
-            <div className="flex justify-center">
-              <BiodataImportButton
-                {...biodataProps}
-                compact
-                label="Have a biodata PDF? Import instead →"
-                className="border-0 bg-transparent shadow-none text-xs font-semibold text-[#6B1428] dark:text-[#E8D5A3] hover:underline px-2 min-h-0"
-              />
-            </div>
             {verificationBlock}
           </div>
         </div>
