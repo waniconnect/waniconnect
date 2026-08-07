@@ -1410,6 +1410,7 @@
       "why": "Why us",
       "families": "For families",
       "how": "How it works",
+      "pricing": "Pricing",
       "trust": "Trust",
       "about": "About",
       "signIn": "Sign in",
@@ -1533,6 +1534,111 @@
       "interest": "Interest",
       "mutual": "Mutual",
       "chat": "Chat"
+    },
+    "pricing": {
+      "journey": {
+        "stages": {
+          "0": "The price",
+          "1": "₹0 — what's included",
+          "2": "Your role",
+          "3": "Privacy & join"
+        },
+        "scrollHint": "Or keep scrolling to explore",
+        "scrollNext": "Keep scrolling",
+        "includedSub": "Everything below is in Community Plan — no upgrades to unlock."
+      },
+      "eyebrow": "Pricing",
+      "title": "One plan. Everything included. Free.",
+      "bodyBefore": "Elsewhere, matching is treated as a ",
+      "bodyEmphasis": "special priority — sold in packages costing thousands of rupees",
+      "bodyAfter": ". Here, Community Plan includes what others charge for — with clear roles for candidates and parents.",
+      "planName": "Community Plan",
+      "privacyTitle": "Privacy you control",
+      "privacySub": "Your settings. Your rules. Included free.",
+      "privacyYou": "You",
+      "privacyChips": {
+        "photos": "Extra photo visibility",
+        "activity": "Online status on/off",
+        "firstMessage": "First-message preference",
+        "receipts": "Read receipts"
+      },
+      "unique": {
+        "eyebrow": "What makes us different",
+        "title": "Candidate and Parent — together, with clear roles",
+        "body": "Both can sign in to the same profile with their own WhatsApp number — even from different cities or countries. Parents help manage biodata and matches. Only the candidate can chat; parents never get chat access."
+      },
+      "android": {
+        "label": "Android app",
+        "status": "Available"
+      },
+      "ios": {
+        "label": "iOS app",
+        "status": "Coming soon"
+      },
+      "rolePick": "Who are you joining as?",
+      "rolePickHint": "Tap to switch features",
+      "roleTap": "Tap to see",
+      "roleSelected": "Selected",
+      "commonTitle": "For everyone",
+      "teaser": {
+        "price": "₹ ···",
+        "title": "Full access for every member",
+        "subtitle": "Search, interests, matches, shortlists, family access, and chat after mutual interest — no packages.",
+        "subtitleShort": "Matching, family access, and chat — no packages.",
+        "cta": "Tap to see price",
+        "hint": "Tap to see what membership costs on वाणी Connect."
+      },
+      "revealed": {
+        "price": "₹0",
+        "badge": "Free",
+        "title": "No pricing required",
+        "subtitle": "Community Plan is free to use for core matchmaking.",
+        "noPaymentTitle": "No payment needed to start",
+        "noPaymentBody": "Same core tools for every member. Fairness is how matching works here — not an upgrade.",
+        "cta": "Join free",
+        "ctaSoon": "Opening soon — free for every family",
+        "footer": "One community. One plan. Equal opportunities."
+      },
+      "features": {
+        "unlimitedInterests": "Unlimited send interests",
+        "advanceSearch": "Advanced search",
+        "mutualMatch": "Mutual match suggestions",
+        "equalHome": "Equal discovery — no pay-to-boost",
+        "shortlist": "Shortlist anytime",
+        "privacy": "Contacts private until you share",
+        "discoverSelf": "Discover and send interest for yourself",
+        "chat": "Chat after mutual interest",
+        "verified": "Complete profile ranks you higher — no pay to rise",
+        "ownPace": "Match at your own pace",
+        "createForChild": "Create a profile for your son or daughter",
+        "browseForThem": "Browse matches on their behalf",
+        "manageProfile": "Manage biodata and photos together",
+        "noChat": "No chat access — only the candidate chats",
+        "clearRoles": "Clear parent role access"
+      },
+      "roles": {
+        "candidate": {
+          "title": "Candidate",
+          "hint": "Joining for myself",
+          "featuresTitle": "Candidate can",
+          "featuresIntro": "These tools help you discover matches and connect safely."
+        },
+        "parent": {
+          "title": "Parent",
+          "hint": "Helping my son or daughter",
+          "featuresTitle": "Parent can",
+          "featuresIntro": "Help manage the profile from anywhere — chat stays with the candidate."
+        }
+      },
+      "notify": {
+        "title": "How family views appear",
+        "body": "If a parent views someone’s profile, it shows as viewed by that family’s account — not as the candidate browsing alone.",
+        "sheetTitle": "Who viewed you",
+        "sampleName": "R Amrutkar",
+        "viewedBy": "Viewed by {{who}}",
+        "familyOf": "{{name}}'s family",
+        "justNow": "Just now"
+      }
     },
     "trust": {
       "eyebrow": "Trust on वाणी Connect",
@@ -2276,7 +2382,7 @@
       "denied": "Blocked in browser settings — allow notifications for this site to enable alerts",
       "server_disabled": "Push is not available on the server yet",
       "unsupported": "Not supported on this browser",
-      "prompt": "Permission granted — tap Enable to finish setup",
+      "prompt": "Almost ready — tap Enable so alerts work when the app is closed",
       "default": "Not enabled yet — get alerts when the app is closed"
     },
     "family": {

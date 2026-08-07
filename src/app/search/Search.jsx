@@ -11,6 +11,7 @@ import { NotificationsPopup } from '../components/NotificationsPopup';
 import { useAuthContext } from '../../context/AuthContext';
 import { usePresence } from '../../context/PresenceContext';
 import { setProfileInteraction } from '../../services/interactionsService';
+import { useInteractionsChanged } from '../../hooks/useInteractionsChanged';
 import { searchProfiles } from '../../services/searchService';
 import { getMyProfile } from '../../services/profileService';
 import { createFilterPreset } from '../../services/searchFilterPresetsService';
@@ -463,6 +464,21 @@ export function SearchScreen() {
       match.id === profileId ? { ...match, ...patch } : match
     )));
   };
+
+  // Sync when ProfileView / Matches / Home change the same profile's flags.
+  useInteractionsChanged((detail) => {
+    const profileId = detail?.profileId;
+    const result = detail?.result;
+    if (!profileId || !result) return;
+    setMatchInteractionState(profileId, {
+      liked: Boolean(result.liked),
+      shortlisted: Boolean(result.shortlisted),
+      skipped: Boolean(result.skipped),
+      interestSent: Boolean(result.interestSent),
+      interestReceived: Boolean(result.interestReceived),
+      denied: Boolean(result.denied),
+    });
+  });
 
   const toggleInteraction = async (profileId, type, active) => {
     const pendingKey = `${profileId}:${type}`;

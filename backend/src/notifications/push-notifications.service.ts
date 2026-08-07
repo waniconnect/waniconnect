@@ -101,6 +101,10 @@ export class PushNotificationsService {
     return { success: true };
   }
 
+  async countSubscriptionsForUser(userId: string): Promise<number> {
+    return this.prisma.pushSubscription.count({ where: { userId } });
+  }
+
   async sendToUser(input: PushMessageInput) {
     if (!this.isConfigured()) {
       return;

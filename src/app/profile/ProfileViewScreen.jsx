@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import {
   MapPin, Briefcase, GraduationCap,
-  LogOut, Settings, Share2, Flag, MoreHorizontal, BookmarkPlus,
+  LogOut, Settings, Share2, Flag, MoreHorizontal, BookmarkPlus, Bookmark,
   X, UserX, UserPen, ChevronLeft, ChevronDown, Eye, Handshake,
   User, Check, BadgeCheck, MessageCircle, ShieldCheck, Ban,
 } from 'lucide-react';
@@ -16,6 +16,7 @@ import { getApiErrorMessage, handleMatchingFieldsRequiredError } from '../utils/
 import { useAuthContext } from '../../context/AuthContext';
 import { getProfile } from '../../services/profileService';
 import { getProfileInteractionStatus, setProfileInteraction } from '../../services/interactionsService';
+import { useInteractionsChanged } from '../../hooks/useInteractionsChanged';
 import { reportProfile } from '../../services/reportsService';
 import { toggleBlock, getBlockStatus } from '../../services/blocksService';
 import { getKundaliMatchForProfile } from '../../services/kundaliService';
@@ -500,6 +501,20 @@ export function ProfileViewScreen() {
     stateProfileId: location.state?.profileId,
     fallbackId: isSelfPreviewRoute ? ctxProfileId : '',
   }) || null;
+
+  // Stay in sync if Discover / Matches / Home mutate this profile while view is open.
+  useInteractionsChanged((detail) => {
+    if (!selectedProfileId || detail?.profileId !== selectedProfileId) return;
+    const result = detail?.result;
+    if (!result) return;
+    if (result.shortlisted != null) setShortlisted(Boolean(result.shortlisted));
+    if (result.liked != null) setLiked(Boolean(result.liked));
+    if (result.interestSent != null) setInterestSent(Boolean(result.interestSent));
+    if (result.interestReceived != null) setInterestReceived(Boolean(result.interestReceived));
+    if (result.skipped != null) setHidden(Boolean(result.skipped));
+    if (result.denied != null) setDenied(Boolean(result.denied));
+    if (result.interestDenied != null) setInterestDenied(Boolean(result.interestDenied));
+  });
 
   useEffect(() => {
     setOpenSections(isCompact ? buildCompactPwaOpenSections() : buildDefaultOpenSections());
@@ -2198,9 +2213,14 @@ export function ProfileViewScreen() {
                   <button
                     onClick={handleShortlist}
                     disabled={interactionLoading || isOwnProfile || hidden || blocked}
+                    aria-pressed={shortlisted}
                     className={`min-h-[44px] py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 border transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${shortlisted ? 'border-[#F59E0B] bg-[#F59E0B15] text-[#F59E0B]' : 'border-[#E8DDD4] dark:border-border text-[#F59E0B] hover:bg-[#F59E0B10]'}`}
                   >
-                    <BookmarkPlus className='w-4 h-4' />
+                    {shortlisted ? (
+                      <Bookmark className='w-4 h-4 fill-current' aria-hidden="true" />
+                    ) : (
+                      <BookmarkPlus className='w-4 h-4' aria-hidden="true" />
+                    )}
                     {shortlisted ? t('profileView.shortlisted') : t('profileView.shortlist')}
                   </button>
                   <button

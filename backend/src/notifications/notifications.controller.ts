@@ -62,6 +62,12 @@ export class NotificationsController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Get('push/status')
+  getPushStatus(@Request() req: { user: AuthenticatedUser }) {
+    return this.notificationsService.getPushStatus(req.user);
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Post('push/subscribe')
   savePushSubscription(
     @Request() req: { user: AuthenticatedUser },

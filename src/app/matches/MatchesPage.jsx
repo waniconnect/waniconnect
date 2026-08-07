@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import {
@@ -24,6 +24,7 @@ import { navigateAppTab } from '../common/navigateAppTab';
 import { NotificationsPopup } from '../components/NotificationsPopup';
 import { getHomeDashboard } from '../../services/dashboardService';
 import { getMyMatches, getPendingInterests, setProfileInteraction } from '../../services/interactionsService';
+import { useInteractionsChanged } from '../../hooks/useInteractionsChanged';
 import { getHiddenUsers, getReportedUsers } from '../../services/settingsService';
 import { getBlockedProfiles, toggleBlock } from '../../services/blocksService';
 import { buildProfilePath } from '../profile/profileNavPath';
@@ -196,6 +197,7 @@ export function MatchesPage() {
   const [blockedItems, setBlockedItems] = useState([]);
   const [reportedItems, setReportedItems] = useState([]);
   const [busyId, setBusyId] = useState('');
+  const busyIdRef = useRef('');
   const [interestOverrides, setInterestOverrides] = useState({});
   const [shortlistOverrides, setShortlistOverrides] = useState({});
   const [sectionSeenMap, setSectionSeenMap] = useState(() => readSectionSeenMap());
@@ -203,6 +205,10 @@ export function MatchesPage() {
   const { getOnlineStatus } = usePresence();
   const { user } = useAuthContext();
   const isCandidate = String(user?.role || '').toUpperCase() === 'CANDIDATE';
+
+  useEffect(() => {
+    busyIdRef.current = busyId;
+  }, [busyId]);
   const matchTabs = useMemo(
     () => MATCH_TAB_DEFS.map((item) => ({
       ...item,
@@ -315,6 +321,21 @@ export function MatchesPage() {
 
   useEffect(() => {
     void refresh();
+  }, [refresh]);
+
+  // Keep Sent / Shortlist / Pending in sync when interest/shortlist/hide happens on Home, Discover, or Profile.
+  useInteractionsChanged(() => {
+    // Skip while this page is already refreshing after its own action.
+    if (busyIdRef.current) return;
+    void refresh();
+  }, { debounceMs: 120 });
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void refresh();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
   }, [refresh]);
 
   const received = pendingReceived;

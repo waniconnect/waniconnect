@@ -398,7 +398,8 @@ export class DashboardService {
     const profiles = await this.prisma.profile.findMany({
       where: {
         id: { in: profileIds },
-        verificationStatus: 'APPROVED',
+        // Match Discover / pending interests: show non-rejected profiles, not only APPROVED.
+        verificationStatus: { not: 'REJECTED' },
       },
       select: {
         id: true,
@@ -508,7 +509,8 @@ export class DashboardService {
       this.prisma.profile.findMany({
         where: {
           id: { in: profileIds },
-          verificationStatus: 'APPROVED',
+          // Align with Discover: SHORTLIST can target DOCUMENT_PENDING etc.
+          verificationStatus: { not: 'REJECTED' },
         },
         select: {
           id: true,

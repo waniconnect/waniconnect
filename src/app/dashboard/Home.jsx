@@ -32,6 +32,7 @@ import { useAuthContext } from '../../context/AuthContext';
 import { getHomeDashboard } from '../../services/dashboardService';
 import { getBiodataImportAvailability } from '../../services/profileService';
 import { setProfileInteraction } from '../../services/interactionsService';
+import { useInteractionsChanged } from '../../hooks/useInteractionsChanged';
 import { InterestSenderBadge } from '../matches/InterestSenderBadge';
 import { BiodataImportButton } from '../components/biodata-import/BiodataImportDialog';
 import { canShowProfilePhotos } from '../profile/profileViewModel';
@@ -631,6 +632,20 @@ export function HomeScreen() {
     const data = await getHomeDashboard();
     setDashboard(data);
   };
+
+  useInteractionsChanged(() => {
+    void refreshDashboard().catch(() => {});
+  }, { debounceMs: 120 });
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshDashboard().catch(() => {});
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, []);
 
   const refreshBiodataImportAllowed = async () => {
     if (!profileId) {

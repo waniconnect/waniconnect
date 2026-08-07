@@ -29,6 +29,19 @@ export async function getPushConfig() {
   return res.data;
 }
 
+async function getServerPushStatus() {
+  try {
+    const res = await api.get('/notifications/push/status');
+    return {
+      enabled: Boolean(res.data?.enabled),
+      subscribed: Boolean(res.data?.subscribed),
+      subscriptionCount: Number(res.data?.subscriptionCount || 0),
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function getServiceWorkerRegistration() {
   let registration = await navigator.serviceWorker.getRegistration(SW_URL);
   if (!registration) {
@@ -48,6 +61,7 @@ async function getServiceWorkerRegistration() {
  *   subscribed: boolean,
  *   permission: string,
  *   serverEnabled: boolean,
+ *   serverSynced: boolean,
  * }>}
  */
 export async function getPushDeliveryStatus() {
@@ -58,6 +72,7 @@ export async function getPushDeliveryStatus() {
       subscribed: false,
       permission: 'unsupported',
       serverEnabled: false,
+      serverSynced: false,
     };
   }
 
@@ -73,21 +88,25 @@ export async function getPushDeliveryStatus() {
   const registration = await navigator.serviceWorker.getRegistration(SW_URL)
     || await navigator.serviceWorker.getRegistration('/');
   const subscription = await registration?.pushManager?.getSubscription();
-  const subscribed = Boolean(subscription);
+  const browserSubscribed = Boolean(subscription);
+  const serverStatus = await getServerPushStatus();
+  const serverSynced = Boolean(serverStatus?.subscribed);
 
   let status = 'default';
   if (!serverEnabled) status = 'server_disabled';
   else if (permission === 'denied') status = 'denied';
-  else if (subscribed) status = 'subscribed';
+  // Only claim "Enabled" when the server actually has this user's endpoint.
+  else if (browserSubscribed && serverSynced) status = 'subscribed';
   else if (permission === 'granted') status = 'prompt';
   else status = 'default';
 
   return {
     status,
     supported: true,
-    subscribed,
+    subscribed: browserSubscribed && serverSynced,
     permission,
     serverEnabled,
+    serverSynced,
   };
 }
 
@@ -100,6 +119,7 @@ export async function getPushSubscriptionState() {
     permission: status.permission,
     status: status.status,
     serverEnabled: status.serverEnabled,
+    serverSynced: status.serverSynced,
   };
 }
 
@@ -114,6 +134,15 @@ function sanitizePushSubscriptionPayload(subscription) {
       auth: json?.keys?.auth,
     },
   };
+}
+
+async function dropLocalSubscription(subscription) {
+  if (!subscription) return;
+  try {
+    await subscription.unsubscribe();
+  } catch {
+    /* ignore */
+  }
 }
 
 export async function subscribeToPush() {
@@ -156,7 +185,6 @@ export async function subscribeToPush() {
 
   const registration = await getServiceWorkerRegistration();
   let subscription = await registration.pushManager.getSubscription();
-  const createdLocally = !subscription;
 
   if (!subscription) {
     subscription = await registration.pushManager.subscribe({
@@ -171,14 +199,8 @@ export async function subscribeToPush() {
       userAgent: navigator.userAgent,
     });
   } catch (error) {
-    // Avoid a false "Enabled for this device" when the server never stored the endpoint.
-    if (createdLocally) {
-      try {
-        await subscription.unsubscribe();
-      } catch {
-        /* ignore */
-      }
-    }
+    // Never leave a browser-only sub that makes Settings say Enabled while DB is empty.
+    await dropLocalSubscription(subscription);
     throw error;
   }
 
@@ -264,7 +286,7 @@ export function pushStatusLabel(status, t) {
     'settings.pushStatus.denied': 'Blocked in browser settings — allow notifications for this site to enable alerts',
     'settings.pushStatus.server_disabled': 'Push is not available on the server yet',
     'settings.pushStatus.unsupported': 'Not supported on this browser',
-    'settings.pushStatus.prompt': 'Permission granted — tap Enable to finish setup',
+    'settings.pushStatus.prompt': 'Almost ready — tap Enable so alerts work when the app is closed',
     'settings.pushStatus.default': 'Not enabled yet — get alerts when the app is closed',
   };
   return fallback[key];

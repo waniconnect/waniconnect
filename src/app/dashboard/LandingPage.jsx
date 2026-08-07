@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import {
   ArrowRight,
+  Bell,
   Check,
   Eye,
   Heart,
@@ -13,6 +14,7 @@ import {
   Scale,
   ShieldCheck,
   Sparkles,
+  User,
   Users,
   X,
   Instagram,
@@ -84,6 +86,7 @@ const NAV_LINKS = [
   { href: '#why', key: 'why' },
   { href: '#families', key: 'families' },
   { href: '#how', key: 'how' },
+  { href: '#pricing', key: 'pricing' },
   { href: '#trust', key: 'trust' },
   { href: '#about', key: 'about' },
 ];
@@ -118,6 +121,480 @@ const VALUE_KEYS = [
   'privacyByDesign',
   'communityEdition',
 ];
+
+/** Pricing journey content. */
+const PRICING_COMMON_KEYS = [
+  'unlimitedInterests',
+  'advanceSearch',
+  'mutualMatch',
+  'equalHome',
+  'shortlist',
+  'privacy',
+];
+
+const PRICING_ROLE_FEATURES = {
+  candidate: ['discoverSelf', 'chat', 'verified', 'ownPace'],
+  parent: ['createForChild', 'browseForThem', 'manageProfile', 'noChat'],
+};
+
+const PRICING_ROLES = [
+  { key: 'candidate', icon: User },
+  { key: 'parent', icon: Users },
+];
+
+const PRICING_PRIVACY = [
+  { key: 'photos', icon: Eye },
+  { key: 'activity', icon: Sparkles },
+  { key: 'firstMessage', icon: MessageCircle },
+  { key: 'receipts', icon: Check },
+];
+
+const PRICING_STAGES = 4;
+
+function PricingCheck({ label, onDark = false }) {
+  return (
+    <li className="flex items-start gap-2">
+      <Check
+        className="mt-0.5 h-4 w-4 shrink-0"
+        style={{ color: onDark ? brandGoldLight : brandMaroon }}
+        strokeWidth={2.75}
+      />
+      <span
+        className="text-left text-[0.95rem] font-medium leading-snug"
+        style={{ color: onDark ? 'rgba(255,255,255,0.92)' : brandMaroonDark }}
+      >
+        {label}
+      </span>
+    </li>
+  );
+}
+
+/**
+ * Scroll-driven pricing journey — each scroll chapter reveals the next beat,
+ * with tap interactions (price reveal, Candidate/Parent) like the hero invite.
+ */
+function PricingJourney({ onJoin, isLaunchOpen }) {
+  const { t } = useTranslation();
+  const trackRef = useRef(null);
+  const [stage, setStage] = useState(0);
+  const [activeRole, setActiveRole] = useState('candidate');
+
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ['start start', 'end end'],
+  });
+
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    const next = Math.min(PRICING_STAGES - 1, Math.floor(v * PRICING_STAGES));
+    setStage((prev) => (prev === next ? prev : next));
+  });
+
+  const goToStage = (target) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const absoluteTop = window.scrollY + el.getBoundingClientRect().top;
+    const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+    const progress = (target + 0.2) / PRICING_STAGES;
+    window.scrollTo({ top: absoluteTop + scrollable * progress, behavior: 'smooth' });
+  };
+
+  const familyWho = t('welcome.pricing.notify.familyOf', {
+    name: t('welcome.pricing.notify.sampleName'),
+  });
+
+  const stageLabel = t(`welcome.pricing.journey.stages.${stage}`);
+
+  return (
+    <div ref={trackRef} className="relative" style={{ height: `${PRICING_STAGES * 100}vh` }}>
+      <div className="sticky top-0 flex min-h-[100dvh] items-center overflow-hidden py-10">
+        {/* Atmosphere */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: `
+              radial-gradient(ellipse 55% 45% at 15% 20%, rgba(196,160,82,0.18) 0%, transparent 55%),
+              radial-gradient(ellipse 50% 40% at 90% 80%, rgba(107,20,40,0.12) 0%, transparent 50%),
+              ${brandCream}
+            `,
+          }}
+          aria-hidden
+        />
+
+        {/* Stage rail — desktop side, mobile bottom */}
+        <div className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-3 sm:right-6 md:flex" aria-hidden>
+          {Array.from({ length: PRICING_STAGES }).map((_, i) => (
+            <div
+              key={i}
+              className="h-2.5 w-2.5 rounded-full transition-all duration-300"
+              style={{
+                background: i === stage ? brandMaroon : `${brandMaroon}30`,
+                transform: i === stage ? 'scale(1.35)' : 'scale(1)',
+                boxShadow: i === stage ? `0 0 0 4px ${brandMaroon}22` : 'none',
+              }}
+            />
+          ))}
+        </div>
+        <div
+          className="absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-20 flex -translate-x-1/2 gap-2 md:hidden"
+          aria-hidden
+        >
+          {Array.from({ length: PRICING_STAGES }).map((_, i) => (
+            <div
+              key={i}
+              className="h-1.5 rounded-full transition-all duration-300"
+              style={{
+                width: i === stage ? 22 : 8,
+                background: i === stage ? brandMaroon : `${brandMaroon}35`,
+              }}
+            />
+          ))}
+        </div>
+
+        <div className="relative mx-auto w-full max-w-3xl px-4 sm:px-6">
+          <p className="mb-3 text-center text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: brandMaroon }}>
+            {t('welcome.pricing.eyebrow')}
+            <span className="mx-2 text-[#C4A052]/70">·</span>
+            {stageLabel}
+          </p>
+
+          <AnimatePresence mode="wait">
+            {stage === 0 ? (
+              <motion.div
+                key="stage-0"
+                initial={{ opacity: 0, y: 28, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -20, scale: 0.98 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="text-center"
+              >
+                <h2
+                  className="mb-4 text-[clamp(1.75rem,4.5vw,2.85rem)] font-semibold leading-[1.15]"
+                  style={{ fontFamily: fontDisplay, color: brandMaroonDark }}
+                >
+                  {t('welcome.pricing.title')}
+                </h2>
+                <p className="mx-auto mb-8 max-w-xl text-base leading-relaxed sm:text-lg" style={{ color: brandBody }}>
+                  {t('welcome.pricing.bodyBefore')}
+                  <span
+                    className="mx-0.5 inline font-semibold"
+                    style={{
+                      fontFamily: fontDisplay,
+                      color: brandMaroonDark,
+                      background: `linear-gradient(180deg, transparent 62%, ${brandGold}55 62%)`,
+                    }}
+                  >
+                    {t('welcome.pricing.bodyEmphasis')}
+                  </span>
+                  {t('welcome.pricing.bodyAfter')}
+                </p>
+
+                <div
+                  className="relative mx-auto w-full max-w-sm overflow-hidden rounded-[1.75rem] px-8 py-10 text-center"
+                  style={{
+                    background: `
+                      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(196,160,82,0.28) 0%, transparent 55%),
+                      linear-gradient(165deg, ${brandMaroonDeep} 0%, ${brandMaroon} 55%, #7A2A3C 100%)
+                    `,
+                    boxShadow: '0 28px 64px rgba(61,15,26,0.28)',
+                  }}
+                >
+                  <div className="pointer-events-none absolute inset-3 rounded-[1.35rem] border border-white/10" aria-hidden />
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em]" style={{ color: brandGoldLight }}>
+                    {t('welcome.pricing.planName')}
+                  </p>
+                  <p className="text-[4.5rem] font-semibold leading-none text-white" style={{ fontFamily: fontDisplay }}>
+                    {t('welcome.pricing.teaser.price')}
+                  </p>
+                  <p className="mt-3 text-xl font-semibold text-white" style={{ fontFamily: fontDisplay }}>
+                    {t('welcome.pricing.teaser.title')}
+                  </p>
+                </div>
+
+                <motion.button
+                  type="button"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => goToStage(1)}
+                  className="mx-auto mt-5 inline-flex min-h-[52px] w-full max-w-sm items-center justify-center gap-2 rounded-2xl px-6 text-[1.02rem] font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]/40"
+                  style={{
+                    background: primaryBtnGradient,
+                    boxShadow: '0 14px 32px rgba(61,15,26,0.22)',
+                  }}
+                >
+                  {t('welcome.pricing.teaser.cta')}
+                  <Sparkles className="h-4 w-4" style={{ color: brandGoldLight }} />
+                </motion.button>
+
+                <p className="mt-8 text-sm font-medium" style={{ color: brandMuted }}>
+                  {t('welcome.pricing.journey.scrollHint')}
+                </p>
+                <motion.div
+                  animate={{ y: [0, 8, 0] }}
+                  transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+                  className="mx-auto mt-3 h-8 w-5 rounded-full border-2"
+                  style={{ borderColor: `${brandMaroon}45` }}
+                  aria-hidden
+                >
+                  <motion.div
+                    animate={{ y: [4, 14, 4], opacity: [1, 0.4, 1] }}
+                    transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+                    className="mx-auto mt-1.5 h-1.5 w-1.5 rounded-full"
+                    style={{ background: brandMaroon }}
+                  />
+                </motion.div>
+              </motion.div>
+            ) : null}
+
+            {stage === 1 ? (
+              <motion.div
+                key="stage-1"
+                initial={{ opacity: 0, y: 28 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <div className="mb-6 text-center">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em]" style={{ color: brandGold }}>
+                    {t('welcome.pricing.revealed.badge')}
+                  </p>
+                  <p className="text-[3.5rem] font-semibold leading-none sm:text-[4rem]" style={{ fontFamily: fontDisplay, color: brandMaroonDark }}>
+                    {t('welcome.pricing.revealed.price')}
+                  </p>
+                  <h3 className="mt-3 text-2xl font-semibold" style={{ fontFamily: fontDisplay, color: brandMaroonDark }}>
+                    {t('welcome.pricing.revealed.title')}
+                  </h3>
+                  <p className="mx-auto mt-2 max-w-md text-[1.02rem]" style={{ color: brandBody }}>
+                    {t('welcome.pricing.revealed.subtitle')}
+                  </p>
+                  <p className="mt-5 text-lg font-semibold" style={{ fontFamily: fontDisplay, color: brandMaroonDark }}>
+                    {t('welcome.pricing.commonTitle')}
+                  </p>
+                  <p className="mt-1 text-[0.98rem]" style={{ color: brandBody }}>
+                    {t('welcome.pricing.journey.includedSub')}
+                  </p>
+                </div>
+                <ul className="mx-auto grid max-w-xl gap-2.5 sm:grid-cols-2">
+                  {PRICING_COMMON_KEYS.map((key, i) => (
+                    <motion.li
+                      key={key}
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.08 + i * 0.07, duration: 0.4 }}
+                      className="flex items-center gap-3 rounded-2xl px-4 py-3.5"
+                      style={{
+                        background: '#FFFCF9',
+                        border: '1px solid rgba(107,20,40,0.08)',
+                        boxShadow: '0 10px 28px rgba(61,15,26,0.06)',
+                      }}
+                    >
+                      <span
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white"
+                        style={{ background: primaryBtnGradient }}
+                      >
+                        <Check className="h-4 w-4" strokeWidth={3} />
+                      </span>
+                      <span className="text-[0.98rem] font-semibold" style={{ color: brandMaroonDark }}>
+                        {t(`welcome.pricing.features.${key}`)}
+                      </span>
+                    </motion.li>
+                  ))}
+                </ul>
+                <p className="mt-8 text-center text-sm" style={{ color: brandMuted }}>
+                  {t('welcome.pricing.journey.scrollNext')}
+                </p>
+              </motion.div>
+            ) : null}
+
+            {stage === 2 ? (
+              <motion.div
+                key="stage-2"
+                initial={{ opacity: 0, y: 28 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <div className="mb-5 text-center">
+                  <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em]" style={{ color: brandGold }}>
+                    {t('welcome.pricing.unique.eyebrow')}
+                  </p>
+                  <h3 className="text-[clamp(1.45rem,3.5vw,2.1rem)] font-semibold leading-snug" style={{ fontFamily: fontDisplay, color: brandMaroonDark }}>
+                    {t('welcome.pricing.unique.title')}
+                  </h3>
+                  <p className="mx-auto mt-2 max-w-xl text-[0.98rem] leading-relaxed" style={{ color: brandBody }}>
+                    {t('welcome.pricing.unique.body')}
+                  </p>
+                </div>
+
+                <div className="mx-auto grid max-w-lg grid-cols-2 gap-3" role="tablist">
+                  {PRICING_ROLES.map((role) => {
+                    const selected = activeRole === role.key;
+                    return (
+                      <motion.button
+                        key={role.key}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={() => setActiveRole(role.key)}
+                        className="rounded-[1.35rem] px-4 py-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428]/40"
+                        style={{
+                          background: selected
+                            ? `linear-gradient(160deg, ${brandMaroonDeep}, ${brandMaroon})`
+                            : '#FFFCF9',
+                          border: selected ? `2px solid ${brandGold}` : '2px solid rgba(107,20,40,0.1)',
+                          boxShadow: selected ? '0 16px 36px rgba(61,15,26,0.18)' : '0 8px 20px rgba(61,15,26,0.05)',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <div className="mb-3 flex items-center justify-between">
+                          <span
+                            className="flex h-10 w-10 items-center justify-center rounded-xl"
+                            style={{
+                              background: selected ? 'rgba(255,255,255,0.15)' : `${brandMaroon}12`,
+                              color: selected ? brandGoldLight : brandMaroon,
+                            }}
+                          >
+                            <role.icon className="h-5 w-5" />
+                          </span>
+                          {selected ? <Check className="h-4 w-4" style={{ color: brandGoldLight }} strokeWidth={3} /> : null}
+                        </div>
+                        <p className="text-lg font-semibold" style={{ fontFamily: fontDisplay, color: selected ? '#fff' : brandMaroonDark }}>
+                          {t(`welcome.pricing.roles.${role.key}.title`)}
+                        </p>
+                        <p className="mt-1 text-xs" style={{ color: selected ? 'rgba(255,255,255,0.7)' : brandMuted }}>
+                          {t(`welcome.pricing.roles.${role.key}.hint`)}
+                        </p>
+                      </motion.button>
+                    );
+                  })}
+                </div>
+
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeRole}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.28 }}
+                    className="mx-auto mt-4 max-w-lg rounded-[1.35rem] px-5 py-4"
+                    style={{ background: `linear-gradient(160deg, ${brandMaroonDeep}, ${brandMaroon})` }}
+                  >
+                    <p className="mb-2 text-sm font-semibold" style={{ color: brandGoldLight }}>
+                      {t(`welcome.pricing.roles.${activeRole}.featuresTitle`)}
+                    </p>
+                    <ul className="grid gap-2 sm:grid-cols-2">
+                      {(PRICING_ROLE_FEATURES[activeRole] || []).map((key) => (
+                        <PricingCheck key={key} onDark label={t(`welcome.pricing.features.${key}`)} />
+                      ))}
+                    </ul>
+                  </motion.div>
+                </AnimatePresence>
+              </motion.div>
+            ) : null}
+
+            {stage === 3 ? (
+              <motion.div
+                key="stage-3"
+                initial={{ opacity: 0, y: 28 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="mx-auto max-w-xl"
+              >
+                <div
+                  className="overflow-hidden rounded-[1.75rem]"
+                  style={{
+                    background: `
+                      radial-gradient(ellipse 70% 80% at 100% 0%, rgba(196,160,82,0.25) 0%, transparent 55%),
+                      linear-gradient(155deg, ${brandMaroonDeep} 0%, ${brandMaroon} 100%)
+                    `,
+                    boxShadow: '0 28px 64px rgba(61,15,26,0.25)',
+                  }}
+                >
+                  <div className="px-6 pt-7 text-center sm:px-8">
+                    <Lock className="mx-auto mb-3 h-7 w-7" style={{ color: brandGoldLight }} />
+                    <h3 className="text-2xl font-semibold text-white" style={{ fontFamily: fontDisplay }}>
+                      {t('welcome.pricing.privacyTitle')}
+                    </h3>
+                    <p className="mt-1 text-sm text-white/65">{t('welcome.pricing.privacySub')}</p>
+                  </div>
+
+                  <div className="mt-5 grid grid-cols-2 gap-2.5 px-4 sm:px-6">
+                    {PRICING_PRIVACY.map((item, i) => (
+                      <motion.div
+                        key={item.key}
+                        initial={{ opacity: 0, scale: 0.92 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: 0.08 + i * 0.08 }}
+                        className="rounded-2xl px-3 py-3"
+                        style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.12)' }}
+                      >
+                        <div className="mb-2 flex items-center justify-between">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-xl" style={{ background: 'rgba(232,213,163,0.2)', color: brandGoldLight }}>
+                            <item.icon className="h-4 w-4" />
+                          </span>
+                          <span className="rounded-full px-2 py-0.5 text-[0.6rem] font-bold uppercase" style={{ background: brandGoldLight, color: brandMaroonDeep }}>
+                            {t('welcome.pricing.privacyYou')}
+                          </span>
+                        </div>
+                        <p className="text-left text-xs font-semibold text-white sm:text-[0.8rem]">
+                          {t(`welcome.pricing.privacyChips.${item.key}`)}
+                        </p>
+                      </motion.div>
+                    ))}
+                  </div>
+
+                  <div className="mx-4 mt-4 mb-2 flex items-center gap-3 rounded-2xl px-3.5 py-3 sm:mx-6" style={{ background: 'rgba(255,255,255,0.08)' }}>
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-bold" style={{ background: brandGoldLight, color: brandMaroonDeep }}>
+                      RA
+                    </div>
+                    <div className="min-w-0 flex-1 text-left">
+                      <p className="truncate text-sm font-semibold text-white">{t('welcome.pricing.notify.sampleName')}</p>
+                      <p className="truncate text-xs text-white/60">
+                        {t('welcome.pricing.notify.viewedBy', { who: familyWho })}
+                        {' · '}
+                        {t('welcome.pricing.notify.justNow')}
+                      </p>
+                    </div>
+                    <Bell className="h-4 w-4" style={{ color: brandGoldLight }} />
+                  </div>
+
+                  <div className="space-y-3 px-4 pb-7 pt-4 sm:px-6">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="rounded-xl px-3 py-2.5 text-left" style={{ background: 'rgba(255,255,255,0.1)' }}>
+                        <p className="text-[0.7rem] font-semibold text-white/70">{t('welcome.pricing.android.label')}</p>
+                        <p className="text-xs font-bold" style={{ color: brandGoldLight }}>{t('welcome.pricing.android.status')}</p>
+                      </div>
+                      <div className="rounded-xl px-3 py-2.5 text-left" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                        <p className="text-[0.7rem] font-semibold text-white/55">{t('welcome.pricing.ios.label')}</p>
+                        <p className="text-xs font-bold text-white/45">{t('welcome.pricing.ios.status')}</p>
+                      </div>
+                    </div>
+                    {isLaunchOpen ? (
+                      <button
+                        type="button"
+                        onClick={onJoin}
+                        className="inline-flex w-full min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-white text-base font-semibold"
+                        style={{ color: brandMaroon }}
+                      >
+                        {t('welcome.pricing.revealed.cta')}
+                        <ArrowRight className="h-4 w-4" />
+                      </button>
+                    ) : (
+                      <p className="py-2 text-center text-sm font-medium text-white/55">
+                        {t('welcome.pricing.revealed.ctaSoon')}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function BrandFavicon({ className = 'h-9 w-9' }) {
   return (
@@ -994,6 +1471,14 @@ export function SplashScreen() {
           </motion.div>
           <MutualInterestFlow onDark />
         </div>
+      </section>
+
+      {/* ── Pricing — scroll journey ── */}
+      <section id="pricing" className="relative scroll-mt-8" style={{ background: brandCream }}>
+        <PricingJourney
+          isLaunchOpen={launch.isOpen}
+          onJoin={() => navigate('/signup')}
+        />
       </section>
 
       {/* ── Trust ── */}

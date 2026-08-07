@@ -77,6 +77,18 @@ export class NotificationsService {
 		};
 	}
 
+	async getPushStatus(user: AuthenticatedUser) {
+		const enabled = this.pushNotificationsService.isConfigured();
+		const count = enabled
+			? await this.pushNotificationsService.countSubscriptionsForUser(user.userId)
+			: 0;
+		return {
+			enabled,
+			subscribed: count > 0,
+			subscriptionCount: count,
+		};
+	}
+
 	async savePushSubscription(
 		user: AuthenticatedUser,
 		dto: SavePushSubscriptionDto,
