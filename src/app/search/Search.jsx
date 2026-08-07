@@ -26,6 +26,7 @@ import { DiscoverFeedSkeleton } from './DiscoverSkeleton';
 import { rankDiscoverFeed, hasPartnerFitCriteria, DISCOVER_FEED } from './discoverFeed';
 import { getApiErrorMessage, handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import { AadhaarBrowseLockCard } from '../components/AadhaarBrowseLockCard';
+import { TAB_REFOCUS_EVENT } from '../common/navigateAppTab';
 import {
   getBrowseAccess,
   getAadhaarBrowseLimitPayload,
@@ -479,6 +480,17 @@ export function SearchScreen() {
       denied: Boolean(result.denied),
     });
   });
+
+  // Re-tap Discover in the bottom bar → soft reload feed (same as Matches/Home).
+  useEffect(() => {
+    const onTabRefocus = (event) => {
+      if (event?.detail?.path === '/search') {
+        setRetryTick((n) => n + 1);
+      }
+    };
+    window.addEventListener(TAB_REFOCUS_EVENT, onTabRefocus);
+    return () => window.removeEventListener(TAB_REFOCUS_EVENT, onTabRefocus);
+  }, []);
 
   const toggleInteraction = async (profileId, type, active) => {
     const pendingKey = `${profileId}:${type}`;

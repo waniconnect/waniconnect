@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { AppSidebar } from '../common/sidebar';
 import { AppNavbar, HEADER_ACTIONS_CLASS, PAGE_HEADER_SHELL_CLASS, PAGE_HEADER_ROW_CLASS } from '../common/navbar';
-import { navigateAppTab } from '../common/navigateAppTab';
+import { navigateAppTab, TAB_REFOCUS_EVENT } from '../common/navigateAppTab';
 import { NotificationsPopup } from '../components/NotificationsPopup';
 import { getHomeDashboard } from '../../services/dashboardService';
 import { getMyMatches, getPendingInterests, setProfileInteraction } from '../../services/interactionsService';
@@ -198,6 +198,9 @@ export function MatchesPage() {
   const [reportedItems, setReportedItems] = useState([]);
   const [busyId, setBusyId] = useState('');
   const busyIdRef = useRef('');
+  const pendingRefreshRef = useRef(false);
+  const refreshInFlightRef = useRef(null);
+  const refreshRef = useRef(null);
   const [interestOverrides, setInterestOverrides] = useState({});
   const [shortlistOverrides, setShortlistOverrides] = useState({});
   const [sectionSeenMap, setSectionSeenMap] = useState(() => readSectionSeenMap());
@@ -208,6 +211,10 @@ export function MatchesPage() {
 
   useEffect(() => {
     busyIdRef.current = busyId;
+    if (!busyId && pendingRefreshRef.current) {
+      pendingRefreshRef.current = false;
+      void refreshRef.current?.();
+    }
   }, [busyId]);
   const matchTabs = useMemo(
     () => MATCH_TAB_DEFS.map((item) => ({
@@ -271,71 +278,107 @@ export function MatchesPage() {
   );
 
   const refresh = useCallback(async () => {
-    setError('');
-    try {
-      const [dash, pending, matchesRes, hidden, blocked, reported] = await Promise.all([
-        getHomeDashboard(),
-        getPendingInterests().catch(() => null),
-        getMyMatches().catch(() => ({ items: [] })),
-        getHiddenUsers().catch(() => ({ items: [] })),
-        getBlockedProfiles().catch(() => ({ items: [] })),
-        getReportedUsers().catch(() => ({ items: [] })),
-      ]);
-      setDashboard(dash);
-
-      const dashReceived = Array.isArray(dash?.interestRequests) ? dash.interestRequests : [];
-      const dashSent = Array.isArray(dash?.sentInterestProfiles) ? dash.sentInterestProfiles : [];
-      const pendingReceivedList = Array.isArray(pending?.received) ? pending.received : null;
-      const pendingSentList = Array.isArray(pending?.sent) ? pending.sent : null;
-
-      // Prefer dedicated pending endpoint; merge dashboard fallback so a stale/partial
-      // backend never wipes interests that Discover already persisted.
-      const mergeByProfileId = (primary, fallback) => {
-        const map = new Map();
-        for (const item of fallback || []) {
-          if (item?.profileId) map.set(item.profileId, item);
-        }
-        for (const item of primary || []) {
-          if (item?.profileId) map.set(item.profileId, item);
-        }
-        return Array.from(map.values());
-      };
-
-      setPendingReceived(mergeByProfileId(pendingReceivedList ?? [], dashReceived));
-      setPendingSent(mergeByProfileId(pendingSentList ?? [], dashSent));
-      setMyMatches(Array.isArray(matchesRes?.items) ? matchesRes.items : []);
-
-      setHiddenItems(Array.isArray(hidden?.items) ? hidden.items : []);
-      setBlockedItems(Array.isArray(blocked?.items) ? blocked.items : []);
-      setReportedItems(Array.isArray(reported?.items) ? reported.items : []);
-      setInterestOverrides({});
-      setShortlistOverrides({});
-      clearInterestArm();
-    } catch (e) {
-      const msg = e?.response?.data?.message || e?.message || t('matches.errors.loadFailed');
-      setError(typeof msg === 'string' ? msg : t('matches.errors.loadFailed'));
-    } finally {
-      setLoading(false);
+    // Coalesce overlapping refreshes (tab switch + action + event).
+    if (refreshInFlightRef.current) {
+      return refreshInFlightRef.current;
     }
+    setError('');
+    const run = (async () => {
+      try {
+        const [dash, pending, matchesRes, hidden, blocked, reported] = await Promise.all([
+          getHomeDashboard(),
+          getPendingInterests().catch(() => null),
+          getMyMatches().catch(() => ({ items: [] })),
+          getHiddenUsers().catch(() => ({ items: [] })),
+          getBlockedProfiles().catch(() => ({ items: [] })),
+          getReportedUsers().catch(() => ({ items: [] })),
+        ]);
+        setDashboard(dash);
+
+        const dashReceived = Array.isArray(dash?.interestRequests) ? dash.interestRequests : [];
+        const dashSent = Array.isArray(dash?.sentInterestProfiles) ? dash.sentInterestProfiles : [];
+        const pendingReceivedList = Array.isArray(pending?.received) ? pending.received : null;
+        const pendingSentList = Array.isArray(pending?.sent) ? pending.sent : null;
+
+        // Prefer dedicated pending endpoint; merge dashboard fallback so a stale/partial
+        // backend never wipes interests that Discover already persisted.
+        const mergeByProfileId = (primary, fallback) => {
+          const map = new Map();
+          for (const item of fallback || []) {
+            if (item?.profileId) map.set(item.profileId, item);
+          }
+          for (const item of primary || []) {
+            if (item?.profileId) map.set(item.profileId, item);
+          }
+          return Array.from(map.values());
+        };
+
+        setPendingReceived(mergeByProfileId(pendingReceivedList ?? [], dashReceived));
+        setPendingSent(mergeByProfileId(pendingSentList ?? [], dashSent));
+        setMyMatches(Array.isArray(matchesRes?.items) ? matchesRes.items : []);
+
+        setHiddenItems(Array.isArray(hidden?.items) ? hidden.items : []);
+        setBlockedItems(Array.isArray(blocked?.items) ? blocked.items : []);
+        setReportedItems(Array.isArray(reported?.items) ? reported.items : []);
+        setInterestOverrides({});
+        setShortlistOverrides({});
+        clearInterestArm();
+      } catch (e) {
+        const msg = e?.response?.data?.message || e?.message || t('matches.errors.loadFailed');
+        setError(typeof msg === 'string' ? msg : t('matches.errors.loadFailed'));
+      } finally {
+        setLoading(false);
+        refreshInFlightRef.current = null;
+      }
+    })();
+    refreshInFlightRef.current = run;
+    return run;
   }, [clearInterestArm, t]);
+
+  refreshRef.current = refresh;
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
-  // Keep Sent / Shortlist / Pending in sync when interest/shortlist/hide happens on Home, Discover, or Profile.
-  useInteractionsChanged(() => {
-    // Skip while this page is already refreshing after its own action.
-    if (busyIdRef.current) return;
+  // Soft-refresh whenever the Matches section chip changes (Shortlist / Sent / …).
+  const tabRefreshSkipFirst = useRef(true);
+  useEffect(() => {
+    if (tabRefreshSkipFirst.current) {
+      tabRefreshSkipFirst.current = false;
+      return;
+    }
     void refresh();
-  }, { debounceMs: 120 });
+  }, [tab, refresh]);
+
+  // Keep Sent / Shortlist / Pending in sync when interest/shortlist/hide happens elsewhere.
+  useInteractionsChanged(() => {
+    if (busyIdRef.current) {
+      pendingRefreshRef.current = true;
+      return;
+    }
+    void refresh();
+  }, { debounceMs: 80 });
 
   useEffect(() => {
     const onVisible = () => {
       if (document.visibilityState === 'visible') void refresh();
     };
+    const onPageShow = (event) => {
+      // bfcache restore (common on mobile) — treat like a fresh visit.
+      if (event?.persisted) void refresh();
+    };
+    const onTabRefocus = (event) => {
+      if (event?.detail?.path === '/matches') void refresh();
+    };
     document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener(TAB_REFOCUS_EVENT, onTabRefocus);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener(TAB_REFOCUS_EVENT, onTabRefocus);
+    };
   }, [refresh]);
 
   const received = pendingReceived;
@@ -433,16 +476,88 @@ export function MatchesPage() {
     });
   };
 
+  /** Instant Shortlist-tab updates (Instagram-style optimistic lists). */
+  const patchShortlistedProfiles = (person, active) => {
+    const profileId = person?.profileId;
+    if (!profileId) return;
+    setDashboard((prev) => {
+      if (!prev) {
+        if (!active) return prev;
+        return {
+          shortlistedProfiles: [{
+            profileId,
+            name: person.name,
+            age: person.age,
+            location: person.location,
+            occupation: person.occupation,
+            companyName: person.companyName,
+            photo: person.photo,
+            photoVisibility: person.photoVisibility,
+            verified: person.verified,
+            interestSent: Boolean(person.interestSent),
+            shortlistedAt: new Date().toISOString(),
+          }],
+        };
+      }
+      const list = Array.isArray(prev.shortlistedProfiles) ? prev.shortlistedProfiles : [];
+      if (active) {
+        if (list.some((item) => item.profileId === profileId)) return prev;
+        return {
+          ...prev,
+          shortlistedProfiles: [
+            {
+              profileId,
+              name: person.name,
+              age: person.age,
+              location: person.location,
+              occupation: person.occupation,
+              companyName: person.companyName,
+              photo: person.photo,
+              photoVisibility: person.photoVisibility,
+              verified: person.verified,
+              interestSent: Boolean(person.interestSent),
+              shortlistedAt: new Date().toISOString(),
+            },
+            ...list,
+          ],
+        };
+      }
+      return {
+        ...prev,
+        shortlistedProfiles: list.filter((item) => item.profileId !== profileId),
+      };
+    });
+  };
+
   const acceptInterest = (person) => runBusy(person.profileId, async () => {
-    await setProfileInteraction(person.profileId, 'SKIP', false);
-    await setProfileInteraction(person.profileId, 'INTEREST', true);
+    const id = person.profileId;
+    setPendingReceived((prev) => prev.filter((item) => item.profileId !== id));
+    setMyMatches((prev) => (
+      prev.some((item) => item.profileId === id)
+        ? prev
+        : [{
+          profileId: id,
+          name: person.name,
+          age: person.age,
+          location: person.location,
+          occupation: person.occupation,
+          photo: person.photo,
+          photoVisibility: person.photoVisibility,
+          verified: person.verified,
+          matchedAt: new Date().toISOString(),
+        }, ...prev]
+    ));
+    await setProfileInteraction(id, 'SKIP', false);
+    await setProfileInteraction(id, 'INTEREST', true);
     toast.success(t('matches.toast.interestAccepted'));
   });
 
   const declineInterest = (person) => runBusy(person.profileId, async () => {
-    await setProfileInteraction(person.profileId, 'INTEREST', false);
-    await setProfileInteraction(person.profileId, 'SKIP', false);
-    await setProfileInteraction(person.profileId, 'DENY', true);
+    const id = person.profileId;
+    setPendingReceived((prev) => prev.filter((item) => item.profileId !== id));
+    await setProfileInteraction(id, 'INTEREST', false);
+    await setProfileInteraction(id, 'SKIP', false);
+    await setProfileInteraction(id, 'DENY', true);
     toast.success(t('matches.toast.interestDenied'));
   });
 
@@ -459,12 +574,14 @@ export function MatchesPage() {
 
   const removeShortlist = (person) => runBusy(person.profileId, async () => {
     setShortlistOverrides((prev) => ({ ...prev, [person.profileId]: false }));
+    patchShortlistedProfiles(person, false);
     await setProfileInteraction(person.profileId, 'SHORTLIST', false);
     toast.success(t('matches.toast.removedShortlist'));
   });
 
   const addShortlist = (person) => runBusy(person.profileId, async () => {
     setShortlistOverrides((prev) => ({ ...prev, [person.profileId]: true }));
+    patchShortlistedProfiles(person, true);
     await setProfileInteraction(person.profileId, 'SHORTLIST', true);
     toast.success(t('matches.toast.shortlisted'));
   });

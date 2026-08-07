@@ -39,6 +39,7 @@ import { canShowProfilePhotos } from '../profile/profileViewModel';
 import { buildProfilePath } from '../profile/profileNavPath';
 import { buildProfileNavState } from '../profile/profileMatchQueue';
 import { resendMyInvite } from '../../services/inviteService';
+import { TAB_REFOCUS_EVENT } from '../common/navigateAppTab';
 import toast from 'react-hot-toast';
 import { handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import { navigateAppTab } from '../common/navigateAppTab';
@@ -643,8 +644,17 @@ export function HomeScreen() {
         void refreshDashboard().catch(() => {});
       }
     };
+    const onTabRefocus = (event) => {
+      if (event?.detail?.path === '/home') {
+        void refreshDashboard().catch(() => {});
+      }
+    };
     document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
+    window.addEventListener(TAB_REFOCUS_EVENT, onTabRefocus);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener(TAB_REFOCUS_EVENT, onTabRefocus);
+    };
   }, []);
 
   const refreshBiodataImportAllowed = async () => {

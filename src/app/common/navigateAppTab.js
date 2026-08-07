@@ -216,7 +216,11 @@ export function navigateAppTab(navigate, path, opts = {}) {
   const from = normalizeAppPath(opts.pathname || (typeof window !== 'undefined' ? window.location.pathname : ''));
 
   setActiveTab(to);
-  if (to === from) return;
+  if (to === from) {
+    // Already on this tab — soft-refresh (Instagram/YouTube re-tap pattern).
+    emitTabRefocus(to);
+    return;
+  }
 
   if (isDrillInPath(from)) {
     void leaveDrillInForTab(navigate, to);
@@ -238,6 +242,20 @@ export function navigateAppTab(navigate, path, opts = {}) {
   }
 
   navigate(to, { replace: true, state: TAB_LOCATION_STATE });
+}
+
+/** Same-tab re-tap (Instagram-style): ask the active screen to soft-refresh. */
+export const TAB_REFOCUS_EVENT = 'wani:tab-refocus';
+
+export function emitTabRefocus(path) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.dispatchEvent(new CustomEvent(TAB_REFOCUS_EVENT, {
+      detail: { path: normalizeAppPath(path) },
+    }));
+  } catch {
+    // ignore
+  }
 }
 
 export function navigateDrillIn(navigate, to, opts = {}) {
