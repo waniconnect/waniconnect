@@ -1,4 +1,4 @@
-import { IsObject, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { Allow, IsOptional, IsString, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 
 class SubscriptionKeysDto {
@@ -16,6 +16,14 @@ class PushSubscriptionPayloadDto {
   @ValidateNested()
   @Type(() => SubscriptionKeysDto)
   keys!: SubscriptionKeysDto;
+
+  /**
+   * Browsers include `expirationTime` (often null) on PushSubscription.toJSON().
+   * Nest forbidNonWhitelisted rejects unknown props — allow it so subscribe persists.
+   */
+  @IsOptional()
+  @Allow()
+  expirationTime?: number | null;
 }
 
 export class SavePushSubscriptionDto {

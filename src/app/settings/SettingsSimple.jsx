@@ -14,6 +14,7 @@ import {
   KeyRound,
   LogOut,
   Mail,
+  MessageCircleHeart,
   MessageSquare,
   PauseCircle,
   Share2,
@@ -46,6 +47,7 @@ import {
 import { createSharedProfileLink } from '../../services/shareProfileService';
 import toast from 'react-hot-toast';
 import { AboutUsSection } from './AboutUsSection';
+import { FeedbackSection } from './FeedbackSection';
 import { DeleteAccountFlow, PauseAccountFlow } from './AccountLifecycleFlows';
 import { FamilyAccessSection } from './FamilyAccessSection';
 import { ReportProblemSection } from './ReportProblemSection';
@@ -346,6 +348,7 @@ export function SettingsScreen() {
     support: { title: t('settings.menu.support'), icon: HelpCircle },
     report: { title: t('settings.menu.report'), icon: MessageSquare },
     manage: { title: t('settings.menu.manage'), icon: AlertTriangle },
+    feedback: { title: t('settings.menu.feedback'), icon: MessageCircleHeart },
     about: { title: t('settings.menu.about'), icon: Info },
   }), [t]);
 
@@ -783,6 +786,12 @@ export function SettingsScreen() {
                           sublabel: t('settings.menu.manageSub'),
                           icon: AlertTriangle,
                           danger: true,
+                        },
+                        {
+                          key: 'feedback',
+                          label: t('settings.menu.feedback'),
+                          sublabel: t('settings.menu.feedbackSub'),
+                          icon: MessageCircleHeart,
                         },
                         {
                           key: 'about',
@@ -1226,6 +1235,10 @@ export function SettingsScreen() {
 
                 {!showMenu && sectionKey === 'about' ? (
                   <AboutUsSection />
+                ) : null}
+
+                {!showMenu && sectionKey === 'feedback' ? (
+                  <FeedbackSection />
                 ) : null}
                 </motion.div>
               </AnimatePresence>

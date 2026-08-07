@@ -16,6 +16,7 @@ import {
   Mail,
   Archive,
   Bug,
+  MessageCircleHeart,
 } from 'lucide-react';
 import { useAuthContext } from '../../context/AuthContext';
 import { DarkModeToggle } from '../components/DarkModeToggle';
@@ -29,6 +30,7 @@ export const ADMIN_NAV = [
   { to: '/admin/users', label: 'Users', icon: Users },
   { to: '/admin/moderation', label: 'Moderation', icon: ShieldAlert },
   { to: '/admin/bug-reports', label: 'Bug reports', icon: Bug },
+  { to: '/admin/feedback', label: 'Feedback', icon: MessageCircleHeart },
   { to: '/admin/verifications', label: 'Verifications', icon: FileCheck2 },
   { to: '/admin/retention', label: 'KYC retention', icon: Archive },
   { to: '/admin/invites', label: 'Invites', icon: Mail },

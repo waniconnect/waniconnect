@@ -122,6 +122,9 @@ export class PushNotificationsService {
     ]);
 
     if (subscriptions.length === 0) {
+      this.logger.warn(
+        `No push subscriptions stored for user ${input.userId}; skipping OS push (${input.type}). Re-enable "Browser push" in Settings.`,
+      );
       return;
     }
 

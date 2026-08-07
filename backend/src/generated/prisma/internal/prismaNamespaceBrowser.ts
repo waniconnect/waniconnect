@@ -85,6 +85,7 @@ export const ModelName = {
   ProfileReport: 'ProfileReport',
   BugReport: 'BugReport',
   BugReportAttachment: 'BugReportAttachment',
+  ProductFeedback: 'ProductFeedback',
   ProfileBlock: 'ProfileBlock',
   KundaliProfileData: 'KundaliProfileData',
   KundaliMatch: 'KundaliMatch',
@@ -878,6 +879,31 @@ export const BugReportAttachmentScalarFieldEnum = {
 } as const
 
 export type BugReportAttachmentScalarFieldEnum = (typeof BugReportAttachmentScalarFieldEnum)[keyof typeof BugReportAttachmentScalarFieldEnum]
+
+
+export const ProductFeedbackScalarFieldEnum = {
+  id: 'id',
+  reporterUserId: 'reporterUserId',
+  reporterEmail: 'reporterEmail',
+  rating: 'rating',
+  category: 'category',
+  whatWorksWell: 'whatWorksWell',
+  suggestions: 'suggestions',
+  featureWish: 'featureWish',
+  wouldRecommend: 'wouldRecommend',
+  contactOk: 'contactOk',
+  appPath: 'appPath',
+  userAgent: 'userAgent',
+  status: 'status',
+  assignedToUserId: 'assignedToUserId',
+  adminNotes: 'adminNotes',
+  resolvedAt: 'resolvedAt',
+  resolvedByUserId: 'resolvedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductFeedbackScalarFieldEnum = (typeof ProductFeedbackScalarFieldEnum)[keyof typeof ProductFeedbackScalarFieldEnum]
 
 
 export const ProfileBlockScalarFieldEnum = {

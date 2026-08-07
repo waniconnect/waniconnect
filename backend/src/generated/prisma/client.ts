@@ -210,6 +210,11 @@ export type BugReport = Prisma.BugReportModel
  */
 export type BugReportAttachment = Prisma.BugReportAttachmentModel
 /**
+ * Model ProductFeedback
+ * In-app product feedback from Settings → Feedback (rating, suggestions, feature wishes).
+ */
+export type ProductFeedback = Prisma.ProductFeedbackModel
+/**
  * Model ProfileBlock
  * 
  */

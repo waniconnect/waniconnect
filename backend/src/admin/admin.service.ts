@@ -1111,6 +1111,202 @@ export class AdminService {
     return { success: true };
   }
 
+  async getProductFeedback(params?: {
+    status?: string;
+    category?: string;
+    rating?: string;
+    assignedTo?: string;
+    search?: string;
+  }) {
+    const status = (params?.status || 'OPEN').toUpperCase();
+    const where: Prisma.ProductFeedbackWhereInput = {};
+
+    if (status === 'OPEN') {
+      where.status = { in: ['OPEN', 'IN_PROGRESS'] };
+    } else if (status === 'OPEN_ONLY') {
+      where.status = 'OPEN';
+    } else if (status === 'RESOLVED') {
+      where.status = { in: ['RESOLVED', 'CLOSED'] };
+    } else if (status !== 'ALL') {
+      where.status = status as 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
+    }
+
+    if (params?.category && params.category !== 'ALL') {
+      where.category = params.category as
+        | 'FEATURE_REQUEST'
+        | 'UX_CONFUSING'
+        | 'MATCHING_QUALITY'
+        | 'KUNDALI'
+        | 'CHAT_EXPERIENCE'
+        | 'PRIVACY_TRUST'
+        | 'FAMILY_FLOW'
+        | 'ONBOARDING'
+        | 'PRICING_VALUE'
+        | 'PRAISE'
+        | 'OTHER';
+    }
+
+    if (params?.rating && params.rating !== 'ALL') {
+      const rating = Number(params.rating);
+      if (Number.isInteger(rating) && rating >= 1 && rating <= 5) {
+        where.rating = rating;
+      }
+    }
+
+    if (params?.assignedTo === 'unassigned') {
+      where.assignedToUserId = null;
+      where.status = { in: ['OPEN', 'IN_PROGRESS'] };
+    } else if (params?.assignedTo && params.assignedTo !== 'ALL') {
+      where.assignedToUserId = params.assignedTo;
+    }
+
+    const search = params?.search?.trim();
+    if (search) {
+      where.OR = [
+        { suggestions: { contains: search, mode: 'insensitive' } },
+        { whatWorksWell: { contains: search, mode: 'insensitive' } },
+        { featureWish: { contains: search, mode: 'insensitive' } },
+        { reporterEmail: { contains: search, mode: 'insensitive' } },
+        { reporterUser: { fullName: { contains: search, mode: 'insensitive' } } },
+        { reporterUser: { email: { contains: search, mode: 'insensitive' } } },
+        { adminNotes: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    return this.prisma.productFeedback.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      take: 150,
+      include: {
+        reporterUser: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            phone: true,
+            role: true,
+          },
+        },
+        assignedToUser: {
+          select: { id: true, fullName: true, email: true, role: true },
+        },
+      },
+    });
+  }
+
+  async updateProductFeedback(
+    feedbackId: string,
+    actorUserId: string,
+    dto: {
+      assignedToUserId?: string | null;
+      adminNotes?: string;
+      status?: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
+    },
+  ) {
+    const feedback = await this.prisma.productFeedback.findUnique({ where: { id: feedbackId } });
+    if (!feedback) throw new NotFoundException('Product feedback not found');
+
+    const data: Prisma.ProductFeedbackUpdateInput = {};
+
+    if (dto.assignedToUserId !== undefined) {
+      if (dto.assignedToUserId === null || dto.assignedToUserId === '') {
+        data.assignedToUser = { disconnect: true };
+      } else {
+        const assignee = await this.prisma.user.findFirst({
+          where: {
+            id: dto.assignedToUserId,
+            role: { in: ['ADMIN', 'STAFF'] },
+          },
+          select: { id: true },
+        });
+        if (!assignee) throw new BadRequestException('Assignee must be an ADMIN or STAFF user');
+        data.assignedToUser = { connect: { id: assignee.id } };
+      }
+    }
+
+    if (dto.adminNotes !== undefined) {
+      data.adminNotes = dto.adminNotes?.trim() || null;
+    }
+
+    if (dto.status) {
+      data.status = dto.status;
+      if (dto.status === 'RESOLVED' || dto.status === 'CLOSED') {
+        data.resolvedAt = new Date();
+        data.resolvedByUserId = actorUserId;
+      } else if (feedback.status === 'RESOLVED' || feedback.status === 'CLOSED') {
+        data.resolvedAt = null;
+        data.resolvedByUserId = null;
+      }
+    }
+
+    const updated = await this.prisma.productFeedback.update({
+      where: { id: feedbackId },
+      data,
+      include: {
+        assignedToUser: { select: { id: true, fullName: true, email: true, role: true } },
+        reporterUser: {
+          select: { id: true, fullName: true, email: true, phone: true, role: true },
+        },
+      },
+    });
+
+    await this.prisma.adminAuditLog.create({
+      data: {
+        actorUserId,
+        entityType: 'PRODUCT_FEEDBACK',
+        entityId: feedbackId,
+        action: 'product_feedback_updated',
+        metadataJson: {
+          assignedToUserId: updated.assignedToUserId,
+          status: updated.status,
+          adminNotes: updated.adminNotes,
+        },
+      },
+    });
+
+    return updated;
+  }
+
+  async resolveProductFeedback(
+    feedbackId: string,
+    actorUserId: string,
+    dto?: { adminNotes?: string; status?: 'RESOLVED' | 'CLOSED' },
+  ) {
+    const feedback = await this.prisma.productFeedback.findUnique({ where: { id: feedbackId } });
+    if (!feedback) throw new NotFoundException('Product feedback not found');
+
+    const notes = dto?.adminNotes?.trim() || feedback.adminNotes || null;
+    const status = dto?.status || 'RESOLVED';
+
+    await this.prisma.$transaction([
+      this.prisma.productFeedback.update({
+        where: { id: feedbackId },
+        data: {
+          status,
+          resolvedAt: new Date(),
+          resolvedByUserId: actorUserId,
+          ...(notes ? { adminNotes: notes } : {}),
+        },
+      }),
+      this.prisma.adminAuditLog.create({
+        data: {
+          actorUserId,
+          entityType: 'PRODUCT_FEEDBACK',
+          entityId: feedbackId,
+          action: 'product_feedback_resolved',
+          metadataJson: {
+            status,
+            notes,
+            category: feedback.category,
+            rating: feedback.rating,
+          },
+        },
+      }),
+    ]);
+
+    return { success: true };
+  }
+
   async getFlaggedChatMessages() {
     const events = await this.prisma.chatModerationEvent.findMany({
       where: {

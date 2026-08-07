@@ -184,6 +184,7 @@ enum AdminAuditEntityType {
   PROFILE_REPORT
   PROFILE_VERIFICATION
   BUG_REPORT
+  PRODUCT_FEEDBACK
 }
 
 enum BugReportCategory {
@@ -213,6 +214,27 @@ enum BugReportPageArea {
 }
 
 enum BugReportStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum FeedbackCategory {
+  FEATURE_REQUEST
+  UX_CONFUSING
+  MATCHING_QUALITY
+  KUNDALI
+  CHAT_EXPERIENCE
+  PRIVACY_TRUST
+  FAMILY_FLOW
+  ONBOARDING
+  PRICING_VALUE
+  PRAISE
+  OTHER
+}
+
+enum FeedbackStatus {
   OPEN
   IN_PROGRESS
   RESOLVED
@@ -302,6 +324,8 @@ model User {
   assignedProfileReports ProfileReport[] @relation("ProfileReportAssignee")
   bugReports       BugReport[]     @relation("BugReports")
   assignedBugReports BugReport[]   @relation("BugReportAssignee")
+  productFeedbacks ProductFeedback[] @relation("ProductFeedbacks")
+  assignedProductFeedbacks ProductFeedback[] @relation("ProductFeedbackAssignee")
   profileBlocks    ProfileBlock[]  @relation("ProfileBlocks")
   pushSubscriptions PushSubscription[]
   chatConversationsA ChatConversation[] @relation("ChatParticipantA")
@@ -1268,6 +1292,38 @@ model BugReportAttachment {
 
   @@index([bugReportId])
   @@map("bug_report_attachments")
+}
+
+/// In-app product feedback from Settings → Feedback (rating, suggestions, feature wishes).
+model ProductFeedback {
+  id               String           @id @default(cuid())
+  reporterUserId   String
+  reporterUser     User             @relation("ProductFeedbacks", fields: [reporterUserId], references: [id], onDelete: Cascade)
+  reporterEmail    String?
+  rating           Int
+  category         FeedbackCategory
+  whatWorksWell    String?
+  suggestions      String
+  featureWish      String?
+  wouldRecommend   Boolean?
+  contactOk        Boolean          @default(true)
+  appPath          String?
+  userAgent        String?
+  status           FeedbackStatus   @default(OPEN)
+  assignedToUserId String?
+  assignedToUser   User?            @relation("ProductFeedbackAssignee", fields: [assignedToUserId], references: [id], onDelete: SetNull)
+  adminNotes       String?
+  resolvedAt       DateTime?
+  resolvedByUserId String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([status, createdAt])
+  @@index([category, status])
+  @@index([rating, createdAt])
+  @@index([assignedToUserId, status])
+  @@index([reporterUserId, createdAt])
+  @@map("product_feedback")
 }
 
 model ProfileBlock {

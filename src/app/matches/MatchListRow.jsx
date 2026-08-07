@@ -1,5 +1,6 @@
 import {
   Ban,
+  Bookmark,
   BookmarkPlus,
   Check,
   Handshake,
@@ -53,6 +54,18 @@ export function MatchListRow({
   const acceptArming = armed && armAction === 'accept';
   const interestArming = armed && (armAction === 'send' || armAction === 'revoke');
   const unmatchArming = armed && armAction === 'unmatch';
+
+  const armHint = !armed
+    ? null
+    : armAction === 'deny'
+      ? t('matches.row.denyingHint')
+      : armAction === 'accept'
+        ? t('matches.row.acceptingHint')
+        : armAction === 'revoke'
+          ? t('matches.row.revokingHint')
+          : armAction === 'unmatch'
+            ? t('matches.row.unmatchingHint')
+            : t('matches.row.sendingHint');
 
   const handleInterestClick = () => {
     if (busy) return;
@@ -111,13 +124,18 @@ export function MatchListRow({
       disabled={busy || armed}
       onClick={onToggleShortlist}
       aria-label={shortlisted ? t('matches.row.removeShortlist') : t('matches.row.shortlist')}
+      aria-pressed={shortlisted}
       className={`${actionCircle} ${
         shortlisted
-          ? 'border-[#F59E0B] text-[#F59E0B] bg-[#F59E0B15]'
+          ? 'border-[#F59E0B]/45 text-[#F59E0B] bg-[#F59E0B15]'
           : 'text-[#F59E0B]'
       }`}
     >
-      <BookmarkPlus className="w-5 h-5" strokeWidth={2} />
+      {shortlisted ? (
+        <Bookmark className="w-5 h-5 fill-current" strokeWidth={2} aria-hidden="true" />
+      ) : (
+        <BookmarkPlus className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
+      )}
     </button>
   );
 
@@ -265,6 +283,15 @@ export function MatchListRow({
           interestSentBy={mode === 'pending-incoming' ? (person?.interestSentBy || null) : null}
         />
       </button>
+      {armHint ? (
+        <p
+          className="text-[12px] font-medium text-[#6B1428] dark:text-[#E8D5A3] leading-snug"
+          role="status"
+          aria-live="polite"
+        >
+          {armHint}
+        </p>
+      ) : null}
       <div className="flex items-center gap-2.5">
         {onHide ? renderLeadingActions() : null}
         <div className="flex items-center gap-2.5 flex-1 min-w-0">

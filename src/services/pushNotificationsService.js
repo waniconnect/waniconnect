@@ -103,6 +103,19 @@ export async function getPushSubscriptionState() {
   };
 }
 
+function sanitizePushSubscriptionPayload(subscription) {
+  const json = typeof subscription?.toJSON === 'function'
+    ? subscription.toJSON()
+    : subscription;
+  return {
+    endpoint: json?.endpoint,
+    keys: {
+      p256dh: json?.keys?.p256dh,
+      auth: json?.keys?.auth,
+    },
+  };
+}
+
 export async function subscribeToPush() {
   if (!isPushSupported()) {
     const error = new Error('Push notifications are not supported on this browser.');
@@ -143,6 +156,7 @@ export async function subscribeToPush() {
 
   const registration = await getServiceWorkerRegistration();
   let subscription = await registration.pushManager.getSubscription();
+  const createdLocally = !subscription;
 
   if (!subscription) {
     subscription = await registration.pushManager.subscribe({
@@ -151,10 +165,22 @@ export async function subscribeToPush() {
     });
   }
 
-  await api.post('/notifications/push/subscribe', {
-    subscription,
-    userAgent: navigator.userAgent,
-  });
+  try {
+    await api.post('/notifications/push/subscribe', {
+      subscription: sanitizePushSubscriptionPayload(subscription),
+      userAgent: navigator.userAgent,
+    });
+  } catch (error) {
+    // Avoid a false "Enabled for this device" when the server never stored the endpoint.
+    if (createdLocally) {
+      try {
+        await subscription.unsubscribe();
+      } catch {
+        /* ignore */
+      }
+    }
+    throw error;
+  }
 
   return { subscribed: true, permission };
 }
@@ -188,7 +214,7 @@ export async function ensurePushSubscriptionIfGranted() {
     }
 
     await api.post('/notifications/push/subscribe', {
-      subscription,
+      subscription: sanitizePushSubscriptionPayload(subscription),
       userAgent: navigator.userAgent,
     });
 

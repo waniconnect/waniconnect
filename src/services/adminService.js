@@ -120,6 +120,21 @@ export async function resolveAdminBugReport(reportId, data = {}) {
   return res.data;
 }
 
+export async function getAdminProductFeedback(params = {}) {
+  const res = await api.get('/admin/product-feedback', { params });
+  return res.data;
+}
+
+export async function updateAdminProductFeedback(feedbackId, data) {
+  const res = await api.patch(`/admin/product-feedback/${feedbackId}`, data);
+  return res.data;
+}
+
+export async function resolveAdminProductFeedback(feedbackId, data = {}) {
+  const res = await api.patch(`/admin/product-feedback/${feedbackId}/resolve`, data);
+  return res.data;
+}
+
 export async function listModerationStaff() {
   const res = await api.get('/admin/moderation/staff');
   return res.data;

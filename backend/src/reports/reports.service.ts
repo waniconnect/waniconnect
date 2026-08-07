@@ -9,6 +9,7 @@ import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateReportDto } from './dto/create-report.dto';
 import { CreateBugReportDto } from './dto/create-bug-report.dto';
+import { CreateProductFeedbackDto } from './dto/create-product-feedback.dto';
 
 @Injectable()
 export class ReportsService {
@@ -141,6 +142,69 @@ export class ReportsService {
       success: true,
       reportId: report.id,
       message: 'Thank you. Our team will review your report.',
+    };
+  }
+
+  async createProductFeedback(
+    actor: AuthenticatedUser,
+    dto: CreateProductFeedbackDto,
+    requestUserAgent?: string,
+  ) {
+    const reporter = await this.prisma.user.findUnique({
+      where: { id: actor.userId },
+      select: { id: true, email: true, fullName: true },
+    });
+    if (!reporter) {
+      throw new NotFoundException('User not found');
+    }
+
+    const suggestions = dto.suggestions.trim();
+    if (suggestions.length < 10) {
+      throw new BadRequestException('Please share a bit more detail in your suggestions.');
+    }
+
+    const rating = Number(dto.rating);
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      throw new BadRequestException('Rating must be between 1 and 5.');
+    }
+
+    const reporterEmail = (dto.reporterEmail || reporter.email || '').trim() || null;
+
+    const feedback = await this.prisma.productFeedback.create({
+      data: {
+        reporterUserId: actor.userId,
+        reporterEmail,
+        rating,
+        category: dto.category,
+        whatWorksWell: dto.whatWorksWell?.trim() || null,
+        suggestions,
+        featureWish: dto.featureWish?.trim() || null,
+        wouldRecommend: dto.wouldRecommend ?? null,
+        contactOk: dto.contactOk ?? true,
+        appPath: dto.appPath?.trim() || null,
+        userAgent: (dto.userAgent || requestUserAgent || '').trim().slice(0, 500) || null,
+      },
+      select: { id: true },
+    });
+
+    await this.prisma.adminAuditLog.create({
+      data: {
+        actorUserId: actor.userId,
+        entityType: 'PRODUCT_FEEDBACK',
+        entityId: feedback.id,
+        action: 'product_feedback_submitted',
+        metadataJson: {
+          category: dto.category,
+          rating,
+          wouldRecommend: dto.wouldRecommend ?? null,
+        },
+      },
+    });
+
+    return {
+      success: true,
+      feedbackId: feedback.id,
+      message: 'Thank you. Your feedback helps us improve Wani Connect.',
     };
   }
 }

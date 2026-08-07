@@ -271,6 +271,49 @@ export class AdminController {
     return this.adminService.resolveBugReport(id, req.user.userId, body);
   }
 
+  // GET /admin/product-feedback
+  @Get('product-feedback')
+  getProductFeedback(
+    @Query('status') status?: string,
+    @Query('category') category?: string,
+    @Query('rating') rating?: string,
+    @Query('assignedTo') assignedTo?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.adminService.getProductFeedback({
+      status,
+      category,
+      rating,
+      assignedTo,
+      search,
+    });
+  }
+
+  // PATCH /admin/product-feedback/:id
+  @Patch('product-feedback/:id')
+  updateProductFeedback(
+    @Param('id') id: string,
+    @Request() req: { user: { userId: string } },
+    @Body()
+    body: {
+      assignedToUserId?: string | null;
+      adminNotes?: string;
+      status?: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
+    },
+  ) {
+    return this.adminService.updateProductFeedback(id, req.user.userId, body);
+  }
+
+  // PATCH /admin/product-feedback/:id/resolve
+  @Patch('product-feedback/:id/resolve')
+  resolveProductFeedback(
+    @Param('id') id: string,
+    @Request() req: { user: { userId: string } },
+    @Body() body?: { adminNotes?: string; status?: 'RESOLVED' | 'CLOSED' },
+  ) {
+    return this.adminService.resolveProductFeedback(id, req.user.userId, body);
+  }
+
   @Get('moderation/staff')
   listAssignableStaff() {
     return this.adminService.listAssignableStaff();

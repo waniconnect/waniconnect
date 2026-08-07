@@ -418,6 +418,7 @@ export const ModelName = {
   ProfileReport: 'ProfileReport',
   BugReport: 'BugReport',
   BugReportAttachment: 'BugReportAttachment',
+  ProductFeedback: 'ProductFeedback',
   ProfileBlock: 'ProfileBlock',
   KundaliProfileData: 'KundaliProfileData',
   KundaliMatch: 'KundaliMatch',
@@ -451,7 +452,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "searchFilterPreset" | "userSettings" | "accountClosureEvent" | "profile" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "profileMatch" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "bugReport" | "bugReportAttachment" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission" | "geoCountry" | "geoState" | "geoCity"
+    modelProps: "user" | "searchFilterPreset" | "userSettings" | "accountClosureEvent" | "profile" | "biodataImport" | "biodataImportEvent" | "verificationDocument" | "profileVisit" | "profilePhoto" | "profileEducation" | "profileEmployment" | "profileBusiness" | "profileIncomeSource" | "profileSibling" | "profileRelative" | "profileAddress" | "profileInvite" | "profileInteraction" | "profileMatch" | "notification" | "pushSubscription" | "chatConversation" | "chatParticipantState" | "chatMessage" | "chatMessageReaction" | "chatMessageUserState" | "chatMessageAttachment" | "chatModerationEvent" | "chatAbuseSignal" | "adminAuditLog" | "profileReport" | "bugReport" | "bugReportAttachment" | "productFeedback" | "profileBlock" | "kundaliProfileData" | "kundaliMatch" | "inviteOtp" | "otpCode" | "communityManager" | "communityOrgMember" | "communityAdoptRequest" | "communityIntro" | "communityReferralAssignment" | "communityCrmAuditLog" | "communityNetwork" | "communityNetworkMember" | "managerProfileNote" | "profileEditPermission" | "geoCountry" | "geoState" | "geoCity"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2971,6 +2972,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ProductFeedback: {
+      payload: Prisma.$ProductFeedbackPayload<ExtArgs>
+      fields: Prisma.ProductFeedbackFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProductFeedbackFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductFeedbackPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProductFeedbackFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductFeedbackPayload>
+        }
+        findFirst: {
+          args: Prisma.ProductFeedbackFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductFeedbackPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProductFeedbackFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductFeedbackPayload>
+        }
+        findMany: {
+          args: Prisma.ProductFeedbackFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductFeedbackPayload>[]
+        }
+        create: {
+          args: Prisma.ProductFeedbackCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductFeedbackPayload>
+        }
+        createMany: {
+          args: Prisma.ProductFeedbackCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProductFeedbackCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductFeedbackPayload>[]
+        }
+        delete: {
+          args: Prisma.ProductFeedbackDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductFeedbackPayload>
+        }
+        update: {
+          args: Prisma.ProductFeedbackUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductFeedbackPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProductFeedbackDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProductFeedbackUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductFeedbackUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductFeedbackPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProductFeedbackUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductFeedbackPayload>
+        }
+        aggregate: {
+          args: Prisma.ProductFeedbackAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProductFeedback>
+        }
+        groupBy: {
+          args: Prisma.ProductFeedbackGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductFeedbackGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProductFeedbackCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductFeedbackCountAggregateOutputType> | number
+        }
+      }
+    }
     ProfileBlock: {
       payload: Prisma.$ProfileBlockPayload<ExtArgs>
       fields: Prisma.ProfileBlockFieldRefs
@@ -5101,6 +5176,31 @@ export const BugReportAttachmentScalarFieldEnum = {
 export type BugReportAttachmentScalarFieldEnum = (typeof BugReportAttachmentScalarFieldEnum)[keyof typeof BugReportAttachmentScalarFieldEnum]
 
 
+export const ProductFeedbackScalarFieldEnum = {
+  id: 'id',
+  reporterUserId: 'reporterUserId',
+  reporterEmail: 'reporterEmail',
+  rating: 'rating',
+  category: 'category',
+  whatWorksWell: 'whatWorksWell',
+  suggestions: 'suggestions',
+  featureWish: 'featureWish',
+  wouldRecommend: 'wouldRecommend',
+  contactOk: 'contactOk',
+  appPath: 'appPath',
+  userAgent: 'userAgent',
+  status: 'status',
+  assignedToUserId: 'assignedToUserId',
+  adminNotes: 'adminNotes',
+  resolvedAt: 'resolvedAt',
+  resolvedByUserId: 'resolvedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductFeedbackScalarFieldEnum = (typeof ProductFeedbackScalarFieldEnum)[keyof typeof ProductFeedbackScalarFieldEnum]
+
+
 export const ProfileBlockScalarFieldEnum = {
   id: 'id',
   blockerUserId: 'blockerUserId',
@@ -5797,6 +5897,34 @@ export type ListEnumBugReportStatusFieldRefInput<$PrismaModel> = FieldRefInputTy
 
 
 /**
+ * Reference to a field of type 'FeedbackCategory'
+ */
+export type EnumFeedbackCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeedbackCategory'>
+    
+
+
+/**
+ * Reference to a field of type 'FeedbackCategory[]'
+ */
+export type ListEnumFeedbackCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeedbackCategory[]'>
+    
+
+
+/**
+ * Reference to a field of type 'FeedbackStatus'
+ */
+export type EnumFeedbackStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeedbackStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'FeedbackStatus[]'
+ */
+export type ListEnumFeedbackStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeedbackStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'InviteOtpChannel'
  */
 export type EnumInviteOtpChannelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InviteOtpChannel'>
@@ -6051,6 +6179,7 @@ export type GlobalOmitConfig = {
   profileReport?: Prisma.ProfileReportOmit
   bugReport?: Prisma.BugReportOmit
   bugReportAttachment?: Prisma.BugReportAttachmentOmit
+  productFeedback?: Prisma.ProductFeedbackOmit
   profileBlock?: Prisma.ProfileBlockOmit
   kundaliProfileData?: Prisma.KundaliProfileDataOmit
   kundaliMatch?: Prisma.KundaliMatchOmit

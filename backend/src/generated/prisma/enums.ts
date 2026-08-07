@@ -246,7 +246,8 @@ export const AdminAuditEntityType = {
   USER: 'USER',
   PROFILE_REPORT: 'PROFILE_REPORT',
   PROFILE_VERIFICATION: 'PROFILE_VERIFICATION',
-  BUG_REPORT: 'BUG_REPORT'
+  BUG_REPORT: 'BUG_REPORT',
+  PRODUCT_FEEDBACK: 'PRODUCT_FEEDBACK'
 } as const
 
 export type AdminAuditEntityType = (typeof AdminAuditEntityType)[keyof typeof AdminAuditEntityType]
@@ -292,6 +293,33 @@ export const BugReportStatus = {
 } as const
 
 export type BugReportStatus = (typeof BugReportStatus)[keyof typeof BugReportStatus]
+
+
+export const FeedbackCategory = {
+  FEATURE_REQUEST: 'FEATURE_REQUEST',
+  UX_CONFUSING: 'UX_CONFUSING',
+  MATCHING_QUALITY: 'MATCHING_QUALITY',
+  KUNDALI: 'KUNDALI',
+  CHAT_EXPERIENCE: 'CHAT_EXPERIENCE',
+  PRIVACY_TRUST: 'PRIVACY_TRUST',
+  FAMILY_FLOW: 'FAMILY_FLOW',
+  ONBOARDING: 'ONBOARDING',
+  PRICING_VALUE: 'PRICING_VALUE',
+  PRAISE: 'PRAISE',
+  OTHER: 'OTHER'
+} as const
+
+export type FeedbackCategory = (typeof FeedbackCategory)[keyof typeof FeedbackCategory]
+
+
+export const FeedbackStatus = {
+  OPEN: 'OPEN',
+  IN_PROGRESS: 'IN_PROGRESS',
+  RESOLVED: 'RESOLVED',
+  CLOSED: 'CLOSED'
+} as const
+
+export type FeedbackStatus = (typeof FeedbackStatus)[keyof typeof FeedbackStatus]
 
 
 export const ProfileVerificationStatus = {
