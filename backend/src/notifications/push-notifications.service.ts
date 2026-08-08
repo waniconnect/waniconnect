@@ -17,8 +17,10 @@ type PushMessageInput = {
   type: NotificationType;
   url?: string;
   preferenceKey?: PushPreferenceKey;
-  /** Sender/actor profile photo — shown as the large icon (right on Android). */
+  /** Sender/actor profile photo URL (optional; prefer iconProfileId for large photos). */
   icon?: string | null;
+  /** When set, push icon uses a resized public avatar endpoint (avoids multi‑MB CloudFront fails). */
+  iconProfileId?: string | null;
 };
 
 const DEFAULT_PUBLIC_ORIGIN = 'https://waniconnect.com';
@@ -173,13 +175,18 @@ export class PushNotificationsService {
       return;
     }
 
-    const profileIcon = toAbsolutePublicUrl(input.icon);
+    const origin = resolvePublicOrigin();
+    // Prefer resized avatar endpoint — multi-MB originals often fail on Android tray.
+    const resizedAvatar = input.iconProfileId
+      ? `${origin}/api/notifications/push-avatar/${encodeURIComponent(input.iconProfileId)}`
+      : null;
+    const profileIcon = resizedAvatar || toAbsolutePublicUrl(input.icon);
     const payload = JSON.stringify({
       title: input.title,
       body: input.body,
       type: input.type,
       url: input.url || '/notifications',
-      // Large icon (right on Android): sender photo when available.
+      // Large icon (right on Android): resized sender photo when available.
       icon: profileIcon || this.brandIconUrl,
       // Full-color brand for SW fallback / desktop.
       brandIcon: this.brandIconUrl,

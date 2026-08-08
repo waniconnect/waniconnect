@@ -3,13 +3,17 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
+  NotFoundException,
   Param,
   Patch,
   Post,
   Query,
   Request,
+  Res,
   UseGuards,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { RemovePushSubscriptionDto } from './dto/remove-push-subscription.dto';
@@ -30,6 +34,22 @@ export class NotificationsController {
       req.user,
       limit ? Number(limit) : undefined,
     );
+  }
+
+  /** Public resized avatar for OS push large-icons (no auth — fetched by Chrome/Android). */
+  @Get('push-avatar/:profileId')
+  @Header('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800')
+  async getPushAvatar(
+    @Param('profileId') profileId: string,
+    @Res() res: Response,
+  ) {
+    const jpeg = await this.notificationsService.getPushAvatarJpeg(profileId);
+    if (!jpeg) {
+      throw new NotFoundException('Avatar not found');
+    }
+    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('Content-Length', String(jpeg.length));
+    res.send(jpeg);
   }
 
   @UseGuards(JwtAuthGuard)

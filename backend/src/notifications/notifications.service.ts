@@ -252,6 +252,7 @@ export class NotificationsService {
 			url: '/notifications',
 			preferenceKey: 'notifInterests',
 			icon: this.actorPhotoUrl(actorProfile),
+			iconProfileId: actorProfile.id,
 		});
 
 		this.notificationsGateway.server
@@ -361,6 +362,7 @@ export class NotificationsService {
 			url: '/notifications',
 			preferenceKey: 'notifInterests',
 			icon: this.actorPhotoUrl(actorProfile),
+			iconProfileId: actorProfile.id,
 		});
 
 		this.notificationsGateway.server
@@ -489,6 +491,7 @@ export class NotificationsService {
 				url: '/matches',
 				preferenceKey: 'notifMatches',
 				icon: this.actorPhotoUrl(delivery.counterpart),
+				iconProfileId: delivery.counterpart.id,
 			});
 
 			this.notificationsGateway.server
@@ -567,6 +570,7 @@ export class NotificationsService {
 				url: '/matches?section=viewed',
 				preferenceKey: 'notifProfileViews',
 				icon: this.actorPhotoUrl(viewerProfile),
+				iconProfileId: viewerProfile.id,
 			});
 		}
 
@@ -670,6 +674,7 @@ export class NotificationsService {
 			url: `/chat/${input.conversationId}`,
 			preferenceKey: 'notifMessages',
 			icon: senderPhoto,
+			iconProfileId: input.senderProfileId,
 		});
 
 		this.notificationsGateway.server
@@ -751,6 +756,7 @@ export class NotificationsService {
 			url: input.url || '/notifications',
 			preferenceKey: input.preferenceKey,
 			icon: actorPhoto,
+			iconProfileId: actorProfileId,
 		});
 
 		this.notificationsGateway.server
@@ -799,10 +805,48 @@ export class NotificationsService {
 		const photo = await this.prisma.profilePhoto.findFirst({
 			where: { profileId },
 			orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
-			select: { url: true },
+			select: { url: true, storageKey: true },
 		});
 		const url = photo?.url;
-		return typeof url === 'string' && url.trim() ? url.trim() : null;
+		if (typeof url === 'string' && url.trim()) return url.trim();
+		const key = photo?.storageKey?.trim();
+		const base = String(process.env.S3_PUBLIC_BASE_URL || '').replace(/\/$/, '');
+		if (key && base) return `${base}/${key.replace(/^\//, '')}`;
+		return null;
+	}
+
+	/**
+	 * Public 192px JPEG for OS push large-icons.
+	 * Multi‑MB CloudFront originals often fail to load in Android notification trays
+	 * (letter avatar fallback). Cuid profile ids keep this unguessable enough for push.
+	 */
+	async getPushAvatarJpeg(profileIdRaw: string): Promise<Buffer | null> {
+		const profileId = String(profileIdRaw || '').replace(/\.jpe?g$/i, '').trim();
+		if (!profileId || profileId.length < 8 || profileId.length > 64) return null;
+
+		const sourceUrl = await this.getProfilePhotoUrl(profileId);
+		if (!sourceUrl || !/^https?:\/\//i.test(sourceUrl)) return null;
+
+		try {
+			const sharp = (await import('sharp')).default;
+			const upstream = await fetch(sourceUrl, {
+				redirect: 'follow',
+				signal: AbortSignal.timeout(12_000),
+			});
+			if (!upstream.ok) return null;
+			const input = Buffer.from(await upstream.arrayBuffer());
+			if (!input.length || input.length > 12 * 1024 * 1024) return null;
+			return sharp(input)
+				.rotate()
+				.resize(192, 192, { fit: 'cover', position: 'attention' })
+				.jpeg({ quality: 82, mozjpeg: true })
+				.toBuffer();
+		} catch (error: any) {
+			this.logger.warn(
+				`push-avatar failed for ${profileId}: ${error?.message || 'unknown error'}`,
+			);
+			return null;
+		}
 	}
 
 	private buildNotificationContent(
