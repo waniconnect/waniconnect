@@ -14,9 +14,12 @@ const isLocalDevHost =
   /^\d{1,3}(\.\d{1,3}){3}$/.test(self.location.hostname);
 
 /** Bump to force eviction of prior runtime caches after a caching-policy change. */
-const CACHE_VERSION = '2026-08-08-v2';
+const CACHE_VERSION = '2026-08-08-v3';
 
-const BRAND_ICON_PATH = '/email-logo.png';
+/** Full-color brand mark (left/site identity + large-icon fallback). */
+const BRAND_ICON_PATH = '/app_logo.png';
+/** Android status-bar badge must be white-on-transparent (never opaque color). */
+const BRAND_BADGE_PATH = '/icons/notification-badge-96.png';
 
 function toAbsoluteUrl(pathOrUrl) {
   const raw = String(pathOrUrl || '').trim();
@@ -46,9 +49,12 @@ self.addEventListener('push', (event) => {
 
   const title = payload.title || 'WaniConnect';
   const targetPath = payload.url || '/notifications';
-  const brandIcon = toAbsoluteUrl(payload.badge || payload.brandIcon || BRAND_ICON_PATH);
+  const brandIcon = toAbsoluteUrl(payload.brandIcon || BRAND_ICON_PATH);
+  // Never use a full-color/opaque asset as badge — Android turns it into a blank square.
+  const brandBadge = toAbsoluteUrl(BRAND_BADGE_PATH);
   // Android: `icon` is the large image on the right — prefer sender profile photo.
-  const largeIcon = toAbsoluteUrl(payload.icon) || brandIcon;
+  const profileIcon = toAbsoluteUrl(payload.icon);
+  const largeIcon = profileIcon || brandIcon;
   const options = {
     body: payload.body || '',
     data: {
@@ -56,9 +62,7 @@ self.addEventListener('push', (event) => {
       type: payload.type || 'GENERAL',
       timestamp: payload.timestamp || Date.now(),
     },
-    // Status-bar / small brand mark (proper logo).
-    badge: brandIcon,
-    // Large icon (right on Android): profile photo when the backend sent one.
+    badge: brandBadge,
     icon: largeIcon,
     tag: payload.type ? `wani-${payload.type}` : 'wani-general',
     renotify: true,
@@ -128,7 +132,7 @@ cleanupOutdatedCaches();
 
 // Only offline page — NEVER pin index.html (that caused TWA "refresh to update").
 precacheAndRoute([
-  { url: '/offline.html', revision: '2026-08-08-v2' },
+  { url: '/offline.html', revision: '2026-08-08-v3' },
 ]);
 
 // Hashed CRA bundles: network-first so deploys win quickly; short timeout keeps UX snappy.

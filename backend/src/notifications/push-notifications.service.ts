@@ -22,8 +22,10 @@ type PushMessageInput = {
 };
 
 const DEFAULT_PUBLIC_ORIGIN = 'https://waniconnect.com';
-/** Brand mark for badge / fallback when no profile photo is available. */
-const BRAND_ICON_PATH = '/email-logo.png';
+/** Full-color brand mark — large-icon fallback + site identity. */
+const BRAND_ICON_PATH = '/app_logo.png';
+/** Android badge must be white-on-transparent (opaque color assets become blank squares). */
+const BRAND_BADGE_PATH = '/icons/notification-badge-96.png';
 
 function resolveVapidEnv() {
   const publicKey =
@@ -69,6 +71,7 @@ export class PushNotificationsService {
   private readonly vapidPrivateKey: string;
   private readonly vapidSubject: string;
   private readonly brandIconUrl: string;
+  private readonly brandBadgeUrl: string;
 
   constructor(private readonly prisma: PrismaService) {
     const vapid = resolveVapidEnv();
@@ -76,6 +79,7 @@ export class PushNotificationsService {
     this.vapidPrivateKey = vapid.privateKey;
     this.vapidSubject = vapid.subject;
     this.brandIconUrl = toAbsolutePublicUrl(BRAND_ICON_PATH) || `${DEFAULT_PUBLIC_ORIGIN}${BRAND_ICON_PATH}`;
+    this.brandBadgeUrl = toAbsolutePublicUrl(BRAND_BADGE_PATH) || `${DEFAULT_PUBLIC_ORIGIN}${BRAND_BADGE_PATH}`;
 
     if (this.isConfigured()) {
       webpush.setVapidDetails(this.vapidSubject, this.vapidPublicKey, this.vapidPrivateKey);
@@ -177,9 +181,10 @@ export class PushNotificationsService {
       url: input.url || '/notifications',
       // Large icon (right on Android): sender photo when available.
       icon: profileIcon || this.brandIconUrl,
-      // Brand mark for status-bar badge / identity fallback.
-      badge: this.brandIconUrl,
+      // Full-color brand for SW fallback / desktop.
       brandIcon: this.brandIconUrl,
+      // Status-bar badge: white silhouette only (never opaque color → blank square).
+      badge: this.brandBadgeUrl,
       playSound: settings?.notifSounds !== false,
       timestamp: Date.now(),
     });
