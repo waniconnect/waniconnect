@@ -14,12 +14,18 @@ const isLocalDevHost =
   /^\d{1,3}(\.\d{1,3}){3}$/.test(self.location.hostname);
 
 /** Bump to force eviction of prior runtime caches after a caching-policy change. */
-const CACHE_VERSION = '2026-08-08-v3';
+const CACHE_VERSION = '2026-08-08-v4';
 
 /** Full-color brand mark (left/site identity + large-icon fallback). */
 const BRAND_ICON_PATH = '/app_logo.png';
 /** Android status-bar badge must be white-on-transparent (never opaque color). */
 const BRAND_BADGE_PATH = '/icons/notification-badge-96.png';
+const WANI_CLIENT_HEADER = 'X-Wani-Client';
+const WANI_CLIENT_VALUE = 'waniconnect-pwa';
+const MAX_STACKED_CHAT_MESSAGES = 5;
+const PUSH_AUTH_DB = 'wani-push-auth';
+const PUSH_AUTH_STORE = 'session';
+const PUSH_AUTH_KEY = 'current';
 
 function toAbsoluteUrl(pathOrUrl) {
   const raw = String(pathOrUrl || '').trim();
@@ -31,6 +37,158 @@ function toAbsoluteUrl(pathOrUrl) {
   } catch {
     return raw;
   }
+}
+
+function isChatPush(payload) {
+  return String(payload?.type || '') === 'CHAT_MESSAGE' && Boolean(payload?.conversationId);
+}
+
+function openPushAuthDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(PUSH_AUTH_DB, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(PUSH_AUTH_STORE)) {
+        db.createObjectStore(PUSH_AUTH_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('push auth db open failed'));
+  });
+}
+
+async function readPushAuthSession() {
+  try {
+    const db = await openPushAuthDb();
+    try {
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(PUSH_AUTH_STORE, 'readonly');
+        const req = tx.objectStore(PUSH_AUTH_STORE).get(PUSH_AUTH_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error || new Error('push auth read failed'));
+      });
+    } finally {
+      db.close();
+    }
+  } catch {
+    return null;
+  }
+}
+
+async function sendChatReplyFromNotification({ conversationId, toProfileId, text }) {
+  const session = await readPushAuthSession();
+  const token = session?.token;
+  if (!token || !toProfileId || !text) {
+    throw new Error('missing reply session');
+  }
+
+  const form = new FormData();
+  form.append('toProfileId', toProfileId);
+  form.append('content', text);
+
+  const res = await fetch(`${self.location.origin}/api/chat/messages`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      [WANI_CLIENT_HEADER]: WANI_CLIENT_VALUE,
+    },
+    body: form,
+    credentials: 'same-origin',
+  });
+
+  if (!res.ok) {
+    throw new Error(`reply failed (${res.status})`);
+  }
+  return res.json().catch(() => ({}));
+}
+
+function openAppUrl(targetUrl) {
+  return clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+    for (const client of windowClients) {
+      if ('focus' in client) {
+        if ('navigate' in client) {
+          return client.navigate(targetUrl).then((navigated) => (navigated || client).focus());
+        }
+        return client.focus();
+      }
+    }
+    if (clients.openWindow) {
+      return clients.openWindow(targetUrl);
+    }
+    return undefined;
+  });
+}
+
+async function showPushNotification(payload) {
+  const title = payload.title || 'WaniConnect';
+  const targetPath = payload.url || '/notifications';
+  const brandIcon = toAbsoluteUrl(payload.brandIcon || BRAND_ICON_PATH);
+  const brandBadge = toAbsoluteUrl(BRAND_BADGE_PATH);
+  const profileIcon = toAbsoluteUrl(payload.icon);
+  const largeIcon = profileIcon || brandIcon;
+  const timestamp = payload.timestamp || Date.now();
+  const isChat = isChatPush(payload);
+
+  let messages = [];
+  let tag = payload.type ? `wani-${payload.type}` : 'wani-general';
+
+  if (isChat) {
+    tag = `wani-chat-${payload.conversationId}`;
+    try {
+      const existing = await self.registration.getNotifications({ tag });
+      const prior = existing[0]?.data?.messages;
+      if (Array.isArray(prior) && prior.length) {
+        messages = prior
+          .map((row) => ({
+            text: String(row?.text || '').trim(),
+            timestamp: Number(row?.timestamp) || Date.now(),
+          }))
+          .filter((row) => row.text);
+      }
+    } catch {
+      messages = [];
+    }
+    const nextText = String(payload.body || '').trim() || 'Sent an attachment';
+    messages.push({ text: nextText, timestamp });
+    if (messages.length > MAX_STACKED_CHAT_MESSAGES) {
+      messages = messages.slice(-MAX_STACKED_CHAT_MESSAGES);
+    }
+  }
+
+  const body = isChat
+    ? messages.map((row) => row.text).join('\n')
+    : (payload.body || '');
+
+  const options = {
+    body,
+    data: {
+      url: targetPath,
+      type: payload.type || 'GENERAL',
+      timestamp,
+      conversationId: payload.conversationId || null,
+      toProfileId: payload.senderProfileId || null,
+      messages: isChat ? messages : undefined,
+    },
+    badge: brandBadge,
+    icon: largeIcon,
+    tag,
+    renotify: true,
+    silent: payload.playSound === false,
+  };
+
+  if (isChat) {
+    // LinkedIn-style inline reply (Chrome Android shows a text field).
+    options.actions = [
+      {
+        action: 'reply',
+        type: 'text',
+        title: 'REPLY',
+        placeholder: 'Type a reply…',
+      },
+    ];
+  }
+
+  await self.registration.showNotification(title, options);
 }
 
 self.addEventListener('push', (event) => {
@@ -47,57 +205,44 @@ self.addEventListener('push', (event) => {
     };
   }
 
-  const title = payload.title || 'WaniConnect';
-  const targetPath = payload.url || '/notifications';
-  const brandIcon = toAbsoluteUrl(payload.brandIcon || BRAND_ICON_PATH);
-  // Never use a full-color/opaque asset as badge — Android turns it into a blank square.
-  const brandBadge = toAbsoluteUrl(BRAND_BADGE_PATH);
-  // Android: `icon` is the large image on the right — prefer sender profile photo.
-  const profileIcon = toAbsoluteUrl(payload.icon);
-  const largeIcon = profileIcon || brandIcon;
-  const options = {
-    body: payload.body || '',
-    data: {
-      url: targetPath,
-      type: payload.type || 'GENERAL',
-      timestamp: payload.timestamp || Date.now(),
-    },
-    badge: brandBadge,
-    icon: largeIcon,
-    tag: payload.type ? `wani-${payload.type}` : 'wani-general',
-    renotify: true,
-    silent: payload.playSound === false,
-  };
-
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil(showPushNotification(payload));
 });
 
 self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  const rawUrl = event.notification?.data?.url || '/notifications';
-  let targetUrl = '/notifications';
+  const data = event.notification?.data || {};
+  const rawUrl = data.url || '/notifications';
+  let targetUrl = `${self.location.origin}/notifications`;
   try {
     targetUrl = new URL(rawUrl, self.location.origin).href;
   } catch {
     targetUrl = `${self.location.origin}/notifications`;
   }
 
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
-      for (const client of windowClients) {
-        if ('focus' in client) {
-          if ('navigate' in client) {
-            return client.navigate(targetUrl).then((navigated) => (navigated || client).focus());
-          }
-          return client.focus();
-        }
-      }
-      if (clients.openWindow) {
-        return clients.openWindow(targetUrl);
-      }
-      return undefined;
-    })
-  );
+  const replyText = typeof event.reply === 'string' ? event.reply.trim() : '';
+  const isReplyAction = event.action === 'reply';
+
+  if (isReplyAction && replyText && data.conversationId && data.toProfileId) {
+    event.waitUntil(
+      sendChatReplyFromNotification({
+        conversationId: data.conversationId,
+        toProfileId: data.toProfileId,
+        text: replyText,
+      })
+        .then(() => {
+          event.notification.close();
+        })
+        .catch(() => {
+          event.notification.close();
+          const fallback = new URL(targetUrl);
+          fallback.searchParams.set('compose', replyText);
+          return openAppUrl(fallback.href);
+        }),
+    );
+    return;
+  }
+
+  event.notification.close();
+  event.waitUntil(openAppUrl(targetUrl));
 });
 
 self.addEventListener('install', (event) => {
@@ -132,7 +277,7 @@ cleanupOutdatedCaches();
 
 // Only offline page — NEVER pin index.html (that caused TWA "refresh to update").
 precacheAndRoute([
-  { url: '/offline.html', revision: '2026-08-08-v3' },
+  { url: '/offline.html', revision: '2026-08-08-v4' },
 ]);
 
 // Hashed CRA bundles: network-first so deploys win quickly; short timeout keeps UX snappy.

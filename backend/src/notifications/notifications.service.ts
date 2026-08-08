@@ -648,7 +648,8 @@ export class NotificationsService {
 			return null;
 		}
 
-		const title = `New message from ${input.senderProfileName}`;
+		// LinkedIn-style: title is just the sender name (SW stacks message lines).
+		const title = input.senderProfileName || 'New message';
 		const message = input.previewText || 'Sent an attachment';
 
 		const notification = await this.prisma.notification.create({
@@ -675,6 +676,8 @@ export class NotificationsService {
 			preferenceKey: 'notifMessages',
 			icon: senderPhoto,
 			iconProfileId: input.senderProfileId,
+			conversationId: input.conversationId,
+			senderProfileId: input.senderProfileId,
 		});
 
 		this.notificationsGateway.server

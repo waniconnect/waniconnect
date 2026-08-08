@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { forceDisconnectSockets } from '../config/socket';
 import { clearChatCaches } from '../app/chat/chatMessageCache';
+import { clearPushAuthSession, syncPushAuthSession } from '../services/pushAuthSession';
 
 const AuthContext = createContext(null);
 
@@ -74,6 +75,10 @@ export function AuthProvider({ children }) {
 
     setToken(accessToken);
     setUser(userData);
+    void syncPushAuthSession({
+      token: accessToken,
+      profileId: pid || null,
+    });
   }
 
   function logout() {
@@ -81,10 +86,18 @@ export function AuthProvider({ children }) {
     forceDisconnectSockets();
     clearChatCaches();
     clearAuthStorage();
+    void clearPushAuthSession();
     setToken(null);
     setUser(null);
     setProfileId(null);
   }
+
+  useEffect(() => {
+    void syncPushAuthSession({
+      token: token || null,
+      profileId: profileId || null,
+    });
+  }, [token, profileId]);
 
   useEffect(() => {
     const onPageHide = () => {
@@ -93,6 +106,7 @@ export function AuthProvider({ children }) {
       const snapshot = getStoredAuthSnapshot();
       if (snapshot?.user?.role === 'ADMIN') {
         clearAuthStorage();
+        void clearPushAuthSession();
       }
     };
 

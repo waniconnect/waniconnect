@@ -331,6 +331,21 @@ export function ChatScreen() {
     setDismissedNudges(readDismissedNudges(user?.id));
   }, [user?.id]);
 
+  // Prefill composer when opened from a failed inline notification reply.
+  useEffect(() => {
+    const params = new URLSearchParams(location.search || '');
+    const compose = String(params.get('compose') || '').trim();
+    if (!compose) return;
+    setMessageText(compose);
+    params.delete('compose');
+    const nextSearch = params.toString();
+    navigate(
+      { pathname: location.pathname, search: nextSearch ? `?${nextSearch}` : '' },
+      { replace: true },
+    );
+    window.requestAnimationFrame(() => composerInputRef.current?.focus());
+  }, [location.pathname, location.search, navigate]);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {

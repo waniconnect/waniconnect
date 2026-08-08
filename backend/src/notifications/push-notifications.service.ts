@@ -21,6 +21,10 @@ type PushMessageInput = {
   icon?: string | null;
   /** When set, push icon uses a resized public avatar endpoint (avoids multi‑MB CloudFront fails). */
   iconProfileId?: string | null;
+  /** Chat pushes: group + stack by conversation in the service worker. */
+  conversationId?: string | null;
+  /** Chat pushes: profile to address when replying from the notification. */
+  senderProfileId?: string | null;
 };
 
 const DEFAULT_PUBLIC_ORIGIN = 'https://waniconnect.com';
@@ -194,6 +198,8 @@ export class PushNotificationsService {
       badge: this.brandBadgeUrl,
       playSound: settings?.notifSounds !== false,
       timestamp: Date.now(),
+      conversationId: input.conversationId || null,
+      senderProfileId: input.senderProfileId || null,
     });
 
     await Promise.all(
