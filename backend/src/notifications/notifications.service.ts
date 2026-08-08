@@ -651,6 +651,11 @@ export class NotificationsService {
 		// LinkedIn-style: title is just the sender name (SW stacks message lines).
 		const title = input.senderProfileName || 'New message';
 		const message = input.previewText || 'Sent an attachment';
+		const stacked = await this.getUnreadChatPushMessages({
+			conversationId: input.conversationId,
+			recipientUserId: input.recipientUserId,
+			fallbackText: message,
+		});
 
 		const notification = await this.prisma.notification.create({
 			data: {
@@ -670,7 +675,8 @@ export class NotificationsService {
 		await this.pushNotificationsService.sendToUser({
 			userId: input.recipientUserId,
 			title: notification.title,
-			body: notification.message,
+			// Multi-line body so even an older SW shows stacked unread texts.
+			body: stacked.texts.join('\n'),
 			type: NotificationType.CHAT_MESSAGE,
 			url: `/chat/${input.conversationId}`,
 			preferenceKey: 'notifMessages',
@@ -678,6 +684,7 @@ export class NotificationsService {
 			iconProfileId: input.senderProfileId,
 			conversationId: input.conversationId,
 			senderProfileId: input.senderProfileId,
+			messages: stacked.messages,
 		});
 
 		this.notificationsGateway.server
@@ -689,6 +696,83 @@ export class NotificationsService {
 			});
 
 		return notification;
+	}
+
+	/**
+	 * Build chronological unread incoming previews for a chat push body.
+	 * Avoids SW races when several messages arrive within the same second.
+	 */
+	private async getUnreadChatPushMessages(input: {
+		conversationId: string;
+		recipientUserId: string;
+		fallbackText: string;
+	}): Promise<{
+		texts: string[];
+		messages: Array<{ text: string; timestamp: number }>;
+	}> {
+		const fallback = String(input.fallbackText || '').trim() || 'Sent an attachment';
+		try {
+			const state = await this.prisma.chatParticipantState.findUnique({
+				where: {
+					conversationId_userId: {
+						conversationId: input.conversationId,
+						userId: input.recipientUserId,
+					},
+				},
+				select: { lastReadMessageId: true },
+			});
+
+			let afterSentAt: Date | undefined;
+			if (state?.lastReadMessageId) {
+				const lastRead = await this.prisma.chatMessage.findUnique({
+					where: { id: state.lastReadMessageId },
+					select: { sentAt: true },
+				});
+				if (lastRead?.sentAt) afterSentAt = lastRead.sentAt;
+			}
+
+			const rows = await this.prisma.chatMessage.findMany({
+				where: {
+					conversationId: input.conversationId,
+					deletedAt: null,
+					senderUserId: { not: input.recipientUserId },
+					...(afterSentAt ? { sentAt: { gt: afterSentAt } } : {}),
+				},
+				orderBy: { sentAt: 'desc' },
+				take: 5,
+				select: { previewText: true, sentAt: true },
+			});
+
+			const messages = rows
+				.reverse()
+				.map((row) => ({
+					text: String(row.previewText || '').trim() || 'Sent an attachment',
+					timestamp: row.sentAt.getTime(),
+				}))
+				.filter((row) => row.text);
+
+			if (messages.length === 0) {
+				return {
+					texts: [fallback],
+					messages: [{ text: fallback, timestamp: Date.now() }],
+				};
+			}
+
+			return {
+				texts: messages.map((row) => row.text),
+				messages,
+			};
+		} catch (error) {
+			this.logger.warn(
+				`Failed to stack chat push previews for ${input.conversationId}: ${
+					error instanceof Error ? error.message : String(error)
+				}`,
+			);
+			return {
+				texts: [fallback],
+				messages: [{ text: fallback, timestamp: Date.now() }],
+			};
+		}
 	}
 
 	/**

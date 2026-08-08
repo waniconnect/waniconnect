@@ -25,6 +25,8 @@ type PushMessageInput = {
   conversationId?: string | null;
   /** Chat pushes: profile to address when replying from the notification. */
   senderProfileId?: string | null;
+  /** Server-stacked unread previews (LinkedIn-style multi-line body). */
+  messages?: Array<{ text: string; timestamp: number }> | null;
 };
 
 const DEFAULT_PUBLIC_ORIGIN = 'https://waniconnect.com';
@@ -200,6 +202,7 @@ export class PushNotificationsService {
       timestamp: Date.now(),
       conversationId: input.conversationId || null,
       senderProfileId: input.senderProfileId || null,
+      messages: Array.isArray(input.messages) ? input.messages : null,
     });
 
     await Promise.all(

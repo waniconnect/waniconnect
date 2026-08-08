@@ -1,6 +1,5 @@
 import api from './api';
-
-const SW_URL = `${process.env.PUBLIC_URL || ''}/sw.js`;
+import { SW_URL } from '../config/swUrl';
 
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);

@@ -1,4 +1,5 @@
-const SW_URL = `${process.env.PUBLIC_URL || ''}/sw.js`;
+import { SW_URL } from './config/swUrl';
+
 const RELOAD_GUARD_KEY = 'wani_sw_reload_ts';
 const RELOAD_GUARD_MS = 12_000;
 

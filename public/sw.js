@@ -13,8 +13,8 @@ const isLocalDevHost =
   self.location.hostname === '127.0.0.1' ||
   /^\d{1,3}(\.\d{1,3}){3}$/.test(self.location.hostname);
 
-/** Bump to force eviction of prior runtime caches after a caching-policy change. */
-const CACHE_VERSION = '2026-08-08-v4';
+/** Keep in sync with src/config/swUrl.js (SW_CACHE_VERSION). */
+const CACHE_VERSION = '2026-08-08-v5';
 
 /** Full-color brand mark (left/site identity + large-icon fallback). */
 const BRAND_ICON_PATH = '/app_logo.png';
@@ -26,6 +26,11 @@ const MAX_STACKED_CHAT_MESSAGES = 5;
 const PUSH_AUTH_DB = 'wani-push-auth';
 const PUSH_AUTH_STORE = 'session';
 const PUSH_AUTH_KEY = 'current';
+const CHAT_STACK_DB = 'wani-chat-push-stack';
+const CHAT_STACK_STORE = 'conversations';
+
+/** Serialize chat notification updates so rapid pushes cannot race-replace each other. */
+const chatNotifyQueues = new Map();
 
 function toAbsoluteUrl(pathOrUrl) {
   const raw = String(pathOrUrl || '').trim();
@@ -39,40 +44,151 @@ function toAbsoluteUrl(pathOrUrl) {
   }
 }
 
-function isChatPush(payload) {
-  return String(payload?.type || '') === 'CHAT_MESSAGE' && Boolean(payload?.conversationId);
+function resolveConversationId(payload) {
+  const direct = String(payload?.conversationId || '').trim();
+  if (direct) return direct;
+  try {
+    const u = new URL(String(payload?.url || ''), self.location.origin);
+    const match = u.pathname.match(/^\/chat\/([^/]+)\/?$/);
+    if (match?.[1]) return decodeURIComponent(match[1]);
+  } catch {
+    /* ignore */
+  }
+  return '';
 }
 
-function openPushAuthDb() {
+function isChatPush(payload) {
+  return String(payload?.type || '') === 'CHAT_MESSAGE' || Boolean(resolveConversationId(payload));
+}
+
+function enqueueChatNotify(conversationId, task) {
+  const key = conversationId || '_chat';
+  const prev = chatNotifyQueues.get(key) || Promise.resolve();
+  const next = prev.then(task, task);
+  chatNotifyQueues.set(
+    key,
+    next.catch(() => {}).then(() => {
+      if (chatNotifyQueues.get(key) === next) chatNotifyQueues.delete(key);
+    }),
+  );
+  return next;
+}
+
+function openDb(name, store) {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(PUSH_AUTH_DB, 1);
+    const req = indexedDB.open(name, 1);
     req.onupgradeneeded = () => {
       const db = req.result;
-      if (!db.objectStoreNames.contains(PUSH_AUTH_STORE)) {
-        db.createObjectStore(PUSH_AUTH_STORE);
+      if (!db.objectStoreNames.contains(store)) {
+        db.createObjectStore(store);
       }
     };
     req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error || new Error('push auth db open failed'));
+    req.onerror = () => reject(req.error || new Error('indexedDB open failed'));
   });
+}
+
+async function idbGet(dbName, storeName, key) {
+  const db = await openDb(dbName, storeName);
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readonly');
+      const req = tx.objectStore(storeName).get(key);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error || new Error('indexedDB read failed'));
+    });
+  } finally {
+    db.close();
+  }
+}
+
+async function idbPut(dbName, storeName, key, value) {
+  const db = await openDb(dbName, storeName);
+  try {
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readwrite');
+      tx.objectStore(storeName).put(value, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error('indexedDB write failed'));
+    });
+  } finally {
+    db.close();
+  }
+}
+
+async function idbDelete(dbName, storeName, key) {
+  const db = await openDb(dbName, storeName);
+  try {
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readwrite');
+      tx.objectStore(storeName).delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error('indexedDB delete failed'));
+    });
+  } finally {
+    db.close();
+  }
 }
 
 async function readPushAuthSession() {
   try {
-    const db = await openPushAuthDb();
-    try {
-      return await new Promise((resolve, reject) => {
-        const tx = db.transaction(PUSH_AUTH_STORE, 'readonly');
-        const req = tx.objectStore(PUSH_AUTH_STORE).get(PUSH_AUTH_KEY);
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => reject(req.error || new Error('push auth read failed'));
-      });
-    } finally {
-      db.close();
-    }
+    return await idbGet(PUSH_AUTH_DB, PUSH_AUTH_STORE, PUSH_AUTH_KEY);
   } catch {
     return null;
   }
+}
+
+async function readChatStack(conversationId) {
+  try {
+    const row = await idbGet(CHAT_STACK_DB, CHAT_STACK_STORE, conversationId);
+    return Array.isArray(row?.messages) ? row.messages : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writeChatStack(conversationId, messages) {
+  try {
+    await idbPut(CHAT_STACK_DB, CHAT_STACK_STORE, conversationId, {
+      messages,
+      updatedAt: Date.now(),
+    });
+  } catch {
+    /* ignore */
+  }
+}
+
+async function clearChatStack(conversationId) {
+  if (!conversationId) return;
+  try {
+    await idbDelete(CHAT_STACK_DB, CHAT_STACK_STORE, conversationId);
+  } catch {
+    /* ignore */
+  }
+}
+
+function normalizeMessageRows(rows) {
+  return (Array.isArray(rows) ? rows : [])
+    .map((row) => ({
+      text: String(row?.text || '').trim(),
+      timestamp: Number(row?.timestamp) || Date.now(),
+    }))
+    .filter((row) => row.text);
+}
+
+function mergeMessageStacks(...stacks) {
+  const merged = [];
+  const seen = new Set();
+  for (const stack of stacks) {
+    for (const row of normalizeMessageRows(stack)) {
+      const key = `${row.timestamp}|${row.text}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(row);
+    }
+  }
+  merged.sort((a, b) => a.timestamp - b.timestamp);
+  return merged.slice(-MAX_STACKED_CHAT_MESSAGES);
 }
 
 async function sendChatReplyFromNotification({ conversationId, toProfileId, text }) {
@@ -119,7 +235,77 @@ function openAppUrl(targetUrl) {
   });
 }
 
+async function showChatPushNotification(payload) {
+  const conversationId = resolveConversationId(payload);
+  const title = payload.title || 'WaniConnect';
+  const targetPath = payload.url || (conversationId ? `/chat/${conversationId}` : '/notifications');
+  const brandIcon = toAbsoluteUrl(payload.brandIcon || BRAND_ICON_PATH);
+  const brandBadge = toAbsoluteUrl(BRAND_BADGE_PATH);
+  const profileIcon = toAbsoluteUrl(payload.icon);
+  const largeIcon = profileIcon || brandIcon;
+  const timestamp = payload.timestamp || Date.now();
+  const tag = conversationId ? `wani-chat-${conversationId}` : 'wani-CHAT_MESSAGE';
+
+  return enqueueChatNotify(conversationId || tag, async () => {
+    let trayMessages = [];
+    try {
+      const existing = await self.registration.getNotifications({ tag });
+      trayMessages = existing[0]?.data?.messages || [];
+    } catch {
+      trayMessages = [];
+    }
+
+    const stored = conversationId ? await readChatStack(conversationId) : [];
+    const fromServer = normalizeMessageRows(payload.messages);
+    const fromBody = String(payload.body || '')
+      .split('\n')
+      .map((text) => text.trim())
+      .filter(Boolean)
+      .map((text) => ({ text, timestamp }));
+
+    let messages = mergeMessageStacks(stored, trayMessages, fromServer, fromBody);
+    if (messages.length === 0) {
+      messages = [{ text: 'Sent an attachment', timestamp }];
+    }
+
+    if (conversationId) {
+      await writeChatStack(conversationId, messages);
+    }
+
+    await self.registration.showNotification(title, {
+      body: messages.map((row) => row.text).join('\n'),
+      data: {
+        url: targetPath,
+        type: 'CHAT_MESSAGE',
+        timestamp,
+        conversationId: conversationId || null,
+        toProfileId: payload.senderProfileId || null,
+        messages,
+        swVersion: CACHE_VERSION,
+      },
+      badge: brandBadge,
+      icon: largeIcon,
+      tag,
+      renotify: true,
+      silent: payload.playSound === false,
+      // type:text enables Android inline compose when the OS supports it.
+      actions: [
+        {
+          action: 'reply',
+          type: 'text',
+          title: 'Reply',
+          placeholder: 'Type a reply…',
+        },
+      ],
+    });
+  });
+}
+
 async function showPushNotification(payload) {
+  if (isChatPush(payload)) {
+    return showChatPushNotification(payload);
+  }
+
   const title = payload.title || 'WaniConnect';
   const targetPath = payload.url || '/notifications';
   const brandIcon = toAbsoluteUrl(payload.brandIcon || BRAND_ICON_PATH);
@@ -127,68 +313,21 @@ async function showPushNotification(payload) {
   const profileIcon = toAbsoluteUrl(payload.icon);
   const largeIcon = profileIcon || brandIcon;
   const timestamp = payload.timestamp || Date.now();
-  const isChat = isChatPush(payload);
 
-  let messages = [];
-  let tag = payload.type ? `wani-${payload.type}` : 'wani-general';
-
-  if (isChat) {
-    tag = `wani-chat-${payload.conversationId}`;
-    try {
-      const existing = await self.registration.getNotifications({ tag });
-      const prior = existing[0]?.data?.messages;
-      if (Array.isArray(prior) && prior.length) {
-        messages = prior
-          .map((row) => ({
-            text: String(row?.text || '').trim(),
-            timestamp: Number(row?.timestamp) || Date.now(),
-          }))
-          .filter((row) => row.text);
-      }
-    } catch {
-      messages = [];
-    }
-    const nextText = String(payload.body || '').trim() || 'Sent an attachment';
-    messages.push({ text: nextText, timestamp });
-    if (messages.length > MAX_STACKED_CHAT_MESSAGES) {
-      messages = messages.slice(-MAX_STACKED_CHAT_MESSAGES);
-    }
-  }
-
-  const body = isChat
-    ? messages.map((row) => row.text).join('\n')
-    : (payload.body || '');
-
-  const options = {
-    body,
+  await self.registration.showNotification(title, {
+    body: payload.body || '',
     data: {
       url: targetPath,
       type: payload.type || 'GENERAL',
       timestamp,
-      conversationId: payload.conversationId || null,
-      toProfileId: payload.senderProfileId || null,
-      messages: isChat ? messages : undefined,
+      swVersion: CACHE_VERSION,
     },
     badge: brandBadge,
     icon: largeIcon,
-    tag,
+    tag: payload.type ? `wani-${payload.type}` : 'wani-general',
     renotify: true,
     silent: payload.playSound === false,
-  };
-
-  if (isChat) {
-    // LinkedIn-style inline reply (Chrome Android shows a text field).
-    options.actions = [
-      {
-        action: 'reply',
-        type: 'text',
-        title: 'REPLY',
-        placeholder: 'Type a reply…',
-      },
-    ];
-  }
-
-  await self.registration.showNotification(title, options);
+  });
 }
 
 self.addEventListener('push', (event) => {
@@ -210,6 +349,7 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   const data = event.notification?.data || {};
+  const conversationId = data.conversationId || resolveConversationId(data);
   const rawUrl = data.url || '/notifications';
   let targetUrl = `${self.location.origin}/notifications`;
   try {
@@ -221,17 +361,19 @@ self.addEventListener('notificationclick', (event) => {
   const replyText = typeof event.reply === 'string' ? event.reply.trim() : '';
   const isReplyAction = event.action === 'reply';
 
-  if (isReplyAction && replyText && data.conversationId && data.toProfileId) {
+  if (isReplyAction && replyText && conversationId && data.toProfileId) {
     event.waitUntil(
       sendChatReplyFromNotification({
-        conversationId: data.conversationId,
+        conversationId,
         toProfileId: data.toProfileId,
         text: replyText,
       })
-        .then(() => {
+        .then(async () => {
+          await clearChatStack(conversationId);
           event.notification.close();
         })
-        .catch(() => {
+        .catch(async () => {
+          await clearChatStack(conversationId);
           event.notification.close();
           const fallback = new URL(targetUrl);
           fallback.searchParams.set('compose', replyText);
@@ -241,8 +383,13 @@ self.addEventListener('notificationclick', (event) => {
     return;
   }
 
-  event.notification.close();
-  event.waitUntil(openAppUrl(targetUrl));
+  event.waitUntil(
+    (async () => {
+      await clearChatStack(conversationId);
+      event.notification.close();
+      return openAppUrl(targetUrl);
+    })(),
+  );
 });
 
 self.addEventListener('install', (event) => {
@@ -277,7 +424,7 @@ cleanupOutdatedCaches();
 
 // Only offline page — NEVER pin index.html (that caused TWA "refresh to update").
 precacheAndRoute([
-  { url: '/offline.html', revision: '2026-08-08-v4' },
+  { url: '/offline.html', revision: '2026-08-08-v5' },
 ]);
 
 // Hashed CRA bundles: network-first so deploys win quickly; short timeout keeps UX snappy.
