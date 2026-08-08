@@ -14,7 +14,7 @@ const isLocalDevHost =
   /^\d{1,3}(\.\d{1,3}){3}$/.test(self.location.hostname);
 
 /** Keep in sync with src/config/swUrl.js (SW_CACHE_VERSION). */
-const CACHE_VERSION = '2026-08-08-v6';
+const CACHE_VERSION = '2026-08-08-v7';
 
 /** Full-color brand mark (left/site identity + large-icon fallback). */
 const BRAND_ICON_PATH = '/app_logo.png';
@@ -170,25 +170,25 @@ async function clearChatStack(conversationId) {
 function normalizeMessageRows(rows) {
   return (Array.isArray(rows) ? rows : [])
     .map((row) => ({
+      id: row?.id ? String(row.id) : null,
       text: String(row?.text || '').trim(),
       timestamp: Number(row?.timestamp) || Date.now(),
     }))
     .filter((row) => row.text);
 }
 
-function mergeMessageStacks(...stacks) {
-  const merged = [];
+/** Keep last occurrence per message id (or text+timestamp). */
+function dedupeMessageRows(rows) {
   const seen = new Set();
-  for (const stack of stacks) {
-    for (const row of normalizeMessageRows(stack)) {
-      const key = `${row.timestamp}|${row.text}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      merged.push(row);
-    }
+  const out = [];
+  for (let i = rows.length - 1; i >= 0; i -= 1) {
+    const row = rows[i];
+    const key = row.id || `${row.timestamp}|${row.text}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(row);
   }
-  merged.sort((a, b) => a.timestamp - b.timestamp);
-  return merged.slice(-MAX_STACKED_CHAT_MESSAGES);
+  return out.reverse();
 }
 
 async function sendChatReplyFromNotification({ conversationId, toProfileId, text }) {
@@ -247,29 +247,28 @@ async function showChatPushNotification(payload) {
   const tag = conversationId ? `wani-chat-${conversationId}` : 'wani-CHAT_MESSAGE';
 
   return enqueueChatNotify(conversationId || tag, async () => {
-    let trayMessages = [];
-    try {
-      const existing = await self.registration.getNotifications({ tag });
-      trayMessages = existing[0]?.data?.messages || [];
-    } catch {
-      trayMessages = [];
+    // Never merge with previous tray/IndexedDB stacks. Server already sends the
+    // full unread list; merging re-appends older lines because the same text
+    // gets new timestamps (Hi → Hi+How → Hi+How+Who → …).
+    const fromServer = dedupeMessageRows(normalizeMessageRows(payload.messages));
+    let messages;
+    if (fromServer.length > 0) {
+      messages = fromServer.slice(-MAX_STACKED_CHAT_MESSAGES);
+    } else {
+      const lines = String(payload.body || '')
+        .split('\n')
+        .map((text) => text.trim())
+        .filter(Boolean)
+        .slice(-MAX_STACKED_CHAT_MESSAGES);
+      messages = lines.map((text, index) => ({
+        id: null,
+        text,
+        timestamp: timestamp - (lines.length - 1 - index),
+      }));
     }
 
-    const stored = conversationId ? await readChatStack(conversationId) : [];
-    const fromServer = normalizeMessageRows(payload.messages);
-    const fromBody = String(payload.body || '')
-      .split('\n')
-      .map((text) => text.trim())
-      .filter(Boolean)
-      .map((text) => ({ text, timestamp }));
-
-    // Server unread list is authoritative (includes decrypted text). Prefer it so
-    // stale IndexedDB rows like opaque "Message" labels cannot pollute the tray.
-    let messages = fromServer.length > 0
-      ? fromServer.slice(-MAX_STACKED_CHAT_MESSAGES)
-      : mergeMessageStacks(stored, trayMessages, fromBody);
     if (messages.length === 0) {
-      messages = [{ text: 'Sent an attachment', timestamp }];
+      messages = [{ id: null, text: 'Sent an attachment', timestamp }];
     }
 
     if (conversationId) {
@@ -292,7 +291,6 @@ async function showChatPushNotification(payload) {
       tag,
       renotify: true,
       silent: payload.playSound === false,
-      // type:text enables Android inline compose when the OS supports it.
       actions: [
         {
           action: 'reply',
@@ -428,7 +426,7 @@ cleanupOutdatedCaches();
 
 // Only offline page — NEVER pin index.html (that caused TWA "refresh to update").
 precacheAndRoute([
-  { url: '/offline.html', revision: '2026-08-08-v6' },
+  { url: '/offline.html', revision: '2026-08-08-v7' },
 ]);
 
 // Hashed CRA bundles: network-first so deploys win quickly; short timeout keeps UX snappy.
@@ -551,6 +549,18 @@ setCatchHandler(async ({ event }) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     await self.clients.claim();
+
+    // Drop poisoned chat stacks from older merge logic (repeated lines).
+    try {
+      await new Promise((resolve, reject) => {
+        const req = indexedDB.deleteDatabase(CHAT_STACK_DB);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error || new Error('chat stack db delete failed'));
+        req.onblocked = () => resolve();
+      });
+    } catch {
+      /* ignore */
+    }
 
     const keepNames = new Set([
       `static-resources-${CACHE_VERSION}`,

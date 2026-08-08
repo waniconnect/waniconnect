@@ -714,7 +714,7 @@ export class NotificationsService {
 		fallbackText: string;
 	}): Promise<{
 		texts: string[];
-		messages: Array<{ text: string; timestamp: number }>;
+		messages: Array<{ id?: string; text: string; timestamp: number }>;
 	}> {
 		const fallback = String(input.fallbackText || '').trim() || 'Sent an attachment';
 		try {
@@ -763,6 +763,7 @@ export class NotificationsService {
 			const messages = rows
 				.reverse()
 				.map((row) => ({
+					id: row.id,
 					text: this.pushPreviewFromEncryptedMessage(row),
 					timestamp: row.sentAt.getTime(),
 				}))

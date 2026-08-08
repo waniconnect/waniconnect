@@ -26,7 +26,7 @@ type PushMessageInput = {
   /** Chat pushes: profile to address when replying from the notification. */
   senderProfileId?: string | null;
   /** Server-stacked unread previews (LinkedIn-style multi-line body). */
-  messages?: Array<{ text: string; timestamp: number }> | null;
+  messages?: Array<{ id?: string; text: string; timestamp: number }> | null;
 };
 
 const DEFAULT_PUBLIC_ORIGIN = 'https://waniconnect.com';
