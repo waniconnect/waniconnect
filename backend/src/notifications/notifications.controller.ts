@@ -16,6 +16,7 @@ import {
 import type { Response } from 'express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
+import { AllowDesktop } from '../security/allow-desktop.decorator';
 import { RemovePushSubscriptionDto } from './dto/remove-push-subscription.dto';
 import { SavePushSubscriptionDto } from './dto/save-push-subscription.dto';
 import { NotificationsService } from './notifications.service';
@@ -37,6 +38,7 @@ export class NotificationsController {
   }
 
   /** Public resized avatar for OS push large-icons (no auth — fetched by Chrome/Android). */
+  @AllowDesktop()
   @Get('push-avatar/:profileId')
   @Header('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800')
   async getPushAvatar(

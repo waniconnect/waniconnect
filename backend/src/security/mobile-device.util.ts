@@ -81,6 +81,9 @@ export function isAlwaysDesktopAllowedPath(path: string): boolean {
 
   if (normalized.startsWith('/share-profile/public/')) return true;
 
+  // Chrome/Android fetch push large-icons without the Wani PWA client header.
+  if (normalized.startsWith('/notifications/push-avatar/')) return true;
+
   if (
     normalized === '/invite/accept'
     || normalized.startsWith('/invite/otp/')
