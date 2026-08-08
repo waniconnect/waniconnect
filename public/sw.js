@@ -14,7 +14,21 @@ const isLocalDevHost =
   /^\d{1,3}(\.\d{1,3}){3}$/.test(self.location.hostname);
 
 /** Bump to force eviction of prior runtime caches after a caching-policy change. */
-const CACHE_VERSION = '2026-08-08-v1';
+const CACHE_VERSION = '2026-08-08-v2';
+
+const BRAND_ICON_PATH = '/email-logo.png';
+
+function toAbsoluteUrl(pathOrUrl) {
+  const raw = String(pathOrUrl || '').trim();
+  if (!raw) return '';
+  if (/^https?:\/\//i.test(raw)) return raw;
+  if (raw.startsWith('//')) return `https:${raw}`;
+  try {
+    return new URL(raw.startsWith('/') ? raw : `/${raw}`, self.location.origin).href;
+  } catch {
+    return raw;
+  }
+}
 
 self.addEventListener('push', (event) => {
   if (!event.data) return;
@@ -24,14 +38,17 @@ self.addEventListener('push', (event) => {
     payload = event.data.json();
   } catch {
     payload = {
-      title: 'Wani Connect',
+      title: 'WaniConnect',
       body: event.data.text(),
       url: '/notifications',
     };
   }
 
-  const title = payload.title || 'Wani Connect';
+  const title = payload.title || 'WaniConnect';
   const targetPath = payload.url || '/notifications';
+  const brandIcon = toAbsoluteUrl(payload.badge || payload.brandIcon || BRAND_ICON_PATH);
+  // Android: `icon` is the large image on the right — prefer sender profile photo.
+  const largeIcon = toAbsoluteUrl(payload.icon) || brandIcon;
   const options = {
     body: payload.body || '',
     data: {
@@ -39,8 +56,10 @@ self.addEventListener('push', (event) => {
       type: payload.type || 'GENERAL',
       timestamp: payload.timestamp || Date.now(),
     },
-    badge: '/icons/icon-96x96.png',
-    icon: '/app_logo.png',
+    // Status-bar / small brand mark (proper logo).
+    badge: brandIcon,
+    // Large icon (right on Android): profile photo when the backend sent one.
+    icon: largeIcon,
     tag: payload.type ? `wani-${payload.type}` : 'wani-general',
     renotify: true,
     silent: payload.playSound === false,
@@ -109,7 +128,7 @@ cleanupOutdatedCaches();
 
 // Only offline page — NEVER pin index.html (that caused TWA "refresh to update").
 precacheAndRoute([
-  { url: '/offline.html', revision: '2026-08-06-v2' },
+  { url: '/offline.html', revision: '2026-08-08-v2' },
 ]);
 
 // Hashed CRA bundles: network-first so deploys win quickly; short timeout keeps UX snappy.

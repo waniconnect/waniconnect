@@ -17,7 +17,13 @@ type PushMessageInput = {
   type: NotificationType;
   url?: string;
   preferenceKey?: PushPreferenceKey;
+  /** Sender/actor profile photo — shown as the large icon (right on Android). */
+  icon?: string | null;
 };
+
+const DEFAULT_PUBLIC_ORIGIN = 'https://waniconnect.com';
+/** Brand mark for badge / fallback when no profile photo is available. */
+const BRAND_ICON_PATH = '/email-logo.png';
 
 function resolveVapidEnv() {
   const publicKey =
@@ -31,18 +37,45 @@ function resolveVapidEnv() {
   return { publicKey, privateKey, subject };
 }
 
+function resolvePublicOrigin(): string {
+  const raw = (
+    process.env.CLIENT_URL
+    || process.env.PUBLIC_APP_URL
+    || DEFAULT_PUBLIC_ORIGIN
+  ).trim();
+  try {
+    const url = new URL(raw.includes('://') ? raw : `https://${raw}`);
+    return url.origin;
+  } catch {
+    return DEFAULT_PUBLIC_ORIGIN;
+  }
+}
+
+/** Absolute HTTPS URL required by Android Chrome for notification icons. */
+export function toAbsolutePublicUrl(value?: string | null): string | null {
+  const raw = String(value || '').trim();
+  if (!raw) return null;
+  if (/^https?:\/\//i.test(raw)) return raw;
+  if (raw.startsWith('//')) return `https:${raw}`;
+  const origin = resolvePublicOrigin();
+  if (raw.startsWith('/')) return `${origin}${raw}`;
+  return `${origin}/${raw}`;
+}
+
 @Injectable()
 export class PushNotificationsService {
   private readonly logger = new Logger(PushNotificationsService.name);
   private readonly vapidPublicKey: string;
   private readonly vapidPrivateKey: string;
   private readonly vapidSubject: string;
+  private readonly brandIconUrl: string;
 
   constructor(private readonly prisma: PrismaService) {
     const vapid = resolveVapidEnv();
     this.vapidPublicKey = vapid.publicKey;
     this.vapidPrivateKey = vapid.privateKey;
     this.vapidSubject = vapid.subject;
+    this.brandIconUrl = toAbsolutePublicUrl(BRAND_ICON_PATH) || `${DEFAULT_PUBLIC_ORIGIN}${BRAND_ICON_PATH}`;
 
     if (this.isConfigured()) {
       webpush.setVapidDetails(this.vapidSubject, this.vapidPublicKey, this.vapidPrivateKey);
@@ -136,11 +169,17 @@ export class PushNotificationsService {
       return;
     }
 
+    const profileIcon = toAbsolutePublicUrl(input.icon);
     const payload = JSON.stringify({
       title: input.title,
       body: input.body,
       type: input.type,
       url: input.url || '/notifications',
+      // Large icon (right on Android): sender photo when available.
+      icon: profileIcon || this.brandIconUrl,
+      // Brand mark for status-bar badge / identity fallback.
+      badge: this.brandIconUrl,
+      brandIcon: this.brandIconUrl,
       playSound: settings?.notifSounds !== false,
       timestamp: Date.now(),
     });

@@ -251,6 +251,7 @@ export class NotificationsService {
 			type: notificationType,
 			url: '/notifications',
 			preferenceKey: 'notifInterests',
+			icon: this.actorPhotoUrl(actorProfile),
 		});
 
 		this.notificationsGateway.server
@@ -359,6 +360,7 @@ export class NotificationsService {
 			type: NotificationType.INTEREST_DECLINED,
 			url: '/notifications',
 			preferenceKey: 'notifInterests',
+			icon: this.actorPhotoUrl(actorProfile),
 		});
 
 		this.notificationsGateway.server
@@ -404,6 +406,11 @@ export class NotificationsService {
 				candidateUserId: true,
 				createdByUserId: true,
 				candidateFullName: true,
+				photos: {
+					orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
+					take: 1,
+					select: { url: true },
+				},
 			},
 		});
 		const actorProfile = profiles.find((p) => p.id === input.actorProfileId);
@@ -412,7 +419,11 @@ export class NotificationsService {
 
 		const deliveries: Array<{
 			recipientUserId: string;
-			counterpart: { id: string; candidateFullName: string | null };
+			counterpart: {
+				id: string;
+				candidateFullName: string | null;
+				photos?: Array<{ url: string | null }>;
+			};
 			targetProfileId: string;
 		}> = [];
 
@@ -477,6 +488,7 @@ export class NotificationsService {
 				type: NotificationType.MUTUAL_MATCH,
 				url: '/matches',
 				preferenceKey: 'notifMatches',
+				icon: this.actorPhotoUrl(delivery.counterpart),
 			});
 
 			this.notificationsGateway.server
@@ -554,6 +566,7 @@ export class NotificationsService {
 				type: NotificationType.PROFILE_VIEWED,
 				url: '/matches?section=viewed',
 				preferenceKey: 'notifProfileViews',
+				icon: this.actorPhotoUrl(viewerProfile),
 			});
 		}
 
@@ -647,6 +660,8 @@ export class NotificationsService {
 			},
 		});
 
+		const senderPhoto = await this.getProfilePhotoUrl(input.senderProfileId);
+
 		await this.pushNotificationsService.sendToUser({
 			userId: input.recipientUserId,
 			title: notification.title,
@@ -654,6 +669,7 @@ export class NotificationsService {
 			type: NotificationType.CHAT_MESSAGE,
 			url: `/chat/${input.conversationId}`,
 			preferenceKey: 'notifMessages',
+			icon: senderPhoto,
 		});
 
 		this.notificationsGateway.server
@@ -725,6 +741,8 @@ export class NotificationsService {
 			});
 		}
 
+		const actorPhoto = await this.getProfilePhotoUrl(actorProfileId);
+
 		await this.pushNotificationsService.sendToUser({
 			userId: input.userId,
 			title: input.title,
@@ -732,6 +750,7 @@ export class NotificationsService {
 			type: input.type,
 			url: input.url || '/notifications',
 			preferenceKey: input.preferenceKey,
+			icon: actorPhoto,
 		});
 
 		this.notificationsGateway.server
@@ -742,13 +761,20 @@ export class NotificationsService {
 	}
 
 	private async findActorProfile(actorUserId: string) {
+		const select = {
+			id: true,
+			candidateFullName: true,
+			photos: {
+				orderBy: [{ isPrimary: 'desc' as const }, { sortOrder: 'asc' as const }],
+				take: 1,
+				select: { url: true },
+			},
+		};
+
 		const selfProfile = await this.prisma.profile.findFirst({
 			where: { candidateUserId: actorUserId },
 			orderBy: { createdAt: 'desc' },
-			select: {
-				id: true,
-				candidateFullName: true,
-			},
+			select,
 		});
 		if (selfProfile) {
 			return selfProfile;
@@ -757,11 +783,26 @@ export class NotificationsService {
 		return this.prisma.profile.findFirst({
 			where: { createdByUserId: actorUserId },
 			orderBy: { createdAt: 'desc' },
-			select: {
-				id: true,
-				candidateFullName: true,
-			},
+			select,
 		});
+	}
+
+	private actorPhotoUrl(profile?: {
+		photos?: Array<{ url: string | null }> | null;
+	} | null): string | null {
+		const url = profile?.photos?.[0]?.url;
+		return typeof url === 'string' && url.trim() ? url.trim() : null;
+	}
+
+	private async getProfilePhotoUrl(profileId?: string | null): Promise<string | null> {
+		if (!profileId) return null;
+		const photo = await this.prisma.profilePhoto.findFirst({
+			where: { profileId },
+			orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
+			select: { url: true },
+		});
+		const url = photo?.url;
+		return typeof url === 'string' && url.trim() ? url.trim() : null;
 	}
 
 	private buildNotificationContent(
