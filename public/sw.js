@@ -14,7 +14,7 @@ const isLocalDevHost =
   /^\d{1,3}(\.\d{1,3}){3}$/.test(self.location.hostname);
 
 /** Keep in sync with src/config/swUrl.js (SW_CACHE_VERSION). */
-const CACHE_VERSION = '2026-08-08-v5';
+const CACHE_VERSION = '2026-08-08-v6';
 
 /** Full-color brand mark (left/site identity + large-icon fallback). */
 const BRAND_ICON_PATH = '/app_logo.png';
@@ -263,7 +263,11 @@ async function showChatPushNotification(payload) {
       .filter(Boolean)
       .map((text) => ({ text, timestamp }));
 
-    let messages = mergeMessageStacks(stored, trayMessages, fromServer, fromBody);
+    // Server unread list is authoritative (includes decrypted text). Prefer it so
+    // stale IndexedDB rows like opaque "Message" labels cannot pollute the tray.
+    let messages = fromServer.length > 0
+      ? fromServer.slice(-MAX_STACKED_CHAT_MESSAGES)
+      : mergeMessageStacks(stored, trayMessages, fromBody);
     if (messages.length === 0) {
       messages = [{ text: 'Sent an attachment', timestamp }];
     }
@@ -424,7 +428,7 @@ cleanupOutdatedCaches();
 
 // Only offline page — NEVER pin index.html (that caused TWA "refresh to update").
 precacheAndRoute([
-  { url: '/offline.html', revision: '2026-08-08-v5' },
+  { url: '/offline.html', revision: '2026-08-08-v6' },
 ]);
 
 // Hashed CRA bundles: network-first so deploys win quickly; short timeout keeps UX snappy.

@@ -1,6 +1,7 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
-import { InteractionType, NotificationType, Prisma, Role } from '../prisma/client';
+import { ChatCryptoService } from '../chat/chat-crypto.service';
+import { ChatMessageType, InteractionType, NotificationType, Prisma, Role } from '../prisma/client';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { PrismaService } from '../prisma/prisma.service';
 import { RemovePushSubscriptionDto } from './dto/remove-push-subscription.dto';
@@ -16,6 +17,10 @@ import {
 const INBOX_WINDOW_MS = 24 * 60 * 60 * 1000;
 /** Hard retention — rows older than this are deleted. */
 const RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
+const SAFE_PREVIEW_MESSAGE = 'Message';
+const SAFE_PREVIEW_PHOTO = 'Photo';
+const SAFE_PREVIEW_DOCUMENT = 'Document';
+const SAFE_PREVIEW_DELETED = 'This message was deleted';
 
 type SyncInteractionNotificationInput = {
 	actor: AuthenticatedUser;
@@ -47,6 +52,7 @@ export class NotificationsService {
 		private readonly prisma: PrismaService,
 		private readonly pushNotificationsService: PushNotificationsService,
 		private readonly notificationsGateway: NotificationsGateway,
+		private readonly chatCryptoService: ChatCryptoService,
 	) {}
 
 	/**
@@ -700,7 +706,7 @@ export class NotificationsService {
 
 	/**
 	 * Build chronological unread incoming previews for a chat push body.
-	 * Avoids SW races when several messages arrive within the same second.
+	 * DB previewText is an opaque label ("Message"); decrypt ciphertext for real text.
 	 */
 	private async getUnreadChatPushMessages(input: {
 		conversationId: string;
@@ -740,13 +746,24 @@ export class NotificationsService {
 				},
 				orderBy: { sentAt: 'desc' },
 				take: 5,
-				select: { previewText: true, sentAt: true },
+				select: {
+					id: true,
+					conversationId: true,
+					messageType: true,
+					previewText: true,
+					ciphertext: true,
+					iv: true,
+					authTag: true,
+					keyVersion: true,
+					sentAt: true,
+					attachments: { select: { mimeType: true } },
+				},
 			});
 
 			const messages = rows
 				.reverse()
 				.map((row) => ({
-					text: String(row.previewText || '').trim() || 'Sent an attachment',
+					text: this.pushPreviewFromEncryptedMessage(row),
 					timestamp: row.sentAt.getTime(),
 				}))
 				.filter((row) => row.text);
@@ -773,6 +790,69 @@ export class NotificationsService {
 				messages: [{ text: fallback, timestamp: Date.now() }],
 			};
 		}
+	}
+
+	/** Match chat list previews: decrypt at read time; never trust opaque DB labels for pushes. */
+	private pushPreviewFromEncryptedMessage(message: {
+		id?: string;
+		conversationId: string;
+		messageType?: ChatMessageType | string | null;
+		previewText?: string | null;
+		ciphertext?: string | null;
+		iv?: string | null;
+		authTag?: string | null;
+		keyVersion?: string | null;
+		attachments?: Array<{ mimeType?: string | null }>;
+	}): string {
+		const attachments = message.attachments || [];
+		const type = message.messageType;
+		if (
+			type === ChatMessageType.IMAGE
+			|| (attachments.length > 0 && attachments.every((item) => String(item.mimeType || '').startsWith('image/')))
+		) {
+			return attachments.length > 1 ? `${attachments.length} photos` : SAFE_PREVIEW_PHOTO;
+		}
+		if (type === ChatMessageType.DOCUMENT || attachments.length > 0) {
+			return attachments.length > 1 ? `${attachments.length} attachments` : SAFE_PREVIEW_DOCUMENT;
+		}
+
+		const stored = String(message.previewText || '').trim();
+		if (stored === SAFE_PREVIEW_DELETED) return SAFE_PREVIEW_DELETED;
+
+		let plain = '';
+		if (message.ciphertext && message.iv && message.authTag) {
+			try {
+				plain = this.chatCryptoService.decrypt(
+					{
+						ciphertext: message.ciphertext,
+						iv: message.iv,
+						authTag: message.authTag,
+						keyVersion: message.keyVersion,
+					},
+					`chat:${message.conversationId}`,
+				);
+			} catch {
+				plain = '';
+			}
+		}
+
+		const normalized = String(plain || '').replace(/\s+/g, ' ').trim();
+		if (normalized && normalized !== '[attachment]') {
+			return normalized.length <= 120
+				? normalized
+				: `${normalized.slice(0, 119)}…`;
+		}
+
+		if (
+			stored
+			&& stored !== SAFE_PREVIEW_MESSAGE
+			&& stored !== SAFE_PREVIEW_PHOTO
+			&& stored !== SAFE_PREVIEW_DOCUMENT
+		) {
+			return stored;
+		}
+
+		return 'Sent an attachment';
 	}
 
 	/**

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
+import { ChatCryptoService } from '../chat/chat-crypto.service';
 import { PrismaModule } from '../prisma/prisma.module';
 import { NotificationsController } from './notifications.controller';
 import { NotificationsGateway } from './notifications.gateway';
@@ -12,7 +13,12 @@ import { PushNotificationsService } from './push-notifications.service';
 		JwtModule.register({ secret: process.env.JWT_SECRET }),
 	],
 	controllers: [NotificationsController],
-	providers: [NotificationsGateway, NotificationsService, PushNotificationsService],
+	providers: [
+		NotificationsGateway,
+		NotificationsService,
+		PushNotificationsService,
+		ChatCryptoService,
+	],
 	exports: [NotificationsGateway, NotificationsService],
 })
 export class NotificationsModule {}
