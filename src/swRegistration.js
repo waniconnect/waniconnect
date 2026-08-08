@@ -1,7 +1,9 @@
 import { SW_URL } from './config/swUrl';
 
 const RELOAD_GUARD_KEY = 'wani_sw_reload_ts';
-const RELOAD_GUARD_MS = 12_000;
+/** Avoid reload storms after deploys (felt like a second slow open). */
+const RELOAD_GUARD_MS = 60_000;
+const BOOT_MS = typeof performance !== 'undefined' ? performance.now() : 0;
 
 function isLocalhost() {
   return Boolean(
@@ -26,6 +28,10 @@ function unregisterAllServiceWorkers() {
 
 function canAutoReload() {
   try {
+    // Never reload in the first few seconds of this document — let first paint finish.
+    if (typeof performance !== 'undefined' && performance.now() - BOOT_MS < 8_000) {
+      return false;
+    }
     const last = Number(sessionStorage.getItem(RELOAD_GUARD_KEY) || 0);
     if (last && Date.now() - last < RELOAD_GUARD_MS) return false;
     sessionStorage.setItem(RELOAD_GUARD_KEY, String(Date.now()));

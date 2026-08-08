@@ -85,13 +85,18 @@ export class SearchService {
 			blockedProfileIds,
 		);
 
+		// Cap DB work: post-filters can drop rows, so fetch a buffer — never the whole table.
+		const fetchCap = Math.min(Math.max(limit * 8, 80), 250);
+
 		const rows = await this.prisma.profile.findMany({
 			where,
+			take: fetchCap,
+			orderBy: { createdAt: 'desc' },
 			include: {
-				photos: { orderBy: { sortOrder: 'asc' } },
-				educations: { orderBy: { sortOrder: 'asc' } },
-				employments: { orderBy: { sortOrder: 'asc' } },
-				businesses: { orderBy: { sortOrder: 'asc' } },
+				photos: { orderBy: { sortOrder: 'asc' }, take: 5 },
+				educations: { orderBy: { sortOrder: 'asc' }, take: 3 },
+				employments: { orderBy: { sortOrder: 'asc' }, take: 2 },
+				businesses: { orderBy: { sortOrder: 'asc' }, take: 2 },
 				incomeSources: { select: { id: true }, take: 1 },
 				siblings: { select: { id: true }, take: 1 },
 				relatives: { select: { id: true }, take: 1 },

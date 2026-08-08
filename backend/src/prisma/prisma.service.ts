@@ -11,7 +11,12 @@ export class PrismaService
 	private readonly pool: Pool;
 
 	constructor() {
-		const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+		const pool = new Pool({
+			connectionString: process.env.DATABASE_URL,
+			max: Number(process.env.PG_POOL_MAX || 10),
+			idleTimeoutMillis: Number(process.env.PG_POOL_IDLE_MS || 30_000),
+			connectionTimeoutMillis: Number(process.env.PG_POOL_CONNECT_MS || 5_000),
+		});
 		const adapter = new PrismaPg(pool);
 		super({ adapter });
 		this.pool = pool;

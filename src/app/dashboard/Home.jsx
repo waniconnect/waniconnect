@@ -384,14 +384,38 @@ export function HomeScreen() {
   const role = user?.role || dashboard?.role || 'CANDIDATE';
   const displayName = user?.fullName || user?.name || t('home.userFallbackName');
   const greetName = firstName(displayName, t('home.greeting.fallbackName'));
+  const homeCacheKey = `wani_home_dash_v1:${user?.id || 'anon'}`;
+  const lastHomeFetchRef = useRef(0);
 
   useEffect(() => {
     let mounted = true;
+    let hadCache = false;
+    try {
+      const cachedRaw = sessionStorage.getItem(homeCacheKey);
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached && typeof cached === 'object') {
+          setDashboard(cached);
+          setLoading(false);
+          hadCache = true;
+        }
+      }
+    } catch {
+      /* ignore bad cache */
+    }
+
     (async () => {
       try {
-        setLoading(true);
+        if (!hadCache) setLoading(true);
         const data = await getHomeDashboard();
-        if (mounted) setDashboard(data);
+        if (!mounted) return;
+        setDashboard(data);
+        lastHomeFetchRef.current = Date.now();
+        try {
+          sessionStorage.setItem(homeCacheKey, JSON.stringify(data));
+        } catch {
+          /* quota */
+        }
       } catch (e) {
         if (!mounted) return;
         const msg = e?.response?.data?.message || e?.message || t('home.errors.loadFailed');
@@ -401,7 +425,7 @@ export function HomeScreen() {
       }
     })();
     return () => { mounted = false; };
-  }, [t]);
+  }, [t, homeCacheKey]);
 
   useEffect(() => {
     if (!profileId) {
@@ -629,13 +653,23 @@ export function HomeScreen() {
     setVisitorsPage((prev) => Math.min(prev, totalVisitorsPages));
   }, [sheet, totalVisitorsPages]);
 
-  const refreshDashboard = async () => {
+  const refreshDashboard = async ({ force = false } = {}) => {
+    const now = Date.now();
+    if (!force && lastHomeFetchRef.current && now - lastHomeFetchRef.current < 30_000) {
+      return;
+    }
     const data = await getHomeDashboard();
     setDashboard(data);
+    lastHomeFetchRef.current = Date.now();
+    try {
+      sessionStorage.setItem(homeCacheKey, JSON.stringify(data));
+    } catch {
+      /* quota */
+    }
   };
 
   useInteractionsChanged(() => {
-    void refreshDashboard().catch(() => {});
+    void refreshDashboard({ force: true }).catch(() => {});
   }, { debounceMs: 120 });
 
   useEffect(() => {
@@ -655,7 +689,7 @@ export function HomeScreen() {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener(TAB_REFOCUS_EVENT, onTabRefocus);
     };
-  }, []);
+  }, [homeCacheKey]);
 
   const refreshBiodataImportAllowed = async () => {
     if (!profileId) {
