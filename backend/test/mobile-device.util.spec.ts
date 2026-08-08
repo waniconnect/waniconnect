@@ -31,6 +31,7 @@ describe('mobile-device.util', () => {
     expect(isAlwaysDesktopAllowedPath('/api/admin/users')).toBe(true);
     expect(isAlwaysDesktopAllowedPath('/api/auth/signup/self')).toBe(false);
     expect(isAlwaysDesktopAllowedPath('/api/share-profile/public/a/b')).toBe(true);
+    expect(isAlwaysDesktopAllowedPath('/api/notifications/push-avatar/abc')).toBe(true);
     expect(isAlwaysDesktopAllowedPath('/api/invite/accept')).toBe(true);
   });
 
