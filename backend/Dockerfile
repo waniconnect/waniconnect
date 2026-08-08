@@ -16,6 +16,8 @@ COPY package*.json ./
 COPY prisma ./prisma
 COPY prisma.config.ts ./prisma.config.ts
 RUN npm ci --ignore-scripts
+# sharp needs its install script for the alpine native binary (ignore-scripts skips it).
+RUN npm rebuild sharp
 
 COPY . .
 ENV DATABASE_URL="postgresql://build:build@127.0.0.1:5432/build?schema=public"
