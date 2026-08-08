@@ -13,8 +13,8 @@ function shouldUsePwaLanding() {
  * Mobile / PWA / TWA → login or home immediately (no second React splash).
  * Desktop → marketing landing at `/welcome`.
  *
- * Branding during load is handled once by the native TWA splash + `#wani-boot-splash`
- * in index.html (maroon). A second React splash was causing the double-screen flash.
+ * Branding during load is handled by the app canvas background (no branded splash).
+ * A second React splash was causing the double-screen flash.
  */
 export function PwaLandingEntry() {
   const { isAuthenticated } = useAuthContext();

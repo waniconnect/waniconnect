@@ -7,6 +7,7 @@ import {
   MessageCircle,
   X,
 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { InterestArmPill } from '../components/InterestArmPill';
 import { INTEREST_ARM_MS } from '../profile/profileViewModel';
@@ -18,7 +19,7 @@ const textHeading = 'text-[#4A0D1C] dark:text-foreground';
 const surface = 'bg-card';
 
 const actionCircle =
-  'h-12 w-12 shrink-0 rounded-full bg-card border border-[#E8DDD4] dark:border-border shadow-[0_4px_16px_rgba(0,0,0,0.10)] inline-flex items-center justify-center disabled:opacity-50 active:scale-[0.98] transition-transform';
+  'h-12 w-12 shrink-0 rounded-full bg-card border border-[#E8DDD4] dark:border-border shadow-[0_4px_16px_rgba(0,0,0,0.10)] inline-flex items-center justify-center disabled:opacity-50 active:scale-95 transition-transform';
 
 /**
  * Unified Matches list row — portrait photo, name + age + verification, tab actions below.
@@ -49,6 +50,17 @@ export function MatchListRow({
   const armed = interestArm?.profileId === profileId;
   const armAction = armed ? interestArm.action : null;
   const armKey = interestArm?.armKey || 0;
+  const [shortlistPop, setShortlistPop] = useState(false);
+  const wasShortlistedRef = useRef(shortlisted);
+
+  useEffect(() => {
+    const becameShortlisted = shortlisted && !wasShortlistedRef.current;
+    wasShortlistedRef.current = shortlisted;
+    if (!becameShortlisted) return undefined;
+    setShortlistPop(true);
+    const timer = window.setTimeout(() => setShortlistPop(false), 280);
+    return () => window.clearTimeout(timer);
+  }, [shortlisted]);
 
   const denyArming = armed && armAction === 'deny';
   const acceptArming = armed && armAction === 'accept';
@@ -131,11 +143,17 @@ export function MatchListRow({
           : 'text-[#F59E0B]'
       }`}
     >
-      {shortlisted ? (
-        <Bookmark className="w-5 h-5 fill-current" strokeWidth={2} aria-hidden="true" />
-      ) : (
-        <BookmarkPlus className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
-      )}
+      <span
+        className={`inline-flex transition-transform duration-200 ${
+          shortlistPop ? 'scale-125' : 'scale-100'
+        }`}
+      >
+        {shortlisted ? (
+          <Bookmark className="w-5 h-5 fill-current" strokeWidth={2} aria-hidden="true" />
+        ) : (
+          <BookmarkPlus className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
+        )}
+      </span>
     </button>
   );
 

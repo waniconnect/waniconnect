@@ -27,14 +27,10 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     const root = document.documentElement;
-    const bootSplashVisible = Boolean(document.getElementById('wani-boot-splash'));
     if (darkMode) {
       root.classList.add('dark');
-      // Do not paint black under an active cream TWA boot splash (causes a white/black flash).
-      if (!bootSplashVisible) {
-        document.body.style.backgroundColor = THEME_COLOR_DARK;
-        root.style.backgroundColor = THEME_COLOR_DARK;
-      }
+      document.body.style.backgroundColor = THEME_COLOR_DARK;
+      root.style.backgroundColor = THEME_COLOR_DARK;
     } else {
       root.classList.remove('dark');
       document.body.style.backgroundColor = THEME_COLOR_LIGHT;
@@ -43,7 +39,9 @@ export function ThemeProvider({ children }) {
     syncThemeColorMeta(darkMode);
     try {
       localStorage.setItem('wani-dark-mode', String(darkMode));
-    } catch {}
+    } catch {
+      // ignore
+    }
   }, [darkMode]);
 
   const toggleDarkMode = () => setDarkMode((prev) => !prev);

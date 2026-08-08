@@ -278,8 +278,10 @@ export function MatchesPage() {
   );
 
   const refresh = useCallback(async () => {
-    // Coalesce overlapping refreshes (tab switch + action + event).
+    // Coalesce overlapping refreshes; always schedule a trailing pass so chip
+    // switches / tab opens during an in-flight fetch still get fresh data.
     if (refreshInFlightRef.current) {
+      pendingRefreshRef.current = true;
       return refreshInFlightRef.current;
     }
     setError('');
@@ -329,6 +331,10 @@ export function MatchesPage() {
       } finally {
         setLoading(false);
         refreshInFlightRef.current = null;
+        if (pendingRefreshRef.current) {
+          pendingRefreshRef.current = false;
+          void refreshRef.current?.();
+        }
       }
     })();
     refreshInFlightRef.current = run;
@@ -337,19 +343,10 @@ export function MatchesPage() {
 
   refreshRef.current = refresh;
 
+  // Discover-style: refetch on mount, every Matches tab open (location.key), and chip change.
   useEffect(() => {
     void refresh();
-  }, [refresh]);
-
-  // Soft-refresh whenever the Matches section chip changes (Shortlist / Sent / …).
-  const tabRefreshSkipFirst = useRef(true);
-  useEffect(() => {
-    if (tabRefreshSkipFirst.current) {
-      tabRefreshSkipFirst.current = false;
-      return;
-    }
-    void refresh();
-  }, [tab, refresh]);
+  }, [refresh, location.key, tab]);
 
   // Keep Sent / Shortlist / Pending in sync when interest/shortlist/hide happens elsewhere.
   useInteractionsChanged(() => {
@@ -476,10 +473,13 @@ export function MatchesPage() {
     });
   };
 
-  /** Instant Shortlist-tab updates (Instagram-style optimistic lists). */
+  /** Instant Shortlist-tab + Viewed-row updates (Discover-style optimistic flags). */
   const patchShortlistedProfiles = (person, active) => {
     const profileId = person?.profileId;
     if (!profileId) return;
+    const stamp = (item) => (
+      item?.profileId === profileId ? { ...item, shortlisted: active } : item
+    );
     setDashboard((prev) => {
       if (!prev) {
         if (!active) return prev;
@@ -495,16 +495,22 @@ export function MatchesPage() {
             photoVisibility: person.photoVisibility,
             verified: person.verified,
             interestSent: Boolean(person.interestSent),
+            shortlisted: true,
             shortlistedAt: new Date().toISOString(),
           }],
+          profileVisitors: [],
         };
       }
       const list = Array.isArray(prev.shortlistedProfiles) ? prev.shortlistedProfiles : [];
+      const visitorsList = Array.isArray(prev.profileVisitors) ? prev.profileVisitors.map(stamp) : prev.profileVisitors;
+      const interestRequests = Array.isArray(prev.interestRequests) ? prev.interestRequests.map(stamp) : prev.interestRequests;
+      const sentInterestProfiles = Array.isArray(prev.sentInterestProfiles)
+        ? prev.sentInterestProfiles.map(stamp)
+        : prev.sentInterestProfiles;
       if (active) {
-        if (list.some((item) => item.profileId === profileId)) return prev;
-        return {
-          ...prev,
-          shortlistedProfiles: [
+        const nextShortlisted = list.some((item) => item.profileId === profileId)
+          ? list.map(stamp)
+          : [
             {
               profileId,
               name: person.name,
@@ -516,17 +522,30 @@ export function MatchesPage() {
               photoVisibility: person.photoVisibility,
               verified: person.verified,
               interestSent: Boolean(person.interestSent),
+              shortlisted: true,
               shortlistedAt: new Date().toISOString(),
             },
             ...list,
-          ],
+          ];
+        return {
+          ...prev,
+          shortlistedProfiles: nextShortlisted,
+          profileVisitors: visitorsList,
+          interestRequests,
+          sentInterestProfiles,
         };
       }
       return {
         ...prev,
         shortlistedProfiles: list.filter((item) => item.profileId !== profileId),
+        profileVisitors: visitorsList,
+        interestRequests,
+        sentInterestProfiles,
       };
     });
+    setPendingReceived((prev) => prev.map(stamp));
+    setPendingSent((prev) => prev.map(stamp));
+    setMyMatches((prev) => prev.map(stamp));
   };
 
   const acceptInterest = (person) => runBusy(person.profileId, async () => {
@@ -575,14 +594,21 @@ export function MatchesPage() {
   const removeShortlist = (person) => runBusy(person.profileId, async () => {
     setShortlistOverrides((prev) => ({ ...prev, [person.profileId]: false }));
     patchShortlistedProfiles(person, false);
-    await setProfileInteraction(person.profileId, 'SHORTLIST', false);
-    toast.success(t('matches.toast.removedShortlist'));
+    const result = await setProfileInteraction(person.profileId, 'SHORTLIST', false);
+    const stillOn = Boolean(result?.shortlisted);
+    setShortlistOverrides((prev) => ({ ...prev, [person.profileId]: stillOn }));
+    if (stillOn) patchShortlistedProfiles(person, true);
+    toast.success(stillOn ? t('matches.toast.shortlisted') : t('matches.toast.removedShortlist'));
   });
 
   const addShortlist = (person) => runBusy(person.profileId, async () => {
     setShortlistOverrides((prev) => ({ ...prev, [person.profileId]: true }));
     patchShortlistedProfiles(person, true);
-    await setProfileInteraction(person.profileId, 'SHORTLIST', true);
+    const result = await setProfileInteraction(person.profileId, 'SHORTLIST', true);
+    const on = result?.shortlisted == null ? true : Boolean(result.shortlisted);
+    setShortlistOverrides((prev) => ({ ...prev, [person.profileId]: on }));
+    patchShortlistedProfiles(person, on);
+    if (!on) throw new Error(result?.message || t('matches.errors.actionFailed'));
     toast.success(t('matches.toast.shortlisted'));
   });
 

@@ -222,8 +222,15 @@ export function navigateAppTab(navigate, path, opts = {}) {
     return;
   }
 
+  const afterArrive = () => {
+    // Soft-refresh destination like Discover does on every open.
+    if (typeof window !== 'undefined') {
+      window.queueMicrotask(() => emitTabRefocus(to));
+    }
+  };
+
   if (isDrillInPath(from)) {
-    void leaveDrillInForTab(navigate, to);
+    void leaveDrillInForTab(navigate, to).then(afterArrive);
     return;
   }
 
@@ -231,6 +238,7 @@ export function navigateAppTab(navigate, path, opts = {}) {
   // the next tab (Safari/Android edge-swipe would otherwise resurface Messages).
   if (isChatThreadPath(from)) {
     navigate(to, { replace: true, state: TAB_LOCATION_STATE });
+    afterArrive();
     return;
   }
 
@@ -238,10 +246,12 @@ export function navigateAppTab(navigate, path, opts = {}) {
   // previous tab (e.g. Home → Messages → Back → Home) instead of exiting.
   if (isAppShellTab(from) && isAppShellTab(to)) {
     navigate(to, { replace: false, state: TAB_LOCATION_STATE });
+    afterArrive();
     return;
   }
 
   navigate(to, { replace: true, state: TAB_LOCATION_STATE });
+  afterArrive();
 }
 
 /** Same-tab re-tap (Instagram-style): ask the active screen to soft-refresh. */

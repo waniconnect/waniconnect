@@ -14,7 +14,7 @@ const isLocalDevHost =
   /^\d{1,3}(\.\d{1,3}){3}$/.test(self.location.hostname);
 
 /** Bump to force eviction of prior runtime caches after a caching-policy change. */
-const CACHE_VERSION = '2026-08-06-v2';
+const CACHE_VERSION = '2026-08-08-v1';
 
 self.addEventListener('push', (event) => {
   if (!event.data) return;
@@ -101,7 +101,7 @@ workbox.setConfig({ debug: false });
 
 const { precacheAndRoute, matchPrecache, cleanupOutdatedCaches } = workbox.precaching;
 const { registerRoute, NavigationRoute, setCatchHandler } = workbox.routing;
-const { StaleWhileRevalidate, CacheFirst, NetworkFirst, NetworkOnly } = workbox.strategies;
+const { CacheFirst, NetworkFirst, NetworkOnly } = workbox.strategies;
 const { ExpirationPlugin } = workbox.expiration;
 const { CacheableResponsePlugin } = workbox.cacheableResponse;
 
@@ -148,6 +148,15 @@ registerRoute(
   })
 );
 
+// Match/Discover feeds mutate often — never serve stale dashboard/interactions
+// (StaleWhileRevalidate made Matches Shortlist/Viewed look empty after actions).
+registerRoute(
+  ({ url }) =>
+    url.pathname.startsWith('/api/dashboard') ||
+    url.pathname.startsWith('/api/interactions'),
+  new NetworkOnly()
+);
+
 registerRoute(
   ({ url }) =>
     url.pathname.startsWith('/api/profile') ||
@@ -167,9 +176,12 @@ registerRoute(
   ({ url }) =>
     url.pathname.startsWith('/api/') &&
     !url.pathname.startsWith('/api/auth') &&
-    !url.pathname.startsWith('/api/chat'),
-  new StaleWhileRevalidate({
+    !url.pathname.startsWith('/api/chat') &&
+    !url.pathname.startsWith('/api/dashboard') &&
+    !url.pathname.startsWith('/api/interactions'),
+  new NetworkFirst({
     cacheName: `api-general-${CACHE_VERSION}`,
+    networkTimeoutSeconds: 4,
     plugins: [
       new CacheableResponsePlugin({ statuses: [0, 200] }),
       new ExpirationPlugin({ maxEntries: 30, maxAgeSeconds: 12 * 60 * 60 }),
