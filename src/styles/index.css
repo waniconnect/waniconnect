@@ -52,7 +52,14 @@ select,
   -webkit-touch-callout: default;
 }
 
-/* Mobile + PWA: disable pinch/double-tap zoom for native-app feel. */
+/* App-wide: disable pinch / double-tap zoom for native-app feel. */
+html {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Mobile + PWA: keep legacy media query for older CSS caches. */
 @media (max-width: 1024px), (display-mode: standalone), (hover: none) and (pointer: coarse) {
   html {
     touch-action: manipulation;

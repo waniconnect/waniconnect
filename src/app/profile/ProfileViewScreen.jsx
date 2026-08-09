@@ -14,13 +14,12 @@ import { NavbarUtils, HeaderUserAvatar, formatUserRoleLabel, AppNavbar } from '.
 import { navigateBack, navigateDrillIn } from '../common/navigateAppTab';
 import { getApiErrorMessage, handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import { useAuthContext } from '../../context/AuthContext';
-import { getProfile } from '../../services/profileService';
+import { getProfile, getMyProfile, generateAboutMe } from '../../services/profileService';
 import { getProfileInteractionStatus, setProfileInteraction } from '../../services/interactionsService';
 import { useInteractionsChanged } from '../../hooks/useInteractionsChanged';
 import { reportProfile } from '../../services/reportsService';
 import { toggleBlock, getBlockStatus } from '../../services/blocksService';
 import { getKundaliMatchForProfile } from '../../services/kundaliService';
-import { getMyProfile } from '../../services/profileService';
 import { createSharedProfileLink } from '../../services/shareProfileService';
 import { getChatConversations, ensureConversationForProfile, sendFirstMessageWithInterest } from '../../services/chatService';
 import { isAadhaarBrowseLimitError, getAadhaarBrowseLimitPayload } from '../../services/verificationService';
@@ -486,6 +485,7 @@ export function ProfileViewScreen() {
   const [error, setError] = useState('');
   const [browseLock, setBrowseLock] = useState(null);
   const [profile, setProfile] = useState(null);
+  const [generatingAbout, setGeneratingAbout] = useState(false);
   const [kundali, setKundali] = useState(null);
   const [kundaliLoading, setKundaliLoading] = useState(false);
   const [kundaliError, setKundaliError] = useState('');
@@ -1114,6 +1114,23 @@ export function ProfileViewScreen() {
     setHidden,
     setDenied,
     setInterestDenied,
+  };
+
+  const handleGenerateAbout = async () => {
+    if (!isOwnProfile || !profile?.id || generatingAbout) return;
+    setGeneratingAbout(true);
+    try {
+      const result = await generateAboutMe(profile.id);
+      const about = String(result?.about || '').trim();
+      if (about) {
+        setProfile((prev) => (prev ? { ...prev, about } : prev));
+        toast.success(t('profileView.story.aboutGenerated'));
+      }
+    } catch (err) {
+      toast.error(getApiErrorMessage(err) || t('profileView.story.aboutGenerateFailed'));
+    } finally {
+      setGeneratingAbout(false);
+    }
   };
 
   async function commitInterestChange(nextActive, expectedProfileId = profile?.id) {
@@ -1974,7 +1991,8 @@ export function ProfileViewScreen() {
                   aboutText={cleanText(profile.about)}
                   emptyBio={t('profileView.emptyBio')}
                   isOwnProfile={isOwnProfile}
-                  onEditAbout={isOwnProfile ? () => goEditSection({ step: 1, tab: 'basic' }) : null}
+                  onGenerateAbout={isOwnProfile ? handleGenerateAbout : null}
+                  generatingAbout={generatingAbout}
                 />
               ) : null}
 

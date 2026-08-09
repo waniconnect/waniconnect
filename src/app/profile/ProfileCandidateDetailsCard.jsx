@@ -204,8 +204,8 @@ export function CandidateDetailsBody({
   const personalFacts = [
     { label: t('profileView.candidate.gotra'), value: cleanText(gotraVal), onEdit: onEditPersonal, cue: true },
     { label: t('profileView.candidate.height'), value: cleanText(heightVal), onEdit: onEditPersonal, cue: true },
-    { label: t('profileView.candidate.kuldevi'), value: cleanText(kuldeviVal), onEdit: onEditPersonal, cue: false },
-    { label: t('profileView.candidate.bloodGroup'), value: cleanText(blood), onEdit: onEditPersonal, cue: false },
+    { label: t('profileView.candidate.kuldevi'), value: cleanText(kuldeviVal), onEdit: onEditPersonal, cue: true },
+    { label: t('profileView.candidate.bloodGroup'), value: cleanText(blood), onEdit: onEditPersonal, cue: true },
     ...(disabilityVal ? [{ label: t('profileView.candidate.disability'), value: cleanText(disabilityVal), cue: false }] : []),
   ];
 

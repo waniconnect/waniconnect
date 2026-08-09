@@ -38,6 +38,12 @@ export async function updateStep2(profileId, data) {
   return res.data;
 }
 
+/** POST /profile/:id/generate-about — AI/template About Me from profile facts. */
+export async function generateAboutMe(profileId) {
+  const res = await api.post(`/profile/${profileId}/generate-about`);
+  return res.data;
+}
+
 /**
  * PATCH /profile/step3/:id
  * Save "Personal Details" — physical attributes, lifestyle, interests.

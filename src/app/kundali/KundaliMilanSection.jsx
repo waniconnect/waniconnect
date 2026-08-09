@@ -8,21 +8,21 @@ const SCORE_COLOR = (obtained, maximum, t) => {
   const pct = maximum > 0 ? (obtained / maximum) * 100 : 0;
   if (pct >= 72) {
     return {
-      text: 'text-[#16A34A]',
-      bg: 'bg-[#DCFCE7]',
+      text: 'text-[#16A34A] dark:text-emerald-300',
+      bg: 'bg-[#DCFCE7] dark:bg-emerald-950/50',
       label: profileValueLabel(t, 'scoreBand', 'Excellent') || 'Excellent',
     };
   }
   if (pct >= 50) {
     return {
-      text: 'text-[#CA8A04]',
-      bg: 'bg-[#FEF9C3]',
+      text: 'text-[#CA8A04] dark:text-amber-300',
+      bg: 'bg-[#FEF9C3] dark:bg-amber-950/45',
       label: profileValueLabel(t, 'scoreBand', 'Good') || 'Good',
     };
   }
   return {
-    text: 'text-[#DC2626]',
-    bg: 'bg-[#FEE2E2]',
+    text: 'text-[#DC2626] dark:text-red-300',
+    bg: 'bg-[#FEE2E2] dark:bg-red-950/45',
     label: profileValueLabel(t, 'scoreBand', 'Low') || 'Low',
   };
 };
@@ -31,13 +31,13 @@ function PersonCard({ label, data }) {
   return (
     <div className='rounded-xl border border-[#E8DDD4] dark:border-border bg-[#F7EFE6] dark:bg-muted p-3.5'>
       <p className='text-[10px] font-semibold text-[#9CA3AF] uppercase tracking-widest mb-1.5'>{label}</p>
-      <p className='text-sm font-semibold text-[#1A1A1A] leading-tight'>{data?.firstName || '--'}</p>
-      <p className='text-xs text-[#6B7280] mt-1'>
+      <p className='text-sm font-semibold text-[#1A1A1A] dark:text-foreground leading-tight'>{data?.firstName || '--'}</p>
+      <p className='text-xs text-[#6B7280] dark:text-muted-foreground mt-1'>
         {data?.dateOfBirth ? new Date(data.dateOfBirth).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '--'}
         {data?.timeOfBirth ? ` · ${data.timeOfBirth}` : ''}
       </p>
       {data?.placeOfBirth && (
-        <p className='text-xs text-[#9CA3AF] mt-0.5 truncate'>{data.placeOfBirth}</p>
+        <p className='text-xs text-[#9CA3AF] dark:text-muted-foreground mt-0.5 truncate'>{data.placeOfBirth}</p>
       )}
     </div>
   );
@@ -48,7 +48,7 @@ function MangalCard({ title, data }) {
     return (
       <div className='rounded-xl border border-[#E8DDD4] dark:border-border bg-[#F7EFE6] dark:bg-muted p-3.5'>
         <p className='text-[10px] font-semibold text-[#9CA3AF] uppercase tracking-widest mb-1.5'>{title}</p>
-        <p className='text-xs text-[#9CA3AF]'>Data not available</p>
+        <p className='text-xs text-[#9CA3AF] dark:text-muted-foreground'>Data not available</p>
       </div>
     );
   }
@@ -57,34 +57,46 @@ function MangalCard({ title, data }) {
   const typeLabel = { NONE: 'None', ANSHIK: 'Anshik (Partial)', PURNA: 'Purna (Full)' }[data.mangalDoshaType] ?? data.mangalDoshaType;
 
   return (
-    <div className={`rounded-xl border p-3.5 ${doshaPresent ? 'border-[#FECACA] bg-[#FFF5F5]' : 'border-[#E8DDD4] dark:border-border bg-[#F7EFE6] dark:bg-muted'}`}>
+    <div
+      className={`rounded-xl border p-3.5 ${
+        doshaPresent
+          ? 'border-[#FECACA] dark:border-red-900/60 bg-[#FFF5F5] dark:bg-red-950/35'
+          : 'border-[#E8DDD4] dark:border-border bg-[#F7EFE6] dark:bg-muted'
+      }`}
+    >
       <div className='flex items-center justify-between mb-2'>
         <p className='text-[10px] font-semibold text-[#9CA3AF] uppercase tracking-widest'>{title}</p>
-        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${doshaPresent ? 'bg-[#FEE2E2] text-[#DC2626]' : 'bg-[#DCFCE7] text-[#16A34A]'}`}>
+        <span
+          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+            doshaPresent
+              ? 'bg-[#FEE2E2] text-[#DC2626] dark:bg-red-900/50 dark:text-red-200'
+              : 'bg-[#DCFCE7] text-[#16A34A] dark:bg-emerald-900/45 dark:text-emerald-200'
+          }`}
+        >
           {doshaPresent ? 'PRESENT' : 'ABSENT'}
         </span>
       </div>
       <div className='space-y-1'>
         <div className='flex justify-between text-xs'>
-          <span className='text-[#6B7280]'>Type</span>
-          <span className='font-medium text-[#1A1A1A]'>{typeLabel}</span>
+          <span className='text-[#6B7280] dark:text-muted-foreground'>Type</span>
+          <span className='font-medium text-[#1A1A1A] dark:text-foreground'>{typeLabel}</span>
         </div>
         {doshaPresent && (
           <div className='flex justify-between text-xs'>
-            <span className='text-[#6B7280]'>Exception</span>
-            <span className={`font-medium ${data.hasException ? 'text-[#16A34A]' : 'text-[#DC2626]'}`}>
+            <span className='text-[#6B7280] dark:text-muted-foreground'>Exception</span>
+            <span className={`font-medium ${data.hasException ? 'text-[#16A34A] dark:text-emerald-300' : 'text-[#DC2626] dark:text-red-300'}`}>
               {data.hasException ? 'Cancelled' : 'No exception'}
             </span>
           </div>
         )}
         {Array.isArray(data.housesTriggered) && data.housesTriggered.length > 0 && (
           <div className='flex justify-between text-xs'>
-            <span className='text-[#6B7280]'>Houses</span>
-            <span className='font-medium text-[#1A1A1A]'>{data.housesTriggered.join(', ')}</span>
+            <span className='text-[#6B7280] dark:text-muted-foreground'>Houses</span>
+            <span className='font-medium text-[#1A1A1A] dark:text-foreground'>{data.housesTriggered.join(', ')}</span>
           </div>
         )}
         {data.description && (
-          <p className='text-[10px] text-[#9CA3AF] pt-1 leading-relaxed'>{data.description}</p>
+          <p className='text-[10px] text-[#9CA3AF] dark:text-muted-foreground pt-1 leading-relaxed'>{data.description}</p>
         )}
       </div>
     </div>
@@ -125,8 +137,8 @@ export function KundaliMilanSection({
       {loading && <LoadingSkeleton />}
 
       {!loading && error && (
-        <div className='rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-4 py-3'>
-          <p className='text-xs font-medium text-[#DC2626]'>{error}</p>
+        <div className='rounded-xl bg-[#FEF2F2] dark:bg-red-950/40 border border-[#FECACA] dark:border-red-900/50 px-4 py-3'>
+          <p className='text-xs font-medium text-[#DC2626] dark:text-red-300'>{error}</p>
         </div>
       )}
 
@@ -138,10 +150,10 @@ export function KundaliMilanSection({
         <div className='space-y-4'>
           {kundali.total && scoreColor ? (
             <div className={`rounded-2xl border px-4 py-4 flex flex-col items-center text-center gap-1 ${scoreColor.bg} border-transparent`}>
-              <p className='text-xs font-semibold uppercase tracking-wide text-[#9CA3AF]'>Guna Milan score</p>
+              <p className='text-xs font-semibold uppercase tracking-wide text-[#9CA3AF] dark:text-muted-foreground'>Guna Milan score</p>
               <p className={`text-3xl font-bold tabular-nums ${scoreColor.text}`}>
                 {kundali.total.obtained}
-                <span className='text-lg font-semibold text-[#9CA3AF]'> / {kundali.total.maximum}</span>
+                <span className='text-lg font-semibold text-[#9CA3AF] dark:text-muted-foreground'> / {kundali.total.maximum}</span>
               </p>
               {kundali.metadata?.scorePercent != null ? (
                 <p className={`text-xs font-medium ${scoreColor.text}`}>
@@ -246,7 +258,7 @@ export function KundaliMilanSection({
       <div className='flex items-center justify-between mb-4'>
         <div className='flex items-center gap-2'>
           <Sparkles className='w-4 h-4 text-[#6C5CE7]' />
-          <h3 className='text-sm font-semibold text-[#1A1A1A]'>Kundali Milan</h3>
+          <h3 className='text-sm font-semibold text-[#1A1A1A] dark:text-foreground'>Kundali Milan</h3>
         </div>
         {kundali?.total && scoreColor && (
           <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${scoreColor.bg} ${scoreColor.text}`}>

@@ -58,6 +58,8 @@ function PromptCard({
  *   emptyBio?: string,
  *   isOwnProfile?: boolean,
  *   onEditAbout?: () => void,
+ *   onGenerateAbout?: () => void,
+ *   generatingAbout?: boolean,
  * }} props
  */
 export function ProfileAboutStoryPrompt({
@@ -65,6 +67,8 @@ export function ProfileAboutStoryPrompt({
   emptyBio,
   isOwnProfile = false,
   onEditAbout = null,
+  onGenerateAbout = null,
+  generatingAbout = false,
   id,
   flush = false,
 }) {
@@ -77,6 +81,7 @@ export function ProfileAboutStoryPrompt({
   const fadeFrom = flush
     ? 'from-white via-white/85 dark:from-card dark:via-card/85'
     : 'from-[#FDF8F3] via-[#FDF8F3]/85 dark:from-[#1A1A1A] dark:via-[#1A1A1A]/85';
+  const generateAction = typeof onGenerateAbout === 'function' ? onGenerateAbout : onEditAbout;
 
   return (
     <PromptCard
@@ -103,22 +108,41 @@ export function ProfileAboutStoryPrompt({
               />
             ) : null}
           </div>
-          {needsClamp ? (
-            <button
-              type="button"
-              onClick={() => setExpanded((v) => !v)}
-              className={`relative z-[1] text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-sm ${
-                !expanded ? '-mt-1' : 'mt-3'
-              }`}
-            >
-              {expanded ? t('profileView.story.showLess') : t('profileView.story.readMore')}
-            </button>
-          ) : null}
+          <div className={`relative z-[1] flex flex-wrap items-center gap-x-4 gap-y-2 ${!expanded && needsClamp ? '-mt-1' : 'mt-3'}`}>
+            {needsClamp ? (
+              <button
+                type="button"
+                onClick={() => setExpanded((v) => !v)}
+                className="text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-sm"
+              >
+                {expanded ? t('profileView.story.showLess') : t('profileView.story.readMore')}
+              </button>
+            ) : null}
+            {isOwnProfile && typeof onGenerateAbout === 'function' ? (
+              <button
+                type="button"
+                onClick={onGenerateAbout}
+                disabled={generatingAbout}
+                className="inline-flex items-center gap-1 text-sm font-semibold text-[#6B1428] dark:text-[#E8D5A3] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1428] rounded-sm disabled:opacity-60"
+              >
+                {generatingAbout
+                  ? t('profileView.story.generatingAbout')
+                  : t('profileView.story.regenerateAbout')}
+              </button>
+            ) : null}
+          </div>
         </>
-      ) : isOwnProfile && onEditAbout ? (
+      ) : isOwnProfile && generateAction ? (
         <OwnProfileFillCue
           hint={t('profileView.story.addBioHint')}
-          onEdit={onEditAbout}
+          onEdit={generateAction}
+          actionLabel={
+            generatingAbout
+              ? t('profileView.story.generatingAbout')
+              : t('profileView.story.aiGenerate')
+          }
+          actionIcon="sparkles"
+          disabled={generatingAbout}
         />
       ) : (
         <p className="text-base font-medium text-muted-foreground">{resolvedEmptyBio}</p>
@@ -183,6 +207,8 @@ export function ProfileStoryPromptStack({
   emptyBio,
   isOwnProfile = false,
   onEditAbout = null,
+  onGenerateAbout = null,
+  generatingAbout = false,
   flush = false,
 }) {
   return (
@@ -196,6 +222,8 @@ export function ProfileStoryPromptStack({
         emptyBio={emptyBio}
         isOwnProfile={isOwnProfile}
         onEditAbout={onEditAbout}
+        onGenerateAbout={onGenerateAbout}
+        generatingAbout={generatingAbout}
         flush={flush}
       />
     </div>

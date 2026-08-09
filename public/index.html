@@ -2,21 +2,48 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
     <script>
       (function () {
-        var isStandalone =
-          window.matchMedia('(display-mode: standalone)').matches ||
-          window.navigator.standalone === true;
-        var isMobile =
-          window.matchMedia('(max-width: 1024px)').matches ||
-          window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-        if (!isStandalone && !isMobile) return;
+        // Keep viewport locked (no pinch/page zoom) for app + PWA + TWA.
         var meta = document.querySelector('meta[name="viewport"]');
         if (!meta) return;
         meta.setAttribute(
           'content',
           'width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content'
+        );
+        var lastTouchEnd = 0;
+        document.addEventListener(
+          'touchend',
+          function (event) {
+            var now = Date.now();
+            if (now - lastTouchEnd <= 300) {
+              event.preventDefault();
+            }
+            lastTouchEnd = now;
+          },
+          { passive: false }
+        );
+        document.addEventListener(
+          'gesturestart',
+          function (event) {
+            event.preventDefault();
+          },
+          { passive: false }
+        );
+        document.addEventListener(
+          'gesturechange',
+          function (event) {
+            event.preventDefault();
+          },
+          { passive: false }
+        );
+        document.addEventListener(
+          'gestureend',
+          function (event) {
+            event.preventDefault();
+          },
+          { passive: false }
         );
       })();
     </script>

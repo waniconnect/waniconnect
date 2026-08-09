@@ -1,4 +1,4 @@
-import { Controller, Get, Patch, Param, Body, UseGuards, Request } from '@nestjs/common';
+import { Controller, Get, Patch, Post, Param, Body, UseGuards, Request } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -54,6 +54,17 @@ export class ProfileController {
     @Body() dto: Step2Dto,
   ) {
     return this.profileService.updateStep2(id, req.user, dto);
+  }
+
+  /** Generate + save matrimonial About Me from profile facts. */
+  @Post(':id/generate-about')
+  @Throttle({ default: { limit: 8, ttl: 60 * 60 * 1000 } })
+  @Roles(Role.ADMIN, Role.STAFF, Role.CREATOR, Role.CANDIDATE)
+  generateAbout(
+    @Param('id') id: string,
+    @Request() req: { user: AuthenticatedUser },
+  ) {
+    return this.profileService.generateAboutMe(id, req.user);
   }
 
   // PATCH /profile/step3/:id

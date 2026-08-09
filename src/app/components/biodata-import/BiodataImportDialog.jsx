@@ -386,7 +386,7 @@ export function BiodataImportDialog({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#FDF8F3] lg:bg-black/55 lg:p-6"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#FDF8F3] dark:bg-background lg:bg-black/55 dark:lg:bg-black/70 lg:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -398,7 +398,7 @@ export function BiodataImportDialog({
             initial={{ opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
-            className={`flex h-[100dvh] w-full flex-col overflow-hidden bg-[#FDF8F3] lg:h-[min(92vh,900px)] lg:rounded-3xl lg:border lg:border-[#E8DDD4] lg:shadow-2xl ${
+            className={`flex h-[100dvh] w-full flex-col overflow-hidden bg-[#FDF8F3] dark:bg-background lg:h-[min(92vh,900px)] lg:rounded-3xl lg:border lg:border-[#E8DDD4] dark:lg:border-border lg:shadow-2xl ${
               showBrandPanel ? 'lg:max-w-7xl lg:flex-row' : 'lg:max-w-5xl'
             }`}
           >
@@ -434,14 +434,14 @@ export function BiodataImportDialog({
             </aside>
             )}
 
-            <div className="flex min-h-0 flex-1 flex-col bg-[#FDF8F3]">
-              <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#EEE5DE] px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-7 lg:pt-6">
+            <div className="flex min-h-0 flex-1 flex-col bg-[#FDF8F3] dark:bg-background">
+              <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#EEE5DE] dark:border-border px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-7 lg:pt-6">
                 <div>
-                  <div className="flex items-center gap-2 text-[#6B1428]">
+                  <div className="flex items-center gap-2 text-[#6B1428] dark:text-[#E8D5A3]">
                     <Sparkles className="size-5" />
                     <h2 id="biodata-import-title" className="text-lg font-bold sm:text-xl">Import existing biodata</h2>
                   </div>
-                  <p className="mt-1 text-sm text-[#6B5344]">
+                  <p className="mt-1 text-sm text-[#6B5344] dark:text-muted-foreground">
                     {stage === 'processing'
                       ? 'We are reading your file now.'
                       : stage === 'upload'
@@ -452,7 +452,7 @@ export function BiodataImportDialog({
                 <button
                   type="button"
                   onClick={requestClose}
-                  className="flex size-11 shrink-0 items-center justify-center rounded-full text-[#6B5344] transition-colors hover:bg-[#F3E8E2]"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-full text-[#6B5344] dark:text-muted-foreground transition-colors hover:bg-[#F3E8E2] dark:hover:bg-muted"
                   aria-label="Close biodata import"
                 >
                   <X className="size-5" />
@@ -470,15 +470,15 @@ export function BiodataImportDialog({
                       chooseFile(event.dataTransfer.files?.[0]);
                     }}
                     onDragOver={(event) => event.preventDefault()}
-                    className="flex min-h-64 w-full flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#D7C6BA] bg-white px-6 text-center transition-colors hover:border-[#6B1428] active:scale-[0.995]"
+                    className="flex min-h-64 w-full flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#D7C6BA] dark:border-border bg-white dark:bg-card px-6 text-center transition-colors hover:border-[#6B1428] dark:hover:border-[#E8D5A3] active:scale-[0.995]"
                   >
-                    <span className="flex size-16 items-center justify-center rounded-2xl bg-[#F8ECEF] text-[#6B1428]">
+                    <span className="flex size-16 items-center justify-center rounded-2xl bg-[#F8ECEF] dark:bg-[#2A181C] text-[#6B1428] dark:text-[#E8D5A3]">
                       <Upload className="size-6" />
                     </span>
-                    <span className="mt-4 break-all text-lg font-bold text-[#1A1A1A]">
+                    <span className="mt-4 break-all text-lg font-bold text-[#1A1A1A] dark:text-foreground">
                       {file ? file.name : 'Choose your biodata file'}
                     </span>
-                    <span className="mt-2 text-sm leading-6 text-[#6B5344]">
+                    <span className="mt-2 text-sm leading-6 text-[#6B5344] dark:text-muted-foreground">
                       Upload a PDF, JPG or PNG · maximum 10 MB
                     </span>
                   </button>
@@ -490,7 +490,7 @@ export function BiodataImportDialog({
                     onChange={(event) => chooseFile(event.target.files?.[0])}
                   />
 
-                  <div className="mt-4 flex w-full gap-3 rounded-2xl bg-[#F4EDE8] p-4 text-left text-sm leading-6 text-[#6B5344]">
+                  <div className="mt-4 flex w-full gap-3 rounded-2xl bg-[#F4EDE8] dark:bg-muted p-4 text-left text-sm leading-6 text-[#6B5344] dark:text-muted-foreground">
                     <Languages className="mt-0.5 size-5 shrink-0" />
                     <p>
                       Marathi and English are supported. We read the page, then you check every detail before saving.
@@ -550,13 +550,13 @@ export function BiodataImportDialog({
               )}
               </div>
 
-              <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[#EEE5DE] bg-white px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-7">
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[#EEE5DE] dark:border-border bg-white dark:bg-card px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-7">
               {stage === 'processing' ? (
                 <div className="flex w-full justify-end">
                   <button
                     type="button"
                     onClick={requestClose}
-                    className="min-h-12 rounded-xl border border-[#D7C6BA] px-4 text-sm font-semibold text-[#6B5344]"
+                    className="min-h-12 rounded-xl border border-[#D7C6BA] dark:border-border px-4 text-sm font-semibold text-[#6B5344] dark:text-foreground"
                   >
                     Continue later
                   </button>
@@ -569,7 +569,7 @@ export function BiodataImportDialog({
                     type="button"
                     onClick={discard}
                     disabled={busy}
-                    className="min-h-11 px-3 text-sm font-semibold text-[#6B7280] hover:text-red-600 disabled:opacity-50"
+                    className="min-h-11 px-3 text-sm font-semibold text-[#6B7280] dark:text-muted-foreground hover:text-red-600 disabled:opacity-50"
                   >
                     Discard import
                   </button>
@@ -579,7 +579,7 @@ export function BiodataImportDialog({
                 <button
                   type="button"
                   onClick={requestClose}
-                  className="min-h-12 rounded-xl border border-[#D7C6BA] px-4 text-sm font-semibold text-[#6B5344]"
+                  className="min-h-12 rounded-xl border border-[#D7C6BA] dark:border-border bg-transparent px-4 text-sm font-semibold text-[#6B5344] dark:text-foreground"
                 >
                   {stage === 'done' ? 'Close' : 'Not now'}
                 </button>

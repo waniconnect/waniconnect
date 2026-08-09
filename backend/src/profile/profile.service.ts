@@ -21,6 +21,7 @@ import {
 } from './profile-verified.util';
 import { filterPhotosForViewer } from '../common/photo-visibility.util';
 import { UploadService } from '../upload/upload.service';
+import { AboutMeAiService } from './about-me-ai.service';
 
 const PROFILE_FOR_MAP: Record<string, ProfileFor> = {
 	Self: ProfileFor.SELF,
@@ -39,6 +40,7 @@ export class ProfileService {
 		private readonly companiesService: CompaniesService,
 		private readonly notificationsService: NotificationsService,
 		private readonly uploadService: UploadService,
+		private readonly aboutMeAiService: AboutMeAiService,
 	) {}
 
 	/** Full include used by every GET-profile query */
@@ -573,6 +575,71 @@ export class ProfileService {
 	}
 
 	// ────────────────────────────── Step 2 ──────────────────────────────
+
+	/**
+	 * Generate a matrimonial About Me from profile facts (Gemini when configured,
+	 * otherwise a deterministic template) and persist it on the profile.
+	 */
+	async generateAboutMe(id: string, actor: AuthenticatedUser) {
+		const profile = await this.prisma.profile.findUnique({
+			where: { id },
+			include: {
+				educations: { orderBy: { sortOrder: 'asc' }, take: 1 },
+				employments: { orderBy: { sortOrder: 'asc' }, take: 1 },
+				businesses: { orderBy: { sortOrder: 'asc' }, take: 1 },
+			},
+		});
+		if (!profile) throw new NotFoundException('Profile not found');
+		this.assertCanEdit(profile, actor);
+
+		const education = profile.educations[0];
+		const employment = profile.employments[0];
+		const business = profile.businesses[0];
+		const city =
+			profile.currentCity === 'Other'
+				? profile.currentCityOther
+				: profile.currentCity;
+		const state =
+			profile.currentState === 'Other'
+				? profile.currentStateOther
+				: profile.currentState;
+		const age = profile.candidateDateOfBirth
+			? Math.floor(
+					(Date.now() - new Date(profile.candidateDateOfBirth).getTime()) /
+						(1000 * 60 * 60 * 24 * 365.25),
+				)
+			: null;
+
+		const { about, source } = await this.aboutMeAiService.generateAbout({
+			firstName: profile.candidateFirstName,
+			fullName: profile.candidateFullName,
+			gender: profile.candidateGender,
+			age,
+			height: profile.height,
+			currentCity: city,
+			currentState: state,
+			occupation:
+				profile.occupation ||
+				employment?.designation ||
+				business?.businessName ||
+				null,
+			companyName: employment?.companyName || business?.businessName || null,
+			educationLevel: education?.level || education?.degreeType || null,
+			fieldOfStudy: education?.fieldOfStudy || null,
+			collegeName: education?.collegeName || education?.universityName || null,
+			hobbies: profile.hobbies || [],
+			motherTongue: profile.motherTongueOther || profile.motherTongue,
+			community: profile.community,
+		});
+
+		const updated = await this.prisma.profile.update({
+			where: { id },
+			data: { about },
+			select: { id: true, about: true },
+		});
+
+		return { ...updated, source };
+	}
 
 	async updateStep2(id: string, actor: AuthenticatedUser, dto: Step2Dto) {
 		const profile = await this.prisma.profile.findUnique({ where: { id } });
