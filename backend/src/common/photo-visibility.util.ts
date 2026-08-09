@@ -52,7 +52,10 @@ export function filterPhotosForViewer<T extends PhotoRow>(
   return [list[primaryIdx]];
 }
 
-/** Card / list thumbnail: prefer stored card/thumb, else same-origin resize proxy. */
+/** Card / list thumbnail: prefer stored card variant; fall back to original CDN URL.
+ * Never return a relative `/api/...` proxy here — Discover/img tags must keep working
+ * even when variants are not generated yet or the resize endpoint is cold.
+ */
 export function resolveCardPhotoUrl(
   photos: PhotoRow[] | null | undefined,
   visibility: string | PhotoVisibility | null | undefined,
@@ -64,12 +67,10 @@ export function resolveCardPhotoUrl(
   if (!photo) return '';
   const card = String(photo.cardUrl || '').trim();
   if (card) return card;
-  const id = String(photo.id || '').trim();
-  if (id) return `/api/upload/photo/${encodeURIComponent(id)}?s=card`;
   return String(photo.url || '').trim();
 }
 
-/** Dense-list / avatar size. */
+/** Dense-list / avatar size. Prefer thumb variant; otherwise original CDN URL. */
 export function resolveThumbPhotoUrl(
   photos: PhotoRow[] | null | undefined,
   visibility: string | PhotoVisibility | null | undefined,
@@ -81,7 +82,7 @@ export function resolveThumbPhotoUrl(
   if (!photo) return '';
   const thumb = String(photo.thumbUrl || '').trim();
   if (thumb) return thumb;
-  const id = String(photo.id || '').trim();
-  if (id) return `/api/upload/photo/${encodeURIComponent(id)}?s=thumb`;
+  const card = String(photo.cardUrl || '').trim();
+  if (card) return card;
   return String(photo.url || '').trim();
 }
