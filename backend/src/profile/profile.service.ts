@@ -624,12 +624,15 @@ export class ProfileService {
 				business?.businessName ||
 				null,
 			companyName: employment?.companyName || business?.businessName || null,
-			educationLevel: education?.level || education?.degreeType || null,
+			employmentStatus: profile.employmentStatus,
+			educationLevel: education?.level || null,
+			degreeType: education?.degreeType || education?.degreeTypeOther || null,
 			fieldOfStudy: education?.fieldOfStudy || null,
 			collegeName: education?.collegeName || education?.universityName || null,
 			hobbies: profile.hobbies || [],
 			motherTongue: profile.motherTongueOther || profile.motherTongue,
 			community: profile.community,
+			maritalStatus: profile.maritalStatus,
 		});
 
 		const updated = await this.prisma.profile.update({
