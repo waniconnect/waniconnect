@@ -5,6 +5,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Request,
   Res,
   UploadedFiles,
@@ -48,8 +49,13 @@ export class ChatController {
   listMessages(
     @Request() req: { user: AuthenticatedUser },
     @Param('conversationId') conversationId: string,
+    @Query('before') before?: string,
+    @Query('limit') limit?: string,
   ) {
-    return this.chatService.listMessages(req.user.userId, conversationId);
+    return this.chatService.listMessages(req.user.userId, conversationId, {
+      before,
+      limit: limit ? Number(limit) : undefined,
+    });
   }
 
   @Get('profiles/:profileId/conversation')

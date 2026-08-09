@@ -108,6 +108,11 @@ export class SettingsController {
     return this.settingsService.setAccountPaused(req.user, dto);
   }
 
+  @Get('export')
+  exportMyData(@Request() req: { user: AuthenticatedUser }) {
+    return this.settingsService.exportMyData(req.user);
+  }
+
   @Delete('account')
   deleteAccount(
     @Request() req: { user: AuthenticatedUser },

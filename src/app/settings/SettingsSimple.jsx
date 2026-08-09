@@ -23,6 +23,7 @@ import {
   User,
   Users,
   X,
+  Download,
 } from 'lucide-react';
 import { navigateBack } from '../common/navigateAppTab';
 import { AppSidebar } from '../common/sidebar';
@@ -33,6 +34,7 @@ import { usePresence } from '../../context/PresenceContext';
 import {
   changeSettingsPassword,
   deleteMyAccount,
+  exportMyData,
   getMySettings,
   setSettingsPaused,
   updateSettingsPreferences,
@@ -600,11 +602,33 @@ export function SettingsScreen() {
     setDeleting(true);
     try {
       await deleteMyAccount(payload);
+      showToast(t('settings.toast.accountDeleted') || 'Account deleted');
       logout();
-      navigate('/login');
-    } catch (err) {
-      showToast(err?.response?.data?.message || t('settings.toast.deleteFailed'));
+    } catch (e) {
+      const msg = e?.response?.data?.message || e?.message || t('settings.errors.deleteFailed');
+      showToast(typeof msg === 'string' ? msg : t('settings.errors.deleteFailed'));
+    } finally {
       setDeleting(false);
+      setModal(null);
+    }
+  };
+
+  const handleExportMyData = async () => {
+    try {
+      const data = await exportMyData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `waniconnect-data-export-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Data export downloaded');
+    } catch (e) {
+      const msg = e?.response?.data?.message || e?.message || 'Could not export data';
+      showToast(typeof msg === 'string' ? msg : 'Could not export data');
     }
   };
 
@@ -1212,6 +1236,18 @@ export function SettingsScreen() {
                     </div>
 
                     <div>
+                      <p className={`text-xs font-semibold uppercase tracking-wider ${textMuted} px-1 mb-2`}>Your data</p>
+                      <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+                        <SettingRow
+                          icon={Download}
+                          label="Download my data"
+                          sublabel="Export a JSON copy of your account, profile, and consents"
+                          onClick={() => void handleExportMyData()}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
                       <p className={`text-xs font-semibold uppercase tracking-wider text-[#EF4444]/70 px-1 mb-2`}>{t('settings.dangerZone')}</p>
                       <div className="rounded-[24px] border border-[#EF444430] dark:border-[#EF444425] overflow-hidden bg-card shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none">
                         <div className="px-5 py-4">
@@ -1280,6 +1316,7 @@ export function SettingsScreen() {
             key="delete-flow"
             onClose={() => { if (!deleting) setModal(null); }}
             submitting={deleting}
+            hasPassword={Boolean(user?.hasPassword ?? settings?.metadata?.hasPassword)}
             userName={(account.fullName || user?.fullName || t('home.greeting.fallbackName')).split(' ')[0]}
             onConfirm={(payload) => void handleDeleteAccount(payload)}
           />

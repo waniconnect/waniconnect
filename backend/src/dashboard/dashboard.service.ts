@@ -15,6 +15,7 @@ import {
   resolveProfileCardVerified,
 } from '../profile/profile-verified.util';
 import { getBlockedRelationshipProfileIds } from '../common/profile-block.util';
+import { resolveCardPhotoUrl } from '../common/photo-visibility.util';
 
 const DENY_INTERACTION = 'DENY' as unknown as InteractionType;
 
@@ -461,7 +462,7 @@ export class DashboardService {
           location: profile.currentCity || profile.nativePlace || '',
           occupation: profile.occupation || '',
           companyName: this.pickCompanyName(profile),
-          photo: profile.photos[0]?.url || '',
+          photo: resolveCardPhotoUrl(profile.photos, presenceUser?.settings?.photoVisibility, actor.role, false) || profile.photos[0]?.url || '',
           sentAt: sentAt.toISOString(),
           photoVisibility: presenceUser?.settings?.photoVisibility || 'CANDIDATES',
           lastSeenAt: presenceUser?.settings?.showOnlineStatus
@@ -584,7 +585,7 @@ export class DashboardService {
           occupation: profile.occupation || '',
           companyName: this.pickCompanyName(profile),
           height: profile.height || '',
-          photo: profile.photos[0]?.url || '',
+          photo: resolveCardPhotoUrl(profile.photos, presenceUser?.settings?.photoVisibility, actor.role, false) || profile.photos[0]?.url || '',
           shortlistedAt: shortlistedAt.toISOString(),
           interestSent: interestSentIds.has(profile.id),
           photoVisibility: presenceUser?.settings?.photoVisibility || 'CANDIDATES',
@@ -744,7 +745,7 @@ export class DashboardService {
             : null,
           location: profile.currentCity || profile.nativePlace || 'Location not set',
           occupation: profile.occupation || 'Not specified',
-          photo: profile.photos[0]?.url || '',
+          photo: resolveCardPhotoUrl(profile.photos, presenceUser?.settings?.photoVisibility, actor.role, false) || profile.photos[0]?.url || '',
           acceptedAt: acceptedAt.toISOString(),
           liked: interactionTypes.has(InteractionType.LIKE),
           shortlisted: interactionTypes.has(InteractionType.SHORTLIST),
@@ -901,7 +902,7 @@ export class DashboardService {
           location: requesterProfile.currentCity || requesterProfile.nativePlace || 'Location not set',
           occupation: requesterProfile.occupation || 'Not specified',
           companyName: this.pickCompanyName(requesterProfile),
-          photo: requesterProfile.photos[0]?.url || '',
+          photo: resolveCardPhotoUrl(requesterProfile.photos, presenceUser?.settings?.photoVisibility, actor.role, false) || requesterProfile.photos[0]?.url || '',
           receivedAt: item.updatedAt.toISOString(),
           interestSentBy: interestSenderKindFromRole(item.actorUser?.role),
           photoVisibility: presenceUser?.settings?.photoVisibility || 'CANDIDATES',
@@ -1312,7 +1313,7 @@ export class DashboardService {
           location: profile.currentCity || profile.nativePlace || 'Location not set',
           occupation: profile.occupation || '',
           companyName: this.pickCompanyName(profile),
-          photo: profile.photos[0]?.url || '',
+          photo: resolveCardPhotoUrl(profile.photos, presenceUser?.settings?.photoVisibility, actor.role, false) || profile.photos[0]?.url || '',
           viewedAt: viewedAt.toISOString(),
           weeklyViews,
           viewedMultipleTimes: weeklyViews > 1,

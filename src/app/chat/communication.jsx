@@ -309,6 +309,10 @@ export function ChatScreen() {
   const peerReadReceiptsEnabledRef = useRef(peerReadReceiptsEnabled);
   const messagesScrollRef = useRef(null);
   const messagesCacheRef = useRef(readMessageCache());
+  const messagePageMetaRef = useRef({});
+  const olderLoadingRef = useRef(false);
+  const [messagePageMeta, setMessagePageMeta] = useState({});
+  const [olderLoading, setOlderLoading] = useState(false);
   const messagesInflightRef = useRef({});
   const loadedConversationsRef = useRef(new Set(Object.keys(readMessageCache())));
   const conversationsLoadedRef = useRef(readConversationCache().length > 0);
@@ -957,10 +961,8 @@ export function ChatScreen() {
 
     const onVisible = () => {
       if (document.visibilityState === 'visible') {
-        void refreshChatStatuses();
-        const conversationId = activeConversationIdRef.current;
-        if (conversationId) {
-          void loadMessages(conversationId);
+          void refreshChatStatuses();
+          // Do not reload the full thread on every tab focus — sockets keep it fresh.
         }
       }
     };
@@ -1095,18 +1097,19 @@ export function ChatScreen() {
     );
   }
 
-  async function fetchMessages(conversationId, { force = false } = {}) {
+  async function fetchMessages(conversationId, { force = false, before = null } = {}) {
     if (!conversationId) {
       return [];
     }
-    if (!force && messagesCacheRef.current[conversationId]) {
+    if (!force && !before && messagesCacheRef.current[conversationId]) {
       return messagesCacheRef.current[conversationId];
     }
-    if (messagesInflightRef.current[conversationId]) {
-      return messagesInflightRef.current[conversationId];
+    const inflightKey = `${conversationId}:${before || 'latest'}`;
+    if (messagesInflightRef.current[inflightKey]) {
+      return messagesInflightRef.current[inflightKey];
     }
 
-    const promise = getChatMessages(conversationId)
+    const promise = getChatMessages(conversationId, { before: before || undefined, limit: 40 })
       .then((data) => {
         if (typeof data?.myReadReceiptsEnabled === 'boolean') {
           setMyReadReceiptsEnabled(data.myReadReceiptsEnabled);
@@ -1117,6 +1120,14 @@ export function ChatScreen() {
           peerReadReceiptsEnabledRef.current = data.peerReadReceiptsEnabled;
         }
         const items = data.items || [];
+        const prevMeta = messagePageMetaRef.current[conversationId] || {};
+        messagePageMetaRef.current[conversationId] = {
+          hasMore: Boolean(data.hasMore),
+          nextCursor: data.nextCursor || null,
+          // Keep oldest cursor across prepends when loading older pages.
+          oldestCursor: data.nextCursor || prevMeta.oldestCursor || (items[0]?.sentAt ?? null),
+        };
+        setMessagePageMeta({ ...messagePageMetaRef.current });
         loadedConversationsRef.current.add(conversationId);
         setLoadedConversationIds((prev) => {
           if (prev.has(conversationId)) return prev;
@@ -1135,11 +1146,27 @@ export function ChatScreen() {
         return merged;
       })
       .finally(() => {
-        delete messagesInflightRef.current[conversationId];
+        delete messagesInflightRef.current[inflightKey];
       });
 
-    messagesInflightRef.current[conversationId] = promise;
+    messagesInflightRef.current[inflightKey] = promise;
     return promise;
+  }
+
+  async function loadOlderMessages(conversationId) {
+    if (!conversationId) return;
+    const meta = messagePageMetaRef.current[conversationId];
+    if (!meta?.hasMore || !meta?.nextCursor || olderLoadingRef.current) return;
+    olderLoadingRef.current = true;
+    setOlderLoading(true);
+    try {
+      await fetchMessages(conversationId, { force: true, before: meta.nextCursor });
+    } catch {
+      // keep UI quiet; user can retry
+    } finally {
+      olderLoadingRef.current = false;
+      setOlderLoading(false);
+    }
   }
 
   async function prefetchMessages(conversationId) {
@@ -2660,6 +2687,19 @@ export function ChatScreen() {
                     <ChatThreadMessagesSkeleton />
                   ) : hasMessages ? (
                     <div className="flex flex-col justify-end gap-3 min-h-full">
+                      {activeConversationId
+                        && messagePageMeta[activeConversationId]?.hasMore ? (
+                        <div className="flex justify-center py-1">
+                          <button
+                            type="button"
+                            disabled={olderLoading}
+                            onClick={() => void loadOlderMessages(activeConversationId)}
+                            className={`text-xs font-medium px-3 py-1.5 rounded-full border border-[#E8D5A360] ${textBrand} bg-card/80 disabled:opacity-60`}
+                          >
+                            {olderLoading ? 'Loading…' : 'Load earlier messages'}
+                          </button>
+                        </div>
+                      ) : null}
                       {messages.map((item, index) => {
                         const mine = item.senderUserId === user?.id;
                         const dayLabel = formatChatDayLabel(item.sentAt);

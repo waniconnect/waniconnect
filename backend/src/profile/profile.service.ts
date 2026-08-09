@@ -20,6 +20,7 @@ import {
 	resolveIsFullyVerified,
 } from './profile-verified.util';
 import { filterPhotosForViewer } from '../common/photo-visibility.util';
+import { UploadService } from '../upload/upload.service';
 
 const PROFILE_FOR_MAP: Record<string, ProfileFor> = {
 	Self: ProfileFor.SELF,
@@ -37,6 +38,7 @@ export class ProfileService {
 		private readonly verificationService: VerificationService,
 		private readonly companiesService: CompaniesService,
 		private readonly notificationsService: NotificationsService,
+		private readonly uploadService: UploadService,
 	) {}
 
 	/** Full include used by every GET-profile query */
@@ -649,7 +651,7 @@ export class ProfileService {
 		if (!profile) throw new NotFoundException('Profile not found');
 		this.assertCanEdit(profile, actor);
 
-		return this.prisma.$transaction(async (tx) => {
+		const result = await this.prisma.$transaction(async (tx) => {
 			await tx.profile.update({
 				where: { id },
 				data: {
@@ -705,6 +707,10 @@ export class ProfileService {
 				include: this.profileInclude,
 			});
 		});
+
+		// Generate card/thumb variants in the background (never block the edit response).
+		void this.uploadService.ensureVariantsForProfile(id).catch(() => undefined);
+		return result;
 	}
 
 	// ────────────────────────────── Step 4 ──────────────────────────────

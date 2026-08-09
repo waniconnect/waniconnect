@@ -83,6 +83,8 @@ export function isAlwaysDesktopAllowedPath(path: string): boolean {
 
   // Chrome/Android fetch push large-icons without the Wani PWA client header.
   if (normalized.startsWith('/notifications/push-avatar/')) return true;
+  // Card/thumb image proxy (img tags cannot send device-gate headers).
+  if (normalized.startsWith('/upload/photo/')) return true;
 
   if (
     normalized === '/invite/accept'

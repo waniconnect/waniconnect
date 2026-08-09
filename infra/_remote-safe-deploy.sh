@@ -55,6 +55,10 @@ DO $$ BEGIN
 EXCEPTION
   WHEN duplicate_object THEN NULL;
 END $$;
+ALTER TABLE "profile_photos" ADD COLUMN IF NOT EXISTS "cardUrl" TEXT;
+ALTER TABLE "profile_photos" ADD COLUMN IF NOT EXISTS "thumbUrl" TEXT;
+ALTER TABLE "profile_photos" ADD COLUMN IF NOT EXISTS "cardStorageKey" TEXT;
+ALTER TABLE "profile_photos" ADD COLUMN IF NOT EXISTS "thumbStorageKey" TEXT;
 SQL
 
 bash _ensure-locations.sh docker-compose.staging.yml .env.staging staging || echo "locations staging warn"

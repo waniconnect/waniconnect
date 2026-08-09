@@ -5,9 +5,23 @@ import {
   IsOptional,
   IsString,
   MaxLength,
+  MinLength,
 } from 'class-validator';
 
 export class DeleteAccountDto {
+  /** Required when the account has a password (re-auth before irreversible erase). */
+  @IsOptional()
+  @IsString()
+  @MinLength(8)
+  @MaxLength(128)
+  currentPassword?: string;
+
+  /** Required when the account has no password (WhatsApp-only). Must be exactly DELETE. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  confirmText?: string;
+
   @IsOptional()
   @IsString()
   @IsIn([

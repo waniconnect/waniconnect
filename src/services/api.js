@@ -91,17 +91,8 @@ api.interceptors.response.use(
     // hard-redirect the whole app. Legacy PROFILE_VERIFICATION_REQUIRED no longer gates routes.
 
     if (status === 403 && forbiddenCode === 'MOBILE_DEVICE_REQUIRED') {
-      const path = window.location.pathname || '';
-      if (
-        !path.startsWith('/welcome')
-        && !path.startsWith('/signup')
-        && path !== '/'
-      ) {
-        // Stay put on gate screens; otherwise bounce to marketing.
-        if (!path.startsWith('/login')) {
-          window.location.replace('/welcome');
-        }
-      }
+      // Backend no longer enforces device-gate as auth. Soft UX lives in PrivateRoute.
+      return Promise.reject(error);
     }
 
     return Promise.reject(error);

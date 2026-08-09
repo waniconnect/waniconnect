@@ -1,11 +1,27 @@
-import { BadRequestException, Body, Controller, Delete, Post, Request, UseGuards } from '@nestjs/common';
+import {
+	BadRequestException,
+	Body,
+	Controller,
+	Delete,
+	Get,
+	Header,
+	NotFoundException,
+	Param,
+	Post,
+	Query,
+	Request,
+	Res,
+	UseGuards,
+} from '@nestjs/common';
 import { IsIn, IsNumber, IsString, Max, Min } from 'class-validator';
+import type { Response } from 'express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
 import { Role } from '../auth/roles.enum';
 import { RolesGuard } from '../auth/roles.guard';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
-import { UploadService } from './upload.service';
+import { AllowDesktop } from '../security/allow-desktop.decorator';
+import { UploadService, PhotoVariantSize } from './upload.service';
 import { Throttle } from '@nestjs/throttler';
 
 class PresignRequestDto {
@@ -23,15 +39,34 @@ class DeletePhotoDto {
 	storageKey!: string;
 }
 
-@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('upload')
 export class UploadController {
 	constructor(private readonly uploadService: UploadService) {}
 
 	/**
-	 * POST /upload/profile-photo/presign
-	 * Returns a short-lived S3 presigned PUT URL so the browser can upload directly.
+	 * Public resized photo for cards/avatars (same-origin /api).
+	 * Prefer stored card/thumb; generate + persist on first miss.
 	 */
+	@AllowDesktop()
+	@Get('photo/:photoId')
+	@Header('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800')
+	async getPhotoVariant(
+		@Param('photoId') photoId: string,
+		@Query('s') sizeRaw: string | undefined,
+		@Res() res: Response,
+	) {
+		const size = (String(sizeRaw || 'card').toLowerCase() as PhotoVariantSize);
+		if (!['thumb', 'card', 'full'].includes(size)) {
+			throw new BadRequestException('Invalid size');
+		}
+		const jpeg = await this.uploadService.getVariantJpeg(photoId, size);
+		if (!jpeg) throw new NotFoundException('Photo not found');
+		res.setHeader('Content-Type', 'image/jpeg');
+		res.setHeader('Content-Length', String(jpeg.length));
+		res.send(jpeg);
+	}
+
+	@UseGuards(JwtAuthGuard, RolesGuard)
 	@Post('profile-photo/presign')
 	@Throttle({ default: { limit: 20, ttl: 60 * 60 * 1000 } })
 	@Roles(Role.CREATOR, Role.CANDIDATE)
@@ -47,10 +82,7 @@ export class UploadController {
 		);
 	}
 
-	/**
-	 * POST /upload/bug-report/presign
-	 * Screenshots for in-app bug reports.
-	 */
+	@UseGuards(JwtAuthGuard, RolesGuard)
 	@Post('bug-report/presign')
 	@Throttle({ default: { limit: 30, ttl: 60 * 60 * 1000 } })
 	@Roles(Role.CREATOR, Role.CANDIDATE)
@@ -66,10 +98,7 @@ export class UploadController {
 		);
 	}
 
-	/**
-	 * DELETE /upload/profile-photo
-	 * Deletes the S3 object. Only allows deleting keys under the caller's own prefix.
-	 */
+	@UseGuards(JwtAuthGuard, RolesGuard)
 	@Delete('profile-photo')
 	@Throttle({ default: { limit: 30, ttl: 60 * 60 * 1000 } })
 	@Roles(Role.CREATOR, Role.CANDIDATE)
@@ -85,10 +114,7 @@ export class UploadController {
 		return { success: true };
 	}
 
-	/**
-	 * DELETE /upload/bug-report
-	 * Removes an unused bug-report screenshot before submit.
-	 */
+	@UseGuards(JwtAuthGuard, RolesGuard)
 	@Delete('bug-report')
 	@Throttle({ default: { limit: 40, ttl: 60 * 60 * 1000 } })
 	@Roles(Role.CREATOR, Role.CANDIDATE)

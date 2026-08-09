@@ -73,10 +73,89 @@ export class SettingsService {
       metadata: {
         role: user.role,
         profileId: profile?.id || null,
+        hasPassword: Boolean(user.passwordHash),
         blockedUsersCount,
         reportedUsersCount,
         hiddenUsersCount,
       },
+    };
+  }
+
+  /** Self-serve DSAR-style export of the caller's own personal data (JSON). */
+  async exportMyData(actor: AuthenticatedUser) {
+    const context = await this.getContext(actor);
+    const { user, profile, settings } = context;
+
+    const [interactions, consents, closures, visitsGiven] = await Promise.all([
+      this.prisma.profileInteraction.findMany({
+        where: { actorUserId: actor.userId },
+        select: {
+          type: true,
+          targetProfileId: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+        orderBy: { updatedAt: 'desc' },
+        take: 2000,
+      }),
+      this.prisma.consentRecord.findMany({
+        where: { userId: actor.userId },
+        orderBy: { acceptedAt: 'desc' },
+      }),
+      this.prisma.accountClosureEvent.findMany({
+        where: { userId: actor.userId },
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+      }),
+      this.prisma.profileVisit.findMany({
+        where: { viewerUserId: actor.userId },
+        select: { targetProfileId: true, viewedAt: true },
+        orderBy: { viewedAt: 'desc' },
+        take: 500,
+      }),
+    ]);
+
+    return {
+      exportedAt: new Date().toISOString(),
+      policyVersion: '2026-08-09',
+      account: {
+        id: user.id,
+        role: user.role,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        fullName: user.fullName,
+        gender: user.gender,
+        dateOfBirth: user.dateOfBirth,
+        email: user.email,
+        phone: user.phone,
+        phoneCountryCode: user.phoneCountryCode,
+        emailVerified: user.emailVerified,
+        phoneVerified: user.phoneVerified,
+        createdAt: user.createdAt,
+      },
+      settings: this.mapPreferences(settings),
+      profile: profile
+        ? {
+            id: profile.id,
+            candidateFullName: profile.candidateFullName,
+            candidateEmail: profile.candidateEmail,
+            candidatePhone: profile.candidatePhone,
+            about: profile.about,
+            verificationStatus: profile.verificationStatus,
+          }
+        : null,
+      interactions,
+      consents,
+      accountClosureEvents: closures.map((row) => ({
+        action: row.action,
+        reasonCode: row.reasonCode,
+        createdAt: row.createdAt,
+      })),
+      profileVisitsGiven: visitsGiven,
+      notes: [
+        'Chat message bodies are encrypted at rest and are not included in this export.',
+        'Photos are referenced by your live profile; download them from Edit Profile if needed.',
+      ],
     };
   }
 
@@ -749,6 +828,22 @@ export class SettingsService {
       throw new ForbiddenException('This account type cannot be deleted from the app');
     }
 
+    if (user.passwordHash) {
+      const password = String(dto.currentPassword || '');
+      if (!password) {
+        throw new UnauthorizedException('Enter your current password to delete this account');
+      }
+      const ok = await bcrypt.compare(password, user.passwordHash);
+      if (!ok) {
+        throw new UnauthorizedException('Current password is incorrect');
+      }
+    } else {
+      const confirm = String(dto.confirmText || '').trim().toUpperCase();
+      if (confirm !== 'DELETE') {
+        throw new BadRequestException('Type DELETE to confirm account deletion');
+      }
+    }
+
     const suffix = `${Date.now()}_${user.id.slice(0, 6)}`;
 
     const profiles = await this.prisma.profile.findMany({
@@ -756,16 +851,17 @@ export class SettingsService {
         OR: [{ createdByUserId: user.id }, { candidateUserId: user.id }],
       },
       include: {
-        photos: { select: { id: true, storageKey: true } },
+        photos: { select: { id: true, storageKey: true, cardStorageKey: true, thumbStorageKey: true } },
       },
     });
 
     // Best-effort S3 cleanup before DB scrub (failures must not block erasure).
     for (const profile of profiles) {
       for (const photo of profile.photos) {
-        if (photo.storageKey) {
+        for (const key of [photo.storageKey, photo.cardStorageKey, photo.thumbStorageKey]) {
+          if (!key) continue;
           try {
-            await this.uploadService.deleteObject(photo.storageKey);
+            await this.uploadService.deleteObject(key);
           } catch {
             /* continue */
           }

@@ -259,6 +259,7 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
     onConfirm,
     submitting,
     userName = 'there',
+    hasPassword = true,
   },
   ref,
 ) {
@@ -272,6 +273,8 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
   const [feedbackText, setFeedbackText] = useState('');
   const [stillDeleteDetail, setStillDeleteDetail] = useState('');
   const [secondsLeft, setSecondsLeft] = useState(10);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [confirmText, setConfirmText] = useState('');
 
   const isMarriedPath = reasonCode === 'got_married';
 
@@ -296,6 +299,9 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
     storyText: isMarriedPath && marriedViaApp ? storyText.trim() : undefined,
     botherReasons,
     feedbackText: feedbackText.trim() || undefined,
+    ...(hasPassword
+      ? { currentPassword }
+      : { confirmText: confirmText.trim().toUpperCase() }),
   }), [
     reasonCode,
     stillDeleteDetail,
@@ -305,7 +311,14 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
     storyText,
     botherReasons,
     feedbackText,
+    hasPassword,
+    currentPassword,
+    confirmText,
   ]);
+
+  const reauthReady = hasPassword
+    ? currentPassword.trim().length >= 8
+    : confirmText.trim().toUpperCase() === 'DELETE';
 
   const goAfterReason = (code) => {
     setReasonCode(code);
@@ -523,9 +536,32 @@ export const DeleteAccountFlow = forwardRef(function DeleteAccountFlow(
                   {t('settings.lifecycle.finalWarningBody')}
                 </p>
               </div>
+              {hasPassword ? (
+                <div className="space-y-2">
+                  <label className={`text-xs font-medium ${textMuted}`}>Current password</label>
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    className={`w-full rounded-2xl border ${shellBorder} bg-card px-3 py-3 text-sm ${textHeading} ${focusRing}`}
+                    placeholder="Enter password to confirm"
+                  />
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <label className={`text-xs font-medium ${textMuted}`}>Type DELETE to confirm</label>
+                  <input
+                    value={confirmText}
+                    onChange={(e) => setConfirmText(e.target.value)}
+                    className={`w-full rounded-2xl border ${shellBorder} bg-card px-3 py-3 text-sm ${textHeading} ${focusRing}`}
+                    placeholder="DELETE"
+                  />
+                </div>
+              )}
               <PrimaryButton
                 danger
-                disabled={secondsLeft > 0 || submitting}
+                disabled={secondsLeft > 0 || submitting || !reauthReady}
                 onClick={() => onConfirm(payload)}
               >
                 {secondsLeft > 0

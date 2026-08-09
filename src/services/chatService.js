@@ -10,8 +10,13 @@ export async function getChatIdentityAccess() {
   return res.data;
 }
 
-export async function getChatMessages(conversationId) {
-  const res = await api.get(`/chat/conversations/${conversationId}/messages`);
+export async function getChatMessages(conversationId, { before, limit } = {}) {
+  const params = {};
+  if (before) params.before = before;
+  if (limit) params.limit = limit;
+  const res = await api.get(`/chat/conversations/${conversationId}/messages`, {
+    params: Object.keys(params).length ? params : undefined,
+  });
   return res.data;
 }
 

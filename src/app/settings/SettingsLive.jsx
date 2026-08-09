@@ -198,8 +198,13 @@ function LogoutModal({ onConfirm, onClose }) {
   );
 }
 
-function DeleteAccountModal({ onConfirm, onClose, deleting }) {
+function DeleteAccountModal({ onConfirm, onClose, deleting, hasPassword = true }) {
   const [typed, setTyped] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+
+  const reauthReady = hasPassword
+    ? currentPassword.trim().length >= 8
+    : typed === 'DELETE';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 dark:bg-black/60 p-4">
@@ -226,19 +231,35 @@ function DeleteAccountModal({ onConfirm, onClose, deleting }) {
         </div>
         <h3 className={`${textHeading} font-semibold text-lg mb-1`}>Delete Account?</h3>
         <p className={`text-sm ${textMuted} mb-4 leading-relaxed`}>
-          Your profile will be hidden immediately. We keep your data for <strong>60 days</strong> for privacy and
-          security, and then remove it from our database completely unless you log back in during that period.
+          Your profile will be hidden and personal data scrubbed. Limited security records may be kept up to 60 days.
         </p>
-        <p className={`text-xs ${textMuted} mb-2`}>
-          Type <strong className={textHeading}>DELETE</strong> to confirm
-        </p>
-        <input
-          value={typed}
-          onChange={(e) => setTyped(e.target.value)}
-          placeholder="Type DELETE"
-          className={`w-full border ${shellBorder} rounded-xl px-3 py-3 text-sm mb-4 ${textHeading} bg-transparent ${focusRing}`}
-          disabled={deleting}
-        />
+        {hasPassword ? (
+          <>
+            <p className={`text-xs ${textMuted} mb-2`}>Enter your current password to confirm</p>
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              placeholder="Current password"
+              className={`w-full border ${shellBorder} rounded-xl px-3 py-3 text-sm mb-4 ${textHeading} bg-transparent ${focusRing}`}
+              disabled={deleting}
+            />
+          </>
+        ) : (
+          <>
+            <p className={`text-xs ${textMuted} mb-2`}>
+              Type <strong className={textHeading}>DELETE</strong> to confirm
+            </p>
+            <input
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              placeholder="Type DELETE"
+              className={`w-full border ${shellBorder} rounded-xl px-3 py-3 text-sm mb-4 ${textHeading} bg-transparent ${focusRing}`}
+              disabled={deleting}
+            />
+          </>
+        )}
         <div className="flex gap-3">
           <button
             type="button"
@@ -250,10 +271,12 @@ function DeleteAccountModal({ onConfirm, onClose, deleting }) {
           </button>
           <button
             type="button"
-            onClick={onConfirm}
-            disabled={typed !== 'DELETE' || deleting}
+            onClick={() => onConfirm(hasPassword
+              ? { currentPassword }
+              : { confirmText: 'DELETE' })}
+            disabled={!reauthReady || deleting}
             className={`flex-1 min-h-[44px] py-2.5 rounded-xl text-sm font-medium transition-colors ${
-              typed === 'DELETE' && !deleting
+              reauthReady && !deleting
                 ? 'bg-[#EF4444] text-white hover:bg-[#DC2626]'
                 : `${innerWell} ${textMuted} cursor-not-allowed`
             }`}
@@ -911,15 +934,19 @@ export function SettingsScreen() {
     navigate('/login');
   };
 
-  const handleDeleteAccount = async () => {
+  const handleDeleteAccount = async (payload = {}) => {
     setDeleting(true);
     try {
-      await deleteMyAccount();
+      await deleteMyAccount(payload);
+      showToast('Account deleted');
       logout();
       navigate('/login');
-    } catch (err) {
-      showToast(err?.response?.data?.message || 'Unable to delete account');
+    } catch (e) {
+      const msg = e?.response?.data?.message || e?.message || 'Unable to delete account';
+      showToast(typeof msg === 'string' ? msg : 'Unable to delete account');
       setDeleting(false);
+    } finally {
+      setModal(null);
     }
   };
 
@@ -1969,6 +1996,7 @@ export function SettingsScreen() {
             onConfirm={handleDeleteAccount}
             onClose={() => setModal(null)}
             deleting={deleting}
+            hasPassword={Boolean(user?.hasPassword)}
           />
         )}
         {modal === 'editProfile' && (

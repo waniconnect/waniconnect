@@ -79,6 +79,11 @@ export async function deleteMyAccount(payload = {}) {
   return res.data;
 }
 
+export async function exportMyData() {
+  const res = await api.get('/settings/export');
+  return res.data;
+}
+
 export async function getPushPublicKey() {
   const res = await api.get('/notifications/push/public-key');
   return res.data;

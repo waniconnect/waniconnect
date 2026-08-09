@@ -5,9 +5,16 @@ import { ProfileController } from './profile.controller';
 import { ProfileService } from './profile.service';
 import { VerificationModule } from '../verification/verification.module';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { UploadModule } from '../upload/upload.module';
 
 @Module({
-	imports: [PrismaModule, forwardRef(() => VerificationModule), CompaniesModule, NotificationsModule],
+	imports: [
+		PrismaModule,
+		forwardRef(() => VerificationModule),
+		CompaniesModule,
+		NotificationsModule,
+		UploadModule,
+	],
 	controllers: [ProfileController],
 	providers: [ProfileService],
 	exports: [ProfileService],

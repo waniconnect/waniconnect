@@ -3,6 +3,8 @@ import { PhotoVisibility, Role } from '../prisma/client';
 export type PhotoRow = {
   id?: string;
   url?: string | null;
+  cardUrl?: string | null;
+  thumbUrl?: string | null;
   isPrimary?: boolean | null;
   sortOrder?: number | null;
   [key: string]: unknown;
@@ -50,7 +52,7 @@ export function filterPhotosForViewer<T extends PhotoRow>(
   return [list[primaryIdx]];
 }
 
-/** Card / list thumbnail: always prefer primary when any photo is allowed. */
+/** Card / list thumbnail: prefer stored card/thumb, else same-origin resize proxy. */
 export function resolveCardPhotoUrl(
   photos: PhotoRow[] | null | undefined,
   visibility: string | PhotoVisibility | null | undefined,
@@ -58,5 +60,28 @@ export function resolveCardPhotoUrl(
   isOwnProfile = false,
 ): string {
   const filtered = filterPhotosForViewer(photos, visibility, viewerRole, isOwnProfile);
-  return filtered[0]?.url?.trim() || '';
+  const photo = filtered[0];
+  if (!photo) return '';
+  const card = String(photo.cardUrl || '').trim();
+  if (card) return card;
+  const id = String(photo.id || '').trim();
+  if (id) return `/api/upload/photo/${encodeURIComponent(id)}?s=card`;
+  return String(photo.url || '').trim();
+}
+
+/** Dense-list / avatar size. */
+export function resolveThumbPhotoUrl(
+  photos: PhotoRow[] | null | undefined,
+  visibility: string | PhotoVisibility | null | undefined,
+  viewerRole: string | null | undefined,
+  isOwnProfile = false,
+): string {
+  const filtered = filterPhotosForViewer(photos, visibility, viewerRole, isOwnProfile);
+  const photo = filtered[0];
+  if (!photo) return '';
+  const thumb = String(photo.thumbUrl || '').trim();
+  if (thumb) return thumb;
+  const id = String(photo.id || '').trim();
+  if (id) return `/api/upload/photo/${encodeURIComponent(id)}?s=thumb`;
+  return String(photo.url || '').trim();
 }

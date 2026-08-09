@@ -504,7 +504,11 @@ export class ChatService {
     });
   }
 
-  async listMessages(userId: string, conversationId: string) {
+  async listMessages(
+    userId: string,
+    conversationId: string,
+    opts?: { before?: string; limit?: number },
+  ) {
     const conversation = await this.assertConversationMember(userId, conversationId);
     await this.touchUserLastSeen(userId);
 
@@ -521,12 +525,17 @@ export class ChatService {
       this.userAllowsReadReceipts(otherUserId),
     ]);
     const myReadReceiptsEnabled = mySettings?.readReceipts !== false;
-    // WhatsApp-style reciprocity: blue ticks only when BOTH sides have receipts on.
     const canSeeOwnMessageReadAt = myReadReceiptsEnabled && peerAllowsReadReceipts;
 
-    const messages = await this.prisma.chatMessage.findMany({
+    const limit = Math.min(Math.max(Number(opts?.limit) || 40, 1), 100);
+    const beforeRaw = String(opts?.before || '').trim();
+    const beforeDate = beforeRaw ? new Date(beforeRaw) : null;
+    const beforeOk = beforeDate && !Number.isNaN(beforeDate.getTime());
+
+    const messagesDesc = await this.prisma.chatMessage.findMany({
       where: {
         conversationId,
+        ...(beforeOk ? { sentAt: { lt: beforeDate } } : {}),
         userStates: {
           none: {
             userId,
@@ -534,7 +543,8 @@ export class ChatService {
           },
         },
       },
-      orderBy: { sentAt: 'asc' },
+      orderBy: { sentAt: 'desc' },
+      take: limit + 1,
       include: {
         attachments: true,
         replyToMessage: {
@@ -546,12 +556,21 @@ export class ChatService {
       },
     });
 
+    const hasMore = messagesDesc.length > limit;
+    const pageDesc = hasMore ? messagesDesc.slice(0, limit) : messagesDesc;
+    const messages = pageDesc.slice().reverse();
+    const nextCursor = hasMore && messages[0]?.sentAt
+      ? new Date(messages[0].sentAt).toISOString()
+      : null;
+
     return {
       items: messages.map((message) =>
         this.toPublicMessagePayload(message, userId, {
           includeReadAt: message.senderUserId !== userId || canSeeOwnMessageReadAt,
         }),
       ),
+      hasMore,
+      nextCursor,
       myReadReceiptsEnabled,
       peerReadReceiptsEnabled: peerAllowsReadReceipts,
     };

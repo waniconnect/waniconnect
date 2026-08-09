@@ -758,6 +758,12 @@ model ProfilePhoto {
 
   storageKey String?
   url        String?
+  /// Resized ~640w WebP/JPEG for Discover/Home cards (optional; filled async).
+  cardUrl    String?
+  cardStorageKey String?
+  /// Resized ~240w for avatars / dense lists.
+  thumbUrl   String?
+  thumbStorageKey String?
   caption    String?
   sortOrder  Int      @default(0)
   isPrimary  Boolean  @default(false)
