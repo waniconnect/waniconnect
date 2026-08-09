@@ -78,6 +78,9 @@ import { useMobileChatViewport } from './useKeyboardOpen';
 import { readMessageCache, persistMessageCache, readConversationCache, persistConversationCache } from './chatMessageCache';
 import { getApiErrorMessage, handleMatchingFieldsRequiredError } from '../utils/matchingAccess';
 import { getMySettings } from '../../services/settingsService';
+import { generateIcebreakers } from '../../services/profileService';
+import { AiSuggestionChips } from '../components/AiSuggestionChips';
+import { useTranslation } from 'react-i18next';
 
 const SOCKET_HOLDER_ID = 'chat-screen';
 const CHAT_NUDGE_DISMISS_KEY = 'wani.chatTrustNudgeDismissed';
@@ -243,6 +246,7 @@ function formatConversationListPreview(conversation, userId, cachedMessages) {
 }
 
 export function ChatScreen() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { id } = useParams();
@@ -252,6 +256,8 @@ export function ChatScreen() {
   const [activeConversationId, setActiveConversationId] = useState(() => id || '');
   const [messagesByConversation, setMessagesByConversation] = useState(() => readMessageCache());
   const [messageText, setMessageText] = useState('');
+  const [icebreakerSuggestions, setIcebreakerSuggestions] = useState([]);
+  const [icebreakersLoading, setIcebreakersLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const [listLoading, setListLoading] = useState(() => readConversationCache().length === 0);
   const [loadedConversationIds, setLoadedConversationIds] = useState(
@@ -1948,6 +1954,40 @@ export function ChatScreen() {
   const chatUnavailable = chatRestricted || chatBlocked || identitySendBlocked || !chatUnlocked;
   const chatThreadRoute = Boolean(id) || isChatThreadRoute(location.pathname);
   const threadOpen = Boolean(showChat || chatThreadRoute);
+
+  useEffect(() => {
+    const profileId = activeConversation?.otherUser?.profileId;
+    if (!profileId || hasMessages || !threadFetched || !chatUnlocked || chatUnavailable) {
+      setIcebreakerSuggestions([]);
+      setIcebreakersLoading(false);
+      return undefined;
+    }
+    let cancelled = false;
+    setIcebreakersLoading(true);
+    generateIcebreakers(profileId)
+      .then((data) => {
+        if (cancelled) return;
+        const list = Array.isArray(data?.suggestions)
+          ? data.suggestions.map((s) => String(s || '').trim()).filter(Boolean)
+          : [];
+        setIcebreakerSuggestions(list.slice(0, 3));
+      })
+      .catch(() => {
+        if (!cancelled) setIcebreakerSuggestions([]);
+      })
+      .finally(() => {
+        if (!cancelled) setIcebreakersLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    activeConversation?.otherUser?.profileId,
+    hasMessages,
+    threadFetched,
+    chatUnlocked,
+    chatUnavailable,
+  ]);
   const mobileChatShell = isMobileShell;
   // Keep the thread panel fixed on mobile even when closed (off-screen) so open/close is only transform.
   const { frame: mobileViewportFrame, keyboardOpen } = useMobileChatViewport(mobileChatShell);
@@ -2677,10 +2717,24 @@ export function ChatScreen() {
                       <div className="w-12 h-12 rounded-full mb-3 flex items-center justify-center bg-card border border-[#E8D5A340] shadow-sm">
                         <MessageCircle className={`w-5 h-5 ${textBrand}`} />
                       </div>
-                      <p className={`${textHeading} font-medium text-sm mb-1`}>Say hello</p>
+                      <p className={`${textHeading} font-medium text-sm mb-1`}>{t('chat.icebreakers.sayHello')}</p>
                       <p className={`text-xs sm:text-sm ${textBody} max-w-[240px] leading-relaxed`}>
-                        No messages yet. A friendly start goes a long way.
+                        {t('chat.icebreakers.emptyHint')}
                       </p>
+                      {chatUnlocked && !chatUnavailable ? (
+                        <div className="mt-5 w-full max-w-sm text-left">
+                          <AiSuggestionChips
+                            label={t('chat.icebreakers.suggestionsLabel')}
+                            suggestions={icebreakerSuggestions}
+                            loading={icebreakersLoading}
+                            disabled={sending}
+                            onSelect={(value) => {
+                              setMessageText(String(value || ''));
+                              requestAnimationFrame(() => composerInputRef.current?.focus?.());
+                            }}
+                          />
+                        </div>
+                      ) : null}
                     </div>
                   ) : threadMessagesLoading ? (
                     <ChatThreadMessagesSkeleton />

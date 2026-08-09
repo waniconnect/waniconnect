@@ -320,6 +320,13 @@
       "next": "नेक्स्ट"
     }
   },
+  "chat": {
+    "icebreakers": {
+      "sayHello": "नमस्कार करा",
+      "emptyHint": "अजून संदेश नाहीत. मैत्रीपूर्ण सुरुवात खूप मदत करते.",
+      "suggestionsLabel": "स्टार्टर वापरा"
+    }
+  },
   "lang": {
     "toggle": "EN"
   },
@@ -1338,7 +1345,19 @@
       "placeholder": "Message {{name}}",
       "sendMessage": "Send message",
       "emptyError": "Write a short message to continue.",
-      "tooLongError": "Keep it under {{max}} characters."
+      "tooLongError": "Keep it under {{max}} characters.",
+      "suggestionsLabel": "Try a starter"
+    },
+    "coach": {
+      "title": "Profile coach"
+    },
+    "photoTips": {
+      "title": "Photo tips",
+      "loading": "Loading photo tips…",
+      "fallbackHeadline": "Photo tips for a stronger first impression",
+      "fallback1": "Use a recent clear face photo in natural light — avoid heavy filters as the main photo.",
+      "fallback2": "Add one full-length photo in modest, everyday clothing.",
+      "fallback3": "Include a lifestyle shot to show personality beyond a studio pose."
     },
     "ownFillCue": {
       "edit": "Edit",

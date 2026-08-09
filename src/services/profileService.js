@@ -44,6 +44,24 @@ export async function generateAboutMe(profileId) {
   return res.data;
 }
 
+/** POST /profile/assist/icebreakers — first-message suggestions for a target profile. */
+export async function generateIcebreakers(targetProfileId) {
+  const res = await api.post('/profile/assist/icebreakers', { targetProfileId });
+  return res.data;
+}
+
+/** POST /profile/:id/coach — completeness coach tips. */
+export async function generateProfileCoach(profileId) {
+  const res = await api.post(`/profile/${profileId}/coach`);
+  return res.data;
+}
+
+/** POST /profile/:id/photo-tips — photo guidance for the photos step. */
+export async function generatePhotoTips(profileId) {
+  const res = await api.post(`/profile/${profileId}/photo-tips`);
+  return res.data;
+}
+
 /**
  * PATCH /profile/step3/:id
  * Save "Personal Details" — physical attributes, lifestyle, interests.

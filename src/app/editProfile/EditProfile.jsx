@@ -17,6 +17,7 @@ import {
   getMyProfile, updateStep2, updateStep3, updateStep4, updateStep5,
   presignProfilePhoto, confirmProfilePhoto, deleteProfilePhoto,
 } from '../../services/profileService';
+import { PhotoTipsPanel } from './PhotoTipsPanel';
 import {
   HEIGHTS,
   KuldeviOptions,
@@ -612,7 +613,7 @@ function Step1Form({ f, set, pendingTab, onConsumePendingTab, lockTab = false, o
 /* ─────────────────────────────────────────────────────────────────────────────
    Step 2 — Personal Details
 ───────────────────────────────────────────────────────────────────────────── */
-function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain }) {
+function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain, profileId = null }) {
   const mainPhoto = photos[0] || null;
   const extraPhotos = photos.slice(1);
   const remainingSlots = PHOTO_MAX - photos.length;
@@ -633,6 +634,12 @@ function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain })
           {photos.length} / {PHOTO_MAX}
         </span>
       </div>
+
+      {profileId ? (
+        <div className="mb-4">
+          <PhotoTipsPanel profileId={profileId} photoCount={photos.length} />
+        </div>
+      ) : null}
 
       {photos.length === 0 ? (
         /* ── Empty state: big prominent CTA ── */
@@ -744,7 +751,7 @@ function PhotoGrid({ photos, photoError, onPhotoAdd, onPhotoRemove, onSetMain })
   );
 }
 
-function Step2Form({ f, set, photos, setPhotos, photoError, onPhotoAdd, onPhotoRemove, pendingTab, onConsumePendingTab, lockTab = false }) {
+function Step2Form({ f, set, photos, setPhotos, photoError, onPhotoAdd, onPhotoRemove, pendingTab, onConsumePendingTab, lockTab = false, profileId = null }) {
   const [activeTab, setActiveTab] = usePersistedTab('wc-edit-step2-tab', 'photos');
   useEffect(() => {
     if (activeTab === 'physical') setActiveTab('photos');
@@ -771,6 +778,7 @@ function Step2Form({ f, set, photos, setPhotos, photoError, onPhotoAdd, onPhotoR
         onPhotoAdd={onPhotoAdd}
         onPhotoRemove={onPhotoRemove}
         onSetMain={handleSetMain}
+        profileId={profileId}
       />
     </div>
   );
@@ -2634,7 +2642,7 @@ export function EditProfileScreen() {
                     />
                     <div className="flex-1 overflow-y-auto px-5 pt-3 pb-8">
                       {step === 1 && <Step1Form f={f} set={set} pendingTab={pendingTab} onConsumePendingTab={consumePendingTab} lockTab onActiveTabChange={setSheetFocus} />}
-                      {step === 2 && <Step2Form f={f} set={set} photos={photos} setPhotos={setPhotos} photoError={photoError} onPhotoAdd={handlePhotoAdd} onPhotoRemove={handlePhotoRemove} pendingTab={pendingTab} onConsumePendingTab={consumePendingTab} lockTab />}
+                      {step === 2 && <Step2Form f={f} set={set} photos={photos} setPhotos={setPhotos} photoError={photoError} onPhotoAdd={handlePhotoAdd} onPhotoRemove={handlePhotoRemove} pendingTab={pendingTab} onConsumePendingTab={consumePendingTab} lockTab profileId={profileId} />}
                       {step === 3 && <Step3Form f={f} set={set} educations={educations} setEducations={setEducations} employments={employments} setEmployments={setEmployments} businesses={businesses} setBusinesses={setBusinesses} incomeSources={incomeSources} setIncomeSources={setIncomeSources} pendingTab={pendingTab} onConsumePendingTab={consumePendingTab} lockTab onActiveTabChange={setSheetFocus} />}
                       {step === 4 && <Step4Form f={f} set={set} siblings={siblings} setSiblings={setSiblings} kakas={kakas} setKakas={setKakas} mamas={mamas} setMamas={setMamas} fuvas={fuvas} setFuvas={setFuvas} mavsas={mavsas} setMavsas={setMavsas} customRelatives={customRelatives} setCustomRelatives={setCustomRelatives} addresses={addresses} setAddresses={setAddresses} noSiblings={noSiblings} setNoSiblings={setNoSiblings} pendingTab={pendingTab} pendingSubTab={pendingSubTab} onConsumePendingTab={consumePendingTab} />}
                     </div>
@@ -2657,7 +2665,7 @@ export function EditProfileScreen() {
                 </div>
                 <div className="px-5 sm:px-6 py-5 sm:py-6">
                   {step === 1 && <Step1Form f={f} set={set} />}
-                  {step === 2 && <Step2Form f={f} set={set} photos={photos} setPhotos={setPhotos} photoError={photoError} onPhotoAdd={handlePhotoAdd} onPhotoRemove={handlePhotoRemove} />}
+                  {step === 2 && <Step2Form f={f} set={set} photos={photos} setPhotos={setPhotos} photoError={photoError} onPhotoAdd={handlePhotoAdd} onPhotoRemove={handlePhotoRemove} profileId={profileId} />}
                   {step === 3 && <Step3Form f={f} set={set} educations={educations} setEducations={setEducations} employments={employments} setEmployments={setEmployments} businesses={businesses} setBusinesses={setBusinesses} incomeSources={incomeSources} setIncomeSources={setIncomeSources} />}
                   {step === 4 && <Step4Form f={f} set={set} siblings={siblings} setSiblings={setSiblings} kakas={kakas} setKakas={setKakas} mamas={mamas} setMamas={setMamas} fuvas={fuvas} setFuvas={setFuvas} mavsas={mavsas} setMavsas={setMavsas} customRelatives={customRelatives} setCustomRelatives={setCustomRelatives} addresses={addresses} setAddresses={setAddresses} />}
                 </div>

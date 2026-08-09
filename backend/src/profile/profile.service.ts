@@ -22,6 +22,10 @@ import {
 import { filterPhotosForViewer } from '../common/photo-visibility.util';
 import { UploadService } from '../upload/upload.service';
 import { AboutMeAiService } from './about-me-ai.service';
+import {
+	AssistProfileFacts,
+	ProfileAssistAiService,
+} from './profile-assist-ai.service';
 
 const PROFILE_FOR_MAP: Record<string, ProfileFor> = {
 	Self: ProfileFor.SELF,
@@ -41,6 +45,7 @@ export class ProfileService {
 		private readonly notificationsService: NotificationsService,
 		private readonly uploadService: UploadService,
 		private readonly aboutMeAiService: AboutMeAiService,
+		private readonly profileAssistAiService: ProfileAssistAiService,
 	) {}
 
 	/** Full include used by every GET-profile query */
@@ -642,6 +647,170 @@ export class ProfileService {
 		});
 
 		return { ...updated, source };
+	}
+
+	/** First-message icebreakers from actor + target profile facts. */
+	async generateIcebreakers(actor: AuthenticatedUser, targetProfileId: string) {
+		const targetId = String(targetProfileId || '').trim();
+		if (!targetId) throw new BadRequestException('targetProfileId is required');
+
+		const [actorProfile, targetProfile] = await Promise.all([
+			this.prisma.profile.findFirst({
+				where:
+					actor.role === Role.CREATOR
+						? { createdByUserId: actor.userId }
+						: { candidateUserId: actor.userId },
+				include: {
+					educations: { orderBy: { sortOrder: 'asc' }, take: 1 },
+					employments: { orderBy: { sortOrder: 'asc' }, take: 1 },
+					businesses: { orderBy: { sortOrder: 'asc' }, take: 1 },
+					_count: { select: { photos: true } },
+				},
+				orderBy: { updatedAt: 'desc' },
+			}),
+			this.prisma.profile.findUnique({
+				where: { id: targetId },
+				include: {
+					educations: { orderBy: { sortOrder: 'asc' }, take: 1 },
+					employments: { orderBy: { sortOrder: 'asc' }, take: 1 },
+					businesses: { orderBy: { sortOrder: 'asc' }, take: 1 },
+					_count: { select: { photos: true } },
+				},
+			}),
+		]);
+
+		if (!targetProfile) throw new NotFoundException('Profile not found');
+		if (!actorProfile) {
+			throw new BadRequestException('Your profile is required to suggest messages');
+		}
+		if (actorProfile.id === targetProfile.id) {
+			throw new BadRequestException('Cannot generate icebreakers for your own profile');
+		}
+
+		return this.profileAssistAiService.generateIcebreakers(
+			this.toAssistFacts(actorProfile),
+			this.toAssistFacts(targetProfile),
+		);
+	}
+
+	/** Completeness coach tips for own / editable profile. */
+	async generateProfileCoach(id: string, actor: AuthenticatedUser) {
+		const profile = await this.prisma.profile.findUnique({
+			where: { id },
+			include: {
+				educations: { orderBy: { sortOrder: 'asc' }, take: 1 },
+				employments: { orderBy: { sortOrder: 'asc' }, take: 1 },
+				businesses: { orderBy: { sortOrder: 'asc' }, take: 1 },
+				_count: { select: { photos: true, siblings: true } },
+			},
+		});
+		if (!profile) throw new NotFoundException('Profile not found');
+		this.assertCanEdit(profile, actor);
+		return this.profileAssistAiService.generateProfileCoach(this.toAssistFacts(profile));
+	}
+
+	/** Photo tips for the photos step. */
+	async generatePhotoTips(id: string, actor: AuthenticatedUser) {
+		const profile = await this.prisma.profile.findUnique({
+			where: { id },
+			include: {
+				educations: { orderBy: { sortOrder: 'asc' }, take: 1 },
+				employments: { orderBy: { sortOrder: 'asc' }, take: 1 },
+				businesses: { orderBy: { sortOrder: 'asc' }, take: 1 },
+				_count: { select: { photos: true } },
+			},
+		});
+		if (!profile) throw new NotFoundException('Profile not found');
+		this.assertCanEdit(profile, actor);
+		return this.profileAssistAiService.generatePhotoTips(this.toAssistFacts(profile));
+	}
+
+	private toAssistFacts(profile: {
+		candidateFirstName?: string | null;
+		candidateFullName?: string | null;
+		candidateGender?: string | null;
+		candidateDateOfBirth?: Date | null;
+		currentCity?: string | null;
+		currentCityOther?: string | null;
+		currentState?: string | null;
+		currentStateOther?: string | null;
+		occupation?: string | null;
+		employmentStatus?: string | null;
+		about?: string | null;
+		hobbies?: string[] | null;
+		motherTongue?: string | null;
+		motherTongueOther?: string | null;
+		community?: string | null;
+		maritalStatus?: string | null;
+		fatherName?: string | null;
+		motherName?: string | null;
+		birthPlace?: string | null;
+		birthTime?: string | null;
+		prefAgeMin?: number | null;
+		prefAgeMax?: number | null;
+		prefLocations?: string[] | null;
+		educations?: Array<{
+			level?: string | null;
+			degreeType?: string | null;
+			fieldOfStudy?: string | null;
+		}>;
+		employments?: Array<{ designation?: string | null; companyName?: string | null }>;
+		businesses?: Array<{ businessName?: string | null }>;
+		_count?: { photos?: number; siblings?: number };
+	}): AssistProfileFacts {
+		const education = profile.educations?.[0];
+		const employment = profile.employments?.[0];
+		const business = profile.businesses?.[0];
+		const city =
+			profile.currentCity === 'Other' ? profile.currentCityOther : profile.currentCity;
+		const state =
+			profile.currentState === 'Other' ? profile.currentStateOther : profile.currentState;
+		const age = profile.candidateDateOfBirth
+			? Math.floor(
+					(Date.now() - new Date(profile.candidateDateOfBirth).getTime()) /
+						(1000 * 60 * 60 * 24 * 365.25),
+				)
+			: null;
+		const photoCount = profile._count?.photos ?? 0;
+		return {
+			firstName: profile.candidateFirstName,
+			fullName: profile.candidateFullName,
+			gender: profile.candidateGender,
+			age,
+			currentCity: city,
+			currentState: state,
+			occupation:
+				profile.occupation ||
+				employment?.designation ||
+				business?.businessName ||
+				null,
+			companyName: employment?.companyName || business?.businessName || null,
+			educationLevel: education?.level || null,
+			degreeType: education?.degreeType || null,
+			fieldOfStudy: education?.fieldOfStudy || null,
+			hobbies: profile.hobbies || [],
+			motherTongue: profile.motherTongueOther || profile.motherTongue,
+			community: profile.community,
+			maritalStatus: profile.maritalStatus,
+			about: profile.about,
+			photoCount,
+			hasAbout: Boolean(String(profile.about || '').trim()),
+			hasEducation: Boolean(education?.level || education?.degreeType),
+			hasEmployment: Boolean(
+				profile.occupation ||
+					employment?.designation ||
+					business?.businessName ||
+					profile.employmentStatus,
+			),
+			hasFamily: Boolean(profile.fatherName || profile.motherName || (profile._count?.siblings ?? 0) > 0),
+			hasHobbies: (profile.hobbies || []).filter(Boolean).length > 0,
+			hasKundali: Boolean(profile.birthPlace || profile.birthTime),
+			hasPartnerPrefs: Boolean(
+				profile.prefAgeMin ||
+					profile.prefAgeMax ||
+					(profile.prefLocations || []).length,
+			),
+		};
 	}
 
 	async updateStep2(id: string, actor: AuthenticatedUser, dto: Step2Dto) {

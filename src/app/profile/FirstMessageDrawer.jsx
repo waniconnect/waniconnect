@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MessageCircle } from 'lucide-react';
 import { ProfileBottomSheet } from './ProfileBottomSheet';
+import { AiSuggestionChips } from '../components/AiSuggestionChips';
+import { generateIcebreakers } from '../../services/profileService';
 
 export const FIRST_MESSAGE_MAX_CHARS = 300;
 
@@ -17,12 +19,15 @@ export function FirstMessageDrawer({
   onClose,
   recipientFirstName,
   recipientPhotoUrl,
+  recipientProfileId = null,
   onSend,
   sending = false,
 }) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
   const [localError, setLocalError] = useState('');
+  const [suggestions, setSuggestions] = useState([]);
+  const [suggestionsLoading, setSuggestionsLoading] = useState(false);
   const textareaRef = useRef(null);
   const onCloseRef = useRef(onClose);
   const onSendRef = useRef(onSend);
@@ -39,8 +44,33 @@ export function FirstMessageDrawer({
     if (!open) {
       setText('');
       setLocalError('');
+      setSuggestions([]);
+      setSuggestionsLoading(false);
     }
   }, [open]);
+
+  useEffect(() => {
+    if (!open || !recipientProfileId) return undefined;
+    let cancelled = false;
+    setSuggestionsLoading(true);
+    generateIcebreakers(recipientProfileId)
+      .then((data) => {
+        if (cancelled) return;
+        const list = Array.isArray(data?.suggestions)
+          ? data.suggestions.map((s) => String(s || '').trim()).filter(Boolean)
+          : [];
+        setSuggestions(list.slice(0, 3));
+      })
+      .catch(() => {
+        if (!cancelled) setSuggestions([]);
+      })
+      .finally(() => {
+        if (!cancelled) setSuggestionsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, recipientProfileId]);
 
   const displayName = String(recipientFirstName || '').trim() || t('profileView.firstMessage.themFallback');
   const remaining = FIRST_MESSAGE_MAX_CHARS - text.length;
@@ -68,6 +98,12 @@ export function FirstMessageDrawer({
     setLocalError('');
     await onSendRef.current?.(content);
   }, [text, t]);
+
+  const applySuggestion = useCallback((value) => {
+    setText(String(value || '').slice(0, FIRST_MESSAGE_MAX_CHARS));
+    setLocalError('');
+    requestAnimationFrame(() => textareaRef.current?.focus?.());
+  }, []);
 
   return (
     <ProfileBottomSheet
@@ -97,6 +133,16 @@ export function FirstMessageDrawer({
             {t('profileView.firstMessage.interestNote', { name: displayName })}
           </p>
         </div>
+
+        {(suggestionsLoading || suggestions.length > 0) ? (
+          <AiSuggestionChips
+            label={t('profileView.firstMessage.suggestionsLabel')}
+            suggestions={suggestions}
+            loading={suggestionsLoading}
+            disabled={sending}
+            onSelect={applySuggestion}
+          />
+        ) : null}
 
         <div>
           <div className="mb-1.5 flex items-baseline justify-between gap-2">

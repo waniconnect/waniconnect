@@ -9,6 +9,7 @@ import { Step2Dto } from './dto/step2.dto';
 import { Step3Dto } from './dto/step3.dto';
 import { Step4Dto } from './dto/step4.dto';
 import { Step5Dto } from './dto/step5.dto';
+import { IcebreakersDto } from './dto/icebreakers.dto';
 import { AuthenticatedUser } from '../auth/jwt.strategy';
 import { VerificationAccessGuard } from '../verification/verification-access.guard';
 import { Throttle } from '@nestjs/throttler';
@@ -25,6 +26,17 @@ export class ProfileController {
   @Roles(Role.CREATOR, Role.CANDIDATE)
   getMyProfile(@Request() req: { user: AuthenticatedUser }) {
     return this.profileService.findMyProfile(req.user.userId, req.user.role);
+  }
+
+  /** First-message icebreaker suggestions (must be before :id routes). */
+  @Post('assist/icebreakers')
+  @Throttle({ default: { limit: 20, ttl: 60 * 60 * 1000 } })
+  @Roles(Role.CANDIDATE)
+  generateIcebreakers(
+    @Request() req: { user: AuthenticatedUser },
+    @Body() dto: IcebreakersDto,
+  ) {
+    return this.profileService.generateIcebreakers(req.user, dto.targetProfileId);
   }
 
   // GET /profile/:id — any authenticated user
@@ -65,6 +77,28 @@ export class ProfileController {
     @Request() req: { user: AuthenticatedUser },
   ) {
     return this.profileService.generateAboutMe(id, req.user);
+  }
+
+  /** Profile completeness coach tips. */
+  @Post(':id/coach')
+  @Throttle({ default: { limit: 20, ttl: 60 * 60 * 1000 } })
+  @Roles(Role.ADMIN, Role.STAFF, Role.CREATOR, Role.CANDIDATE)
+  generateCoach(
+    @Param('id') id: string,
+    @Request() req: { user: AuthenticatedUser },
+  ) {
+    return this.profileService.generateProfileCoach(id, req.user);
+  }
+
+  /** Photo tips for the photos step. */
+  @Post(':id/photo-tips')
+  @Throttle({ default: { limit: 20, ttl: 60 * 60 * 1000 } })
+  @Roles(Role.ADMIN, Role.STAFF, Role.CREATOR, Role.CANDIDATE)
+  generatePhotoTips(
+    @Param('id') id: string,
+    @Request() req: { user: AuthenticatedUser },
+  ) {
+    return this.profileService.generatePhotoTips(id, req.user);
   }
 
   // PATCH /profile/step3/:id
