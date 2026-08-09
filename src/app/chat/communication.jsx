@@ -961,9 +961,8 @@ export function ChatScreen() {
 
     const onVisible = () => {
       if (document.visibilityState === 'visible') {
-          void refreshChatStatuses();
-          // Do not reload the full thread on every tab focus — sockets keep it fresh.
-        }
+        void refreshChatStatuses();
+        // Do not reload the full thread on every tab focus — sockets keep it fresh.
       }
     };
     document.addEventListener('visibilitychange', onVisible);
