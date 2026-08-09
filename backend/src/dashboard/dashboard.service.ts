@@ -951,13 +951,10 @@ export class DashboardService {
       return this.prisma.profile.count();
     }
 
-    const matches = await this.searchService.search(actor, { limit: 1, page: 1 });
-    if (matches.total > 0) {
-      return matches.total;
-    }
-
-    return this.prisma.profile.count({
-      where: viewerProfileId ? { id: { not: viewerProfileId } } : undefined,
+    // Real visit count — never run the full Discover/search pipeline just for a stat.
+    if (!viewerProfileId) return 0;
+    return this.prisma.profileVisit.count({
+      where: { targetProfileId: viewerProfileId },
     });
   }
 

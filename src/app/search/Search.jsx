@@ -391,7 +391,7 @@ export function SearchScreen() {
               mode: 'forYou',
               sort: 'age_asc',
               page: 1,
-              limit: 100,
+              limit: 24,
             }
           : {
               mode: 'discover',
@@ -410,7 +410,7 @@ export function SearchScreen() {
               empStatus: appliedFilters.empStatus,
               income: appliedFilters.income || undefined,
               page: 1,
-              limit: 100,
+              limit: 24,
             };
 
         const res = await searchProfiles(params);

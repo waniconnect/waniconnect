@@ -318,6 +318,7 @@ model User {
   otpCodes         OtpCode[]
   settings         UserSettings?
   accountClosureEvents AccountClosureEvent[]
+  consentRecords   ConsentRecord[]
   profileInteractions ProfileInteraction[]
   notifications    Notification[]  @relation("UserNotifications")
   profileReports   ProfileReport[] @relation("ProfileReports")
@@ -426,6 +427,22 @@ model AccountClosureEvent {
 
   @@index([userId, createdAt])
   @@map("account_closure_events")
+}
+
+/// Versioned purpose consents for DPDP accountability (signup + later withdrawals).
+model ConsentRecord {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose       String
+  policyVersion String
+  source        String?
+  acceptedAt    DateTime  @default(now())
+  withdrawnAt   DateTime?
+
+  @@index([userId, purpose])
+  @@index([userId, acceptedAt])
+  @@map("consent_records")
 }
 
 model Profile {

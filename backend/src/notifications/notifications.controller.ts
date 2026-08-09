@@ -26,6 +26,12 @@ export class NotificationsController {
   constructor(private readonly notificationsService: NotificationsService) {}
 
   @UseGuards(JwtAuthGuard)
+  @Get('unread-count')
+  getUnreadCount(@Request() req: { user: AuthenticatedUser }) {
+    return this.notificationsService.getUnreadCount(req.user);
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Get()
   getMyNotifications(
     @Request() req: { user: AuthenticatedUser },

@@ -112,7 +112,7 @@ export class WhatsAppService {
 			}
 
 			this.logger.warn(
-				`[DEV] WhatsApp OTP unavailable — code for +${toE164}: ${code}`,
+				`[DEV] WhatsApp OTP unavailable for +${toE164} — using local bypass (code not logged).`,
 			);
 			return { usedDevBypass: true };
 		}

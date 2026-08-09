@@ -14,7 +14,7 @@ const isLocalDevHost =
   /^\d{1,3}(\.\d{1,3}){3}$/.test(self.location.hostname);
 
 /** Keep in sync with src/config/swUrl.js (SW_CACHE_VERSION). */
-const CACHE_VERSION = '2026-08-08-v7';
+const CACHE_VERSION = '2026-08-09-v8';
 
 /** Full-color brand mark (left/site identity + large-icon fallback). */
 const BRAND_ICON_PATH = '/app_logo.png';
@@ -426,19 +426,20 @@ cleanupOutdatedCaches();
 
 // Only offline page — NEVER pin index.html (that caused TWA "refresh to update").
 precacheAndRoute([
-  { url: '/offline.html', revision: '2026-08-08-v7' },
+  { url: '/offline.html', revision: '2026-08-09-v8' },
 ]);
 
-// Hashed CRA bundles: network-first so deploys win quickly; short timeout keeps UX snappy.
+// Hashed CRA bundles are immutable — CacheFirst for Instagram-class repeat opens.
+// HTML stays NetworkOnly so new deploys still flip the shell quickly.
 registerRoute(
-  ({ request }) =>
-    request.destination === 'script' || request.destination === 'style',
-  new NetworkFirst({
+  ({ request, url }) =>
+    (request.destination === 'script' || request.destination === 'style') &&
+    url.pathname.startsWith('/static/'),
+  new CacheFirst({
     cacheName: `static-resources-${CACHE_VERSION}`,
-    networkTimeoutSeconds: 3,
     plugins: [
       new CacheableResponsePlugin({ statuses: [0, 200] }),
-      new ExpirationPlugin({ maxEntries: 80, maxAgeSeconds: 7 * 24 * 60 * 60 }),
+      new ExpirationPlugin({ maxEntries: 80, maxAgeSeconds: 365 * 24 * 60 * 60 }),
     ],
   })
 );

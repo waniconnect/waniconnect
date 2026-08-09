@@ -6,6 +6,11 @@ export async function getMyNotifications(limit) {
   return res.data;
 }
 
+export async function getUnreadNotificationCount() {
+  const res = await api.get('/notifications/unread-count');
+  return res.data;
+}
+
 export async function markNotificationRead(notificationId) {
   const res = await api.patch(`/notifications/${notificationId}/read`);
   return res.data;

@@ -21,7 +21,14 @@ export default function App() {
     <AuthProvider>
       <PresenceProvider>
         <ThemeProvider>
-          <RouterProvider router={router} />
+          <RouterProvider
+            router={router}
+            fallbackElement={(
+              <div className="min-h-[100dvh] flex items-center justify-center bg-[#FBF7F2] dark:bg-background text-muted-foreground text-sm">
+                Loading…
+              </div>
+            )}
+          />
           <Toaster
             position="bottom-center"
             toastOptions={{ duration: 2500 }}

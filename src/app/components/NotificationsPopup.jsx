@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { Bell } from 'lucide-react';
 import { useAuthContext } from '../../context/AuthContext';
 import { navigateDrillIn } from '../common/navigateAppTab';
-import { getMyNotifications } from '../../services/notificationsService';
+import { getUnreadNotificationCount } from '../../services/notificationsService';
 import { useRealtimeNotifications } from '../../hooks/useRealtimeNotifications';
 
 /** Bell control: opens the full Notifications page (no intermediate overlay). */
@@ -16,17 +16,8 @@ export function NotificationsPopup() {
 
   const loadUnreadCount = useCallback(async () => {
     try {
-      const data = await getMyNotifications(100);
-      const nextItems = Array.isArray(data)
-        ? data
-        : Array.isArray(data?.items)
-          ? data.items
-          : [];
-      setUnreadCount(
-        Number.isFinite(data?.unreadCount)
-          ? data.unreadCount
-          : nextItems.filter((notification) => notification.unread).length,
-      );
+      const data = await getUnreadNotificationCount();
+      setUnreadCount(Number.isFinite(data?.unreadCount) ? data.unreadCount : 0);
     } catch {
       // Keep last known count on transient failures.
     }

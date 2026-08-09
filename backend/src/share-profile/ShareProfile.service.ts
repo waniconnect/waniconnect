@@ -361,7 +361,8 @@ export class ShareProfileService {
 			name: s.name,
 			occupation: s.occupation,
 			city: s.city,
-			mobile: s.mobile,
+			// Public share cards must not expose family mobiles (DPDP minimization).
+			mobile: null,
 			isMarried: s.isMarried,
 			spouseName: s.spouseName,
 			isDeceased: s.isDeceased,
@@ -374,7 +375,7 @@ export class ShareProfileService {
 			customRelation: r.customRelation,
 			name: r.name,
 			city: r.city,
-			mobile: r.mobile,
+			mobile: null,
 			isDeceased: r.isDeceased,
 			sortOrder: r.sortOrder,
 		});
@@ -382,9 +383,10 @@ export class ShareProfileService {
 		const pickAddress = (a: Record<string, any>) => ({
 			id: a.id,
 			label: a.label,
-			line1: a.line1,
+			// City/area only on public shares — omit street line & pincode.
+			line1: null,
 			city: a.city,
-			pincode: a.pincode,
+			pincode: null,
 			sortOrder: a.sortOrder,
 		});
 

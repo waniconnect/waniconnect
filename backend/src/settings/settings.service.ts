@@ -24,6 +24,7 @@ import {
 import { UpdateSettingsAccountDto } from './dto/update-settings-account.dto';
 import { UpdateSettingsPreferencesDto } from './dto/update-settings-preferences.dto';
 import { DeleteAccountDto } from './dto/delete-account.dto';
+import { UploadService } from '../upload/upload.service';
 
 @Injectable()
 export class SettingsService {
@@ -31,6 +32,7 @@ export class SettingsService {
     private readonly prisma: PrismaService,
     private readonly authService: AuthService,
     private readonly whatsAppService: WhatsAppService,
+    private readonly uploadService: UploadService,
   ) {}
 
   async getSettingsOverview(actor: AuthenticatedUser) {
@@ -749,8 +751,30 @@ export class SettingsService {
 
     const suffix = `${Date.now()}_${user.id.slice(0, 6)}`;
 
-    await this.prisma.$transaction([
-      this.prisma.accountClosureEvent.create({
+    const profiles = await this.prisma.profile.findMany({
+      where: {
+        OR: [{ createdByUserId: user.id }, { candidateUserId: user.id }],
+      },
+      include: {
+        photos: { select: { id: true, storageKey: true } },
+      },
+    });
+
+    // Best-effort S3 cleanup before DB scrub (failures must not block erasure).
+    for (const profile of profiles) {
+      for (const photo of profile.photos) {
+        if (photo.storageKey) {
+          try {
+            await this.uploadService.deleteObject(photo.storageKey);
+          } catch {
+            /* continue */
+          }
+        }
+      }
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.accountClosureEvent.create({
         data: {
           userId: user.id,
           action: 'DELETE',
@@ -762,8 +786,9 @@ export class SettingsService {
           botherReasons: Array.isArray(dto.botherReasons) ? dto.botherReasons : undefined,
           feedbackText: dto.feedbackText?.trim() || null,
         },
-      }),
-      this.prisma.userSettings.upsert({
+      });
+
+      await tx.userSettings.upsert({
         where: { userId: user.id },
         update: {
           accountPaused: true,
@@ -776,18 +801,71 @@ export class SettingsService {
           accountPausedUntil: null,
           profileVisible: false,
         },
-      }),
-      this.prisma.user.update({
+      });
+
+      await tx.pushSubscription.deleteMany({ where: { userId: user.id } });
+
+      for (const profile of profiles) {
+        await tx.profilePhoto.deleteMany({ where: { profileId: profile.id } });
+        await tx.profile.update({
+          where: { id: profile.id },
+          data: {
+            candidateEmail: null,
+            candidatePhone: null,
+            candidatePhoneCountryCode: null,
+            about: null,
+            fatherMobile: null,
+            motherMobile: null,
+            paternalGrandMobile: null,
+            paternalGrandmotherMobile: null,
+            maternalGrandMobile: null,
+            maternalGrandmotherMobile: null,
+            candidateFullName: 'Deleted user',
+            candidateFirstName: 'Deleted',
+            candidateLastName: 'user',
+            verificationStatus: 'REJECTED',
+          },
+        });
+        await tx.profileSibling.updateMany({
+          where: { profileId: profile.id },
+          data: { mobile: null, name: 'Removed' },
+        });
+        await tx.profileRelative.updateMany({
+          where: { profileId: profile.id },
+          data: { mobile: null, name: 'Removed' },
+        });
+        await tx.profileAddress.updateMany({
+          where: { profileId: profile.id },
+          data: { line1: null, pincode: null },
+        });
+      }
+
+      await tx.consentRecord.updateMany({
+        where: { userId: user.id, withdrawnAt: null },
+        data: { withdrawnAt: new Date() },
+      });
+
+      await tx.user.update({
         where: { id: user.id },
         data: {
           isActive: false,
           isBanned: true,
           tokenVersion: { increment: 1 },
+          firstName: 'Deleted',
+          lastName: 'User',
+          fullName: 'Deleted User',
+          dateOfBirth: null,
+          gender: null,
           email: user.email ? `deleted_${suffix}@waniconnect.local` : user.email,
           phone: user.phone ? `deleted_${suffix}` : user.phone,
+          passwordHash: null,
+          pendingEmail: null,
+          pendingPhone: null,
+          pendingPhoneCountryCode: null,
+          emailVerificationTokenHash: null,
         },
-      }),
-    ]);
+      });
+    });
 
     return { success: true, message: 'Account deleted successfully' };
   }

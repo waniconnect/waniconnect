@@ -6,7 +6,14 @@ export const LEGAL_SUPPORT_EMAIL = 'support@waniconnect.com';
 export const LEGAL_PRIVACY_EMAIL = 'privacy@waniconnect.in';
 export const LEGAL_LEGAL_EMAIL = 'legal@waniconnect.in';
 /** Shown on policy pages — keep in sync when legal text changes. */
-export const LEGAL_LAST_UPDATED = 'August 4, 2026';
+export const LEGAL_LAST_UPDATED = 'August 9, 2026';
+
+/** Data Fiduciary / Grievance Officer disclosures (DPDP Act, 2023). */
+export const LEGAL_DATA_FIDUCIARY = 'Wani Connect (operated via waniconnect.com)';
+export const LEGAL_GRIEVANCE_OFFICER_NAME = 'Grievance Officer — Wani Connect';
+export const LEGAL_GRIEVANCE_EMAIL = 'privacy@waniconnect.in';
+export const LEGAL_GRIEVANCE_SLA =
+  'We acknowledge privacy grievances within 48 hours and aim to resolve them within 30 days (sooner when feasible).';
 
 /** Canonical public website for store listings and in-app browser opens. */
 export const LEGAL_PUBLIC_ORIGIN = (

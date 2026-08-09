@@ -201,6 +201,7 @@ export function MatchesPage() {
   const pendingRefreshRef = useRef(false);
   const refreshInFlightRef = useRef(null);
   const refreshRef = useRef(null);
+  const lastMatchesFetchRef = useRef(0);
   const [interestOverrides, setInterestOverrides] = useState({});
   const [shortlistOverrides, setShortlistOverrides] = useState({});
   const [sectionSeenMap, setSectionSeenMap] = useState(() => readSectionSeenMap());
@@ -213,7 +214,7 @@ export function MatchesPage() {
     busyIdRef.current = busyId;
     if (!busyId && pendingRefreshRef.current) {
       pendingRefreshRef.current = false;
-      void refreshRef.current?.();
+      void refreshRef.current?.({ force: true });
     }
   }, [busyId]);
   const matchTabs = useMemo(
@@ -277,9 +278,12 @@ export function MatchesPage() {
     [getOnlineStatus],
   );
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async ({ force = false } = {}) => {
     // Coalesce overlapping refreshes; always schedule a trailing pass so chip
     // switches / tab opens during an in-flight fetch still get fresh data.
+    if (!force && lastMatchesFetchRef.current && Date.now() - lastMatchesFetchRef.current < 30_000) {
+      return;
+    }
     if (refreshInFlightRef.current) {
       pendingRefreshRef.current = true;
       return refreshInFlightRef.current;
@@ -295,6 +299,7 @@ export function MatchesPage() {
           getBlockedProfiles().catch(() => ({ items: [] })),
           getReportedUsers().catch(() => ({ items: [] })),
         ]);
+        lastMatchesFetchRef.current = Date.now();
         setDashboard(dash);
 
         const dashReceived = Array.isArray(dash?.interestRequests) ? dash.interestRequests : [];
@@ -333,7 +338,7 @@ export function MatchesPage() {
         refreshInFlightRef.current = null;
         if (pendingRefreshRef.current) {
           pendingRefreshRef.current = false;
-          void refreshRef.current?.();
+          void refreshRef.current?.({ force: true });
         }
       }
     })();
@@ -343,10 +348,10 @@ export function MatchesPage() {
 
   refreshRef.current = refresh;
 
-  // Discover-style: refetch on mount, every Matches tab open (location.key), and chip change.
+  // Refetch on mount / tab chip change; location.key alone should not stampede origin.
   useEffect(() => {
-    void refresh();
-  }, [refresh, location.key, tab]);
+    void refresh({ force: true });
+  }, [refresh, tab]);
 
   // Keep Sent / Shortlist / Pending in sync when interest/shortlist/hide happens elsewhere.
   useInteractionsChanged(() => {
@@ -354,7 +359,7 @@ export function MatchesPage() {
       pendingRefreshRef.current = true;
       return;
     }
-    void refresh();
+    void refresh({ force: true });
   }, { debounceMs: 80 });
 
   useEffect(() => {
@@ -363,7 +368,7 @@ export function MatchesPage() {
     };
     const onPageShow = (event) => {
       // bfcache restore (common on mobile) — treat like a fresh visit.
-      if (event?.persisted) void refresh();
+      if (event?.persisted) void refresh({ force: true });
     };
     const onTabRefocus = (event) => {
       if (event?.detail?.path === '/matches') void refresh();
@@ -448,9 +453,9 @@ export function MatchesPage() {
     setBusyId(id);
     try {
       await fn();
-      await refresh();
+      await refresh({ force: true });
     } catch (e) {
-      await refresh().catch(() => {});
+      await refresh({ force: true }).catch(() => {});
       if (handleMatchingFieldsRequiredError(e, navigate)) return;
       const msg = e?.response?.data?.message || e?.message || t('matches.errors.actionFailed');
       toast.error(typeof msg === 'string' ? msg : t('matches.errors.actionFailed'));

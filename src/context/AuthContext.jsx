@@ -100,21 +100,21 @@ export function AuthProvider({ children }) {
   }, [token, profileId]);
 
   useEffect(() => {
+    // Do NOT force-disconnect sockets on pagehide — mobile app-switch / bfcache
+    // would kill presence + notification sockets and cause reconnect + refetch storms.
+    // Only clear admin sessions on unload (security); sockets die with logout().
     const onPageHide = () => {
-      // pagehide is more reliable than beforeunload for mobile + instant offline.
-      forceDisconnectSockets();
       const snapshot = getStoredAuthSnapshot();
       if (snapshot?.user?.role === 'ADMIN') {
+        forceDisconnectSockets();
         clearAuthStorage();
         void clearPushAuthSession();
       }
     };
 
     window.addEventListener('pagehide', onPageHide);
-    window.addEventListener('beforeunload', onPageHide);
     return () => {
       window.removeEventListener('pagehide', onPageHide);
-      window.removeEventListener('beforeunload', onPageHide);
     };
   }, []);
 

@@ -67,6 +67,8 @@ export function ImageWithFallback(props) {
       alt={alt}
       className={className}
       style={protectedStyle}
+      loading={rest.loading || 'lazy'}
+      decoding={rest.decoding || 'async'}
       draggable={false}
       {...rest}
       onContextMenu={handleContextMenu}

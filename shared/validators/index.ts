@@ -15,3 +15,11 @@ export const dobMaxForGender = (gender) => {
   const d = new Date(now.getFullYear() - minAge, now.getMonth(), now.getDate());
   return d.toISOString().split('T')[0];
 };
+
+/** Returns true when DOB meets matrimony min age (Female 18+, otherwise 21+). */
+export const isDobEligibleForGender = (dob, gender) => {
+  if (!dob) return false;
+  const raw = dob instanceof Date ? dob.toISOString().slice(0, 10) : String(dob).slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return false;
+  return raw <= dobMaxForGender(gender || 'Male');
+};

@@ -117,6 +117,18 @@ export class NotificationsService {
 		return this.pushNotificationsService.removeSubscription(user.userId, dto.endpoint);
 	}
 
+	async getUnreadCount(user: AuthenticatedUser) {
+		const since = new Date(Date.now() - INBOX_WINDOW_MS);
+		const unreadCount = await this.prisma.notification.count({
+			where: {
+				userId: user.userId,
+				createdAt: { gte: since },
+				readAt: null,
+			},
+		});
+		return { unreadCount };
+	}
+
 	async getNotifications(user: AuthenticatedUser, limit?: number) {
 		const take = Math.min(Math.max(limit || 50, 1), 100);
 		const since = new Date(Date.now() - INBOX_WINDOW_MS);

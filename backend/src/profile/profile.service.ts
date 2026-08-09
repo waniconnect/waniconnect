@@ -150,10 +150,61 @@ export class ProfileService {
 
 		const withHostedLogos = await this.hydrateOrgLogos(profile, { persist: true });
 
-		return {
+		const payload = {
 			...withHostedLogos,
 			profileCompletionScore,
 			isFullyVerified,
+		};
+
+		const isOwnProfile =
+			!!actor &&
+			(profile.createdByUserId === actor.userId || profile.candidateUserId === actor.userId);
+		const isStaff =
+			!!actor &&
+			(actor.role === Role.ADMIN || actor.role === Role.STAFF || actor.role === Role.COMMUNITY_MANAGER);
+
+		return this.redactProfileContacts(payload, { keepContacts: isOwnProfile || isStaff });
+	}
+
+	/** Minimize contact PII for non-owners (DPDP purpose limitation + matrimony safety). */
+	private redactProfileContacts<T extends Record<string, any>>(
+		profile: T,
+		opts: { keepContacts: boolean },
+	): T {
+		if (opts.keepContacts) return profile;
+
+		const scrubUser = (user: any) => {
+			if (!user || typeof user !== 'object') return user;
+			const { email: _e, phone: _p, pendingEmail: _pe, pendingPhone: _pp, ...rest } = user;
+			return {
+				...rest,
+				email: null,
+				phone: null,
+				pendingEmail: null,
+				pendingPhone: null,
+			};
+		};
+
+		const scrubMobileRows = (rows: any[] | undefined) =>
+			Array.isArray(rows)
+				? rows.map((row) => (row && typeof row === 'object' ? { ...row, mobile: null } : row))
+				: rows;
+
+		return {
+			...profile,
+			candidateEmail: null,
+			candidatePhone: null,
+			candidatePhoneCountryCode: null,
+			fatherMobile: null,
+			motherMobile: null,
+			paternalGrandMobile: null,
+			paternalGrandmotherMobile: null,
+			maternalGrandMobile: null,
+			maternalGrandmotherMobile: null,
+			candidateUser: scrubUser(profile.candidateUser),
+			createdByUser: scrubUser(profile.createdByUser),
+			siblings: scrubMobileRows(profile.siblings),
+			relatives: scrubMobileRows(profile.relatives),
 		};
 	}
 

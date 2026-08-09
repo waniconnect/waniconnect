@@ -52,6 +52,11 @@ yarn-error.log*
 .DS_Store
 Thumbs.db
 
+# Local TLS / certs (never commit private keys)
+.cert/
+.cert/**/*.pem
+.cert/**/*.key
+
 # Android TWA signing keys (Phase 1.4+)
 android-twa/*.keystore
 android-twa/*.jks

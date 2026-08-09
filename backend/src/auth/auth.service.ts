@@ -20,6 +20,7 @@ import { WhatsAppService } from '../whatsapp/whatsapp.service';
 import { SignupCreatorDto } from './dto/signup-creator.dto';
 import { SignupSelfDto } from './dto/signup-self.dto';
 import { resolvePersonNameParts } from '../common/person-name.util';
+import { assertEligibleDob } from '../common/age.util';
 import {
 	hashOtpCode,
 	LOGIN_TIMING_DUMMY_HASH,
@@ -29,6 +30,9 @@ import {
 	SIGNUP_PROOF_TTL_MS,
 	SignupProofPayload,
 } from './otp-security';
+
+/** Privacy / DPDP policy version stamped into consent_records on signup. */
+export const CURRENT_POLICY_VERSION = '2026-08-09';
 
 const EMAIL_VERIFY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const EMAIL_VERIFY_RESEND_COOLDOWN_MS = 60 * 1000;
@@ -148,6 +152,7 @@ export class AuthService {
 
 		const passwordHash = await bcrypt.hash(dto.password, 10);
 		const dob = this.parseOptionalDate(dto.dob);
+		assertEligibleDob(dob, dto.gender);
 		const candidateName = resolvePersonNameParts({
 			firstName: dto.firstName,
 			lastName: dto.lastName,
@@ -191,6 +196,8 @@ export class AuthService {
 					isClaimed: true,
 				},
 			});
+
+			await this.recordSignupConsents(tx, user.id);
 
 			return { user, profile };
 		});
@@ -1195,6 +1202,7 @@ export class AuthService {
 			candidatePhone,
 		});
 		const candidateDob = this.parseOptionalDate(dto.dob);
+		assertEligibleDob(candidateDob, dto.gender);
 
 		const passwordHash = dto.password?.trim()
 			? await bcrypt.hash(dto.password, 10)
@@ -1262,6 +1270,8 @@ export class AuthService {
 					lastSentAt: null,
 				},
 			});
+
+			await this.recordSignupConsents(tx, creator.id);
 
 			return { creator, profile, invite };
 		});
@@ -1541,6 +1551,26 @@ export class AuthService {
 			throw new BadRequestException('Invalid date format');
 		}
 		return parsed;
+	}
+
+	/** Record DPDP-aligned purpose consents at account creation (policy versioned). */
+	private async recordSignupConsents(tx: any, userId: string) {
+		const purposes = [
+			'ACCOUNT',
+			'MATCHING_DISPLAY',
+			'MESSAGING',
+			'PHOTO_PUBLIC',
+			'PRIVACY_POLICY',
+			'TERMS',
+		];
+		await tx.consentRecord.createMany({
+			data: purposes.map((purpose: string) => ({
+				userId,
+				purpose,
+				policyVersion: CURRENT_POLICY_VERSION,
+				source: 'signup',
+			})),
+		});
 	}
 
 	private generateOtpCode(): string {

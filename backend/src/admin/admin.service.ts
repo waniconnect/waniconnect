@@ -605,8 +605,8 @@ export class AdminService {
     if (!user) throw new NotFoundException('User not found');
     return this.prisma.user.update({
       where: { id },
-      data: { isBanned: true, isActive: false },
-      select: { id: true, isBanned: true, isActive: true },
+      data: { isBanned: true, isActive: false, tokenVersion: { increment: 1 } },
+      select: { id: true, isBanned: true, isActive: true, tokenVersion: true },
     });
   }
 
@@ -615,8 +615,8 @@ export class AdminService {
     if (!user) throw new NotFoundException('User not found');
     return this.prisma.user.update({
       where: { id },
-      data: { isBanned: false, isActive: true },
-      select: { id: true, isBanned: true, isActive: true },
+      data: { isBanned: false, isActive: true, tokenVersion: { increment: 1 } },
+      select: { id: true, isBanned: true, isActive: true, tokenVersion: true },
     });
   }
 
@@ -626,8 +626,8 @@ export class AdminService {
     if (!user) throw new NotFoundException('User not found');
     return this.prisma.user.update({
       where: { id },
-      data: { isActive: false },
-      select: { id: true, isActive: true },
+      data: { isActive: false, tokenVersion: { increment: 1 } },
+      select: { id: true, isActive: true, tokenVersion: true },
     });
   }
 

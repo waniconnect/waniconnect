@@ -1,8 +1,13 @@
 import { createHash, timingSafeEqual } from 'crypto';
 import { hashSync } from 'bcryptjs';
 
-const OTP_PEPPER = () =>
-	process.env.OTP_PEPPER || process.env.JWT_SECRET || 'wani-otp-pepper';
+const OTP_PEPPER = () => {
+	const pepper = process.env.OTP_PEPPER || process.env.JWT_SECRET;
+	if (!pepper) {
+		throw new Error('OTP_PEPPER or JWT_SECRET must be set — refusing hardcoded OTP pepper');
+	}
+	return pepper;
+};
 
 /** Precomputed bcrypt hash so missing-user logins still pay bcrypt cost. */
 export const LOGIN_TIMING_DUMMY_HASH = hashSync('__wani_login_timing_dummy__', 10);

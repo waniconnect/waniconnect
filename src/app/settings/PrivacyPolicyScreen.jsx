@@ -2,6 +2,10 @@ import {
   LEGAL_APP_NAME,
   LEGAL_PRIVACY_EMAIL,
   LEGAL_SUPPORT_EMAIL,
+  LEGAL_DATA_FIDUCIARY,
+  LEGAL_GRIEVANCE_OFFICER_NAME,
+  LEGAL_GRIEVANCE_EMAIL,
+  LEGAL_GRIEVANCE_SLA,
   LegalDocShell,
   LegalExternalLink,
   LegalLi,
@@ -13,7 +17,7 @@ import {
 
 /**
  * Privacy Policy — public page for website, PWA, and Google Play / App Store listings.
- * Written to align with Google Play User Data / Data safety expectations and Indian IT rules.
+ * Aligned with Google Play User Data expectations, Indian IT rules, and DPDP Act, 2023.
  */
 export function PrivacyPolicyScreen() {
   return (
@@ -41,8 +45,10 @@ export function PrivacyPolicyScreen() {
           Service, you acknowledge this policy.
         </LegalP>
         <LegalP>
-          We process personal data in line with the Information Technology Act, 2000, applicable Indian rules (including
-          rules on sensitive personal data), Google Play User Data policies, and other laws that apply to us.
+          We process personal data as a <strong className={legalTextHeading}>Data Fiduciary</strong> under the Digital
+          Personal Data Protection Act, 2023 (DPDP Act), together with the Information Technology Act, 2000, applicable
+          Indian rules on sensitive personal data, Google Play User Data policies, and other laws that apply to us.
+          The Data Fiduciary for this Service is {LEGAL_DATA_FIDUCIARY}.
         </LegalP>
       </LegalSection>
 
@@ -50,6 +56,7 @@ export function PrivacyPolicyScreen() {
         <LegalP>
           This policy covers candidates using their own profile, creators (for example parents or relatives) who create
           or manage a candidate profile with consent, and visitors who browse public pages such as this policy.
+          The Service is for adults only (candidates: women 18+, men 21+).
         </LegalP>
       </LegalSection>
 
@@ -76,6 +83,11 @@ export function PrivacyPolicyScreen() {
             server-side chat encryption design described in our product documentation.
           </LegalLi>
           <LegalLi>
+            <strong className={legalTextHeading}>Consent records:</strong> versioned purpose acceptances (for example
+            account, matching display, messaging, photos, privacy policy, and terms) with timestamps so we can
+            demonstrate lawful processing.
+          </LegalLi>
+          <LegalLi>
             <strong className={legalTextHeading}>Device & diagnostics:</strong> IP address, device/app type, approximate
             logs for security and reliability, crash diagnostics, and city or coordinates you choose to provide for
             matching (not continuous GPS tracking).
@@ -93,36 +105,39 @@ export function PrivacyPolicyScreen() {
         </ul>
       </LegalSection>
 
-      <LegalSection title="4. How we use information">
+      <LegalSection title="4. How we use information (purpose limitation)">
         <ul className="space-y-2 mt-1">
           <LegalLi>Create and secure accounts, verify contacts (email/WhatsApp OTP), and prevent fraud or abuse.</LegalLi>
           <LegalLi>Show profiles, matches, interests, and chat to authorized users under your settings.</LegalLi>
           <LegalLi>Operate invites between creators and candidates and send transactional notices.</LegalLi>
-          <LegalLi>Run optional biodata import to help you fill profile fields you then confirm.</LegalLi>
+          <LegalLi>Run optional biodata import (including AI-assisted field suggestions via Google Vertex/Gemini) to help you fill profile fields you then confirm.</LegalLi>
           <LegalLi>Process verification documents for the Verified badge and related trust features (including chat unlock where applicable).</LegalLi>
           <LegalLi>Process subscriptions and restore purchases when paid plans exist.</LegalLi>
           <LegalLi>Improve reliability, moderate content, enforce our Terms and Usage Policy, and comply with law.</LegalLi>
         </ul>
         <LegalP>
           We do <strong className={legalTextHeading}>not</strong> use your personal data to sell ads to third parties,
-          and we do not build advertising profiles for unrelated marketers.
+          and we do not build advertising profiles for unrelated marketers. Contact details (email / phone) of other
+          members are not exposed on Discover or profile view except where you own the profile or staff need them for
+          support/moderation.
         </LegalP>
       </LegalSection>
 
-      <LegalSection title="5. Sharing">
+      <LegalSection title="5. Sharing & processors">
         <LegalP>
           Profile information you choose to publish may be visible to other eligible users under your privacy and
           matching settings. We share data only as needed with:
         </LegalP>
         <ul className="space-y-2 mt-1">
-          <LegalLi>Infrastructure providers (hosting, email, WhatsApp Business messaging, file storage, product analytics for reliability).</LegalLi>
+          <LegalLi>Infrastructure providers (hosting in India where configured, email via Resend, WhatsApp Business messaging, AWS S3 file storage, Google Vertex/Gemini for optional biodata assist).</LegalLi>
           <LegalLi>Google Play / Apple and payment processors for subscriptions when you purchase in-app.</LegalLi>
           <LegalLi>Professional advisors or authorities when legally required.</LegalLi>
           <LegalLi>A successor entity if we merge or transfer the business, under continued privacy protections.</LegalLi>
         </ul>
         <LegalP>
           We do <strong className={legalTextHeading}>not sell</strong> your personal data. We do not share personal data
-          with third parties for their independent advertising purposes.
+          with third parties for their independent advertising purposes. Some processing may occur outside India
+          (for example cloud AI assist); we use contractual and technical safeguards appropriate to the transfer.
         </LegalP>
       </LegalSection>
 
@@ -135,12 +150,14 @@ export function PrivacyPolicyScreen() {
         </LegalP>
       </LegalSection>
 
-      <LegalSection title="7. Retention">
+      <LegalSection title="7. Retention & erasure">
         <LegalP>
-          We keep account and profile data while your account is active. After you delete or we close an account, we
-          hide profiles promptly and retain limited records only as needed for security, fraud prevention, disputes,
-          and legal compliance (typically up to 60 days, or longer when required by law), then delete or anonymize
-          where feasible. Masked verification documents are deleted after approval as described above.
+          We keep account and profile data while your account is active. When you delete your account in-app, we
+          immediately invalidate sessions, hide the profile from matching, scrub contact identifiers, remove photos
+          from our storage where feasible, clear push subscriptions, and withdraw active purpose consents. Limited
+          security/dispute records (including closure feedback you submit) may be retained typically up to 60 days,
+          or longer when required by law, then deleted or anonymized. Masked verification documents are deleted after
+          approval as described above.
         </LegalP>
       </LegalSection>
 
@@ -162,67 +179,67 @@ export function PrivacyPolicyScreen() {
         </LegalP>
       </LegalSection>
 
-      <LegalSection title="10. Your rights & account deletion">
+      <LegalSection title="10. Your rights under DPDP & account deletion">
         <ul className="space-y-2 mt-1">
           <LegalLi>Access and correct profile information in Edit Profile / Settings.</LegalLi>
           <LegalLi>
-            <strong className={legalTextHeading}>Delete your account</strong> from Settings where available, via our
+            <strong className={legalTextHeading}>Erase / delete your account</strong> from Settings where available, via our
             public instructions at{' '}
             <LegalExternalLink route="deleteAccount">https://waniconnect.com/delete-account</LegalExternalLink>
-            , or by emailing {LEGAL_SUPPORT_EMAIL} or {LEGAL_PRIVACY_EMAIL}. We will process verified deletion
-            requests within a reasonable time consistent with law and security needs.
+            , or by emailing {LEGAL_SUPPORT_EMAIL} or {LEGAL_PRIVACY_EMAIL}. We process verified deletion
+            requests within a reasonable time consistent with law and security needs (typically within 30 days).
           </LegalLi>
-          <LegalLi>Opt out of non-essential notifications in Settings → Notifications.</LegalLi>
-          <LegalLi>Request help exporting key profile data where reasonable.</LegalLi>
+          <LegalLi>Withdraw non-essential processing (notifications, push, photo visibility, pause account) in Settings.</LegalLi>
+          <LegalLi>Request help exporting key profile data where reasonable by emailing {LEGAL_PRIVACY_EMAIL}.</LegalLi>
         </ul>
         <LegalP>
           Contact <span className={`font-semibold ${legalTextBrand}`}>{LEGAL_PRIVACY_EMAIL}</span> for privacy requests.
         </LegalP>
       </LegalSection>
 
-      <LegalSection title="11. Children">
+      <LegalSection title="11. Grievance Officer">
         <LegalP>
-          The Service is for adults only. Minimum ages follow our Consumer Terms (generally 18+, and platform rules for
-          male candidates aligned with applicable Indian marriage-age norms). We do not knowingly collect personal data
-          from children. If we learn a minor registered, we will terminate the account and delete related data as
-          required. The Service is not directed at children under 13 (or the age defined by applicable child-protection
-          rules).
+          <strong className={legalTextHeading}>{LEGAL_GRIEVANCE_OFFICER_NAME}</strong>
+        </LegalP>
+        <LegalP>
+          Email: <span className={`font-semibold ${legalTextBrand}`}>{LEGAL_GRIEVANCE_EMAIL}</span>
+        </LegalP>
+        <LegalP>{LEGAL_GRIEVANCE_SLA}</LegalP>
+        <LegalP>
+          For legal notices also use <span className={`font-semibold ${legalTextBrand}`}>{LEGAL_SUPPORT_EMAIL}</span> /
+          legal@waniconnect.in. This channel covers DPDP grievances and related consumer privacy complaints about
+          waniconnect.com.
         </LegalP>
       </LegalSection>
 
-      <LegalSection title="12. Cookies, local storage & PWA">
+      <LegalSection title="12. Children">
         <LegalP>
-          We use essential cookies and local/session storage for login sessions, preferences, language, and PWA
-          behavior. We do not use third-party advertising cookies. Disabling storage may break sign-in or install
-          features.
+          {LEGAL_APP_NAME} is not directed at children. We do not knowingly create matrimony profiles for anyone under
+          the applicable minimum age (18 for women candidates; 21 for men). Underage accounts may be removed when
+          discovered.
         </LegalP>
       </LegalSection>
 
-      <LegalSection title="13. International processing">
+      <LegalSection title="13. Cookies & local storage">
         <LegalP>
-          Servers or vendors may process data in India or other countries with appropriate safeguards. By using the
-          Service you understand such transfers may occur.
+          We use essential cookies / local storage for authentication, language, theme, and security. We do not run
+          third-party advertising trackers on the Service. If we add non-essential analytics later, we will update this
+          policy and obtain any required consent.
         </LegalP>
       </LegalSection>
 
-      <LegalSection title="14. Changes">
+      <LegalSection title="14. International processing">
         <LegalP>
-          We may update this policy and will revise the &quot;Last updated&quot; date. Material changes will be
-          communicated in a reasonable way (for example in-app notice or email). Continued use after the effective date
-          means you accept the updated policy.
+          Primary operations are designed for users in India. Some subprocessors (cloud hosting, email, messaging, AI
+          assist) may process data in other regions under appropriate safeguards. See section 5.
         </LegalP>
       </LegalSection>
 
-      <LegalSection title="15. Contact">
+      <LegalSection title="15. Changes">
         <LegalP>
-          Privacy / data protection:{' '}
-          <span className={`font-semibold ${legalTextBrand}`}>{LEGAL_PRIVACY_EMAIL}</span>
-          {' '}· Support:{' '}
-          <span className={`font-semibold ${legalTextBrand}`}>{LEGAL_SUPPORT_EMAIL}</span>
-        </LegalP>
-        <LegalP>
-          Operator of the Service: {LEGAL_APP_NAME}, India. Public policy URL:{' '}
-          <LegalExternalLink route="privacy">https://waniconnect.com/privacy</LegalExternalLink>
+          We may update this Privacy Policy. The &quot;Last updated&quot; date at the top of this page will change when we do.
+          Material changes may be notified in-app or by email where appropriate. Continued use after an update means
+          you acknowledge the revised policy.
         </LegalP>
       </LegalSection>
     </LegalDocShell>

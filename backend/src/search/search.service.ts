@@ -86,7 +86,7 @@ export class SearchService {
 		);
 
 		// Cap DB work: post-filters can drop rows, so fetch a buffer — never the whole table.
-		const fetchCap = Math.min(Math.max(limit * 8, 80), 250);
+		const fetchCap = Math.min(Math.max(limit * 3, 36), 80);
 
 		const rows = await this.prisma.profile.findMany({
 			where,
