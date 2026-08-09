@@ -159,6 +159,12 @@ export function PrivacyPolicyScreen() {
           or longer when required by law, then deleted or anonymized. Masked verification documents are deleted after
           approval as described above.
         </LegalP>
+        <LegalP>
+          Chat messages are encrypted at rest on our servers (not end-to-end). Message content and attachments are
+          retained for up to 365 days (or the window configured for the Service), then permanently deleted. Inbox
+          notifications are retained for a shorter window (typically 7 days). You can also delete messages for yourself
+          in the chat UI where that control is available.
+        </LegalP>
       </LegalSection>
 
       <LegalSection title="8. Security">

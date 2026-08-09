@@ -70,6 +70,69 @@ export class UploadService {
 		);
 	}
 
+	/**
+	 * After a client S3 PUT, verify the object is a real JPG/PNG (magic bytes + sharp decode).
+	 * Rejects and deletes non-images so profile attach cannot publish arbitrary payloads.
+	 */
+	async assertValidUploadedImage(
+		userId: string,
+		storageKey: string,
+		folder: 'profile-photos' | 'bug-reports' = 'profile-photos',
+	): Promise<{ ok: true; contentType: string; byteSize: number }> {
+		const expectedPrefix = `${folder}/${userId}/`;
+		if (!storageKey.startsWith(expectedPrefix) || storageKey.includes('..')) {
+			throw new BadRequestException('Invalid photo storage key.');
+		}
+
+		let buf: Buffer;
+		try {
+			buf = await this.getObjectBuffer(storageKey);
+		} catch {
+			throw new BadRequestException('Uploaded photo not found. Please try again.');
+		}
+
+		if (!buf.length || buf.length > this.maxFileSizeBytes) {
+			await this.deleteObject(storageKey).catch(() => undefined);
+			throw new BadRequestException(
+				`File must be under ${process.env.MAX_FILE_SIZE_MB ?? 5} MB.`,
+			);
+		}
+
+		const isJpeg = buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+		const isPng =
+			buf.length >= 8 &&
+			buf[0] === 0x89 &&
+			buf[1] === 0x50 &&
+			buf[2] === 0x4e &&
+			buf[3] === 0x47 &&
+			buf[4] === 0x0d &&
+			buf[5] === 0x0a &&
+			buf[6] === 0x1a &&
+			buf[7] === 0x0a;
+
+		if (!isJpeg && !isPng) {
+			await this.deleteObject(storageKey).catch(() => undefined);
+			throw new BadRequestException('Only JPG and PNG images are allowed.');
+		}
+
+		try {
+			const meta = await sharp(buf, { failOn: 'error' }).metadata();
+			const format = String(meta.format || '').toLowerCase();
+			if (!['jpeg', 'jpg', 'png'].includes(format) || !meta.width || !meta.height) {
+				throw new Error('unsupported image');
+			}
+		} catch {
+			await this.deleteObject(storageKey).catch(() => undefined);
+			throw new BadRequestException('Invalid or corrupt image file.');
+		}
+
+		return {
+			ok: true,
+			contentType: isPng ? 'image/png' : 'image/jpeg',
+			byteSize: buf.length,
+		};
+	}
+
 	/** Best-effort: generate card + thumb variants for every photo on a profile. */
 	async ensureVariantsForProfile(profileId: string): Promise<void> {
 		const photos = await this.prisma.profilePhoto.findMany({

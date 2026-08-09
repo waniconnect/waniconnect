@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { json, urlencoded } from 'express';
+import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { validateEnv } from './env.validation';
 
@@ -60,6 +61,23 @@ async function bootstrap() {
 	httpAdapter.get('/health', (_req: unknown, res: { status: (code: number) => { json: (body: object) => void } }) => {
 		res.status(200).json({ status: 'ok' });
 	});
+
+	// API security headers. CSP for the SPA is set at nginx (HTML documents).
+	// CORP cross-origin keeps public photo/media responses usable from the web origin.
+	app.use(
+		helmet({
+			contentSecurityPolicy: false,
+			crossOriginEmbedderPolicy: false,
+			crossOriginResourcePolicy: { policy: 'cross-origin' },
+			referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+			// HSTS is also set on the TLS edge; keep here when Nest is reached directly.
+			hsts:
+				process.env.NODE_ENV === 'production'
+					? { maxAge: 15552000, includeSubDomains: true }
+					: false,
+		}),
+	);
+
 	app.use(json({ limit: '5mb' }));
 	app.use(urlencoded({ extended: true, limit: '5mb' }));
 	const configuredOrigins = parseConfiguredOrigins(

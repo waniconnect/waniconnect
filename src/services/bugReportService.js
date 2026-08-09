@@ -36,6 +36,11 @@ export async function presignBugReportPhoto(contentType, fileSizeBytes) {
   return res.data;
 }
 
+export async function confirmBugReportPhoto(storageKey) {
+  const res = await api.post('/upload/bug-report/confirm', { storageKey });
+  return res.data;
+}
+
 export async function deleteBugReportPhoto(storageKey) {
   const res = await api.delete('/upload/bug-report', { data: { storageKey } });
   return res.data;

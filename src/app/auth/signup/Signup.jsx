@@ -10,7 +10,7 @@ import {
   sendSignupContactOtps,
   checkSignupContactAvailability,
 } from '../../../services/authService';
-import { updateStep1, updateStep2, updateStep3, updateStep4, updateStep5, presignProfilePhoto } from '../../../services/profileService';
+import { updateStep1, updateStep2, updateStep3, updateStep4, updateStep5, presignProfilePhoto, confirmProfilePhoto } from '../../../services/profileService';
 import { useAuthContext } from '../../../context/AuthContext';
 import toast from 'react-hot-toast';
 import {
@@ -856,6 +856,7 @@ export function SignupScreen() {
         body: photo.file,
       });
       if (!uploadResponse.ok) throw new Error(`Photo upload failed with status ${uploadResponse.status}.`);
+      await confirmProfilePhoto(storageKey);
       return {
         ...photo,
         url: publicUrl,

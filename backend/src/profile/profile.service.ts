@@ -651,6 +651,22 @@ export class ProfileService {
 		if (!profile) throw new NotFoundException('Profile not found');
 		this.assertCanEdit(profile, actor);
 
+		const photoRows =
+			dto.photos === undefined
+				? null
+				: dto.photos.filter((photo) => photo.url || photo.storageKey);
+		if (photoRows) {
+			for (const photo of photoRows) {
+				const key = String(photo.storageKey || '').trim();
+				if (!key) continue;
+				await this.uploadService.assertValidUploadedImage(
+					actor.userId,
+					key,
+					'profile-photos',
+				);
+			}
+		}
+
 		const result = await this.prisma.$transaction(async (tx) => {
 			await tx.profile.update({
 				where: { id },
@@ -684,20 +700,18 @@ export class ProfileService {
 				},
 			});
 
-			if (dto.photos !== undefined) {
+			if (photoRows !== null) {
 				await tx.profilePhoto.deleteMany({ where: { profileId: id } });
-				if (dto.photos.length > 0) {
+				if (photoRows.length > 0) {
 					await tx.profilePhoto.createMany({
-						data: dto.photos
-							.filter((photo) => photo.url || photo.storageKey)
-							.map((photo, index) => ({
-								profileId: id,
-								storageKey: photo.storageKey,
-								url: photo.url,
-								caption: photo.caption,
-								sortOrder: photo.sortOrder ?? index,
-								isPrimary: photo.isPrimary ?? index === 0,
-							})),
+						data: photoRows.map((photo, index) => ({
+							profileId: id,
+							storageKey: photo.storageKey,
+							url: photo.url,
+							caption: photo.caption,
+							sortOrder: photo.sortOrder ?? index,
+							isPrimary: photo.isPrimary ?? index === 0,
+						})),
 					});
 				}
 			}

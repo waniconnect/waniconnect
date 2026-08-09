@@ -39,6 +39,11 @@ class DeletePhotoDto {
 	storageKey!: string;
 }
 
+class ConfirmPhotoDto {
+	@IsString()
+	storageKey!: string;
+}
+
 @Controller('upload')
 export class UploadController {
 	constructor(private readonly uploadService: UploadService) {}
@@ -94,6 +99,37 @@ export class UploadController {
 			req.user.userId,
 			dto.contentType,
 			dto.fileSizeBytes,
+			'bug-reports',
+		);
+	}
+
+	/** Verify S3 object is a real image before attaching to a profile. */
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Post('profile-photo/confirm')
+	@Throttle({ default: { limit: 40, ttl: 60 * 60 * 1000 } })
+	@Roles(Role.CREATOR, Role.CANDIDATE)
+	confirmProfilePhoto(
+		@Request() req: { user: AuthenticatedUser },
+		@Body() dto: ConfirmPhotoDto,
+	) {
+		return this.uploadService.assertValidUploadedImage(
+			req.user.userId,
+			dto.storageKey,
+			'profile-photos',
+		);
+	}
+
+	@UseGuards(JwtAuthGuard, RolesGuard)
+	@Post('bug-report/confirm')
+	@Throttle({ default: { limit: 40, ttl: 60 * 60 * 1000 } })
+	@Roles(Role.CREATOR, Role.CANDIDATE)
+	confirmBugReportPhoto(
+		@Request() req: { user: AuthenticatedUser },
+		@Body() dto: ConfirmPhotoDto,
+	) {
+		return this.uploadService.assertValidUploadedImage(
+			req.user.userId,
+			dto.storageKey,
 			'bug-reports',
 		);
 	}

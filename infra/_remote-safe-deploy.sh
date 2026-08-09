@@ -6,16 +6,13 @@ cd /opt/waniconnect
 
 cp -a infra/.env.staging /tmp/.env.staging.bak
 cp -a infra/.env.prod /tmp/.env.prod.bak
-cp -a infra/edge/nginx.conf /tmp/edge-nginx.conf.bak 2>/dev/null || true
 
 tar xzf /tmp/wani-deploy.tgz
 
 cp -a /tmp/.env.staging.bak infra/.env.staging
 cp -a /tmp/.env.prod.bak infra/.env.prod
-if [ -f /tmp/edge-nginx.conf.bak ]; then
-  cp -a /tmp/edge-nginx.conf.bak infra/edge/nginx.conf
-fi
-sed -i 's/\r$//' infra/_ensure-locations.sh 2>/dev/null || true
+# Use repo edge nginx (HSTS/CSP). Cert paths on this host are stable.
+sed -i 's/\r$//' infra/_ensure-locations.sh infra/edge/nginx.conf 2>/dev/null || true
 
 STG_USERS_BEFORE=$(docker exec waniconnect-staging-postgres-1 psql -U wani -d wani_connect_staging -tAc "SELECT count(*) FROM users" | tr -d '[:space:]')
 PROD_USERS_BEFORE=$(docker exec waniconnect-prod-postgres-1 psql -U wani -d wani_connect -tAc "SELECT count(*) FROM users" | tr -d '[:space:]')
@@ -59,6 +56,7 @@ ALTER TABLE "profile_photos" ADD COLUMN IF NOT EXISTS "cardUrl" TEXT;
 ALTER TABLE "profile_photos" ADD COLUMN IF NOT EXISTS "thumbUrl" TEXT;
 ALTER TABLE "profile_photos" ADD COLUMN IF NOT EXISTS "cardStorageKey" TEXT;
 ALTER TABLE "profile_photos" ADD COLUMN IF NOT EXISTS "thumbStorageKey" TEXT;
+CREATE INDEX IF NOT EXISTS "profiles_candidateGender_idx" ON "profiles"("candidateGender");
 SQL
 
 bash _ensure-locations.sh docker-compose.staging.yml .env.staging staging || echo "locations staging warn"
@@ -79,4 +77,11 @@ echo COUNTS_UNCHANGED_OK
 curl -s --max-time 10 http://127.0.0.1:8081/health; echo
 curl -s --max-time 10 http://127.0.0.1:8080/health; echo
 docker exec waniconnect-prod-backend-1 sh -c 'grep -l getPushStatus /app/dist/notifications/*.js | head -1 || true'
+
+echo "==> Reload edge nginx (HSTS/CSP)"
+cd /opt/waniconnect/infra/edge
+docker compose up -d --force-recreate
+sleep 2
+curl -sI --max-time 10 -H 'Host: waniconnect.com' http://127.0.0.1/ | tr -d '\r' | grep -Ei 'strict-transport|content-security|x-content-type|x-frame' || true
+
 echo DEPLOY_SAFE_DONE

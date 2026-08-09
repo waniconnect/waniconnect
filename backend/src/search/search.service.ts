@@ -42,6 +42,31 @@ const EDUCATION_RANK: Record<string, number> = {
 	'phd (completed)': 9,
 };
 
+/** Profile height dropdown values (must stay aligned with frontend HEIGHTS). */
+const PROFILE_HEIGHT_VALUES = [
+	"4'6\"",
+	"4'8\"",
+	"4'10\"",
+	"5'0\"",
+	"5'1\"",
+	"5'2\"",
+	"5'3\"",
+	"5'4\"",
+	"5'5\"",
+	"5'6\"",
+	"5'7\"",
+	"5'8\"",
+	"5'9\"",
+	"5'10\"",
+	"5'11\"",
+	"6'0\"",
+	"6'1\"",
+	"6'2\"",
+	"6'3\"",
+	"6'4\"",
+	"6'5\"",
+];
+
 function getOppositeGender(gender?: string | null): string | null {
 	if (!gender) {
 		return null;
@@ -85,42 +110,50 @@ export class SearchService {
 			blockedProfileIds,
 		);
 
-		// Cap DB work: post-filters can drop rows, so fetch a buffer — never the whole table.
-		const fetchCap = Math.min(Math.max(limit * 3, 36), 80);
+		// Cover page offset in the DB fetch; remaining post-filters are income + partner-fit.
+		const fetchCap = Math.min(Math.max(skip + limit * 3, 48), 120);
+		const needsIncomePostFilter = Boolean(
+			normalizeAllowedValue(effectiveQuery.income, SEARCH_INCOME_RANGE_VALUES) &&
+				normalizeAllowedValue(effectiveQuery.income, SEARCH_INCOME_RANGE_VALUES) !==
+					'No preference',
+		);
 
-		const rows = await this.prisma.profile.findMany({
-			where,
-			take: fetchCap,
-			orderBy: { createdAt: 'desc' },
-			include: {
-				photos: { orderBy: { sortOrder: 'asc' }, take: 5 },
-				educations: { orderBy: { sortOrder: 'asc' }, take: 3 },
-				employments: { orderBy: { sortOrder: 'asc' }, take: 2 },
-				businesses: { orderBy: { sortOrder: 'asc' }, take: 2 },
-				incomeSources: { select: { id: true }, take: 1 },
-				siblings: { select: { id: true }, take: 1 },
-				relatives: { select: { id: true }, take: 1 },
-				addresses: { select: { id: true }, take: 1 },
-				candidateUser: {
-					select: {
-						lastSeenAt: true,
-						phoneVerified: true,
-						emailVerified: true,
-						settings: { select: { photoVisibility: true, showOnlineStatus: true, readReceipts: true } },
-						referredByManager: { select: { groupName: true, slug: true } },
+		const [totalSql, rows] = await Promise.all([
+			this.prisma.profile.count({ where }),
+			this.prisma.profile.findMany({
+				where,
+				take: fetchCap,
+				orderBy: { createdAt: 'desc' },
+				include: {
+					photos: { orderBy: { sortOrder: 'asc' }, take: 5 },
+					educations: { orderBy: { sortOrder: 'asc' }, take: 3 },
+					employments: { orderBy: { sortOrder: 'asc' }, take: 2 },
+					businesses: { orderBy: { sortOrder: 'asc' }, take: 2 },
+					incomeSources: { select: { id: true }, take: 1 },
+					siblings: { select: { id: true }, take: 1 },
+					relatives: { select: { id: true }, take: 1 },
+					addresses: { select: { id: true }, take: 1 },
+					candidateUser: {
+						select: {
+							lastSeenAt: true,
+							phoneVerified: true,
+							emailVerified: true,
+							settings: { select: { photoVisibility: true, showOnlineStatus: true, readReceipts: true } },
+							referredByManager: { select: { groupName: true, slug: true } },
+						},
+					},
+					createdByUser: {
+						select: {
+							lastSeenAt: true,
+							phoneVerified: true,
+							emailVerified: true,
+							settings: { select: { photoVisibility: true, showOnlineStatus: true, readReceipts: true } },
+							referredByManager: { select: { groupName: true, slug: true } },
+						},
 					},
 				},
-				createdByUser: {
-					select: {
-						lastSeenAt: true,
-						phoneVerified: true,
-						emailVerified: true,
-						settings: { select: { photoVisibility: true, showOnlineStatus: true, readReceipts: true } },
-						referredByManager: { select: { groupName: true, slug: true } },
-					},
-				},
-			},
-		});
+			}),
+		]);
 
 		const postFiltered = rows.filter((p) => {
 			if (!this.passPostFilters(p, effectiveQuery)) return false;
@@ -233,7 +266,10 @@ export class SearchService {
 			mapped.sort((a, b) => this.sortRows(a, b, effectiveQuery.sort || 'age_asc'));
 		}
 
-		const total = mapped.length;
+		const total =
+			!needsIncomePostFilter && !forYou
+				? totalSql
+				: mapped.length;
 		const paged = mapped.slice(skip, skip + limit);
 
 		return {
@@ -856,6 +892,21 @@ export class SearchService {
 			where.candidateDateOfBirth = { gte: dobGte, lte: dobLte };
 		}
 
+		if (query.heightMin || query.heightMax) {
+			const minCm = query.heightMin ?? 130;
+			const maxCm = query.heightMax ?? 220;
+			const heightsInRange = PROFILE_HEIGHT_VALUES.filter((h) => {
+				const cm = this.heightToCm(h);
+				return cm != null && cm >= minCm && cm <= maxCm;
+			});
+			if (heightsInRange.length > 0) {
+				where.height = { in: heightsInRange };
+			} else {
+				// Impossible range → empty result without a full table scan.
+				where.height = { in: ['__no_height_match__'] };
+			}
+		}
+
 		const education = parseCsvAllowed(query.education, EDUCATION_LEVEL_VALUES);
 		if (education.length > 0) {
 			where.educations = {
@@ -932,11 +983,13 @@ export class SearchService {
 		height: string | null;
 		annualIncome: string | null;
 	}, query: SearchQueryDto): boolean {
+		// Height is applied in SQL via PROFILE_HEIGHT_VALUES; keep a soft check for
+		// legacy free-text heights that are not in the dropdown list.
 		if (query.heightMin || query.heightMax) {
 			const h = this.heightToCm(profile.height);
 			const min = query.heightMin ?? 130;
 			const max = query.heightMax ?? 220;
-			if (!h || h < min || h > max) return false;
+			if (h != null && (h < min || h > max)) return false;
 		}
 
 		const incomeBand = normalizeAllowedValue(query.income, SEARCH_INCOME_RANGE_VALUES);

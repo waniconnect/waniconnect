@@ -647,6 +647,7 @@ model Profile {
   introAsB              CommunityIntro[] @relation("IntroProfileB")
 
   @@index([createdByUserId])
+  @@index([candidateGender])
   @@index([candidateDateOfBirth])
   @@index([currentCity])
   @@index([nativePlace])

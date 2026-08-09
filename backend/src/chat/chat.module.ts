@@ -6,6 +6,7 @@ import { ChatAccessGuard } from './chat-access.guard';
 import { ChatController } from './chat.controller';
 import { ChatCryptoService } from './chat-crypto.service';
 import { ChatGateway } from './chat.gateway';
+import { ChatRetentionService } from './chat-retention.service';
 import { ChatService } from './chat.service';
 
 @Module({
@@ -17,7 +18,7 @@ import { ChatService } from './chat.service';
     }),
   ],
   controllers: [ChatController],
-  providers: [ChatGateway, ChatService, ChatCryptoService, ChatAccessGuard],
+  providers: [ChatGateway, ChatService, ChatCryptoService, ChatAccessGuard, ChatRetentionService],
   exports: [ChatService, ChatCryptoService],
 })
 export class ChatModule {}

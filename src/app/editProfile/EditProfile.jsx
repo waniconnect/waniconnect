@@ -15,7 +15,7 @@ import { AppNavbar } from '../common/navbar';
 import { useAuthContext } from '../../context/AuthContext';
 import {
   getMyProfile, updateStep2, updateStep3, updateStep4, updateStep5,
-  presignProfilePhoto, deleteProfilePhoto,
+  presignProfilePhoto, confirmProfilePhoto, deleteProfilePhoto,
 } from '../../services/profileService';
 import {
   HEIGHTS,
@@ -1914,6 +1914,7 @@ export function EditProfileScreen() {
         if (!uploadResponse.ok) {
           throw new Error(`Photo upload failed with status ${uploadResponse.status}.`);
         }
+        await confirmProfilePhoto(storageKey);
         // Revoke the old blob URL to free memory
         if (photo.previewUrl?.startsWith('blob:')) URL.revokeObjectURL(photo.previewUrl);
         result.push({ ...photo, file: null, previewUrl: null, url: publicUrl, storageKey });

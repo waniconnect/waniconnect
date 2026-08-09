@@ -78,6 +78,15 @@ export async function presignProfilePhoto(contentType, fileSizeBytes) {
 }
 
 /**
+ * POST /upload/profile-photo/confirm
+ * Server verifies the S3 object is a real JPG/PNG before profile attach.
+ */
+export async function confirmProfilePhoto(storageKey) {
+  const res = await api.post('/upload/profile-photo/confirm', { storageKey });
+  return res.data;
+}
+
+/**
  * DELETE /upload/profile-photo
  * Deletes a photo from S3 by its storageKey.
  */

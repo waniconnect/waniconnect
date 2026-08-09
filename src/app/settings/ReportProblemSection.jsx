@@ -10,6 +10,7 @@ import {
 import {
   BUG_REPORT_CATEGORIES,
   BUG_REPORT_PAGE_AREAS,
+  confirmBugReportPhoto,
   deleteBugReportPhoto,
   presignBugReportPhoto,
   submitBugReport,
@@ -94,6 +95,7 @@ export function ReportProblemSection({ onSubmitted }) {
         if (!putRes.ok) {
           throw new Error(t('settings.report.uploadFailed'));
         }
+        await confirmBugReportPhoto(storageKey);
 
         uploaded.push({
           storageKey,
