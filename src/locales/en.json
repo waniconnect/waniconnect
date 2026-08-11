@@ -1454,16 +1454,29 @@
       "tapToOpen": "Tap to open",
       "comingSoon": "Something special is coming",
       "beginTitle": "Begin here",
-      "beginBody": "Create your profile and join वाणी Connect.",
+      "beginBody": "Create your profile on the web — or request exclusive Play Store early access.",
       "getStarted": "Get started",
+      "signUp": "Sign up",
       "ariaFront": "You're invited — flip card",
       "ariaCountdown": "Launch countdown — flip back",
-      "ariaOpen": "Invitation open — get started or flip back",
+      "ariaOpen": "Invitation open — sign up, request Play invite, or flip back",
       "units": {
         "days": "Days",
         "hrs": "Hrs",
         "min": "Min",
         "sec": "Sec"
+      },
+      "play": {
+        "cta": "Get invite — exclusive early access on Google Play",
+        "modalTitle": "Google Play early access",
+        "modalBody": "Share your email and we will send you a closed-testing invite when a slot is available.",
+        "emailLabel": "Email",
+        "emailPlaceholder": "you@example.com",
+        "submit": "Request invite",
+        "submitting": "Sending…",
+        "invalidEmail": "Please enter a valid email address.",
+        "success": "Thanks — we received your request. Watch your inbox for a Play invite.",
+        "error": "Could not save your request. Please try again."
       }
     },
     "values": {

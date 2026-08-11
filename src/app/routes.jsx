@@ -73,6 +73,7 @@ export const router = createBrowserRouter([
               { path: '/admin/verifications', lazy: lazyScreen(() => import('./admin/AdminVerifications'), 'AdminVerificationsScreen') },
               { path: '/admin/retention', lazy: lazyScreen(() => import('./admin/AdminRetention'), 'AdminRetentionScreen') },
               { path: '/admin/invites', lazy: lazyScreen(() => import('./admin/AdminInvites'), 'AdminInvitesScreen') },
+              { path: '/admin/play-early-access', lazy: lazyScreen(() => import('./admin/AdminPlayEarlyAccess'), 'AdminPlayEarlyAccessScreen') },
               { path: '/admin/staff', lazy: lazyScreen(() => import('./admin/AdminStaff'), 'AdminStaffScreen') },
               { path: '/admin/community', lazy: lazyScreen(() => import('./admin/AdminCommunity'), 'AdminCommunityScreen') },
               { path: '/admin/audit', lazy: lazyScreen(() => import('./admin/AdminAuditLogs'), 'AdminAuditLogsScreen') },

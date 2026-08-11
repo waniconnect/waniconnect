@@ -511,4 +511,32 @@ export class AdminController {
       pageSize: pageSize ? Number(pageSize) : limit ? Number(limit) : undefined,
     });
   }
+
+  @Get('play-early-access')
+  listPlayEarlyAccess(
+    @Query('status') status?: string,
+    @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
+  ) {
+    return this.adminService.listPlayEarlyAccess({
+      status,
+      search,
+      page: page ? Number(page) : undefined,
+      pageSize: pageSize ? Number(pageSize) : undefined,
+    });
+  }
+
+  @Patch('play-early-access/:id')
+  updatePlayEarlyAccess(
+    @Param('id') id: string,
+    @Request() req: { user: { userId: string } },
+    @Body()
+    body?: {
+      status?: 'PENDING' | 'INVITED' | 'DECLINED';
+      adminNotes?: string;
+    },
+  ) {
+    return this.adminService.updatePlayEarlyAccess(id, req.user.userId, body);
+  }
 }

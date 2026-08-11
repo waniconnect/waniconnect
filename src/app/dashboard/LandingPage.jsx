@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
@@ -22,8 +22,10 @@ import {
   Facebook,
   Youtube,
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { getLegalPublicUrl } from '../settings/legalShared';
 import { useDismissBootSplash } from '../utils/dismissBootSplash';
+import { requestPlayEarlyAccess } from '../../services/playEarlyAccessService';
 
 const brandFavicon = `${process.env.PUBLIC_URL || ''}/brand-favicon.png`;
 const brandLogoMark = `${process.env.PUBLIC_URL || ''}/brand-logo-mark.png`;
@@ -47,40 +49,6 @@ const fontBody = "'Source Sans 3', 'Noto Sans Devanagari', system-ui, sans-serif
 const fontDevanagari = "'Noto Serif Devanagari', 'Fraunces', serif";
 
 const primaryBtnGradient = `linear-gradient(135deg, ${brandMaroon}, ${brandMaroonLight})`;
-
-/** Public launch gate: countdown until 14 Aug 2026, 11:59:59 PM IST. Opens from 15 Aug. */
-const LAUNCH_OPENS_AT = new Date('2026-08-14T23:59:59+05:30');
-
-function getRemaining(toDate = LAUNCH_OPENS_AT) {
-  const ms = Math.max(0, toDate.getTime() - Date.now());
-  const totalSec = Math.floor(ms / 1000);
-  return {
-    ms,
-    isOpen: ms <= 0,
-    days: Math.floor(totalSec / 86400),
-    hours: Math.floor((totalSec % 86400) / 3600),
-    minutes: Math.floor((totalSec % 3600) / 60),
-    seconds: totalSec % 60,
-  };
-}
-
-function useLaunchGate() {
-  const [remaining, setRemaining] = useState(() => getRemaining());
-
-  useEffect(() => {
-    if (remaining.isOpen) return undefined;
-    const id = window.setInterval(() => {
-      setRemaining(getRemaining());
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [remaining.isOpen]);
-
-  return remaining;
-}
-
-function pad2(n) {
-  return String(n).padStart(2, '0');
-}
 
 const NAV_LINKS = [
   { href: '#why', key: 'why' },
@@ -189,7 +157,7 @@ function PricingCheck({ label, onDark = false }) {
  * Scroll-driven pricing journey — each scroll chapter reveals the next beat,
  * with tap interactions (price reveal, Candidate/Parent) like the hero invite.
  */
-function PricingJourney({ onJoin, isLaunchOpen }) {
+function PricingJourney({ onJoin }) {
   const { t } = useTranslation();
   const trackRef = useRef(null);
   const [stage, setStage] = useState(0);
@@ -586,21 +554,15 @@ function PricingJourney({ onJoin, isLaunchOpen }) {
                         <p className="text-xs font-bold text-white/45">{t('welcome.pricing.ios.status')}</p>
                       </div>
                     </div>
-                    {isLaunchOpen ? (
-                      <button
-                        type="button"
-                        onClick={onJoin}
-                        className="inline-flex w-full min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-white text-base font-semibold"
-                        style={{ color: brandMaroon }}
-                      >
-                        {t('welcome.pricing.revealed.cta')}
-                        <ArrowRight className="h-4 w-4" />
-                      </button>
-                    ) : (
-                      <p className="py-2 text-center text-sm font-medium text-white/55">
-                        {t('welcome.pricing.revealed.ctaSoon')}
-                      </p>
-                    )}
+                    <button
+                      type="button"
+                      onClick={onJoin}
+                      className="inline-flex w-full min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-white text-base font-semibold"
+                      style={{ color: brandMaroon }}
+                    >
+                      {t('welcome.pricing.revealed.cta')}
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
               </motion.div>
@@ -671,17 +633,33 @@ function InviteFlourish({ mirror = false, large = false }) {
   );
 }
 
+/** Official-style Google Play triangle mark (multicolor). */
+function GooglePlayIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path fill="#EA4335" d="M3.6 2.2 13.2 12 3.6 21.8c-.4-.2-.6-.6-.6-1V3.2c0-.4.2-.8.6-1z" />
+      <path fill="#FBBC04" d="M16.5 8.7 13.2 12l3.3 3.3 3.7-2.1c.9-.5.9-1.9 0-2.4l-3.7-2.1z" />
+      <path fill="#4285F4" d="M3.6 21.8 13.2 12l3.3 3.3-11.4 6.5c-.6.3-1.3-.1-1.5-.7z" />
+      <path fill="#34A853" d="M3.6 2.2c.2-.6.9-1 1.5-.7L16.5 8.7 13.2 12 3.6 2.2z" />
+    </svg>
+  );
+}
+
 /**
  * Flippable invitation card — front: You’re invited;
- * back: countdown until launch, then Get started.
+ * back: Sign up + Google Play early-access invite.
  */
-function InviteCard({ onGetStarted, launch }) {
+function InviteCard({ onGetStarted }) {
   const { t } = useTranslation();
   const [flipped, setFlipped] = useState(false);
-  const isOpen = launch?.isOpen;
+  const [playModalOpen, setPlayModalOpen] = useState(false);
+  const [email, setEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const emailFieldId = useId();
+  const titleId = useId();
 
   const faceClass =
-    'absolute inset-0 flex flex-col items-center justify-center px-6 py-9 text-center sm:px-8 sm:py-11';
+    'absolute inset-0 flex flex-col items-center justify-center px-5 py-8 text-center sm:px-7 sm:py-10';
   const faceStyle = {
     backfaceVisibility: 'hidden',
     WebkitBackfaceVisibility: 'hidden',
@@ -689,159 +667,226 @@ function InviteCard({ onGetStarted, launch }) {
     boxShadow: '0 28px 64px rgba(61,15,26,0.2), 0 0 0 1px rgba(107,20,40,0.08)',
   };
 
-  const units = [
-    { key: 'days', value: launch?.days ?? 0 },
-    { key: 'hrs', value: launch?.hours ?? 0 },
-    { key: 'min', value: launch?.minutes ?? 0 },
-    { key: 'sec', value: launch?.seconds ?? 0 },
-  ];
+  const submitPlayInvite = async (e) => {
+    e.preventDefault();
+    const trimmed = email.trim();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      toast.error(t('welcome.invite.play.invalidEmail'));
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await requestPlayEarlyAccess(trimmed, 'welcome_hero');
+      toast.success(t('welcome.invite.play.success'));
+      setEmail('');
+      setPlayModalOpen(false);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || t('welcome.invite.play.error'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
-    <div className="relative mx-auto w-full max-w-[320px] sm:max-w-[360px]" style={{ perspective: 1200 }}>
-      <motion.div
-        role="button"
-        tabIndex={0}
-        aria-pressed={flipped}
-        aria-label={
-          flipped
-            ? isOpen
-              ? t('welcome.invite.ariaOpen')
-              : t('welcome.invite.ariaCountdown')
-            : t('welcome.invite.ariaFront')
-        }
-        onClick={() => setFlipped((v) => !v)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            setFlipped((v) => !v);
-          }
-        }}
-        className="relative w-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-        style={{ aspectRatio: '3 / 4' }}
-        whileHover={{ scale: 1.015 }}
-        whileTap={{ scale: 0.985 }}
-      >
+    <>
+      <div className="relative mx-auto w-full max-w-[320px] sm:max-w-[360px]" style={{ perspective: 1200 }}>
         <motion.div
-          className="relative h-full w-full"
-          animate={{ rotateY: flipped ? 180 : 0 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          style={{ transformStyle: 'preserve-3d' }}
+          role="button"
+          tabIndex={0}
+          aria-pressed={flipped}
+          aria-label={flipped ? t('welcome.invite.ariaOpen') : t('welcome.invite.ariaFront')}
+          onClick={() => setFlipped((v) => !v)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setFlipped((v) => !v);
+            }
+          }}
+          className="relative w-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+          style={{ aspectRatio: '3 / 4' }}
+          whileHover={{ scale: 1.015 }}
+          whileTap={{ scale: 0.985 }}
         >
-          {/* Front */}
-          <div
-            className={faceClass}
-            style={{
-              ...faceStyle,
-              background: `linear-gradient(165deg, #FFFCF9 0%, ${brandRose} 48%, ${brandRoseDeep} 100%)`,
-            }}
+          <motion.div
+            className="relative h-full w-full"
+            animate={{ rotateY: flipped ? 180 : 0 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformStyle: 'preserve-3d' }}
           >
+            {/* Front */}
             <div
-              className="pointer-events-none absolute inset-3 rounded-[1.15rem] border"
-              style={{ borderColor: 'rgba(107,20,40,0.12)' }}
-              aria-hidden
-            />
-            <img
-              src={brandLogoMark}
-              alt=""
-              width={120}
-              height={120}
-              className="relative mb-7 h-28 w-28 object-contain drop-shadow-md sm:mb-8 sm:h-32 sm:w-32"
-              decoding="async"
-            />
-            <div className="relative flex items-center justify-center gap-2.5 sm:gap-3.5">
-              <InviteFlourish large />
-              <p
-                className="text-[1.85rem] font-semibold leading-none tracking-tight sm:text-[2.35rem]"
-                style={{ fontFamily: fontDisplay, color: brandMaroonDark }}
-              >
-                {t('welcome.invite.title')}
-              </p>
-              <InviteFlourish large mirror />
-            </div>
-            <p className="relative mt-8 text-xs font-medium uppercase tracking-[0.16em]" style={{ color: brandMuted }}>
-              {isOpen ? t('welcome.invite.tapToOpen') : t('welcome.invite.tapToReveal')}
-            </p>
-          </div>
-
-          {/* Back */}
-          <div
-            className={faceClass}
-            style={{
-              ...faceStyle,
-              transform: 'rotateY(180deg)',
-              background: `linear-gradient(155deg, ${brandMaroonDeep} 0%, ${brandMaroon} 55%, ${brandMaroonLight} 100%)`,
-            }}
-          >
-            <div
-              className="pointer-events-none absolute inset-3 rounded-[1.15rem] border border-white/15"
-              aria-hidden
-            />
-            <img
-              src={brandFavicon}
-              alt=""
-              width={56}
-              height={56}
-              className="relative mb-4 h-12 w-12 object-contain"
-              decoding="async"
-            />
-
-            {isOpen ? (
-              <>
+              className={faceClass}
+              style={{
+                ...faceStyle,
+                background: `linear-gradient(165deg, #FFFCF9 0%, ${brandRose} 48%, ${brandRoseDeep} 100%)`,
+              }}
+            >
+              <div
+                className="pointer-events-none absolute inset-3 rounded-[1.15rem] border"
+                style={{ borderColor: 'rgba(107,20,40,0.12)' }}
+                aria-hidden
+              />
+              <img
+                src={brandLogoMark}
+                alt=""
+                width={120}
+                height={120}
+                className="relative mb-7 h-28 w-28 object-contain drop-shadow-md sm:mb-8 sm:h-32 sm:w-32"
+                decoding="async"
+              />
+              <div className="relative flex items-center justify-center gap-2.5 sm:gap-3.5">
+                <InviteFlourish large />
                 <p
-                  className="relative mb-2 text-[1.65rem] font-semibold text-white sm:text-3xl"
-                  style={{ fontFamily: fontDisplay }}
+                  className="text-[1.85rem] font-semibold leading-none tracking-tight sm:text-[2.35rem]"
+                  style={{ fontFamily: fontDisplay, color: brandMaroonDark }}
                 >
-                  {t('welcome.invite.beginTitle')}
+                  {t('welcome.invite.title')}
                 </p>
-                <p className="relative mb-8 max-w-[14rem] text-sm leading-relaxed text-white/70">
-                  {t('welcome.invite.beginBody')}
-                </p>
+                <InviteFlourish large mirror />
+              </div>
+              <p className="relative mt-8 text-xs font-medium uppercase tracking-[0.16em]" style={{ color: brandMuted }}>
+                {t('welcome.invite.tapToOpen')}
+              </p>
+            </div>
+
+            {/* Back */}
+            <div
+              className={faceClass}
+              style={{
+                ...faceStyle,
+                transform: 'rotateY(180deg)',
+                background: `linear-gradient(155deg, ${brandMaroonDeep} 0%, ${brandMaroon} 55%, ${brandMaroonLight} 100%)`,
+              }}
+            >
+              <div
+                className="pointer-events-none absolute inset-3 rounded-[1.15rem] border border-white/15"
+                aria-hidden
+              />
+              <img
+                src={brandFavicon}
+                alt=""
+                width={48}
+                height={48}
+                className="relative mb-3 h-11 w-11 object-contain"
+                decoding="async"
+              />
+              <p
+                className="relative mb-1.5 text-[1.45rem] font-semibold text-white sm:text-[1.65rem]"
+                style={{ fontFamily: fontDisplay }}
+              >
+                {t('welcome.invite.beginTitle')}
+              </p>
+              <p className="relative mb-5 max-w-[15rem] text-sm leading-relaxed text-white/70">
+                {t('welcome.invite.beginBody')}
+              </p>
+              <div className="relative flex w-full max-w-[260px] flex-col gap-2.5">
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     onGetStarted?.();
                   }}
-                  className="relative inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-white px-8 text-base font-semibold shadow-lg transition-opacity hover:opacity-95"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-white px-5 text-[15px] font-semibold shadow-lg transition-opacity hover:opacity-95"
                   style={{ color: brandMaroon }}
                 >
-                  {t('welcome.invite.getStarted')}
+                  {t('welcome.invite.signUp')}
                   <ArrowRight className="h-4 w-4" />
                 </button>
-              </>
-            ) : (
-              <>
-                <p
-                  className="relative mb-6 text-[1.35rem] font-semibold text-white sm:text-[1.55rem]"
-                  style={{ fontFamily: fontDisplay }}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setPlayModalOpen(true);
+                  }}
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border-2 border-white/45 bg-white/10 px-3.5 text-left text-[12.5px] font-semibold leading-snug text-white transition-colors hover:bg-white/15 sm:text-[13px]"
                 >
-                  {t('welcome.invite.comingSoon')}
-                </p>
-                <div className="relative grid w-full max-w-[260px] grid-cols-4 gap-2">
-                  {units.map((unit) => (
-                    <div
-                      key={unit.key}
-                      className="rounded-xl px-1.5 py-2.5"
-                      style={{ background: 'rgba(255,255,255,0.1)' }}
-                    >
-                      <p
-                        className="text-xl font-semibold tabular-nums text-white sm:text-2xl"
-                        style={{ fontFamily: fontDisplay }}
-                      >
-                        {pad2(unit.value)}
-                      </p>
-                      <p className="mt-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-white/55">
-                        {t(`welcome.invite.units.${unit.key}`)}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
+                  <GooglePlayIcon className="h-5 w-5 shrink-0" />
+                  <span>{t('welcome.invite.play.cta')}</span>
+                </button>
+              </div>
+            </div>
+          </motion.div>
         </motion.div>
-      </motion.div>
-    </div>
+      </div>
+
+      <AnimatePresence>
+        {playModalOpen ? (
+          <motion.div
+            className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <button
+              type="button"
+              className="absolute inset-0 bg-black/55"
+              aria-label={t('common.close')}
+              onClick={() => !submitting && setPlayModalOpen(false)}
+            />
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={titleId}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 16 }}
+              className="relative z-10 w-full max-w-md rounded-t-[1.5rem] border border-[#E8DDD4] bg-[#FDF8F3] p-5 shadow-2xl sm:rounded-[1.5rem] sm:p-6"
+              style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 1.25rem)' }}
+            >
+              <div className="mb-4 flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-black/5">
+                    <GooglePlayIcon className="h-6 w-6" />
+                  </span>
+                  <div>
+                    <h2 id={titleId} className="text-lg font-bold text-[#4A0D1C]" style={{ fontFamily: fontDisplay }}>
+                      {t('welcome.invite.play.modalTitle')}
+                    </h2>
+                    <p className="mt-1 text-sm leading-relaxed text-[#5C4033]">
+                      {t('welcome.invite.play.modalBody')}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#4A0D1C] hover:bg-black/5"
+                  aria-label={t('common.close')}
+                  disabled={submitting}
+                  onClick={() => setPlayModalOpen(false)}
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <form onSubmit={submitPlayInvite} className="space-y-3">
+                <label htmlFor={emailFieldId} className="block text-sm font-semibold text-[#4A0D1C]">
+                  {t('welcome.invite.play.emailLabel')}
+                </label>
+                <input
+                  id={emailFieldId}
+                  type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={t('welcome.invite.play.emailPlaceholder')}
+                  className="w-full min-h-[48px] rounded-xl border border-[#E8DDD4] bg-white px-3.5 text-[15px] text-[#1A0A0A] outline-none focus:ring-2 focus:ring-[#6B1428]/35"
+                  disabled={submitting}
+                />
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex w-full min-h-[48px] items-center justify-center rounded-xl text-[15px] font-bold text-white disabled:opacity-60"
+                  style={{ background: primaryBtnGradient }}
+                >
+                  {submitting ? t('welcome.invite.play.submitting') : t('welcome.invite.play.submit')}
+                </button>
+              </form>
+            </motion.div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </>
   );
 }
 
@@ -997,7 +1042,7 @@ function ValuesMarquee() {
   );
 }
 
-function LandingNavbar({ open, setOpen, navigate, isLaunchOpen }) {
+function LandingNavbar({ open, setOpen, navigate }) {
   const { t } = useTranslation();
   return (
     <header className="absolute inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)]">
@@ -1021,16 +1066,14 @@ function LandingNavbar({ open, setOpen, navigate, isLaunchOpen }) {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          {isLaunchOpen ? (
-            <button
-              type="button"
-              onClick={() => navigate('/login')}
-              className="hidden rounded-xl px-5 py-2.5 text-sm font-semibold text-white/95 drop-shadow-sm transition-colors hover:bg-black/10 lg:inline-flex"
-              style={{ fontFamily: fontBody }}
-            >
-              {t('welcome.nav.signIn')}
-            </button>
-          ) : null}
+          <button
+            type="button"
+            onClick={() => navigate('/login')}
+            className="hidden rounded-xl px-5 py-2.5 text-sm font-semibold text-white/95 drop-shadow-sm transition-colors hover:bg-black/10 lg:inline-flex"
+            style={{ fontFamily: fontBody }}
+          >
+            {t('welcome.nav.signIn')}
+          </button>
 
           <button
             type="button"
@@ -1064,15 +1107,13 @@ function LandingNavbar({ open, setOpen, navigate, isLaunchOpen }) {
                   {t(`welcome.nav.${link.key}`)}
                 </NavExploreLink>
               ))}
-              {isLaunchOpen ? (
-                <button
-                  type="button"
-                  onClick={() => { navigate('/login'); setOpen(false); }}
-                  className="mt-2 rounded-xl border border-white/25 py-2.5 text-sm font-semibold text-white"
-                >
-                  {t('welcome.nav.signIn')}
-                </button>
-              ) : null}
+              <button
+                type="button"
+                onClick={() => { navigate('/login'); setOpen(false); }}
+                className="mt-2 rounded-xl border border-white/25 py-2.5 text-sm font-semibold text-white"
+              >
+                {t('welcome.nav.signIn')}
+              </button>
             </div>
           </motion.div>
         ) : null}
@@ -1089,7 +1130,6 @@ export function SplashScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-  const launch = useLaunchGate();
   useDismissBootSplash();
 
   useEffect(() => {
@@ -1146,7 +1186,6 @@ export function SplashScreen() {
           open={menuOpen}
           setOpen={setMenuOpen}
           navigate={navigate}
-          isLaunchOpen={launch.isOpen}
         />
 
         <div className="relative mx-auto grid min-h-[100dvh] max-w-6xl items-center gap-10 px-4 pb-14 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:pb-20">
@@ -1183,7 +1222,6 @@ export function SplashScreen() {
             className="flex justify-center lg:justify-end"
           >
             <InviteCard
-              launch={launch}
               onGetStarted={() => navigate('/signup')}
             />
           </motion.div>
@@ -1492,7 +1530,6 @@ export function SplashScreen() {
       {/* ── Pricing — scroll journey ── */}
       <section id="pricing" className="relative scroll-mt-8" style={{ background: brandCream }}>
         <PricingJourney
-          isLaunchOpen={launch.isOpen}
           onJoin={() => navigate('/signup')}
         />
       </section>

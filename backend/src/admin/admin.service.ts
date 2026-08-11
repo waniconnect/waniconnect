@@ -2286,4 +2286,90 @@ export class AdminService {
       take: 100,
     });
   }
+
+  async listPlayEarlyAccess(params?: {
+    status?: string;
+    search?: string;
+    page?: number;
+    pageSize?: number;
+  }) {
+    const pageSize = Math.min(Math.max(Number(params?.pageSize) || 25, 1), 100);
+    const page = Math.max(Number(params?.page) || 1, 1);
+    const status = (params?.status || 'PENDING').toUpperCase();
+    const search = params?.search?.trim();
+
+    const where: Prisma.PlayEarlyAccessRequestWhereInput = {};
+    if (status !== 'ALL') {
+      where.status = status as any;
+    }
+    if (search) {
+      where.email = { contains: search, mode: 'insensitive' };
+    }
+
+    const total = await this.prisma.playEarlyAccessRequest.count({ where });
+    const pageCount = Math.max(1, Math.ceil(total / pageSize) || 1);
+    const safePage = Math.min(page, pageCount);
+
+    const items = await this.prisma.playEarlyAccessRequest.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      skip: (safePage - 1) * pageSize,
+      take: pageSize,
+    });
+
+    return {
+      items,
+      total,
+      page: safePage,
+      pageSize,
+      pageCount,
+    };
+  }
+
+  async updatePlayEarlyAccess(
+    id: string,
+    actorUserId: string,
+    body?: {
+      status?: 'PENDING' | 'INVITED' | 'DECLINED';
+      adminNotes?: string;
+    },
+  ) {
+    const existing = await this.prisma.playEarlyAccessRequest.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Play early-access request not found');
+
+    const nextStatus = body?.status || existing.status;
+    const notes =
+      body?.adminNotes !== undefined
+        ? String(body.adminNotes || '').trim() || null
+        : existing.adminNotes;
+
+    const updated = await this.prisma.playEarlyAccessRequest.update({
+      where: { id },
+      data: {
+        status: nextStatus,
+        adminNotes: notes,
+        invitedAt:
+          nextStatus === 'INVITED'
+            ? existing.invitedAt || new Date()
+            : nextStatus === 'PENDING'
+              ? null
+              : existing.invitedAt,
+      },
+    });
+
+    await this.prisma.adminAuditLog.create({
+      data: {
+        actorUserId,
+        entityType: 'USER',
+        entityId: id,
+        action: 'play_early_access_updated',
+        metadataJson: {
+          email: updated.email,
+          status: updated.status,
+        },
+      },
+    });
+
+    return updated;
+  }
 }

@@ -170,6 +170,16 @@ export async function resendAdminInvite(inviteId) {
   return res.data;
 }
 
+export async function listAdminPlayEarlyAccess(params = {}) {
+  const res = await api.get('/admin/play-early-access', { params });
+  return res.data;
+}
+
+export async function updateAdminPlayEarlyAccess(id, body) {
+  const res = await api.patch(`/admin/play-early-access/${id}`, body);
+  return res.data;
+}
+
 export async function listVerificationRetention(params = {}) {
   const res = await api.get('/admin/verification-retention', { params });
   return res.data;

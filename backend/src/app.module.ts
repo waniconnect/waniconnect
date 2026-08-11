@@ -27,6 +27,7 @@ import { BiodataImportModule } from './biodata-import/biodata-import.module';
 import { SecurityModule } from './security/security.module';
 import { CompaniesModule } from './companies/companies.module';
 import { LocationsModule } from './locations/locations.module';
+import { PlayEarlyAccessModule } from './play-early-access/play-early-access.module';
 import { MobileDeviceGuard } from './security/mobile-device.guard';
 
 @Module({
@@ -64,6 +65,7 @@ import { MobileDeviceGuard } from './security/mobile-device.guard';
 		BiodataImportModule,
 		CompaniesModule,
 		LocationsModule,
+		PlayEarlyAccessModule,
 	],
 	providers: [
 		{

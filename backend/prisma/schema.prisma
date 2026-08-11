@@ -241,6 +241,12 @@ enum FeedbackStatus {
   CLOSED
 }
 
+enum PlayEarlyAccessStatus {
+  PENDING
+  INVITED
+  DECLINED
+}
+
 enum ProfileVerificationStatus {
   DOCUMENT_PENDING
   PENDING_REVIEW
@@ -1672,4 +1678,20 @@ model GeoCity {
   @@index([population(sort: Desc)])
   @@index([name])
   @@map("geo_cities")
+}
+
+/// Public waitlist for Google Play closed testing / early access invites.
+model PlayEarlyAccessRequest {
+  id         String                @id @default(cuid())
+  email      String                @unique
+  status     PlayEarlyAccessStatus @default(PENDING)
+  source     String?
+  userAgent  String?
+  adminNotes String?
+  invitedAt  DateTime?
+  createdAt  DateTime              @default(now())
+  updatedAt  DateTime              @updatedAt
+
+  @@index([status, createdAt])
+  @@map("play_early_access_requests")
 }
