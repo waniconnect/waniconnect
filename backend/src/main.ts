@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { json, urlencoded } from 'express';
+import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { validateEnv } from './env.validation';
@@ -78,6 +79,7 @@ async function bootstrap() {
 		}),
 	);
 
+	app.use(cookieParser());
 	app.use(json({ limit: '5mb' }));
 	app.use(urlencoded({ extended: true, limit: '5mb' }));
 	const configuredOrigins = parseConfiguredOrigins(

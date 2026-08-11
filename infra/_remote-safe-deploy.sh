@@ -26,6 +26,18 @@ ensure_otp_pepper() {
 ensure_otp_pepper infra/.env.staging
 ensure_otp_pepper infra/.env.prod
 
+# Phase 1 auth cookies: default dual if unset (Bearer still works; additive Set-Cookie).
+ensure_auth_cookie_mode() {
+  local envf="$1"
+  if grep -qE '^[[:space:]]*AUTH_COOKIE_MODE=' "$envf" 2>/dev/null; then
+    return 0
+  fi
+  printf '\n# Added by safe-deploy — Phase 1 HttpOnly JWT cookie (Bearer still issued)\nAUTH_COOKIE_MODE=dual\n' >> "$envf"
+  echo "Added AUTH_COOKIE_MODE=dual to $envf"
+}
+ensure_auth_cookie_mode infra/.env.staging
+ensure_auth_cookie_mode infra/.env.prod
+
 # Use repo edge nginx (HSTS/CSP). Cert paths on this host are stable.
 sed -i 's/\r$//' infra/_ensure-locations.sh infra/edge/nginx.conf 2>/dev/null || true
 

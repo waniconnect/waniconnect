@@ -1,8 +1,13 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import type { Request } from 'express';
 import { Role } from './roles.enum';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+  ACCESS_TOKEN_COOKIE_NAME,
+  shouldAcceptAuthCookie,
+} from './auth-cookie';
 
 export interface JwtPayload {
   sub: string;   // userId
@@ -16,6 +21,12 @@ export interface AuthenticatedUser {
   role: Role;
 }
 
+function extractJwtFromCookie(req: Request): string | null {
+  if (!shouldAcceptAuthCookie()) return null;
+  const token = req?.cookies?.[ACCESS_TOKEN_COOKIE_NAME];
+  return typeof token === 'string' && token.length > 0 ? token : null;
+}
+
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(private readonly prisma: PrismaService) {
@@ -25,7 +36,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
 
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      // Phase 1 dual: Bearer still preferred when both are present (FE unchanged).
+      jwtFromRequest: ExtractJwt.fromExtractors([
+        ExtractJwt.fromAuthHeaderAsBearerToken(),
+        extractJwtFromCookie,
+      ]),
       ignoreExpiration: false,
       secretOrKey: secret,
     });

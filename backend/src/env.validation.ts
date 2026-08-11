@@ -209,6 +209,18 @@ export function validateEnv(): void {
 		}
 	}
 
+	const authCookieMode = String(process.env.AUTH_COOKIE_MODE || 'dual')
+		.trim()
+		.toLowerCase();
+	const allowedAuthCookieModes = new Set(['off', 'false', '0', 'dual', 'cookie']);
+	if (authCookieMode && !allowedAuthCookieModes.has(authCookieMode)) {
+		process.stderr.write(
+			'\nSTARTUP FAILED: AUTH_COOKIE_MODE must be off | dual | cookie.\n' +
+			`Got: ${process.env.AUTH_COOKIE_MODE}\n\n`,
+		);
+		process.exit(1);
+	}
+
 	process.stderr.write(
 		'\nNOTE: City autocomplete uses PostgreSQL GeoNames tables (geo_cities).\n' +
 		'After first migrate, run: cd backend && npm run locations:import\n' +
