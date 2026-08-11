@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import {
@@ -86,10 +86,26 @@ const NAV_LINKS = [
   { href: '#why', key: 'why' },
   { href: '#families', key: 'families' },
   { href: '#how', key: 'how' },
+  { href: '/plans', key: 'plans', isRoute: true },
   { href: '#pricing', key: 'pricing' },
   { href: '#trust', key: 'trust' },
   { href: '#about', key: 'about' },
 ];
+
+function NavExploreLink({ link, className, style, onNavigate, children }) {
+  if (link.isRoute) {
+    return (
+      <Link to={link.href} className={className} style={style} onClick={onNavigate}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <a href={link.href} className={className} style={style} onClick={onNavigate}>
+      {children}
+    </a>
+  );
+}
 
 const PILLARS = [
   { icon: Scale, key: 'equal' },
@@ -993,14 +1009,14 @@ function LandingNavbar({ open, setOpen, navigate, isLaunchOpen }) {
 
         <nav className="hidden items-center gap-8 lg:flex" aria-label={t('welcome.nav.primaryAria')}>
           {NAV_LINKS.map((link) => (
-            <a
+            <NavExploreLink
               key={link.href}
-              href={link.href}
+              link={link}
               className="text-sm font-medium text-white/90 drop-shadow-sm transition-colors hover:text-white"
               style={{ fontFamily: fontBody }}
             >
               {t(`welcome.nav.${link.key}`)}
-            </a>
+            </NavExploreLink>
           ))}
         </nav>
 
@@ -1038,15 +1054,15 @@ function LandingNavbar({ open, setOpen, navigate, isLaunchOpen }) {
           >
             <div className="flex flex-col gap-3">
               {NAV_LINKS.map((link) => (
-                <a
+                <NavExploreLink
                   key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
+                  link={link}
+                  onNavigate={() => setOpen(false)}
                   className="rounded-xl px-3 py-2.5 text-sm font-medium text-white/85 hover:bg-white/10"
                   style={{ fontFamily: fontBody }}
                 >
                   {t(`welcome.nav.${link.key}`)}
-                </a>
+                </NavExploreLink>
               ))}
               {isLaunchOpen ? (
                 <button
@@ -1566,9 +1582,13 @@ export function SplashScreen() {
               <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-white/45">{t('welcome.footer.explore')}</p>
               <div className="flex flex-col gap-3">
                 {NAV_LINKS.map((l) => (
-                  <a key={l.href} href={l.href} className="text-sm text-white/70 transition-colors hover:text-white">
+                  <NavExploreLink
+                    key={l.href}
+                    link={l}
+                    className="text-sm text-white/70 transition-colors hover:text-white"
+                  >
                     {t(`welcome.nav.${l.key}`)}
-                  </a>
+                  </NavExploreLink>
                 ))}
               </div>
             </div>

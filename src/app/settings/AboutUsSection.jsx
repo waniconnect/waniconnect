@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import {
   Compass,
   Globe2,
@@ -9,6 +10,8 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
+import { MembershipTransparencyContent } from '../plans/MembershipTransparencyContent';
+import { formatMembershipPrice, MEMBERSHIP_PRICE_INR } from '../../config/membershipTransparency';
 
 const shellBorder = 'border-[#E8DDD4] dark:border-border';
 const surfaceCard = `bg-card border ${shellBorder}`;
@@ -60,6 +63,7 @@ function SectionCard({ icon: Icon, title, paragraphs }) {
 
 export function AboutUsSection() {
   const { t } = useTranslation();
+  const price = formatMembershipPrice(MEMBERSHIP_PRICE_INR);
 
   return (
     <div className="space-y-6">
@@ -125,6 +129,27 @@ export function AboutUsSection() {
           })}
         </div>
       </div>
+
+      <section className="space-y-4">
+        <div className={`${surfaceCard} rounded-[24px] shadow-[0px_2px_12px_rgba(0,0,0,0.05)] dark:shadow-none overflow-hidden`}>
+          <div className="px-5 py-6 sm:px-6 sm:py-7 space-y-3">
+            <p className={`text-sm font-semibold uppercase tracking-wider ${textBrand}`}>
+              {t('settings.about.transparency.eyebrow')}
+            </p>
+            <h2 className={titleClass}>{t('settings.about.transparency.title')}</h2>
+            <p className={bodyClass}>
+              {t('settings.about.transparency.body', { price })}
+            </p>
+            <Link
+              to="/plans"
+              className={`inline-flex min-h-[44px] items-center text-[1.0625rem] font-semibold ${textBrand} underline-offset-4 hover:underline`}
+            >
+              {t('settings.about.transparency.link')}
+            </Link>
+          </div>
+        </div>
+        <MembershipTransparencyContent compact showHero={false} idPrefix="settings-about" />
+      </section>
 
       {SECTION_DEFS.map((section) => (
         <SectionCard

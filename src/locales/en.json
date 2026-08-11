@@ -126,9 +126,9 @@
       "tipComplete": "A complete profile helps families trust your profile faster."
     },
     "premium": {
-      "title": "Upgrade to Premium",
-      "description": "Unlock unlimited chat, advanced profile insights, and higher visibility in daily match suggestions.",
-      "cta": "Explore Premium"
+      "title": "Wani Connect membership",
+      "description": "One equal membership for everyone. Core matching stays fair — membership helps keep the platform running.",
+      "cta": "Plan & transparency"
     },
     "interestRequests": {
       "title": "Interest Requests",
@@ -1434,6 +1434,7 @@
       "why": "Why us",
       "families": "For families",
       "how": "How it works",
+      "plans": "Plans",
       "pricing": "Pricing",
       "trust": "Trust",
       "about": "About",
@@ -1799,6 +1800,94 @@
       "period": ". Policies open in your browser."
     },
     "goBack": "Go back"
+  },
+  "plans": {
+    "pageTitle": "Plan & transparency",
+    "hero": {
+      "eyebrow": "Equal membership",
+      "perYear": "per year",
+      "membershipName": "One membership. Same for everyone.",
+      "oneLine": "Membership keeps Wani Connect running — it never buys an unfair advantage.",
+      "noPayToWin": "No boosted profiles. No paid priority. No unlocking contacts with money.",
+      "timingTitle": "Free until March 2027",
+      "timingBody": "Use everything now at no charge. After about a year of community use, membership of ₹299/year is planned to begin in March 2027 — still one equal plan for all."
+    },
+    "where": {
+      "eyebrow": "Where it goes",
+      "title": "Where {{price}} goes",
+      "subtitle": "Membership supports the work of running a private, reliable matrimony platform — not advertising spend to push some profiles over others.",
+      "items": {
+        "infrastructure": {
+          "title": "Servers & infrastructure",
+          "body": "Hosting, databases, and the systems that keep profiles and chat available."
+        },
+        "storage": {
+          "title": "Photos & file storage",
+          "body": "Secure storage for biodata photos and documents families upload."
+        },
+        "security": {
+          "title": "Security & privacy",
+          "body": "Safeguards that protect accounts, messages, and personal data."
+        },
+        "communication": {
+          "title": "Email & notifications",
+          "body": "OTP, verification, and alerts so families stay informed."
+        },
+        "maintenance": {
+          "title": "Uptime & maintenance",
+          "body": "Monitoring, fixes, and keeping everyday matching smooth."
+        },
+        "development": {
+          "title": "Ongoing development",
+          "body": "New features and improvements shaped with community feedback."
+        }
+      }
+    },
+    "notBuy": {
+      "eyebrow": "What it does not buy",
+      "title": "What {{price}} does not buy",
+      "items": {
+        "visibility": "Higher visibility in search or Discover",
+        "priority": "Priority placement over other members",
+        "contacts": "Access to someone’s phone or email",
+        "interests": "Extra interest limits or paid interest boosts",
+        "matching": "Better match ranking because you paid",
+        "specialTreatment": "Special treatment for paid members"
+      },
+      "closing": "Compatibility — not spending — should decide meaningful connections."
+    },
+    "promise": {
+      "title": "Our promise",
+      "p1": "We will keep core matchmaking accessible and equal. Visibility and privacy will not become products you have to buy.",
+      "p2": "If membership ever changes, we will say so clearly — and we will not invent cost figures we cannot stand behind.",
+      "p3": "One community. One membership. Equal opportunity."
+    },
+    "numbers": {
+      "eyebrow": "Accountability",
+      "title": "Want to see the numbers?",
+      "disclaimer": "We publish operating figures when we have real, current numbers. Until then, each line stays labeled “To be updated” — we will not invent splits.",
+      "toBeUpdated": "To be updated",
+      "rows": {
+        "infrastructure": "Infrastructure (monthly)",
+        "communication": "Communication (monthly)",
+        "storage": "Storage (monthly)",
+        "security": "Security & tools (monthly)",
+        "operatingTotal": "Estimated operating total (monthly)",
+        "activeMembers": "Active members (approx.)",
+        "costPerMember": "Implied cost per member (monthly)"
+      }
+    },
+    "open": {
+      "title": "Built in the open",
+      "p1": "Wani Connect is meant to be sustainable for the community — not expensive for families, and not opaque about money.",
+      "p2": "Affordable to run. Honest about cost. Fair for every member."
+    },
+    "cta": {
+      "title": "Start with the community",
+      "body": "Create your account free today. Membership of {{price}}/year is planned from March 2027 — with the same equal experience for everyone.",
+      "signup": "Sign up",
+      "seeWhere": "See where it goes"
+    }
   },
   "common": {
     "close": "Close"
@@ -2712,7 +2801,13 @@
       "messageTitle": "A message from us",
       "messageP1": "If Wani Connect helps even one person find the right life partner… if it helps bring two families together… if it plays even a small role in creating a happy marriage… then that will always be our greatest achievement.",
       "messageP2": "We're not just building software. We're building something we hope our entire community can proudly call their own.",
-      "logoAlt": "Wani Connect"
+      "logoAlt": "Wani Connect",
+      "transparency": {
+        "eyebrow": "Plan & transparency",
+        "title": "Where membership goes",
+        "body": "Wani Connect stays free until March 2027. After that, one equal membership of {{price}} per year helps run the platform — never pay-to-win visibility.",
+        "link": "Open full Plan & transparency page"
+      }
     },
     "subscription": {
       "teaser": {

@@ -17,6 +17,7 @@ export const router = createBrowserRouter([
   // ── Public routes ────────────────────────────────────────────────
   { path: '/', lazy: lazyScreen(() => import('./dashboard/PwaLandingEntry'), 'PwaLandingEntry') },
   { path: '/welcome', lazy: lazyScreen(() => import('./dashboard/LandingPage'), 'SplashScreen') },
+  { path: '/plans', lazy: lazyScreen(() => import('./plans/PlansPage'), 'PlansPage') },
   { path: '/login', lazy: lazyScreen(() => import('./auth/LoginScreen'), 'LoginScreen') },
   { path: '/admin/login', lazy: lazyScreen(() => import('./auth/AdminLoginScreen'), 'AdminLoginScreen') },
   { path: '/staff/login', lazy: lazyScreen(() => import('./auth/StaffLoginScreen'), 'StaffLoginScreen') },
