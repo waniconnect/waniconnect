@@ -2056,12 +2056,25 @@ export class CommunityManagerService {
 	}
 
 	private async updateStep1(profileId: string, data: any) {
+		const existing = await this.prisma.profile.findUnique({ where: { id: profileId } });
+		if (!existing) {
+			throw new NotFoundException('Profile not found');
+		}
+
 		const profileData: Record<string, any> = {};
 
 		if (data.profileFor) {
 			profileData.profileFor = PROFILE_FOR_MAP[data.profileFor];
 			if (!profileData.profileFor) {
 				throw new BadRequestException('Invalid profileFor value');
+			}
+			const selfOwned =
+				Boolean(existing.candidateUserId)
+				&& existing.createdByUserId === existing.candidateUserId;
+			if (selfOwned && profileData.profileFor !== ProfileFor.SELF) {
+				throw new BadRequestException(
+					'Self-managed profiles must keep profileFor as Self',
+				);
 			}
 		}
 		if (data.profileForOther !== undefined) profileData.profileForOther = data.profileForOther || null;

@@ -3,7 +3,7 @@ import {
 	Injectable,
 	NotFoundException,
 } from '@nestjs/common';
-import { InviteDirection, InviteOtpChannel, InviteStatus, Role } from '../prisma/client';
+import { InviteDirection, InviteOtpChannel, InviteStatus, ProfileFor, Role } from '../prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { createHash, randomBytes, randomInt } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
@@ -1235,6 +1235,10 @@ export class InviteService {
 				where: { id: profile.id },
 				data: {
 					createdByUserId: candidateUserId,
+					// Candidate is now sole owner — treat as self-managed so UI
+					// does not show "Family · Parent / invite not accepted".
+					profileFor: ProfileFor.SELF,
+					profileForOther: null,
 					creatorRelation: '',
 				},
 			});

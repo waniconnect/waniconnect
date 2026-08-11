@@ -475,6 +475,14 @@ export class ProfileService {
 			if (!profileData.profileFor) {
 				throw new BadRequestException('Invalid profileFor value');
 			}
+			const selfOwned =
+				Boolean(profile.candidateUserId)
+				&& profile.createdByUserId === profile.candidateUserId;
+			if (selfOwned && profileData.profileFor !== ProfileFor.SELF) {
+				throw new BadRequestException(
+					'Self-managed profiles must keep profileFor as Self',
+				);
+			}
 		}
 
 		if (dto.profileForOther !== undefined) {

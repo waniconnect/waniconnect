@@ -150,6 +150,15 @@ describe('profileViewModel Phase 1 helpers', () => {
       })).toMatchObject({ isSelf: true, label: 'Managed by Self' });
     });
 
+    it('shows Managed by Self when same owner even if profileFor is stale family value', () => {
+      expect(deriveProfileManagement({
+        profileFor: 'SON',
+        candidateUserId: 'u1',
+        createdByUserId: 'u1',
+        isClaimed: true,
+      })).toMatchObject({ isSelf: true, label: 'Managed by Self' });
+    });
+
     it('shows Family · relation when only creator is linked', () => {
       const result = deriveProfileManagement({
         profileFor: 'SON',

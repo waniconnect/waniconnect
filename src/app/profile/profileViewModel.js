@@ -63,8 +63,9 @@ export function deriveProfileManagement(profile, t = null) {
       || createdByUserId !== candidateUserId
     ),
   );
-  const signedUpAsFamily = Boolean(profileForKey && profileForKey !== 'SELF');
-  const isSelf = !hasDistinctCreator && !signedUpAsFamily;
+  // Same login owns creator + candidate → self-managed, even if profileFor was
+  // left as SON/DAUGHTER after family was removed (or other stale data).
+  const isSelf = !hasDistinctCreator;
 
   const candidateFirst =
     cleanManagementText(profile?.candidateFirstName)

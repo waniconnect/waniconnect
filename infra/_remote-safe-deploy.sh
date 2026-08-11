@@ -137,6 +137,26 @@ DO $$ BEGIN
 EXCEPTION
   WHEN duplicate_object THEN NULL;
 END $$;
+
+-- Self-owned profiles must be profileFor=SELF (stale SON/etc after removeCreator).
+UPDATE "profiles"
+SET "profileFor" = 'SELF',
+    "profileForOther" = NULL,
+    "creatorRelation" = ''
+WHERE "candidateUserId" IS NOT NULL
+  AND "createdByUserId" = "candidateUserId"
+  AND "profileFor" IS DISTINCT FROM 'SELF';
+SQL
+
+echo "==> STAGING self-owned profileFor normalize (idempotent)"
+docker exec -i waniconnect-staging-postgres-1 psql -U wani -d wani_connect_staging -v ON_ERROR_STOP=1 <<'SQL' || true
+UPDATE "profiles"
+SET "profileFor" = 'SELF',
+    "profileForOther" = NULL,
+    "creatorRelation" = ''
+WHERE "candidateUserId" IS NOT NULL
+  AND "createdByUserId" = "candidateUserId"
+  AND "profileFor" IS DISTINCT FROM 'SELF';
 SQL
 
 bash _ensure-locations.sh docker-compose.staging.yml .env.staging staging || echo "locations staging warn"
